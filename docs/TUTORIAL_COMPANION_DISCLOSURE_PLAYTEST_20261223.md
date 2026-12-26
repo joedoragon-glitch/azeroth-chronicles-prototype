@@ -18,7 +18,7 @@ The Rogue could stall because opening protection prevented the automatic bell at
 
 ## Save and release handoff
 
-**Owner decision.** Merge and publication approved after focused verification. #1011 shipped in dev.350. Its earlier prototypes and isolated serialization checks are superseded. This branch combines dd62d4c5 with a69a4b5a as dev.351. Only the generated worker conflicted. Rebuilt the worker and kept v5 writer ownership, failed-save handling and the existing transition marker. No new format or cleanup.
+**Owner decision.** Merge and publication approved after focused verification. #1011 shipped in dev.350. Its earlier prototypes and isolated serialization checks are superseded. The initial v5 synchronization combined dd62d4c5 with a69a4b5a. The final dev.352 candidate includes the subsequent #1013 audio release at 0b63584a. Reconciled documentation and regenerated the worker without changing the audio policy. Rebuilt the worker and kept v5 writer ownership, failed-save handling and the existing transition marker. No new format or cleanup.
 
 **Combined v5 evidence.** Created eight dev.350 campaigns through the release-source creator (four classes, Normal and Developer). After the Captain briefing, the combined build loaded both primary and portable forms, retained quest and discovery records and the current step, then saved and reopened each primary. Existing Developer campaigns keep their old enrollment. New Developer campaigns use the guided opening.
 

@@ -6,7 +6,7 @@ Preserve the sequence played in the later Normal Mage run. The earlier Ranger re
 
 Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Millhaven Quest Board → Western road observer. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
 
-[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.351, fresh Normal, Nightmare and Developer adventures enroll. Arena remains excluded.
+[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh Normal, Nightmare and Developer adventures enroll. Arena remains excluded.
 
 **Save handoff.** Main a69a4b5a includes the published [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). #1005 retains its slot, checkpoint and external format. Earlier test records refer to v4 only as historical evidence. Existing v5 enrollment persists. Only new Developer adventures receive the new enrollment. No reset or retroactive lesson grants.
 

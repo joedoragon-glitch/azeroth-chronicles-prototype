@@ -225,7 +225,6 @@
         const priority = this.sourcePriority || 1,
           now = ctx.currentTime;
         if (
-          this.voices.size > 38 ||
           !this.allowSfx('gesture:' + name, now, 0.032) ||
           !this.reserveVoice(priority)
         )
@@ -236,11 +235,11 @@
           gain = ctx.createGain();
         osc.buffer = cache.get(name);
         if (osc.playbackRate) osc.playbackRate.value = pitch;
-        gain.gain.value = level * (now - this.lastWarning < 0.4 ? 0.43 : 1);
+        gain.gain.value = level * (this.eventLevel ?? 1) * (now - this.lastWarning < 0.4 ? 0.43 : 1);
         osc.connect(gain);
         gain.connect(this.buses.effects);
         const voice = { osc, gain, bus: 'effects', score: null, priority };
-        this.voices.add(voice);
+        this.trackVoice(voice, now, now + osc.buffer.duration / pitch);
         osc.onended = () => {
           osc.disconnect();
           gain.disconnect();
@@ -369,7 +368,7 @@
       }
       supportsType(type) {
         return (
-          type === 'enemyVfx' ||
+          type === 'enemyVfx' || type === 'companionDeath' ||
           ['heroSkillCast', 'heroProjectileFlight', 'heroCharge', 'heroDisplace'].includes(type) ||
           ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(
             type,
@@ -379,6 +378,9 @@
         );
       }
       allowSfx(key, now, gap) {
+        // A background contact in the preceding frame must not consume the
+        // cooldown of an incoming hit or the selected opponent's response.
+        if (this.eventAttention >= 3) key += ':foreground';
         const last = this.lastSfx[key] ?? -Infinity;
         if (now - last < gap) return false;
         this.lastSfx[key] = now;
@@ -610,8 +612,95 @@
         this.noiseBurst(now + 0.04, 0.14, 0.03, 'highpass', 1900, 0.75);
         this.tone(45, now, 0.16, 0.035, 'triangle', 'effects', 0.004);
       }
+      // Rank only emitted receipts. No world scan, delayed sounds or campaign mutations.
+      effectBatch(events, game) {
+        if (!events.length) return;
+        const now = this.ctx?.currentTime ?? 0;
+        const manual = game.manualHeroTargetZone === game.zoneId ? game.manualHeroTargetId : null;
+        let a = this.attention;
+        if (!a || a.hero !== game.hero || a.zone !== game.zoneId) {
+          a = this.attention = { hero: game.hero, zone: game.zoneId, last: new Map() };
+        }
+        if (a.manual !== manual) {
+          if (a.manual) {
+            a.previous = a.manual;
+            a.changed = now;
+          }
+          a.manual = manual;
+          a.auto = null;
+        }
+        if (!manual) for (const e of events) {
+          if (!(e.automaticBasic && e.target && (e.type === 'heroSkillCast' ||
+              e.type === 'rogueBellBasic'))) continue;
+          a.hits = a.auto === e.target && now - a.hitAt < 2 ? Math.min(3, a.hits + 1) : 1;
+          a.auto = e.target;
+          a.hitAt = now;
+        }
+        const focus = manual || (now - a.hitAt < 2 ? a.auto : null);
+        const crowd = Math.min(1, Math.max(0, ((this.context?.nearbyEngaged || 0) - 3) / 9));
+        const picks = new Map(), batch = [];
+        for (const e of events) {
+          if (e.presentationHandled || (e.skillPresentation && e.type === 'heal')) continue;
+          const source = e.source ?? e.audio?.source;
+          const focused = focus && (source === focus || e.target === focus);
+          const urgent = e.target === 'hero' || e.type === 'warning' || e.type === 'companionDeath' ||
+            e.type === 'death' || e.type === 'gameOver' || e.style === 'cargo' ||
+            (e.dangerous && (!e.target || e.stage === 'windup'));
+          const leader = e.audio?.leader || e.boss || e.captain || e.form === 'ringleader' ||
+            ['boss', 'captain', 'ringleader'].includes(e.tier);
+          const primary = e.actor === 'hero' || source === 'hero' || focused;
+          const special = leader || e.special || e.companionSkill || e.signature ||
+            e.identity?.presentation?.signature || e.type === 'companionSkill' ||
+            e.type === 'petSkill';
+          const rank = urgent ? 4 : primary ? 3 : special ? 2 : 1;
+          const routine = rank === 1 && ['reset', 'hurt', 'heal', 'melee', 'swing', 'projectileLaunch',
+            'projectileImpact', 'enemyVfx', 'meleeReachCue'].includes(e.type);
+          const x = e.sourceX ?? e.fromX ?? e.audio?.x ?? e.x;
+          const y = e.sourceY ?? e.fromY ?? e.audio?.y ?? e.y;
+          const distance = Number.isFinite(x) && Number.isFinite(y)
+            ? Math.hypot(x - game.hero.x, y - game.hero.y) : 0;
+          const near = 1 / (1 + (distance / 520) ** 2);
+          const fade = a.previous && source === a.previous ? Math.max(0, 1 - (now - a.changed) / .6) : 0;
+          let level = routine ? (.28 + .72 * near) * (1 - .32 * crowd) : 1;
+          if (fade) level += (1 - level) * fade;
+          if (focused && !manual && !urgent && e.actor !== 'hero') level = .70 + .09 * a.hits;
+          // One receipt per real treatment, even in a duel. The hero or
+          // focused patient wins over a less informative recipient.
+          const cast = e.audio?.cast;
+          const family = routine && !fade && (crowd || e.type === 'reset')
+            ? [e.type, e.stage, !!e.contact, e.identity?.presentation?.material ||
+                e.material || e.weapon || e.element || e.style || e.skill || e.role].join('/')
+            : null;
+          const last = family && a.last.get(family);
+          const gap = e.type === 'reset' ? .12 : .04 + crowd * .09;
+          if (!cast && last && now - last.time < gap) continue;
+          const key = cast || family;
+          const weight = rank * 10 + near + (e.actor === 'companion' ? .08 : 0) -
+            (last && last.source === source && now - last.time < .8 ? .22 : 0);
+          const item = { e, rank, level, weight, source, family, gap };
+          if (!key) batch.push(item);
+          else if (!picks.has(key) || picks.get(key).weight < weight) picks.set(key, item);
+        }
+        for (const item of picks.values()) batch.push(item);
+        // Keep intentional sequences in event order within each attention tier.
+        batch.sort((x, y) => y.rank - x.rank);
+        try {
+          for (const { e, rank, level, source, family, gap } of batch) {
+            if (family) {
+              if (now - a.last.get(family)?.time < gap) continue;
+              if (a.last.size >= 96) a.last.delete(a.last.keys().next().value);
+              a.last.set(family, { source, time: now });
+            }
+            this.eventAttention = rank;
+            this.eventLevel = level;
+            this.eventReason = e.type;
+            this.effect(e);
+          }
+        } finally {
+          this.eventAttention = this.eventLevel = this.eventReason = undefined;
+        }
+      }
       effect(input) {
-        if (input?.type === 'enemyVfx') return this.enemyExpression(input);
         const previous = this.sourcePriority;
         const type = typeof input === 'string' ? input : input?.type;
         // Narrative events are owned by the campaign. Observe them even if effect
@@ -636,10 +725,10 @@
         }
         this.sourcePriority = ['warning', 'death', 'gameOver'].includes(type)
           ? 3
-          : input?.style === 'cargo'
-            ? 2
-            : 1;
+          : this.eventAttention === 4 ? 3
+          : this.eventAttention >= 2 || input?.actor === 'hero' || input?.style === 'cargo' ? 2 : 1;
         try {
+          if (type === 'enemyVfx') return this.enemyExpression(input);
           return this.renderEffect(input);
         } finally {
           this.sourcePriority = previous;
@@ -986,6 +1075,12 @@
         if (kind === 'guardCast') {
           this.tone(52, now, 0.12, 0.04, 'triangle', 'effects', 0.003);
           this.tone(64, now + 0.045, 0.16, 0.025, 'sine', 'effects', 0.003);
+          return;
+        }
+        if (kind === 'companionDeath') {
+          // Retain the impact timbre with a falling tail distinct from hero defeat.
+          this.noiseBurst(now, .09, .04, 'lowpass', 520, .5);
+          this.sweep(55, 32, now, .3, .034, 'triangle');
           return;
         }
         if (kind === 'bodyHit') {

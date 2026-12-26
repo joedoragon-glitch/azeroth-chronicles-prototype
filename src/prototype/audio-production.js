@@ -152,6 +152,7 @@
         };
       }
       updateProduction(scene) {
+        if (this.production) this.monitorPlayback();
         if (!this.production || !this.ctx || this.paused || this.ctx.state !== 'running') return;
         // Do not attenuate a Succession loss to the routine 22% menu music mix.
         // The successor picker is a narrative moment, not an ordinary settings menu.
@@ -223,7 +224,20 @@
           this.productionIntensity = null;
           this.stepDistance = 0;
         }
+        // An intentionally silent layer is still required. Group identity
+        // alone cannot prove that every member survived interruption.
         const retry = this.productionRetry;
+        if (this.recordedScore?.selectionKey === selectionKey && !retry.pending &&
+            this.recordedScore.voices.some(v => !this.voices.has(v))) {
+          this.countAudio('partialScores');
+          this.stopRecordedScore(0);
+          this.productionIntensity = null;
+        }
+        // Replenish the retry budget only after sustained healthy playback.
+        if (retry?.stableAt && now >= retry.stableAt && this.recordedScore?.selectionKey === selectionKey) {
+          retry.attempts = 0;
+          retry.stableAt = null;
+        }
         // The first selection starts immediately. Transient failures get at most two
         // audio-clock retries (after 1s and 4s); persistent failures stay procedural.
         if (
@@ -249,6 +263,7 @@
               retry.pending = false;
               if (ok && this.recordedScore?.id === spec.id) {
                 this.recordedScore.selectionKey = selectionKey;
+                retry.stableAt = ctx.currentTime + 10;
                 this.productionIntensity = null;
               } else retry.nextAt = ctx.currentTime + (retry.attempts === 1 ? 1 : 4);
               return ok;
