@@ -1,6 +1,6 @@
 # Regional art review for PR 968
 
-## Four Dark Crown corrections · 26 December 2026 · dev.358 candidate
+## Four Dark Crown corrections · 26 December 2026 · dev.360 candidate
 
 The owner approved opening the residential plots in Crownwatch and Ash Refuge. Remove the entire southern Ash beast roost wall and the separate checkpoint with both towers and its dedicated road spur. Preserve the actual fortress-gate quest landmark, the road to it, access after both rescues and Cindermaw’s separate compound. Keep the Ravine overlook and Orc road fort exactly as in dev.357. This replaces the earlier six-site proposal.
 
