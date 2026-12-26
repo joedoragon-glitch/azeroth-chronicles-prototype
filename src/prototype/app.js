@@ -9590,6 +9590,8 @@
       }
       if (n.thornReport) return local(n.name, 'Testigo del camino');
       if (n.id === 'port') return local('Departure point', 'Punto de partida');
+      const site = Campaign.rules.siteNamesEs[region.id]?.[n.id];
+      if (language === 'es' && site) return site;
       return tr(n.name || n.kind || 'Map');
     };
     const s = game.s,
