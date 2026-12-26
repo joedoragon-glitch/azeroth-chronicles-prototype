@@ -8704,7 +8704,7 @@
       : 'Please, stop! I surrender! Don’t loot me. And give the boys a break, will you?\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
     const plea = es
       ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, nos puedes sacar oro y experiencia cada vez que pases por aquí.\n\nNo te estoy sugiriendo que lo hagas.'
-      : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could farm us for gold and XP every time you pass through here.\n\nThat wasn’t a suggestion.';
+      : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could grind us for gold and XP every time you pass through here.\n\nThat wasn’t a suggestion.';
     openMenu(title, insist ? plea : offer, [
       action(es ? 'Está bien. Trato hecho.' : 'All right. Deal.', accept),
       insist ? action(es ? 'Te dejo vivir. Me voy en la carreta.' : 'You can live. I’ll take the wagon.', refuse)
