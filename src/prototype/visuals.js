@@ -4213,9 +4213,9 @@
       guard = !!e.guard && !builder,
       ink = '#292629',
       cream = guard ? '#e7debf' : '#f0e1be',
-      metal = guard ? (ranged ? '#b68a60' : '#a5b8ad') : ranged ? '#9eb6b4' : '#d5a34a',
-      shade = guard ? (ranged ? '#744737' : '#506569') : ranged ? '#52676b' : '#88562b',
-      light = guard ? '#efe2bb' : ranged ? '#e9eddc' : '#fbe2a2',
+      metal = guard ? '#cad6dc' : ranged ? '#9eb6b4' : '#d5a34a',
+      shade = guard ? '#576478' : ranged ? '#52676b' : '#88562b',
+      light = guard ? '#fcf9e8' : ranged ? '#e9eddc' : '#fbe2a2',
       gem = guard ? (ranged ? '#87d2b3' : '#ffb764') : ranged ? '#e06261' : '#2ebd97',
       dark = guard ? (ranged ? '#38574c' : '#914026') : ranged ? '#82393c' : '#235848';
     function path(d, f, w = 0.65, k = ink) {
@@ -4537,12 +4537,30 @@
       stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
     }
     if (guard) {
-      for(const d of [-1,1]){
-        ctx.save();ctx.scale(d,1);
-        path(()=>{ctx.moveTo(3,-18);ctx.lineTo(10,-21);ctx.lineTo(14,-15);ctx.lineTo(9,-12);ctx.closePath()},shade,1);
-        stroke(()=>{ctx.moveTo(5,-17);ctx.lineTo(10,-19);ctx.lineTo(13,-15)},metal,2);
+      // Raised silver shoulders with a dark return under the rim.
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        path(() => {
+          ctx.moveTo(3, -18); ctx.quadraticCurveTo(12, -25, 15, -14);
+          ctx.lineTo(9, -12); ctx.closePath();
+        }, shade, 1);
+        path(() => {
+          ctx.moveTo(4, -18); ctx.quadraticCurveTo(11, -23, 14, -16);
+          ctx.lineTo(8, -14.5); ctx.closePath();
+        }, metal, 0);
+        stroke(() => {ctx.moveTo(6,-18);ctx.lineTo(10,-19);}, light, 1.35);
         ctx.restore();
       }
+      path(() => {
+        ctx.moveTo(-7,-16); ctx.lineTo(0,-14); ctx.lineTo(7,-16);
+        ctx.lineTo(5,-9); ctx.lineTo(0,-6); ctx.lineTo(-5,-9); ctx.closePath();
+      }, shade, 1);
+      path(() => {
+        ctx.moveTo(-6,-15); ctx.lineTo(0,-13); ctx.lineTo(6,-15);
+        ctx.lineTo(4,-12); ctx.lineTo(0,-8); ctx.lineTo(-4,-10); ctx.closePath();
+      }, metal, 0);
+      stroke(() => {ctx.moveTo(-5,-14);ctx.lineTo(-2,-12);},light,1.25);
     }
     if (!builder) jewel(0, -11, 2.1);
     ctx.translate(0, -31);
@@ -4689,15 +4707,43 @@
         0.45,
       );
     }
-    if (guard){
-      path(()=>{ctx.moveTo(-10,-4);ctx.quadraticCurveTo(-9,-12,0,-12);ctx.quadraticCurveTo(9,-12,10,-4);ctx.lineTo(4,-6);ctx.lineTo(0,-4);ctx.lineTo(-4,-6);ctx.closePath()},shade,1);
-      stroke(()=>{ctx.moveTo(-9,-6);ctx.lineTo(-4,-8);ctx.lineTo(0,-6);ctx.lineTo(5,-8);ctx.lineTo(9,-6)},metal,2.3);
-      if (ranged) {
-        stroke(()=>{ctx.moveTo(-8,-6);ctx.quadraticCurveTo(-13,-7,-13,-14);ctx.lineTo(-8,-10)},metal,2.5);
-      } else {
-        path(()=>{ctx.moveTo(-3,-11);ctx.lineTo(0,-15);ctx.lineTo(3,-11);ctx.lineTo(0,-6);ctx.closePath()},metal);
-      }
-      jewel(0,-8.3,1.7);
+    if (guard && ranged) {
+      // Turn the felt brim up at the pin. Sweep the plume away from the bow.
+      path(() => {
+        ctx.moveTo(-10,-6); ctx.lineTo(-7,-15); ctx.quadraticCurveTo(0,-18,7,-14);
+        ctx.lineTo(10,-5); ctx.closePath();
+      }, '#48394f', 1);
+      stroke(() => { ctx.moveTo(-8,-10); ctx.lineTo(8,-8); }, metal, 2);
+      path(() => {
+        ctx.moveTo(-16,-12); ctx.quadraticCurveTo(-5,-7,15,-6);
+        ctx.quadraticCurveTo(13,-2,-6,-4.8); ctx.quadraticCurveTo(-14,-5,-16,-12);
+      }, '#604c66', 1.1);
+      stroke(() => {ctx.moveTo(-13,-10);ctx.quadraticCurveTo(-6,-6,13,-5);}, '#d5b875', 1);
+      path(() => {
+        ctx.moveTo(-9,-8); ctx.quadraticCurveTo(-6,-22,-24,-21);
+        ctx.lineTo(-20,-18); ctx.lineTo(-22,-18); ctx.lineTo(-16,-14); ctx.lineTo(-18,-14);
+        ctx.quadraticCurveTo(-12,-12,-9,-8);
+      }, '#318679', .8);
+      stroke(() => {ctx.moveTo(-10,-10);ctx.quadraticCurveTo(-12,-18,-21,-20);}, '#b4e2c5', 1);
+      jewel(-9,-9,2.2);
+    } else if (guard) {
+      // High comb and swept brim of a silver morion.
+      path(() => {
+        ctx.moveTo(-10,-5); ctx.quadraticCurveTo(-9,-14,-2,-15);
+        ctx.lineTo(-3,-18); ctx.quadraticCurveTo(8,-15,10,-5); ctx.closePath();
+      }, shade, 1);
+      path(() => {
+        ctx.moveTo(-9,-6); ctx.quadraticCurveTo(-9,-13,-2,-14);
+        ctx.lineTo(1,-6); ctx.closePath();
+      }, metal, 0);
+      stroke(() => {ctx.moveTo(-7,-9);ctx.lineTo(-5,-12);}, light, 1.6);
+      stroke(() => {ctx.moveTo(-1,-16);ctx.quadraticCurveTo(3,-13,3,-7);},metal,1.5);
+      path(() => {
+        ctx.moveTo(-13,-9);ctx.quadraticCurveTo(0,-5,13,-9);
+        ctx.quadraticCurveTo(10,-4,0,-4);ctx.quadraticCurveTo(-10,-4,-13,-9);
+      },metal,1);
+      stroke(() => {ctx.moveTo(-10,-8);ctx.lineTo(-3,-7);},light,1);
+      jewel(0,-6.5,1.65);
     }
     ctx.restore();
 
@@ -5279,9 +5325,9 @@
             1,
           );
           fillOval(-2, -29, 7, 7, '#fff4d2', 0.08);
-          if (e.guard) {
-            const rim=e.ranged?'#c5966a':'#afbeb2',field=e.ranged?'#654137':'#405155',stone=e.ranged?'#87d2b3':'#ffb764';
-            ctx.save();ctx.translate(-13,-8);ctx.scale(e.ranged ? 0.75 : 1,1);
+          if (e.guard && !e.ranged) {
+            const rim='#cbd7db', field='#405064', stone='#ffb764';
+            ctx.save();ctx.translate(-13,-8);
             poly([[-6,-7],[0,-10],[6,-7],[5,4],[0,10],[-5,4]],'#292629');
             fillPoly([[-5,-6],[0,-9],[5,-6],[4,4],[0,9],[-4,4]],rim);
             fillPoly([[-4,-5],[0,-7],[4,-5],[3,3],[0,7],[-3,3]],field);
@@ -8151,195 +8197,388 @@
         '#b595b7',
       );
     }
-    function lifebinderJewelry() {
-      const gilt='#cfa664', bright='#f5da91', violet='#ae85c5';
-      function stone(x,y,r){
-        ctx.save();ctx.translate(x,y);ctx.scale(r,r);
-        fillPoly([[0,-1],[.88,-.35],[.7,.7],[0,1],[-.8,.6],[-.94,-.38]],'#5a396d');
-        fillPoly([[0,-1],[.88,-.35],[0,.55],[-.94,-.38]],violet);
-        fillPoly([[0,-1],[-.94,-.38],[-.12,-.08]],'#fff2df');
-        ctx.restore();
+    function drawLifebinder() {
+      const I='#211e29', B='#f2e3bb', S='#b59b78', G='#d7a14c', P='#584267', D='#362b47', L='#92759d';
+      ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+      function art(trace, fill, width = 1, edge = I) {
+        ctx.beginPath(); trace();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (width) { ctx.strokeStyle = edge; ctx.lineWidth = width; ctx.stroke(); }
       }
-      line([[-16,-45],[-12,-39],[0,-36],[12,-39],[16,-45]],gilt,1.05);
-      line([[-3,-43],[0,-49],[3,-43]],'#ad91af',1);
-      oval(-9,-40,2.6,2.7,gilt);stone(-9,-40,2.1);
-      for(const d of [-1,1]){
-        oval(3.45*d,-30,3.25,3.24,'#302831');
-        stone(3.45*d,-30,2.36);
-        line([[d*7.1,-32],[d*6,-34],[d*2,-34.3]],bright,.95);
-        line([[d*5,-24],[d*5.8,-26]],gilt,1);
+      function dot(x, y, r, c){ctx.beginPath();ctx.arc(x, y, r, 0, Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+      function gem(x, y, r){
+        ctx.save();ctx.translate(x, y);ctx.scale(r, r);
+        art(() => {
+          ctx.moveTo(-1, -.3);
+          ctx.lineTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(1, -.25);
+          ctx.lineTo(.68, .76);
+          ctx.lineTo(-.1, 1);
+          ctx.lineTo(-.88, .55);
+          ctx.closePath();
+        }, '#5b327e', .22);
+        art(() => {
+          ctx.moveTo(-1, -.3);
+          ctx.lineTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(1, -.25);
+          ctx.lineTo(0, .52);
+          ctx.closePath();
+        }, '#a96bd0', 0);
+        art(() => {
+          ctx.moveTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(.06, -.2);
+          ctx.lineTo(-.74, -.27);
+          ctx.closePath();
+        }, '#ecd0ff', 0);
+        art(() => {
+          ctx.moveTo(1, -.25);
+          ctx.lineTo(.65, .7);
+          ctx.lineTo(0, .52);
+          ctx.closePath();
+        }, '#d091eb', 0);ctx.restore()
       }
-      fillPoly([[-1.1,-26],[0,-28],[1.1,-26]],'#40373a');
-      line([[-4.5,-24],[0,-23],[4.5,-24]],'#3e3234',2.7);
-      for (const x of [-3, -1, 1, 3]) {
-        ctx.fillStyle = x === 3 ? bright : '#fff3ce';
-        ctx.fillRect(x - .76, -24.3 + (.7 - Math.abs(x) * .24), 1.52, 1.8);
+      function boneLink(x, y, u, v, r){
+        let angle=Math.atan2(v-y, u-x), len=Math.hypot(v-y, u-x);
+        ctx.save();ctx.translate(x, y);ctx.rotate(angle);ctx.scale(len/10, r);
+        art(() => {
+          ctx.moveTo(0, -2);
+          ctx.quadraticCurveTo(4, -.6, 9, -1.9);
+          ctx.quadraticCurveTo(12, -2, 11, 0);
+          ctx.quadraticCurveTo(12, 2, 9, 2);
+          ctx.quadraticCurveTo(5, .5, 0, 2);
+          ctx.quadraticCurveTo(-2, 2, -1, 0);
+          ctx.quadraticCurveTo(-2, -2, 0, -2);
+          ctx.closePath();
+        }, B, .85);
+        art(() => {
+          ctx.moveTo(0, 1);
+          ctx.quadraticCurveTo(5, 0, 10, .8);
+          ctx.lineTo(10, 1.6);
+          ctx.quadraticCurveTo(5, .7, 0, 1.6);
+          ctx.closePath();
+        }, S, 0);ctx.restore()
       }
-      line([[-6,-17],[0,-15],[6,-17]],gilt,1.2);
-      oval(0,-15,2.5,2.5,gilt);stone(0,-15,2);
-      line([[-25,-7],[-18,-8],[-11,-7]],gilt,1);
-      fillPoly([[-18,-6],[-14,-1],[-18,5],[-22,-1]],'#43344d');
-      stone(-18,-1,2.9);
-      line([[19,-28],[24,-27]],gilt,2);
-      line([[20,-31],[24,-33],[29,-34]],'#fff5d3',1.2);
-      line([[19,-22],[21,-22]],bright,1);
-    }
-    function skeletonBody(ceremonial = false) {
-      if (ceremonial)
-        shaped('#574e62', () => {
-          ctx.moveTo(-11, -20);
-          ctx.quadraticCurveTo(-19, -13, -20, 10);
-          ctx.quadraticCurveTo(-11, 13, -5, 8);
-          ctx.lineTo(5, 8);
-          ctx.quadraticCurveTo(15, 14, 20, 10);
-          ctx.quadraticCurveTo(19, -13, 10, -20);
-        });
-      for (const side of [-1, 1]) {
-        const x = side * 6;
-        line(
-          [
-            [x, 0],
-            [side * 8, 8],
-            [side * 8, 14],
-          ],
-          '#9e9d88',
-          4.3,
-        );
-        line(
-          [
-            [x, 0],
-            [side * 7, 8],
-            [side * 7, 14],
-          ],
-          bone,
-          2.7,
-        );
-        oval(side * 8, 8, 2.7, 2.5, bone);
-        shaped(bone, () => {
-          ctx.moveTo(side * 5, 13);
-          ctx.lineTo(side * 9, 13);
-          ctx.lineTo(side * 13, 16);
-          ctx.quadraticCurveTo(side * 9, 19, side * 4, 17);
-        });
-        for (let i = 0; i < 3; i++)
-          line(
-            [
-              [side * (8 + i * 1.4), 15],
-              [side * (9 + i * 1.4), 17],
-            ],
-            '#8b8d7d',
-            0.65,
-          );
-        line(
-          [
-            [side * 7, -17],
-            [side * 13, -9],
-            [side * 15, -1],
-          ],
-          '#a6a58e',
-          4,
-        );
-        line(
-          [
-            [side * 7, -17],
-            [side * 12, -9],
-            [side * 14, -1],
-          ],
-          bone,
-          2.6,
-        );
-        oval(side * 12, -9, 2.2, 2.2, bone);
-        grip(side * 15, -1, bone);
+      // A short split mantle opens over the pelvis.
+      art(() => {
+        ctx.moveTo(-14, -16);
+        ctx.quadraticCurveTo(-12, -2, -23, 11);
+        ctx.lineTo(-10, 9);
+        ctx.lineTo(-7, 12);
+        ctx.lineTo(1, 8);
+        ctx.lineTo(12, 12);
+        ctx.lineTo(18, 9);
+        ctx.quadraticCurveTo(11, -1, 12, -18);
+        ctx.closePath();
+      }, D, 1.4);
+      art(() => {
+        ctx.moveTo(-11, -11);
+        ctx.lineTo(-15, 7);
+        ctx.lineTo(-9, 5);
+        ctx.lineTo(-5, 9);
+        ctx.lineTo(-3, -4);
+        ctx.moveTo(7, -9);
+        ctx.lineTo(10, 6);
+        ctx.lineTo(15, 9);
+        ctx.lineTo(10, -12);
+      }, P, 0);
+      for(const t of [-1, 1]){
+        ctx.save();ctx.scale(t, 1);
+        boneLink(3, 0, 9, 6, 1.12);boneLink(9, 7, 10, 15, .95);
+        dot(9, 6, 2.6, I);dot(9, 6, 1.8, G);
+        art(() => {
+          ctx.moveTo(8, 13);
+          ctx.lineTo(12, 13);
+          ctx.lineTo(12, 15);
+          ctx.lineTo(16, 17);
+          ctx.quadraticCurveTo(17, 19, 14, 19);
+          ctx.lineTo(8, 19);
+          ctx.closePath();
+        }, B);
+        art(() => {
+          ctx.moveTo(10, 17);
+          ctx.lineTo(10, 19);
+          ctx.moveTo(12, 17);
+          ctx.lineTo(12, 19);
+          ctx.moveTo(14, 17);
+          ctx.lineTo(14, 19);
+        }, null, .6);
+        ctx.restore()
       }
-      oval(0, 0, 7, 4, bone);
-      oval(0, -0.7, 3, 1.4, '#6b766a');
-      line(
-        [
-          [0, -21],
-          [0, -1],
-        ],
-        '#a8a68d',
-        4,
-      );
-      for (const y of [-17, -12, -7]) {
-        shaped(
-          bone,
-          () => {
-            ctx.moveTo(0, y - 2);
-            ctx.bezierCurveTo(-12, y - 5, -12, y + 4, 0, y + 4);
-            ctx.bezierCurveTo(12, y + 4, 12, y - 5, 0, y - 2);
-          },
-          0.8,
-        );
-        line(
-          [
-            [-6, y],
-            [0, y + 2],
-            [6, y],
-          ],
-          '#7f8979',
-          1,
-        );
+      art(() => {
+        ctx.moveTo(-7, -3);
+        ctx.quadraticCurveTo(0, 0, 7, -3);
+        ctx.lineTo(6, 2);
+        ctx.lineTo(1, 5);
+        ctx.lineTo(-5, 3);
+        ctx.closePath();
+      }, B);
+      art(() => {
+        ctx.moveTo(-7, -5);
+        ctx.lineTo(6, -5);
+        ctx.lineTo(7, -1);
+        ctx.lineTo(-6, 0);
+        ctx.closePath();
+      }, P);
+      art(() => {
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(2, -4);
+        ctx.lineTo(2, -1);
+        ctx.lineTo(-3, -1);
+        ctx.closePath();
+      }, G, .6);
+      boneLink(-1, -24, 0, -4, 1.28);
+      art(() => {
+        ctx.moveTo(-3, -19);
+        ctx.lineTo(1, -19);
+        ctx.moveTo(-3, -17);
+        ctx.lineTo(1, -17);
+      }, null, .8, S);
+      for(let j=0;j<3;j++){
+        ctx.save();ctx.translate(-.6, -14+3.7*j);ctx.scale(1-j*.14, 1);
+        art(() => {
+          ctx.moveTo(-9, -2);
+          ctx.quadraticCurveTo(-4, -2, 0, 0);
+          ctx.quadraticCurveTo(4, -2, 9, -2);
+          ctx.quadraticCurveTo(8, 2, 1, 3);
+          ctx.lineTo(0, 2);
+          ctx.lineTo(-1, 3);
+          ctx.quadraticCurveTo(-9, 2, -9, -2);
+          ctx.closePath();
+        }, B, .9);
+        ctx.restore()
       }
-      line(
-        [
-          [-8, -18],
-          [0, -21],
-          [8, -18],
-        ],
-        bone,
-        2.2,
-      );
-      skull(0, -30, 9);
-      line(
-        [
-          [-4, -23],
-          [4, -23],
-        ],
-        '#918f79',
-        0.8,
-      );
-      if (ceremonial) {
-        tricornHat(-39);
-        softPoly(
-          [
-            [-11, -20],
-            [-17, -17],
-            [-16, -7],
-            [-9, -9],
-          ],
-          '#81738a',
-          2,
-        );
-        line(
-          [
-            [-15, -17],
-            [-12, -9],
-          ],
-          '#d2bc85',
-          1.3,
-        );
-        line(
-          [
-            [20, -32],
-            [20, 16],
-          ],
-          '#947956',
-          3,
-        );
-        shaped(bone, () => {
-          ctx.moveTo(19, -31);
-          ctx.quadraticCurveTo(30, -39, 36, -33);
-          ctx.quadraticCurveTo(26, -31, 25, -23);
-          ctx.lineTo(20, -24);
-        });
-        grip(18, -2, bone);
-        shield(-18, 0, '#766b66');
-      } else {
-        if (e.ranged) bow(17, -7);
-        else sword(15, -9);
-        grip(15, 0, bone);
+      boneLink(-10, -16, -15, -8, 1.05);boneLink(10, -16, 16, -8, 1.1);boneLink(16, -8, 24, -12, .92);
+      art(() => {
+        ctx.moveTo(-17, -13);
+        ctx.lineTo(-13, -20);
+        ctx.quadraticCurveTo(-1, -15, 10, -21);
+        ctx.lineTo(15, -15);
+        ctx.lineTo(11, -12);
+        ctx.lineTo(3, -15);
+        ctx.lineTo(0, -12);
+        ctx.lineTo(-9, -15);
+        ctx.closePath();
+      }, P, 1.2);
+      art(() => {
+        ctx.moveTo(-15, -14);
+        ctx.lineTo(-12, -18);
+        ctx.lineTo(-1, -14);
+        ctx.lineTo(10, -19);
+        ctx.lineTo(13, -15);
+      }, null, 1.3, G);
+      dot(-1, -14, 2.65, G);gem(-1, -14, 1.94);
+      // Ash haft and swept bone blade.
+      ctx.save();ctx.translate(23, -10);ctx.rotate(.115);
+      art(() => {
+        ctx.moveTo(-1.5, 28);
+        ctx.lineTo(-1.5, -24);
+        ctx.lineTo(1.5, -24);
+        ctx.lineTo(1.5, 28);
+        ctx.closePath();
+      }, '#835535');
+      art(() => {
+        ctx.moveTo(0, 26);
+        ctx.lineTo(0, 8);
+        ctx.moveTo(0, -5);
+        ctx.lineTo(0, -19);
+      }, null, .85, G);
+      art(() => {
+        ctx.moveTo(-2, -22);
+        ctx.quadraticCurveTo(5, -32, 17, -26);
+        ctx.quadraticCurveTo(8, -26, 3, -15);
+        ctx.lineTo(-2, -16);
+        ctx.closePath();
+      }, B, 1.3);
+      art(() => {
+        ctx.moveTo(-1, -18);
+        ctx.quadraticCurveTo(7, -26, 13, -26);
+        ctx.quadraticCurveTo(7, -24, 3, -16);
+        ctx.closePath();
+      }, S, 0);
+      art(() => {
+        ctx.moveTo(-2, -18);
+        ctx.lineTo(3, -18);
+        ctx.lineTo(2, -14);
+        ctx.lineTo(-2, -14);
+        ctx.closePath();
+      }, G, .9);dot(0, -16, 1.35, D);
+      art(() => {
+        ctx.moveTo(-4, -3);
+        ctx.quadraticCurveTo(-4, -6, 1, -5);
+        ctx.lineTo(3, -4);
+        ctx.lineTo(3, 2);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-4, 1);
+        ctx.closePath();
+      }, B);
+      art(() => {
+        ctx.moveTo(0, -2);
+        ctx.lineTo(3, -2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(3, 0);
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -3);
+      }, null, .85);
+      ctx.restore();
+      // Shield in a three-quarter view.
+      ctx.save();ctx.translate(-16, -3);ctx.rotate(-.16);
+      art(() => {
+        ctx.moveTo(-10, -8);
+        ctx.lineTo(0, -12);
+        ctx.lineTo(9, -8);
+        ctx.lineTo(8, 3);
+        ctx.quadraticCurveTo(7, 9, 0, 14);
+        ctx.quadraticCurveTo(-9, 9, -10, 1);
+        ctx.closePath();
+      }, G, 1.35);
+      art(() => {
+        ctx.moveTo(-8, -7);
+        ctx.lineTo(0, -10);
+        ctx.lineTo(7, -7);
+        ctx.lineTo(6, 3);
+        ctx.quadraticCurveTo(4, 9, 0, 11);
+        ctx.quadraticCurveTo(-7, 6, -8, 0);
+        ctx.closePath();
+      }, D, .85);
+      art(() => {
+        ctx.moveTo(0, -9);
+        ctx.lineTo(-7, -6);
+        ctx.lineTo(-6, 1);
+        ctx.lineTo(0, 9);
+        ctx.closePath();
+      }, P, 0);
+      art(() => {
+        ctx.moveTo(-6, -5);
+        ctx.lineTo(0, -1);
+        ctx.lineTo(5, -5);
+        ctx.moveTo(-5, 2);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(4, 2);
+      }, null, 1.1, G);
+      art(() => {
+        ctx.moveTo(0, -7);
+        ctx.lineTo(4, -1);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(-4, -1);
+        ctx.closePath();
+      }, G, .85);gem(0, -1, 2.4);ctx.restore();
+      // Tilted temple and a rising corner to the grin.
+      ctx.save();ctx.translate(-1, -31);ctx.rotate(-.105);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.quadraticCurveTo(-7, -14, 8, -10);
+        ctx.quadraticCurveTo(15, -8, 12, 1);
+        ctx.lineTo(10, 4);
+        ctx.lineTo(8, 5);
+        ctx.lineTo(7, 10);
+        ctx.quadraticCurveTo(1, 13, -7, 10);
+        ctx.lineTo(-8, 6);
+        ctx.lineTo(-12, 4);
+        ctx.quadraticCurveTo(-15, 0, -12, -6);
+        ctx.closePath();
+      }, B, 1.45);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-8, -4);
+        ctx.lineTo(-9, 1);
+        ctx.lineTo(-6, 4);
+        ctx.lineTo(-11, 3);
+        ctx.lineTo(-13, 0);
+        ctx.closePath();
+      }, S, 0);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-8, -7);
+        ctx.lineTo(-10, -2);
+        ctx.lineTo(-9, 2);
+        ctx.lineTo(-12, 1);
+        ctx.closePath();
+      }, G, .65);
+      art(() => {
+        ctx.moveTo(-9, -4);
+        ctx.quadraticCurveTo(-6, -6, -1, -3);
+        ctx.quadraticCurveTo(0, 3, -5, 3);
+        ctx.quadraticCurveTo(-10, 3, -9, -4);
+        ctx.closePath();
+        ctx.moveTo(2, -3);
+        ctx.quadraticCurveTo(7, -6, 11, -4);
+        ctx.quadraticCurveTo(11, 2, 6, 2);
+        ctx.quadraticCurveTo(2, 2, 2, -3);
+        ctx.closePath();
+      }, I, .8);
+      gem(-5, -.9, 2.82);gem(6, -1.35, 2.66);
+      art(() => {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-1.6, 3);
+        ctx.lineTo(.4, 2.6);
+        ctx.lineTo(2, 3);
+        ctx.closePath();
+      }, I, .42);
+      art(() => {
+        ctx.moveTo(-8, 4);
+        ctx.quadraticCurveTo(0, 7, 9, 3);
+        ctx.lineTo(7, 8);
+        ctx.quadraticCurveTo(0, 12, -6, 8);
+        ctx.closePath();
+      }, I, .9);
+      for(let i=-3;i<=3;i++){
+        ctx.save();ctx.translate(.6+i*2, 6.05-i*i*.162-i*.09);ctx.rotate(-i*.13);
+        art(() => {
+          ctx.moveTo(-.8, 0);
+          ctx.lineTo(.85, 0);
+          ctx.lineTo(.7, 2.6);
+          ctx.lineTo(-.75, 2.6);
+          ctx.closePath();
+        }, i===-2||i===3?G:'#fff2ce', 0);ctx.restore()
       }
+      art(() => {
+        ctx.moveTo(-10, -5);
+        ctx.quadraticCurveTo(-4, -6, -2, -4);
+        ctx.moveTo(3, -5);
+        ctx.lineTo(9, -6);
+      }, null, 1.25, G);
+      // Three turned corners, folded felt, pinned stone.
+      art(() => {
+        ctx.moveTo(-19, -15);
+        ctx.lineTo(-8, -11);
+        ctx.quadraticCurveTo(-4, -13, 0, -20);
+        ctx.quadraticCurveTo(4, -14, 9, -12);
+        ctx.lineTo(19, -16);
+        ctx.quadraticCurveTo(19, -8, 13, -6);
+        ctx.quadraticCurveTo(-1, -3, -14, -6);
+        ctx.quadraticCurveTo(-19, -8, -19, -15);
+        ctx.closePath();
+      }, D, 1.5);
+      art(() => {
+        ctx.moveTo(-15, -11);
+        ctx.lineTo(-7, -8);
+        ctx.lineTo(0, -17);
+        ctx.lineTo(7, -9);
+        ctx.lineTo(16, -13);
+        ctx.lineTo(13, -7);
+        ctx.quadraticCurveTo(0, -5, -13, -7);
+        ctx.closePath();
+      }, P, 0);
+      art(() => {
+        ctx.moveTo(-17, -12);
+        ctx.lineTo(-12, -7);
+        ctx.quadraticCurveTo(0, -4, 13, -7);
+        ctx.lineTo(17, -13);
+        ctx.moveTo(-5, -11);
+        ctx.lineTo(0, -17);
+        ctx.lineTo(5, -11);
+      }, null, 1.15, G);
+      art(() => {
+        ctx.moveTo(-1, -13);
+        ctx.lineTo(0, -15);
+        ctx.lineTo(2, -11);
+        ctx.closePath();
+      }, L, 0);
+      dot(-10, -9, 3.4, I);dot(-10, -9, 2.83, G);gem(-10, -9, 2.05);
+      ctx.restore();ctx.restore();
     }
     function scorpionBody(minister = false, young = false) {
       const shell = minister ? '#986755' : e.ranged ? '#936d67' : '#ad8065',
@@ -26510,8 +26749,7 @@
           dragon();
           break;
         case 'crypt':
-          skeletonBody(true);
-          lifebinderJewelry();
+          drawLifebinder();
           break;
         case 'archive':
           spectralScholar();
