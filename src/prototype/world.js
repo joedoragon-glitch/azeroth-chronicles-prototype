@@ -994,6 +994,18 @@
         Object.assign(unit, game.safe(unit.x, unit.y, z.id));
     }
   }
+  // Move only the two decorative posts whose feet still straddle paving at 75%.
+  // Visited v4 regions skip the original outdoor pass, so finish them here too.
+  function finishFrontierPosts(z) {
+    if (z.id !== 'frontier' || z.regionalWorks !== 1) return z;
+    for (const p of z.props) {
+      if (p.structure !== 'watchpost' || !p.decorative || p.r) continue;
+      if (p.id === 'frontier-layout-route-inspection-spur-55') p.x = 2700;
+      if (p.id === 'frontier-layout-roadworks-yard-22') Object.assign(p, { x: 1310, y: 580 });
+    }
+    z.regionalWorks = 2;
+    return z;
+  }
   function finishOutdoor(z, game) {
     finishWatchhouse(z, game);
     if (z.id === 'march' && z.watchhousePondVersion !== 2) {
@@ -1009,7 +1021,8 @@
     }
     const plan = outdoorWorks[z.id];
     if (z.id === 'vale' && game.constructor.rules.greenwoodLayout?.version !== 2) return z;
-    if (!plan || z.regionalWorks || !Array.isArray(z.props)) return z;
+    if (!plan || !Array.isArray(z.props)) return z;
+    if (z.regionalWorks) return finishFrontierPosts(z);
     const copy = value => JSON.parse(JSON.stringify(value));
     const removed = new Set(plan.props.remove);
     const edits = new Map(plan.props.edit);
@@ -1070,7 +1083,7 @@
       game.crownHabitat(z);
     }
     z.regionalWorks = 1;
-    return z;
+    return finishFrontierPosts(z);
   }
   // Keep the original generation anchor so a transport move cannot
   // reroll houses, forest obstacles and coastal sites on fresh campaigns.

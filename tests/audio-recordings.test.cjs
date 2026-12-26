@@ -276,10 +276,21 @@ const assert = require('node:assert/strict'),
   console.log('PASS pause/resume and dispose during pending decode cannot start stale sounds');
 
   const priority = audio();
+  // The shared cast warning now uses one filtered noise burst.
+  priority.ctx.createBiquadFilter = () => ({ ...priority.ctx.createGain(), Q: { value: 0 } });
+  priority.ctx.createBuffer = (numberOfChannels, length, sampleRate) => {
+    const channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+    return { numberOfChannels, length, sampleRate, getChannelData: (i) => channels[i] };
+  };
   for (let i = 0; i < 60; i++) priority.tone(60, 1, 0.1, 0.03, 'sine', 'effects');
   assert.equal(priority.voices.size, 60);
   priority.effect('warning');
-  assert.equal(priority.voices.size, 62);
+  assert.equal(priority.voices.size, 61);
+  const firstWarning = [...priority.voices].find((v) => v.priority === 3);
+  assert.equal(firstWarning.filter.type, 'bandpass');
+  assert(firstWarning.osc.buffer.getChannelData(0).some((v) => v !== 0));
+  priority.effect('warning');
+  assert.equal(priority.voices.size, 61, 'simultaneous warnings share one intake');
   for (let i = 0; i < 20; i++) {
     priority.ctx.currentTime += 0.4;
     priority.effect('warning');
@@ -287,6 +298,7 @@ const assert = require('node:assert/strict'),
   assert.equal(priority.voices.size, 64);
   assert([...priority.voices].some((v) => v.priority === 3));
   priority.dispose();
+  assert.equal(priority.voices.size, 0);
   a.dispose();
   delayed.dispose();
   store.dispose();

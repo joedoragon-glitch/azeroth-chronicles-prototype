@@ -1,6 +1,6 @@
 # Rogue / Pícara — rank progression and stacking integration (29 October 2026)
 
-> **14 December 2026 — B1 numerical balance supersession (unmerged candidate).** The owner explicitly reopened the Rogue's balance after reviewing duration, cooldown and rank progression and delegated generous numerical tuning. Preserve the existing eight skills, identity, independent stacking, Charm, v4 saves and 0.65s charge preparation; defer active-effect indicators. [Issue #602 B1 specification](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) is the new numerical authority for the candidate. Older numerical preservation and deferral instructions below are historical, not instructions to undo B1. No merge, release, tested balance or device acceptance is implied.
+> **Balance handoff.** The [December B1 decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) reopened numerical tuning. [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. Preserve independent song stacking, Charm and v4 compatibility. Use the [Rogue handoff](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md) for subsequent changes and open review. The November freeze and original candidate status below are historical.
 
 **Game:** So I Became the Dark Lord's Problem. **Related issue:** #602.
 **Scope:** Gameplay-ranked effects and instructor/journal verification. No artwork, names, graphics-engine or companion-navigation changes. No assumption that an unmerged draft is current release behavior.
@@ -8,7 +8,7 @@
 ## Integration decision
 
 - **PR #606 is merged** and owns the additive stacking contract across Rogue songs, Wither/Mending, enemy debuffs, and two legal music stations. Preserve its independent live cast records and natural expirations. Unlike the older nonstacking implementation, a legitimately achieved normal + charged or repeated cast may contribute for its own remaining duration.
-- **PR #603 remains an unmerged, earlier, Skill-1-only alternative.** Its +5%/+7% original-rank intent is already incorporated more broadly by #606; do **not** reapply its obsolete family names or strongest-only changes. The gameplay integration uses #606's actual current mainline structures.
+- **PR #603 closed without merging. It was an earlier Skill-1-only alternative.** Its +5%/+7% original-rank intent is already incorporated more broadly by #606; do **not** reapply its obsolete family names or strongest-only changes. The gameplay integration uses #606's actual current mainline structures.
 - **PR #604** separately verified the English/Spanish instructor, Rank-8 and Skill Journal flows. Its three test files are integrated here without merging that draft independently.
 - PR #555 (Rogue canon/docs), #531 (jingle art/diagnostics), and other non-Rogue engine work remain independent. The rank work does not change their files or override their publication gates.
 

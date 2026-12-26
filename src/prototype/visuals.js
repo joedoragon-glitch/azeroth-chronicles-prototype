@@ -1100,6 +1100,7 @@
      D(x,y,16,5,'#c55829')
      for(let i of [-9,0,8]){let d=x+i;P([d-6,y,d-8,y-10,d-3,y-8,d+2,y-(i?18:25),d+7,y-9,d+4,y],i?'#de7130':'#ffc659',null)}
      D(x,y-2,9,3,'#ffdc74')}
+     if(a==='pay'&&k===2&&e.id==='ironroot-life-stonecross-0')c.scale(.65,.65)
      D(0,3,a==='mine'?95:a==='gate'?66:45,10,'#1f281e60')
      if(a==='gate'){
      const oak='#b29662',beam='#8d724b',light='#d5b884'
@@ -1412,10 +1413,19 @@
   }
   // World-space artwork proportion is presentation-only, shared by procedural
   // fallbacks and registered sprites. Never change gameplay/interaction reach here.
+  const mountedPatrolScale = 0.8;
+  // Presentation only. Keep the outbound NPC as the sole travel and arrival anchor.
+  const caravanScenery = [
+    { id: 'ironroot-pack-1', x: 3100, y: 347 },
+    { id: 'ironroot-pack-2', x: 3140, y: 210 },
+  ].map(p => ({ ...p, structure: 'pack-camel', decorative: true, r: 0 }));
+
   function featureScale(e) {
     if (!e || e.interactionOnly) return 1;
     const type = e.renderKind;
     const structure = String(e.structure || '').toLowerCase();
+    if ((e.kind === 'transport' && e.icon === '🐫') || structure === 'pack-camel')
+      return 1.35 * 0.8;
     if (type === 'building') return 1.35;
     if (type === 'npc' && e.kind === 'rest') return 1.4;
     if (['transport', 'dungeon', 'mini'].includes(e.kind)) return 1.35;
@@ -3215,6 +3225,12 @@
   // Shift only the six reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    // Map the original v4 placement on the render copy, including already visited Greenwood.
+    if (id === 'vale' && visual.id === 'greenwood-den-0' && visual.portArt === 'tent') {
+      delete visual.portArt;
+      visual.bivouac = 1;
+      return;
+    }
     if (id === 'supply-march') {
       if (visual.structure === 'bone-pile') return;
       visual.furnishingZone = id;
@@ -4202,7 +4218,15 @@
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
     if(e.works){art_cast(ctx,p,region,e.works);return}
-    if(e.structure==='watchpost'&&region>=3){art_timber(ctx,p,region);return}
+    if (e.structure === 'watchpost' && region >= 3) {
+      // Only the freestanding timber posts. Tents and wall towers have separate scales.
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(0.75, 0.75);
+      art_timber(ctx, { x: 0, y: 0 }, region);
+      ctx.restore();
+      return;
+    }
     const originalDefense = e.greenwoodWall || e.stronghold==='skeleton-watch' || ['stockade','palisade','frontier-palisade','patched-fence'].includes(e.structure) || e.marchSpan || e.marchRail || e.id==='mini-field-mire';
     if (!originalDefense) {
       if(region===2 && art_mount.draw(ctx,e,p,region))return;
@@ -4333,6 +4357,7 @@
         ? e.visualScale
         : 1;
     if (scale !== 1) ctx.scale(scale, scale);
+    if (e.mountedCrownRider) ctx.scale(mountedPatrolScale, mountedPatrolScale);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     const ink = '#25312d',
@@ -20606,23 +20631,67 @@
         case 'crown-water-tower':
           waterTower();
           break;
-        case 'crown-bathhouse':
+        case 'crown-bathhouse': {
           fillOval(0, 13, 58, 15, '#272532', 0.25);
           blockwork(-52, -42, 104, 58, '#a19a98', 8);
-          softPoly([[-58, -41], [-29, -69], [22, -69], [58, -41], [0, -29]],
-            '#747786', 2);
-          for (const x of [-39, -24, 24, 39]) {
-            softRect(x - 5, -29, 10, 23, '#51787e', 3);
-            line([[x, -27], [x, -9]], '#cabfa9', 1);
+          softRect(-53, 8, 106, 8, '#777682', 1);
+          // One continuous eave rests on the walls. Each slate row reaches both hips.
+          softPoly([[-57, -37], [-28, -69], [28, -69], [57, -37]], '#52566b', 1);
+          for (let i = 0; i < 5; i++) {
+            const y = -68 + i * 6, half = 28 + i * 5.6;
+            softPoly([[-half, y], [half, y], [half + 5.6, y + 6], [-half - 5.6, y + 6]],
+              i % 2 ? '#6c7286' : '#767c90', 0.5);
+            for (let x = i % 2 ? 6 : 0; x < half; x += 12) {
+              line([[x, y + 1], [x + 1, y + 5]], '#4e5366', 0.8);
+              if (x) line([[-x, y + 1], [-x - 1, y + 5]], '#4e5366', 0.8);
+            }
+            line([[-half, y + 1], [half, y + 1]], '#979caf', 0.8);
           }
-          blockwork(-22, -34, 44, 52, '#b3a8a0', 8);
-          softRect(-14, -27, 28, 43, '#535a66', 6);
-          softRect(-11, -24, 22, 7, '#d6ac74', 2);
+          for (const side of [-1, 1]) {
+            softPoly([[side * 28, -68], [side * 57, -38], [side * 35, -38]], '#555a70', 1);
+            for (let row = 1; row < 5; row++) {
+              const y = -68 + row * 6;
+              line([[side * (28 + row * 1.4), y], [side * (28 + row * 5.6), y]], '#383e52', 1);
+            }
+            line([[side * 28, -68], [side * 35, -38]], '#aea8a3', 1.4);
+          }
+          softRect(-30, -70, 60, 4, '#8e909c', 1);
+          softRect(-56.5, -39, 113, 5, '#695a51', 1);
+          line([[-55, -38], [55, -38]], '#d1b382', 1.4);
+          softRect(-52, -34, 104, 3, '#c2b5a2', 0.8);
+          // Flashed chimney foot closes the joint with the right slope.
+          blockwork(27, -69, 12, 22, '#787985', 5);
+          softRect(25, -50, 16, 4, '#504f5a', 1);
+          softRect(25, -71, 16, 5, '#ada8a6', 1);
+          oval(33, -70, 6, 3, '#454852');
+          for (const x of [-40, -26, 26, 40]) {
+            softRect(x - 5, -29, 10, 26, '#416973', 5);
+            line([[x, -27], [x, -5]], '#c0c8ba', 1);
+            line([[x - 4, -19], [x + 4, -19]], '#c0c8ba', 1);
+            softRect(x - 6, -4, 12, 3, '#c4b7a9', 1);
+          }
+          // The entrance keeps the existing central lamp and stair alignment.
+          blockwork(-19, -34, 38, 52, '#b3a8a0', 8);
+          for (const x of [-17, 17]) {
+            softRect(x - 2, -32, 4, 47, '#c6bcae', 1);
+            softRect(x - 3, 9, 6, 6, '#928a87', 1);
+          }
+          softRect(-13, -28, 26, 44, '#414454', 6);
+          softRect(-10, -24, 20, 8, '#e0b675', 3);
+          for (const x of [-6, 6]) {
+            softRect(x - 5, -14, 10, 29, '#665048', 1);
+            line([[x, -11], [x, 10]], '#93715a', 1);
+          }
+          softPoly([[-24, -31], [0, -52], [24, -31]], '#49636c', 1);
+          line([[-25, -31], [0, -53], [25, -31]], '#363a4c', 4);
+          line([[-24, -31], [0, -52], [24, -31]], '#d4ba8a', 1.5);
+          for (const x of [-5, 0, 5])
+            line([[x, -35], [x - 1, -37], [x + 1, -39], [x, -41]], '#e0d6bb', 1.3);
+          softRect(-23, -32, 46, 4, '#bfb0a1', 1);
           for (const y of [15, 20, 25])
             softRect(-21 - (y - 15) / 2, y, 42 + y - 15, 4, '#918c91', 1);
-          blockwork(28, -69, 13, 28, '#787985', 5);
-          oval(34, -70, 7, 3, '#454852');
           break;
+        }
         case 'crown-water-inlet':
         case 'crown-wastewater-house':
           utilityHouse(kind === 'crown-water-inlet');
@@ -20640,9 +20709,11 @@
         case 'crown-ministry-frontage':
           // Distinct public administrative offices: civic craftsmanship,
           // not a new official NPC, military gate or magic landmark.
+          ctx.save();
+          ctx.scale(1.1, 1.1);
           fillOval(0, 16, 54, 16, '#211f2c', 0.25);
           blockwork(-47, -43, 94, 61, '#7b7d87', 9);
-          softPoly([[-51, -44], [0, -60], [51, -44], [0, -30]],
+          softPoly([[-47, -44], [0, -60], [47, -44], [0, -30]],
             '#a19ca2', 2);
           for (const x of [-35, 35]) {
             blockwork(x - 7, -68, 14, 74, '#9794a1', 4);
@@ -20651,28 +20722,35 @@
             for (const y of [-52, -39])
               line([[x - 5, y], [x + 5, y]], '#c5c3b7', 1);
           }
-          blockwork(-24, -84, 48, 35, '#b2aaa9', 6);
-          softPoly([[-28, -84], [0, -103], [28, -84]],
-            '#666976', 2);
-          softRect(-17, -75, 34, 15, '#526e79', 2);
-          for (const x of [-9, 0, 9])
-            line([[x, -73], [x, -61]], '#c4c6b7', 1.4);
+          // Raise only the central gallery. Keep the entrance, wings and ground line fixed.
+          blockwork(-24, -111, 48, 72, '#b2aaa9', 6);
+          softPoly([[-28, -111], [0, -130], [28, -111]], '#666976', 2);
+          softRect(-26, -112, 52, 5, '#c1b4ab', 1);
+          for (const y of [-103, -75]) {
+            softRect(-17, y, 34, 17, '#526e79', 2);
+            for (const x of [-9, 0, 9])
+              line([[x, y + 2], [x, y + 15]], '#c4c6b7', 1.4);
+            softRect(-19, y + 17, 38, 3, '#c8bdb0', 1);
+          }
+          softRect(-25, -81, 50, 4, '#968e89', 1);
           for (const x of [-30, 30]) {
             softRect(x - 7, -31, 14, 18, '#51727c', 2);
             line([[x, -30], [x, -14]], '#c2c7b9', 1);
             line([[x - 7, -23], [x + 7, -23]], '#c2c7b9', 1);
           }
-          softRect(-12, -20, 24, 38, '#b4aca9', 3);
-          softRect(-8, -15, 16, 32, '#373d4b', 2);
-          line([[0, -13], [0, 16]], '#a1aeaf', 1.6);
-          softPoly([[-23, -47], [0, -54], [23, -47], [0, -39]],
-            '#c1ada4', 1.1);
-          for (const x of [-17, 17]) {
-            line([[x, -9], [x, 15]], '#bbb8b1', 3);
-            softRect(x - 4, 12, 8, 5, '#bcb4ae', 1);
+          // Tie the upper gallery to the entrance with a continuous stone lintel.
+          softRect(-27, -45, 54, 7, '#c1b4ab', 1);
+          for (const x of [-18, 18]) {
+            softRect(x - 3, -38, 6, 55, '#aca7a4', 1);
+            softRect(x - 4, 11, 8, 6, '#c3bab1', 1);
           }
-          softRect(8, -11, 13, 7, '#c1ad82', 1);
-          line([[11, -8], [18, -8]], '#665b4a', 1);
+          softRect(-14, -30, 28, 47, '#373d4b', 2);
+          line([[0, -28], [0, 16]], '#a1aeaf', 1.4);
+          for (const x of [-3, 3]) line([[x, -7], [x, -2]], '#d0ae70', 1.6);
+          softRect(-8, -38, 16, 6, '#c1ad82', 1);
+          line([[-5, -35], [5, -35]], '#665b4a', 1);
+          softRect(-21, 16, 42, 4, '#9a979e', 1);
+          ctx.restore();
           break;
         case 'crown-civic-tilecourt':
           softPoly(
@@ -24943,6 +25021,10 @@
     }
 
     function craftedDispatch() {
+      if (e.structure === 'pack-camel') {
+        packCamel();
+        return true;
+      }
       if (e.renderKind === 'prop') {
         if (region === 2 && e.id?.startsWith('stronghold-wolf-packhold-wall-')) {
           packRuins();
@@ -26068,7 +26150,7 @@
     if (e.structure === 'frontier-grain-silo') return 165;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
-    if (e.mountedCrownRider) return 118;
+    if (e.mountedCrownRider) return 118 * mountedPatrolScale;
     if (e.type === 'boss') return e.form === 'true' ? 140 : 102;
     if (e.captain || e.roomCaptain) return 68;
     if (e.renderKind === 'building' && e.kind === 'barracks') return 88;
@@ -29632,6 +29714,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     ctx.fillRect(1, -2, 1.2, 1.2);
   }
   root.PrototypeVisuals = {
+    caravanScenery,
     archiveArt,
     furnishProp,
     hasInteriorFloor,

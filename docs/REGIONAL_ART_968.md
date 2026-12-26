@@ -2,16 +2,13 @@
 
 ## Part A · individual release · 23 December 2026
 
-The approved game changes stop at [aaabcbef](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/aaabcbef9bcf4c1d2e7ee00a4824a08388a7740c). Prepare #968 on #977. The review handoff for [Part B, issue #980](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/980) starts with Reed Beasts. Part B is separate from the broader deferred redesign in #973.
+Part A shipped in dev.334. [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md) followed in dev.335. The earlier preparation sequence is complete.
 
 The owner rejected the Mirejaw and Mireling character preview. Leave the existing boss, Mirelings, spitters, guards, Direjaw, equipment and cage position intact. The accepted Watchhouse and Treasury interiors and all 11 regional supply crates with bags stay in Part A. Earlier instructions excluding the targeted Treasury work are superseded. No new placement, dialogue, combat or art changes are authorized by this checkpoint.
 
-### Release order
+### Historical integration evidence
 
-- The original #978 at 6a941a7f descended from 21b4e6f7 on #968. Take Part A once, then only the Greenwood changes since that common ancestor. Preserve Gardener Hamlet, both cellar destinations, garden and workshop access, courtyard clearance for the Treasury and the separate Mira rescue rules in #977. Preserve discovery, cooldowns, existing occupants and saved exits.
-- A local three-way comparison found one overlapping edit at the start of `draw` in `src/prototype/visuals.js`. Keep the Greenwood garden asset return, the numbered supply bundle return excluding currency recovery, and the Watchhouse exit return before the existing port artwork. Discarding either side drops approved work.
-- #975 was canceled. Preserve the current main release history and rebuild metadata for each individual release.
-- The six applicable workflows passed at aaabcbef. This covers Part A alone. After reconciliation check the changed routes, courtyard and rescue objectives, old saves, book access and regional pickups on the integrated branches. Gameplay CI is manual. Device and uninterrupted campaign acceptance are separate.
+[Original branch comparison](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a8cb632060c2b21198a18667300d2fb823862b3a/docs/REGIONAL_ART_968.md#release-order) · #975 was canceled.
 
 ## Approved regional scope
 
