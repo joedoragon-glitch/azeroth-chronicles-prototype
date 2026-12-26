@@ -1,9 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
-**Current code/build version:** `0.9.1+snapshot.dev.354` — monster atlas candidate based on #1012 (dev.353).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.355 -->
+**Current code/build version:** `0.9.1+snapshot.dev.355` — fortification artwork based on #1016.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.352` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) at [8236f035](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/8236f0356c3606e7c79b3e16968c53d210eb9093). Installed updates require separate verification.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.354` — #1016 at `225e29bc`, verified via live build-info.js. Installed devices remain separate.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -25,11 +25,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.354 candidate** | Defeat-based monster identification on regional and dungeon maps. |
-| Build/cache version | **`0.9.1+snapshot.dev.354`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.354** | Atlas discovery, v5 round trips, HUD and map checks. Physical acceptance pending. |
-| Published baseline automation | **dev.352** | #1005 covered the tutorial and v5 continuity. |
-| GitHub Pages publication | **dev.352** | [Run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) succeeded. See #1012 for subsequent evidence. |
+| Source | **dev.355 candidate** | Remove repeated tower flags and shields. |
+| Build/cache version | **`0.9.1+snapshot.dev.355`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.355** | Canvas comparison of 647 props plus Mirejaw’s gate. Physical acceptance pending. |
+| Published baseline automation | **dev.354** | #1016 added monster identification on maps. |
+| GitHub Pages publication | **dev.354** | Live build metadata matched #1016. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
