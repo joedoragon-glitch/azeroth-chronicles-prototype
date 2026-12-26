@@ -4210,14 +4210,14 @@
   // Shared Canvas and Pixi texture artwork. The Lifebinder keeps the ceremonial body.
   function jeweledSkeleton(ctx, e) {
     const ranged = e.ranged,
-      ink = '#121724',
+      ink = '#18202a',
       cream = '#fff1c9',
       metal = ranged ? '#abd8ed' : '#ffbb38',
       shade = ranged ? '#5378a3' : '#b05319',
       light = ranged ? '#f3ffff' : '#fff5a6',
       gem = ranged ? '#ff5168' : '#17e3bb',
       dark = ranged ? '#900940' : '#006667';
-    function path(d, f, w = 0.89, k = ink) {
+    function path(d, f, w = 0.65, k = ink) {
       ctx.beginPath();
       d();
       ctx.fillStyle = f;
@@ -4252,7 +4252,7 @@
           ctx.lineTo(-0.4, -1);
           ctx.lineTo(0.65, -0.85);
           ctx.lineTo(1, 0.1);
-          ctx.lineTo(0, 0.66);
+          ctx.lineTo(0, 0.43);
           ctx.closePath();
         },
         gem,
@@ -4261,8 +4261,8 @@
       path(
         () => {
           ctx.moveTo(-0.4, -1);
-          ctx.lineTo(0.23, -0.18);
-          ctx.lineTo(-0.92, -0.23);
+          ctx.lineTo(0.07, -0.22);
+          ctx.lineTo(-0.9, -0.35);
           ctx.closePath();
         },
         '#fff',
@@ -4284,8 +4284,8 @@
     ctx.lineJoin = 'round';
 
     ctx.lineCap = 'round';
-    const ivory = '#fff0cb',
-      shadow = '#ba9264';
+    const ivory = '#e9dfbd',
+      shadow = '#a89b7f';
     function stroke(d, col, w) {
       ctx.lineWidth = w;
       ctx.strokeStyle = col;
@@ -4297,22 +4297,30 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.atan2(v - y, u - x));
-      ctx.scale(Math.hypot(v - y, u - x) / 10, r * 1.18);
+      ctx.scale(Math.hypot(v - y, u - x) / 10, r);
       path(
         () => {
           ctx.moveTo(0, -1.8);
           ctx.quadraticCurveTo(1, -2, 2, -1);
-          ctx.quadraticCurveTo(5, -0.74, 8, -1);
+          ctx.quadraticCurveTo(5, -0.4, 8, -1);
           ctx.quadraticCurveTo(10, -2.6, 11, -1);
           ctx.quadraticCurveTo(12, 0, 11, 1);
           ctx.quadraticCurveTo(10, 2.5, 8, 1);
-          ctx.quadraticCurveTo(5, 0.78, 2, 1);
+          ctx.quadraticCurveTo(5, 0.45, 2, 1);
           ctx.quadraticCurveTo(0, 2.5, -1, 1);
           ctx.quadraticCurveTo(-2, 0, 0, -1.8);
           ctx.closePath();
         },
         ivory,
         0.7,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(1, 0.7);
+          ctx.quadraticCurveTo(5, 0, 9, 0.65);
+        },
+        shadow,
+        0.52,
       );
       ctx.restore();
     }
@@ -4329,10 +4337,9 @@
         ctx.lineTo(-3, 1);
         ctx.closePath();
       }, shadow);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 4; k++) {
         ctx.save();
-        ctx.translate(0.4, -1.55 + k * 1.55);
-        ctx.scale(1.18, 1.34);
+        ctx.translate(0.4, -1.65 + k * 1.14);
         ctx.rotate(0.07 * k - 0.14);
         path(
           () => {
@@ -4382,7 +4389,7 @@
         shade,
         0,
       );
-      jewel(8, 8, 1.7);
+      jewel(8, 8, 1.35);
       path(() => {
         ctx.moveTo(6, 13);
         ctx.lineTo(10, 13);
@@ -4424,66 +4431,50 @@
       ctx.quadraticCurveTo(-5, -1, -2, 1);
       ctx.closePath();
     }, ivory);
-    path(
-      () => {
-        ctx.moveTo(-7, -16);
-        ctx.quadraticCurveTo(0, -19, 7, -16);
-        ctx.lineTo(5, -6);
-        ctx.lineTo(1, -5);
-        ctx.lineTo(1, -1);
-        ctx.lineTo(-1, -1);
-        ctx.lineTo(-1, -5);
-        ctx.lineTo(-5, -6);
+    // Overlap the tilted jaw and collar so both poses retain a visible neck.
+    for (const y of [-22, -19.5]) {
+      path(() => {
+        ctx.moveTo(-2.2, y);
+        ctx.lineTo(2.2, y);
+        ctx.lineTo(1.65, y + 3);
+        ctx.lineTo(-1.65, y + 3);
         ctx.closePath();
-      },
-      ink,
-      0,
-    );
-    path(
-      () => {
-        ctx.moveTo(-1, -6);
-        ctx.lineTo(1, -6);
-        ctx.lineTo(1, -1);
-        ctx.lineTo(-1, -1);
-        ctx.closePath();
-      },
-      ivory,
-      0.6,
-    );
+      }, ivory, 0.7);
+    }
+    for (let k = 1; k < 6; k++) {
+      ctx.fillStyle = ivory;
+      ctx.fillRect(-1.5, -20 + 3.5 * k, 3, 2.75);
+    }
     for (let t of [-1, 1]) {
       ctx.save();
       ctx.scale(t, 1);
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 4; k++) {
         ctx.save();
-        ctx.translate(0, -17 + k * 4.2);
-        ctx.scale(1 - 0.105 * k, 1);
+        ctx.translate(0, -17 + k * 3.5);
+        ctx.scale(1 - 0.06 * k, 0.85);
         path(
           () => {
-            ctx.moveTo(0, 2.4);
-            ctx.quadraticCurveTo(5, 2, 7.4, -0.8);
-            ctx.quadraticCurveTo(9.5, -2, 9, 0.6);
-            ctx.quadraticCurveTo(8, 3.7, 0, 4.95);
+            ctx.moveTo(0, 2.8);
+            ctx.quadraticCurveTo(5.8, 2.4, 7.7, -0.6);
+            ctx.quadraticCurveTo(9.4, -1.8, 9, 0.3);
+            ctx.quadraticCurveTo(8, 3.7, 0, 4.6);
             ctx.closePath();
           },
           ivory,
-          0.78,
+          0.55,
         );
         ctx.restore();
       }
       ctx.restore();
     }
-    path(
-      () => {
-        ctx.moveTo(-1.6, -16);
-        ctx.lineTo(1.6, -16);
-        ctx.lineTo(1, -6);
-        ctx.lineTo(0, -5);
-        ctx.lineTo(-1, -6);
-        ctx.closePath();
-      },
-      cream,
-      0.6,
-    );
+    path(() => {
+      ctx.moveTo(-1.5, -17);
+      ctx.lineTo(1.5, -17);
+      ctx.lineTo(0.7, -5);
+      ctx.lineTo(0, -4);
+      ctx.lineTo(-0.7, -5);
+      ctx.closePath();
+    }, cream);
     for (let t of [-1, 1]) {
       ctx.save();
       ctx.scale(t, 1);
@@ -4524,7 +4515,7 @@
       light,
       0,
     );
-    jewel(0, -12, 2.55);
+    jewel(0, -11, 2.1);
     ctx.translate(0, -31);
     ctx.rotate(ranged ? 0.1 : -0.09);
     path(
@@ -4542,7 +4533,7 @@
         ctx.closePath();
       },
       cream,
-      1.25,
+      1.05,
     );
     path(
       () => {
@@ -4649,35 +4640,43 @@
       }, '#794332');
       path(
         () => {
-          ctx.moveTo(-2.85, -5);
-          ctx.lineTo(-2.1, -24);
+          ctx.moveTo(-2.3, -5);
+          ctx.lineTo(-1.55, -25);
           ctx.lineTo(0, -31);
-          ctx.lineTo(2.1, -24);
-          ctx.lineTo(2.85, -5);
+          ctx.lineTo(1.55, -25);
+          ctx.lineTo(2.3, -5);
           ctx.closePath();
         },
-        '#e1f8ff',
-        1.05,
+        '#bbd4de',
+        0.85,
       );
       path(
         () => {
           ctx.moveTo(0, -29);
-          ctx.lineTo(1.85, -24);
-          ctx.lineTo(2.5, -5);
+          ctx.lineTo(1.5, -24);
+          ctx.lineTo(2, -5);
           ctx.lineTo(0, -6);
           ctx.closePath();
         },
         '#63899c',
         0,
       );
-
+      stroke(
+        () => {
+          ctx.moveTo(-1.5, -8);
+          ctx.lineTo(-0.9, -24);
+          ctx.lineTo(0, -29);
+        },
+        '#f6ffff',
+        0.6,
+      );
       stroke(
         () => {
           ctx.moveTo(0, -8);
           ctx.lineTo(0, -22);
         },
         '#385465',
-        0.86,
+        0.45,
       );
       path(() => {
         ctx.moveTo(-5, -3);
@@ -4715,7 +4714,7 @@
           ctx.lineTo(14, 6);
         },
         ink,
-        1.74,
+        1.25,
       );
       stroke(
         () => {
@@ -4723,8 +4722,8 @@
           ctx.lineTo(-8, -15);
           ctx.lineTo(14, 6);
         },
-        '#fff1c7',
-        0.89,
+        '#f5e2b0',
+        0.54,
       );
       path(
         () => {
@@ -4742,8 +4741,8 @@
           ctx.quadraticCurveTo(13, -28, 13, -32);
           ctx.closePath();
         },
-        '#d17933',
-        1.04,
+        '#bb7543',
+        0.8,
       );
       stroke(
         () => {
@@ -4752,8 +4751,8 @@
           ctx.moveTo(22, -7);
           ctx.quadraticCurveTo(23, -3, 15, 4);
         },
-        '#ffe08c',
-        1.16,
+        '#ffcf78',
+        0.72,
       );
       path(() => {
         ctx.moveTo(19.6, -14);
@@ -4769,26 +4768,26 @@
           ctx.lineTo(30, -15);
         },
         ink,
-        2.65,
+        1.6,
       );
       stroke(
         () => {
           ctx.moveTo(-9, -15);
           ctx.lineTo(30, -15);
         },
-        '#ffdd8a',
-        1.22,
+        '#efc987',
+        0.82,
       );
       path(
         () => {
-          ctx.moveTo(28, -18.3);
+          ctx.moveTo(29, -17.3);
           ctx.lineTo(36, -15);
-          ctx.lineTo(28, -11.7);
-          ctx.lineTo(29, -15);
+          ctx.lineTo(29, -12.7);
+          ctx.lineTo(30, -15);
           ctx.closePath();
         },
-        '#effaff',
-        0.86,
+        '#d9e7ef',
+        0.55,
       );
       path(
         () => {
@@ -5157,6 +5156,24 @@
             );
           break;
         case 'skeleton':
+          for (const y of [-12, -7, -2])
+            line(
+              [
+                [-7, y],
+                [7, y],
+              ],
+              '#c9bea5',
+              1,
+            );
+          line(
+            [
+              [-6, -16],
+              [5, -16],
+            ],
+            '#fff2cf',
+            1,
+          );
+          fillOval(-2, -29, 7, 7, '#fff4d2', 0.08);
           if (e.guard)
             poly(
               [
@@ -5167,6 +5184,8 @@
               ],
               '#665f59',
             );
+          glint(-3, -28, '#e7c56f', 1.4);
+          glint(3, -28, '#e7c56f', 1.4);
           break;
         case 'wolf':
           line(

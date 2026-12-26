@@ -11,7 +11,7 @@
 
 Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. The wagon change preserves quest, reward and camp behavior.
 
-The shared melee and ranged skeleton sprites now wear gold plating with green stones and silver-colored plating with red stones respectively. The second pass separates the ribs, strengthens weapon silhouettes and removes the old torso and face overlays. The Lifebinder retains his original artwork. Canvas Auto still reduces world resolution under sustained load (see #328 and #437). This visual pass changes no stats, saves or encounter rules.
+The shared melee and ranged skeleton sprites now wear gold plating with green stones and silver-colored plating with red stones respectively. The approved 728cd760 designs are restored with a neck connection from each jaw to its collar. The Lifebinder retains his original artwork. Canvas Auto still reduces world resolution under sustained load (see #328 and #437). This visual pass changes no stats, saves or encounter rules.
 
 #942 · Optional orchard discovery. The wooden door in Old Orchard Cellars can be inspected on the first visit. Choose to hit it after reaching rank 2 in skill 1 or 2 (including either separately trained Ranger form). The scenery action plays class effects without attacking residents. The broken door persists under `vale:orchard-door-broken` and opens both directions. Scornfang’s victory, Treasury caches and tutorial status confer no access. No Board entry, banners, key, XP or crown payout.
 
