@@ -3435,17 +3435,8 @@
       }
       const n = nodeId ? hidden.find((n) => n.id === nodeId) : hidden[0];
       if (!n) return false;
-      if (this.zoneId === 'highlands' && n.concealedTribute) {
-        if (
-          !this.zone().buildings.some(
-            (b) => b.id === barracksId && b.kind === 'barracks' && b.progress >= 4,
-          )
-        ) {
-          this.say('Organize Highlands searches from a completed Barracks.');
-          return false;
-        }
-        return this.gather(n.id, { scouting: true });
-      }
+      if (this.zoneId === 'vale' || this.zoneId === 'highlands')
+        return this.gather(n.id, { scouting: true, barracksId });
       return this.locateTribute(n);
     }
     locateTribute(n) {
@@ -3471,10 +3462,16 @@
       const n = this.zone().nodes.find((n) => n.id === nodeId),
         labor = this.availableGatherers(),
         scouting =
-          this.zoneId === 'highlands' &&
+          (this.zoneId === 'vale' || this.zoneId === 'highlands') &&
           n?.concealedTribute &&
           options?.scouting === true &&
           !this.tributeKnown(n);
+      if (scouting && !this.zone().buildings.some(
+        b => b.id === options.barracksId && b.kind === 'barracks' && b.progress >= 4,
+      )) {
+        this.say('Organize searches from a completed Barracks.');
+        return false;
+      }
       if (n?.tribute && !this.tributeKnown(n) && !scouting) {
         this.say('That tribute cache has not been located by your expedition yet.');
         return false;
@@ -3499,6 +3496,7 @@
           ...(scouting ? { scouting: true } : {}),
         };
       }
+      this.recordGatheringTutorialStep('gatherStarted');
       if (scouting) {
         this.say(
           'Search party sent toward ' +
@@ -3507,7 +3505,6 @@
         );
         return true;
       }
-      this.recordGatheringTutorialStep('gatherStarted');
       this.say(
         labor.length +
           ' troop' +

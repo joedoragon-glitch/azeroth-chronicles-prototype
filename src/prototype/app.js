@@ -706,6 +706,9 @@
     'Goblin roadside camp': 'Campamento goblin',
     'Merchant wagon to Flooded Marches': 'Carreta de mercaderes a Flooded Marches',
     'Mill bridge': 'Puente del molino',
+    'Mill pond': 'Estanque del molino',
+    'Orchard expansion': 'Ampliación del huerto',
+    'Organize searches from a completed Barracks.': 'Organiza las búsquedas desde un cuartel terminado.',
     "Thornfang's Homestead": 'Casa de Thornfang',
     'explore naturally': 'explora a tu ritmo',
   });
@@ -2022,6 +2025,12 @@
       );
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
+    const searchParty = /^Search party sent toward (.+?)\./.exec(piece);
+    if (searchParty) return 'Grupo de búsqueda en camino a ' + tr(searchParty[1]) +
+      '. Escolta a tus compañeros hasta que encuentren el tributo.';
+    const foundTribute = /^Scouts located Dark Lord Tribute at (.+?)\./.exec(piece);
+    if (foundTribute && ['Mill pond', 'Mill bridge'].includes(foundTribute[1]))
+      return 'Tus compañeros encontraron el tributo del Dark Lord en ' + tr(foundTribute[1]) + '.';
     if (/^Search /.test(piece)) return piece.replace('Search ', 'Investigar ');
     if (/^(Learn|Train) /.test(piece) && !spanishText[piece]) {
       const name = piece.slice(6);

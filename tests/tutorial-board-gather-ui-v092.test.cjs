@@ -64,6 +64,11 @@ for (const language of ['en', 'es']) {
   assert(p.active && p.gatherStarted && !p.gatherDeposited && !p.paid,
     'harvested counter cannot masquerade as a delivered payout');
   click(t('Choose a tribute source', 'Elegir una fuente de tributo'));
+  for (const site of [t('Search Mill pond', 'Investigar Estanque del molino'),
+                      t('Search Mill bridge', 'Investigar Puente del molino')]) {
+    assert(buttons().some(b => b.textContent.startsWith(site) && !b.disabled),
+      site + ' missing from ' + buttons().map(b => b.textContent));
+  }
   const choice = buttons().find((b) => /Recover Dark Lord Tribute|Recuperar.*tributo/i.test(b.textContent));
   assert(choice && !choice.disabled, 'real finite gather choice');
   choice.click();

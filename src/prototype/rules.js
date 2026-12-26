@@ -306,7 +306,7 @@
         site: 'orchard',
         amount: 170,
         hidden: false,
-        offset: [45, 260],
+        offset: [250, 245],
         context: 'confiscated orchard stores',
       },
       {
@@ -332,7 +332,7 @@
         site: 'bridge-north',
         amount: 140,
         hidden: true,
-        offset: [-180, 250],
+        offset: [-160, 60],
         context: 'concealed bridge toll chest',
       },
     ],

@@ -19,9 +19,37 @@ for(const r of C.data.regions)test(r.id+' quests: physical objectives, automatic
 test('Outdoor patrol objectives are active from the start and exclude dungeon kills',()=>{const c=fresh(),q='quest-1';assert(c.s.quests[q].active);kill(c,c.zone().enemies.find(e=>e.type==='mob'&&!e.guard));assert.equal(c.s.quests[q].count,1);c.enter('crypt');kill(c,c.zone().enemies.find(e=>e.guard));assert.equal(c.s.quests[q].count,1);c.enter('vale');kill(c,c.zone().enemies.find(e=>e.type==='mob'&&!e.guard&&e.hp>0));assert.equal(c.s.quests[q].count,2);});
 test('Every biome contains four outdoor Dark Lord Tribute sources totaling 640 gold without a resource mini-fort',()=>{for(const [i,r] of C.data.regions.entries()){const c=fresh();c.enter(r.id);const z=c.zone(),nodes=z.nodes;assert.equal(r.resource,640);assert.equal(nodes.length,4,r.id+' tribute source count');assert.equal(nodes.reduce((sum,n)=>sum+n.amount,0),640,r.id+' tribute total');assert(nodes.every(n=>n.tribute&&n.resourceGroup==='tribute-'+r.id&&!n.mini));const hiddenExpected=r.id==='highlands'?4:2;assert.equal(nodes.filter(n=>n.hidden).length,hiddenExpected,r.id+' hidden source count');assert.equal(c.visibleResourceNodes().length,4-hiddenExpected,r.id+' only authored obvious sources initially exposed');assert(!z.minis.some(m=>m.type==='resource'),r.id+' old resource mini-fort removed');assert(!z.npcs.some(n=>n.kind==='mini'&&n.mini==='resource-'+r.id));for(const n of nodes){assert([C.data.towns[i],C.data.minors[i]].every(([x,y])=>distance(n,{x,y})>=250),r.id+' tribute inside refuge');assert(c.route(c.hero,n).length,r.id+' tribute unreachable');}assert(new Set(nodes.map(n=>n.id)).size===4);}});
 
-test('Barracks scouting reveals hidden tribute one location at a time without exposing exact value on the site',()=>{const c=fresh();c.s.rescued.thorn=true;c.trainExpedition('thorn');const hidden=c.hiddenTributeNodes();assert.equal(hidden.length,2);const first=hidden[0],site=c.zone().npcs.find(n=>n.id===first.site);assert(!c.visibleResourceNodes().includes(first));assert(c.scoutTribute());assert(c.visibleResourceNodes().some(n=>n.id===first.id));assert.equal(c.hiddenTributeNodes().length,1);const description=c.siteDescription(site);assert(description.includes('Dark Lord Tribute has been located here'));assert(!description.includes(String(Math.floor(first.amount))+' left'));assert(c.scoutTribute());assert.equal(c.hiddenTributeNodes().length,0);assert(!c.scoutTribute());});
+function readyCamp(c) {
+ const camp={id:'search-base',kind:'barracks',x:800,y:800,progress:4,full:false,queue:0};
+ c.zone().buildings.push(camp);
+ return camp.id;
+}
+test('Barracks scouting reveals a single hidden source on arrival and survives reload',()=>{
+ let c=fresh();c.s.rescued.thorn=true;c.trainExpedition('thorn');
+ const base=readyCamp(c);
+ assert.equal(c.hiddenTributeNodes().length,2);
+ for(const count of [2,1]){
+  const id=c.hiddenTributeNodes()[0].id;
+  assert(c.scoutTribute(id,base));
+  c=C.restore(c.snapshot());
+  assert.equal(c.s.gatheringTarget.id,id);
+  assert.equal(c.hiddenTributeNodes().length,count);
+  const n=c.zone().nodes.find(n=>n.id===id),worker=c.s.party.find(u=>u.order?.scouting);
+  assert(worker);
+  c.zone().enemies=[];
+  Object.assign(worker,{x:n.x,y:n.y});
+  c.s.time+=.1;c.updateParty(.1);
+  assert(c.visibleResourceNodes().includes(n));
+  assert.equal(c.hiddenTributeNodes().length,count-1);
+  const description=c.siteDescription(c.zone().npcs.find(x=>x.id===n.site));
+  assert(description.includes('Dark Lord Tribute has been located here'));
+  assert(!description.includes(String(Math.floor(n.amount))+' left'));
+  for(const u of c.s.party)u.order=null;
+ }
+ assert(!c.scoutTribute(null,base));
+});
 
-test('Assigned troops recover one selected known source per order',()=>{const c=fresh(),z=c.zone(),u=c.s.party[0];c.s.rescued.thorn=true;c.trainExpedition('thorn');c.s.party=[u];z.enemies.forEach(e=>e.hp=0);const visible=c.visibleResourceNodes(),hidden=c.hiddenTributeNodes();for(const n of z.nodes)n.amount=0;visible[0].amount=38;visible[1].amount=38;hidden[0].amount=38;c.checkQuests();const gold=c.hero.gold;Object.assign(u,{x:visible[0].x,y:visible[0].y});u.order=null;assert(c.gather(visible[0].id));for(let t=0;t<12000&&(visible[0].amount>0||u.carry>.001||u.order);t++){c.s.time+=.1;c.updateParty(.1);}assert.equal(visible[0].amount,0);assert.equal(visible[1].amount,38);assert.equal(hidden[0].amount,38,'undiscovered tribute is never auto-selected');assert.equal(c.hero.gold,gold+38);assert(c.scoutTribute());Object.assign(u,{x:hidden[0].x,y:hidden[0].y});u.order=null;assert(c.gather(hidden[0].id));for(let t=0;t<6000&&(hidden[0].amount>0||u.carry>.001||u.order);t++){c.s.time+=.1;c.updateParty(.1);}assert.equal(hidden[0].amount,0);assert.equal(c.hero.gold,gold+76);});
+test('Assigned troops recover one selected known source per order',()=>{const c=fresh(),z=c.zone(),u=c.s.party[0];c.s.rescued.thorn=true;c.trainExpedition('thorn');c.s.party=[u];z.enemies.forEach(e=>e.hp=0);const visible=c.visibleResourceNodes(),hidden=c.hiddenTributeNodes();for(const n of z.nodes)n.amount=0;visible[0].amount=38;visible[1].amount=38;hidden[0].amount=38;c.checkQuests();const gold=c.hero.gold;Object.assign(u,{x:visible[0].x,y:visible[0].y});u.order=null;assert(c.gather(visible[0].id));for(let t=0;t<12000&&(visible[0].amount>0||u.carry>.001||u.order);t++){c.s.time+=.1;c.updateParty(.1);}assert.equal(visible[0].amount,0);assert.equal(visible[1].amount,38);assert.equal(hidden[0].amount,38,'undiscovered tribute is never auto-selected');assert.equal(c.hero.gold,gold+38);assert(c.scoutTribute(hidden[0].id,readyCamp(c)));Object.assign(u,{x:hidden[0].x,y:hidden[0].y});for(let t=0;t<6000&&(hidden[0].amount>0||u.carry>.001||u.order);t++){c.s.time+=.1;c.updateParty(.1);}assert.equal(hidden[0].amount,0);assert.equal(c.hero.gold,gold+76);});
 
 test('Legacy gathering progress becomes credit against the new 640-gold regional tribute pool',()=>{const c=fresh();c.enter('crown');c.s.gathered.crown=137;const snap=c.snapshot(),rz=snap.zones.crown;rz.nodes=[{id:'gather-crown',x:600,y:760,amount:999,icon:'💎'}];delete rz.resourceDepositsVersion;delete rz.resourceMiniRetiredVersion;const restored=C.restore(snap);assert.equal(restored.zone().nodes.length,4);assert.equal(restored.zone().nodes.reduce((sum,n)=>sum+n.amount,0),503,'640 minus already gathered value');assert(restored.zone().nodes.every(n=>n.tribute&&!n.mini));const next=C.restore(restored.snapshot());assert.deepEqual(next.zone().nodes,restored.zone().nodes);});
 

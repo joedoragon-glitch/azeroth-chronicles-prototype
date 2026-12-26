@@ -4,6 +4,14 @@
 
 Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision. No release authorized.
 
+## Greenwood tribute and scouting
+
+Draft #1014 keeps 160 quest crowns and 640 finite tribute crowns. No redistribution has been approved. The orchard chest now sits beside the workers’ equipment at (1280, 2545), and the toll chest at (1510, 1060) is on the west approach to Mill bridge. The Goblin camp and mill platform keep their locations. The merchant’s stones and the toll reserve are distinct.
+
+After Expedition 2, choose Operations → Gather resources at a completed Basic or Full Barracks. Send idle gatherers to search Mill pond or Mill bridge. The order sets a waypoint. As in Ironroot, the first searching companion within 48 world units with line of sight reveals the source and gathering continues. Revealing the chest awards no crowns. Deliver the cargo to receive payment. Town Supplies still takes cargo and can dispatch gatherers to known sources. Full Barracks expeditions from later regions still recover eligible leftovers, including undiscovered tribute, from this same pool.
+
+Placement revision 2 retains source IDs, depletion and previous discoveries. Obsolete journeys to moved sources are discarded. Unfinished scouting orders and the active waypoint survive a normal save and reload. The save writer now serializes the list of unresolved migration IDs as a list. Older geometry fixtures exercise map migration within the existing save pipeline, without changing accepted import formats.
+
 ## Phase II allocation
 
 Greenwood uses Joel’s approved amounts. The remaining regions are a first balance pass based on required encounters, access conditions and overlap with the main route. Timed victories and device playtesting remain outstanding.
