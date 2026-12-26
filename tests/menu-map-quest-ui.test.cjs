@@ -38,8 +38,9 @@ for (const language of ['en', 'es']) {
   assert.equal(JSON.stringify(g.snapshot()), before, 'preview is read-only');
   click(tr('Navigate', 'Ir'));
   assert(e.get('modal').hidden, 'Navigate closes the map');
-  assert(!g.hero.order?.navigation);
-  assert(s.Prototype.trackedWaypoint?.points.length, 'navigation previews a route without auto-walking');
+  assert(s.Prototype.navigationState.active, 'the visual route is active');
+  assert(!s.Prototype.navigationState.autopilot && g.hero.order?.type !== 'move',
+    'map guidance must not issue movement');
 
   openRoot();
   const beforeJournal = JSON.stringify(g.snapshot());
@@ -70,7 +71,8 @@ for (const language of ['en', 'es']) {
 
   // Re-opening the map after starting a route must never produce a phantom
   // command or alter campaign progression.
-  assert(s.Prototype.trackedWaypoint?.points.length, 'menus preserve the navigation guide');
+  assert(s.Prototype.navigationState.active && !s.Prototype.navigationState.autopilot,
+    'menus preserve visual guidance without taking movement control');
   assert.equal(
     JSON.stringify(g.snapshot()),
     beforeJournal,

@@ -2577,3 +2577,133 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   letter-spacing: normal !important;
 }
 #modal #modal-actions button.handwritten .detail { font-size: 18px !important; }
+
+
+/* Habitat markers live below the route and above the terrain. */
+#modal[data-view='atlas'] .atlas-fauna {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 42px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 50%;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face.leader {
+  width: 44px;
+  height: 44px;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face > canvas {
+  box-sizing: border-box;
+  top: 50%;
+  transform: translateY(-50%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #f7d893;
+  box-shadow:
+    0 0 0 1px #20152e,
+    0 2px 4px #10091fbb;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face.unknown > canvas {
+  border-color: #b7a8be;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face:has(.captain) > canvas {
+  border-color: #98e5df;
+}
+#modal[data-view='atlas']
+  #modal-description
+  .atlas-face:is([aria-expanded='true'], :focus-visible, :hover)
+  > canvas {
+  box-shadow:
+    0 0 0 3px #ffd783,
+    0 0 12px #ffd783;
+}
+#modal[data-view='atlas'] .atlas-face span {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 21px;
+  height: 12px;
+  background: #ffd783;
+  color: #21162e;
+  font:
+    bold 12px/12px Georgia,
+    serif;
+  border-radius: 6px;
+}
+#modal[data-view='atlas'] .atlas-face span.captain {
+  background: #98e5df;
+}
+#modal[data-view='atlas'] .atlas-face :is(.melee, .ranged) {
+  top: 23px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #21162e;
+  border: 1px solid #ffd783;
+}
+#modal[data-view='atlas'] .atlas-face .ranged {
+  left: 34px;
+}
+#modal[data-view='atlas'] :is(.atlas-species, .atlas-fact) {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  font:
+    bold 14px/16px system-ui,
+    sans-serif;
+  text-align: center;
+  color: #fff5db;
+  background: #21162ef5;
+  border: 1px solid #bda477;
+  border-radius: 7px;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px #13091866;
+}
+#modal[data-view='atlas'] .atlas-species b {
+  margin-left: 8px;
+  color: #ffd783;
+}
+#modal[data-view='atlas'] .atlas-fact {
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #241830;
+  border-color: #ffd783;
+  max-width: min(280px, 88%);
+  white-space: normal;
+  width: max-content;
+}
+#modal[data-view='atlas'] .atlas-fact strong {
+  font:
+    bold 16px/20px Georgia,
+    serif;
+}
+#modal[data-view='atlas'] .atlas-fact span {
+  display: block;
+  color: #ffd783;
+  font:
+    13px/18px system-ui,
+    sans-serif;
+}
+#modal[data-view='atlas'] .atlas-symbols .captain {
+  color: #98e5df;
+}

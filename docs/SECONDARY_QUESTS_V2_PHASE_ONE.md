@@ -1,14 +1,14 @@
 # Secondary Quests 2.0 · Phases I and II
 
-**Interim implementation for v0.9.2 · draft #1014.** Related to #1010 §5 and #937. All 19 secondary cards and the main fortress approach use the bilingual passages below. Greenwood includes the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork, orchard passage, road samples, merchant exchange and Borin’s optional reading. The Lifebuilder encounter remains in #1015. Keep a single merchant exchange when integrating those branches.
+**Interim implementation for v0.9.2 · #1014.** Related to #1010 §5 and #937. All 19 secondary cards and the main fortress approach use the bilingual passages below. Greenwood includes the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014), skeleton artwork, orchard passage, road samples, merchant exchange and Borin’s optional reading. The integrated #1015 encounter shares the merchant exchange. The proposed general readings for refuges and suppliers remain deferred.
 
-Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision. No release authorized.
+Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision.
 
 ## Quest board scope
 
 All 19 secondary quests require **Accept quest / Aceptar misión** on the card at the region’s quest board. Opening the board, reading a card or visiting the region never accepts a quest. The board defaults to local notices. All side quests opens the campaign list and Back returns to local notices. The journal, campaign list and Barracks allow browsing. Tracking becomes available after acceptance. The 11 main objectives and the tutorial retain their automatic rules.
 
-Eligible kills and surrenders, site visits, crossings, clearances and recovered supplies count before acceptance. A fully satisfied card pays once on acceptance. Otherwise completion and payment happen automatically in the field. No hand-in is required. Quest XP, crowns and combat rewards are unchanged.
+Eligible kills and surrenders, site visits, crossings, clearances and recovered supplies count before acceptance. A fully satisfied card pays once on acceptance. Otherwise completion and payment happen automatically in the field. No hand-in is required. Acceptance changes neither the Phase II allocations below nor combat rewards.
 
 Earlier saves with automatically active notices keep their progress, completed rewards and peace closures. Unfinished notices become available for manual acceptance once. The saved `quests:manual-side` marker distinguishes subsequent saves so accepted quests remain active after reload. Peace can still close impossible combat objectives. A fulfilled kill count remains valid if only a visit or acceptance is pending.
 
@@ -20,7 +20,7 @@ The Fisher Camp rack has a mending net and cork floats. The Archive rack carries
 
 ## Greenwood tribute and scouting
 
-Draft #1014 moves 100 of Greenwood’s 800 crowns from tribute to quests. Fresh games offer 260 quest crowns and 540 outdoor tribute crowns. First in Line pays for the guarded recovery. The two indoor supply caches advance the objective only. No new Treasury tribute, combat change or XP change.
+#1014 moves 100 of Greenwood’s 800 crowns from tribute to quests. Fresh games offer 260 quest crowns and 540 outdoor tribute crowns. First in Line pays for the guarded recovery. The two indoor supply caches advance the objective only. No new Treasury tribute, combat change or XP change.
 
 | Quest | Previous crowns | Current crowns |
 | --- | ---: | ---: |
@@ -41,7 +41,7 @@ Placement revision 2 retains source IDs, depletion and previous discoveries. Obs
 
 ## Flooded Marches tribute and scouting
 
-Draft #1014 retains 380 quest crowns and 640 outdoor tribute crowns. Combat, XP, the three indoor supply objectives and first-clear awards are unchanged.
+#1014 retains 380 quest crowns and 640 outdoor tribute crowns. Combat, XP, the three indoor supply objectives and first-clear awards are unchanged.
 
 | Quest | Previous crowns | Current crowns |
 | --- | ---: | ---: |
@@ -65,7 +65,7 @@ Existing saves keep discoveries, cargo, paid quests and partial balances. An unt
 
 ## Ironroot crowns
 
-Draft #1014 retains 700 quest crowns and 640 outdoor tribute crowns. The guarded Treasury recovery pays the largest quest award. The Colossus encounter and Mine clearance already pay separately. No change to XP, combat, first-clear rewards, chest locations or scouting.
+#1014 retains 700 quest crowns and 640 outdoor tribute crowns. The guarded Treasury recovery pays the largest quest award. The Colossus encounter and Mine clearance already pay separately. No change to XP, combat, first-clear rewards, chest locations or scouting.
 
 | Quest | Previous crowns | Current crowns |
 | --- | ---: | ---: |
@@ -208,13 +208,13 @@ A person who reads just the board should come away knowing something worth remem
 
 [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) introduced 30 regional quests. #5 made targets explicit. #8 deliberately favored quests. #25 moved supplies to four Treasuries. #41 replaced the Frontier escort with reconnaissance and retired the supplier. #168 made surveys flexible and reallocated rewards. #188 integrated the selective narration from #184. #361, #362 and #364 changed fortifications, guidance and recovery. #861 supplied regional context without changing the work. #977 and #978 separated Mira from the Treasury courtyard. The design keeps those distinctions. Do not revive the supplier, import old #538 or #566 patches, or confuse lost crowns, tribute and quest caches.
 
-[Menus](../src/prototype/menus.js) and the regional cards cover 20 entries. Its actual filter yields **19 side quests and one Main Story finale**. Keep the ten specialist rescues and tutorial separate. Numbers below are zero-based persisted IDs, unlike the one-based Chronicle review. Titles remain provisional in both languages. Each entry gives proposed board prose, objective and optional Interact prose in English and Spanish, then the exact completion rule and evidence. Use current localized map labels for names in objectives. No fictional letters, witnesses, shipments, dates or additional motives.
+[Menus](../src/prototype/menus.js) and the regional cards cover 20 entries. Its actual filter yields **19 side quests and one Main Story finale**. Keep the ten specialist rescues and tutorial separate. Numbers below are zero-based persisted IDs, unlike the one-based Chronicle review. Each entry gives board prose, objective and optional Interact prose in English and Spanish, then the exact completion rule and evidence. Use current localized map labels for names in objectives. No fictional letters, witnesses, shipments, dates or additional motives.
 
 **Owner direction · 26 December.** Start with what the passage reveals, then derive both titles. Treat the original names as lookup aids only. Locals who benefit from the Crown’s arrangements can still enjoy hearing that somebody gave its people a beating. The Crown finds constant suppression more trouble than it is worth. Do not present these notices as official assignments, make every resident agree, or infer a crime from a combat target. Apply this principle to the other regional defeat notices when reviewed, except the forged pair below. The remaining regions are first drafts, including their titles. No post-completion epilogues in v0.9.2. Keep the original passage readable in Completed.
 
 ## Greenwood Vale · What it costs to spend the winter here
 
-Implemented in draft #1014. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are local voices, not additional named characters or historical documents.
+Implemented in #1014. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are local voices, not additional named characters or historical documents.
 
 ### quest-1 · For the Satisfaction of It / Por darnos el gusto
 
@@ -262,7 +262,7 @@ Keep field-thorn courtyard clearance, interior guard checks, both quest caches a
 
 **Interact · merchant wagon · Why stop so far from Millhaven? / ¿Y por qué paran tan lejos de Millhaven?**
 
-The merchant’s bilingual action from **#1015** is included here. The skeletons are the best customers, so the wagon stops here first. The Lifebuilder asks the merchant to wait until the boys finish their shift before showing them the stones. End with “They get distracted.” / “Que se distraen.” Do not imply that he reserves first pick for himself. Do not copy it onto the board or create a second dialogue if the branches land separately. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
+The merchant’s bilingual action from **#1015** is included here. The skeletons are the best customers, so the wagon stops here first. The Lifebuilder asks the merchant to wait until the boys finish their shift before showing them the stones. End with “They get distracted.” / “Que se distraen.” Do not imply that he reserves first pick for himself. Do not copy it onto the board or duplicate it. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
 
 **Interact · wagon baggage · Fine cloth / Tela fina**
 
@@ -270,9 +270,9 @@ The merchant’s bilingual action from **#1015** is included here. The skeletons
 
 **ES** Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos.
 
-**Travel and credit.** In the wagon menu keep travel first, C05’s route and fare visible, then the merchant’s conversation and the optional cloth reading. A roll of cloth in the baggage and the bridge samples are visible on the route. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain’s encounter, surrender and specialist information belong to the separate workstream. Never require his presence, reveal his offer here or replace his dialogue.
+**Travel and credit.** In #1015 the merchant’s conversation and optional cloth reading remain available while the captain blocks departure. Once he surrenders, show travel first with C05’s route and fare, followed by both readings. A roll of cloth in the baggage and the bridge samples are visible on the route. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain handles surrender and specialist information in his own conversation. Never require his presence, reveal his offer here or replace his dialogue.
 
-**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works without #1015. Keep its single exchange independent of the captain’s presence. Sources include #233 WB-C03, #235, C05 and [the Lifebuilder workstream in #1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015).
+**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works before surrender. Keep its single exchange independent of the captain’s presence. Sources include #233 WB-C03, #235, C05 and [the Lifebuilder workstream in #1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015).
 
 ### quest-5 · A Winter Residence / Una residencia de invierno
 
@@ -306,7 +306,7 @@ Te sorprendería la cantidad de veces que he tenido que explicarles a los visita
 
 Five distinct outdoor arrivals in any order. New campaigns use the greenwood:estate-survey-v2 discovery flag. Prior campaigns retain their three-site rule and previous credit. Use the hamlet frontage, narrow bridge, public homestead approach, garden gate and Crypt exterior. No required reading, dungeon entry, clearance, cellar shortcut, camp, depot or boss fight.
 
-Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCATION_20261221.md). No confirmed contamination or new burial origin for the skeletons. The historical breach is independent of access. Keep #942’s shortcut under separate review and leave the Codex tutorial alone.
+Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCATION_20261221.md). No confirmed contamination or new burial origin for the skeletons. The historical breach is independent of access. The #942 orchard shortcut is optional and independent of the Codex tutorial.
 
 ## Flooded Marches · What the road misses
 
@@ -382,7 +382,7 @@ Keep three bundles. Use questLore and the Keeper’s Mirejaw entry. No invented 
 
 **Placement for review.** Put the first reading on night-site, the second at the Marches departure in the ferry menu below travel or the current blockade, and the third at the exterior archive-relief drying rack identified by district and structure. Offer the ferry line only while considering the Ironroot crossing, before paying. Keep the fare, time and departure conditions visible. At night-site show only outstanding steps in place of the static instruction to repeat the entire assignment. Retain K06 for the full migration, friendships and Archive account. No attributed NPC dialogue, new shop, transaction or incident. The examples dramatize WB-C03, without establishing a course of study or a damaged book.
 
-**Common delivery · implemented in draft #1014.** All five readings are optional, repeatable in either language by day or night, including before the board and after payment. Neither discovery nor a reading grants a kill, starts a dialogue automatically or requires a living enemy. Use existing Interact with service, danger and entrance actions first. No new banner or marker. Check on foot that reading by daylight never awards nighttime arrival. Check the ferry before and after clearance, payment with Wraiths still present, and return after travel. Verify independent discovery order, readable short screens, localized Back and no duplicate story when a site is discovered. Sources [#235 WB-C01, WB-C02-S1 and WB-C03](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232), I02, K06 and C11.
+**Common delivery · implemented in #1014.** All five readings are optional, repeatable in either language by day or night, including before the board and after payment. Neither discovery nor a reading grants a kill, starts a dialogue automatically or requires a living enemy. Use existing Interact with service, danger and entrance actions first. No new banner or marker. Check on foot that reading by daylight never awards nighttime arrival. Check the ferry before and after clearance, payment with Wraiths still present, and return after travel. Verify independent discovery order, readable short screens, localized Back and no duplicate story when a site is discovered. Sources [#235 WB-C01, WB-C02-S1 and WB-C03](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232), I02, K06 and C11.
 
 Keep night-site at night and existing two Wraith credits, in either order. No same-night limit. Keep the actual nighttime ferry blockade and its current clearance instruction on the ferry, independent of the quest. Never attribute the flood to them. Canon lock 15D, C11 and Keeper records.
 
@@ -400,7 +400,7 @@ Survey mire-nests + any two of wagon, bridge-lake, watch, port. L02 and Keeper�
 
 ## Marches review handoff
 
-**26 December 2026 · paused by Joel after brainstorming.** In #1014 at 2fdcba3a the two approved handwritten quests (regional 1 and 3, persisted quest-7 and quest-10) are implemented in draft. Preserve them. There is **no decision** on replacements for regional 2 and 4, removing Treasury caches, changing the garrison, adding a quest or establishing new lore. No release assignment. The interim implementation supersedes the earlier review order. Return here when the owner wants to revisit the Marches.
+**26 December 2026 · paused by Joel after brainstorming.** In #1014 at 2fdcba3a the two approved handwritten quests (regional 1 and 3, persisted quest-7 and quest-10) are implemented. Preserve them. There is **no decision** on replacements for regional 2 and 4, removing Treasury caches, changing the garrison, adding a quest or establishing new lore. No release assignment. The interim implementation supersedes the earlier review order. Return here when the owner wants to revisit the Marches.
 
 ### What prompted the pause
 
@@ -683,4 +683,4 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 * Exercise all 20 entries with real objective events, wrong-region controls and reward deltas against the baseline. Test Greenwood’s unrestricted count and all five estate arrivals in varied order, both forged notices, remaining patrol and survey rules, duplicate/extra discoveries, pre-board credit and tracking. Exercise all four Treasury lockouts, pending guards, partial recovery, reentry, captain return and zero lost crowns. Check the night boundary, both travel sites without paying, convoy permutations and gate before/after each rescue.
 * Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Verify individual Phase II payouts and unchanged regional totals, crowns, combat, thresholds and tutorial rewards. Record actual effort in earned runs.
 * Run focused quest, tutorial, archive, navigation, narration and save checks. Verify each proposed inspection is actually reachable without blocking primary actions. Test simultaneous completions, combat, travel, language switches, menu dismissal and reload for no duplicate narrative. Inspect phone landscape and desktop on Pixi and Canvas. Distinguish controlled fixtures from earned regional playthroughs and owner device acceptance.
-* Keep the Marches alternatives parked. Compare earned results to the Phase II allocation above. Reconcile #937 and affected current documentation with actual behavior at implementation. Merge, publication, PWA update and external testing remain outside this approval.
+* Keep the Marches alternatives parked. Compare earned results to the Phase II allocation above. Reconcile #937 and affected current documentation with actual behavior at implementation. Joel authorized a combined merge and publication for #1014 and #1015. External tester contact remains separate.

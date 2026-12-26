@@ -372,6 +372,15 @@
         i = game.regionIndex(),
         target = D.regions[i + n.direction];
       if (!target) return;
+      const es = getLanguage() === 'es';
+      if (n.id === 'mason-coach') {
+        return openMenu(n.name, es
+          ? 'El Lifebuilder te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
+          : 'The Lifebuilder will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
+          [action(es ? 'Viajar a Lantern Shore' : 'Ride to Lantern Shore',
+            () => sceneTransitionTo('march', target.name, () => getGame().travel(1, {masonCoach:true})))]);
+      }
+      const locked = n.direction === 1 && game.masonPassageLocked();
       const cost = game.travelFare(i, n.direction),
         work = game.passageWorkQuote(n.direction),
         departureReason = game.lanternFerryReason(n.direction),
@@ -390,7 +399,8 @@
           !!departureReason || game.hero.gold < cost,
         ),
       ];
-      if (work)
+      if (locked) actions.length = 0;
+      if (!locked && work)
         actions.push(
           action(
             'Work for passage · pay ' + work.payment + ' crowns',
@@ -413,7 +423,10 @@
           : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.',
           [], () => transport(n))));
       }
-
+      if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',
+        es ? 'Con esta carreta puedes salir de Greenwood. ¿Y después qué? Ni siquiera sabes dónde tiene el Señor Oscuro a los demás especialistas.\n\nQuizás el capitán de los esqueletos que anda por aquí lo sepa.'
+           : 'This wagon can get you out of Greenwood. Then what? You don’t even know where the Dark Lord is keeping the other specialists.\n\nMaybe that skeleton captain nearby knows.',
+        [...actions, ...reading(n.id, () => transport(n))]);
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;
@@ -3912,7 +3925,279 @@
       announcements,
     };
   }
-  const api = { create };
+  // Static habitat portraits. All rendering and placement happens at map open/resize.
+  function monsterAtlas({ game, host, add, button, local, phone, clearCard, sync, visuals }) {
+    const populations = game.atlasPopulations();
+    const layer = add(host, 'div', 'atlas-fauna');
+    const buttons = [];
+    let tip, active, occupied;
+    const unknown = local('Unidentified', 'Sin identificar');
+    const instruction = local('Defeat it to identify it.', 'Derrótalo para identificarlo.');
+    const species = {
+      goblin: ['Goblin', 'Goblin'],
+      skeleton: ['Skeleton', 'Esqueleto'],
+      mireling: ['Mireling', 'Mireling'],
+      reedbeast: ['Reed beast', 'Bestia del juncal'],
+      wolf: ['Wolf', 'Lobo'],
+      ogre: ['Ogre', 'Ogro'],
+      archer: ['Raider', 'Saqueador'],
+      orc: ['Orc', 'Orco'],
+      ashbeast: ['Ash beast', 'Bestia de ceniza'],
+      crownguard: ['Crown guard', 'Guardia de la Corona'],
+      wraith: ['Wraith', 'Espectro'],
+      stalker: ['Stalker', 'Acechador'],
+    };
+    const ranged = {
+      goblin: 'Hondero goblin',
+      skeleton: 'Arquero esqueleto',
+      mireling: 'Mireling escupidor',
+      reedbeast: 'Bestia escupidora',
+      wolf: 'Arquero montado',
+      ogre: 'Ogro lanzapiedras',
+      orc: 'Orco lanzahachas',
+      archer: 'Arquero saqueador',
+      ashbeast: 'Bestia escupidora de ceniza',
+      crownguard: 'Tirador de la Corona',
+    };
+    const leader = (e) => e.type === 'boss' || e.captainProfile;
+    function name(e, short = false) {
+      if (leader(e)) return e.name;
+      const pair = species[e.species] || [e.name, e.name];
+      const ancestry = e.crownAncestry;
+      if (ancestry) {
+        const noun =
+          {
+            goblin: 'goblin',
+            orc: 'orco',
+            ogre: 'ogro',
+            archer: 'arquero',
+            crownguard: 'con escudo',
+            wolf: 'montado',
+          }[ancestry] || '';
+        if (ancestry === 'wolf')
+          return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+        if (short) return local(e.name.replace(/ (guard|marksman)$/i, ''), 'Guardia ' + noun);
+        return local(e.name, (e.ranged ? 'Tirador ' : 'Guardia ') + noun);
+      }
+      if (short) return local(...pair);
+      if (e.species === 'wolf' && e.mountedCrownRider)
+        return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+      const es = (e.ranged && ranged[e.species]) || pair[1];
+      const guard =
+        e.species === 'reedbeast' || e.species === 'ashbeast' ? ' guardiana' : ' guardián';
+      return local(e.name, es + (e.guard ? guard : ''));
+    }
+    function details(face) {
+      if (!face.known) return [unknown, instruction];
+      const e = face.e;
+      const role =
+        e.type === 'boss'
+          ? local('Boss', 'Jefe')
+          : e.captainProfile
+            ? local('Captain', 'Capitán')
+            : e.ranged
+              ? local('Ranged', 'A distancia')
+              : local('Melee', 'Cuerpo a cuerpo');
+      return [name(e), local('Level ', 'Nivel ') + face.level + ' · ' + role];
+    }
+    function portrait(b, face, large) {
+      const c = add(b, 'canvas', '');
+      c.width = c.height = 144;
+      const ctx = c.getContext('2d'),
+        e = face.e;
+      ctx.translate(72, 72);
+      ctx.scale(3.6, 3.6);
+      ctx.fillStyle = face.known ? (e.ranged ? '#324555' : '#422d38') : '#191523';
+      ctx.fillRect(-20, -20, 40, 40);
+      if (!face.known) {
+        ctx.fillStyle = '#f3eada';
+        ctx.font = 'bold 25px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('?', 0, 9);
+        return;
+      }
+      // Face centers in the native procedural art's coordinate system.
+      // Non-humanoids are often drawn far to the right of their ground anchor.
+      const framing = {
+        thorn: [-23, 21, 0.79],
+        crypt: [0, 32, 0.71],
+        mire: [-29, 5, 0.68],
+        archive: [0, 29, 0.72],
+        ridge: [0, 25, 0.62],
+        mine: [0, 28, 0.62],
+        warlord: [0, 25, 0.64],
+        abyss: [-24, 26, 0.7],
+        cindermaw: [0, 14, 0.64],
+        citadel: [0, 27, 0.65],
+        'supply-vale': [0, 29, 0.84],
+        'supply-march': [-25, 3, 0.76],
+        'supply-highlands': [0, 23, 0.72],
+        'supply-crown': [0, 11, 0.72],
+        'frontier-overseer': [0, 24, 0.72],
+        mireling: [-23, 4, 0.94],
+        reedbeast: [0, 11, 0.87],
+        wolf: [-18, 14, 0.98],
+        mounted: [0, 31, 0.67],
+        ashbeast: [0, 10, 0.88],
+      };
+      const [dx, dy, z] =
+        framing[e.captainProfile || e.family || (e.mountedCrownRider ? 'mounted' : e.species)] ||
+        (large ? [0, 18, 0.55] : [0, 24, 0.88]);
+      ctx.translate(dx, dy);
+      ctx.scale(z, z);
+      visuals.draw(
+        ctx,
+        { ...e, motion: null, telegraph: null, aggro: false, hp: e.maxHp },
+        { x: 0, y: 0 },
+        game.regionIndex(),
+      );
+    }
+    function close() {
+      tip?.remove();
+      active?.setAttribute('aria-expanded', 'false');
+      active = tip = null;
+    }
+    const overlaps = (p, q) =>
+      Math.abs(p.x - q.x) < (p.w + q.w) / 2 + 2 && Math.abs(p.y - q.y) < (p.h + q.h) / 2 + 2;
+    function reveal(b, face) {
+      const same = b === active;
+      close();
+      if (same) return;
+      clearCard();
+      active = b;
+      b.setAttribute('aria-expanded', 'true');
+      tip = add(layer, 'div', 'atlas-fact');
+      tip.setAttribute('role', 'status');
+      const [title, body] = details(face);
+      add(tip, 'strong', '', title);
+      add(tip, 'span', '', body);
+      const w = tip.offsetWidth,
+        h = tip.offsetHeight;
+      const x = b.offsetLeft,
+        y = b.offsetTop,
+        W = layer.clientWidth,
+        H = layer.clientHeight;
+      const options = [
+        [0, -h / 2 - 32],
+        [0, h / 2 + 32],
+        [w / 2 + 32, 0],
+        [-w / 2 - 32, 0],
+      ]
+        .map(([dx, dy]) => ({
+          x: Math.min(W - w / 2 - 3, Math.max(w / 2 + 3, x + dx)),
+          y: y + dy,
+          w,
+          h,
+        }))
+        .filter((p) => p.y > h / 2 && p.y < H - h / 2 && !overlaps(p, { x, y, w: 40, h: 40 }));
+      const score = (p) => occupied.reduce((s, q) => s + (overlaps(p, q) ? q.weight || 1 : 0), 0);
+      const pos = options.sort((a, b) => score(a) - score(b))[0] || { x: W / 2, y: H / 2 };
+      tip.style.left = pos.x + 'px';
+      tip.style.top = pos.y + 'px';
+      sync(b);
+      b.focus({ preventScroll: true });
+    }
+    function layout(project, reserved) {
+      close();
+      buttons.length = 0;
+      layer.replaceChildren();
+      occupied = reserved.map((p) => ({ ...p, weight: 10 }));
+      const W = layer.clientWidth,
+        H = layer.clientHeight;
+      for (const pack of populations) {
+        const paired = pack.faces.length > 1;
+        const known = pack.faces.filter((f) => f.known);
+        let caption;
+        if (!phone && known.length) {
+          caption = add(layer, 'div', 'atlas-species', name(known[0].e, true));
+          const levels = known.flatMap((f) => f.level.split('–').map(Number));
+          const lo = Math.min(...levels),
+            hi = Math.max(...levels);
+          add(caption, 'b', '', local('Lv. ', 'Nv. ') + lo + (hi > lo ? '–' + hi : ''));
+        }
+        const w = Math.max(paired ? 82 : 50, caption ? caption.offsetWidth + 4 : 0);
+        const h = (paired ? 62 : 54) + (caption ? 30 : 0);
+        const center = project(pack);
+        let pos;
+        // Honor towns, goals and player first. Search outward in rings; no per-frame work.
+        for (let radius = 0; radius <= Math.max(W, H) && !pos; radius += 16) {
+          const count = radius ? Math.ceil((2 * Math.PI * radius) / 16) : 1;
+          for (let i = 0; i < count; i++) {
+            const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+            const x = Math.round(center.x + Math.cos(angle) * radius);
+            const y = Math.round(center.y + Math.sin(angle) * radius);
+            const p = { x, y, w, h };
+            if (
+              x < w / 2 ||
+              x > W - w / 2 ||
+              y < h / 2 ||
+              y > H - h / 2 ||
+              occupied.some((q) => overlaps(p, q))
+            )
+              continue;
+            pos = p;
+            break;
+          }
+        }
+        if (!pos) {
+          caption?.remove();
+          continue;
+        }
+        occupied.push(pos);
+        const cy = pos.y - (caption ? 15 : 0);
+        if (caption) {
+          caption.style.left = pos.x + 'px';
+          caption.style.top = cy + 32 + 'px';
+        }
+        for (const face of pack.faces) {
+          const e = face.e,
+            side = paired ? (e.ranged ? 1 : -1) : 0;
+          const b = button(layer, 'atlas-face', '', () => reveal(b, face));
+          buttons.push(b);
+          b.style.left = pos.x + side * 18 + 'px';
+          b.style.top = cy + side * 8 + 'px';
+          b.setAttribute('aria-label', details(face).join(' · '));
+          b.setAttribute('aria-expanded', 'false');
+          const large = !!leader(e);
+          b.classList.toggle('leader', large);
+          b.classList.toggle('unknown', !face.known);
+          portrait(b, face, large);
+          if (!face.known) continue;
+          if (large)
+            add(b, 'span', e.captainProfile ? 'captain' : 'boss', e.captainProfile ? '◆' : '♛');
+          else {
+            const badge = add(b, 'span', e.ranged ? 'ranged' : 'melee');
+            const icon = add(badge, 'canvas', '');
+            icon.width = icon.height = 48;
+            const ctx = icon.getContext('2d');
+            ctx.translate(24, 24);
+            ctx.scale(3, 3);
+            ctx.rotate(0.72);
+            ctx.strokeStyle = '#ffd783';
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.stroke(
+              new Path2D(
+                e.ranged
+                  ? 'M-3 -5Q5 0 -3 5ZM-5 0H5M3 -2L5 0L3 2'
+                  : 'M0 5V-5L1 -3V1H-1V-3L0 -5M-3 2H3',
+              ),
+            );
+          }
+        }
+      }
+    }
+    return {
+      layout,
+      close,
+      buttons,
+      get active() {
+        return active;
+      },
+    };
+  }
+
+  const api = { create, monsterAtlas };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeMenus = api;
 })(typeof window !== 'undefined' ? window : globalThis);

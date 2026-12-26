@@ -55,7 +55,7 @@ for (const seed of [0x47564101, 0x47564102, 0x47564103, 0x47564104]) {
     'existing farm livelihood remains separate from wolf dwelling');
 
   assert.equal(g.zoneSize(), 3200);
-  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32,
+  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32,
     'no ordinary monster count changes');
   assert.equal(z.nodes.reduce((n, p) => n + p.amount, 0), 540,
     'original source quantity unchanged');
@@ -113,7 +113,7 @@ for (const seed of [0x47564101, 0x47564102, 0x47564103, 0x47564104]) {
       'old scene-5 save gains a single additive candidate: ' + id);
   assert(newProps.some((p) => p.id === 'player-custom-greenwood-679' && p.playerOwned),
     'owned objects survive the scenery regeneration');
-  assert.equal(migrated.zone().enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32);
+  assert.equal(migrated.zone().enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32);
   assert.deepEqual(enemyPositions(migrated.zone()), enemyPositions(oldZone),
     'scene-5 cosmetic migration cannot change existing monster placements');
   assert.equal(migrated.zone().nodes.reduce((n, p) => n + p.amount, 0), 540);

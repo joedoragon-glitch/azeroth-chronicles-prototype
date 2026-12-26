@@ -45,7 +45,7 @@ for (const seed of [0x47564101, 0x47564102, 0x47564103, 0x47564104]) {
         'physical two-way bridge traversal stays intact');
     }
   }
-  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32);
+  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32);
   assert.equal(z.nodes.reduce((sum, n) => sum + n.amount, 0), 540);
   assert.equal(new Set(ids(z)).size, z.props.length, 'no duplicate authored prop IDs');
   const snap = g.snapshot();

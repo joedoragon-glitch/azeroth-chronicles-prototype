@@ -276,6 +276,11 @@
   }
   // Floating cast information is separate from floor warnings, so danger
   // geometry can sit beneath every actor/prop without burying the cast clock.
+  function castName(a) {
+    if ((!a.wedge && a.captainProfile !== 'vale-mason') || !root.document?.documentElement?.lang?.startsWith('es'))
+      return a.name;
+    return R.masonSpanish[a.name] || a.name;
+  }
   function actorCues(ctx, screen, game, heightFor = null) {
     // Most exploration frames have no cast: avoid three filtered rosters and
     // layout reads until the combat engine has committed a pending warning.
@@ -315,7 +320,7 @@
         top = (4 - (transform?.f || 0)) / scaleY,
         bottom = ((ctx.canvas?.height || 800) - 4 - (transform?.f || 0)) / scaleY;
       ctx.font = 'bold 11px system-ui';
-      const label = a.anonymousCast ? 'Preparing…' : a.name,
+      const label = a.anonymousCast ? 'Preparing…' : castName(a),
         maxWidth = Math.max(24, Math.min(240, right - left)),
         textWidth = Math.min(ctx.measureText(label).width, maxWidth),
         halfWidth = Math.max(37, textWidth / 2);
@@ -406,9 +411,9 @@
         viewHeight = (ctx.canvas?.height || 800) / scale,
         maxWidth = Math.max(60, Math.min(240, viewWidth - 16)),
         words = (
-          a.name +
+          castName(a) +
           (a.stages ? ' · ' + a.stage + '/' + a.stages : '') +
-          (a.rogueMove ? '' : ' · ' + Math.max(0, a.timer).toFixed(1) + 's')
+          (a.rogueMove && !a.wedge ? '' : ' · ' + Math.max(0, a.timer).toFixed(1) + 's')
         ).split(' '),
         lines = [];
       let current = '';
@@ -420,7 +425,7 @@
         } else current = next;
       }
       if (current) lines.push(current);
-      if (a.rogueMove)
+      if (a.rogueMove && !a.wedge)
         lines.push(
           (a.rogueSignature ? 'SIGNATURE' : 'ROGUE') +
             ' · ' +
@@ -464,6 +469,93 @@
     }
     const reach = dangerRadius + trapRevealMargin;
     return dx * dx + dy * dy <= reach * reach;
+  }
+  // Keep the gold contour authoritative. Only the solid specimen gets a shadow.
+  // No fake collision lane is sent to the movement planner.
+  function masonStone(ctx, screen, a, impact = null) {
+    const lines = a.arenaLines;
+    if (!lines?.length) return;
+    ctx.save();
+    const gem = (x,y,size,color,ghost = false) => {
+      const p = screen({x,y});
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      if (!ghost) {
+        ctx.fillStyle = '#231a29aa';
+        ctx.beginPath(); ctx.ellipse(0,2,size,3,0,0,Math.PI*2); ctx.fill();
+      } else ctx.globalAlpha *= 0.58;
+      ctx.scale(size,size);
+      ctx.beginPath(); ctx.moveTo(-1,-0.65); ctx.lineTo(-0.44,-1.37);
+      ctx.lineTo(0.51,-1.37); ctx.lineTo(1,-0.65); ctx.lineTo(0,0.16); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+      ctx.lineWidth = 1.65/size; ctx.strokeStyle = ghost ? '#bcf9ff' : '#312038'; ctx.stroke();
+      ctx.fillStyle = '#fff9df'; ctx.beginPath(); ctx.moveTo(-0.9,-0.65);
+      ctx.lineTo(-0.4,-1.26); ctx.lineTo(0.39,-1.26); ctx.lineTo(-0.35,-0.65); ctx.fill();
+      ctx.fillStyle = '#37214888'; ctx.beginPath(); ctx.moveTo(-0.88,-0.54);
+      ctx.lineTo(0.35,-0.54); ctx.lineTo(0,0.08); ctx.fill();
+      ctx.restore();
+    };
+    const t = impact === null ? 0 : Math.min(1,impact*1.8);
+    if (impact !== null) ctx.globalAlpha *= Math.min(1,(1-impact)*2.5);
+    for (const l of lines) {
+      const start = screen({x:l.fromX,y:l.fromY}), end = screen(l);
+      ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(end.x,end.y);
+      ctx.strokeStyle = impact === null ? '#fff0bdac' : '#ffebbc';
+      ctx.lineWidth = impact === null ? 1.4 : 3;
+      ctx.stroke();
+      const dx = l.x-l.fromX, dy = l.y-l.fromY;
+      if (a.index === 0) {
+        gem(l.fromX,l.fromY,8,'#42c6a5');
+        if (impact !== null) for (let i=0; i<7; i++) {
+          const u = (i+0.5)/7;
+          const p = screen({x:l.fromX+dx*u,y:l.fromY+dy*u});
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(end.y-start.y,end.x-start.x));
+          const w = Math.hypot(end.x-start.x,end.y-start.y)/7;
+          const left = -w/2, top = -6-4*t;
+          ctx.fillStyle = '#322d39'; ctx.fillRect(left,top,w,16+4*t);
+          ctx.fillStyle = '#536863'; ctx.fillRect(left+1,top+11,w-2,4+4*t);
+          ctx.fillStyle = '#ebdfbb'; ctx.fillRect(left+1,top+1,w-2,10);
+          ctx.fillStyle = i%2 ? '#92b1a2' : '#a7bca9';
+          ctx.fillRect(left+3,top+3,w-5,7);
+          ctx.fillStyle = '#607f79'; ctx.fillRect(left+3,top+9,w-5,2);
+          ctx.restore();
+        }
+      } else if (a.index === 1) {
+        // The entire lane strikes together. The reflected image never travels or hits.
+        const x = l.fromX+dx*0.44, y = l.fromY+dy*0.44;
+        const gx = x+58*Math.sin(a.angle), gy = y-58*Math.cos(a.angle);
+        const real = screen({x,y}), ghost = screen({x:gx,y:gy});
+        if (impact !== null) {
+          ctx.lineWidth = 9*(1-t)+2;
+          ctx.strokeStyle = '#80ebffba';
+          ctx.stroke();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(real.x,real.y-10);
+        ctx.lineTo(ghost.x,ghost.y-14); ctx.lineTo(ghost.x,ghost.y-5);
+        ctx.closePath(); ctx.fillStyle = '#9eebff50'; ctx.fill();
+        gem(gx,gy,13,'#97eafa',true);
+        gem(x,y,13,'#36bbdc');
+      } else if (impact !== null) {
+        // Six complementary facets separate along the actual projected seams.
+        for (const sign of [-1,1]) {
+          const p = screen({x:a.x+dx*t*sign*0.43,y:a.y+dy*t*sign*0.43});
+          ctx.save(); ctx.translate(p.x,p.y);
+          ctx.rotate(Math.atan2(sign*(end.y-start.y),sign*(end.x-start.x)));
+          ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(5,-6); ctx.lineTo(13,-2);
+          ctx.lineTo(4,5); ctx.closePath(); ctx.fillStyle = '#8743bd'; ctx.fill();
+          ctx.strokeStyle = '#401e54'; ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(5,-6); ctx.lineTo(4,0);
+          ctx.lineTo(13,-2); ctx.lineTo(4,5); ctx.closePath();
+          ctx.fillStyle = '#e8bcff'; ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+    if (a.index === 2 && impact === null) {
+      for (const l of lines) gem(l.x,l.y,8,'#ce94ef');
+    }
+    ctx.restore();
   }
   function ground(ctx, screen, game, pass = 'fill', time = 0, frameWarningShapes = null) {
     const cue = pass === 'cue' || pass === 'underlay-cue';
@@ -712,6 +804,13 @@
         ctx.stroke();
       }
       ctx.globalAlpha = baseAlpha;
+      if (a.wedge) {
+        // A seam inside the warning shows the split. The entire disk is dangerous.
+        const dx = a.radius * Math.cos(a.angle), dy = a.radius * Math.sin(a.angle);
+        const p = screen({x:a.x-dx,y:a.y-dy}), q = screen({x:a.x+dx,y:a.y+dy});
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+      }
+      if (a.captainProfile === 'vale-mason' && a.arenaLines) masonStone(ctx,screen,a);
       if (a.royalTerritory && a.kind === 'sector') {
         // Opposite geometry is safe from this sector strike, not from
         // all surrounding Crown soldiers or other attacks.
@@ -1927,6 +2026,10 @@
     });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
+      if (e.type === 'mohs' && e.zone === game.zoneId) {
+        push(e, 'mohs', 0.46, 2);
+        continue;
+      }
       if (e.type === 'hit' && Number.isFinite(e.x) &&
           (e.soldierSword || !contacts.has(e.x + ':' + e.y)))
         push(e, 'impact', 0.2, 1);
@@ -2174,7 +2277,7 @@
     if (!curves.length) return false;
     const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
       fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
-      club = f.species === 'ogre' && f.weapon === 'club',
+      club = (f.species === 'ogre' && f.weapon === 'club') || f.weapon === 'mason’s hammer',
       cleaver = f.species === 'orc' && f.weapon === 'sword',
       heavy = f.boss || f.combo === 3 || club || cleaver,
       organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
@@ -2691,6 +2794,7 @@
     circlePath,
     capsulePoints,
     sectorPoints,
+    masonStone,
     warningShapes,
     pendingWarning,
     warningOpacity,

@@ -67,6 +67,7 @@ for(const mode of ['normal','nightmare']){
     let g=new C(mode,'paladin',()=>.55);
     const q=g.questDefs().find(n=>n.id===id);
     g.enter(q.region);
+    assert(g.accept(id));
     const old=JSON.parse(JSON.stringify(g.snapshot())); delete old.discovered['quests:regional-objectives-v2'];
     const alt=q.sites.filter(k=>k!==q.anchor);
     if(rule.anchor){

@@ -43,6 +43,7 @@ for (const mode of ['normal','nightmare']) for (const form of ['normal','ringlea
   assert(escape(c,e));
   assert(e.surrendered&&e.neutral&&e.deathPaid&&!e.aggro&&!e.returning);
   assert.equal(e.hp,hp,'surrender is not death or full healing');
+  assert.equal(e.hpTarget,undefined,'no pending roll after surrender');
   assert.equal(c.s.statistics.kills,kills,'no false kill statistic');
   assert.equal(c.s.loot.length,loot+1,'ordinary reward paid exactly once');
   if(q) assert.equal(c.s.quests[q.id].count,before+1,'patrol progression counts resolved combat');
@@ -55,8 +56,14 @@ for (const mode of ['normal','nightmare']) for (const form of ['normal','ringlea
   c.updateEnemies(.1);
   assert.equal(e.hp,hp);
   assert(c.notices.some(n=>n.text.includes('Surrendered')));
-  const restored=Campaign.restore(c.snapshot(),()=>.91);
+  const prior=c.snapshot();
+  const stale=prior.zones.vale.enemies.find(u=>u.id===e.id);
+  stale.hpTarget=hp-1;
+  stale.hpRollLeftAt=prior.time;
+  const restored=Campaign.restore(prior,()=>.91);
   const saved=restored.s.zones.vale.enemies.find(u=>u.id===e.id);
+  assert.equal(saved.hpTarget,undefined);
+  assert.equal(saved.hpRollLeftAt,undefined);
   assert(saved?.surrendered&&saved.neutral&&saved.deathPaid&&saved.hp===hp,'v4 round trip retains neutral flag');
 }
 {

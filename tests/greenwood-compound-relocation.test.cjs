@@ -6,7 +6,8 @@ const kill=(g,e)=>{e.hp=0;e.heroParticipated=false;g.kill(e)};
 for(const mode of ['normal','nightmare']){
  const g=new C(mode,'paladin',rng(0x47564103)),z=g.zone();
  assert.equal(z.greenwoodCompoundRevision,1);
- assert.equal(z.enemies.filter(e=>e.type==='mob'&&!e.summon).length,32);
+ assert.equal(z.enemies.filter(e=>e.type==='mob'&&!e.summon && e.captainProfile !== 'vale-mason').length,32);
+ assert.equal(z.enemies.filter(e=>e.captainProfile==='vale-mason'&&!e.summon).length,1);
  assert.equal(new Set(z.props.map(p=>p.id)).size,z.props.length);
  assert(z.props.length<=640);
  const mini=z.minis[0], guards=z.enemies.filter(e=>e.mini===mini.id),gate=z.npcs.find(n=>n.id==='mini-field-thorn'),door=z.npcs.find(n=>n.id==='supply-entrance');
@@ -34,13 +35,14 @@ for(const mode of ['normal','nightmare']){
  const cache=interior.npcs.find(n=>n.id==='bundle-0');Object.assign(g.hero,cache);assert(!g.interact(cache));
  for(const e of interior.enemies) if(e.hp>0)kill(g,e);
  for(const n of interior.npcs.filter(n=>n.kind==='bundle'&&!n.treasuryRecovery)){Object.assign(g.hero,n);assert(g.interact(n));}
- assert(g.s.quests['quest-2'].paid);
+ assert(!g.s.quests['quest-2'].paid);
  const exit=interior.npcs.find(n=>n.kind==='exit');Object.assign(g.hero,exit);assert(g.interact(exit));
  assert(g.zone().minis[0].cleared);
+ assert(g.accept('quest-2'));assert(g.s.quests['quest-2'].paid);
  const restored=C.restore(g.snapshot(),rng(0x47564103));assert(restored.zone().minis[0].cleared);
  assert(restored.s.quests['quest-0'].paid&&restored.s.quests['quest-2'].paid);
  assert(restored.zone().enemies.filter(e=>e.mini===mini.id).every(e=>e.hp<=0));
- console.log('PASS',mode,'two-stage Treasury, Mira independence, permanent clearance, two quest caches, estate geometry and v4 reload');
+ console.log('PASS',mode,'two-stage Treasury, Mira independence, permanent clearance, two quest caches, estate geometry and v5 reload');
 }
 
 // New follow-up: actual location, access, selected refuge, side-dungeon

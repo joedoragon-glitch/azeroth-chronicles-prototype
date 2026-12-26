@@ -6,6 +6,12 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 26 December 2026 · dev.354 · Monsters on the map
+
+When several monsters crowd around you, you can still see their health bars. I moved their names and levels to the map. A question mark means you haven’t defeated that kind of monster yet. If you’ve beaten a goblin but haven’t caught up with the fellow with the sling, you’ll see his question mark beside the goblin.
+
+On your phone, tap a portrait for details. On desktop you can already see the name and level. The portraits give you an idea of where to look. A monster can wander off.
+
 ## 26 December 2026 · dev.353 · Room to enter and fight
 
 I wanted you to have time to take a few steps into a dungeon and let your companions catch up before the first fight. If you play a Mage or Ranger, your Soldier can move farther ahead to intercept an attacker. With the Rogue, melee companions take the front and ranged companions stay a little behind her. I’ll revisit those distances when I balance her skills.

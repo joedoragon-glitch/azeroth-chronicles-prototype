@@ -3,7 +3,13 @@ const assert=require('node:assert/strict'), C=require('../src/prototype/engine')
 const {shell}=require('./helpers/production-shell.cjs');
 for(const lang of ['en','es']){
  const i=Number(lang==='es'),{scope,elements:e}=shell(lang,'mage'),g=scope.Prototype.game;
- g.skipTutorial();g.travel(1);g.s.clock=120;g.updateNight();
+ g.skipTutorial();
+ const captain=g.zone().enemies.find(u=>u.captainProfile==='vale-mason');
+ captain.hp=0;
+ g.kill(captain);
+ assert(g.answerMason(false));
+ assert(g.travel(1),'ordinary wagon reaches Reedport after refusal');
+ g.s.clock=120;g.updateNight();
  const choices=()=>e.get('modal-actions').children.filter(b=>b.onclick);
  const body=()=>e.get('modal-description').textContent;
  const click=label=>{

@@ -66,6 +66,7 @@
     },
   };
   function enemyMeleeEquipment(e) {
+    if (e.captainProfile === 'vale-mason') return { weapon: 'mason’s hammer', material: 'steel' };
     const kit = (e.type === 'boss' || e.boss ? enemyMeleeKits.bosses[e.family] : null) ||
       (e.mountedCrownRider
         ? ['lance', 'steel']
@@ -6542,7 +6543,7 @@
       ashbeast: [44, 27, 36], crownguard: [38, 33, 63], wraith: [16, 16], stalker: [32, 32],
     },
     captain: {
-      'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
+      'vale-mason': 17, 'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
       'frontier-overseer': 58, 'supply-crown': 76,
     },
     // Normal boss, TRUE boss, normal summon, TRUE summon, TRUE summoned Ringleader.
@@ -6606,6 +6607,27 @@
     },
   };
   const roomCaptains = {
+    'vale-mason': {
+      mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
+      office: 'Lifebuilder',
+      history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
+      enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
+      // Ordinary idle radius around the crew, well clear of the boarding point.
+      post: [2730, 680],
+      // Cumulative protection: malachite, quartz, corundum, diamond.
+      mohs: [
+        { hp: 1, reduction: 0.04, color: '#69efaa' },
+        { hp: 0.75, reduction: 0.11, color: '#f7fffa' },
+        { hp: 0.5, reduction: 0.20, color: '#ff5879' },
+        { hp: 0.25, reduction: 0.30, color: '#91ebff' },
+      ],
+      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish', cooldownScale: 0.75 },
+      attacks: [
+        { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.15 },
+        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.15 },
+        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, coefficient: 1.3 },
+      ],
+    },
     'supply-vale': {
       mentor: 'thorn',
       name: 'Scornfang',
@@ -8212,6 +8234,7 @@
       ogre: { name: 'Rockside Slam', style: 'shove', coefficient: 0.22 },
     },
     captains: {
+      'vale-mason': { name: 'Wedge', style: 'shove', wedge: true, radius: 114, push: 85, warning: 0.95, coefficient: 0.2 },
       'supply-vale': { name: 'Impoundment', style: 'snare', coefficient: 0.2 },
       'supply-march': { name: 'Pullout Resistance', style: 'snare', coefficient: 0.2 },
       'supply-highlands': {
@@ -8457,6 +8480,10 @@
   // behind a warning; rally helps *already engaged* defenders without recruiting.
   const rogueSignatures = {
     captains: {
+      'vale-mason': {
+        name: 'Repointing', effect: 'bind', warning: 1.35, radius: 138,
+        slowSeconds: 2.4, sidestep: 95, coefficient: 0.09,
+      },
       'supply-vale': {
         name: 'Emergency Egress',
         effect: 'pivot',
@@ -8729,6 +8756,11 @@
     navigationPlanning,
     actorContactRadii,
     enemyMeleeKits,
+    masonSpanish: {
+      'Setting Out': 'Replanteo',
+      'Double Refraction': 'Doble refracción', 'Perfect Cleavage': 'Exfoliación perfecta',
+      'High Polish': 'Pulido a espejo', Wedge: 'Cuña', Repointing: 'Rejuntado',
+    },
     enemyMeleeEquipment,
     arenaPlacement,
     fieldBossMobility,

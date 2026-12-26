@@ -36,6 +36,7 @@
     'waveLife',
     'rogueMove',
     'rogueSignature',
+    'wedge',
     'effect',
     'style',
     'kind',

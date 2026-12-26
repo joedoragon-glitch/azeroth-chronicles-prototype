@@ -103,6 +103,10 @@ assert.throws(
   /Unclassified contextual state: fish-study/,
 );
 assert.throws(
+  () => audit({ catalog: pipeline.catalog().filter(c => c.id !== '298') }),
+  /Current captain lacks an exact generation decision/,
+);
+assert.throws(
   () =>
     audit({
       catalog: pipeline.catalog().filter((c) => c.declaredKey !== 'enemy:ashbeast:ranged-guard'),

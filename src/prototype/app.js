@@ -156,6 +156,10 @@
     'Veyra’s private quarters': 'Aposentos privados de Veyra',
     'Purchased preserves': 'Conservas compradas',
     'Working signal station': 'Estación de señales en servicio',
+    ...Campaign.rules.masonSpanish,
+    'Lifebuilder’s carriage': 'Carruaje del Lifebuilder',
+    'Lantern Shore Quest board': 'Tablón de misiones de Lantern Shore',
+    'Lifebuilder uses High Polish.': 'El Lifebuilder usa Pulido a espejo.',
     'Scornfang memoranda': 'Memorandos de Scornfang',
     'Critically wounded companions are keeping their distance.':
       'Los compañeros con heridas críticas están manteniendo la distancia.',
@@ -8717,12 +8721,73 @@
         save();
       }), back()]);
   }
+  function masonConversation(insist = false) {
+    const es = language === 'es', flags = game.s.discovered;
+    const title = 'Lifebuilder';
+    const done = () => { save(); closeMenu(); };
+    if (game.zoneId === 'march') {
+      const leave = () => { flags['march:mason-farewell'] = true; done(); };
+      openMenu(title, es
+        ? 'Ya puedes salir. Nadie te vio.\n\n¿Te gustó el tapizado? El terciopelo lo compré aquí. Los espectros de Lantern Shore tienen unas telas exquisitas. Yo en realidad había venido a comprar unas cortinas.\n\nEso sí, te aconsejo que te vayas antes de que anochezca. Se toman muy en serio su negocio y lo último que quieren es que venga un aventurero a entorpecerles el comercio.\n\nTambién te agradecería que no les dijeras quién te trajo.'
+        : 'You can come out now. Nobody saw you.\n\nDid you like the upholstery? I bought the velvet here. The Lantern Wraiths have some exquisite fabrics. I originally came for the curtains.\n\nYou should leave before nightfall, though. They take their business very seriously, and the last thing they want around here is an adventurer interfering with their trade.\n\nI’d also appreciate it if you didn’t mention who brought you.',
+        [action(es ? 'Gracias por el viaje.' : 'Thanks for the ride.', leave)], leave);
+      return;
+    }
+    if (!game.masonOfferPending()) {
+      openMenu(title, flags['vale:mason-coach']
+        ? (es ? 'El carruaje está junto a la carreta. Cuando quieras.' : 'The carriage is by the wagon. Whenever you’re ready.')
+        : (es ? '¿Tú no te ibas?\n\nAhí tienes la carreta. Aunque vas a tener que esperar a que terminen de vendernos unas cuantas cosas.' : 'I thought you were leaving.\n\nThe wagon’s right there. You’ll have to wait until they finish selling us a few things, though.'),
+        [action(es ? 'Volver' : 'Back', closeMenu)]);
+      return;
+    }
+    const accept = () => {
+      if (!game.answerMason(true)) return closeMenu();
+      save();
+      openMenu(title, es
+        ? 'A Sela la tiene Mirejaw. A Neri la tienen en el Archivo Sumergido.\n\n¿En esa carreta? Por favor. El mío es el del tapizado de terciopelo. Te llevo a Lantern Shore sin que te vean. Cuando quieras.'
+        : 'Mirejaw has Sela. They’re holding Neri in the Sunken Archive.\n\nIn that wagon? Please. Mine’s the one with the velvet upholstery. I’ll get you into Lantern Shore without anyone seeing you. Whenever you’re ready.',
+        [action(es ? 'Nos vemos en el carruaje.' : 'I’ll meet you at the carriage.', closeMenu)]);
+    };
+    const refuse = () => { game.answerMason(false); done(); };
+    const offer = es
+      ? '¡Ya, por favor! ¡Me rindo!\n\n¿Y no pudieras dejar tranquilos a los muchachos? Acabo de pagarles. Deja que por lo menos se compren algo antes de saquearlos.\n\nSé que andas buscando a los especialistas. Los próximos dos están en Flooded Marches. Perdóname la vida y te digo dónde los tienen. Hasta te llevo.'
+      : 'Please, stop! I surrender!\n\nAnd would you mind leaving the boys alone? I just paid them. At least let them buy something before you loot them.\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
+    const plea = es
+      ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, cada vez que pases por aquí nos puedes moler a palos para sacar oro y experiencia.'
+      : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could grind us for gold and XP every time you pass through here.';
+    openMenu(title, insist ? plea : offer, [
+      action(es ? 'Está bien. Trato hecho.' : 'All right. Deal.', accept),
+      insist ? action(es ? 'Te dejo vivir. Me voy en la carreta.' : 'You can live. I’ll take the wagon.', refuse)
+        : action(es ? 'No me interesa.' : 'No deal.', () => masonConversation(true)),
+    ]);
+  }
+  // Offer once when safe. Interact can recover either conversation after a dismissal.
+  let masonPromptOwner = null, masonPromptZone = '', masonRetry = 0;
+  function promptMason() {
+    const f = game.s.discovered;
+    if ((game.zoneId !== 'vale' || !f['vale:mason-spared']) &&
+        (game.zoneId !== 'march' || !f['march:mason-arrived'])) return;
+    if (masonPromptOwner === game && masonPromptZone === game.zoneId &&
+        game.s.time < masonRetry) return;
+    if (game.zoneId === 'vale' ? !game.masonOfferPending() : f['march:mason-farewell']) return;
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.hero.hpTarget === 0) return;
+    masonPromptOwner = game;
+    masonPromptZone = game.zoneId;
+    if (game.refugeThreat()) {
+      masonRetry = game.s.time + 0.5;
+      return;
+    }
+    masonRetry = Infinity;
+    masonConversation();
+  }
   function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
     markNpe('interaction');
+    if (n.kind === 'mason' || (n.id === 'outbound' && game.masonOfferPending()))
+      return masonConversation();
     if (n.lockedOrchard) return orchardDoorMenu();
     if (n.orchardRecord) {
       const text = orchardReadings[n.orchardRecord];
@@ -9587,8 +9652,10 @@
       outside = game.zoneId === region.id;
     const local = (en, es) => (language === 'es' ? es : en);
     const label = (n) => {
+      if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.id === 'mason-coach') return tr(n.name);
       if (n.kind === 'transport' && n.direction && language === 'es') {
         const next = D.regions[game.regionIndex() + n.direction];
         if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
@@ -9717,6 +9784,7 @@
       legend = false,
       project;
     const key = button(tools, 'atlas-key', local('Legend', 'Leyenda'), () => {
+      fauna.close();
       if (legend) return dismiss();
       choosing = null;
       card.replaceChildren();
@@ -9734,6 +9802,11 @@
       entry('▼', local('You', 'Tú'), 'hero');
       if (visible.some((p) => badge(p) === '◆'))
         entry('◆', local('Main story', 'Historia'), 'story');
+      if (fauna.buttons.length) {
+        entry('?', local('Defeat to identify', 'Sin identificar'));
+        entry('◆', local('Captain', 'Capitán'), 'captain');
+        entry('♛', local('Boss', 'Jefe'));
+      }
       if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
       if ([...groups.values()].some((g) => g.length > 1))
         entry('2+', local('Nearby sites', 'Lugares cercanos'));
@@ -9797,9 +9870,20 @@
         e.currentTarget.remove();
         sync(key);
       });
+    const fauna = PrototypeMenus.monsterAtlas({
+      game, host: root, add, button, local, phone: platform.mode === 'phone',
+      visuals: PrototypeVisuals, sync,
+      clearCard() {
+        if (legend || choosing || selected) {
+          legend = false;
+          dismiss();
+        }
+      },
+    });
     function sync(target) {
       buttons = [
         ...[...markers.values()].filter((b) => !b.hidden),
+        ...fauna.buttons,
         ...tools.querySelectorAll('button'),
         ...card.querySelectorAll('button'),
         close,
@@ -9809,6 +9893,7 @@
       highlight();
     }
     function dismiss() {
+      fauna.close();
       if (legend && selected) {
         const previous = selected;
         selected = null;
@@ -9837,6 +9922,7 @@
       first?.focus({ preventScroll: true });
     }
     function select(p, preview) {
+      fauna.close();
       if (selected === p && !legend) return dismiss();
       legend = false;
       choosing = null;
@@ -10067,11 +10153,12 @@
         }
         if (!caption.style.left) caption.remove();
       }
+      fauna.layout(project, occupied);
       paint();
     }
     canvas.onclick = dismiss;
     // A keyboard user can close the preview before moving to a covered pin.
-    menu.back = () => (selected || choosing || legend ? dismiss() : back());
+    menu.back = () => (fauna.active ? fauna.close() : selected || choosing || legend ? dismiss() : back());
     let lastWidth = root.clientWidth,
       lastHeight = root.clientHeight;
     const observer = new ResizeObserver(() => {
@@ -13545,6 +13632,7 @@
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
       syncTownEntry();
+      promptMason();
       selectQueuedCharge();
       updateQuestGuide();
       updateNavigationGuide();

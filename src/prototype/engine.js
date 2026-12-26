@@ -1273,6 +1273,22 @@
           (!n.thornFootprint || n.expires > this.s.time) &&
           (n.id !== 'cage-thorn' || !this.s.rescued.thorn),
       );
+      const flags = this.s.discovered;
+      if (this.zoneId === 'vale' && flags['vale:mason-spared'] && !flags['march:mason-arrived']) {
+        if (flags['vale:mason-coach']) {
+          visible.push({id:'mason-coach',kind:'transport',direction:1,icon:'🐎',
+            name:'Lifebuilder’s carriage',x:2820,y:510});
+        }
+        const mason = this.zone().enemies.find(e => e.surrendered && e.captainProfile === 'vale-mason');
+        if (mason) visible.push({id:'mason-talk',kind:'mason',interactionOnly:true,
+          name:'Lifebuilder',x:mason.x,y:mason.y});
+      }
+      if (this.zoneId === 'march') {
+        visible.push({id:'shore-board',kind:'quests',name:'Lantern Shore Quest board',icon:'📜',x:2260,y:2520});
+        if (flags['march:mason-arrived'] && !flags['march:mason-farewell'])
+          visible.push({id:'mason-guide',kind:'mason',name:'Lifebuilder',
+            captainProfile:'vale-mason',x:2090,y:2530});
+      }
       const stair = this.orchardStair();
       if (stair) visible.push(stair);
       // Inspect existing furniture in place. No story pins or new physical obstacles.
@@ -2095,17 +2111,19 @@
       if (captain.name !== profile.name) captain.name = profile.name;
     }
     fieldCaptainPopulation(z) {
-      if (z.id !== 'frontier' || this.peace) return;
-      const key = 'frontier-overseer',
+      if ((z.id !== 'frontier' && z.id !== 'vale') || this.peace) return;
+      const mason = z.id === 'vale';
+      if (mason && this.s.discovered['march:mason-arrived']) return;
+      const key = mason ? 'vale-mason' : 'frontier-overseer',
         profile = R.roomCaptains?.[key];
       if (!profile) return;
-      let captain = z.enemies.find((e) => e.fieldCaptain);
+      let captain = z.enemies.find((e) => e.fieldCaptain && !e.developerSummon && !e.summon);
       if (!captain) {
         const i = this.regionIndex(z.id),
           r = D.regions[i],
           scale = R.ordinaryMeleeScaling[i],
-          sp = D.species[i][0],
-          raw = profile.patrol?.[0] || [1200, 950],
+          sp = D.species[i].find(row => row[0] === profile.species) || D.species[i][0],
+          raw = profile.post || profile.patrol?.[0] || [1200, 950],
           p = this.safe(raw[0], raw[1], z.id),
           hp = Math.round((65 + i * 105) * scale.hp * 2),
           damage = Math.round((7 + i * 8) * scale.damage * 1.25),
@@ -2123,7 +2141,7 @@
           },
           p,
         );
-        captain.pack = 'frontier-overseer';
+        captain.pack = key;
         z.enemies.push(captain);
       }
       if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
@@ -2135,13 +2153,21 @@
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       captain.visualScale = profile.visualScale || 1.18;
       captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
-      captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
-        ? captain.captainPatrolIndex
-        : 0;
-      captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      if (profile.patrol) {
+        captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
+          ? captain.captainPatrolIndex : 0;
+        captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      }
+      if (mason && (captain.surrendered || (captain.deathPaid && captain.hp <= 0))) {
+        // Also settle a defeat saved on the earlier, renewable draft.
+        this.s.discovered['vale:mason-spared'] = true;
+        Object.assign(captain,{surrendered:true,neutral:true,hp:1,aggro:false,returning:0});
+        delete captain.pack;
+        delete captain.mohsTier;
+      }
       captain.fieldCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
-      this.applyCaptainRematchLevel(captain, 'frontier');
+      if (!mason) this.applyCaptainRematchLevel(captain, 'frontier');
       if (captain.name !== profile.name) captain.name = profile.name;
       z.fieldCaptainVersion = 1;
     }
@@ -2739,7 +2765,7 @@
       const captains = Object.entries(R.roomCaptains || {})
         .filter(
           ([id]) =>
-            id === 'supply-' + region || (region === 'frontier' && id === 'frontier-overseer'),
+            id === 'supply-' + region || (region === 'vale' && id === 'vale-mason') || (region === 'frontier' && id === 'frontier-overseer'),
         )
         .map(([id, profile]) => ({
           id: 'captain:' + id,
@@ -2781,7 +2807,7 @@
         const profile = R.roomCaptains[option.profile];
         const region = this.regionIndex();
         const species = D.species[region][0];
-        const field = option.profile === 'frontier-overseer';
+        const field = !!(profile.patrol || profile.post);
         const original = field
           ? z.enemies.find((e) => e.fieldCaptain && e.captainProfile === option.profile)
           : this.s.zones[option.profile]?.enemies.find((e) => e.roomCaptain);
@@ -2813,9 +2839,11 @@
           enemy.fieldCaptain = true;
           enemy.fieldCaptainVersion = 1;
           enemy.meleeBalanceVersion = 1;
-          enemy.captainPatrolIndex = 0;
-          enemy.captainPatrolWait = 0;
-          enemy.pack = 'frontier-overseer';
+          if (profile.patrol) {
+            enemy.captainPatrolIndex = 0;
+            enemy.captainPatrolWait = 0;
+          }
+          enemy.pack = option.profile;
         } else {
           enemy.roomCaptain = true;
           enemy.roomGuard = true;
@@ -3798,11 +3826,30 @@
       this.syncTreasuryRecovery(this.zone());
       return true;
     }
+    masonPassageLocked() {
+      return this.zoneId === 'vale' && !this.peace && this.s.mode !== 'developer' &&
+        !this.s.discovered['vale:mason-spared'];
+    }
+    masonOfferPending() {
+      const f = this.s.discovered;
+      return this.zoneId === 'vale' && !!f['vale:mason-spared'] &&
+        !f['vale:mason-coach'] && !f['vale:mason-refused'];
+    }
+    answerMason(accept) {
+      if (!this.masonOfferPending() || typeof accept !== 'boolean') return false;
+      this.s.discovered[accept ? 'vale:mason-coach' : 'vale:mason-refused'] = true;
+      return true;
+    }
     travel(direction, options = null) {
       if (this.isDungeon() || ![1, -1].includes(direction)) return false;
       const i = this.regionIndex(),
         j = i + direction;
       if (j < 0 || j >= D.regions.length) return false;
+      const coach = options?.masonCoach === true;
+      if (direction === 1 && this.masonPassageLocked()) return false;
+      if (coach && (this.zoneId !== 'vale' || direction !== 1 || options.workPassage ||
+          !this.s.discovered['vale:mason-coach'] || this.s.discovered['march:mason-arrived']))
+        return false;
       const edge = direction === 1 ? D.regions[i].id : D.regions[j].id;
       if (this.s.mode !== 'developer' && direction < 0 && !this.s.tickets[edge]) return false;
       const departureReason = this.lanternFerryReason(direction);
@@ -3812,7 +3859,7 @@
       }
       const work = options?.workPassage ? this.passageWorkQuote(direction) : null;
       if (options?.workPassage && !work) return false;
-      const fare = work ? work.payment : this.travelFare(i, direction);
+      const fare = coach ? 0 : work ? work.payment : this.travelFare(i, direction);
       if (this.hero.gold < fare) {
         this.say('Not enough crowns.');
         return false;
@@ -3827,9 +3874,20 @@
         effectCount = this.effects.length,
         from = D.regions[i].id,
         to = D.regions[j].id,
-        arrival = R.travelArrivals?.[from + '>' + to] || null;
+        arrival = coach ? {x:2160,y:2540} : R.travelArrivals?.[from + '>' + to] || null;
       try {
+        if (coach) {
+          this.s.clock = 0;
+          if (this.s.mode === 'nightmare' && !this.peace)
+            this.s.nightmareIntroRemaining = R.dayCycle.twilightSeconds;
+        }
         if (!this.enter(to, arrival)) throw Error('Invalid destination');
+        if (coach) {
+          this.s.discovered['march:mason-arrived'] = true;
+          const vale = this.s.zones.vale;
+          vale.enemies = vale.enemies.filter(e => e.captainProfile !== 'vale-mason' || e.summon);
+          this.updateNight();
+        }
         this.payTravelFare(fare);
         if (direction === 1 && this.s.mode !== 'developer') {
           delete this.s.recovery[edge];
@@ -4659,6 +4717,17 @@
     }
     kill(e) {
       if (e.deathPaid) return;
+      if (e.captainProfile === 'vale-mason' && e.fieldCaptain && !e.summon &&
+          !e.developerSummon && this.zoneId === 'vale' && this.s.mode !== 'arena') {
+        e.hp = 1;
+        delete e.hpTarget;
+        this.s.discovered['vale:mason-spared'] = true;
+        delete e.mohsTier;
+        delete e.pack; // No Treasury and no offscreen pack renewal.
+        this.settleSurrender(e);
+        this.awardCompanionMastery(1);
+        return;
+      }
       if (e.family === 'mine' && e.type === 'boss')
         this.zone().props = this.zone().props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.tacticalClearThreat(e);
@@ -4715,6 +4784,8 @@
           });
         return;
       }
+      const atlasId = this.atlasIdentity(e);
+      if (atlasId && this.s.mode !== 'arena') this.s.discovered['atlas:' + atlasId] = true;
       this.s.statistics.kills++;
       // One hero-involved monster kill ends the Vale's opening protection,
       // even while the hero is still level 1. A hit alone does not unlock it.
@@ -5496,7 +5567,7 @@
       return true;
     }
     idleWanderProfile(e) {
-      if (e?.fieldCaptain) return null;
+      if (e?.fieldCaptain) return e.captainProfile === 'vale-mason' ? R.idleWander.ordinary : null;
       if (e?.type === 'boss') return R.idleWander.boss;
       if (e?.captain || e?.roomCaptain) return R.idleWander.captain;
       if (e?.form === 'ringleader') return R.idleWander.ringleader;
@@ -5507,7 +5578,8 @@
       return R.idleWander.ordinary;
     }
     updateIdleWander(e, dt) {
-      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 || e.fieldCaptain) return false;
+      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 ||
+          (e.fieldCaptain && e.captainProfile !== 'vale-mason')) return false;
       if (e.family === 'mine' && e.type === 'boss' && this.s.zone === 'mine') {
         const anchors = [
             [1120, 1010],
@@ -5600,7 +5672,10 @@
       e.captainPhase = true;
       e.captainPhaseMove = 1;
       e.captainAttackRate = 1;
-      if (phase.kind === 'scramble') {
+      if (phase.kind === 'polish') {
+        // The standard captain phase shortens the special cooldown. Keep full warnings.
+        e.specialCd = Math.min(e.specialCd, 1);
+      } else if (phase.kind === 'scramble') {
         e.captainPhaseMove = 1.28;
         e.captainAttackRate = 0.8;
         e.pursuitBurst = Math.max(e.pursuitBurst || 0, 2.4);
@@ -5758,6 +5833,24 @@
             x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
           }) >= 160);
     }
+    // Ground seams use the same frozen capsules for warnings, AI, blocks and damage.
+    masonLines(a) {
+      const {x, y, angle} = a;
+      const seam = (fromX, fromY, x, y, halfWidth) => ({fromX, fromY, x, y, halfWidth});
+      if (a.index === 0) {
+        // Snap the near chalk line through the target. The middle stays clear.
+        const far = y + (a.fromY < y ? 136 : -136);
+        return [seam(x-86,y,x+86,y,16), seam(x+86,y,x+86,far,16),
+          seam(x+86,far,x-86,far,16), seam(x-86,far,x-86,y,16)];
+      }
+      if (a.index === 1)
+        return [seam(a.fromX,a.fromY,x+55*Math.cos(angle),y+55*Math.sin(angle),22)];
+      // Cut the specimen along three planes. Each actor can be hit just once.
+      return [0, 1, 2].map(i => {
+        const axis = angle + i*Math.PI/3, dx = 132*Math.cos(axis), dy = 132*Math.sin(axis);
+        return seam(x-dx,y-dy,x+dx,y+dy,14);
+      });
+    }
     startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -5849,6 +5942,7 @@
               : R.bossAreaGeometry.captainDefaultOtherRadius),
           sequence: [],
         };
+      if (e.captainProfile === 'vale-mason') a.arenaLines = this.masonLines(a);
       if (plan.tracking) {
         a.shotNumber = 1;
         a.targetId = target === this.hero ? 'hero' : target.id;
@@ -5908,7 +6002,7 @@
         (e.captainPhase
           ? e.captainProfile === 'supply-highlands'
             ? e.captainAttackRate
-            : 0.82
+            : profile.phase?.cooldownScale ?? 0.82
           : 1) *
         rematch.cooldownScale;
       this.event(
@@ -6725,6 +6819,9 @@
         e.neutral || e.surrendered || e.deathPaid || !e.heroParticipated ||
         !this.tacticalRogueWounded(e) || !this.tacticalRogueOutnumbered(e)
       ) return false;
+      return this.settleSurrender(e);
+    }
+    settleSurrender(e) {
       // This is a resolved encounter, not a death or an HP-restoring reset.
       this.tacticalClearThreat(e);
       this.clearEnemyUnderFire(e);
@@ -6735,6 +6832,9 @@
       this.cancelEncounter(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
+      delete e.hpTarget;
+      delete e.hpRollLeftAt;
       e.surrendered = true;
       e.neutral = true;
       e.deathPaid = true; // existing once-per-life reward receipt
@@ -6767,7 +6867,7 @@
       this.s.streak = { key: null, count: 0 };
       const text = e.name + ' · Surrendered';
       this.say(text);
-      this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
+      if (e.captainProfile !== 'vale-mason') this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
       this.event('enemySurrender', { actor: e.id, species: e.species, form: e.form });
       return true;
     }
@@ -7130,7 +7230,7 @@
     }
     // Tactical one-action repertoire: each species keeps its basic maneuver;
     // elite signatures are authored for the species AND its actual combat role.
-    tacticalRogueMove(e, fallback, fromRegroupAnchor = false) {
+    tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
       if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
@@ -7195,10 +7295,10 @@
                 .sort((a, b) => dist(e, a) - dist(e, b))
             : [],
         isSignature =
-          !!signature &&
+          !wedgeDue && !!signature &&
           wantsSignature &&
           (!['scatter', 'sweep'].includes(signature.effect) || closeTargets.length > 0),
-        chosenProfile = isSignature
+        chosenProfile = wedgeDue ? namedBasic : isSignature
           ? signature
           : e.mountedCrownRider && crownDoctrineSpecies !== 'crownguard'
             ? {
@@ -7216,7 +7316,7 @@
             ? (ranged && profiles.ranged[crownDoctrineSpecies]) || profiles.ordinary
             : chosenProfile,
         target =
-          isSignature && closeTargets.length
+          wedgeDue ? fallback : isSignature && closeTargets.length
             ? closeTargets.includes(threat)
               ? threat
               : closeTargets[0]
@@ -7232,7 +7332,7 @@
           !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
       if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       const effect = isSignature ? profile.effect : null,
-        centered = effect === 'scatter' || effect === 'sweep',
+        centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
           profile.warning || (e.type === 'boss' ? 1.05 : e.captain || e.roomCaptain ? 0.95 : 0.75),
         radius =
@@ -7246,13 +7346,13 @@
         rogueMove: true,
         rogueSignature: isSignature,
         defensiveCover: coveringRetreat,
-        // Elite basic/signature Rogue actions show only a mobile actor cast,
-        // while ordinary non-guardian monsters keep their original footprint.
-        mobileRogueCast:
+        // Wedge fixes its circle and splitting axis at the start of the cast.
+        ...(profile.wedge ? { wedge: true } : {}),
+        mobileRogueCast: !profile.wedge && (
           e.type === 'boss' ||
           !!(e.captain || e.roomCaptain || e.fieldCaptain || e.guard) ||
           tier === 'guardian' ||
-          tier === 'ringleader',
+          tier === 'ringleader'),
         anonymousCast: !!(isSignature && profile.anonymousCast),
         kind: profile.style === 'slab' ? 'line' : effect === 'sweep' ? 'cone' : 'circle',
         name: profile.name,
@@ -7314,7 +7414,8 @@
         Math.max(this._tacticalRogueNext.get(e.id) || 0, this.s.time + cfg.moveCooldownSeconds),
       );
       if (e.crownTroop && e.crownAncestry) e.crownRogueTurn = ((e.crownRogueTurn || 0) + 1) % 2;
-      if (!isSignature && namedBasic && speciesBasic)
+      if (profile.wedge) e.masonSpecials = 0;
+      if (!wedgeDue && !isSignature && namedBasic && speciesBasic)
         e.rogueBasicTurn = ((e.rogueBasicTurn || 0) + 1) % 2;
       return true;
     }
@@ -7844,9 +7945,19 @@
         }
         // Ordinary ground-marked basics cover the entire fixed warning circle.
         // Actor-only elite basics retain their targeted, reach-limited contract.
-        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(
-          (unit) => unit && unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit),
-        );
+        // Measure the two sides during the existing area check. A target on
+        // the split goes to the less crowded side, including single-file parties.
+        const nx = move.wedge ? -Math.sin(move.angle) : 0;
+        const ny = move.wedge ? Math.cos(move.angle) : 0;
+        let balance = 0;
+        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(unit => {
+          if (!unit || !(unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit))) return false;
+          if (move.wedge) {
+            const lateral = (unit.x - move.x) * nx + (unit.y - move.y) * ny;
+            if (Math.abs(lateral) >= 1e-7) balance += Math.sign(lateral);
+          }
+          return true;
+        });
         if (!victims.length) return;
         const contactTarget = victims.includes(target) ? target : victims[0];
         const startingHero = this.hero,
@@ -7892,7 +8003,14 @@
           )
             return;
           if (victim.hp <= 0) continue;
-          if (move.style === 'shove') {
+          if (move.wedge) {
+            const lateral = (victim.x - move.x) * nx + (victim.y - move.y) * ny;
+            const axial = Math.abs(lateral) < 1e-7;
+            const side = axial ? (balance >= 0 ? -1 : 1) : Math.sign(lateral);
+            if (axial) balance += side;
+            const goal = { x: victim.x + nx * side * move.push, y: victim.y + ny * side * move.push };
+            this.move(victim, goal, move.push * 4, 0.25);
+          } else if (move.style === 'shove') {
             const d = Math.max(1, dist(e, victim)),
               point = {
                 x: victim.x + ((victim.x - e.x) / d) * push(55),
@@ -8601,7 +8719,7 @@
           e.ashCloud.expires > this.s.time
         )
           for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
-        if (e.fieldCaptain && e.captainPhase && e.aggro && e.hp > 0) {
+        if (e.fieldCaptain && e.captainProfile === 'frontier-overseer' && e.captainPhase && e.aggro && e.hp > 0) {
           e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
             this.captainOvertimeRecruit(e);
@@ -8744,8 +8862,10 @@
           (this.enemySupportHeal(e) || this.enemySupportApproach(e, dt))
         )
           continue;
-        if (!e.aggro && e.fieldCaptain) this.updateCaptainPatrol(e, dt);
-        else if (
+        if (!e.aggro && e.fieldCaptain) {
+          if (e.captainProfile === 'frontier-overseer') this.updateCaptainPatrol(e, dt);
+          else if (e.captainProfile === 'vale-mason') this.updateIdleWander(e, dt);
+        } else if (
           !e.aggro &&
           !e.veraEscort &&
           !this.updateThornPatrol(e, dt) &&
@@ -8966,6 +9086,8 @@
             this.resolveAttack(e);
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (a.captainSkill && e.captainProfile === 'vale-mason')
+              e.masonSpecials = Math.min(2, (e.masonSpecials || 0) + 1);
             e.telegraph = e.motion ? null : this.advanceQueuedAttack(e);
             if (e.family === 'mine' && a.index !== 1 && e.telegraph?.index === 1)
               this.prepareMineWorksPreview(e);
@@ -9022,6 +9144,12 @@
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
         let opportunity = false;
         if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
+        // Regrouping normally selects Repointing. Give Wedge a real melee opening
+        // between specials, using the distance and visibility already computed.
+        if (e.masonSpecials === 2 && e.captainProfile === 'vale-mason' && e.cd <= 0 && visible &&
+            d <= R.tacticalFoundation.rogueMoves.captains['vale-mason'].radius &&
+            !this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
+            this.tacticalRogueMove(e, target, false, true)) continue;
         if (
           (e.captain || e.roomCaptain) &&
           !this.mageSilenceActive(e) &&
@@ -9311,6 +9439,8 @@
       e.summonCd = 0;
       e.sabotageCd = 0;
       delete e.mireLowestHpRatio;
+      delete e.masonSpecials;
+      delete e.mohsTier;
       if (e.hookedVictim) {
         const held =
           e.hookedVictim === 'hero' ? this.hero : this.s.party.find((u) => u.id === e.hookedVictim);
@@ -9732,6 +9862,7 @@
             e.aggro = false;
             if (e.captain || e.roomCaptain) {
               e.captainPhase = false;
+              delete e.mohsTier;
               e.captainPhaseMove = 1;
               e.captainAttackRate = 1;
               e.captainGuard = 0;

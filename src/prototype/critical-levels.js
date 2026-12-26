@@ -154,6 +154,7 @@
   register('world/captain/supply-vale/2', 'world', 'damage');
   register('world/captain/supply-march/1', 'world', 'damage');
   register('world/captain/supply-highlands/2', 'world', 'damage');
+  for (const index of [0, 1, 2]) register('world/captain/vale-mason/' + index, 'world', 'damage');
   register('world/captain/frontier-overseer/0', 'world', 'damage');
   // Scornfang's 4-shot tracking salvo is one original activation.
   register('world/captain/supply-vale/3', 'world', 'damage');

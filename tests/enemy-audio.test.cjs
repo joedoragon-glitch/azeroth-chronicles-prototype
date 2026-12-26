@@ -279,7 +279,7 @@ console.log(
         assert(f.dangerous, 'rally/control damage keeps danger warning');
     }
   }
-  assert.equal(cases.length, 51);
+  assert.equal(cases.length, 52);
 }
 // Automatic TRUE births have the same existing summon slot identity, without a fake cast.
 {
@@ -574,7 +574,7 @@ for (const action of ['melee', 'circle']) {
     inventory.audit = original;
   }
 }
-// All 99 actual rogue basics (84 stable IDs) sound at warning/release/contact.
+// All 100 actual rogue basics (85 stable IDs) sound at warning/release/contact.
 {
   const cases = [];
   for (const species of Object.keys(C.rules.tacticalFoundation.rogueRingleaderSignatures.melee))
@@ -653,11 +653,11 @@ for (const action of ['melee', 'circle']) {
     for (const f of c.effects) a.effect(f);
     assert.equal(calls.length, n);
   }
-  assert.equal(cases.length, 99);
+  assert.equal(cases.length, 100);
   const liveBasics = require('../scripts/enemy-vfx-inventory.cjs')
     .audit()
     .rows.filter((r) => r.group === 'rogue-basic');
-  assert.equal(liveBasics.length, 84);
+  assert.equal(liveBasics.length, 85);
   assert(
     liveBasics.every((r) => ids.has(r.id)),
     'all live basics are exercised; forced test roles may add hypothetical IDs',
@@ -751,7 +751,7 @@ for (const actor of [
   );
 }
 console.log(
-  'PASS final synchronization audit: concurrent TRUE/phase births, actor-owned summon slots, strict routing, 99 rogue basics and 6 native revival paths',
+  'PASS final synchronization audit: concurrent TRUE/phase births, actor-owned summon slots, strict routing, 100 rogue basics and 6 native revival paths',
 );
 // The registered warning retains two readable local pulses and all master measurements.
 {

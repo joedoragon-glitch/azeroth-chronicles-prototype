@@ -4214,7 +4214,8 @@
   }
   // Shared Canvas and Pixi texture artwork. The Lifebinder keeps the ceremonial body.
   function jeweledSkeleton(ctx, e) {
-    const ranged = e.ranged,
+    const builder = e.captainProfile === 'vale-mason',
+      ranged = !builder && e.ranged,
       ink = '#18202a',
       cream = '#fff1c9',
       metal = ranged ? '#abd8ed' : '#ffbb38',
@@ -4233,7 +4234,7 @@
         ctx.stroke();
       }
     }
-    function jewel(x, y, r) {
+    function jewel(x, y, r, facet = gem, base = dark) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(r, r);
@@ -4247,7 +4248,7 @@
           ctx.lineTo(-0.65, 0.76);
           ctx.closePath();
         },
-        dark,
+        base,
         0.22,
         metal,
       );
@@ -4260,7 +4261,7 @@
           ctx.lineTo(0, 0.43);
           ctx.closePath();
         },
-        gem,
+        facet,
         0,
       );
       path(
@@ -4520,119 +4521,209 @@
       light,
       0,
     );
-    jewel(0, -11, 2.1);
+    if (builder) {
+      // A leather bib and a broad skirt give the foreman his own silhouette.
+      for (const side of [-1,1]) {
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},ink,3.5);
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},'#bd7844',2);
+      }
+      path(() => {
+        ctx.moveTo(-6,-11);ctx.lineTo(6,-11);ctx.lineTo(8,-4);ctx.lineTo(10,6);
+        ctx.quadraticCurveTo(0,9,-10,6);ctx.lineTo(-8,-4);ctx.closePath();
+      }, '#813931',1);
+      stroke(() => {ctx.moveTo(-8,5);ctx.quadraticCurveTo(0,7,8,5);}, '#d99558',1);
+      stroke(() => {ctx.moveTo(-8,-3);ctx.lineTo(8,-3);}, '#382232',3.4);
+      path(()=>ctx.rect(-2.6,-5,5.2,4),metal);
+      path(()=>ctx.rect(-1.4,-4,2.8,2),shade,0);
+      path(() => {
+        ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
+        ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
+      }, '#654478');
+      stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
+    }
+    if (!builder) jewel(0, -11, 2.1);
     ctx.translate(0, -31);
-    ctx.rotate(ranged ? 0.1 : -0.09);
-    path(
-      () => {
-        ctx.moveTo(-8, 1);
-        ctx.quadraticCurveTo(-12, -4, -7, -9);
-        ctx.quadraticCurveTo(-3, -12, 3, -11);
-        ctx.quadraticCurveTo(11, -10, 10, -2);
-        ctx.lineTo(9, 2);
-        ctx.lineTo(7, 4);
-        ctx.lineTo(6, 9);
-        ctx.quadraticCurveTo(0, 12, -6, 9);
-        ctx.lineTo(-7, 5);
-        ctx.lineTo(-10, 3);
-        ctx.closePath();
-      },
-      cream,
-      1.05,
-    );
-    path(
-      () => {
-        ctx.moveTo(-9, -3);
-        ctx.quadraticCurveTo(-7, -11, 2, -10);
-        ctx.lineTo(-2, -8);
-        ctx.lineTo(-1, -7);
-        ctx.lineTo(-6, -6);
-        ctx.lineTo(-5, -5);
-        ctx.closePath();
-      },
-      metal,
-      0,
-    );
-    path(
-      () => {
-        ctx.moveTo(9, -4);
-        ctx.lineTo(9, 1);
-        ctx.lineTo(6, 4);
-        ctx.lineTo(5, 2);
-        ctx.closePath();
-      },
-      shade,
-      0,
-    );
-    path(() => {
-      ctx.moveTo(-6, 4);
-      ctx.quadraticCurveTo(0, 6, 7, 3);
-      ctx.lineTo(6, 8);
-      ctx.quadraticCurveTo(1, 11, -6, 8);
-      ctx.closePath();
-    }, ink);
-    for (let k = -2; k <= 2; k++) {
-      ctx.save();
-      ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
-      ctx.rotate(-k * 0.095);
+    ctx.rotate(builder ? 0.055 : ranged ? 0.1 : -0.09);
+    if (builder) {
+      // Squared cheekbones, a wide gold-capped grin and mismatched stones.
+      path(() => {
+        ctx.moveTo(-11,-6);ctx.quadraticCurveTo(0,-13,11,-6);
+        ctx.lineTo(12,1);ctx.lineTo(9,4);ctx.lineTo(8,9);
+        ctx.quadraticCurveTo(0,12,-8,9);ctx.lineTo(-9,4);ctx.lineTo(-12,1);ctx.closePath();
+      },cream,1.2);
+      path(() => {
+        ctx.moveTo(-11,-5);ctx.lineTo(10,-6);ctx.lineTo(11,0);ctx.lineTo(7,2.5);
+        ctx.lineTo(2,1);ctx.lineTo(0,3);ctx.lineTo(-2,1);ctx.lineTo(-9,2);ctx.closePath();
+      },'#362840');
+      path(()=> {
+        ctx.moveTo(-9,3);ctx.quadraticCurveTo(0,6,9,2);ctx.lineTo(7,8);
+        ctx.quadraticCurveTo(0,10,-7,8);ctx.closePath();
+      },ink);
+      for (let i=-3;i<=3;i++) {
+        ctx.save();
+        ctx.translate(i*2.15,5.15-i*i*0.14-i*0.14);
+        ctx.rotate(i*0.09);
+        path(()=>ctx.rect(-0.91,0,1.82,3.1),i===2 ? metal : cream,0);
+        ctx.restore();
+      }
+      jewel(5.4,-1.6,3.55,'#d18aff','#65318b');
+      const lens = () => ctx.arc(-5.1,-1.35,4.65,0,Math.PI*2);
+      path(lens,'#0b444c',2.2);
+      stroke(lens,metal,1.3);
+      jewel(-5.1,-1.35,2.85);
+      stroke(()=>{ctx.moveTo(-8,-3);ctx.lineTo(-6,-4);},cream,1);
+      ctx.translate(0, -1.5);
+      // Low transverse bicorne, with the mentor's felt and a small malachite cockade.
+      path(() => {
+        ctx.moveTo(-18,-7); ctx.quadraticCurveTo(-12,-7,-7,-14);
+        ctx.quadraticCurveTo(0,-20,7,-14);ctx.quadraticCurveTo(12,-7,18,-7);
+        ctx.lineTo(14,-4);ctx.quadraticCurveTo(0,-2,-14,-4);ctx.closePath();
+      }, '#453952',1.2);
+      stroke(() => {
+        ctx.moveTo(-15,-6);ctx.quadraticCurveTo(-10,-7,-6,-13);
+        ctx.quadraticCurveTo(0,-18,6,-13);ctx.quadraticCurveTo(10,-7,15,-6);
+      }, '#d5ad64',1);
+      stroke(()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-4,10,-5);}, '#917196',1.2);
+      jewel(7,-8,2.6);
+    } else {
       path(
         () => {
-          ctx.moveTo(-1, 0);
-          ctx.lineTo(1, 0);
-          ctx.lineTo(0.8, 2.6);
-          ctx.lineTo(-0.8, 2.6);
+          ctx.moveTo(-8, 1);
+          ctx.quadraticCurveTo(-12, -4, -7, -9);
+          ctx.quadraticCurveTo(-3, -12, 3, -11);
+          ctx.quadraticCurveTo(11, -10, 10, -2);
+          ctx.lineTo(9, 2);
+          ctx.lineTo(7, 4);
+          ctx.lineTo(6, 9);
+          ctx.quadraticCurveTo(0, 12, -6, 9);
+          ctx.lineTo(-7, 5);
+          ctx.lineTo(-10, 3);
           ctx.closePath();
         },
-        k === (ranged ? -2 : 1) ? metal : cream,
-        0.22,
+        cream,
+        1.05,
       );
-      ctx.restore();
-    }
-    path(
-      () => {
-        ctx.moveTo(-1.2, 3);
-        ctx.lineTo(0, 0.7);
-        ctx.lineTo(1.2, 3);
-        ctx.closePath();
-      },
-      ink,
-      0.35,
-    );
-    for (let t of [-1, 1]) {
-      ctx.save();
-      ctx.scale(t, 1);
+      path(
+        () => {
+          ctx.moveTo(-9, -3);
+          ctx.quadraticCurveTo(-7, -11, 2, -10);
+          ctx.lineTo(-2, -8);
+          ctx.lineTo(-1, -7);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-5, -5);
+          ctx.closePath();
+        },
+        metal,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(9, -4);
+          ctx.lineTo(9, 1);
+          ctx.lineTo(6, 4);
+          ctx.lineTo(5, 2);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
       path(() => {
-        ctx.moveTo(1, -3);
-        ctx.quadraticCurveTo(5, -6, 8, -3);
-        ctx.quadraticCurveTo(9, 1, 5, 2);
-        ctx.quadraticCurveTo(1, 3, 1, -3);
+        ctx.moveTo(-6, 4);
+        ctx.quadraticCurveTo(0, 6, 7, 3);
+        ctx.lineTo(6, 8);
+        ctx.quadraticCurveTo(1, 11, -6, 8);
         ctx.closePath();
       }, ink);
-      jewel(4.55, -1.35, 2.48);
-      ctx.restore();
+      for (let k = -2; k <= 2; k++) {
+        ctx.save();
+        ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
+        ctx.rotate(-k * 0.095);
+        path(
+          () => {
+            ctx.moveTo(-1, 0);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(0.8, 2.6);
+            ctx.lineTo(-0.8, 2.6);
+            ctx.closePath();
+          },
+          k === (ranged ? -2 : 1) ? metal : cream,
+          0.22,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-1.2, 3);
+          ctx.lineTo(0, 0.7);
+          ctx.lineTo(1.2, 3);
+          ctx.closePath();
+        },
+        ink,
+        0.35,
+      );
+      for (let t of [-1, 1]) {
+        ctx.save();
+        ctx.scale(t, 1);
+        path(() => {
+          ctx.moveTo(1, -3);
+          ctx.quadraticCurveTo(5, -6, 8, -3);
+          ctx.quadraticCurveTo(9, 1, 5, 2);
+          ctx.quadraticCurveTo(1, 3, 1, -3);
+          ctx.closePath();
+        }, ink);
+        jewel(4.55, -1.35, 2.48);
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-2, -6);
+          ctx.lineTo(0, -9);
+          ctx.lineTo(2, -6);
+          ctx.lineTo(0, -4);
+          ctx.closePath();
+        },
+        metal,
+        0.45,
+      );
     }
-    path(
-      () => {
-        ctx.moveTo(-2, -6);
-        ctx.lineTo(0, -9);
-        ctx.lineTo(2, -6);
-        ctx.lineTo(0, -4);
-        ctx.closePath();
-      },
-      metal,
-      0.45,
-    );
     ctx.restore();
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (!ranged) {
-      limb(-12, -10, -14, -2, 0.86);
-      limb(-10.8, -9, -12.4, -2, 0.65);
-      fist(-14, 0, -1);
+      if (builder) {
+        limb(-12,-10,-8,-3,0.95);
+        limb(-10.8,-9,-6.5,-4,0.65);
+        fist(-8,-3,-1);
+      } else {
+        limb(-12, -10, -14, -2, 0.86);
+        limb(-10.8, -9, -12.4, -2, 0.65);
+        fist(-14, 0, -1);
+      }
       limb(12, -10, 18, -4, 0.95);
       limb(11, -8, 17, -2, 0.68);
+      if (builder) {
+        ctx.save();
+        ctx.translate(19,-3);
+        ctx.rotate(0.16);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},ink,5);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},'#b77646',3);
+        stroke(()=>{ctx.moveTo(0,6);ctx.lineTo(0,-7);},dark,3);
+        // Steel square face, tapered chisel and a stone set into the cheek.
+        path(()=>{
+          ctx.moveTo(-10,-19);ctx.lineTo(-6,-24);ctx.lineTo(3,-25);
+          ctx.lineTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);
+          ctx.lineTo(7,-17);ctx.lineTo(1,-16);ctx.lineTo(-4,-19);ctx.closePath();
+        },'#59617a',1.1);
+        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#c0d4df');
+        stroke(()=>{ctx.moveTo(-7,-22);ctx.lineTo(-5,-23);ctx.lineTo(3,-24);ctx.lineTo(6,-23);},cream,1);
+        jewel(0,-21,3.3);
+        fist(0,0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
       ctx.save();
       ctx.translate(19, -3);
       ctx.rotate(0.18);
@@ -7999,6 +8090,7 @@
         });
       else {
         const captain = {
+          'vale-mason': {species: 'skeleton', captainProfile: 'vale-mason', captainVisualIdol: 'crypt'},
           'supply-vale': { species: 'goblin', captainVisualIdol: 'thorn' },
           'supply-march': { species: 'mireling', captainVisualIdol: 'mire' },
           'supply-highlands': { family: 'ridge', type: 'boss', captainProfile: 'supply-highlands' },
@@ -25605,6 +25697,22 @@
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
+        if (e.id === 'mason-coach') {
+          // Fitted velvet over the ordinary wagon hoops, brass braid and a malachite clasp.
+          shaped('#493457', () => {
+            ctx.moveTo(-63,-18); ctx.bezierCurveTo(-65,-40,-59,-55,-46,-55);
+            ctx.lineTo(13,-55); ctx.bezierCurveTo(3,-52,1,-33,1,-18); ctx.closePath();
+          });
+          line([[-61,-20],[-1,-20]],'#efc474',3);
+          line([[-47,-54],[9,-54]],'#ffdc8e',2);
+          for (const x of [-60,-31]) {
+            ctx.beginPath(); ctx.moveTo(x,-39); ctx.quadraticCurveTo(x+13,-20,x+30,-39);
+            ctx.strokeStyle='#e7b45b'; ctx.lineWidth=2; ctx.stroke();
+          }
+          oval(-30,-38,7,8,'#ebbf66'); oval(-30,-38,5,6,'#16796c');
+          oval(-32,-40,1.7,2,'#adf6de');
+        }
+
         if (region === 0 && e.id === 'outbound') {
           // A bound bolt of cloth beside the rear luggage.
           softRect(-85, 10, 22, 12, '#7d5037', 1.3);
@@ -26274,6 +26382,9 @@
       rect(7, -43, 22, 8, '#b4b99e');
     } else if (e.kind === 'landmark') {
       landmark();
+    } else if (e.id === 'mason-guide') {
+      ctx.scale(1.16,1.16);
+      jeweledSkeleton(ctx, e);
     } else if (type === 'npc') {
       if (e.presentation === 'goblin-resident') goblinBody(false, false, false, true);
       else if (e.family && ['teacher', 'smith', 'alchemist'].includes(e.kind)) specialist(e);
@@ -26528,7 +26639,8 @@
         const s = e.visualScale || 1.18;
         ctx.scale(s, s);
       }
-      if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
+      if (e.captainProfile === 'vale-mason') jeweledSkeleton(ctx, e);
+      else if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
       else
         switch (e.species) {
           case 'skeleton':

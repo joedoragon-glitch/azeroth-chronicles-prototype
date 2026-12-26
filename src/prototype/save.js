@@ -74,7 +74,7 @@
   fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
   hp hpRollLeftAt hpTarget hybrid hybridSelfHealCd icon id immune inspectionIndex
   inspectionValidatedIndex inspectionWait lastAttackIndex lastCaptainAttack level maxHp
-  meleeBalanceVersion meleeBasicRange mercyProvoked mini miniRewardVersion mountedCrownRider name
+  meleeBalanceVersion meleeBasicRange mohsTier mercyProvoked mini miniRewardVersion mountedCrownRider name
   neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
   projectileStyle quotaOvertime ranged rangedBalanceVersion reinforcement rematchTier respawn
   returning ringleaderHealthVersion rogueEmergencyReinforcement roomCaptain roomCaptainVersion
@@ -479,6 +479,10 @@
               // enemies keep the established encounter reset contract.
               if (e.hpTarget == null) {
                 e.hp = e.maxHp;
+                if (e.captainProfile === 'vale-mason') {
+                  delete e.mohsTier;
+                  e.captainPhase = false;
+                }
                 e.heroParticipated = false;
               }
               e.mercyProvoked = false;
@@ -1193,9 +1197,15 @@
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
-                 e.type !== 'mob' || e.summon || e.guard || e.captain ||
-                 e.roomCaptain || e.fieldCaptain || e.aggro || e.returning))
+                 e.type !== 'mob' || e.summon || e.guard || e.roomCaptain || e.aggro || e.returning ||
+                 ((e.captain || e.fieldCaptain) && !(z.id === 'vale' && e.captain && e.fieldCaptain &&
+                   e.captainProfile === 'vale-mason' && s.discovered['vale:mason-spared'] &&
+                   !e.pack && !e.developerSummon))))
               throw Error('Invalid surrendered enemy');
+            if (e.surrendered) {
+              delete e.hpTarget;
+              delete e.hpRollLeftAt;
+            }
             if (
               s.phase === 'peace' &&
               (!e.neutral || e.summon || e.guard || e.family === 'darklord')

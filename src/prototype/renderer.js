@@ -810,6 +810,12 @@
         actorFacingMemory.get(game.hero)?.side || 1, game._threads?.size ? rangerBodyPosition() : null);
     }
     let bowRelease = null;
+    function phaseAnchor(id) {
+      const owner = game.zone().enemies.find(e => e.id === id);
+      if (!owner || owner.neutral) return null;
+      const p = visualPosition({ ...owner, renderKind: 'enemy', spriteIdentity: owner }, screen(owner));
+      return { ...p, side: actorFacingMemory.get(owner)?.side || 1, scale: owner.visualScale || 1.16 };
+    }
     function paintedFacing(e) {
       // Neri turns toward actual bookcases while restoring pages; the other
       // NPCs keep their existing neutral presentation and combat AI is untouched.
@@ -1266,6 +1272,7 @@
       brush.restore();
     }
     function healthPlate(e, p, renderKind = e.renderKind) {
+      if (renderKind === 'enemy' && e.type === 'boss' && e.form === 'true') drawTrueBadge(ctx, e, p);
       const y = p.y - spriteHeight(e),
         w = e.type === 'boss' ? 54 : e.captain || e.roomCaptain ? 50 : 42,
         left = p.x - w / 2;
@@ -1972,7 +1979,7 @@
         const a = Math.max(0, f.life / f.max),
           p = screen(f),
           grow = reducedMotion() ? 0.5 : 1 - a;
-        if (f.type === 'enemyVfx') continue;
+        if (f.type === 'enemyVfx' || f.type === 'mohs') continue;
         if (
           f.type === 'basicComboFinisher' &&
           heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() })
@@ -2735,81 +2742,36 @@
       stats.entitiesDrawn = entities.length;
       return entities;
     }
-    function drawCombatName(ctx, e, p, slot) {
-      const isTrueBoss = e.renderKind === 'enemy' && e.type === 'boss' && e.form === 'true',
-        isCaptain = e.renderKind === 'enemy' && (e.captain || e.roomCaptain);
-      ctx.font = charmedCompanion(e)
-        ? 'bold 10px system-ui'
-        : isTrueBoss
-          ? 'bold 12px system-ui'
-          : e.type === 'boss' || isCaptain
-            ? 'bold 11px system-ui'
-            : '10px system-ui';
-      ctx.fillStyle = charmedCompanion(e)
-        ? '#99efcf'
-        : isTrueBoss
-          ? '#ffe08a'
-          : e.type === 'boss'
-            ? '#ead58c'
-            : isCaptain
-              ? '#d9b981'
-              : e.form === 'ringleader'
-                ? '#d7bd9b'
-                : e.renderKind === 'enemy'
-                  ? '#f8cebd'
-                  : '#dcebcf';
+    function drawAllyName(ctx, e, slot) {
+      const label = companionWorldLabel(e);
+      ctx.font = charmedCompanion(e) ? 'bold 10px system-ui' : '10px system-ui';
+      ctx.fillStyle = charmedCompanion(e) ? '#99efcf' : '#dcebcf';
       ctx.shadowColor = '#091510';
-      ctx.shadowBlur = isTrueBoss ? 5 : isCaptain ? 4 : 3;
-      const label =
-        e.renderKind === 'enemy'
-          ? isTrueBoss
-            ? (e.family === 'crypt'
-                ? 'Lifebinder TRUE'
-                : 'TRUE · ' + e.name.replace(/^TRUE\s+|\s+TRUE$/g, '')) +
-              ' · Lv ' +
-              e.level
-            : (e.estateAttendant
-                ? (e.trueSummon ? 'TRUE ' : '') +
-                  'Attendant' +
-                  (e.trueSummonRole === 'captain' ? ' Ringleader' : '')
-                : e.name) +
-              ' · Lv ' +
-              e.level
-          : e.renderKind === 'ally'
-            ? companionWorldLabel(e)
-            : '';
-      if (slot && namedCompanion(e)) {
-        drawNamedCompanionLabel(label, slot);
-      } else if (slot) {
-        if (e.renderKind === 'enemy' && (e.type === 'boss' || isCaptain)) {
-          ctx.fillStyle = e.type === 'boss' ? '#302915c9' : '#382b20b8';
-          ctx.fillRect(slot.x - slot.width / 2 - 3, slot.y - 12, slot.width + 6, 16);
-          ctx.fillStyle = e.type === 'boss' ? '#ead58c' : '#d9b981';
-        }
-        ctx.fillText(label, slot.x, slot.y, slot.width);
-      }
-      if (isTrueBoss) {
-        const w = ctx.measureText('TRUE').width + 12,
-          y = p.y - spriteHeight(e) - 25;
-        ctx.fillStyle = '#3a2d12dd';
-        ctx.fillRect(p.x - w / 2, y - 11, w, 15);
-        ctx.strokeStyle = '#ffe08a';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(p.x - w / 2, y - 11, w, 15);
-        ctx.fillStyle = '#fff1b4';
-        ctx.font = 'bold 9px system-ui';
-        ctx.fillText('TRUE', p.x, y);
-      }
+      ctx.shadowBlur = 3;
+      if (slot && namedCompanion(e)) drawNamedCompanionLabel(label, slot);
+      else if (slot) ctx.fillText(label, slot.x, slot.y, slot.width);
       ctx.shadowBlur = 0;
+    }
+    function drawTrueBadge(ctx, e, p) {
+      ctx.save();
+      ctx.font = 'bold 9px system-ui';
+      ctx.textAlign = 'center';
+      const w = ctx.measureText('TRUE').width + 12, y = p.y - spriteHeight(e) - 25;
+      ctx.fillStyle = '#3a2d12dd';
+      ctx.fillRect(p.x - w / 2, y - 11, w, 15);
+      ctx.strokeStyle = '#ffe08a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x - w / 2, y - 11, w, 15);
+      ctx.fillStyle = '#fff1b4';
+      ctx.fillText('TRUE', p.x, y);
+      ctx.restore();
     }
     function drawPixiNameplates(townCue) {
       const zone = game.zone(),
         records = [];
       const add = (list, kind) => {
         for (const entity of list || []) {
-          // Avoid creating a presented actor and a projected nameplate
-          // for idle hostiles, including undiscovered bosses.
-          if (entity.interactionOnly || (kind === 'enemy' && !enemyHudVisible(entity))) continue;
+          if (entity.interactionOnly) continue;
           const e = presentEntity(entity, kind);
           if (e.presentation === 'scout-tracks') continue;
           if (kind === 'npc' && millhavenCue(e, townCue)) townCue.point = screen(e);
@@ -2854,24 +2816,14 @@
       add(game.visibleNPCs(), 'npc');
       add(game.visibleResourceNodes(), 'node');
       add(zone.buildings, 'building');
-      add(zone.enemies, 'enemy');
       add(game.activeLivingParty(), 'ally');
       const priority = (r) =>
         r.kind === 'npc'
           ? 0
           : r.kind === 'prop'
             ? 0.5
-            : r.kind === 'enemy' && (r.e.type === 'boss' || r.e.captain || r.e.roomCaptain)
-            ? 1
-            : r.kind === 'ally' && namedCompanion(r.e)
-              ? 1.5
-              : r.kind === 'ally'
-                ? 2
-                : r.kind === 'enemy'
-                  ? 3
-                  : r.kind === 'building'
-                    ? 4
-                    : 5;
+            : r.kind === 'ally' && namedCompanion(r.e) ? 1.5
+            : r.kind === 'ally' ? 2 : r.kind === 'building' ? 4 : 5;
       const claimed = [];
       ctx.save();
       ctx.textAlign = 'center';
@@ -2912,7 +2864,7 @@
           }
         if (slot) {
           ctx.shadowColor = '#07140e';
-          ctx.shadowBlur = kind === 'enemy' ? 3 : 4;
+          ctx.shadowBlur = 4;
           if (kind === 'npc' || kind === 'prop') {
             ctx.font = 'bold 11px system-ui';
             ctx.fillStyle = '#ffe4a2';
@@ -2932,12 +2884,9 @@
               ctx.fillStyle = charmedCompanion(e) ? '#99efcf' : '#dcebcf';
               ctx.fillText(name, slot.x, slot.y, slot.width);
             }
-          } else if (kind === 'enemy') {
-            drawCombatName(ctx, e, p, slot);
           }
           ctx.shadowBlur = 0;
         }
-        if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
       }
       ctx.restore();
     }
@@ -3105,7 +3054,7 @@
           overlayStages.occlusionMaskPixels = stats.outlineMaskPixels;
           overlayStages.occlusionVisibleEntities = overlayVisible.length;
         }
-        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
@@ -3294,8 +3243,7 @@
       finishPhase('terrain');
       if (renderLayer === 'background') return;
       const entities = collectVisibleEntities();
-      // Reserve nameplates once in screen space, with interactable NPCs and
-      // bosses first. Entity draw/depth order must not decide which nearby
+      // Reserve nameplates once in screen space, with interactable NPCs first. Entity draw/depth order must not decide which nearby
       // title wins when two names would occupy the same pixels.
       const labelSlots = new Map();
       const claimedLabels = [];
@@ -3309,7 +3257,6 @@
               : e.name || '';
         if (e.renderKind === 'building') return e.name || 'Barracks';
         if (e.renderKind === 'node') return 'Dark Lord Tribute';
-        if (e.renderKind === 'enemy') return e.name || '';
         if (e.renderKind === 'ally') return companionWorldLabel(e);
         return '';
       };
@@ -3318,22 +3265,11 @@
           ? 0
           : sceneryPlaceName(e)
             ? 0.5
-            : e.renderKind === 'enemy' && e.type === 'boss'
-            ? 1
-            : e.renderKind === 'enemy' && (e.captain || e.roomCaptain)
-              ? 1.5
-              : e.renderKind === 'ally' && namedCompanion(e)
-                ? 1.75
-                : e.renderKind === 'ally'
-                  ? 2
-                  : e.renderKind === 'enemy'
-                    ? 3
-                    : e.renderKind === 'building'
-                      ? 4
-                      : 5;
+            : e.renderKind === 'ally' && namedCompanion(e) ? 1.75
+            : e.renderKind === 'ally' ? 2 : e.renderKind === 'building' ? 4 : 5;
       for (const e of entities.slice().sort((a, b) => labelPriority(a) - labelPriority(b))) {
         if (
-          (!['npc', 'enemy', 'ally', 'building', 'node'].includes(e.renderKind) &&
+          (!['npc', 'ally', 'building', 'node'].includes(e.renderKind) &&
             !sceneryPlaceName(e)) ||
           e.presentation === 'scout-tracks' ||
           !worldLabelVisible(e)
@@ -3435,9 +3371,7 @@
         if (['enemy', 'ally', 'hero'].includes(e.renderKind)) {
           const visibleCombat = e.renderKind !== 'enemy' || worldLabelVisible(e);
           if (visibleCombat && !e.neutral) healthPlate(e, p);
-          if (visibleCombat) {
-            drawCombatName(ctx, e, p, labelSlots.get(e));
-          }
+          if (e.renderKind === 'ally') drawAllyName(ctx, e, labelSlots.get(e));
         }
         if (e.renderKind === 'npc') {
           const label = !e.thornFootprint && worldLabelVisible(e),
@@ -3599,7 +3533,7 @@
       PrototypeEnemyVfxArt?.ground(ctx, screen, game, visualFx, effectRecorder);
       if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(entities);
       // Critical outlines and transient effects retain contrast through the night grade.
-      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
