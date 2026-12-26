@@ -100,22 +100,23 @@ for (let i = 0; i < quests.length; i++) {
   assert.equal(c.s.statistics.events.filter((e) => e.type === 'questComplete' && e.id === q.id).length, 1);
   assert(c.hero.gold >= before.crowns + q.gold, 'Quest crowns remain unchanged');
   if (q.xp > 0) assert(c.hero.xp !== before.xp || c.hero.level > 1, 'Quest XP is awarded');
-  const cards = c.notices.filter((n) => n.kind === 'narration' || n.text === prose[i]?.text);
-  const quiet = i === 4 || i === 5 || i === 10;
+  const expected = i === 29 ? Campaign.rules.questFollowups.milestone[0] : prose[i]?.text;
+  const cards = c.notices.filter(n => n.kind === 'narration' || n.text === expected || authored.some(entry=>entry.text===n.text));
+  const quiet = !!prose[i] && i !== 29;
   if (quiet) assert(c.storyReadings().some(entry=>entry.text===prose[i].text));
   if (prose[i] && !quiet) {
     assert.equal(cards.length, 1, 'Exactly one selected card for ' + q.id);
-    assert.equal(cards[0].text, prose[i].text);
+    assert.equal(cards[0].text, expected);
     assert.equal(cards[0].kind, prose[i].kind);
     assert.equal(cards[0].duration, prose[i].kind === 'milestone' ? 5.5 : 6.8);
   } else assert.equal(cards.length, 0, 'No unwanted card for cut ' + q.id);
   c.checkQuests();
-  assert.equal(c.notices.filter((n) => n.text === prose[i]?.text).length, prose[i] && !quiet ? 1 : 0);
+  assert.equal(c.notices.filter((n) => n.text === expected).length, prose[i] && !quiet ? 1 : 0);
   const restored = Campaign.restore(c.snapshot(), () => 0.9);
   restored.checkQuests();
   assert.equal(restored.s.quests[q.id].paid, true, 'Paid flag persists');
   assert.equal(
-    restored.notices.filter((n) => n.kind === 'narration' || n.text === prose[i]?.text).length,
+    restored.notices.filter((n) => n.kind === 'narration' || n.text === expected).length,
     0,
     'Saved quest announcement never replays for ' + q.id,
   );

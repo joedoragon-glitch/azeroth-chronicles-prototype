@@ -7,10 +7,10 @@ for(const r of C.data.regions)test(r.id+' quests: physical objectives, automatic
  const c=fresh();c.enter(r.id);const qs=c.questDefs().filter(q=>q.region===r.id);assert(qs.every(q=>c.s.quests[q.id]?.active));
  for(const q of qs){const c=fresh();c.enter(r.id);assert(c.s.quests[q.id].active&&!c.s.quests[q.id].done);
   if(q.kind==='rescue'){const b=c.boss(q.target);c.enter(b.kind==='dungeon'?b.id:r.id);if(b.id==='thorn')while(c.hero.level<C.rules.fieldOnboarding.spawnLevel)c.xp(c.xpRequired()-c.hero.xp);const e=c.zone().enemies.find(e=>e.family===b.id);kill(c,e);const n=c.zone().npcs.find(n=>n.kind==='cage'&&n.family===b.id);Object.assign(c.hero,n);assert(c.interact(n));if(q.clear)for(const g of c.zone().enemies.filter(e=>e.mini===q.clear)){g.hp=0;g.heroParticipated=false;c.kill(g);}c.enter(r.id);}
-  else if(q.kind==='patrol'){const es=c.zone().enemies.filter(e=>e.type==='mob'&&!e.guard&&!e.nightOnly&&e.hp>0&&(!q.species||e.species===q.species)).slice(0,q.target);assert.equal(es.length,q.target);es.forEach(e=>kill(c,e));}
+  else if(q.kind==='patrol'){const es=c.zone().enemies.filter(e=>e.type==='mob'&&!e.guard&&!e.nightOnly&&e.hp>0&&(!q.species||e.species===q.species)).slice(0,q.target);assert.equal(es.length,q.target);es.forEach(e=>kill(c,e));if(q.crossing){assert(!c.s.quests[q.id].paid);const bridge=c.zone().npcs.find(n=>n.id===q.crossing);Object.assign(c.hero,{x:bridge.x,y:bridge.y});c.tick(.01);}}
   else if(q.kind==='bundles'){assert.equal(c.zone().npcs.filter(n=>n.kind==='bundle').length,0,q.region+' has no Treasury quest caches outdoors');const entrance=c.zone().npcs.find(n=>n.id==='supply-entrance');assert(entrance);if(q.clear){for(const e of c.zone().enemies.filter(e=>e.mini===q.clear))e.hp=0;c.checkMinis();}Object.assign(c.hero,{x:entrance.x,y:entrance.y});assert(c.interact(entrance));const room=c.zone(),bundles=room.npcs.filter(n=>n.kind==='bundle');assert.equal(bundles.length,q.target,q.region+' Treasury physically contains the authored quest total');assert.equal(room.enemies.filter(e=>e.guard).length,C.rules.treasuryGuardFormations[room.id].length);assert.equal(c.questProgress(q),'0/'+q.target+' supplies recovered');Object.assign(c.hero,bundles[0]);assert(!c.interact(bundles[0]),'guards protect Treasury caches');for(const e of room.enemies.filter(e=>e.guard)){e.hp=0;e.heroParticipated=false;c.kill(e);}for(let j=0;j<bundles.length;j++){const b=bundles[j];Object.assign(c.hero,b);assert(c.interact(b));assert(!c.visibleNPCs().includes(b));assert(!c.interact(b));if(j<bundles.length-1)assert.equal(c.questProgress(q),(j+1)+'/'+q.target+' supplies recovered');}assert(c.questProgress(q).includes('Complete'));const exit=room.npcs.find(n=>n.kind==='exit');Object.assign(c.hero,exit);assert(c.interact(exit));assert.equal(c.zoneId,r.id);}
   else if(q.kind==='sites'){for(const family of q.requiresRescues||[])c.s.rescued[family]=true;for(const id of q.sites){if(id==='port'){Object.assign(c.hero,{x:C.data.ports[c.regionIndex()][0],y:C.data.ports[c.regionIndex()][1]});c.tick(.01);}else if(q.id==='quest-5'&&id!=='minor'&&id!=='bridge-south'){const n=c.estateApproaches().find(n=>n.id===id);Object.assign(c.hero,{x:n.x,y:n.y});c.tick(.01);}else if(id==='minor'){const n=c.zone().npcs.find(n=>n.id===id);Object.assign(c.hero,{x:n.x,y:n.y});c.tick(.01);}else{const n=c.zone().npcs.find(n=>n.id===id);Object.assign(c.hero,{x:n.x,y:n.y});assert(c.interact(n));if(n.sideDungeon){const exit=c.zone().npcs.find(x=>x.kind==='exit');Object.assign(c.hero,exit);assert(c.interact(exit));}}}}
-  else if(q.kind==='night'){const n=c.zone().npcs.find(n=>n.id==='night-site');c.s.clock=0;Object.assign(c.hero,{x:n.x,y:n.y});c.interact(n);assert(!c.s.discovered[r.id+':night-site']);c.s.clock=500;c.updateNight();c.interact(n);const es=c.zone().enemies.filter(e=>e.nightOnly&&e.species==='wraith').slice(0,2);es.forEach(e=>kill(c,e));}
+  else if(q.kind==='night'){const n=c.zone().npcs.find(n=>n.id==='night-site');c.s.clock=0;Object.assign(c.hero,{x:n.x,y:n.y});c.interact(n);assert(!c.s.discovered[r.id+':night-site']);c.s.clock=500;c.updateNight();c.interact(n);const es=c.zone().enemies.filter(e=>e.nightOnly&&e.species==='wraith').slice(0,2);es.forEach(e=>kill(c,e));if(q.crossing){assert(!c.s.quests[q.id].paid);const bridge=c.zone().npcs.find(n=>n.id===q.crossing);Object.assign(c.hero,{x:bridge.x,y:bridge.y});c.tick(.01);}}
   else if(q.kind==='escort'){const z=c.zone();z.enemies.forEach(e=>e.hp=0);c.updateEscort(.1);for(let t=0;t<2000&&!c.s.quests[q.id].done;t++){if(z.escort)Object.assign(c.hero,{x:z.escort.x,y:z.escort.y});c.updateEscort(.1);}assert(!z.escort);}
   else if(q.kind==='barracks'){assert.equal(c.barracksBuildCost(),0);assert(c.build());for(let t=0;t<100&&!c.s.quests[q.id].done;t++)c.updateParty(.1);assert(c.hasCompletedBarracks());}
   assert(c.s.quests[q.id].done,q.name);assert(c.s.quests[q.id].paid,q.name+' reward auto-paid');const restored=C.restore(c.snapshot());assert(restored.s.quests[q.id].done&&restored.s.quests[q.id].paid);assert(!c.claim(q.id));
@@ -58,7 +58,7 @@ test('Legacy Greenwood and four regional explorations complete through any three
  const ids=['quest-5','quest-11','quest-16','quest-22','quest-28'];
  const experience=c=>c.hero.xp+120*c.hero.level*(c.hero.level-1)/2;
  for(const id of ids){
-  let c=fresh();if(id==='quest-5')delete c.s.discovered['greenwood:estate-survey-v2'];let q=c.questDefs().find(q=>q.id===id);
+  let c=fresh();delete c.s.discovered['quests:regional-objectives-v2'];if(id==='quest-5')delete c.s.discovered['greenwood:estate-survey-v2'];let q=c.questDefs().find(q=>q.id===id);
   c.enter(q.region);
   c.zone().enemies.forEach(e=>e.hp=0); // Isolate reward accounting from lethal Dark Crown combat.
   for(const [other,p] of Object.entries(c.s.quests))if(other!==id)Object.assign(p,{done:true,paid:true,active:false});
@@ -91,7 +91,38 @@ test('Legacy Greenwood and four regional explorations complete through any three
 
 
 test('Quest titles express motivations while objectives stay short, explicit and compatible with completion rules',()=>{
- const c=fresh(),quests=c.questDefs(),intended=[["A Teacher Taken","Defeat Thornfang; free Mira"],["For the Satisfaction of It","Defeat 5 outdoor enemies in Greenwood"],["First in Line","Clear Scornfang’s Treasury courtyard and interior guards. Recover both caches"],["An Unfinished Retreat","Defeat Lifebinder; free Borin"],["A New Pair of Eyes","Visit Mill bridge and the merchant wagon"],["A Winter Residence","Visit Gardener Hamlet, the southern footbridge"],["The Island Prisoner","Defeat Mirejaw; free Sela"],["Unsafe Crossings","Defeat 6 Reed Beasts outdoors in the Flooded Marches"],["Records at Risk","Defeat Drowned Keeper; free Neri"],["Hidden Provisions","Recover 3 caches from Mirejaw's Treasury"],["Shadows After Sundown","Visit Lantern Shore at night and defeat 2 Lantern Wraiths"],["Beyond the Main Road","Discover any 3 Flooded Marches sites"],["The Tyrant's Grip","Defeat Ridge Tyrant; free Orin"],["Ore Workers at Risk","Defeat 7 outdoor enemies in Ironroot Highlands"],["An Unwilling Hand","Defeat Stone Colossus; free Dara"],["The Master's Reserve","Recover 3 caches from Ridge Tyrant's Treasury"],["Whose Mountain?","Discover any 3 Ironroot Highlands sites"],["Follow the Crowns","Visit Stonecross ore vein and caravan stand"],["Captive at the Front","Defeat Ashen Warlord; free Lyss"],["An Army Needs Supplies","Visit convoy, guarded ravine bridge and checkpoint"],["Wings of War","Defeat Abyss Dragon; free Eren"],["Roads Still Contested","Defeat 8 outdoor enemies in Ashen Frontier"],["Rebuilding Under Guard","Discover any 3 Ashen Frontier sites"],["A Different Kind of Flight","Visit civilian dragon landing behind Emberwatch"],["The Last Lesson","Defeat Ash Sentinel; free Tovan"],["Hostile Ground","Defeat 8 outdoor enemies in Dark Crown"],["A Smith in Chains","Defeat Cindermaw; free Vera"],["Dreadmaw's Duty","Recover 3 caches from Cindermaw's Treasury"],["The Machinery of Rule","Discover any 3 Dark Crown sites"],["Ready for the Dark Lord","Free Tovan and Vera; reach fortress gate"]];
+ const c=fresh(),quests=c.questDefs(),intended=[
+  ["A Teacher Taken", "Defeat Thornfang; free Mira"],
+  ["For the Satisfaction of It", "Defeat 5 outdoor enemies in Greenwood"],
+  ["First in Line", "Clear Scornfang’s Treasury courtyard and interior guards. Recover both caches"],
+  ["An Unfinished Retreat", "Defeat Lifebinder; free Borin"],
+  ["A New Pair of Eyes", "Visit Mill bridge and the merchant wagon"],
+  ["A Winter Residence", "Visit Gardener Hamlet, the southern footbridge"],
+  ["The Island Prisoner", "Defeat Mirejaw; free Sela"],
+  ["Unsafe Crossings", "Defeat 6 Reed Beasts outdoors in the Flooded Marches"],
+  ["Records at Risk", "Defeat Drowned Keeper; free Neri"],
+  ["Hidden Provisions", "Clear the guards and recover 3 caches from Mirejaw’s Treasury."],
+  ["Shadows After Sundown", "Visit Lantern Shore at night and defeat 2 Lantern Wraiths"],
+  ["Beyond the Main Road", "Find the nesting bank and two other marked sites in the Marches."],
+  ["The Tyrant's Grip", "Defeat Ridge Tyrant; free Orin"],
+  ["Ore Workers at Risk", "Visit the timber haul crossing and defeat 7 enemies outdoors in Ironroot."],
+  ["An Unwilling Hand", "Defeat Stone Colossus; free Dara"],
+  ["The Master's Reserve", "Clear the guards and recover 3 caches from Ridge Tyrant’s Treasury."],
+  ["Whose Mountain?", "Find the Ogre hearth and two other marked sites in Ironroot."],
+  ["Follow the Crowns", "Visit the Stonecross ore vein and the caravan stand."],
+  ["Captive at the Front", "Defeat Ashen Warlord; free Lyss"],
+  ["An Army Needs Supplies", "Visit the convoy, guarded ravine bridge and occupied checkpoint in any order."],
+  ["Wings of War", "Defeat Abyss Dragon; free Eren"],
+  ["Roads Still Contested", "Visit the burned forest crossing and defeat 8 enemies outdoors in the Frontier."],
+  ["Rebuilding Under Guard", "Reach Burned Hamlet and two other marked sites in the Frontier."],
+  ["A Different Kind of Flight", "Visit the passenger landing behind Emberwatch."],
+  ["The Last Lesson", "Defeat Ash Sentinel; free Tovan"],
+  ["Hostile Ground", "Visit the lava ridge bridge and defeat 8 enemies outdoors in Dark Crown."],
+  ["A Smith in Chains", "Defeat Cindermaw; free Vera"],
+  ["Dreadmaw's Duty", "Clear the guards and recover 3 caches from Cindermaw’s Treasury."],
+  ["The Machinery of Rule", "Find the Ruined Foundry and two other marked sites in Dark Crown."],
+  ["Ready for the Dark Lord", "Free Tovan and Vera and reach the fortress gate."]
+ ];
  assert.equal(quests.length,31);
  assert.equal(quests[0].name,'Your First Company');
  assert.equal(quests[0].objective,'Meet the Captain, try Recall squad, then build your first Basic Barracks.');
@@ -103,7 +134,7 @@ test('Quest titles express motivations while objectives stay short, explicit and
   assert(q.objective.startsWith(description),'quest '+i+' functional objective');
   assert(q.objective.length<=(['quest-2','quest-5'].includes(q.id)?140:85),'quest '+i+' objective is concise');
   if(q.clear && q.id!=='quest-2')assert(q.objective.endsWith('; clear compound guards'),'field guardian requirement is explicit');
-  if(q.minSites)assert(q.objective.includes('any 3'),'flexible survey is described accurately');
+  if(q.minSites)assert(q.anchor && q.sites.includes(q.anchor) && q.objective.includes('two other'),'flexible survey is described accurately');
  }
 });
 

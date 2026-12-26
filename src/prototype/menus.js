@@ -149,65 +149,6 @@
     "Veyra me puso a ayudar a preparar a los reclutas para sus ejercicios. Ha convertido a goblins, ogros y humanos en un verdadero ejército permanente. Detecta una formación torcida tan rápido como un mal corte de pelo; se nota que no ha olvidado su antiguo oficio de cosmetóloga. Respeto su talento. Lo habría admirado más desde casa."
   ]
 };
-  // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
-  const questLore = {
-  "Hidden Provisions": [
-    "Direjaw controls the guards at Mirejaw's supply landing. Fisher crews want the provisions held beyond it.",
-    "Direjaw manda sobre los guardias del embarcadero de Mirejaw. Los pescadores quieren recuperar las provisiones retenidas allí."
-  ],
-  "Beyond the Main Road": [
-    "Reedport, Fisher Camp and Mirejaw's marsh territory do not all answer to the same authority.",
-    "Reedport, Fisher Camp y el territorio de Mirejaw no responden todos a la misma autoridad."
-  ],
-  "Ore Workers at Risk": [
-    "Ironroot's working mines depend on dangerous roads through wolf country.",
-    "Las minas activas de Ironroot dependen de caminos peligrosos que atraviesan territorio de lobos."
-  ],
-  "The Master's Reserve": [
-    "Crag Tyrant keeps the Master of Coin's private Treasury, with paid riders guarding its stores.",
-    "Crag Tyrant custodia el Tesoro privado del Maestro de la Moneda, protegido por jinetes a sueldo."
-  ],
-  "Whose Mountain?": [
-    "The Crown claims Ironroot's silver and copper, but people still live and work on those slopes.",
-    "La Corona reclama la plata y el cobre de Ironroot, pero hay familias que viven y trabajan en esas laderas."
-  ],
-  "Follow the Crowns": [
-    "Silver and copper travel from separate ore workings to Stonecross, where the Dark Lord's portrait is struck on crowns.",
-    "La plata y el cobre llegan de minas distintas a Stonecross, donde se acuñan coronas con el retrato del Dark Lord."
-  ],
-  "An Army Needs Supplies": [
-    "Cinder Warlord inspects the Frontier's convoys and work crews for the military governor; the rebuilt roads have a price.",
-    "Cinder Warlord inspecciona los convoyes y cuadrillas de la Frontera en nombre del gobernador militar; reconstruir los caminos tiene un precio."
-  ],
-  "Roads Still Contested": [
-    "The army keeps the Frontier's repaired crossings open, but fighting has not ended.",
-    "El ejército mantiene abiertos los pasos reparados de la Frontera, pero la lucha no ha terminado."
-  ],
-  "Rebuilding Under Guard": [
-    "New gardens and pale saplings grow beside burned homes. Reconstruction continues under military orders.",
-    "Nuevos huertos y árboles jóvenes crecen junto a casas quemadas. La reconstrucción continúa bajo órdenes militares."
-  ],
-  "A Different Kind of Flight": [
-    "Emberwatch's civilian dragon passage is not Veyrith's unfinished military air project.",
-    "El transporte civil en dragón de Emberwatch no es el proyecto militar aéreo, aún inacabado, de Veyrith."
-  ],
-  "Hostile Ground": [
-    "The Crown's roads connect homes and workshops despite lava channels and Ash-beast territory.",
-    "Los caminos de la Corona conectan casas y talleres pese a los ríos de lava y los territorios de las bestias de ceniza."
-  ],
-  "Dreadmaw's Duty": [
-    "Dreadmaw handles food production and distribution across the provinces, and shares Treasury authority with Cindermaw.",
-    "Dreadmaw organiza la producción y distribución de alimentos entre las provincias y comparte la autoridad del Tesoro con Cindermaw."
-  ],
-  "The Machinery of Rule": [
-    "Crownwatch's public heat, roads and workshops function beside guarded gates, taxes and compulsory work.",
-    "La calefacción pública, los caminos y los talleres de Crownwatch funcionan junto a puertas vigiladas, impuestos y trabajos obligatorios."
-  ],
-  "Ready for the Dark Lord": [
-    "The final fortress lies beyond the Crown's military and ministerial strongholds.",
-    "La fortaleza final se alza tras los bastiones militares y ministeriales de la Corona."
-  ]
-};
   const travelBriefings = {
     march: [
       'The wagon stops at Reedport. Fishing keeps the Marches fed, and raised roads carry people and goods between the villages. Stick to those roads around the lake and give Mirejaw’s marsh island a wide berth.',
@@ -312,7 +253,19 @@
     }
     const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
     function reading(key, back) {
-      if (getGame().zoneId === 'march') {
+      const game = getGame(), notes = Campaign.rules.regionalNotes[game.zoneId];
+      if (notes?.[key]) {
+        const noteAction = note => {
+          const title = localPair(note.title || Campaign.rules.questCards[note.quest].title);
+          return action(localPair(['Read', 'Leer']) + ' · ' + title,
+            () => openMenu(title, localPair(note.body), [], back));
+        };
+        const actions = [noteAction(notes[key])];
+        if (key === 'supply-entrance' && notes.accounts && game.s.rescued.cindermaw)
+          actions.push(noteAction(notes.accounts));
+        return actions;
+      }
+      if (game.zoneId === 'march') {
         const note = Campaign.rules.marchReadings[key];
         return note ? [action(localPair(note.title), () => openMenu(localPair(note.title), localPair(note.body), [], back))] : [];
       }
@@ -324,10 +277,21 @@
         localPair(['Read', 'Leer']) + ' · ' + title;
       return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
     }
+    function specialistReading(n, back) {
+      const pair = Campaign.rules.questFollowups[n.family];
+      if (!pair || !getGame().s.rescued[n.family]) return [];
+      const title = localPair({
+        crypt: ['The skeletons', 'Los esqueletos'],
+        archive: ['Preparation tonics', 'Tónicos de preparación'],
+        abyss: ['The launch platform', 'La plataforma de despegue'],
+      }[n.family]);
+      return [action(localPair(['Read', 'Leer']) + ' · ' + title,
+        () => openMenu(title, localPair(pair), [], back))];
+    }
     function questStory(q) {
       const card = Campaign.rules.questCards[q.id];
       if (card) return localPair(card.story);
-      return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
+      return '';
     }
     function dungeonEntranceMenu(ref, back = closeMenu) {
       const game = getGame(),
@@ -432,6 +396,16 @@
             !!departureReason,
           ),
         );
+      // A local conversation stays optional and follows both travel choices.
+      if (game.zoneId === 'vale' && n.id === 'outbound') {
+        const es = getLanguage() === 'es';
+        const question = es ? '¿Y por qué paran tan lejos de Millhaven?' : 'Why stop so far from Millhaven?';
+        actions.push(action(question, () => openMenu(n.name, es
+          ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Lifebuilder nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.'
+          : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.',
+          [], () => transport(n))));
+      }
+
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;
@@ -1398,6 +1372,7 @@
               : 'No spent training points to refund',
             !spentTalents || getGame().hero.gold < respecCost,
           ),
+          ...specialistReading(n, () => supplier(n, back)),
         ],
         back,
         { view: 'npc-service-catalog' },
@@ -1588,6 +1563,7 @@
                 'Optional · cosmetic · free',
             ),
           ),
+          ...specialistReading(n, () => smith(n, back)),
           ...(supportActions.length
             ? [{ kind: 'section', label: 'Expedition support' }, ...supportActions]
             : []),
@@ -2973,7 +2949,7 @@
         },
         stock
           ? 'Consumes one · +10% maximum HP until rest or defeat'
-          : 'None owned · Buy one here or from Neri',
+          : localPair(Campaign.rules.questFollowups.archive),
       );
     }
     function barracksMenu(ref, back = closeMenu) {
@@ -3690,8 +3666,8 @@
         // The final approach is a Main Story milestone, not a Side Quest.
         // Put its one-line world clue at its actual presentation point.
         const approachLore = questStory(finalApproach);
-        present(summary + '\n' + finalApproach.name +
-          (approachLore ? '\n' + approachLore : ''), [
+        present(summary + '\n' + translate(finalApproach.name) + '\n' + approachLore + '\n' +
+          localPair(Campaign.rules.questCards[finalApproach.id].goal), [
           ...mainStory,
           guideAction(finalApproach.name, gate),
         ]);

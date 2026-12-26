@@ -1,9 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
-**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · Greenwood wagon skeletons, orchard passage and four bilingual secondary quest cards.
+**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · interim bilingual quest pass across all five regions.
 
-[Greenwood Phase I](SECONDARY_QUESTS_V2_PHASE_ONE.md) adds eleven optional readings and a five-stop outdoor estate survey for fresh campaigns. Older campaigns keep their three-site credit. Rewards and combat XP are unchanged. The Lifebuilder merchant conversation remains in #1015. The two handwritten Marches notices include five optional EN/ES readings. Unsafe Crossings preserves earned credit and now requires Reed Beasts for new progress. Shadows After Sundown keeps night credit and ferry access independent. [Marches 2 and 4](SECONDARY_QUESTS_V2_PHASE_ONE.md#marches-review-handoff) are paused without a replacement decision. Review Ironroot next.
+[Phase I and Phase II reward baseline](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The merchant exchange is included, the Lifebuilder encounter remains separate in #1015. Marches alternatives stay parked. No XP or crown changes.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 

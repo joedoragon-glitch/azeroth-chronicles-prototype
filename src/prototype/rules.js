@@ -2568,7 +2568,7 @@
       enemyCount: 14,
       theme: 'foundry',
       species: 'crownguard',
-      lore: 'Repaired stone courts surround a maintained working forge. Receiving bays, furnace tools and finishing racks stand ready behind the guarded entrance. The Crownguards have left the work floor clear to defend it.',
+      lore: "The foundry's walls are damaged, but the forge is working. Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties.",
       decor: [
         [180, 215, 'forge'],
         [315, 210, 'supply-stack'],
@@ -2941,7 +2941,385 @@
       ]
     }
   };
-  const questCards = { ...greenwoodCards, ...marchCards };
+  const regionalCards = {
+    "quest-9": {
+      "title": [
+        "Hidden Provisions",
+        "Provisiones ocultas"
+      ],
+      "story": [
+        "Mirejaw has provisions at the landing. The fishermen would like to take some home. They’ll have to get past Direjaw and his guards.",
+        "Mirejaw tiene provisiones en el embarcadero. Los pescadores quisieran llevarse unas cuantas para sus casas. Primero hay que pasar por donde están Direjaw y sus guardias."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Mirejaw’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Mirejaw."
+      ]
+    },
+    "quest-11": {
+      "title": [
+        "Beyond the Main Road",
+        "Más allá del camino principal"
+      ],
+      "story": [
+        "How far does Mirejaw’s territory extend? Ask the fishermen of Reedport and Fisher Camp where they fish. They fish outside it.",
+        "¿Hasta dónde llegan los dominios de Mirejaw? Pregúntales a los pescadores de Reedport y de Fisher Camp dónde pescan. Pescan fuera de sus dominios."
+      ],
+      "goal": [
+        "Find the nesting bank and two other marked sites in the Marches.",
+        "Localiza la orilla donde anidan las criaturas y otros dos lugares señalados de las Marismas."
+      ]
+    },
+    "quest-13": {
+      "title": [
+        "Ore Workers at Risk",
+        "Mineros en peligro"
+      ],
+      "story": [
+        "A wagonload of silver is worth guarding. So are the people who have to travel these roads every day to get the silver out of the mountain.",
+        "Vale la pena proteger una carreta cargada de plata. También a la gente que tiene que pasar por estos caminos todos los días para sacarla de la montaña."
+      ],
+      "goal": [
+        "Visit the timber haul crossing and defeat 7 enemies outdoors in Ironroot.",
+        "Visita el paso por donde transportan la madera y derrota a 7 enemigos al aire libre en Ironroot."
+      ]
+    },
+    "quest-15": {
+      "title": [
+        "The Master's Reserve",
+        "La reserva del amo"
+      ],
+      "story": [
+        "How much does it cost to keep a mounted guard? I was thinking of the soldiers’ wages until I saw the size of the wolves they have to feed.",
+        "¿Cuánto costará mantener una guardia montada? Yo estaba pensando en el sueldo de los soldados hasta que vi el tamaño de los lobos que hay que alimentar."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Ridge Tyrant’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Ridge Tyrant."
+      ]
+    },
+    "quest-16": {
+      "title": [
+        "Whose Mountain?",
+        "¿De quién es esta montaña?"
+      ],
+      "story": [
+        "I imagine Garun could tell you a great deal about the structure of this mountain. If you want to know what it’s like to live here, take a look around the hearth when the Ogres get off work.",
+        "Me imagino que Garun podría explicarte en detalle cómo está formada la montaña. Si quieres saber cómo se vive aquí, date una vuelta por el campamento de los ogros cuando terminen de trabajar."
+      ],
+      "goal": [
+        "Find the Ogre hearth and two other marked sites in Ironroot.",
+        "Localiza la hoguera de los ogros y otros dos lugares señalados de Ironroot."
+      ]
+    },
+    "quest-17": {
+      "title": [
+        "Follow the Crowns",
+        "Sigue las coronas"
+      ],
+      "story": [
+        "Have you ever stopped to look at a crown before spending it? You’ve probably seen more portraits of the Dark Lord than of anybody else in the kingdom.",
+        "¿Alguna vez te has detenido a mirar una corona antes de gastarla? Probablemente has visto más retratos del Dark Lord que de cualquier otra persona en el reino."
+      ],
+      "goal": [
+        "Visit the Stonecross ore vein and the caravan stand.",
+        "Visita la veta de Stonecross y la parada de la caravana."
+      ]
+    },
+    "quest-19": {
+      "title": [
+        "An Army Needs Supplies",
+        "Un ejército necesita suministros"
+      ],
+      "story": [
+        "You can follow the army’s supply line without asking a single soldier for directions. Start with the convoy. Find the crossing they guard and see where the road takes you.",
+        "Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Empieza por el convoy, busca el paso que custodian y fíjate adónde lleva el camino."
+      ],
+      "goal": [
+        "Visit the convoy, guarded ravine bridge and occupied checkpoint in any order.",
+        "Visita el convoy, el puente vigilado del barranco y el puesto de control ocupado en cualquier orden."
+      ]
+    },
+    "quest-21": {
+      "title": [
+        "Roads Still Contested",
+        "Caminos todavía disputados"
+      ],
+      "story": [
+        "Caravans are getting through to Emberwatch again. If that’s all you heard about the road, you might be tempted to make the trip alone.",
+        "Las caravanas ya están llegando de nuevo a Emberwatch. Si eso fuera lo único que te contaran del camino, a lo mejor hasta te animabas a ir solo."
+      ],
+      "goal": [
+        "Visit the burned forest crossing and defeat 8 enemies outdoors in the Frontier.",
+        "Visita el paso del bosque quemado y derrota a 8 enemigos al aire libre en la Frontera."
+      ]
+    },
+    "quest-22": {
+      "title": [
+        "Rebuilding Under Guard",
+        "Reconstrucción bajo vigilancia"
+      ],
+      "story": [
+        "Somebody has planted a garden beside a burned house. I wonder what they’ll be eating from it in a few months.",
+        "Alguien sembró un huerto al lado de una casa quemada. Me gustaría saber qué estarán comiendo de ahí dentro de unos meses."
+      ],
+      "goal": [
+        "Reach Burned Hamlet and two other marked sites in the Frontier.",
+        "Llega a la aldea quemada y a otros dos lugares señalados de la Frontera."
+      ]
+    },
+    "quest-23": {
+      "title": [
+        "A Different Kind of Flight",
+        "Otra clase de vuelo"
+      ],
+      "story": [
+        "You can already fly to Dark Crown. I mention it because if you’ve heard how much work is left to do at Abyss Bastion, you might think you have a long wait ahead of you.",
+        "Ya puedes ir volando a Dark Crown. Te lo aclaro porque, si te han contado todo lo que falta por hacer en Abyss Bastion, a lo mejor piensas que la espera va para largo."
+      ],
+      "goal": [
+        "Visit the passenger landing behind Emberwatch.",
+        "Visita el embarcadero de dragones para pasajeros detrás de Emberwatch."
+      ]
+    },
+    "quest-25": {
+      "title": [
+        "Hostile Ground",
+        "Terreno hostil"
+      ],
+      "story": [
+        "Try looking at these roads from the point of view of somebody who has to get to work in the morning. You’re busy figuring out how to get past the lava and the Ash beasts. They have to make the trip home too.",
+        "Imagínate por un momento que trabajas aquí. Tú estás pensando cómo pasar entre la lava y las bestias de ceniza. Al que sale a trabajar por la mañana todavía le queda el viaje de regreso."
+      ],
+      "goal": [
+        "Visit the lava ridge bridge and defeat 8 enemies outdoors in Dark Crown.",
+        "Visita el puente de la cresta de lava y derrota a 8 enemigos al aire libre en Dark Crown."
+      ]
+    },
+    "quest-27": {
+      "title": [
+        "Dreadmaw's Duty",
+        "El deber de Dreadmaw"
+      ],
+      "story": [
+        "When I heard that Dreadmaw guarded the Inner Vault, I imagined he had quite a job. Then I found out who had to see to it that all five provinces were fed.",
+        "Cuando me dijeron que Dreadmaw custodiaba la cámara interior, pensé que bastante trabajo tenía ya. Después me enteré de quién se ocupaba de que comieran las cinco provincias."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Cindermaw’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Cindermaw."
+      ]
+    },
+    "quest-28": {
+      "title": [
+        "The Machinery of Rule",
+        "La maquinaria del poder"
+      ],
+      "story": [
+        "The Ruined Foundry is an odd name for a place where people still go to work. The walls have certainly seen better days. The forge works.",
+        "Lo de Fundición en Ruinas se entiende en cuanto uno ve las paredes. Lo curioso es que la gente sigue viniendo a trabajar aquí. La fragua funciona."
+      ],
+      "goal": [
+        "Find the Ruined Foundry and two other marked sites in Dark Crown.",
+        "Localiza la Fundición en Ruinas y otros dos lugares señalados de Dark Crown."
+      ]
+    },
+    "quest-29": {
+      "title": [
+        "Ready for the Dark Lord",
+        "Rumbo al Dark Lord"
+      ],
+      "story": [
+        "By now you’ve seen the Dark Lord’s face on more coins than you’ve bothered to count. How much of a resemblance do you suppose there is?",
+        "A estas alturas has visto la cara del Dark Lord en más monedas de las que te has molestado en contar. ¿Se parecerá al retrato?"
+      ],
+      "goal": [
+        "Free Tovan and Vera and reach the fortress gate.",
+        "Libera a Tovan y a Vera y llega a la puerta de la fortaleza."
+      ]
+    }
+  };
+  const questCards = { ...greenwoodCards, ...marchCards, ...regionalCards };
+  const regionalNotes = {
+    "march": {
+      "supply-entrance": {
+        "quest": "quest-9",
+        "body": [
+          "Mirejaw knows channels that don’t appear on the Keeper’s maps. You can see why a boat would be of little help if you didn’t know where to take it.",
+          "Mirejaw conoce canales que ni siquiera aparecen en los mapas del Guardián del Archivo. De poco te sirve un bote si no sabes por dónde meterlo."
+        ]
+      },
+      "mire-nests": {
+        "quest": "quest-11",
+        "body": [
+          "Follow the tracks back from the water. See the hollows in the mud? This is where they come to eat and rest.",
+          "Sigue las huellas desde la orilla. ¿Ves los revolcaderos en el fango? Aquí vienen a comer y a descansar."
+        ]
+      }
+    },
+    "highlands": {
+      "bridge-south": {
+        "quest": "quest-13",
+        "body": [
+          "Garun designed bridges as well as fortresses. Give him the choice between inspecting a bridge and attending a meeting about it and you can guess where to find him.",
+          "Garun diseñó puentes y fortalezas. Si le dan a escoger entre inspeccionar un puente y asistir a una reunión para discutir cómo va la obra, ya sabes dónde buscarlo."
+        ]
+      },
+      "supply-entrance": {
+        "quest": "quest-15",
+        "body": [
+          "Crag Tyrant commands the guard here. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
+          "Crag Tyrant está al mando de la guardia. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
+        ]
+      },
+      "ogre-hearth": {
+        "quest": "quest-16",
+        "body": [
+          "They’ve left the mining tools beside the stone seats. You could sit down to eat without losing sight of tomorrow’s work.",
+          "Dejaron las herramientas de la mina al lado de los asientos de piedra. Hasta para sentarte a comer tienes el trabajo de mañana a la vista."
+        ]
+      },
+      "ore": {
+        "quest": "quest-17",
+        "body": [
+          "The silver and copper come from separate workings. Both go to Stonecross, where the mint puts that familiar face on the coins.",
+          "La plata y el cobre se extraen por separado. Ambos van a Stonecross, donde se acuñan las monedas con esa cara que ya conoces."
+        ]
+      }
+    },
+    "frontier": {
+      "convoy": {
+        "quest": "quest-19",
+        "body": [
+          "While the crews repair the wagons, Cinder Warlord makes his rounds. He inspects the work on behalf of the Ashen Warlord.",
+          "Mientras las cuadrillas reparan las carretas, Cinder Warlord hace su ronda. Es el encargado de inspeccionar el trabajo por orden del Ashen Warlord."
+        ]
+      },
+      "bridge-south": {
+        "quest": "quest-21",
+        "body": [
+          "The army repaired the crossings. Its patrols also collect the Crown’s taxes along these roads.",
+          "El ejército reparó los pasos. Sus patrullas también se encargan de cobrar los impuestos de la Corona."
+        ]
+      },
+      "minor": {
+        "quest": "quest-22",
+        "body": [
+          "Look at the young trees. I wonder how long it’ll be before somebody can sit in their shade.",
+          "Fíjate en los arbolitos. ¿Cuánto faltará para que alguien pueda sentarse a la sombra?"
+        ]
+      },
+      "outbound": {
+        "quest": "quest-23",
+        "body": [
+          "Veyrith used to carry the Dark Lord himself. What he wants now is a royal air force. The dragons carrying passengers from here have another job.",
+          "Veyrith llevaba al mismísimo Dark Lord. Ahora quiere organizar una fuerza aérea real. Los dragones que llevan pasajeros desde aquí se dedican a otra cosa."
+        ]
+      }
+    },
+    "crown": {
+      "bridge-north": {
+        "quest": "quest-25",
+        "body": [
+          "The Dark Lord put Cindermaw in charge of these roads. One of the things that impressed him was how well Cindermaw organized the Ash beasts.",
+          "El Dark Lord puso estos caminos a cargo de Cindermaw. Una de las cosas que le llamó la atención fue lo bien que organizaba a las bestias de ceniza."
+        ]
+      },
+      "supply-entrance": {
+        "quest": "quest-27",
+        "body": [
+          "Fish, eggs, milk, meat. Dreadmaw oversees their production and distribution. He and Cindermaw share responsibility for the Treasury.",
+          "Pescado, huevos, leche, carne. Dreadmaw se ocupa de la producción y distribución de todo eso. La administración del Tesoro la comparte con Cindermaw."
+        ]
+      },
+      "foundry": {
+        "quest": "quest-28",
+        "body": [
+          "Crown soldiers sleep and eat beside the repair benches. They leave their weapons on racks between shifts.",
+          "Los soldados de la Corona comen y duermen al lado de los bancos de trabajo. Hasta puedes ver dónde dejan las armas entre un turno y otro."
+        ]
+      },
+      "fortress-gate": {
+        "quest": "quest-29",
+        "body": [
+          "Tovan helped prepare recruits for Marshal Veyra. Vera worked as Master Smith. Neither could decide to go home.",
+          "Tovan ayudaba a preparar a los reclutas de la mariscal Veyra. Vera trabajaba como maestra herrera. Ninguno de los dos podía decidir cuándo regresar a su casa."
+        ]
+      },
+      "accounts": {
+        "title": [
+          "Accounts",
+          "Cuentas"
+        ],
+        "body": [
+          "Vera’s wages as Master Smith are in the accounts. So are the restrictions on where she could go while she was held here in Dark Crown.",
+          "En las cuentas figura el sueldo de Vera como maestra herrera. También las restricciones que le impusieron para desplazarse mientras estuvo cautiva en Dark Crown."
+        ]
+      }
+    }
+  };
+  const questFollowups = {
+    "crypt": [
+      "The Lifebinder brought the skeletons here to work on the house. Each still has an identity of their own.",
+      "El Lifebinder trajo a los esqueletos a trabajar en la casa. Cada uno conserva su identidad."
+    ],
+    "archive": [
+      "Need a preparation tonic while you’re away? You can consult Neri from a completed Barracks. She can also help with Companion Vitality and resetting your discipline.",
+      "¿Necesitas un tónico de preparación y estás lejos de casa? Puedes consultar a Neri desde un cuartel terminado. También te ayuda con la vitalidad de tus compañeros y a reiniciar la disciplina."
+    ],
+    "abyss": [
+      "Veyrith believes he can keep the peace from the air. At Abyss Bastion they’re still working on the launch platform.",
+      "Veyrith cree que puede mantener la paz desde el aire. En Abyss Bastion todavía están trabajando en la plataforma de despegue."
+    ],
+    "milestone": [
+      "Tovan and Vera are free. You’ve reached the fortress gate.",
+      "Tovan y Vera están libres. Has llegado a la puerta de la fortaleza."
+    ]
+  };
+  const siteNamesEs = {
+    "march": {
+      "mire-nests": "Orilla de los nidos",
+      "wagon": "Carreta de suministros varada",
+      "bridge-lake": "Calzada del lago",
+      "watch": "Puesto de vigilancia inundado",
+      "port": "Embarcadero"
+    },
+    "highlands": {
+      "ogre-hearth": "Hoguera de los ogros",
+      "bridge-north": "Puente de piedra del norte",
+      "wolf-den": "Coto de caza de los lobos",
+      "bridge-south": "Paso de la madera",
+      "lookout": "Antigua torre de señales",
+      "ore": "Veta de Stonecross",
+      "port": "Parada de caravanas"
+    },
+    "frontier": {
+      "minor": "Aldea quemada",
+      "shrine": "Santuario en ruinas",
+      "bridge-south": "Paso del bosque quemado",
+      "orc-bivouac": "Vivac orco",
+      "overlook": "Mirador del barranco",
+      "bridge-north": "Puente vigilado del barranco",
+      "checkpoint": "Puesto de control ocupado",
+      "convoy": "Convoy de suministros",
+      "port": "Embarcadero de pasajeros"
+    },
+    "crown": {
+      "foundry": "Fundición en Ruinas",
+      "shelf": "Yacimiento de Cristales",
+      "crown-barracks": "Cuartel de campaña de la Corona",
+      "siege": "Campamento de asedio",
+      "bridge-north": "Puente de la cresta de lava",
+      "fortress-gate": "Puerta de la fortaleza"
+    }
+  };
+  // Existing saves keep the patrol and survey conditions they started with.
+  const regionalObjectives = {
+    11: { anchor: 'mire-nests' }, 16: { anchor: 'ogre-hearth' },
+    22: { anchor: 'minor' }, 28: { anchor: 'foundry' },
+    13: { crossing: 'bridge-south' }, 21: { crossing: 'bridge-south' },
+    25: { crossing: 'bridge-north' },
+  };
   const estateSurvey = quest('sites', null, Object.keys(estateLabels));
   const quests = [
     quest('rescue', 'thorn'),
@@ -8581,7 +8959,7 @@
     resourceDepositCounts,
     attacks,
     sites,
-    greenwoodCards, greenwoodReadings, questCards, marchReadings, estateLabels, estateSurvey,
+    greenwoodCards, greenwoodReadings, questCards, marchReadings, regionalNotes, questFollowups, siteNamesEs, regionalObjectives, estateLabels, estateSurvey,
     quests,
     barriers,
     channelProfiles,

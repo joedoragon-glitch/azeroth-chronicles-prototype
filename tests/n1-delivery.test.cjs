@@ -49,10 +49,9 @@ for (const [region, site, approvedId] of [
   assert(n, site + ' real landmark present');
   g.hero.x = n.x; g.hero.y = n.y;
   assert(g.interact(n), site + ' native interaction');
-  if (approvedId === 'L01') assert(g.storyReadings().some(e=>e.text===A.L01.en));
-  else onlyNotice(g, A[approvedId].en, site);
+  assert(g.storyReadings().some(e=>e.text===A[approvedId].en));
   g.interact(n);
-  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, approvedId==='L01'?0:1,
+  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, 0,
     site + ' interaction does not duplicate its discovery');
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   assert(restored.storyReadings().some((x) => x.text === A[approvedId].en),
@@ -145,8 +144,7 @@ for (const language of ['en', 'es']) {
     elements.get('close-button').click();
   }
 }
-// The actual small phone notice intentionally offers a short excerpt plus a
-// route to the exact full manuscript in the already-tested Announcements menu.
+// Both phone layouts receive the complete notice and keep the journal copy.
 for (const language of ['en', 'es']) {
   const { scope, elements } = shell(language);
   scope.Prototype.platform.select('phone');
@@ -157,18 +155,13 @@ for (const language of ['en', 'es']) {
   const host = elements.get('message');
   assert.equal(host.children.length, 1, 'First dungeon discovery appears as one quiet notice');
   let card = host.children[0];
-  assert.equal(card.textContent, expected.slice(0, 169).trimEnd() + '…',
-    'Portrait phone shows authored-language 170-character excerpt');
-  assert(card.children.some((child) => child.textContent ===
-    (language === 'es' ? 'Texto completo: Menú · Anuncios' : 'Full text: Menu · Announcements')),
-    'Portrait truncation identifies the full-story access path');
+  assert.equal(card.textContent, expected, 'Portrait notice');
   scope.innerWidth = 852;
   scope.innerHeight = 393;
   scope.Prototype.updateHUD();
   card = host.children[0];
-  assert.equal(card.textContent, expected.slice(0, 129).trimEnd() + '…',
-    'Landscape phone uses the smaller 130-character excerpt');
+  assert.equal(card.textContent, expected, 'Landscape notice');
   assert(game.storyReadings().some((n) => n.text === A.D02.en),
-    'Neither phone excerpt changes or loses the complete approved passage');
+    'Neither phone layout changes or loses the complete approved passage');
 }
-console.log('PASS native N1 delivery, EN/ES journal, phone notice excerpts and full-story access');
+console.log('PASS native N1 delivery, EN/ES journal, phone notices and full-story access');

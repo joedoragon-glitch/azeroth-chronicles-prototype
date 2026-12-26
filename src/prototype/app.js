@@ -698,6 +698,8 @@
     spanishText[card.title[0]] = card.title[1];
     spanishText[card.goal[0]] = card.goal[1];
   }
+  const milestoneText = Campaign.rules.questFollowups.milestone;
+  spanishText[milestoneText[0]] = milestoneText[1];
   for (const pair of Object.values(Campaign.rules.estateLabels)) spanishText[pair[0]] = pair[1];
   Object.assign(spanishText, {
     'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.': 'Por esta calzada que mantiene la Corona pasan el pescado de Reedport y el papel para el Archivo del Guardián.',
@@ -8530,7 +8532,7 @@
     titleImportNotice = imported;
     showTitleScreen();
   }
-  const marchReadingProps = new WeakMap();
+  const regionalReadingProps = new WeakMap();
   function nearestNPC() {
     const zone = game.zone();
     const homestead =
@@ -8549,13 +8551,20 @@
       .sort((a, b) => game.interactionDistance(a) - game.interactionDistance(b))[0];
     // Leave rest, gathering, combat clues and all primary interactions untouched.
     if (!nearby && zone.id === 'march') {
-      if (!marchReadingProps.has(zone.props))
-        marchReadingProps.set(zone.props, zone.props.filter(p =>
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
           (p.regionalDistrict === 'camp-work' && p.structure === 'fish-rack') ||
           (p.regionalDistrict === 'archive-relief' && p.structure === 'drying-rack')));
-      const prop = marchReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      const prop = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
       if (prop) return { ...prop, kind: 'site-reading', id: prop.regionalDistrict,
         name: Campaign.rules.marchReadings[prop.regionalDistrict].title[language === 'es' ? 1 : 0] };
+    }
+    if (!nearby && zone.id === 'frontier') {
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
+          p.regionalDistrict === 'burned-hamlet-home' && p.structure === 'garden'));
+      const garden = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (garden) return { ...garden, kind:'site-reading', id:'minor', name:zone.npcs.find(n=>n.id==='minor').name };
     }
     if (nearby || zone.id !== 'vale') return nearby;
     const garden = game.estateApproaches().find(p => p.id === 'gardens');
@@ -8733,6 +8742,18 @@
           'At night the ferry waits until the Wraiths blocking departure are cleared. Daylight opens the crossing again.');
       }
       openMenu(note.title[i], lines.join('\n\n'), []);
+      return;
+    }
+    const note = Campaign.rules.regionalNotes[game.zoneId]?.[n.id];
+    if (note && game.hasSiteReading(n.id) && (n.kind === 'landmark' || n.kind === 'site-reading')) {
+      const es = language === 'es', i = Number(es);
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      openMenu(Campaign.rules.questCards[note.quest].title[i], warning + note.body[i], []);
       return;
     }
     const reading = game.zoneId === 'vale' && Campaign.rules.greenwoodReadings[
@@ -9594,7 +9615,7 @@
       if (q) quests.push(q);
     }
     for (const q of quests) {
-      if ((q.kind === 'patrol' && !(q.species && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
+      if ((q.kind === 'patrol' && !((q.species || q.crossing) && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
       const n =
         q.kind === 'night' &&
         q.region === region.id &&
@@ -9606,12 +9627,20 @@
         !n ||
         n.hidden ||
         n.internalSite ||
-        (n.type === 'mob' && !q.species) ||
+        (n.type === 'mob' && !q.species && !q.crossing && q.kind !== 'bundles') ||
         n.thornFootprint ||
         !Number.isFinite(n.x) ||
         !Number.isFinite(n.y)
       )
         continue;
+      if (q.anchor && outside && q.region === region.id && (q.id === focusQuest || q.id === questGuide?.id) &&
+          q.sites.filter(id => id !== q.anchor && s.discovered[q.region + ':' + id]).length < 2) {
+        for (const option of places) {
+          if (option.id === n.id || !q.sites.includes(option.id) || s.discovered[q.region + ':' + option.id]) continue;
+          if (!pins.has(option)) pins.set(option, []);
+          pins.get(option).push(q);
+        }
+      }
       const place = find(n) || { ...n, name: n.name || q.name };
       if (!places.includes(place)) places.push(place);
       if (!pins.has(place)) pins.set(place, []);
@@ -10054,8 +10083,9 @@
       card.removeAttribute('aria-live');
     };
     layout();
-    const initial =
-      focusQuest && visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest));
+    const preferred = focusQuest && game.questDestination(focusQuest);
+    const initial = focusQuest && (visible.find(p => p.id === preferred?.id && pins.get(p)?.some(q => q.id === focusQuest)) ||
+      visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest)));
     if (initial) select(initial);
     else sync(markers.get(visible[0]) || key);
   }

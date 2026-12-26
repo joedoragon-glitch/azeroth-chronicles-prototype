@@ -24,6 +24,7 @@ for (const mode of ['normal', 'nightmare']) {
       if (boss.hp > 0) kill(c, boss);
       assert(c.rescue(q.target));
     } else if (q.kind === 'patrol') {
+      if(q.crossing) c.discover(q.crossing);
       for (const e of c
         .zone()
         .enemies.filter((e) => e.type === 'mob' && !e.guard && (!q.species || e.species === q.species))
@@ -50,7 +51,7 @@ for (const mode of ['normal', 'nightmare']) {
           kill(c, e);
       }
       for (const id of q.requiresRescues || []) c.s.rescued[id] = true;
-      for (const id of q.sites.slice(0, q.minSites || q.sites.length)) c.discover(id);
+      for (const id of (q.anchor ? [q.anchor,...q.sites.filter(k=>k!==q.anchor).slice(0,2)] : q.sites.slice(0, q.minSites || q.sites.length))) c.discover(id);
     }
     c.checkQuests();
     assert(
