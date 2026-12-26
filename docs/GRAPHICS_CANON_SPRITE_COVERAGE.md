@@ -408,7 +408,7 @@ The numbered scope is open. Newly authored bodies/states are discovered and reco
 
 ## Enemy state reconciliation
 
-Crown ranged soldier: GENERATE 254. Sixteen current guard keys: GENERATE 255–270, each with a current source reference and exact binding. Skeleton guards retain their left shield; Crown guards retain their distinct uniform and pauldrons. Shared guard ground chevrons stay procedural and must be preserved separately when these images are integrated.
+Crown ranged soldier: GENERATE 254. Sixteen current guard keys: GENERATE 255–270, each with a current source reference and exact binding. Only melee skeleton guards retain a shield. Ranged skeleton guards wear a feathered hat and carry no shield. Crown guards retain their distinct uniform and pauldrons. Shared guard ground chevrons stay procedural and must be preserved separately when these images are integrated.
 
 Military ringleaders (Orc, Raider Archer and Crown soldier) remain entirely procedural until their species-specific officer overlays are supported. The current optional sprite overlay draws a generic crown, so enabling base images for these forms without a follow-up correction would lose current uniform rank cues. This is an integration gate, not permission to generate generic officer art. Normal/TRUE reuse also requires normal-only source references and procedural TRUE effects.
 
