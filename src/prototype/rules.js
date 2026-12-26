@@ -3960,6 +3960,25 @@
     citadel: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1, 3] },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
   };
+  // Native post indices include dead residents and the Treasury captain slot.
+  // 450 passive reach + 150 first steps + up to 58 idle drift. Keep each
+  // approach traversable without suppressing perception or combat on return.
+  const arrivalPosts = {
+    crypt: { 0: [440,720], 1: [680,490], 2: [350,760], 3: [420,820] },
+    archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
+    mine: { 0: [710,440], 1: [660,520], 2: [750,540], 9: [290,780] },
+    abyss: { 0: [500,680], 1: [630,560], 2: [690,490], 3: [520,770], 4: [730,400] },
+    citadel: { 0: [660,520], 1: [710,440], 2: [750,340], 3: [290,780], 4: [560,690], 5: [760,520] },
+    'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
+    'supply-march': { 0: [480,640], 1: [710,440], 4: [330,720], 5: [730,300] },
+    'supply-highlands': { 0: [400,690], 1: [720,330], 5: [310,730] },
+    'supply-crown': { 0: [730,300], 2: [330,770], 5: [520,610] },
+    'side-vale-cellars': { 0: [440,730], 1: [540,660], 2: [760,320], 4: [290,790], 5: [380,810] },
+    'side-march-watchhouse': { 0: [470,710], 1: [590,620], 2: [760,320], 4: [290,790], 5: [380,760] },
+    'side-highlands-signal': { 0: [500,690], 1: [660,530], 2: [790,260], 4: [290,790], 5: [380,760], 8: [780,160], 9: [740,580] },
+    'side-frontier-shrine': { 0: [470,710], 1: [590,620], 2: [760,340], 4: [290,790], 5: [380,760], 8: [780,250], 9: [650,550], 11: [200,810] },
+    'side-crown-foundry': { 0: [500,690], 1: [630,570], 2: [760,320], 4: [290,790], 5: [380,760], 8: [690,490], 9: [590,670], 11: [200,810] },
+  };
   const dungeonArchitecture = {
     mine: {
       version: 1,
@@ -6442,6 +6461,16 @@
   // Boss telegraphs stay readable, but idle gaps are short and basic attacks only interrupt sustained special pressure occasionally.
   // Sustained loss of fighting room is distinct from idle attack recovery.
   const companionRecall = { arrivalRadius: 100, formationRadius: 55, retreatDamageMultiplier: 0.5, durationSeconds: 5 };
+  // #1012: the midline role is approved. Reassess ALL measurements after
+  // Rogue balance and owner playtesting, including the smallest song radius.
+  const rogueFormation = {
+    preferred: 180, cohesion: 200, pursuit: 250, regroup: 160,
+    // Lateral and forward displacement, rotated with the travel heading.
+    // Pets share their role's seven lanes with Charmed and inherited troops.
+    melee: [[-45,60],[45,60],[-90,80],[90,80],[-125,35],[125,35],[0,80]],
+    ranged: [[-55,-45],[55,-45],[-85,-95],[85,-95],[-120,-70],[120,-70],[0,-105]],
+    meleeBand: [60,140], rangedBand: [60,150],
+  };
   const companionJudgment = {
     assessSeconds: 0.4,
     supportRadius: 260,
@@ -6511,7 +6540,8 @@
     confinedSeconds: 2.5,
     stallSeconds: 3,
     minimumProgress: 8,
-    meleeRange: 75,
+    relocationSeconds: 3,
+    relocationRings: [150, 200, 250, 350],
     returnSeconds: 1,
     recoveryRings: [0, 90, 180, 270, 360, 450],
     serviceClearance: 180,
@@ -8082,6 +8112,7 @@
     resourceExpeditions: { durationCycles: 0.5 },
     dungeonCamp: { nearbyRadius: 300, builtRadius: 650 },
     companionJudgment,
+    rogueFormation,
     companionRecall,
     bossCadence,
     bossAreaGeometry,
@@ -8370,6 +8401,7 @@
     frontierEdgeLayout,
     dungeonSpace,
     interiorEncounterLayout,
+    arrivalPosts,
     pillars,
   };
   if (typeof module !== 'undefined') module.exports = R;

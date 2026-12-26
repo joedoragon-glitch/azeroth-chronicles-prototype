@@ -31,7 +31,7 @@
       !Array.isArray(startingCompanions) ||
       startingCompanions.length > 4 ||
       !startingCompanions.every((kind) => ['soldier', 'archer'].includes(kind)) ||
-      !['melee', 'ranged'].includes(formationRole)
+      !['melee', 'midline', 'ranged'].includes(formationRole)
     )
       throw Error('Incomplete hero class foundation');
     const saved = Object.freeze({
@@ -57,7 +57,7 @@
   // explicit admission; this alone grants no Charm, skills or class slot.
   defineClassFoundation('rogue', {
     startingCompanions: [],
-    formationRole: 'ranged',
+    formationRole: 'midline',
   });
 
   const talentMaxRanks = R.balance.disciplines.maxRanks;
@@ -2072,6 +2072,9 @@
               : sp[1] + ' guardian';
         return {
           ...spec,
+          ...(R.arrivalPosts[zone]?.[index] ? {
+            x: R.arrivalPosts[zone][index][0], y: R.arrivalPosts[zone][index][1],
+          } : {}),
           sp,
           pack: zone + '-' + (spec.group || 'formation-' + Math.floor(index / 4)),
           name: spec.name || defaultName,
@@ -3517,6 +3520,25 @@
       }
     }
 
+    // Stage defenders on entry, including homes from earlier v5 builds. Loading an ongoing
+    // fight never calls this pass. No timers, immunity or new save fields.
+    stageArrivalPosts(z) {
+      const posts = R.arrivalPosts[z.id];
+      if (!posts) return;
+      const native = z.enemies.filter(e => (e.guard || e.sideDungeon) &&
+        e.form === 'normal' && e.type !== 'boss' && !e.summon &&
+        !e.reinforcement && !e.awakenedGuard).sort((a,b) => this.idOrder(a,b));
+      for (const [index, [x, y]] of Object.entries(posts)) {
+        const e = native[index];
+        if (!e || e.roomCaptain || e.surrendered || e.hpTarget != null ||
+            this.blocked(x, y, z.id, this.actorRadius(e))) continue;
+        e.home = { x, y };
+        if (e.hp > 0) Object.assign(e, e.home);
+        delete e.path;
+        delete e.pathTarget;
+        delete e.idleWanderTarget;
+      }
+    }
     enter(zone, arrival = null) {
       if (
         !D.regions.some((r) => r.id === zone) &&
@@ -3632,6 +3654,7 @@
         }
       }
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
+      this.stageArrivalPosts(this.zone());
       this.activatePending();
       this.discover('arrival');
       const dungeonLore = R.dungeonLore?.[zone],
@@ -8679,11 +8702,6 @@
           this.disengage(e, dt);
           continue;
         }
-        const mobilityReset = this.fieldBossMobilityReset(e, target, dt);
-        if (mobilityReset) {
-          this.disengage(e, dt, mobilityReset);
-          continue;
-        }
         if (this.enemyHybridSelfHeal(e)) continue;
         if (this.enemySupportHeal(e)) continue;
         if (this.enemySupportApproach(e, dt)) continue;
@@ -8902,6 +8920,11 @@
           this.enemyStartBasic(e, target, ranged);
           opportunity = true;
         }
+        // Reuse the real attack decision and line test. Committed actions
+        // above own their ticks, so they cannot charge an escape timer.
+        if ((e.fieldCaptain || e.type === 'boss') &&
+            this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
+              nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
           if (target === this.hero)
             this.tryEnemyMovementBurst(e, visible && d > range);

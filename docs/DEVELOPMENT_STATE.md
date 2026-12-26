@@ -1,9 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.352 -->
-**Current code/build version:** `0.9.1+snapshot.dev.352` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) · Greenwood tutorial on campaign v5. See the PR for post-merge publication evidence.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.353 -->
+**Current code/build version:** `0.9.1+snapshot.dev.353` — [#1012](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1012) · interior deployment, companions and field leader recovery. See the PR for post-merge publication evidence.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.351` — [#1013](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1013) at [0b63584a](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/0b63584aec0e69408c2dd8558cc121fcff207b9c). Physical listening remains open.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.352` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) at [8236f035](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/8236f0356c3606e7c79b3e16968c53d210eb9093). Installed updates require separate verification.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -17,11 +17,11 @@
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.352 candidate** | #1005 integrates main 0b63584a including #1004, #1011 and #1013. Check the PR for the deployment result. |
-| Build/cache version | **`0.9.1+snapshot.dev.352`** candidate | Same v5 format as dev.350. No new reset. |
-| Candidate automation | **dev.352** | Tutorial, checkpoint recovery, save continuity and release-source v5 round trips. See the [combined checks](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#save-and-release-handoff). |
-| Published baseline automation | **dev.351** | #1013 verified combat audio, recovery, browser lifecycle and v5 save updates. |
-| GitHub Pages publication | **dev.351** | [Run 51918046151](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918046151) passed both jobs. See #1005 for subsequent evidence. |
+| Source | **dev.353 candidate** | #1012 integrates the tutorial, audio and v5 changes through 8236f035. |
+| Build/cache version | **`0.9.1+snapshot.dev.353`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.353** | See #1012 for focused arrival, companion, field leader and save checks. |
+| Published baseline automation | **dev.352** | #1005 covered the tutorial and v5 continuity. |
+| GitHub Pages publication | **dev.352** | [Run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) succeeded. See #1012 for subsequent evidence. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -53,7 +53,7 @@ These priorities describe what still needs evidence. Joel can pursue other impro
 
 **Restart check corrected in #1011.** #1004 traced the prior assertion failure to refuge healing between writes (106 to 106.8 HP). [Critical restart recovery](../tests/critical-restart-recovery.test.cjs) now compares HP at write time and passes. This was separate from #1007.
 
-- **Progression at risk.** In [#1010](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1010), a Spanish Normal Mage on dev.347 reached level three through Board work, invested in attack and cleared the Crypt approach but completed no main quest or rescue. Check sustained damage against healing and reinforcements, Soldier interception, immediate Crypt combat, Thornfang resets near bridges and banks, and early XP sources. Burst felt good. Terrain causality, a universal lockout and proposed balance changes are unconfirmed. See [onboarding](NPE_ONBOARDING_20261214.md) for separate lesson failures.
+- **Progression at risk.** In [#1010](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1010), a Spanish Normal Mage on dev.347 reached level three through Board work, invested in attack and cleared the Crypt approach but completed no main quest or rescue. #1012 addresses deployment, interception and unwanted terrain resets. Verify earned rescue and Thornfang completion in a new playthrough. Mage sustain and cooldown decisions await the Ranger pilot (#1002). Early XP belongs in a separate discussion and PR. Reassess Rogue spacing after class balance.
 - **Renderer recovery.** [#1003](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003) corrected the reproduced stale Campaign binding on replacement and mode-specific Continue. Direct Continue with the same Campaign already worked. Browser checks passed for new and retained campaigns, simulated visibility returns and forced context loss with Canvas recovery. The separate fresh-start warning was not reproduced. [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) remains open for [physical-device checks](PR518_TARGET_DEVICE_ACCEPTANCE_20261027.md).
 - **Sound recovery.** [#1009](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1009) reports lost sound and music returning after title → Continue. [PR #1013](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1013) addresses [partial music recovery and combat audio](AUDIO_PLAYBACK.md). Keep the original iPhone case open pending listening and interruption checks. Similar timing does not establish a common cause with renderer recovery.
 
@@ -99,3 +99,4 @@ For each newly published build, add one chronological line with all material cha
 - **26 December 2026 · dev.349** — [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008) closed the [seven findings](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) covering Greenwood shelter scale, timber posts and placement, Crownwatch Ministry and bathhouse, Stonecross pay desk, retained ogre shelter, mounted patrols and caravan animals. [Pages run 51906971704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51906971704) published [`905a2fa5`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/905a2fa5659552eba97bbb65e429fbf767e7b0c3). Physical-device acceptance remains open.
 - **26 December 2026 · dev.350** — [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) introduced compact v5 saves, world reconstruction, recovery checkpoints and the one-time transition from older formats. [Merge](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a69a4b5a6e082635de4324abd6fa7edac7d82423) · Pages [51913507767](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767).
 - **26 December 2026 · dev.351** — [#1013](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1013) restored interrupted playback and incomplete scores, protected ambience and combat priorities under pressure, grouped healing audio and refined companion cues and diagnostics. [Pages run 51918046151](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918046151) published `0b63584a`. Phone acceptance remains under #1009.
+- **26 December 2026 · dev.352** — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) updated the Greenwood tutorial, first Rogue Charm and Board handoff. [Pages run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) published `8236f035`.

@@ -11,7 +11,7 @@
       leaderAuraFrames = new WeakMap();
     const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
-      fieldBossOpenDirections(point) {
+      fieldBossOpenDirections(point, needed = R.fieldBossMobility.directions) {
         const cfg = R.fieldBossMobility;
         let open = 0;
         for (let j = 0; j < cfg.directions; j++) {
@@ -26,7 +26,7 @@
               cfg.bodyRadius,
             )
           )
-            open++;
+            if (++open >= needed) break;
         }
         return open;
       }
@@ -39,7 +39,7 @@
               p = { x: home.x + Math.cos(a) * radius, y: home.y + Math.sin(a) * radius };
             if (
               this.blocked(p.x, p.y, this.zoneId, cfg.bodyRadius) ||
-              this.fieldBossOpenDirections(p) < cfg.recoveryDirections
+              this.fieldBossOpenDirections(p, cfg.recoveryDirections) < cfg.recoveryDirections
             )
               continue;
             if (
@@ -67,51 +67,105 @@
           }
         return null;
       }
-      fieldBossMobilityReset(e, target, dt) {
-        if (
-          e.type !== 'boss' ||
-          this.boss(e.family).kind !== 'field' ||
-          this.isDungeon() ||
-          !e.aggro ||
-          e.returning ||
-          e.hp <= 0 ||
-          e.neutral
-        )
-          return null;
-        const cfg = R.fieldBossMobility;
+      // Try straight walking lanes only. Two probes per tick at most, with
+      // the nearest ring first. No new route search or scan of the map.
+      fieldRelocationPoint(e, state) {
+        const cfg = R.fieldBossMobility, post = this.tacticalDefenderPost(e),
+          territory = this.tacticalDefenderTerritory(e);
+        for (let n = 0; n < 2; n++) {
+          const i = state.probe++, radius = cfg.relocationRings[Math.floor(i / cfg.directions)];
+          if (!radius) return null;
+          const j = i % cfg.directions;
+          if (state.blocked & (1 << j)) continue;
+          const angle = state.angle + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 2 * Math.PI / cfg.directions,
+            p = { x: state.x + radius * Math.cos(angle), y: state.y + radius * Math.sin(angle) };
+          // A blocked ray cannot reach a farther ring by walking straight.
+          if (dist(post, p) > territory || !this.clearSegment(e, p)) {
+            state.blocked |= 1 << j;
+            continue;
+          }
+          if (this.fieldBossOpenDirections(p, cfg.minimumDirections) >= cfg.minimumDirections)
+            return p;
+        }
+        return null;
+      }
+      // Called only on ordinary decision ticks, after actual attack selection.
+      // Return true if local movement or the existing reset owns this tick.
+      advanceFieldRecovery(e, target, dt, canFight, tempo) {
+        if (this.isDungeon() || e.roomCaptain || e.summon ||
+            !(e.fieldCaptain || (e.type === 'boss' && this.boss(e.family).kind === 'field')))
+          return false;
         let state = mobility.get(e);
-        if (
-          !state ||
-          state.zone !== this.zoneId ||
-          this.s.time - (state.lastTick || this.s.time) > cfg.sampleSeconds * 2
-        ) {
-          state = { zone: this.zoneId, elapsed: 0, confined: 0, stalled: 0, x: e.x, y: e.y };
+        if (canFight || !e.aggro || e.returning || e.neutral || e.hp <= 0 || e.hpTarget === 0 ||
+            !(target?.hp > 0) || e.telegraph || e.motion || e.rangedAim || e.sequence?.length ||
+            e.supportHeal || e.areaHeal || e.hybridSelfHeal || this.tacticalRogueRegroup(e)) {
+          if (state) mobility.delete(e);
+          return false;
+        }
+        // A fresh hold after the one-time cleanse is legitimate too.
+        if (this.shadowPinned(e) || this.isAbducted(e) || this.concussionActive(e) ||
+            e.slow > 0 || e.dizzy > 0 || this.mageSilenceActive(e) || this.rogueEnemySilenced(e)) {
+          e.noProgress = 0;
+          if (state) mobility.delete(e);
+          return false;
+        }
+        const cfg = R.fieldBossMobility;
+        // Skipped frames include native casts, forced holds and scripted travel.
+        if (!state || state.zone !== this.zoneId || this.s.time - state.lastTick > dt + 1e-6) {
+          state = { zone: this.zoneId, x: e.x, y: e.y, elapsed: 0, idle: 0 };
           mobility.set(e, state);
         }
         state.lastTick = this.s.time;
         state.elapsed += dt;
-        if (state.elapsed < cfg.sampleSeconds) return null;
-        const elapsed = state.elapsed;
-        state.elapsed = 0;
-        const travel = Math.hypot(e.x - state.x, e.y - state.y),
-          confined = this.fieldBossOpenDirections(e) < cfg.minimumDirections,
-          pursuing =
-            target?.hp > 0 &&
-            dist(e, target) > cfg.meleeRange &&
-            !e.telegraph &&
-            !e.motion &&
-            !e.rangedAim &&
-            !e.supportHeal && !e.areaHeal &&
-            !e.sequence?.length &&
-            !(e.slow > 0 || e.dizzy > 0);
-        state.confined = confined ? state.confined + elapsed : 0;
-        state.stalled = pursuing && travel < cfg.minimumProgress ? state.stalled + elapsed : 0;
-        state.x = e.x;
-        state.y = e.y;
-        if (state.confined < cfg.confinedSeconds && state.stalled < cfg.stallSeconds) return null;
-        const point = this.fieldBossRecoveryPoint(e);
-        if (point) mobility.delete(e);
-        return point;
+        if (!state.relocating) {
+          if (state.elapsed + 1e-8 < cfg.sampleSeconds) return false;
+          const progress = dist(e, state) >= cfg.minimumProgress;
+          if (progress) state.open = null;
+          state.idle = progress ? 0 : state.idle + state.elapsed;
+          state.elapsed = 0;
+          state.x = e.x;
+          state.y = e.y;
+          if (state.idle + 1e-8 < cfg.confinedSeconds) return false;
+          // Only a stationary, non-retaliating leader needs the terrain test.
+          // In open ground keep the independent three-second pursuit threshold.
+          if (state.open == null)
+            state.open = this.fieldBossOpenDirections(e, cfg.minimumDirections) >= cfg.minimumDirections;
+          if (state.open && state.idle + 1e-8 < cfg.stallSeconds) return false;
+          state.relocating = true;
+          state.angle = Math.atan2(target.y - e.y, target.x - e.x);
+          state.probe = state.blocked = 0;
+          state.check = cfg.sampleSeconds;
+          e.noProgress = 0;
+          e.path = [];
+          this.clearControl(e);
+          this._shadowPins?.delete(e);
+          this._threads?.delete(e);
+          this.cleanseConcussion(e);
+          return true;
+        }
+        if (!state.point && state.blocked !== (1 << cfg.directions) - 1 &&
+            state.probe < cfg.directions * cfg.relocationRings.length)
+          state.point = this.fieldRelocationPoint(e, state);
+        if (state.point) {
+          const speed = (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+            this.mountedMovementFactor(e) * (e.captainPhaseMove || 1) * tempo;
+          this.move(e, state.point, speed, dt);
+          const reached = dist(e, state.point) < 1;
+          if (reached || (!state.open && state.elapsed + 1e-8 >= state.check)) {
+            state.check += cfg.sampleSeconds;
+            if (this.fieldBossOpenDirections(e, cfg.minimumDirections) >= cfg.minimumDirections) {
+              mobility.delete(e);
+              return true;
+            }
+            if (reached) state.point = null;
+          }
+        }
+        if (state.elapsed + 1e-8 >= cfg.relocationSeconds) {
+          const point = this.fieldBossRecoveryPoint(e);
+          mobility.delete(e);
+          if (point) this.disengage(e, dt, point);
+        }
+        return true;
       }
       beginFieldBossReturn(e, point) {
         returns.set(e, {

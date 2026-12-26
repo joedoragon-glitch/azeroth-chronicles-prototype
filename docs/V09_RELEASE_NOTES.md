@@ -6,6 +6,12 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 26 December 2026 · dev.353 · Room to enter and fight
+
+I wanted you to have time to take a few steps into a dungeon and let your companions catch up before the first fight. If you play a Mage or Ranger, your Soldier can move farther ahead to intercept an attacker. With the Rogue, melee companions take the front and ranged companions stay a little behind her. I’ll revisit those distances when I balance her skills.
+
+If you choose to fight Thornfang on a bridge and he can still fight back, he should stay there and fight you. A field boss or captain who gets stuck will try to walk clear first. You can keep hitting them while they move.
+
 ## 26 December 2026 · dev.352 · Greenwood tutorial
 
 Once you’ve found the book, take another look at Millhaven’s Quest Board. The fellow on the western road has been keeping an eye on Thornfang. Ask him about Mira. What you do after that is up to you.

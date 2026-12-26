@@ -73,6 +73,8 @@ for (const form of ['normal', 'ringleader']) {
   assert(g.tacticalRogueLeashAllows(e, g.hero, 500));
   const hp = e.hp;
   assert(g.damage(e, 13, 'hero'), form + ' accepts valid hit inside 500');
+  assert(g.targetHp(e) < hp);
+  g.rollHp(e,1,true);
   assert(e.hp < hp);
   position(f, f.outerEnemy, f.outerHero);
   assert(!g.tacticalRogueLeashAllows(e, g.hero, 500),
