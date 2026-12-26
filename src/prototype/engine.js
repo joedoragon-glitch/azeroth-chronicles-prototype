@@ -2067,6 +2067,9 @@
               : sp[1] + ' guardian';
         return {
           ...spec,
+          ...(R.arrivalPosts[zone]?.[index] ? {
+            x: R.arrivalPosts[zone][index][0], y: R.arrivalPosts[zone][index][1],
+          } : {}),
           sp,
           pack: zone + '-' + (spec.group || 'formation-' + Math.floor(index / 4)),
           name: spec.name || defaultName,
@@ -3502,6 +3505,25 @@
       }
     }
 
+    // Reuse the normal zone-entry reset for old v4 homes. Loading an ongoing
+    // fight never calls this pass. No timers, immunity or new save fields.
+    stageArrivalPosts(z) {
+      const posts = R.arrivalPosts[z.id];
+      if (!posts) return;
+      const native = z.enemies.filter(e => (e.guard || e.sideDungeon) &&
+        e.form === 'normal' && e.type !== 'boss' && !e.summon &&
+        !e.reinforcement && !e.awakenedGuard).sort((a,b) => this.idOrder(a,b));
+      for (const [index, [x, y]] of Object.entries(posts)) {
+        const e = native[index];
+        if (!e || e.roomCaptain || e.surrendered || e.hpTarget != null ||
+            this.blocked(x, y, z.id, this.actorRadius(e))) continue;
+        e.home = { x, y };
+        if (e.hp > 0) Object.assign(e, e.home);
+        delete e.path;
+        delete e.pathTarget;
+        delete e.idleWanderTarget;
+      }
+    }
     enter(zone, arrival = null) {
       if (
         !D.regions.some((r) => r.id === zone) &&
@@ -3617,6 +3639,7 @@
         }
       }
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
+      this.stageArrivalPosts(this.zone());
       this.activatePending();
       this.discover('arrival');
       const dungeonLore = R.dungeonLore?.[zone],
