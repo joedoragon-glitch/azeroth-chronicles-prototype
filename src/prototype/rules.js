@@ -5990,7 +5990,7 @@
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
       // Ordinary idle radius around the crew, well clear of the boarding point.
       post: [2730, 680],
-      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
+      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish', cooldownScale: 0.75 },
       attacks: [
         { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.15 },
         { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.15 },

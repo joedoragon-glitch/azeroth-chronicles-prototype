@@ -82,8 +82,23 @@ const cast = i => {
   g.random = () => .99;
   return a;
 };
+const {audio} = require('./helpers/audio-context.cjs');
+function verifySound(index, hit) {
+  const cues = audio(), notes = [];
+  cues.playSoundEvent = () => true;
+  cues.noiseBurst = cues.sweep = () => {};
+  cues.tone = pitch => notes.push(pitch);
+  for (const f of g.effects.filter(f => f.type === 'enemyVfx')) {
+    if (f.stage === 'release') cues.ctx.currentTime += 1.5;
+    cues.effect(f);
+  }
+  const release = [[44,45,44,45], [87,86.35], [91,98.4]][index];
+  assert.deepEqual(notes, hit ? [...release,69] : release, 'only a hit adds the contact accent');
+}
 for(let i=0;i<3;i++) {
+  g.effects = [];
   const a=cast(i);
+  assert.equal(e.specialCd,3.8);
   const before=g.targetHp(g.hero);
   g.resolveAttack(e);
   assert(g.targetHp(g.hero)<before, a.name+' hits the mark');
@@ -91,13 +106,24 @@ for(let i=0;i<3;i++) {
   assert(g.effects.some(f=>f.skillId==='captain/'+key+'/'+i && f.stage==='impact' &&
     !f.target && f.geometry.arenaLines.length===a.arenaLines.length));
   e.telegraph=null;
+  verifySound(i,true);
+  g.effects = [];
   const next=cast(i);
   // Inside the border, on the false reflection, or between adjacent cleavage planes.
   const [dx,dy]=[[0,68],[0,58],[78,45]][i];
   Object.assign(g.hero,{x:next.x+dx,y:next.y+dy});
   g.resolveAttack(e);
+  verifySound(i,false);
   assert.equal(g.targetHp(g.hero),500,a.name+' respects safe gaps');
   e.telegraph=null;
+}
+e.hp = e.maxHp/2;
+assert(g.triggerCaptainPhase(e));
+for (let i=0; i<3; i++) {
+  const a = cast(i);
+  assert(Math.abs(e.specialCd - 2.85) < 1e-8);
+  assert.equal(a.total, [1.55,1.35,1.65][i]);
+  e.telegraph = null;
 }
 const dev=new C('developer','ranger');
 const copy=dev.developerSummon('captain:'+key);

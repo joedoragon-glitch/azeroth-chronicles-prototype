@@ -511,17 +511,45 @@
           const p = screen({x:l.fromX+dx*u,y:l.fromY+dy*u});
           ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(end.y-start.y,end.x-start.x));
           const w = Math.hypot(end.x-start.x,end.y-start.y)/7;
-          ctx.fillStyle = '#382e38'; ctx.fillRect(-w/2,-6,w-1,16);
-          ctx.fillStyle = '#95b9ad'; ctx.fillRect(-w/2+1,-6-4*t,w-3,12);
-          ctx.fillStyle = '#fcede0'; ctx.fillRect(-w/2+1,-6-4*t,w-3,2); ctx.restore();
+          const left = -w/2, top = -6-4*t;
+          ctx.fillStyle = '#322d39'; ctx.fillRect(left,top,w,16+4*t);
+          ctx.fillStyle = '#536863'; ctx.fillRect(left+1,top+11,w-2,4+4*t);
+          ctx.fillStyle = '#ebdfbb'; ctx.fillRect(left+1,top+1,w-2,10);
+          ctx.fillStyle = i%2 ? '#92b1a2' : '#a7bca9';
+          ctx.fillRect(left+3,top+3,w-5,7);
+          ctx.fillStyle = '#607f79'; ctx.fillRect(left+3,top+9,w-5,2);
+          ctx.restore();
         }
       } else if (a.index === 1) {
-        const u = impact === null ? 0.44 : 0.44+0.56*t;
-        const x = l.fromX+dx*u, y = l.fromY+dy*u;
-        gem(x+58*Math.sin(a.angle),y-58*Math.cos(a.angle),13,'#97eafa',true);
+        // The entire lane strikes together. The reflected image never travels or hits.
+        const x = l.fromX+dx*0.44, y = l.fromY+dy*0.44;
+        const gx = x+58*Math.sin(a.angle), gy = y-58*Math.cos(a.angle);
+        const real = screen({x,y}), ghost = screen({x:gx,y:gy});
+        if (impact !== null) {
+          ctx.lineWidth = 9*(1-t)+2;
+          ctx.strokeStyle = '#80ebffba';
+          ctx.stroke();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(real.x,real.y-10);
+        ctx.lineTo(ghost.x,ghost.y-14); ctx.lineTo(ghost.x,ghost.y-5);
+        ctx.closePath(); ctx.fillStyle = '#9eebff50'; ctx.fill();
+        gem(gx,gy,13,'#97eafa',true);
         gem(x,y,13,'#36bbdc');
       } else if (impact !== null) {
-        for (const sign of [-1,1]) gem(a.x+dx*t*sign/2,a.y+dy*t*sign/2,9,'#cd8dec');
+        // Six complementary facets separate along the actual projected seams.
+        for (const sign of [-1,1]) {
+          const p = screen({x:a.x+dx*t*sign*0.43,y:a.y+dy*t*sign*0.43});
+          ctx.save(); ctx.translate(p.x,p.y);
+          ctx.rotate(Math.atan2(sign*(end.y-start.y),sign*(end.x-start.x)));
+          ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(5,-6); ctx.lineTo(13,-2);
+          ctx.lineTo(4,5); ctx.closePath(); ctx.fillStyle = '#8743bd'; ctx.fill();
+          ctx.strokeStyle = '#401e54'; ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(5,-6); ctx.lineTo(4,0);
+          ctx.lineTo(13,-2); ctx.lineTo(4,5); ctx.closePath();
+          ctx.fillStyle = '#e8bcff'; ctx.fill();
+          ctx.restore();
+        }
       }
     }
     if (a.index === 2 && impact === null) {

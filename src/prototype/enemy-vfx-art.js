@@ -83,7 +83,7 @@
     ],
   });
   const captains = Object.freeze({
-    'vale-mason': [['seal', 'stone'], ['seal', 'bone'], ['fall', 'stone']],
+    'vale-mason': [['seal', 'stone'], ['seal', 'spectral'], ['fall', 'stone']],
     'supply-vale': [
       ['rush', 'fur'],
       ['roots', 'root'],
@@ -1938,7 +1938,27 @@
       }
     ctx.restore();
   }
-  function actors(ctx, screen, game, effects, observer = null) {
+  function polish(ctx, actor, progress) {
+    ctx.save();
+    ctx.translate(actor.x, actor.y);
+    ctx.scale(actor.side * actor.scale, actor.scale);
+    // Shared actor coordinates: loupe, hat pin, hammer inlay.
+    for (const [x,y,start] of [[-3,-32,0],[7,-40,0.19],[22,-24,0.35]]) {
+      const t = (progress-start)/0.65;
+      if (t < 0 || t > 1) continue;
+      const r = Math.sin(Math.PI*t)*8;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(0.55*t);
+      ctx.beginPath();
+      for (let i=0;i<8;i++) {
+        const angle = i*Math.PI/4, length = i%2 ? r*0.23 : r;
+        ctx.lineTo(Math.cos(angle)*length,Math.sin(angle)*length);
+      }
+      ctx.closePath(); ctx.fillStyle = '#fffdd2'; ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function actors(ctx, screen, game, effects, observer = null, actorAnchor = null) {
     if (!active(game)) return;
     for (const e of game.zone().enemies)
       if (
@@ -1965,6 +1985,12 @@
         !(f.stage === 'impact' && !f.target) &&
         enabled(game, f.identity, f.stage)
       ) {
+        if (actorAnchor && f.stage === 'phase' && f.skillId === 'captain/vale-mason/phase') {
+          const actor = actorAnchor(f.source);
+          if (actor) polish(ctx, actor, 1-f.life/f.max);
+          observer?.painted(f);
+          continue;
+        }
         if (!localVisible(ctx, screen, f, f.stage)) continue;
         const rec = recipe(f.identity, f.geometry, f);
         if (!rec) continue;

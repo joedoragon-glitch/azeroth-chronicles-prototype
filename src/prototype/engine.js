@@ -5916,7 +5916,7 @@
         (e.captainPhase
           ? e.captainProfile === 'supply-highlands'
             ? e.captainAttackRate
-            : 0.82
+            : profile.phase?.cooldownScale ?? 0.82
           : 1) *
         rematch.cooldownScale;
       this.event(

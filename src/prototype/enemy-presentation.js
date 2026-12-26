@@ -120,7 +120,7 @@
     if (e.captainProfile === 'supply-vale' && a.index === 1) material = 'root';
     if (e.captainProfile === 'supply-vale' && a.charge) material = 'claw';
     if (e.captainProfile === 'vale-mason' && a.kind === 'line')
-      material = ['stone', 'spectral', 'bone'][a.index];
+      material = ['stone', 'spectral', 'stone'][a.index];
     const accent =
       a.rogueSignature || a.nightSkill || e.type === 'boss' || e.captain || e.roomCaptain
         ? e.captainProfile || e.family || e.species

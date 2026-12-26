@@ -810,6 +810,12 @@
         actorFacingMemory.get(game.hero)?.side || 1, game._threads?.size ? rangerBodyPosition() : null);
     }
     let bowRelease = null;
+    function phaseAnchor(id) {
+      const owner = game.zone().enemies.find(e => e.id === id);
+      if (!owner || owner.neutral) return null;
+      const p = visualPosition({ ...owner, renderKind: 'enemy', spriteIdentity: owner }, screen(owner));
+      return { ...p, side: actorFacingMemory.get(owner)?.side || 1, scale: owner.visualScale || 1.16 };
+    }
     function paintedFacing(e) {
       // Neri turns toward actual bookcases while restoring pages; the other
       // NPCs keep their existing neutral presentation and combat AI is untouched.
@@ -3105,7 +3111,7 @@
           overlayStages.occlusionMaskPixels = stats.outlineMaskPixels;
           overlayStages.occlusionVisibleEntities = overlayVisible.length;
         }
-        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
@@ -3599,7 +3605,7 @@
       PrototypeEnemyVfxArt?.ground(ctx, screen, game, visualFx, effectRecorder);
       if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(entities);
       // Critical outlines and transient effects retain contrast through the night grade.
-      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
