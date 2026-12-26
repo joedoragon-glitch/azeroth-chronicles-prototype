@@ -1,6 +1,6 @@
 # Secondary Quests 2.0 · Phase I design
 
-**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. This is proposed copy and behavior, with no runtime or canon changes. The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
+**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. Quest copy and objectives remain proposals. The only authorized gameplay change in this draft is the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft). The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
 
 ## What the adventurer collects
 

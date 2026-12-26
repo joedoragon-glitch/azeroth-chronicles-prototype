@@ -1,11 +1,15 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.353 -->
-**Current code/build version:** `0.9.1+snapshot.dev.353` — [#1012](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1012) · interior deployment, companions and field leader recovery. See the PR for post-merge publication evidence.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
+**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · five Greenwood wagon-sector skeletons.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.352` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) at [8236f035](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/8236f0356c3606e7c79b3e16968c53d210eb9093). Installed updates require separate verification.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
+
+## 26 December 2026 — dev.354 draft · #1014
+
+Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. No quest, reward or camp changes.
 
 ## 26 December 2026 — Tutorial recovery · #1005
 
@@ -17,11 +21,11 @@
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.353 candidate** | #1012 integrates the tutorial, audio and v5 changes through 8236f035. |
-| Build/cache version | **`0.9.1+snapshot.dev.353`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.353** | See #1012 for focused arrival, companion, field leader and save checks. |
-| Published baseline automation | **dev.352** | #1005 covered the tutorial and v5 continuity. |
-| GitHub Pages publication | **dev.352** | [Run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) succeeded. See #1012 for subsequent evidence. |
+| Source | **dev.354 candidate** | #1014 wagon roster only. Quest redesign remains a proposal. |
+| Build/cache version | **`0.9.1+snapshot.dev.354`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.354** | Focused wagon roster and v5 compatibility checks. |
+| Published baseline automation | **dev.353** | #1012 focused gameplay checks. |
+| GitHub Pages publication | **dev.353** | #1012 published. #1014 remains a draft. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

@@ -74,6 +74,16 @@
           for (const k of fields) if (shared[k] !== e[k]) delete shared[k];
         }
       }
+      // Earlier v5 exports omitted level for ordinary Vale skeletons (all
+      // level 2). The new wagon packs are level 1. Keep the wire default
+      // stable so their distinct level is written explicitly by pack().
+      if (id === 'vale') {
+        for (const e of z.enemies) {
+          if (e.species === 'skeleton' && e.type === 'mob' && e.form === 'normal' &&
+              !e.guard && !e.mini && !e.strongholdResident && !e.forcedRole)
+            index.get(archetype(e)).level = 2;
+        }
+      }
       const props = new Map(z.props.map((p) => [p.id, json(p)]));
       check(props.size === z.props.length);
       const shapes = new Map(geometry.filter((k) => z[k]).map((k) => [k, json(z[k])]));
