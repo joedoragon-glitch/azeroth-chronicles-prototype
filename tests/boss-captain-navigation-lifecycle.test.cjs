@@ -238,12 +238,18 @@ for(const [zone,match,expectedPhase] of [
   assert(!g.clearSegment(e,g.hero),'sealed ring blocks direct line');
   assert.equal(g.route(e,g.hero).length,0,'native route rejects sealed enclosure');
   assert.notEqual(g.engage(e,true,false),false);
-  const route=observe(g,e,300); // 15s: includes 12s native no-progress reset
+  // #1012 adds an explicit home-area teleport for field captains. Observe
+  // the reset itself, before a legal new acquisition at the landing site.
+  const route=observe(g,e,110);
+  assert(g.fieldBossReturning(e) && e.returning && !e.aggro);
+  assert(g.clearSegment(center,e),'no-route must not walk through enclosing wall');
   assert(route.elitePlans>0,'sealed-ring pursuit invokes bounded elite search');
   assert(route.peak<4500,'no full-frame 10k+ route despite impossible destination');
-  assert(!e.aggro,'impossible 15-second pursuit must eventually disengage');
+  for (let i=0;i<22 && e.returning;i++) g.tick(dt,{x:0,y:0});
+  assert(!e.aggro && !e.returning,'impossible pursuit ends the encounter');
+  assert(!g.blocked(e.x,e.y) && !g.clearSegment(center,e),'land outside the sealed ring');
+  assert(distance(e,center)<=450.001,'use the existing home recovery rings');
   assert(route.maxFollowMotion<12,'no wall crossing or teleport by route-follow');
-  assert(g.clearSegment(center,e),'no-route must not move captain through enclosing wall');
   const raw=g.snapshot(),copy=Campaign.restore(raw,()=>.73);
   assert(copy.zone().enemies.some(u=>u.id===e.id),'v4 preserves unreachable actor');
   console.log('ISSUE615_NO_ROUTE '+JSON.stringify({nativeNoRoute:true,actor:e.name,measured:route,

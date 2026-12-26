@@ -34,11 +34,11 @@ const near = (u, e, degrees, distance = 100) => {
   near(c.hero, e, 90);
   const before = c.hero.hp;
   c.resolveArea(e, a);
-  assert(c.hero.hp < before, '196-degree Spatter Fan covers an off-axis target at 90 degrees');
+  assert(c.targetHp(c.hero) < before, '196-degree Spatter Fan covers an off-axis target at 90 degrees');
   near(c.hero, e, 105);
-  const outside = c.hero.hp;
+  const outside = c.targetHp(c.hero);
   c.resolveArea(e, a);
-  assert.equal(c.hero.hp, outside, 'Spatter Fan does not hit outside its 98-degree half-angle');
+  assert.equal(c.targetHp(c.hero), outside, 'Spatter Fan does not hit outside its 98-degree half-angle');
 }
 {
   const { c, e } = captain('supply-highlands', 'Crag Tyrant');
@@ -70,7 +70,7 @@ const near = (u, e, degrees, distance = 100) => {
   };
   const before = c.hero.hp;
   c.resolveArea(e, a);
-  assert(c.hero.hp < before, 'Bad Deal hits behind the captain with 360-degree coverage');
+  assert(c.targetHp(c.hero) < before, 'Bad Deal hits behind the captain with 360-degree coverage');
 }
 {
   const { c, e } = captain('supply-crown', 'Dreadmaw');
@@ -101,13 +101,13 @@ const near = (u, e, degrees, distance = 100) => {
   e.captainReflect = 8;
   const hp = e.hp,
     heroHp = c.hero.hp;
-  assert(c.damage(e, 100, 'hero'));
-  assert.equal(e.hp, hp, 'four broodlings make Dreadmaw immune');
-  assert.equal(c.hero.hp, heroHp, 'zero actual damage cannot reflect');
+  assert(!c.damage(e, 100, 'hero'), 'fully absorbed damage cannot trigger a linked effect');
+  assert.equal(c.targetHp(e), hp, 'four broodlings make Dreadmaw immune');
+  assert.equal(c.targetHp(c.hero), heroHp, 'zero actual damage cannot reflect');
   spawned[0].hp = 0;
   assert(c.damage(e, 100, 'hero'));
-  assert(e.hp < hp, 'one fallen broodling exposes Dreadmaw');
-  assert(c.hero.hp < heroHp, 'damage taken is reflected during carapace');
+  assert(c.targetHp(e) < hp, 'one fallen broodling exposes Dreadmaw');
+  assert(c.targetHp(c.hero) < heroHp, 'damage taken is reflected during carapace');
 }
 {
   const { c, e } = captain('frontier', 'Cinder Warlord');
@@ -198,15 +198,15 @@ const near = (u, e, degrees, distance = 100) => {
   const hp = e.hp,
     hero = c.hero.hp;
   assert(c.damage(e, 100, 'hero'));
-  assert(e.hp < hp && c.hero.hp < hero, 'unshielded Ash Carapace reflects actual received damage');
+  assert(c.targetHp(e) < hp && c.targetHp(c.hero) < hero, 'unshielded Ash Carapace reflects actual received damage');
   assert(
-    Math.abs(hero - c.hero.hp - (hp - e.hp) * 0.3) < 1e-8,
+    Math.abs(hero - c.targetHp(c.hero) - (hp - c.targetHp(e)) * 0.3) < 1e-8,
     'reflection is exactly 30% after incoming mitigation, without a 3-point floor or armor reduction',
   );
   e.captainReflect = 0;
-  const after = c.hero.hp;
+  const after = c.targetHp(c.hero);
   assert(c.damage(e, 100, 'hero'));
-  assert.equal(c.hero.hp, after, 'reflection stops after its eight-second window');
+  assert.equal(c.targetHp(c.hero), after, 'reflection stops after its eight-second window');
 }
 {
   const { c, e } = captain('supply-crown', 'Dreadmaw');

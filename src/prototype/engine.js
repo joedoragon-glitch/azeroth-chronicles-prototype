@@ -8685,11 +8685,6 @@
           this.disengage(e, dt);
           continue;
         }
-        const mobilityReset = this.fieldBossMobilityReset(e, target, dt);
-        if (mobilityReset) {
-          this.disengage(e, dt, mobilityReset);
-          continue;
-        }
         if (this.enemyHybridSelfHeal(e)) continue;
         if (this.enemySupportHeal(e)) continue;
         if (this.enemySupportApproach(e, dt)) continue;
@@ -8908,6 +8903,11 @@
           this.enemyStartBasic(e, target, ranged);
           opportunity = true;
         }
+        // Reuse the real attack decision and line test. Committed actions
+        // above own their ticks, so they cannot charge an escape timer.
+        if ((e.fieldCaptain || e.type === 'boss') &&
+            this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
+              nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
           if (target === this.hero)
             this.tryEnemyMovementBurst(e, visible && d > range);
