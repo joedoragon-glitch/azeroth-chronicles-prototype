@@ -1,9 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.350 -->
-**Current code/build version:** `0.9.1+snapshot.dev.350` — Draft [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) · campaign v5. Unpublished.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.351 -->
+**Current code/build version:** `0.9.1+snapshot.dev.351` — [#1013](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1013) · audio recovery and combat attention. Publication evidence belongs in the PR and the next ledger entry.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.349` — #1008 at [`905a2fa5`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/905a2fa5659552eba97bbb65e429fbf767e7b0c3) via [Pages run 51906971704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51906971704).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.350` — [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) at [`a69a4b5a`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a69a4b5a6e082635de4324abd6fa7edac7d82423) via [51913507767](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767).
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -11,11 +11,11 @@
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.350 draft** | #1011 includes main through `510d7c9f` (#1008 scenery and #1004 documentation). No merge or publication authorized. |
-| Build/cache version | **`0.9.1+snapshot.dev.350`** draft | v5 on this branch. The published dev.349 game still uses v4. |
-| Draft automation | **dev.350** | [Content update](../tests/save-update.test.cjs), continuity, recovery, final Rest, Bastion routes and [scenery](../tests/oversized-scenery.cjs) passed locally. See #1011 for the focused run and build limits. |
-| Published baseline automation | **dev.349** | [Scenery regression](../tests/oversized-scenery.cjs), scripted travel and v4 round trips passed. [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008) records clearance checks for eight posts and Canvas and Pixi checks at three densities. |
-| GitHub Pages publication | **dev.349** | Both jobs in [Pages run 51906971704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51906971704) passed. The [release record](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008) confirms the public build ID, service worker, build metadata and four changed runtime scripts matched the release. |
+| Source | **dev.351 candidate** | [#1013](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1013) includes the published v5 save update. |
+| Build/cache version | **`0.9.1+snapshot.dev.351`** | Retains v5 progress. No new save transition. |
+| Focused automation | **dev.351** | [Audio recovery and combat](../tests/audio-attention.test.cjs), [Chromium lifecycle](../tests/audio-recovery-browser.test.cjs) and save-update checks passed. Physical listening remains open. |
+| Published baseline automation | **dev.350** | #1011 verified v5 continuity, checkpoints and a browser update from v4. Phone acceptance remains open under #1007. |
+| GitHub Pages publication | **dev.350** | Release checks and publication passed in [51913507767](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767). See #1013 for subsequent release evidence. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -91,3 +91,4 @@ For each newly published build, add one chronological line with all material cha
 
 - **25 December 2026 · dev.348** — [#1003](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003) prepares regional artwork under the loading screen, shares identical complete textures across monsters and scenery, rebinds the renderer on campaign changes and improves loading and recovery diagnostics. [Pages run 51896960007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51896960007) published `13447f25`. The 15 scripted arrivals passed. Phone acceptance remains open in [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006).
 - **26 December 2026 · dev.349** — [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008) closed the [seven findings](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) covering Greenwood shelter scale, timber posts and placement, Crownwatch Ministry and bathhouse, Stonecross pay desk, retained ogre shelter, mounted patrols and caravan animals. [Pages run 51906971704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51906971704) published [`905a2fa5`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/905a2fa5659552eba97bbb65e429fbf767e7b0c3). Physical-device acceptance remains open.
+- **26 December 2026 · dev.350** — [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) introduced compact v5 saves, world reconstruction, recovery checkpoints and the one-time transition from older formats. [Merge](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a69a4b5a6e082635de4324abd6fa7edac7d82423) · Pages [51913507767](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767).

@@ -368,7 +368,7 @@
       }
       supportsType(type) {
         return (
-          type === 'enemyVfx' ||
+          type === 'enemyVfx' || type === 'companionDeath' ||
           ['heroSkillCast', 'heroProjectileFlight', 'heroCharge', 'heroDisplace'].includes(type) ||
           ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(
             type,
@@ -643,7 +643,7 @@
           if (e.presentationHandled || (e.skillPresentation && e.type === 'heal')) continue;
           const source = e.source ?? e.audio?.source;
           const focused = focus && (source === focus || e.target === focus);
-          const urgent = e.target === 'hero' || e.type === 'warning' || e.type === 'hurt' ||
+          const urgent = e.target === 'hero' || e.type === 'warning' || e.type === 'companionDeath' ||
             e.type === 'death' || e.type === 'gameOver' || e.style === 'cargo' ||
             (e.dangerous && (!e.target || e.stage === 'windup'));
           const leader = e.audio?.leader || e.boss || e.captain || e.form === 'ringleader' ||
@@ -651,9 +651,9 @@
           const primary = e.actor === 'hero' || source === 'hero' || focused;
           const special = leader || e.special || e.companionSkill || e.signature ||
             e.identity?.presentation?.signature || e.type === 'companionSkill' ||
-            e.type === 'petSkill' || e.type === 'companionDeath';
+            e.type === 'petSkill';
           const rank = urgent ? 4 : primary ? 3 : special ? 2 : 1;
-          const routine = rank === 1 && ['reset', 'heal', 'melee', 'swing', 'projectileLaunch',
+          const routine = rank === 1 && ['reset', 'hurt', 'heal', 'melee', 'swing', 'projectileLaunch',
             'projectileImpact', 'enemyVfx', 'meleeReachCue'].includes(e.type);
           const x = e.sourceX ?? e.fromX ?? e.audio?.x ?? e.x;
           const y = e.sourceY ?? e.fromY ?? e.audio?.y ?? e.y;
@@ -1075,6 +1075,12 @@
         if (kind === 'guardCast') {
           this.tone(52, now, 0.12, 0.04, 'triangle', 'effects', 0.003);
           this.tone(64, now + 0.045, 0.16, 0.025, 'sine', 'effects', 0.003);
+          return;
+        }
+        if (kind === 'companionDeath') {
+          // Retain the impact timbre with a falling tail distinct from hero defeat.
+          this.noiseBurst(now, .09, .04, 'lowpass', 520, .5);
+          this.sweep(55, 32, now, .3, .034, 'triangle');
           return;
         }
         if (kind === 'bodyHit') {

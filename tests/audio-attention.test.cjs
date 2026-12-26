@@ -4,6 +4,43 @@ const { audio } = require('./helpers/audio-context.cjs');
 const Campaign = require('../src/prototype/engine.js');
 const scene = { region: 'vale', zone: 'vale', started: true, situation: 'exploration', engaged: 0 };
 
+function companionFall() {
+  Campaign.enableRoguePlaytest();
+  const g = new Campaign('normal', 'rogue', () => .9);
+  g.s.party = [];
+  g.s.mercyTime = 0;
+  g.s.valeFieldAwakened = true;
+  for (const key of ['enemies', 'props', 'buildings', 'npcs', 'nodes']) g.zone()[key] = [];
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
+  const target = g.makeEnemy({ species: 'goblin', name: 'Goblin', level: 1, hp: 10000,
+    damage: 0, gold: 0, xp: 0 }, { x: 585, y: 1200 });
+  Object.assign(target, { ranged: true, aggro: true, returning: false });
+  g.zone().enemies = [target];
+  g.s.rogueCharmRng = 12345;
+  g.hero.basicCd = 0;
+  assert(g.cast(1, target.id, false, null, true));
+  assert(g.isCharmedCompanion(g.s.party[0]));
+  g.s.party.push(g.unit('soldier', 500, 1200));
+  for (const ally of g.s.party) {
+    g.effects = [];
+    ally.hp = ally.maxHp;
+    ally.hpTarget = 0;
+    g.rollHp(ally, .1);
+    assert(!g.effects.some(e => e.type === 'companionDeath'));
+    g.rollHp(ally, 6);
+    g.rollHp(ally, 6);
+    const falls = g.effects.filter(e => e.type === 'companionDeath');
+    assert.equal(falls.length, 1);
+    const a = audio();
+    a.ctx.createBuffer = (_, n) => ({ getChannelData: () => new Float32Array(n) });
+    a.ctx.createBiquadFilter = a.ctx.createGain;
+    a.effectBatch(falls, g);
+    assert.equal(a.voices.size, 2);
+    assert([...a.voices].every(v => v.attention === 4));
+    assert(!g.s.statistics.events.some(e => e.type === 'companionDeath'));
+  }
+}
+
 async function recovery() {
   for (const fill of [58, 59, 60]) {
     const a = audio(), ctx = a.ctx;
@@ -69,6 +106,9 @@ function attention() {
   assert.deepEqual(run(hit('a'), hit('b')), ['a']);
   assert.deepEqual(run(hit('a'), hit('b')), ['b']);
   assert.deepEqual(run(hit('far', 900), hit('near')), ['near']);
+  const injuries = ['ally-1', 'ally-2', 'hero'].map(target => ({ type: 'hurt', target }));
+  run(...injuries);
+  assert.deepEqual(heard.map(h => h.rank), [4, 1]);
   const danger = { ...hit('distant', 900), target: 'hero' };
   g.manualHeroTargetId = 'a';
   assert.deepEqual(run(hit('b'), hit('a'), danger), ['distant', 'a', 'b']);
@@ -149,5 +189,6 @@ function treatments() {
   await recovery();
   attention();
   treatments();
+  companionFall();
   console.log('PASS pressure, repair, bounded clock checks, attention, nine group heals and Stay Alive');
 })().catch(e => { console.error(e); process.exitCode = 1; });

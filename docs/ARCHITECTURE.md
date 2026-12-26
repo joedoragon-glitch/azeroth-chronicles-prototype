@@ -136,7 +136,7 @@ The [visual-parity ledger](PIXI_VISUAL_PARITY_20261031.md) maps original Canvas 
 
 ## Saves, browser lifecycle and device presentation
 
-Published dev.349 uses v4. This branch implements [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) with one approved fresh start. See the [save handoff](DEVELOPMENT_STATE.md#current-playtest-reports) for outstanding acceptance.
+Since dev.350, the game uses [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) with one approved fresh start. See the [save handoff](DEVELOPMENT_STATE.md#current-playtest-reports) for outstanding acceptance.
 
 **Trace a save problem through all three layers.** Inspect the actual campaign state at serialization and the validator on restore, then the browser write and its result, then the title/menu response. A profile update is insufficient evidence of a successful campaign write. An oversized zone and browser storage exhaustion require different diagnoses. For existing evidence and candidate status, see [the milestone](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
 
