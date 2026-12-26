@@ -92,34 +92,6 @@
       }
       backupWarning = true;
     }
-    function isQuotaFailure(error) {
-      return (
-        error?.name === 'QuotaExceededError' ||
-        error?.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-        error?.code === 22 ||
-        error?.code === 1014 ||
-        /quota/i.test(String(error?.message || ''))
-      );
-    }
-    function writePrimary(mode, bytes) {
-      try {
-        storage.setItem(saveKey(mode), bytes);
-      } catch (error) {
-        // The optional checkpoint can yield space if (and only if) storage
-        // quota prevents writing the authoritative primary campaign.
-        if (!isQuotaFailure(error) || !readCheckpoints(mode).length) throw error;
-        try {
-          if (typeof storage.removeItem === 'function') storage.removeItem(checkpointKey(mode));
-          else storage.setItem(checkpointKey(mode), '');
-          checkpointCache.delete(mode);
-          storage.setItem(saveKey(mode), bytes);
-          backupWarning = true;
-        } catch (_) {
-          // Failed primary writes leave the previous durable primary untouched.
-          throw error;
-        }
-      }
-    }
     function writeSnapshot(game, replace = false) {
       const mode = game.s.mode;
       if (!canWrite()) throw Error('Another window owns campaign saving');
@@ -141,7 +113,9 @@
       if (failedLoads.has(mode) && !replace) throw Error('Original unreadable save is protected');
       const snapshot = game.snapshot();
       Campaign.validate(snapshot);
-      const bytes = JSON.stringify(snapshot);
+      const bytes = JSON.stringify(
+        Campaign.storageSnapshot ? Campaign.storageSnapshot(snapshot) : snapshot,
+      );
       backupWarning = false;
       // Keep the preceding durable primary, never an uncommitted live state.
       // Explicit import/new-run/recovery boundaries bypass the one-minute rate.
@@ -157,7 +131,9 @@
             storage.setItem(saveKey(mode) + '-latest-unreadable-backup', original);
         }
       }
-      writePrimary(mode, bytes);
+      // A failed setItem is atomic. Deleting the checkpoint to retry is not:
+      // a second failure would leave no fallback, even after a successful preview.
+      storage.setItem(saveKey(mode), bytes);
       expected.set(mode, bytes);
       validatedBytes.set(mode, bytes);
       failedLoads.delete(mode);
@@ -195,8 +171,11 @@
       try {
         writeSnapshot(game);
         if (!['developer', 'arena'].includes(game.s.mode)) profile.activeMode = game.s.mode;
-        if (game.peace && !['developer', 'arena'].includes(game.s.mode)) profile.nightmareUnlocked = true;
-        if (!saveProfile(profile)) return false;
+        if (game.peace && !['developer', 'arena'].includes(game.s.mode))
+          profile.nightmareUnlocked = true;
+        // A preferences failure already reports its own warning. The primary
+        // write still succeeded, including for background suspension.
+        if (!saveProfile(profile) && !backupWarning) return true;
         status(
           backupWarning
             ? 'Saved locally, but a recovery checkpoint could not be stored. Export a backup.'
@@ -519,11 +498,14 @@
         const raw = storage?.getItem(externalReminderKey + '-' + mode);
         if (raw && raw.length <= 512) {
           const value = JSON.parse(raw);
-          if (value?.version === 1 && Number.isFinite(value.firstSeenAt) &&
-              Number.isInteger(value.firstSeenLevel) &&
-              Number.isFinite(value.downloadStartedAt) &&
-              Number.isInteger(value.downloadLevel) &&
-              Number.isFinite(value.lastShownAt))
+          if (
+            value?.version === 1 &&
+            Number.isFinite(value.firstSeenAt) &&
+            Number.isInteger(value.firstSeenLevel) &&
+            Number.isFinite(value.downloadStartedAt) &&
+            Number.isInteger(value.downloadLevel) &&
+            Number.isFinite(value.lastShownAt)
+          )
             record = value;
         }
       } catch (_) {}
@@ -550,11 +532,9 @@
         const record = read(mode, level);
         if (!record) return false;
         const time = now();
-        if (record.lastShownAt && elapsed(record.lastShownAt, time) < 86400000)
-          return false;
+        if (record.lastShownAt && elapsed(record.lastShownAt, time) < 86400000) return false;
         const anchor = record.downloadStartedAt || record.firstSeenAt;
-        const anchorLevel = record.downloadStartedAt
-          ? record.downloadLevel : record.firstSeenLevel;
+        const anchorLevel = record.downloadStartedAt ? record.downloadLevel : record.firstSeenLevel;
         return elapsed(anchor, time) >= 7200000 || level - anchorLevel >= 5;
       },
       shown(mode, level) {
@@ -580,22 +560,39 @@
     const snapshot = game.snapshot();
     Campaign.validate(snapshot);
     if (snapshot.version !== 4) throw Error('Unsupported export version');
-    const text = JSON.stringify(snapshot, null, 2);
+    const text = JSON.stringify(
+      Campaign.exportSnapshot ? Campaign.exportSnapshot(snapshot) : snapshot,
+      null,
+      2,
+    );
     const verified = Campaign.restore(JSON.parse(text));
-    if (verified.s.mode !== game.s.mode ||
-        verified.hero.class !== game.hero.class ||
-        verified.hero.level !== game.hero.level)
+    if (
+      verified.s.mode !== game.s.mode ||
+      verified.hero.class !== game.hero.class ||
+      verified.hero.level !== game.hero.level
+    )
       throw Error('Export round-trip mismatch');
     Campaign.validate(verified.snapshot());
-    const safe = (value) => String(value).replace(/[^a-z0-9_-]/gi, '').slice(0, 30);
+    const safe = (value) =>
+      String(value)
+        .replace(/[^a-z0-9_-]/gi, '')
+        .slice(0, 30);
     const stamp = date.toISOString().slice(0, 16).replace(/[T:]/g, '-');
     return {
       text,
       mode: verified.s.mode,
       heroClass: verified.hero.class,
       level: verified.hero.level,
-      filename: 'SIBDLP_' + safe(verified.s.mode) + '_' +
-        safe(verified.hero.class) + '_L' + verified.hero.level + '_' + stamp + '.json',
+      filename:
+        'SIBDLP_' +
+        safe(verified.s.mode) +
+        '_' +
+        safe(verified.hero.class) +
+        '_L' +
+        verified.hero.level +
+        '_' +
+        stamp +
+        '.json',
     };
   }
   const api = {

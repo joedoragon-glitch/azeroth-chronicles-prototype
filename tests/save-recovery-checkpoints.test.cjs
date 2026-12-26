@@ -208,40 +208,23 @@ for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
   assert.equal(JSON.parse(f.values.get(P.saveKey('normal'))).hero.gold, 43);
   assert.equal(f.bundle().entries.length, 1, 'Failed bundle replacement preserves its old bytes');
 }
-// When the single checkpoint blocks the primary, reclaim it and retry once.
+// A capacity refusal must never spend the only fallback on a speculative retry.
 {
   const f = fixture();
-  for (let i = 1; i <= 3; i++) {
-    f.advance();
-    f.g.hero.gold = i;
-    assert(f.p.save(f.g, {}));
-  }
-  const primary = P.saveKey('normal'),
-    checkpoint = P.checkpointKey('normal'),
-    statuses = [];
-  let failures = 0;
-  const storage = {
+  const key = P.saveKey('normal'), checkpoint = P.checkpointKey('normal');
+  const before = f.values.get(key), backup = f.values.get(checkpoint);
+  const p = P.create({ Campaign: C, storage: {
     getItem: f.storage.getItem,
-    removeItem(key) {
-      f.values.delete(key);
+    removeItem: k => f.values.delete(k),
+    setItem(k, v) {
+      if (k === key && f.values.has(checkpoint)) throw Error('quota');
+      f.storage.setItem(k, v);
     },
-    setItem(key, value) {
-      if (key === primary && f.values.has(checkpoint)) {
-        failures++;
-        throw Error('quota');
-      }
-      // A device may still lack space to recreate the optional checkpoint.
-      if (key === checkpoint && !f.values.has(checkpoint)) throw Error('quota');
-      f.storage.setItem(key, value);
-    },
-  };
-  const p = P.create({ storage, Campaign: C, status: (message) => statuses.push(message) });
+  } });
   f.g.hero.gold = 987;
-  assert(p.save(f.g, {}));
-  assert.equal(failures, 1, 'Exactly one primary write retry');
-  assert.equal(f.values.has(checkpoint), false);
-  assert.equal(JSON.parse(f.values.get(primary)).hero.gold, 987);
-  assert.match(statuses.at(-1), /recovery checkpoint could not be stored/);
+  assert.equal(p.save(f.g, {}), false);
+  assert.equal(f.values.get(key), before);
+  assert.equal(f.values.get(checkpoint), backup);
 }
 // A genuinely failed primary write does not replace the previous primary.
 {

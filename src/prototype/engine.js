@@ -9244,6 +9244,8 @@
             points.push(point);
           }
         if (points.length !== p.count) continue;
+        // Old saves can already be within one spawn of the population limit.
+        if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
         for (const point of points) {
           const e =
             p.kind === 'field'
@@ -9328,8 +9330,10 @@
               e.hp > 0 && !e.surrendered &&
               (e.eliteKey === key || (p.kind === 'field' && e.family === key && e.form === 'true')),
           )
-        )
+        ) {
           delete this.s.pending[key];
+          if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
+        }
       // Resolved generated leaders may leave the world after the party has
       // moved well away. Keep their white flag while near; never accumulate
       // an additional indefinite neutral population on top of old v4 corpses.
@@ -9340,6 +9344,44 @@
           !e.surrendered || !e.eliteKey || !!this.s.pending[e.eliteKey] ||
           party.some((u) => dist(u, e) <= 750));
       }
+    }
+    retireSpentRingleaders(z, key) {
+      // Only generated, fully paid leaders from a resolved cohort. Preserve
+      // the newer surrender policy, pack anchors and any live references.
+      const spent = e => e.type === 'mob' && e.form === 'ringleader' &&
+        e.eliteKey === key && e.hp <= 0 && e.deathPaid === true &&
+        !e.surrendered && !e.neutral && !e.summon && !e.developerSummon &&
+        !e.captain && !e.roomCaptain && !e.fieldCaptain && !e.family &&
+        !e.owner && !(e.respawn > 0) && !e.supportHeal && !e.areaHeal;
+      if (!z.enemies.some(spent)) return;
+      const referenced = this.referencedEnemyIds(z);
+      z.enemies = z.enemies.filter(e => !spent(e) || referenced.has(e.id));
+    }
+    referencedEnemyIds(z) {
+      const referenced = new Set();
+      const retain = (v) => {
+        if (typeof v === 'string') referenced.add(v);
+      };
+      for (const p of [...this.s.projectiles, ...this.s.hazards]) {
+        retain(p.sourceId);
+        retain(p.targetId);
+        retain(p.target);
+        retain(p.owner);
+      }
+      for (const p of Object.values(this.s.pending)) retain(p.base?.id);
+      retain(this.s.heroTarget);
+      for (const u of [this.hero, ...this.s.party, ...z.enemies]) {
+        retain(u.owner);
+        // A discarded pre-modern hero attack order cannot pin dead enemies
+        // in memory. Only actual deliberate skill approach owns a hero ID.
+        if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
+        retain(u.targetId);
+        retain(u.supportHeal?.source);
+        retain(u.areaHeal?.source);
+        retain(u.telegraph?.targetId);
+        retain(u.rangedAim?.targetId);
+      }
+      return referenced;
     }
     retireSpentReinforcements(z) {
       // Native corpses still anchor respawns and specialist revivals. Only
@@ -9366,29 +9408,7 @@
           (e.type === 'boss' && e.family === 'ridge') ||
           ['supply-highlands', 'frontier-overseer'].includes(e.captainProfile),
       );
-      const referenced = new Set();
-      const retain = (v) => {
-        if (typeof v === 'string') referenced.add(v);
-      };
-      for (const p of [...this.s.projectiles, ...this.s.hazards]) {
-        retain(p.sourceId);
-        retain(p.targetId);
-        retain(p.target);
-        retain(p.owner);
-      }
-      for (const p of Object.values(this.s.pending)) retain(p.base?.id);
-      retain(this.s.heroTarget);
-      for (const u of [this.hero, ...this.s.party, ...z.enemies]) {
-        retain(u.owner);
-        // A discarded pre-modern hero attack order cannot pin dead enemies
-        // in memory. Only actual deliberate skill approach owns a hero ID.
-        if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
-        retain(u.targetId);
-        retain(u.supportHeal?.source);
-        retain(u.areaHeal?.source);
-        retain(u.telegraph?.targetId);
-        retain(u.rangedAim?.targetId);
-      }
+      const referenced = this.referencedEnemyIds(z);
       const count = z.enemies.length;
       z.enemies = z.enemies.filter(
         (e) =>

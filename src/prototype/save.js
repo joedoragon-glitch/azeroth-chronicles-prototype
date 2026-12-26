@@ -8,6 +8,8 @@
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
       dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    // Standalone simulation tools never load the browser storage graph.
+    const layout = () => typeof module !== 'undefined' ? require('./save-layout.js') : root.PrototypeSaveLayout;
     function rangerLevelsFromPairs(h) {
       // Mainline v4 stored both forms under the native slot. The earlier #999
       // draft stored the new pairs by lesson, plus two grandfathered normal ranks.
@@ -230,8 +232,15 @@
         }
         return out;
       }
+      static storageSnapshot(snapshot) {
+        return layout() ? layout().pack(snapshot) : snapshot;
+      }
+      static exportSnapshot(snapshot) {
+        return layout() ? layout().clean(snapshot) : snapshot;
+      }
       static validate(data) {
         const s = clone(data);
+        layout()?.expand(s);
         if (
           !s ||
           s.version !== 4 ||
@@ -1960,7 +1969,7 @@
           name,
           Object.getOwnPropertyDescriptor(Save.prototype, name),
         );
-    for (const name of ['validate', 'restore', 'migrate'])
+    for (const name of ['validate', 'restore', 'migrate', 'storageSnapshot', 'exportSnapshot'])
       Object.defineProperty(Campaign, name, Object.getOwnPropertyDescriptor(Save, name));
   }
   const api = { install };

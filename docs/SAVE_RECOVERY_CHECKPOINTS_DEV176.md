@@ -1,6 +1,23 @@
+# Campaign storage and recovery
+
+## #1007 · compact v4 local saves · draft
+
+The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) began copying the whole state tree. Every visited zone, new scene audit and recent combat record could grow both the primary and the previous-state backup. The phone warning was reproduced under a controlled shared quota. Actual phone usage remains unknown.
+
+- The draft retains one checkpoint per mode, a 2,000,000-character encoded limit, the 60-second interval and old three-entry reads. Existing full v4 saves load directly. The next successful save writes compact local data. Old checkpoints can remain large until rotation. Never clear storage to accelerate conversion.
+- The primary uses the existing mode key. Atomic refusal keeps the old primary. Never remove the last checkpoint to retry. A rotation write failure leaves the previous bundle intact. A profile failure warns separately and does not reverse a committed save. Failed originals still need a separate archive before replacement. Keep writer locks and stale-tab checks.
+- `Campaign.snapshot()` stays materialized. For local writes, `save-layout.js` removes construction audits, retains rescue and boss-defeat history plus lifetime counters, and omits seven exact combat defaults. In-session diagnostics still see the live 400-event log. After reopening, ordinary combat details from earlier sessions are unavailable.
+- `save-world-347.js` is a frozen lookup table generated from authored game data, never from player saves. Its script loads before persistence. Each zone's props can reference that layout by revision, zone, length and indexed full exceptions. Changed arrays and novel objects survive. Omitted geometry must match exactly. Only uniquely matched enemy definitions qualify for a template. Actor IDs, reward state, timers, overrides and differences survive. Unmatched records stay explicit. Expansion uses independent objects before v4 validation. Never replace this table with a later generator. Add another revision if needed.
+- Manual JSON exports retain full scenery and enemies for portability. **Downgrade limit:** older clients cannot read compact local primaries. Before rollback, export each mode with a compatible build and keep copies outside browser storage. Never serve an older reader over compact saves without a forward-compatible reader or verified conversion. Check cached older tabs and offline upgrade before release.
+- #634 retires only spent, unreferenced generated Ringleaders before another cohort and after settlement. Keep authored and respawning actors, active cohorts, payouts, live references and surrender handling. Do not duplicate the overlapping part of #864 or assume its unrelated changes have landed.
+
+Focused checks include `save-layout`, `save-recovery-checkpoints`, `ringleader-save-lifecycle`, `migration`, `restart-recovery`, `critical-restart-recovery` and `campaign-domains` in tests. Simulation and shell checks do not establish physical device acceptance.
+
+## Historical records · earlier settings and release instructions are superseded above
+
 > **28 October 2026 successor configuration (proposed dev.214 / PR #575):** The checkpoint bundle now retains **one** validated recent checkpoint per mode, with a **2,000,000-character maximum encoded bundle**, replacing the former three entries / 500,000 characters. Old three-entry bundles remain readable for recovery; new checkpoint writes retain only the latest. If the sole checkpoint prevents a **primary** save due to storage quota, the writer discards the optional checkpoint and retries the primary write once. Unrelated storage errors do not delete checkpoints. The v4 save format and existing storage keys are unchanged. This source description is **not evidence of publication or device verification**; the dev.176 design and test receipts below are retained as history.
 
-# Save recovery checkpoints — dev.176
+## Save recovery checkpoints — dev.176
 
 Owner scope: bounded automatic checkpoints and a player-facing recovery path,
 following the dev.175 protection fix. Base: published dev.175,
