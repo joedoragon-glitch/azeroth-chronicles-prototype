@@ -6,7 +6,20 @@ Regions 2–5 use the first pass for this milestone, with the two separately app
 
 ## Greenwood tribute and scouting
 
-Draft #1014 keeps 160 quest crowns and 640 finite tribute crowns. No redistribution has been approved. The orchard chest now sits beside the workers’ equipment at (1280, 2545), and the toll chest at (1510, 1060) is on the west approach to Mill bridge. The Goblin camp and mill platform keep their locations. The merchant’s stones and the toll reserve are distinct.
+Draft #1014 moves 100 of Greenwood’s 800 crowns from tribute to quests. Fresh games offer 260 quest crowns and 540 outdoor tribute crowns. First in Line pays for the guarded recovery. The two indoor supply caches advance the objective only. No new Treasury tribute, combat change or XP change.
+
+| Quest | Previous crowns | Current crowns |
+| --- | ---: | ---: |
+| A Teacher Taken | 45 | 50 |
+| For the Satisfaction of It | 25 | 25 |
+| First in Line | 35 | 100 |
+| An Unfinished Retreat | 45 | 50 |
+| A New Pair of Eyes | 0 | 10 |
+| A Winter Residence | 10 | 25 |
+
+The orchard, Goblin camp, pond and bridge now hold 90, 200, 140 and 110 respectively. On reload, only a complete untouched set of the four previous amounts (170, 180, 150, 140) with no recorded gathering changes to the new values. Partly harvested sets keep their balances and cargo. Paid quests stay paid and unpaid quests use the new awards. Campaigns spanning the change can therefore finish above or below 800.
+
+The orchard chest now sits beside the workers’ equipment at (1280, 2545), and the toll chest at (1510, 1060) is on the west approach to Mill bridge. The Goblin camp and mill platform keep their locations. The merchant’s stones and the toll reserve are distinct.
 
 After Expedition 2, choose Operations → Gather resources at a completed Basic or Full Barracks. Send idle gatherers to search Mill pond or Mill bridge. The order sets a waypoint. As in Ironroot, the first searching companion within 48 world units with line of sight reveals the source and gathering continues. Revealing the chest awards no crowns. Deliver the cargo to receive payment. Town Supplies still takes cargo and can dispatch gatherers to known sources. Full Barracks expeditions from later regions still recover eligible leftovers, including undiscovered tribute, from this same pool.
 
@@ -18,12 +31,12 @@ Greenwood uses Joel’s approved amounts. The remaining regions are a first bala
 
 | Region | Main story XP | Secondary XP | Total XP | Crowns |
 | --- | ---: | ---: | ---: | ---: |
-| Greenwood | 300 | 300 | 600 | 160 |
+| Greenwood | 300 | 300 | 600 | 260 |
 | Flooded Marches | 620 | 580 | 1200 | 380 |
 | Ironroot Highlands | 960 | 840 | 1800 | 700 |
 | Ashen Frontier | 1500 | 900 | 2400 | 1200 |
 | Dark Crown | 1945 | 1055 | 3000 | 1900 |
-| Total | 5325 | 3675 | 9000 | 4340 |
+| Total | 5325 | 3675 | 9000 | 4440 |
 
 The main quest pays once at rescue. Boss combat XP stays separate and subject to the existing level gap. The fortress gate is its own final objective. Paid saves keep their XP. Any unpaid quest uses the current table on completion, so campaigns spanning the update may earn a different total. No back pay or clawback.
 

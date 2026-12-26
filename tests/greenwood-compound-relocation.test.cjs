@@ -21,7 +21,7 @@ for(const mode of ['normal','nightmare']){
  assert.equal(z.props.filter(p=>p.gardenAsset==='bed'&&p.formal).length,4);
  assert.equal(z.props.filter(p=>p.gardenAsset==='gate').length,2);
  assert.equal(z.props.filter(p=>p.id.startsWith('stronghold-skeleton-watch-')).length,0);
- assert.equal(z.nodes.reduce((s,n)=>s+n.amount,0),640);
+ assert.equal(z.nodes.reduce((s,n)=>s+n.amount,0),540);
  assert.equal(g.questDefs().find(q=>q.id==='quest-0').clear,undefined);
  assert.equal(g.questDefs().find(q=>q.id==='quest-2').clear,mini.id);
  Object.assign(g.hero,door);assert(!g.interact(door));assert.equal(g.zoneId,'vale');

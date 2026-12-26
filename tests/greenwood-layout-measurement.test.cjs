@@ -47,7 +47,7 @@ for (const size of [2700, 3200, 3400]) {
   assert(result.othersUnchanged, 'fixture must not change the four other regions');
   assert.equal(result.sourceCount, 32);
   assert.equal(result.ordinary, 32, 'relocation cannot inflate ordinary mobs');
-  assert.equal(result.tribute, 640);
+  assert.equal(result.tribute, 540);
   assert(result.props <= 400);
   assert(result.localHousePreserved, 'expansion must not scale house offsets');
   assert(

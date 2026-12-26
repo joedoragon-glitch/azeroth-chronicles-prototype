@@ -17,10 +17,10 @@ console.log('Greenwood review source SHA256:', JSON.stringify(Object.fromEntries
   }),
 )));
 const plans = [
-  ['orchard-stores', 'orchard', 170, false],
-  ['woodland-cache', 'goblin-camp', 180, false],
-  ['pond-strongbox', 'mill-pond', 150, true],
-  ['bridge-toll', 'bridge-north', 140, true],
+  ['orchard-stores', 'orchard', 90, false],
+  ['woodland-cache', 'goblin-camp', 200, false],
+  ['pond-strongbox', 'mill-pond', 140, true],
+  ['bridge-toll', 'bridge-north', 110, true],
 ];
 const game = () => {
   const g = new C('normal', 'paladin', () => 0.73);
@@ -64,7 +64,7 @@ function audit(g, expected, label) {
   const stronghold = C.rules.creatureStrongholds.find(x => x.id === 'goblin-road-fort');
   const defendedCenter = g.creatureStrongholdCenter(z, stronghold);
   assert(dist(defendedCenter, goblin) < 150,
-    label + ': the original 180-crown reward is physically inside the Goblin fort perimeter');
+    label + ': the 200-crown reward is physically inside the Goblin fort perimeter');
   const depot = z.npcs.find(n => n.id === 'cache');
   const crypt = z.npcs.find(n => n.id === 'entrance');
   assert.equal(depot.name, "Scornfang's Supply Depot");
@@ -93,7 +93,20 @@ function dispatch(g, n) {
   return sent;
 }
 const initial = game();
-audit(initial, 640, 'fresh');
+audit(initial, 540, 'fresh');
+const untouched = initial.snapshot();
+const oldAmounts = [170, 180, 150, 140];
+untouched.zones.vale.nodes.forEach((n, i) => { n.amount = oldAmounts[i]; });
+const balances = g => g.zone().nodes.map(n => n.amount);
+assert.deepEqual(balances(C.restore(untouched)), [90, 200, 140, 110]);
+untouched.zones.vale.nodes[0].amount -= 12;
+untouched.gathered.vale = 12;
+untouched.party = [initial.unit('soldier', initial.hero.x, initial.hero.y)];
+untouched.party[0].carry = 12;
+const resumed = C.restore(C.restore(untouched).snapshot());
+assert.deepEqual(balances(resumed), [158, 180, 150, 140]);
+assert.equal(resumed.s.party[0].carry, 12);
+assert.equal(resumed.hero.gold, initial.hero.gold);
 const historical = initial.snapshot();
 // Simulate the previous placements and an already scouted, partly depleted toll chest.
 const prior = historical.zones.vale;
@@ -154,7 +167,7 @@ for (const legacy of ['original2700', 'expanded3200']) {
   const before = JSON.stringify(raw);
   const migrated = C.restore(raw, () => 0.73);
   assert.equal(JSON.stringify(raw), before, legacy + ': imported save not mutated');
-  audit(migrated, 256, legacy + ' -> rebuilt');
+  audit(migrated, 176, legacy + ' -> rebuilt');
   assert.equal(migrated.zone().greenwoodSourceVersion, 2);
   const first = migrated.snapshot();
   assert.deepEqual(C.restore(first, () => 0.73).snapshot(), first,
@@ -197,4 +210,4 @@ for (const [id] of plans) {
   assert(worker.carry > 0, id + ': physically travelled worker carries tribute');
 }
 
-console.log('PASS Greenwood four actual deposits: native collision and end-to-end route, 640 finite crowns, concealed scouting, live worker harvest, Goblin placement, Crypt depot, depleted old-save migration and repeated reload');
+console.log('PASS Greenwood four actual deposits: native collision and end-to-end route, 540 finite crowns, concealed scouting, live worker harvest, Goblin placement, Crypt depot, depleted old-save migration and repeated reload');

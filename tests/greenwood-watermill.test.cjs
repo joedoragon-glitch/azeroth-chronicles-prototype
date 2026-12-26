@@ -49,7 +49,7 @@ for (const seed of [0x47564101,0x47564102,0x47564103,0x47564104]) {
   assert.equal(z.props.filter((p) => p.id === 'greenwood-working-mill').length,1);
   assert.equal(z.props.filter((p) => p.id === 'greenwood-mill-sluice').length,1);
   assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32);
-  assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),640);
+  assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),540);
   assert(z.props.length <= 400, 'retain regional artwork budget');
   for (const id of ['greenwood-working-mill','greenwood-mill-0','greenwood-mill-1','greenwood-mill-2']) {
     const p = z.props.find((e)=>e.id===id);

@@ -27,10 +27,12 @@ for (const mode of ['normal', 'nightmare']) {
     const pay = c.payQuest;
     let payments = 0;
     c.payQuest = function (quest, state) {
-      const before = lifetimeXP(this.hero);
+      const before = lifetimeXP(this.hero), cash = this.hero.gold;
       const paid = pay.call(this, quest, state);
       if (paid && quest.id === q.id) {
         payments++;
+        if (index < 6)
+          assert.equal(this.hero.gold - cash, [50, 25, 100, 50, 10, 25][index], q.id + ' quest crowns alone');
         assert.equal(lifetimeXP(this.hero) - before, questXP[index], q.id + ' quest XP alone');
       }
       return paid;

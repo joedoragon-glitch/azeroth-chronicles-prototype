@@ -43,7 +43,7 @@ function fixture() {
   u.order = null;
   const total = g.s.zones.vale.nodes.reduce((s, n) => s + n.amount, 0),
     gold = g.hero.gold;
-  assert.equal(total, 640);
+  assert.equal(total, 540);
   assert(g.startResourceExpedition(b.id, 'vale', u.id));
   assert(!u.active);
   assert(u.expeditionId);
@@ -61,7 +61,7 @@ function fixture() {
   h.enter('highlands');
   h.s.time = end;
   h.advanceResourceExpeditions();
-  assert.equal(h.hero.gold, gold + 640);
+  assert.equal(h.hero.gold, gold + 540);
   assert.equal(
     h.s.zones.vale.nodes.reduce((s, n) => s + n.amount, 0),
     0,
@@ -70,9 +70,9 @@ function fixture() {
   assert(!h.s.party[0].expeditionId);
   assert(h.s.party[0].active);
   h.advanceResourceExpeditions();
-  assert.equal(h.hero.gold, gold + 640);
+  assert.equal(h.hero.gold, gold + 540);
   h = C.restore(h.snapshot(), () => 0.73);
-  assert.equal(h.hero.gold, gold + 640);
+  assert.equal(h.hero.gold, gold + 540);
   assert.equal(h.s.resourceExpeditions.length, 0);
 }
 {
@@ -97,7 +97,7 @@ function fixture() {
     end = Math.max(...g.s.resourceExpeditions.map((e) => e.finishAt));
   g.s.time = end;
   const h = C.restore(g.snapshot(), () => 0.73);
-  assert.equal(h.hero.gold, gold + 1280, 'due missions finish exactly once on restore');
+  assert.equal(h.hero.gold, gold + 1180, 'due missions finish exactly once on restore');
   assert.equal(h.s.resourceExpeditions.length, 0);
   const old = h.snapshot();
   delete old.resourceExpeditions;
@@ -159,7 +159,7 @@ console.log(
     end = h.s.resourceExpeditions[0].finishAt;
   h.s.time = end;
   h.advanceResourceExpeditions();
-  assert.equal(h.hero.gold, gold + 640);
+  assert.equal(h.hero.gold, gold + 540);
   assert(!h.s.party.find((u) => u.id === pet.id).expeditionId);
   const other = h.unit('pet', h.hero.x, h.hero.y, 'thorn');
   h.s.party.push(other);

@@ -1843,6 +1843,15 @@
         const s = Campaign.validate(data),
           c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
+        // Only a complete, untouched pre-redistribution set can be repriced.
+        // Never refill a depleted site or take value out of existing cargo.
+        const valeNodes = s.zones.vale?.nodes;
+        if (valeNodes?.length === 4 && !s.gathered?.vale) {
+          const previous = { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 };
+          const byId = new Map(valeNodes.map(n => [n.tributeId, n]));
+          if (R.tributePlans.vale.every(p => byId.get(p.id)?.amount === previous[p.id]))
+            for (const p of R.tributePlans.vale) byId.get(p.id).amount = p.amount;
+        }
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
         delete c.hero.legacyPotions;

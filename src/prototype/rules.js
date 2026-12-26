@@ -291,6 +291,7 @@
     { resource: 'convoy', supplies: [], name: 'Dark Lord Tribute' },
     { resource: 'siege', supplies: [], name: 'Dark Lord Tribute' },
   ];
+  // Historical per-source validation ceiling for existing saves. New budgets live in D.regions.
   const tributeTotal = 640;
   const legacyResourceTotals = {
     vale: 180,
@@ -304,17 +305,17 @@
       {
         id: 'orchard-stores',
         site: 'orchard',
-        amount: 170,
+        amount: 90,
         hidden: false,
         offset: [250, 245],
         context: 'confiscated orchard stores',
       },
       {
-        // Retain the stable tribute ID and finite 180-crown allocation, but
+        // Retain the stable tribute ID and
         // make the guarded Goblin fort the actual recovery objective.
         id: 'woodland-cache',
         site: 'goblin-camp',
-        amount: 180,
+        amount: 200,
         hidden: false,
         offset: [50, 5],
         context: 'tribute stockpiled inside the Goblin fort',
@@ -322,7 +323,7 @@
       {
         id: 'pond-strongbox',
         site: 'mill-pond',
-        amount: 150,
+        amount: 140,
         hidden: true,
         offset: [105, -65],
         context: 'hidden tax strongbox',
@@ -330,7 +331,7 @@
       {
         id: 'bridge-toll',
         site: 'bridge-north',
-        amount: 140,
+        amount: 110,
         hidden: true,
         offset: [-160, 60],
         context: 'concealed bridge toll chest',

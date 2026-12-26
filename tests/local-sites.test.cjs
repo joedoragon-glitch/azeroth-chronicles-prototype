@@ -17,7 +17,7 @@ for(const r of C.data.regions)test(r.id+' quests: physical objectives, automatic
  }
 });
 test('Outdoor patrol objectives are active from the start and exclude dungeon kills',()=>{const c=fresh(),q='quest-1';assert(c.s.quests[q].active);kill(c,c.zone().enemies.find(e=>e.type==='mob'&&!e.guard));assert.equal(c.s.quests[q].count,1);c.enter('crypt');kill(c,c.zone().enemies.find(e=>e.guard));assert.equal(c.s.quests[q].count,1);c.enter('vale');kill(c,c.zone().enemies.find(e=>e.type==='mob'&&!e.guard&&e.hp>0));assert.equal(c.s.quests[q].count,2);});
-test('Every biome contains four outdoor Dark Lord Tribute sources totaling 640 gold without a resource mini-fort',()=>{for(const [i,r] of C.data.regions.entries()){const c=fresh();c.enter(r.id);const z=c.zone(),nodes=z.nodes;assert.equal(r.resource,640);assert.equal(nodes.length,4,r.id+' tribute source count');assert.equal(nodes.reduce((sum,n)=>sum+n.amount,0),640,r.id+' tribute total');assert(nodes.every(n=>n.tribute&&n.resourceGroup==='tribute-'+r.id&&!n.mini));const hiddenExpected=r.id==='highlands'?4:2;assert.equal(nodes.filter(n=>n.hidden).length,hiddenExpected,r.id+' hidden source count');assert.equal(c.visibleResourceNodes().length,4-hiddenExpected,r.id+' only authored obvious sources initially exposed');assert(!z.minis.some(m=>m.type==='resource'),r.id+' old resource mini-fort removed');assert(!z.npcs.some(n=>n.kind==='mini'&&n.mini==='resource-'+r.id));for(const n of nodes){assert([C.data.towns[i],C.data.minors[i]].every(([x,y])=>distance(n,{x,y})>=250),r.id+' tribute inside refuge');assert(c.route(c.hero,n).length,r.id+' tribute unreachable');}assert(new Set(nodes.map(n=>n.id)).size===4);}});
+test('Every biome contains four outdoor Dark Lord Tribute sources matching their regional budgets without a resource mini-fort',()=>{for(const [i,r] of C.data.regions.entries()){const c=fresh();c.enter(r.id);const z=c.zone(),nodes=z.nodes;assert.equal(r.resource,i===0?540:640);assert.equal(nodes.length,4,r.id+' tribute source count');assert.equal(nodes.reduce((sum,n)=>sum+n.amount,0),r.resource,r.id+' tribute total');assert(nodes.every(n=>n.tribute&&n.resourceGroup==='tribute-'+r.id&&!n.mini));const hiddenExpected=r.id==='highlands'?4:2;assert.equal(nodes.filter(n=>n.hidden).length,hiddenExpected,r.id+' hidden source count');assert.equal(c.visibleResourceNodes().length,4-hiddenExpected,r.id+' only authored obvious sources initially exposed');assert(!z.minis.some(m=>m.type==='resource'),r.id+' old resource mini-fort removed');assert(!z.npcs.some(n=>n.kind==='mini'&&n.mini==='resource-'+r.id));for(const n of nodes){assert([C.data.towns[i],C.data.minors[i]].every(([x,y])=>distance(n,{x,y})>=250),r.id+' tribute inside refuge');assert(c.route(c.hero,n).length,r.id+' tribute unreachable');}assert(new Set(nodes.map(n=>n.id)).size===4);}});
 
 function readyCamp(c) {
  const camp={id:'search-base',kind:'barracks',x:800,y:800,progress:4,full:false,queue:0};
@@ -64,7 +64,7 @@ test('Warlord compound is the single player-facing checkpoint while the old chec
 
 
 test('All 30 quest slots and regional XP/crown budgets remain stable after exploration redesign',()=>{
- const c=fresh(),expected={vale:[160,600],march:[380,1200],highlands:[700,1800],frontier:[1200,2400],crown:[1900,3000]};
+ const c=fresh(),expected={vale:[260,600],march:[380,1200],highlands:[700,1800],frontier:[1200,2400],crown:[1900,3000]};
  assert.equal(c.questDefs().length,31);
  for(const [region,[crowns,xp]] of Object.entries(expected)){
   const qs=c.questDefs().filter(q=>q.region===region&&!q.tutorial);

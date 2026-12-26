@@ -8056,7 +8056,7 @@
         )
           return;
         const plan = R.tributePlans?.[z.id] || [],
-          total = R.tributeTotal || 640,
+          total = D.regions[this.regionIndex(z.id)].resource,
           legacyNodes = (z.nodes || []).filter((n) => !n.tribute),
           legacyRemaining = legacyNodes.reduce((sum, n) => sum + (Number(n.amount) || 0), 0),
           legacyCap = R.legacyResourceTotals?.[z.id] || 0,

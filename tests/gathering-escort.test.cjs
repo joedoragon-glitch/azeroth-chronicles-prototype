@@ -134,7 +134,7 @@ for (const count of [1, 2]) {
     g.updateParty(0.05);
   }
   assert.equal(n.amount, 0);
-  assert.equal(g.hero.gold - gold, 170);
+  assert.equal(g.hero.gold - gold, 90);
   assert.equal(g.s.tributeRemainder, 0);
   assert(g.s.party.every((u) => u.carry === 0 && !u.order));
   assert.equal(g.s.gatheringTarget, null);
