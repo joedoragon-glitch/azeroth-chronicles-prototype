@@ -124,7 +124,6 @@
      for(let i=0;i<12;i++)poly(i%2?cap:stone,[arc(r,i),arc(r+ring,i),arc(r+ring,i+1),arc(r,i+1)],grout,.65)
      for(let j of [-1,1])face(u,at+(j===1?r:-r-ring),base,ring,z-base,cap,grout)
      }
-     function sigil(f,y){art_insignia.shield(c,f,y,1.22)}
      function tower(r,h){
      const a=(x,z)=>pt(x,r,z),b=(x,z)=>pt(r,-x,z)
      box(-r-3,-r-3,r+3,r+3,0,7,shade,low,cap)
@@ -134,7 +133,6 @@
      for(let x of [-.5,.5]){face(u,x*r-2,31,4,15,ink);face(u,x*r-5,39,10,2,ink)}
      for(let x of [-22,0,22])poly(red,[u(x-4,h-16),u(x+4,h-5),u(x+4,h),u(x-4,h)])
      }
-     sigil(a,h-24)
      box(-r-4,-r-4,r+4,r+4,h-4,h+3,mid,low,cap)
      box(-r-3,-r-3,r+3,r+3,h+3,h+22,'#283232','#222329',low)
      for(let x of [-r-3,-3,r-3]){
@@ -151,7 +149,6 @@
      for(let n of [.26,.52,.78]){let q=v=>v.map((x,i)=>x*n+T[i]*(1-n))
      let [x,y]=q(B);poly(k===1?cap:trim,[q(A),[x,y],q(D),[x,y+1.3]],null)}
      poly(trim,[A,B,D,[D[0],D[1]+3],[B[0],B[1]+3],[A[0],A[1]+3]])
-     art_insignia.flag(c,0,T[1],1.08)
      }
      if(o.gate){c.restore();return art_vault(c,p,k,o)}
      else if(o.tower){tower(31,102);if(o.roof)roof(28,111)}
@@ -222,7 +219,6 @@
      base+=height
      }
      }
-     function badge(u,y,size){art_insignia.shield(c,u,y,size*1.32)}
      function roof(r,h){
      const a=pt(-r,r,h),b=pt(r,r,h),d=pt(r,-r,h),t=pt(0,0,h+r*.97)
      poly('#46534e',[a,b,t]);poly('#313f40',[b,d,t])
@@ -260,7 +256,6 @@
      box(x-8,y-8,x+8,y+8,h+6,h+17)
      box(x-9,y-9,x+9,y+9,h+17,h+19,brick,red,cap)
      }
-     badge(v,h-18,.84)
      return
      }
      box(-b,-b,b,b,h+6,h+24,'#2e3531','#202c29',shade)
@@ -271,8 +266,7 @@
      for(let f of [(a,z)=>pt(a,b,z),(a,z)=>pt(b,-a,z)]){
      face(f,-b,h+8,b*2,2,beam);face(f,-b,h+12,b*2,1.4,copper)
      }
-     roof(b+3,h+25);badge(u,h-18,1);art_insignia.flag(c,0,-h-25-(b+3)*.97,1)
-     if(e.x===3140&&[1285,1445].includes(e.y))badge(u,h-19,.87)
+     roof(b+3,h+25)
      }
      if(e.gate){c.restore();return art_vault(c,p,2,{half:80})}
      else if(e.tower)tower(30,e.x===3140&&[1285,1445].includes(e.y)?100:97)
@@ -2175,13 +2169,13 @@
           line('M32 -49V2', light, 2);
           line('M28 -42h15m-15 5h15m-15 30h15', light, 2);
           path('M42 -46L57 -40L52 -34L56 -27L42 -31Z', '#604969');
+          art_insignia.profile(c,48,-36,.42);
           c.restore();
         }
         path('M-48 -47L44 -48L49 -38L-45 -37Z', wood);
         line('M-42 -45L41 -46', light, 2);
         path('M-15 -52L0 -59L15 -52L10 -36L0 -30L-10 -36Z', '#435e52');
         art_insignia.shield(c,(a,h)=>[a,-h],45,1);
-        art_insignia.flag(c,-33,-54,1.15);
       } else if (k === 'bank') {
         oval(0, 2, 36, 10, '#514b46');
         for (let j = 0; j < 3; j++) oval(j * 12 - 12, -5 + 3 * Math.cos(j), 6, 8, '#b8b18b', 1);
@@ -4277,10 +4271,6 @@
       for(const y of [-high*.7,-4]){
         const ends=[[-w/2,y-h/2],[w/2,y+h/2]];
         path(ends,null,'#39372c',5);path(ends,null,'#a18762',2.6)
-      }
-      if(['mini-wall-field-mire-bank-10','mini-wall-field-mire-bank-29','mini-wall-field-mire-bank-20','mini-wall-field-mire-bank-36'].includes(e.id)){
-        art_insignia.shield(ctx,(a,h)=>[a,-h],25,1.18);
-        art_insignia.flag(ctx,0,-46,1);
       }
       if(!span)for(let i=0;i<4;i++){const x=w*(i/4-.5),y=h*(i/4-.5);for(const d of [1,-1])path([[x,y-18+d*13],[x+w/4,y+h/4-18-d*13]],null,"#b8ae83",1)}
       ctx.restore();return;

@@ -6,6 +6,10 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 26 December 2026 · dev.355 · The Dark Lord’s flags
+
+I wanted the Dark Lord’s likeness on the shields and banners that were already there. Somehow I ended up putting a flag on practically every tower. The man already won. I took the extra ones down.
+
 ## 26 December 2026 · dev.354 · Monsters on the map
 
 When several monsters crowd around you, you can still see their health bars. I moved their names and levels to the map. A question mark means you haven’t defeated that kind of monster yet. If you’ve beaten a goblin but haven’t caught up with the fellow with the sling, you’ll see his question mark beside the goblin.
