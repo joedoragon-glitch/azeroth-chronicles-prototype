@@ -1978,7 +1978,7 @@
         const a = Math.max(0, f.life / f.max),
           p = screen(f),
           grow = reducedMotion() ? 0.5 : 1 - a;
-        if (f.type === 'enemyVfx') continue;
+        if (f.type === 'enemyVfx' || f.type === 'mohs') continue;
         if (
           f.type === 'basicComboFinisher' &&
           heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() })

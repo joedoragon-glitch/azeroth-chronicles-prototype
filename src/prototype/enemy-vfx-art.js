@@ -1938,7 +1938,7 @@
       }
     ctx.restore();
   }
-  function polish(ctx, actor, progress) {
+  function polish(ctx, actor, progress, color = '#fffdd2') {
     ctx.save();
     ctx.translate(actor.x, actor.y);
     ctx.scale(actor.side * actor.scale, actor.scale);
@@ -1953,7 +1953,7 @@
         const angle = i*Math.PI/4, length = i%2 ? r*0.23 : r;
         ctx.lineTo(Math.cos(angle)*length,Math.sin(angle)*length);
       }
-      ctx.closePath(); ctx.fillStyle = '#fffdd2'; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = color; ctx.fill();
       ctx.restore();
     }
     ctx.restore();
@@ -1979,7 +1979,11 @@
           local(ctx, screen, f, rec, progress, 'windup');
       }
     for (const f of effects)
-      if (
+      if (f.type === 'mohs' && actorAnchor) {
+        const actor = actorAnchor(f.source);
+        if (actor) polish(ctx, actor, 1-f.life/f.max, f.color);
+        observer?.painted(f);
+      } else if (
         f.type === 'enemyVfx' &&
         valid(game, f) &&
         !(f.stage === 'impact' && !f.target) &&
@@ -1987,7 +1991,9 @@
       ) {
         if (actorAnchor && f.stage === 'phase' && f.skillId === 'captain/vale-mason/phase') {
           const actor = actorAnchor(f.source);
-          if (actor) polish(ctx, actor, 1-f.life/f.max);
+          // Corundum and High Polish usually activate on the same frame.
+          if (actor && !effects.some(v => v.type === 'mohs' && v.source === f.source))
+            polish(ctx, actor, 1-f.life/f.max);
           observer?.painted(f);
           continue;
         }

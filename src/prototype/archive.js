@@ -343,6 +343,7 @@
           's. With living field companions, at least two distinct attackers must contribute.',
       },
       captainPassives = {
+        'vale-mason': 'Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
         'supply-vale':
           'Prolonged Exposure: regular Dizzy +' +
           pc(g.prolongedExposure.normal - 1) +
@@ -2126,6 +2127,8 @@
     ['s cooldown.', ' s de reutilización.'],
     ['Prolonged Exposure: regular Dizzy +', 'Exposición Prolongada: Mareo regular +'],
     [', phase +', ', en fase +'],
+    ['Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
+      'Dureza de Mohs. La malaquita le da un 4% de protección. Al quedarle un 75%, un 50% y un 25% de vida añade cuarzo, corindón y diamante. Así llega al 11%, al 20% y al 30% de protección. Aunque lo curen, conserva lo ganado hasta que se reinicie el combate. Los ataques perforantes ignoran esta protección.'],
     ['Strain Hardening: ', 'Endurecimiento por Esfuerzo: '],
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
     [', refreshed for ', ', renovada durante '],

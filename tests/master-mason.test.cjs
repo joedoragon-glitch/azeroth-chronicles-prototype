@@ -173,3 +173,50 @@ for (const cls of ['paladin','mage','ranger','rogue']) {
   assert.equal(fight.enemyLeaderAuraRank(captain),-1);
 }
 console.log('PASS Lifebuilder surrender via native skill damage with all four classes');
+
+// Mohs Hardness follows the visible HP roll, independently of the pending damage.
+{
+  const game = new C('normal', 'mage', () => .99);
+  completeFieldOpening(game);
+  game.s.time = 30;
+  game.s.mercyTime = 0;
+  game.s.party = [];
+  const mason = find(game);
+  mason.aggro = true;
+  Object.assign(game.hero, {x:mason.x-45, y:mason.y});
+  function hit(expected, piercing=false) {
+    const hp = mason.hp;
+    // Periodic flag isolates this passive from the armor already paid on a damage budget.
+    game.damage(mason,10,'hero',{periodicDamage:true,piercing});
+    assert(Math.abs(hp-game.targetHp(mason)-expected)<1e-6, 'damage at '+hp+' HP: '+(hp-game.targetHp(mason)));
+    game.applyHpGain(mason,10);
+  }
+  hit(9.6);
+  for (const [hp,damage] of [[315,8.9],[210,8],[105,7]]) {
+    mason.hpTarget = hp;
+    game.rollHp(mason, 5, true);
+    hit(damage);
+    game.applyHpGain(mason,420);
+    hit(damage);
+  }
+  hit(10,true);
+  assert.equal(game.effects.filter(f=>f.type==='mohs').length,3);
+  const fresh = find(reload(game));
+  assert.equal(fresh.mohsTier, undefined);
+  assert.equal(mason.mohsTier,3);
+  game.finishDisengage(mason);
+  assert.equal(mason.mohsTier,undefined);
+  assert.equal(game.masonHardness(mason),.04);
+  mason.hpTarget = 90;
+  game.rollHp(mason,.5,true);
+  assert.equal(game.masonHardness(mason),.04);
+  game.rollHp(mason,4,true);
+  assert.equal(game.masonHardness(mason),.30);
+  game.applyHpGain(mason,300);
+  mason.hpTarget = 380;
+  assert.equal(find(reload(game)).mohsTier,3);
+  const A = require('../src/prototype/archive.js'), data = { D:C.data, R:C.rules };
+  const entry = JSON.stringify(A.sections(game,data)).match(/Mohs Hardness[^"]+protection\./)[0];
+  assert.match(A.translateArchive(entry,A.translationNames(game,data)),/^Dureza de Mohs.*30%/);
+  console.log('PASS cumulative Mohs Hardness, healing, piercing, rolled HP, reset, save and Archive');
+}

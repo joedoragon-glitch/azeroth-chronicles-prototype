@@ -2097,6 +2097,7 @@
         this.s.discovered['vale:mason-spared'] = true;
         Object.assign(captain,{surrendered:true,neutral:true,hp:1,aggro:false,returning:0});
         delete captain.pack;
+        delete captain.mohsTier;
       }
       captain.fieldCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
@@ -4647,6 +4648,7 @@
         e.hp = 1;
         delete e.hpTarget;
         this.s.discovered['vale:mason-spared'] = true;
+        delete e.mohsTier;
         delete e.pack; // No Treasury and no offscreen pack renewal.
         this.settleSurrender(e);
         this.awardCompanionMastery(1);
@@ -9323,6 +9325,7 @@
       e.summonCd = 0;
       e.sabotageCd = 0;
       delete e.mireLowestHpRatio;
+      delete e.mohsTier;
       if (e.hookedVictim) {
         const held =
           e.hookedVictim === 'hero' ? this.hero : this.s.party.find((u) => u.id === e.hookedVictim);
@@ -9744,6 +9747,7 @@
             e.aggro = false;
             if (e.captain || e.roomCaptain) {
               e.captainPhase = false;
+              delete e.mohsTier;
               e.captainPhaseMove = 1;
               e.captainAttackRate = 1;
               e.captainGuard = 0;

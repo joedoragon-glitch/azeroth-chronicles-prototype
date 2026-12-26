@@ -74,7 +74,7 @@
   fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
   hp hpRollLeftAt hpTarget hybrid hybridSelfHealCd icon id immune inspectionIndex
   inspectionValidatedIndex inspectionWait lastAttackIndex lastCaptainAttack level maxHp
-  meleeBalanceVersion meleeBasicRange mercyProvoked mini miniRewardVersion mountedCrownRider name
+  meleeBalanceVersion meleeBasicRange mohsTier mercyProvoked mini miniRewardVersion mountedCrownRider name
   neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
   projectileStyle quotaOvertime ranged rangedBalanceVersion reinforcement rematchTier respawn
   returning ringleaderHealthVersion rogueEmergencyReinforcement roomCaptain roomCaptainVersion
@@ -478,6 +478,10 @@
               // enemies keep the established encounter reset contract.
               if (e.hpTarget == null) {
                 e.hp = e.maxHp;
+                if (e.captainProfile === 'vale-mason') {
+                  delete e.mohsTier;
+                  e.captainPhase = false;
+                }
                 e.heroParticipated = false;
               }
               e.mercyProvoked = false;

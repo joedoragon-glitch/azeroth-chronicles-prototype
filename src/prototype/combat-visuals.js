@@ -2020,6 +2020,10 @@
     });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
+      if (e.type === 'mohs' && e.zone === game.zoneId) {
+        push(e, 'mohs', 0.46, 2);
+        continue;
+      }
       if (e.type === 'hit' && Number.isFinite(e.x) &&
           (e.soldierSword || !contacts.has(e.x + ':' + e.y)))
         push(e, 'impact', 0.2, 1);

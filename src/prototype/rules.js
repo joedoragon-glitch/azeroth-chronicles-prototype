@@ -5990,6 +5990,13 @@
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
       // Ordinary idle radius around the crew, well clear of the boarding point.
       post: [2730, 680],
+      // Cumulative protection: malachite, quartz, corundum, diamond.
+      mohs: [
+        { hp: 1, reduction: 0.04, color: '#69efaa' },
+        { hp: 0.75, reduction: 0.11, color: '#f7fffa' },
+        { hp: 0.5, reduction: 0.20, color: '#ff5879' },
+        { hp: 0.25, reduction: 0.30, color: '#91ebff' },
+      ],
       phase: { threshold: 0.5, name: 'High Polish', kind: 'polish', cooldownScale: 0.75 },
       attacks: [
         { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.15 },
