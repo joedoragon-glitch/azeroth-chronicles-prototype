@@ -1,10 +1,12 @@
 ## Part Four
 
+[#1005](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) changes only the first guided Charm guarantee to four eligible hits. Keep the ordinary eighth-hit rule and preserve the streaks separately across v5 updates. Historical references below to v4 do not authorize pre-v5 imports.
+
 **Scope.** The earlier plan reserved Part Four for Rogue. Joel subsequently chose to playtest Ranger before settling the approach for other classes. This handoff does not select the next class or authorize a redesign. [Ranger #999](DECISIONS.md#ranger-playtest) is an experiment specific to Ranger. #975 was canceled.
 
 If Joel resumes this work, start from current main including #970 and check later changes. Review the automatic attack and all eight tap and hold pairs one subject at a time with Joel. Explain actual play and rank gains before proposing changes. Revisit Skills 4 and 5 scaling, criticals, preparation and companion interactions. Preserve independent overlapping songs, Charm’s 12% primary contact check before damage and shared eighth eligible contact guarantee. Keep Skill 5’s passive Thornfang opening and the Skills 4 and 8 charged encounter checks at preparation. Preserve Part Two’s uncapped maximum-HP Wither budgets for Sour Note (3–5%) and Rotten Chorus (5–8%).
 
-Check rolling HP, Slow, Dizzy, Weaken, cooldowns, controls and v4 continuity against the actual candidate. Handle technical checks autonomously. Review implemented effects and sound in motion, then reconcile both languages across Journal, lessons, upgrades, Archive, controls and status help. Distinguish controlled tests from earned play and device acceptance.
+Check rolling HP, Slow, Dizzy, Weaken, cooldowns, controls and v5 continuity against the actual candidate. Handle technical checks autonomously. Review implemented effects and sound in motion, then reconcile both languages across Journal, lessons, upgrades, Archive, controls and status help. Distinguish controlled tests from earned play and device acceptance.
 
 > **19 December 2026 · [combat foundations #965](DEVELOPMENT_STATE.md).** Earlier tables describe the October design. Rogue slots 2 and 5 inflict Slow on tap and Dizzy on charge. The Rogue uses level 3 critical strength like everyone else. Her chance starts at 10% plus 2 percentage points per level and 3 per claimed Codex. The enemy secondary-effect change applies to enemy actions. Preserve the Rogue’s existing performance and stacking rules.
 

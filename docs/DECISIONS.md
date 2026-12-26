@@ -2,7 +2,7 @@
 
 ## Find a design decision
 
-[Current Ranger playtest](#ranger-playtest) · [December combat amendments](#december-amendments) · [Onboarding corrections](NPE_ONBOARDING_20261214.md#playtest-findings-and-requested-sequence)
+[Current Ranger playtest](#ranger-playtest) · [December combat amendments](#december-amendments) · [Onboarding corrections](NPE_ONBOARDING_20261214.md)
 
 - [Economy, crowns, death penalties and Treasury recovery](#economy)
 - [Companions, Expedition, Barracks, recruitment, pets and labor](#companions)
@@ -128,7 +128,7 @@ Joel moved these rules forward from the Ranger work. They apply to the subsequen
 
 [Development state](DEVELOPMENT_STATE.md) tracks release status. The following rules supersede earlier tutorial, Heal button, Slow, critical level and Codex instructions for this branch.
 
-- [First Company and the Board](NPE_ONBOARDING_20261214.md) retain existing v4 quest identities. Guide the briefed player to the creek bend. The Captain supplies the first camp. Skipping in the creator or with the Captain makes even the first unbuilt camp cost 20 crowns. Later camps cost 20. Teach the Board through The Cellar Codex, introduce primary quests after the lesson and leave automatic secondary quests outside it. Gathering remains a later first-use lesson.
+- [First Company and the Board](NPE_ONBOARDING_20261214.md) retain existing quest identities in v5. Guide the briefed player to the creek bend. The Captain supplies the first camp. Skipping in the creator or with the Captain makes even the first unbuilt camp cost 20 crowns. Later camps cost 20. Teach the Board through The Cellar Codex, then return to the Board for both rescues and Stolen Stores. The Western road observer introduces the two enemies. His conversation ends the guided opening without requiring either fight. Keep Stolen Stores optional and preserve ordinary automatic rewards. Gathering remains a later first-use lesson.
 - [Phone HUD](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) uses two rows. The Ranger playtest has five buttons per row. The other classes retain eight positions per row. Companion healing remains automatic on touch. Preserve Interact range and the left-side commands.
 - Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss and Dizzy delay. The 22 December rule governs Concussion. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
 - Base critical chance is 10% for heroes and allies and 20% for enemies. Each of five Codices adds 2 percentage points, or 3 for the Rogue, whose level bonus remains 2 points per level. Shared Training still shares eligible bonuses. Default strength is level 3 for all groups. At all three levels, reuse the enemy skill’s roll for eligible secondary effects. Exact bonuses in [the candidate notes](DEVELOPMENT_STATE.md) await balance feedback.
@@ -772,7 +772,7 @@ The subsequent Dark Crown pass had its own authorization. Follow [current priori
 
 **Status source:** [Performance closeout #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839); [development state](DEVELOPMENT_STATE.md) owns published build receipts and owner-device acceptance details.
 
-**Save format scope.** The dated rules below describe earlier builds. Published dev.349 uses v4. The [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) supersedes their compatibility and recovery instructions in #1011.
+**Save format scope.** The dated rules below describe earlier builds. The [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) published in dev.350 (#1011) supersedes their compatibility and recovery instructions.
 
 ### 3 November 2026 — IndexedDB migration deferred; revisit at future development stages
 
@@ -831,6 +831,10 @@ Owner approved treating recovery and preparation as a joint balance budget, espe
 
 ### 15 December 2026: Charm pity, allied healing and class knowledge
 The owner approved hidden campaign-wide hard pity on the eighth eligible automatic-primary Charm contact after seven failures; normal chance stays 12%, success resets, invalid contacts never count. Capture is before HP loss and replaces the primary damage/reward. Optional compatible v4 `rogueCharmFailures` defaults to zero for historical saves. Native boss-pet instant ally Heal accounts for incoming restoration. Shared Training inherits applicable current discipline bonuses and current/fallen class innate growth at the current hero level: Paladin HP and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, Rogue critical chance. The existing 60% cooldown cap is retained; no historical level snapshots, fallen talent inheritance or personal multiclass hero stats. New individual companion special releases use the inherited reduction; recovery buffs apply consistently to eligible Heal casters. Basic cadence, global locks, interruption penalties and passive guard clocks remain unchanged. See shared Heal above for the second-effect threshold.
+
+### 26 December 2026 — First guided Charm in #1005
+
+The owner approved a shorter first lesson. Retain the 12% roll and ordinary eighth-contact guarantee. During Greenwood’s first guided Charm only, convert the fourth eligible contact if three have failed. Invalid targets do not advance either count. Save the lesson misses independently. Success clears both streaks and ends the exception permanently, including after companion loss. Skipping leaves the ordinary rule in force. The Rogue can initiate combat from the accepted briefing. Developer keeps automation off and offers one basic attack per press to every class, including valid Rogue Charm contacts.
 
 ### 15 December 2026: Preventive Shield Stance resistance
 Owner approved 6s base recovery after lowering/expiry, independent Bash unchanged. New Slow and Dizzy applications while raised receive 35% duration reduction and the same reduction in new Dizzy debt at rank 1, +5 percentage points per rank to 70% at rank 8, with the +0.25s bonus applied only to Dizzy before resistance. Raising never cleanses, suppresses, shortens, or refunds already-active effects/debt; retain native max-duration, stacking and movement. Lowering never alters previous applications. No general immunity, other status changes, inheritance, or new save fields. Existing stored cooldown seconds remain literal.

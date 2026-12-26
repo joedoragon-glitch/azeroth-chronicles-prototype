@@ -46,7 +46,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
         add: (x) => classes.add(x),
         remove: (x) => classes.delete(x),
         contains: (x) => classes.has(x),
-        toggle: (x, v) => (v ? classes.add(x) : classes.delete(x)),
+        toggle: (x, v = !classes.has(x)) => (v ? classes.add(x) : classes.delete(x)),
       },
       getContext() { ctx.canvas=this; return ctx; },
       prepend(...x) {
@@ -118,6 +118,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
     },
     addEventListener: (name, fn) => (events[name] ??= []).push(fn),
     requestAnimationFrame(fn) {
+      options.onFrame?.(fn);
       nextFrame = fn;
     },
     setTimeout(fn, ms) {

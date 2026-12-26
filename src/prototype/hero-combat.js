@@ -1,7 +1,11 @@
-/* Hero profession skills and basic combos. Rules remain authoritative for all three classes. */
+/* Hero profession skills and basic combos. Rules remain authoritative for all four classes. */
 (function (root) {
   'use strict';
   function install(Campaign, { R }) {
+    // Private intent for one player-requested basic. Preserve the usual
+    // basic cooldown, targeting, combo and critical paths without enabling
+    // the automatic movement loop in Developer mode.
+    const developerTap = Symbol('developer basic');
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
@@ -2692,7 +2696,7 @@
           e.awakenedGuard || e.captain || e.roomCaptain || e.fieldCaptain ||
           e.summon || e.owner || e.reinforcement || (e.nightOnly && !nightSpecies) ||
           e.crownTroop || e.mountedCrownRider || e.veraEscort || e.family ||
-          this.s.mode === 'arena' || this.s.mode === 'developer'
+          this.s.mode === 'arena' || e.developerSummon
         ) return null;
         const authored = Campaign.data.species.flat().find((row) => row[0] === e.species) ||
           (nightSpecies ? [e.species, e.species === 'wraith' ? 'Lantern wraith' : 'Ash stalker'] : null);
@@ -2741,13 +2745,27 @@
           : (Math.imul(this.s.nextId, 747796405) + 2891336453) >>> 0;
         const next = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         this.s.rogueCharmRng = next;
-        // Fixed 12% for the first seven eligible failures; the eighth
-        // attempt is guaranteed. Consume exactly one independent sample even
-        // on pity, and persist only consecutive failures (0–7).
+        // Separate the short first-company streak from ordinary progress.
+        // Both paths use one draw per eligible primary, even on a guarantee.
+        const d = this.s.discovered, charm = R.rogueHeroFoundation.charm;
+        const learning = d['npe:v1:guidedSequence'] && !d['npe:v1:firstCharm'] &&
+          this.definition().id === 'vale' && this.tutorialStage() === 'charm' &&
+          !Object.keys(this.s.charmCaptures || {}).length;
         const failures = this.s.rogueCharmFailures ?? 0;
-        if (failures < 7 && next / 4294967296 >= 0.12) {
-          this.s.rogueCharmFailures = failures + 1;
-          return false;
+        if (failures < charm.ordinaryGuarantee - 1 && next / 4294967296 >= charm.chance) {
+          if (!learning) {
+            this.s.rogueCharmFailures = failures + 1;
+            return false;
+          }
+          // Discovery facts are booleans. A miss is recorded only after
+          // the hit, species, source and capacity checks above all passed.
+          for (let i = 1; i < charm.tutorialGuarantee; i++) {
+            const key = 'npe:v1:charmMiss' + i;
+            if (!d[key]) {
+              d[key] = true;
+              return false;
+            }
+          }
         }
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
@@ -2783,6 +2801,11 @@
         this.s.charmCaptures ??= {};
         this.s.charmCaptures[u.id] = { ...profile };
         this.s.rogueCharmFailures = 0;
+        if (d['npe:v1:guidedSequence']) {
+          // Record success at conversion, even before the next HUD frame.
+          d['npe:v1:firstCharm'] = true;
+          for (let i = 1; i < charm.tutorialGuarantee; i++) delete d['npe:v1:charmMiss' + i];
+        }
         // The lawful receipt now exists. Capture at night gets the same live
         // passive immediately; the bonus expires at dawn without saved flags.
         this.syncMonsterNightStats(u);
@@ -2797,10 +2820,20 @@
         return true;
       }
       // Rogue automatic basic: only the primary may try Charm before HP loss.
-      castRogueBasic(targetId = null) {
+      developerBasicTarget(e) {
+        return this.s.mode === 'developer' && e.type === 'mob' && !e.captain &&
+          !e.fieldCaptain && !e.roomCaptain && !e.returning && e.hpTarget !== 0 &&
+          !this.openingThornOwner(e);
+      }
+      castDeveloperBasic() {
+        if (this.s.mode !== 'developer' || this.townBlocksOffense(this.hero) || this.partyChargeState(this.hero) ||
+            this.hero.order?.type === 'skill-approach') return false;
+        return this.cast(1, null, false, null, developerTap);
+      }
+      castRogueBasic(targetId = null, intent = null) {
         const cfg = R.rogueHeroFoundation.basic;
         if (
-          this.hero.class !== 'rogue' || this.s.mode === 'developer' ||
+          this.hero.class !== 'rogue' || (this.s.mode === 'developer' && intent !== developerTap) ||
           this.peace || this.hero.hp <= 0 || !this.hero.skills[0] ||
           (this.hero.basicCd || 0) > 0 ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
@@ -2812,8 +2845,8 @@
           preferred = targetId ?? selected?.id ?? this.basicComboTargetId ?? this.s.heroTarget,
           eligible = this.zone().enemies.filter((e) =>
             e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
-            this.automaticHeroTargetAllowed(e) && !this.attackResetProtected(e) &&
-            this.tacticalDirectTargetable(e) &&
+            (this.automaticHeroTargetAllowed(e) || (intent === developerTap && this.developerBasicTarget(e))) &&
+            !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
             dist(e, this.hero) <= cfg.range && this.line(this.hero, e),
           ),
           canCoverNearby = this.automaticBasicNearbyFallbackAllowed(selected, cfg.range, targetId),
@@ -2823,6 +2856,7 @@
                 dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b))[0]
               : null);
         if (!primary) return false;
+        if (intent === developerTap) this.admitOpeningHeroAttack(primary);
         // Recall remains under player/timer control during all offense.
         this.engage(primary);
         const combo = this.nextBasicCombo(primary.id),
@@ -2955,6 +2989,9 @@
           : false;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
+        const requestedBasic = automatic === developerTap && this.s.mode === 'developer' &&
+          slot === 1 && !charged;
+        if (requestedBasic) automatic = true;
         if (this.hero.class === 'ranger' && (slot === 5 || (slot === 7 && !charged) ||
             (slot === 2 && charged) || (slot === 3 && !charged && !automatic))) return false;
         if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
@@ -2983,13 +3020,13 @@
               return this.approachSkillTarget(target, slot, charged, encountersAtStart);
           }
           if (slot === 1)
-            return automatic && !charged ? this.castRogueBasic(targetId)
+            return automatic && !charged ? this.castRogueBasic(targetId, requestedBasic ? developerTap : null)
               : !automatic ? this.castRogueSkill1(targetId, !!charged, encountersAtStart)
               : false;
           return !automatic ? this.castRoguePerformance(slot, targetId, !!charged, encountersAtStart) : false;
         }
         if (!implementedHeroCombatClasses.has(this.hero.class)) return false;
-        if (this.s.mode === 'developer' && slot === 1 && automatic) return false;
+        if (this.s.mode === 'developer' && slot === 1 && automatic && !requestedBasic) return false;
         const i = slot - 1,
           rank = this.skillFormRank(slot, charged),
           isCharged = !!charged && slot >= 1 && slot <= 8,
@@ -3073,7 +3110,8 @@
               !e.neutral &&
               (!vault || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
-              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
+              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e) ||
+                (requestedBasic && this.developerBasicTarget(e))) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
                 (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
               !this.attackResetProtected(e) &&
@@ -3204,6 +3242,7 @@
         // Manual skills and automatic basics have no authority to toggle
         // the player's timed Recall command; each retains its own cooldown.
         if (automatic && slot === 1) {
+          if (requestedBasic) this.admitOpeningHeroAttack(target);
           this.hero.basicCd = this.basicSkillCooldown();
         } else if (slot === 3 && this.hero.class === 'paladin' && !isCharged) {
           this.hero.cd[i] = 0; // Shield Stance begins recovery when lowered.

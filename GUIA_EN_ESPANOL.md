@@ -32,7 +32,7 @@ Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedir
 
 - En **Aventura → Diario de misiones** puedes consultar qué estabas haciendo cuando dejaste la partida.
 - En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti. Cuando llegues al tablón, abre **El códice de las bodegas**, pulsa **Ver en el mapa** y elige **Ir** o **Seguir misión**. Con mirar el marcador no basta.
-- Consulta el **Diario de habilidades** para ver qué hace cada una. Los ataques básicos son automáticos. Después de usar una habilidad hay que esperar a que se recargue.
+- Consulta el **Diario de habilidades** para ver qué hace cada una. Los ataques básicos son automáticos salvo en el modo de desarrollador. En ese modo, pulsa **Ataque básico** para atacar una vez. Después de usar una habilidad hay que esperar a que se recargue.
 - Una vez terminado el **Cuartel**, entra en **Compañía** para elegir a tus acompañantes. En **Recuperación** puedes ocuparte de los caídos.
 
 <details>

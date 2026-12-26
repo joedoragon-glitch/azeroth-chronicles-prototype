@@ -232,7 +232,7 @@ the visual similarity of different hazard shapes.
 
 Status-first trap revisions on this branch are an explicitly bounded
 gameplay change for v0.9 rather than an undocumented housekeeping fix. Existing trap warning, layout, safe routes, party survivability
-and v4 saves are release constraints.
+and v5 save continuity are release constraints.
 
 ## Global conditions contract
 
@@ -255,7 +255,7 @@ and v4 saves are release constraints.
 
 The original `tests/combat-conditions.test.cjs` covers Slow/immunity interaction across Normal and Nightmare immediate areas, recurring hazards, seals, duration stacking, companion death, defensive buff refresh, and dust-vs-AoE. The existing `rogue-integration`, `cooldown-healing-contract`, `dungeon-pressure`, `targeting`, `rts`, `cooldown-only` and browser suites belonged to that historical plan. Use [current focused checks](../AGENTS.md) for new work.
 
-The older certification plan included desktop Chromium, phone Chromium/WebKit, old-v4-save reload/import, PWA upgrade/offline, and a manual representative Normal/Nightmare/TRUE encounter pass: Mage frost/Silence/Fracture, Ranger Haste/Rally, Paladin stance/ward/Weaken/taunt, Soldier guard, spitter projectiles, Wraith siphon, boss slow patches, Goblin dust, knockback/scatter near walls, and trap seals. Verify hostile/status feedback remains legible at gameplay scale and on phone. Automated tests are evidence, not a substitute for practical control and clarity checks.
+The older certification plan included desktop Chromium, phone Chromium/WebKit, existing-v5-save reload/import, PWA upgrade/offline, and a manual representative Normal/Nightmare/TRUE encounter pass: Mage frost/Silence/Fracture, Ranger Haste/Rally, Paladin stance/ward/Weaken/taunt, Soldier guard, spitter projectiles, Wraith siphon, boss slow patches, Goblin dust, knockback/scatter near walls, and trap seals. Verify hostile/status feedback remains legible at gameplay scale and on phone. Automated tests are evidence, not a substitute for practical control and clarity checks.
 
 **Earlier general condition inventory before Shadow Pin:** mind control, hard root, fear or universal stealth. Concussion is the explicitly authored short hard-control exception. Silence and Paladin enemy taunt are now explicitly authored above; ordinary slowing seals still do not silence or hard-root. Do not promise testers these effects solely because an attack name implies them. New conditions should first define target types, application eligibility, timer/stack rules, immunity interaction, UI/audio notice, save lifecycle and regression coverage.
 

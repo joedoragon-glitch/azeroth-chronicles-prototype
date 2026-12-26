@@ -20,7 +20,7 @@ Choose English or Spanish on your first visit. Some text is still in English.
 
 You can play a **Paladin, Mage, Ranger or Rogue**. There are five regions, ten settlements and five main dungeons. In the course of getting yourself into trouble you’ll also be getting other people out of it. A rescued instructor can teach you new skills. Once you’ve built the Barracks you can put together a company to go with you. The Rogue can even charm some of the enemies you’ve been fighting.
 
-Basic attacks are automatic. Open **Adventure → Character → Skill journal** to see what each skill does and how long it takes to recover.
+Basic attacks are automatic outside Developer mode. In Developer mode, press **Basic attack** once per attack. Open **Adventure → Character → Skill journal** to see what each skill does and how long it takes to recover.
 
 <details>
 <summary>Once you have a company</summary>
@@ -79,7 +79,7 @@ If you decide to keep playing, **export a backup before clearing your browser da
 - **Continue** resumes your adventure. In **Saved Games → Backups**, export the mode you want to keep and store the JSON file outside the browser. When importing, check the preview before you replace the adventure in that mode.
 - If the game offers a recovery checkpoint, review it before starting over. A local checkpoint can be lost along with the browser data. A playtest report is diagnostic information and can’t restore your save.
 - Normal, Nightmare and Developer Mode use separate saves. You can try **Developer Mode** from the main menu.
-- Let the game load online before playing offline. It checks for updates at startup. An installed copy may still be running an earlier build until you apply the update.
+- Let the game load online before playing offline. It checks for updates at startup. Returning to the menu after switching apps can leave the previous build running. An installed copy may still be running an earlier build until you apply the update.
 - Check **Help & Credits → About, version & credits → Installed version**. You can export a report from **Settings → Playtest tools**.
 
 ## Graphics and audio

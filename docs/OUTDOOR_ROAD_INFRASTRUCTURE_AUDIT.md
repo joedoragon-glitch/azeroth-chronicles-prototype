@@ -4,7 +4,7 @@
 
 # Outdoor settlement and road-infrastructure audit
 
-This audit covers the five outdoor regions and all ten major/minor settlements, not dungeon interiors. It preserves region boundaries, enemy rewards and encounter tuning, quest identifiers, authored architecture, service identities, and v4 save compatibility. Its scope includes natural and military habitation as well as formal towns.
+This audit covers the five outdoor regions and all ten major/minor settlements, not dungeon interiors. It preserves region boundaries, enemy rewards and encounter tuning, quest identifiers, authored architecture, service identities, and v5 save compatibility. Its scope includes natural and military habitation as well as formal towns.
 
 ## Road hierarchy and land use
 

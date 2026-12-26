@@ -1,6 +1,8 @@
 # Campaign storage and recovery
 
-## Campaign v5 · #1007 and #1011
+## Campaign v5 · published in dev.350 (#1011)
+
+[Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767) and live build identity were verified. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) remains open for phone acceptance. Use the mode-specific saveKey and checkpointKey helpers in persistence.js. Ordinary updates, including #1005, must preserve current slots and must never repeat the transition.
 
 The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) copied the entire state tree. New maps and diagnostics increased both primary and checkpoint size. Multiple modes compete for one origin quota. Simulated quota pressure reproduced the warning. The precise phone exception remains unverified.
 

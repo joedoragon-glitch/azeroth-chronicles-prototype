@@ -88,7 +88,7 @@ const root = path.resolve(__dirname, '..');
       return row;
     };
     const back = () => page.evaluate(() => { Prototype.closeMenu(); window.returnToTitle(); });
-    const save = () => page.evaluate(() => localStorage.getItem('azeroth-v4-developer'));
+    const save = () => page.evaluate(() => localStorage.getItem(PrototypePersistence.saveKey('developer')));
     await page.goto('http://localhost/phone-game.html');
     const waitTitle = () => page.waitForFunction(
       () => window.Prototype && !Prototype.started && !document.getElementById('title-new').disabled,

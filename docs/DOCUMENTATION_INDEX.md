@@ -2,6 +2,8 @@
 
 **So I Became the Dark Lord's Problem** · Maintained directory · **501 Markdown documents indexed**.
 
+**Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
+
 Each tracked Markdown file has **one directory entry** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; other entries include dated records and superseded handoffs. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
 **Read first:** [Development state](DEVELOPMENT_STATE.md) owns verified public-build and acceptance information; [Architecture](ARCHITECTURE.md) maps source owners; [Decisions](DECISIONS.md) gives design rules and supersessions; [AGENTS.md](../AGENTS.md) governs authorization; [Engineering workflow](MECHANIC_DEVELOPMENT.md) describes verification; [Brand identity](BRAND_IDENTITY.md) gives the official title and legacy exceptions.

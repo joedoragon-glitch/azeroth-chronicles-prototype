@@ -1,6 +1,8 @@
 # SIBDLP v0.9.2 — tutorial workstream handoff (16 November 2026)
 
-## Continue from main after #965
+## Current handoff
+
+Follow [#1005’s combined v5 checks](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#save-and-release-handoff). Keep field practice before the tour. Treat the November sequence, older-format import expectations and release instructions below as historical.
 
 Use [the current onboarding rules](NPE_ONBOARDING_20261214.md), [HUD behavior](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) and [release handoff](DEVELOPMENT_STATE.md). #868, #927 and #944 shipped. #954 shipped through #959. #964 merged through #965. Follow the [prototype release policy](../AGENTS.md). Old approval requests, task lists and continuation commands below belong to those revisions. Keep #866 and #213 open for earned progression evidence. The current chapter descriptions below preserve the quest IDs.
 

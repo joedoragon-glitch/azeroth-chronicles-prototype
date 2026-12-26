@@ -47,13 +47,7 @@ for (const language of ['en', 'es']) {
   preview();
   assert(!game.hero.order, 'preview does not walk');
   go().click();
-  assert(elements.get('modal').hidden, 'the explicit Navigate action starts walking');
-  assert.equal(game.hero.order?.type, 'move');
   assert(!cancel.hidden, 'Cancel is only visible for an actual navigation guide');
-  // Attacks do not erase navigation, including out-of-range attempted skills.
-  const travel = game.hero.order;
-  game.castMovementBasic();
-  assert.equal(game.hero.order, travel, 'passive attack cannot redirect travel');
   cancel.click();
   assert.equal(game.hero.order, null);
   assert(cancel.hidden);

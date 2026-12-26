@@ -42,7 +42,7 @@ Before editing:
 2. **Identify the owning source.** Find the real resolver, state owner, manifest/authoring source and relevant original tests. Do not edit generated assets as though they were authoring files.
 3. **Write a brief acceptance contract** in the existing PR/issue: intended player result, at least one important refusal/failure case, affected systems and behavior that must remain intact. Keep changes within the owner's approved scope.
 
-Example: a proposed Rogue Charm correction must inspect the **currently playable** Rogue combat, companion and v4 save paths. It must not restart an old Rogue Phase 3 work order. This example is guidance, not authorization to change Rogue.
+Example: a proposed Rogue Charm correction must inspect the **currently playable** Rogue combat, companion and v5 save paths. It must not restart an old Rogue Phase 3 work order. This example is guidance, not authorization to change Rogue.
 
 ## 3. Implement through the real game, including its boundaries
 
@@ -53,7 +53,7 @@ Make the **smallest coherent working change**, not an isolated demonstration tha
 | **Happy path** | Does the actual player input reach the resolver and produce the expected outcome? |
 | **Refusal/cancellation** | What if the target disappears, action is ineligible, attack is interrupted or the player cancels? Are costs/state still correct? |
 | **Deaths and transitions** | Does it survive hero/companion death, target defeat, encounter reset, zone exit/reentry and pause/resume? |
-| **Persistence** | Does the supported format preserve intended state and clear transient state? Check the [v4 and draft v5 boundary](DEVELOPMENT_STATE.md#current-playtest-reports) before assuming import compatibility. |
+| **Persistence** | Does the supported format preserve intended state and clear transient state? Check the [published v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). Round-trip existing v5 progress after content changes. Reject pre-v5 imports without replacing a current run. |
 | **Related systems** | Do other classes, AI, controls, UI, sound, renderer fallback and resource budgets still behave correctly? |
 
 Apply only relevant rows; an audio listening-room change, for instance, needs browser audio unlock, stop/replay, offline behavior and **no campaign-save access**, not a full combat matrix.
@@ -89,7 +89,7 @@ Compare the failure with approved behavior and the smallest relevant source or g
 - **Superseded requirement.** When an established owner decision clearly replaces an expectation, retire that expectation autonomously. Delete a whole test only if nothing independently valid remains. For example, drop an outdated class count while preserving save and reload coverage for each supported class.
 - **Duplicate.** Verify another case covers the same behavior, conditions and failure modes before removing the duplicate. Update any affected selectors or test lists.
 - **Invalid setup.** Repair the fixture when the behavior still matters. Move a combat setup outside sanctuary if needed and keep the hit assertion.
-- **Real regression.** Fix the game and keep the check. Protect v4 saves, migration, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
+- **Real regression.** Fix the game and keep the check. Protect v5 saves, one-time transition safeguards, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
 - **Uncertain cause or intent.** Investigate the smallest reproduction. If gameplay intent remains ambiguous, keep the check. Present Joel with both rules, a concrete consequence and a recommendation. Wait for his decision before combining rules, even locally. Record the decision and its scope in the owning PR. Distinguish infrastructure failures from gameplay defects.
 
 Briefly identify the superseding decision or equivalent coverage in the same change. Run the smallest relevant remaining checks together. Continue independent design work during validation. A passing replacement cannot by itself explain an earlier failure. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.

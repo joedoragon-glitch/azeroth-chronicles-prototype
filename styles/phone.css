@@ -797,13 +797,13 @@ body[data-experience='phone'][data-hud-style='adaptive'] #skills {
 }
 /* Preserve native layout, learned slots and disabled states. Concealed
    groups stop taking input as soon as the four-second grace ends. */
-body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button, #developer-basic) {
   transition: opacity 160ms ease;
 }
-body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-muted:not(:active):not(:has(:active, :focus-visible)):not(:focus-visible) {
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button, #developer-basic).hud-muted:not(:active):not(:has(:active, :focus-visible)):not(:focus-visible) {
   opacity: 0.6;
 }
-body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-concealed {
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button, #developer-basic).hud-concealed {
   opacity: 0;
   visibility: hidden;
   transition: opacity 160ms ease, visibility 0s linear 160ms;
@@ -813,7 +813,7 @@ body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed * {
   pointer-events: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+  body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button, #developer-basic) {
     transition: none !important;
   }
 }
@@ -2179,4 +2179,42 @@ body[data-experience='phone'] #recall-button.rally-command small {
   display: block;
   font-size: 9px;
   line-height: 1.1;
+}
+/* Retain an accessible Adventure button beside the wide lesson. */
+@media (orientation: landscape) {
+  body[data-experience='phone'] #hud.wide-lesson {
+    width: 44px;
+    padding: 0;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #hero-stats {
+    display: none;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #menu-button::before {
+    content: '☰';
+    display: block;
+    text-align: center;
+    font-size: 22px;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #status[data-notice-tier='tutorial'] {
+    left: calc(68px + var(--phone-safe-left, env(safe-area-inset-left)));
+  }
+}
+
+/* Keep the two skill rows in their native slots. */
+body[data-experience='phone'] #developer-basic {
+  right: calc(18px + var(--phone-safe-right, env(safe-area-inset-right)));
+  bottom: calc(114px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  width: 84px;
+  border-radius: 10px;
+}
+body[data-experience='phone'][data-phone-layout='left-hand'] #developer-basic {
+  right: auto;
+  left: calc(18px + var(--phone-safe-left, env(safe-area-inset-left)));
+  bottom: calc(14px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+}
+@media (max-height: 365px) {
+  body[data-experience='phone']:not([data-phone-layout='left-hand']) #developer-combat-monitor {
+    top: auto;
+    bottom: calc(170px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
 }

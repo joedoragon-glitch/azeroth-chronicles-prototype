@@ -6913,6 +6913,7 @@
     }),
   });
   const rogueHeroFoundation = Object.freeze({
+    charm: Object.freeze({ chance: 0.12, tutorialGuarantee: 4, ordinaryGuarantee: 8 }),
     classId: 'rogue',
     // Rogue-only release cooldowns, independent of the other three classes.
     normalCooldowns: Object.freeze([0, 3, 3, 6, 10, 7, 4, 10, 18]),
