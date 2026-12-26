@@ -1,5 +1,15 @@
 # Regional art review for PR 968
 
+## Four Dark Crown corrections · 26 December 2026 · dev.360 candidate
+
+The owner approved opening the residential plots in Crownwatch and Ash Refuge. Remove the entire southern Ash beast roost wall and the separate checkpoint with both towers and its dedicated road spur. Preserve the actual fortress-gate quest landmark, the road to it, access after both rescues and Cindermaw’s separate compound. Keep the Ravine overlook and Orc road fort exactly as in dev.357. This replaces the earlier six-site proposal.
+
+The open sites retain their existing combat areas and 200-unit margin. No removed props provide projectile cover. Expand earlier v5 scenery against the original Crown layout before applying revision 3. Check with `node tests/regional-wall-revision.test.cjs` alongside the regional, fortification and save-update tests.
+
+### Outdoor furnishings · v0.9.2 scope
+
+#8 used the existing map for staged encounters. It did not add beds. #25 added outdoor domestic props including a bunk to the Dark Lord’s field cluster. When Cindermaw became the field boss, [7bb8799e](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/7bb8799e) carried the cluster into the final court. #80 and #85 gave fortress logistics its own bunk and table. #968 moved them to the roadside while leaving the logistics bay behind. The Citadel already has a barracks bay and Cindermaw’s Treasury has an ash den. Remove freestanding decorative bed frames in the Ashen Frontier and Dark Crown only. Existing v5 references expand against their original layout before revision 4 removes the bunks. Remove the isolated table by the Crown water tower and the duplicate map table at the Frontier inspection yard. Keep the map beside the tent, the final court command table, bedrolls, nests, tents and indoor furnishings. Revisit other domestic props, additional interiors and any expansion or consolidation of outdoor sites during individual regional passes. No combat rebalance is included.
+
 ## Part A · individual release · 23 December 2026
 
 Part A shipped in dev.334. [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md) followed in dev.335. The earlier preparation sequence is complete.

@@ -41,7 +41,15 @@
       !!e.mountedCrownRider,
     ]);
 
-  function layout(C, id) {
+  function layout(C, id, revision) {
+    // A v5 ordered delta must expand against the exact pre-trim prop IDs
+    // before World can retire them. Never relax order or identity validation.
+    // Revision 3 opened the Crown sites. Revision 4 retired outdoor bunks
+    // in Crown and Frontier. Only cache the layouts each region actually had.
+    const reference = (id === 'crown' || id === 'frontier') && !(revision >= 4)
+      ? (id === 'crown' && revision === 3 ? 3 : 2)
+      : 4;
+    const keyForMap = reference === 4 ? id : id + ':works-' + reference;
     if (
       ![...C.data.regions, ...C.rules.sideDungeons, ...C.rules.supplyRooms].some(
         (r) => r.id === id,
@@ -57,11 +65,12 @@
 
       caches.set(C, cache);
     }
-    if (!cache.maps.has(id)) {
+    if (!cache.maps.has(keyForMap)) {
       // Start each map from the same clean campaign regardless of visit order.
       const g = cache.generator;
       g.s = copy(cache.seed);
       g.s.zone = id;
+      g.sceneryReferenceRevision = reference;
       const z = g.zone(),
         index = new Map();
       for (const e of z.enemies) {
@@ -88,14 +97,14 @@
       check(props.size === z.props.length);
       const shapes = new Map(geometry.filter((k) => z[k]).map((k) => [k, json(z[k])]));
       g.s.zones = {};
-      cache.maps.set(id, { props, index, shapes });
+      cache.maps.set(keyForMap, { props, index, shapes });
     }
-    return cache.maps.get(id);
+    return cache.maps.get(keyForMap);
   }
   // The save schema has already selected and detached every field.
   function pack(s, C) {
     for (const [id, z] of Object.entries(s.zones)) {
-      const def = layout(C, id);
+      const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
       const { index, props, shapes } = def;
@@ -165,7 +174,7 @@
       for (const list of [ref.removed, ref.changes, ref.geometry])
         check(Array.isArray(list) && list.length <= 640);
       check(Array.isArray(z.enemies) && z.enemies.length <= 2000);
-      const def = layout(C, id);
+      const def = layout(C, id, z.regionalWorks);
       check(def);
       const { index, props, shapes } = def;
       const remaining = new Map(props),

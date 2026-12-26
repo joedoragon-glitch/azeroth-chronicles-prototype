@@ -1011,8 +1011,40 @@
     frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
     crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
   };
+  // These four Crown sites are open. The separate fortress-gate quest
+  // landmark, combat districts and all resident identities stay in place.
+  function openCrownSites(z, game) {
+    if (z.id !== 'crown' || !z.regionalWorks || z.regionalWorks >= 3 || game.sceneryReferenceRevision < 3) return;
+    z.props = z.props.filter(p =>
+      p.belt !== 'settlement-major-8' &&
+      p.belt !== 'settlement-minor-5' &&
+      p.belt !== 'stronghold-ashbeast-roost-hold-wall-' &&
+      p.belt !== 'crown-layout-fortress-approach-14' &&
+      p.id !== 'crown-layout-fortress-approach-15'
+    );
+    // Only remove the old checkpoint spur. Keep the through road and
+    // the final approach to the actual fortress quest landmark.
+    z.roads = z.roads.filter(path => !(path.length === 2 &&
+      path[0].x === 3225 && path[0].y === 2780 &&
+      path[1].x === 3015 && path[1].y === 2780));
+    z.regionalWorks = 3;
+  }
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
+    openCrownSites(z, game);
+    // The shared bunk artwork is a furnished bed. Leave field bedrolls,
+    // shelters, den bedding and every interior furnishing alone.
+    if ((z.id === 'frontier' || z.id === 'crown') && z.regionalWorks &&
+        z.regionalWorks < 4 && (game.sceneryReferenceRevision ?? 4) >= 4) {
+      // One map remains at the inspection post. The Crown logistics
+      // table was left by the water tower, far from the supply bay.
+      const spareTable = z.id === 'crown'
+        ? 'crown-layout-fortress-logistics-13'
+        : 'frontier-layout-inspection-yard-26';
+      z.props = z.props.filter(p => !p.decorative || p.r ||
+        (p.structure !== 'bunk' && !(p.id === spareTable && p.structure === 'war-table')));
+      z.regionalWorks = 4;
+    }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

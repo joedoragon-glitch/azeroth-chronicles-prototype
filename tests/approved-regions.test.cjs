@@ -6,7 +6,7 @@ const expected = { march: 4, highlands: 4, frontier: 4, crown: 7 };
 for (const [id, count] of Object.entries({ vale: null, ...expected })) {
   g.enter(id);
   const z = g.zone();
-  assert.equal(z.regionalWorks, id === 'frontier' ? 2 : 1, id);
+  assert.equal(z.regionalWorks, ['crown', 'frontier'].includes(id) ? 4 : 1, id);
   if (count !== null) assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
   assert.equal(new Set(z.props.map(p => p.id)).size, z.props.length);
   if (id === 'frontier') {
@@ -61,9 +61,14 @@ const round = Campaign.restore(g.snapshot());
 const saved = round.snapshot();
 assert.deepEqual(Campaign.restore(saved).snapshot(), saved);
 const props = saved.zones.crown.props;
-assert(props.length > 512 && props.length < 640);
-while (props.length < 640) props.push({id:'extra-'+props.length,x:500,y:500,r:0,decorative:true,structure:'reeds'});
+// The Crown revision took Crown below the former 512-prop ceiling.
+// Exercise that historical boundary explicitly as well as the current limit.
+assert(props.length < 640);
+while (props.length < 640) {
+  props.push({id:'extra-'+props.length,x:500,y:500,r:0,decorative:true,structure:'reeds'});
+  if (props.length === 513) assert.doesNotThrow(() => Campaign.restore(saved));
+}
 assert.doesNotThrow(() => Campaign.restore(saved));
 props.push({...props.at(-1),id:'extra-640'});
 assert.throws(() => Campaign.restore(saved), /Invalid zone assets/);
-console.log('PASS five regions, regional perimeters, Lantern Shore, v4 reload, 640/641 boundary');
+console.log('PASS five regions, regional perimeters, Lantern Shore, v5 reload, 640/641 boundary');
