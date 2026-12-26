@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.360 -->
-**Current code/build version:** `0.9.1+snapshot.dev.360` — Dark Crown openings and conservative outdoor furnishing cleanup.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.361 -->
+**Current code/build version:** `0.9.1+snapshot.dev.361` — Shared Heal now has a seven-second base cooldown. Ringleader streaks start at level two. Paladins and Soldiers gain armor.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -10,6 +10,14 @@
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.359` — #1020 at b8c19dda ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52026096612)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
+
+## 26 December 2026 — dev.361 · Opening combat balance
+
+Archers, Charmed ranged companions and Little Lifebinder use a 7s base Heal cooldown (3.5s while safe). The same change covers boss support, captain self-healing and the independent captain restriction on treating leaders. Mana Recovery remains disabled. Existing companion timers keep their saved seconds. Healing amounts, duration, ordinary enemy support, Stay Alive and hero skills are unchanged.
+
+Paladin base armor rises from 8 to 11 and Soldier armor from 8 to 10. Older Paladins with 8 base armor receive 11 on restore. Gear, Shared Strength, block chance and attack timing are unchanged.
+
+At level one, ordinary and guardian kills neither queue Ringleaders nor generate warnings. A saved pending mob wave pauses until level two. Existing actors, TRUE boss encounters and their authored summons stay intact. Once eligible, two qualifying kills still roll one or two Ringleaders after two seconds.
 
 ## 26 December 2026 — dev.359 · Forest Crypt
 
@@ -61,9 +69,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.360** | [#1019](REGIONAL_ART_968.md) opens four Crown sites and removes seven exposed beds and two spare tables. Includes #1020. |
-| Build/cache version | **`0.9.1+snapshot.dev.360`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.360** | Regional layouts, combat, save compatibility and the offline package. Physical device acceptance remains separate. |
+| Source | **dev.361** | Shared healing, level-two Ringleaders and starting armor. Includes dev.360 ([#1019](REGIONAL_ART_968.md), Dark Crown openings and outdoor furnishing cleanup). |
+| Build/cache version | **`0.9.1+snapshot.dev.361`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.361** | Focused companion, captain, boss, Ringleader and save checks. Campaign balance awaits playtesting. Physical device acceptance remains separate. |
 | Published baseline automation | **dev.359** | #1020 release checks passed. |
 | GitHub Pages publication | **dev.359** | Live artwork, revision, metadata and service worker matched. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

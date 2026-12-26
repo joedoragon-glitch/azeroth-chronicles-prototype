@@ -92,6 +92,7 @@ for (const seed of [0.13, 0.43, 0.73, 0.93]) {
 }
 {
   const g = fresh();
+  g.xp(g.xpRequired());
   g.s.clock = 500;
   g.updateNight();
   g.hero.gold = 1000;

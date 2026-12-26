@@ -28,8 +28,8 @@ test('Temporary tonic HP remains personal even with maxed Shared Strength', () =
   const before = c.s.party.map((u) => ({ hp: u.hp, maxHp: u.maxHp }));
   assert(c.purchasePreparationTonic());
   assert(c.usePreparationTonic());
-  assert.equal(c.hero.tonicBonus, 16);
-  assert.equal(c.hero.maxHp, 176);
+  assert.equal(c.hero.tonicBonus, 17);
+  assert.equal(c.hero.maxHp, 182);
   assert.equal(c.heroOtherHpBonus(), 40);
   assert.equal(c.companionInheritedHpBonus(), 40);
   assert.deepEqual(
@@ -118,7 +118,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier]);
     assert.equal(c.armor(), baselineArmor + armor[tier]);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier]);
-    assert.equal(c.companionArmor('soldier'), 8 + armor[tier]);
+    assert.equal(c.companionArmor('soldier'), 10 + armor[tier]);
     assert(!c.gear(family, 'weapon'), 'cannot purchase duplicate tier');
     assert(c.gear(family, 'weapon', true));
     assert(c.gear(family, 'armor', true));
@@ -127,7 +127,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier] + 5);
     assert.equal(c.armor(), baselineArmor + armor[tier] + 3);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier] + 5);
-    assert.equal(c.companionArmor('soldier'), 8 + armor[tier] + 3);
+    assert.equal(c.companionArmor('soldier'), 10 + armor[tier] + 3);
     assert.equal(
       c.companionAttackDamage(soldier),
       soldier.damage + c.hero.level * 2 + weapon[tier] + 5,
@@ -136,7 +136,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
   }
   const r = Campaign.restore(c.snapshot());
   assert.equal(r.power(), baselinePower + 75);
-  assert.equal(r.companionArmor('soldier'), 39);
+  assert.equal(r.companionArmor('soldier'), 41);
   assert(r.hero.reforges['weapon:1'] && r.hero.reforges['weapon:4']);
 });
 
@@ -211,3 +211,22 @@ test('Inventory exposes active equipment, reforges and hero-only tonic stock', (
 });
 
 console.log('PASS pre-v0.9 item and equipment integrity regression cases');
+
+test('Opening armor and old Paladin saves preserve equipment independently', () => {
+  const c = fresh();
+  assert.equal(c.armor(), 11);
+  assert.equal(c.companionArmor('soldier'), 10);
+  assert.equal(c.companionArmor('archer'), 5);
+  assert.equal(c.basicSkillCooldown(), 0.85);
+  assert.equal(c.basicBlockChance(c.hero), 0.2);
+  const old = c.snapshot();
+  old.hero.armor = 8;
+  old.hero.armorTier = 1;
+  old.hero.reforges['armor:1'] = true;
+  const loaded = Campaign.restore(old);
+  for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
+    assert.equal(game.hero.armor, 11);
+    assert.equal(game.armor(), 19);
+    assert.equal(game.companionArmor('soldier'), 10);
+  }
+});

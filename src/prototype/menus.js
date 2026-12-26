@@ -1342,7 +1342,7 @@
             },
             healRank >= 2
               ? 'Restores 150 HP over five seconds to one target · hero has priority · maximum training'
-              : '60 → 150 HP over five seconds to one target · same 10s per-Ranger Heal cooldown',
+              : '60 → 150 HP over five seconds to one target · same ' + Campaign.rules.rangerSupport.cooldown + 's per-Ranger Heal cooldown',
             healRank >= 2 || getGame().hero.gold < healCost,
           ),
           ...(manaEnabled
@@ -1357,7 +1357,7 @@
                   },
                   manaRank >= 2
                     ? 'Restores 100 MP over five seconds to the hero · maximum training'
-                    : '40 → 100 MP over five seconds · same 10s per-Ranger Mana Recovery cooldown',
+                    : '40 → 100 MP over five seconds · same ' + Campaign.rules.rangerSupport.cooldown + 's per-Ranger Mana Recovery cooldown',
                   manaRank >= 2 || getGame().hero.gold < manaCost,
                 ),
               ]

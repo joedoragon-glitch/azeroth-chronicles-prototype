@@ -4,6 +4,7 @@ const Campaign = require('../src/prototype/engine');
 const Persistence = require('../src/prototype/persistence');
 
 const game = new Campaign('normal', 'paladin', () => 0.2);
+game.xp(game.xpRequired());
 const zone = game.zone();
 const initialIds = new Set(zone.enemies.map((e) => e.id));
 const packs = new Map();
@@ -121,6 +122,7 @@ assert(Campaign.restore(durable, () => 0.2), 'the latest durable v5 primary relo
 
 function verifyGuardAndNight(zoneId, species, guard) {
   const c = new Campaign('normal', 'paladin', () => 0.2);
+  c.xp(c.xpRequired());
   c.enter(zoneId);
   if (zoneId === 'march') {
     c.s.clock = 500;
@@ -175,6 +177,7 @@ verifyGuardAndNight('march', 'wraith', false);
 
 // The one-leader RNG branch must obey the same completion and reward boundary.
 const one = new Campaign('normal', 'paladin', () => 0.9);
+one.xp(one.xpRequired());
 const oneZone = one.zone();
 const oneMembers = oneZone.enemies.filter(
   (enemy) => enemy.pack === members[0].pack && enemy.type === 'mob' && enemy.form === 'normal',
@@ -205,6 +208,7 @@ Campaign.validate(one.snapshot());
 // not merely after its defeat. Never rewrite the old durable save to achieve it.
 {
   const old = new Campaign('normal', 'paladin', () => 0.2);
+  old.xp(old.xpRequired());
   const oldZone = old.zone();
   const pair = oldZone.enemies.filter(
     (enemy) => enemy.pack === members[0].pack && enemy.type === 'mob' && enemy.form === 'normal',

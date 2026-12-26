@@ -4934,6 +4934,11 @@
       this.notice(this.boss(key).name + ' TRUE will emerge in 5 seconds', 5.5, '', 'warning');
     }
     streak(e) {
+      // Start ordinary streaks at level two. Do not bank a first-level wave.
+      if (this.hero.level < 2) {
+        this.s.streak = { key: null, count: 0 };
+        return;
+      }
       if (this.peace || e.summon || e.type === 'boss' || e.captain || e.roomCaptain) {
         this.s.streak = { key: null, count: 0 };
         return;
@@ -9531,6 +9536,8 @@
     updateElites(dt) {
       for (const [key, p] of Object.entries(this.s.pending)) {
         if (p.kind === 'dungeon' || p.zone !== this.s.zone || p.active) continue;
+        // Preserve an older save’s pending mob wave until the hero qualifies.
+        if (p.kind === 'mob' && this.hero.level < 2) continue;
         p.delay -= dt;
         if (p.delay > 0) continue;
         const points = [];
