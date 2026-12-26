@@ -1,6 +1,6 @@
 # Agent operating policy and dated repository context
 
-> **25 December 2026 · #1011 save boundary.** The owner approved a fresh start for v5. This supersedes earlier v4 retention and migration directives for the new format. Keep old data isolated until explicit cleanup. Protect v5 campaign continuity across compatible updates, including recovery and portable files. See [storage and recovery](docs/SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
+> **25 December 2026 · #1011 save boundary.** The owner approved a fresh start for v5. This supersedes earlier v4 retention and migration directives for the new format. Retire only the known v2/v4 local campaign keys automatically on the first v5 launch. Preserve player preferences, downloaded exports and all v5 data. Announce the reset once in the selected language. Protect v5 campaign continuity across compatible updates, including recovery and portable files. See [storage and recovery](docs/SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
 
 ## Prototype releases · owner decision of 22 December 2026
 

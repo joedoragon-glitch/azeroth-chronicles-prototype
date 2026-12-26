@@ -2,7 +2,7 @@
 
 ## 25 December 2026 — Campaign v5 · #1007 / #1011
 
-The prototype changes save format once. Everyone starts over. Pre-v5 campaigns, checkpoints and exported backups are incompatible. No automatic conversion or erasure. Use the installed world generator and persist player changes, encounter state and progression. Do not ship a second world catalogue. This supersedes older compatibility requirements for this transition only. Future changes must retain compatible v5 saves or obtain a new owner decision.
+The prototype changes save format once. Everyone starts over. Pre-v5 campaigns, checkpoints and exported backups are incompatible. On the first v5 launch automatically remove the known v2 and v4 local campaigns, recovery data and unlocks. Preserve settings, exported files and v5 progress. Announce the reset once in English or Spanish according to the selected language. No manual cleanup or confirmation. Use the installed world generator and persist player changes, encounter state and progression. Do not ship a second world catalogue. This supersedes older compatibility requirements for this transition only. Future changes must retain compatible v5 saves or obtain a new owner decision.
 
 ## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 

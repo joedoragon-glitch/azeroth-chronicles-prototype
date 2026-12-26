@@ -2,7 +2,7 @@
 
 ## 25 December 2026 — Campaign v5 · #1011 · dev.349 draft
 
-Owner approved a new campaign boundary for #1007. Older compatibility instructions below are historical for this transition. Normal, Nightmare, Developer and Arena saves use separate v5 slots. The existing generator reconstructs unchanged map and actor data. [Recovery and update contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). No release authorized. Verify native phone storage, cold-load timing and installed PWA retention before claiming device acceptance.
+Owner approved a fresh start for #1007 with automatic one-time local cleanup and a localized title notice. Older compatibility instructions below are historical for this transition. Normal, Nightmare, Developer and Arena saves use separate v5 slots. The existing generator reconstructs unchanged map and actor data. [Recovery and update contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). No release authorized. Verify native phone storage, cold-load timing and installed PWA retention before claiming device acceptance.
 
 ## 25 December 2026 — Regional loading · #1003 · dev.348 published
 

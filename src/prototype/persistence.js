@@ -1,6 +1,8 @@
 /* Browser storage adapter. The engine remains responsible for validating saves. */
 (function (root) {
   'use strict';
+  const transitionKey = 'azeroth-v5-transition',
+    retiredProfile = 'azeroth-v4-profile';
   const profileKey = 'azeroth-v5-profile',
     saveKey = (mode) => 'azeroth-v5-' + mode,
     checkpointKey = (mode) => saveKey(mode) + '-checkpoints-v1';
@@ -136,9 +138,22 @@
       }
       return true;
     }
+    function previousAudio() {
+      try {
+        const audio = JSON.parse(storage.getItem(retiredProfile) || 'null')?.audio;
+        return audio && typeof audio === 'object' && !Array.isArray(audio) ? audio : null;
+      } catch {
+        return null;
+      }
+    }
     function loadProfile(defaults) {
       try {
         const p = JSON.parse(storage.getItem(profileKey) || 'null');
+        // The audio controller may initialize before the browser grants the writer lock.
+        if (!p && storage.getItem(transitionKey) !== 'done') {
+          const audio = previousAudio();
+          if (audio) return { ...defaults, audio };
+        }
         if (p)
           return {
             ...defaults,
@@ -258,30 +273,58 @@
       return candidate;
     }
 
-    // Retired namespaces are never read as campaigns. Reclaim space only by explicit request.
-    function retiredKeys() {
-      const keys = ['azeroth-chronicles-prototype-save-v2', 'azeroth-v2-original-backup'];
-      for (const mode of ['normal', 'nightmare', 'developer', 'arena'])
-        for (const suffix of [
-          '',
-          '-checkpoints-v1',
-          '-unreadable-backup',
-          '-latest-unreadable-backup',
-        ])
-          keys.push('azeroth-v4-' + mode + suffix);
+    // Only the owning window may retire these specific pre-v5 keys. Keep the
+    // profile until its audio preferences have a durable home, even at quota.
+    function transitionToV5() {
+      if (!canWrite() || typeof storage?.removeItem !== 'function') return null;
       try {
-        return keys.filter((k) => storage.getItem(k) != null);
+        const state = storage.getItem(transitionKey);
+        if (state === 'done' || state === 'notice') return state;
+        const campaigns = ['azeroth-chronicles-prototype-save-v2', 'azeroth-v2-original-backup'];
+        const metadata = ['azeroth-active-play-recovery-v1'];
+        for (const mode of ['normal', 'nightmare', 'developer', 'arena']) {
+          for (const suffix of [
+            '',
+            '-checkpoints-v1',
+            '-unreadable-backup',
+            '-latest-unreadable-backup',
+          ])
+            campaigns.push('azeroth-v4-' + mode + suffix);
+          metadata.push('azeroth-external-backup-advice-v1-' + mode);
+        }
+        const present = campaigns.filter((k) => storage.getItem(k) != null);
+        const announce = state === 'pending' || present.length > 0;
+        if (announce && state !== 'pending') {
+          try {
+            storage.setItem(transitionKey, 'pending');
+          } catch {
+            // A completely full origin must release a retired slot first.
+            storage.removeItem(present.pop());
+            storage.setItem(transitionKey, 'pending');
+          }
+        }
+        for (const key of present) storage.removeItem(key);
+        for (const key of metadata) if (storage.getItem(key) != null) storage.removeItem(key);
+        if (storage.getItem(retiredProfile) != null) {
+          const audio = previousAudio();
+          if (audio && storage.getItem(profileKey) == null)
+            storage.setItem(profileKey, JSON.stringify({ audio }));
+          storage.removeItem(retiredProfile);
+        }
+        const result = announce ? 'notice' : 'done';
+        storage.setItem(transitionKey, result);
+        return result;
       } catch {
-        return [];
+        // Leave incomplete work retryable on the next launch.
+        return 'retry';
       }
     }
-    function discardRetired() {
-      if (!canWrite() || typeof storage.removeItem !== 'function') return false;
+    function acknowledgeTransition() {
       try {
-        for (const key of retiredKeys()) storage.removeItem(key);
-        return true;
+        if (canWrite() && storage.getItem(transitionKey) === 'notice')
+          storage.setItem(transitionKey, 'done');
       } catch {
-        return false;
+        /* Redisplay after a failed acknowledgement. */
       }
     }
     return {
@@ -289,8 +332,8 @@
       saveProfile,
       save,
       load,
-      retiredKeys,
-      discardRetired,
+      transitionToV5,
+      acknowledgeTransition,
       recoveryOptions,
       recover,
       loadFailed: (mode) => failedLoads.has(mode),

@@ -2530,6 +2530,7 @@
     startupEvent('update-gate-finished', { reason: startupUpdateNotice || 'complete' });
     if (!startupUpdatePending) return;
     startupUpdatePending = false;
+    prepareSaveTransition();
     $('startup-update').hidden = true;
     refreshUpdateNotice();
     showTitleScreen();
@@ -2727,7 +2728,11 @@
     ? load('arena')
     : (preferDeveloper && load('developer')) || load(profile.activeMode);
   if (!loaded) game = activateLiveCritical(new Campaign());
-  let retiredSaves = persistence.retiredKeys().length > 0;
+  let transitionNotice = null;
+  function prepareSaveTransition() {
+    if (!startupUpdatePending && writerGuard.canWrite() && !transitionNotice)
+      transitionNotice = persistence.transitionToV5();
+  }
   startupEvent('save-load-finished', {
     loaded,
     canWrite: writerGuard.canWrite(),
@@ -5547,10 +5552,29 @@
         titleReminder
       : persistence.loadFailed(profile.activeMode)
         ? t('Saved adventure needs recovery', 'La partida requiere recuperación')
-        : retiredSaves
-          ? t('Older saves are incompatible. Start a new game. Manage old data in Saved Games & Backups.',
-              'Las partidas anteriores son incompatibles. Empieza una nueva. Gestiona los datos antiguos en Partidas y copias.')
-          : '';
+        : '';
+    const notice = $('title-save-transition');
+    const showTransition = transitionNotice === 'notice' || transitionNotice === 'retry';
+    notice.hidden = !showTransition || titleLoading || titleImportNotice || titleScreen.hidden;
+    if (!notice.hidden) {
+      $('title-save-transition-heading').textContent = t('New save system', 'Nuevo sistema de guardado');
+      $('title-save-transition-text').textContent =
+        transitionNotice === 'retry'
+          ? t(
+              'We couldn’t finish removing old saves. We’ll try again the next time you open the game.',
+              'No pudimos terminar de eliminar las partidas antiguas. Volveremos a intentarlo cuando abras el juego.',
+            )
+          : valid || persistence.loadFailed(profile.activeMode)
+            ? t(
+                'We removed older, incompatible saves from this device. Your current saves are unchanged.',
+                'Eliminamos de este dispositivo las partidas antiguas incompatibles. Tus partidas actuales siguen intactas.',
+              )
+            : t(
+                'We’ve improved how the game saves your progress. We removed incompatible saves from this device. Start a new adventure.',
+                'Mejoramos la forma de guardar tu progreso. Eliminamos de este dispositivo las partidas incompatibles. Empieza una nueva aventura.',
+              );
+      if (transitionNotice === 'notice' && !document.hidden) persistence.acknowledgeTransition();
+    }
     const importFeedback = $('title-import-feedback');
     importFeedback.hidden = !titleImportNotice || titleLoading;
     importFeedback.textContent = titleImportNotice
@@ -5637,6 +5661,7 @@
     // Continue is already a browser gesture. Unlock before asynchronous warmup.
     const entryUnlock = audio.unlock();
     titleLoading = true;
+    transitionNotice = 'done';
     titleImportNotice = false;
     const epoch = ++titleEpoch;
     // First-scene resources belong to this explicit entry, not idle title.
@@ -5879,23 +5904,6 @@
       'Saved Games & Backups',
       '',
       [
-        ...(retiredSaves ? [wide(action(
-          detail('Free space from older saves', 'Liberar espacio de partidas antiguas'),
-          () => {
-            if (!window.confirm(detail(
-              'Permanently delete all pre-v5 local runs and backups in every mode? Current v5 saves and exported files will stay.',
-              '¿Eliminar para siempre las partidas y copias locales anteriores a v5 de todos los modos? Se conservarán las partidas v5 y los archivos exportados.',
-            ))) return;
-            if (!persistence.discardRetired()) {
-              status(detail('Unable to clear older saves.', 'No se pudieron eliminar las partidas antiguas.'));
-              return;
-            }
-            retiredSaves = persistence.retiredKeys().length > 0;
-            titleSaveMenu();
-          },
-          detail('Incompatible with v5. Start a new game.', 'Incompatibles con v5. Empieza una nueva partida.'),
-          !writerGuard.canWrite(),
-        ))] : []),
         menuControls.section(es ? 'Tus partidas' : 'Your adventures'),
         ...modes.map((mode) => {
           const candidate = persistence.load(mode);
@@ -13589,6 +13597,7 @@
         }
         // Ownership may arrive after a previous window's final save. Read fresh
         // bytes before allowing input, recovery or any automatic write.
+        prepareSaveTransition();
         profile = persistence.loadProfile(profile);
         let refreshed = combatDiagnosticsEnabled
           ? persistence.load('arena')

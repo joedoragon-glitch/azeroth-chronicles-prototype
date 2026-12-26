@@ -6,7 +6,11 @@ The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-ch
 
 ### Format boundary
 
-The owner approved a fresh start on 25 December 2026. Only v5 loads. Ignore retired slots and restart markers, reject old exports before preview and never rewrite them. The old profile cannot unlock Nightmare or select an active v5 run. Old local campaigns still occupy space. Saved Games offers a confirmed, writer-only removal of known pre-v5 campaign keys across modes. It leaves unrelated settings, exported files and v5 slots alone. A rollback to v4 cannot open v5 files.
+The owner approved automatic local cleanup on 25 December 2026. Only v5 loads. Reject incompatible imports before preview. A rollback cannot open v5 exports or recover removed local campaigns.
+
+Once the startup update check finishes, the window with writer ownership removes known v2 and v4 local campaigns, checkpoints, unreadable originals, restart data and backup reminders across all modes. Carry forward only audio preferences from the old profile when there is no v5 profile. Preserve language, graphics, controls, all v5 data and downloaded files. Never clear the entire origin.
+
+The `azeroth-v5-transition` marker tracks pending work, a pending notice and completion. Incomplete cleanup retries on launch. The title explains the change in the selected language after the language picker. Existing v5 players see a retention message if retired campaigns were also present. Fresh installations skip the announcement. There is no deletion button or confirmation. Later compatible launches skip completed cleanup.
 
 ### Data and update contract
 
