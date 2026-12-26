@@ -129,7 +129,9 @@ function fixture() {
   const regions = [...new Set(C.rules.creatureStrongholds.map((p) => p.region))];
   assert.deepEqual(regions, ['vale', 'march', 'highlands', 'frontier', 'crown']);
   function checkPerimeter(area) {
-    assert(area.props.size, area.id + ' has physical walls');
+    if (area.zone === 'crown' && ['ashbeast-roost-hold', 'fortress-approach'].includes(area.id))
+      assert.equal(area.props.size, 0, area.id + ' retains area bonuses without wall cover');
+    else assert(area.props.size, area.id + ' has physical walls');
     const xs = area.wallBoundary.map(p => p[0]), ys = area.wallBoundary.map(p => p[1]);
     assert.deepEqual(area.points[0], [Math.min(...xs)-apron, Math.min(...ys)-apron]);
     assert.deepEqual(area.points[2], [Math.max(...xs)+apron, Math.max(...ys)+apron]);

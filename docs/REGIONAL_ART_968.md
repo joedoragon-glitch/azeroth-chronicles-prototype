@@ -1,16 +1,14 @@
 # Regional art review for PR 968
 
-## Six outdoor corrections · 26 December 2026 · dev.358 candidate
+## Four Dark Crown corrections · 26 December 2026 · dev.358 candidate
 
-The owner clarified that incomplete defenses should be repaired where they still serve the lore. An isolated wall does not establish a need for an enclosure. This supersedes the general retention language below at six sites only.
+The owner approved opening the residential plots in Crownwatch and Ash Refuge. Remove the entire southern Ash beast roost wall and the separate checkpoint with both towers and its dedicated road spur. Preserve the actual fortress-gate quest landmark, the road to it, access after both rescues and Cindermaw’s separate compound. Keep the Ravine overlook and Orc road fort exactly as in dev.357. This replaces the earlier six-site proposal.
 
-- Crownwatch and Ash Refuge lose the small residential enclosures, including the two isolated original sections. Retain the homes, garden, well and paving.
-- The southern Ash beast roost keeps a low shelter wall behind the two nests. The fortress approach keeps its road gate, flanking masonry and towers. Both sites open toward the rear. Cindermaw’s separate court is unchanged.
-- The Ravine overlook retains the west parapet and its path. The Orc road fort contracts from 530 by 475 to 456 by 420 units around the existing camp and keeps the south entrance.
+The open sites retain their existing combat areas and 200-unit margin. No removed props provide projectile cover. Expand earlier v5 scenery against the original Crown layout before applying revision 3. Check with `node tests/regional-wall-revision.test.cjs` alongside the regional, fortification and save-update tests.
 
-The Orc protection boundary follows its new stockade. Keep the other defended districts, the 200-unit margin and combat modifiers. Only standing walls participate in projectile cover. Greenwood, the Marches and Ironroot are out of scope.
+### Outdoor furnishings under review
 
-For v5, expand earlier ordered scenery against the original layout before applying regional works revision 3. An occupied stockade move waits until a clear reload. Check with `node tests/regional-wall-revision.test.cjs` and the regional, fortification and save-update tests. Keep this candidate on hold for owner review.
+#8 used the existing map for staged encounters. It did not add beds. #25 added outdoor domestic props including a bunk to the Dark Lord’s field cluster. When Cindermaw became the field boss, [7bb8799e](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/7bb8799e) carried the cluster into the final court. #80 and #85 gave fortress logistics its own bunk and table. #968 moved them to the roadside while leaving the logistics bay behind. The Citadel already has a barracks bay and Cindermaw’s Treasury has an ash den. This draft preserves furnishings pending a separate design decision. No new interiors or combat rebalance are included.
 
 ## Part A · individual release · 23 December 2026
 

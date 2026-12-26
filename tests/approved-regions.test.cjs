@@ -6,7 +6,7 @@ const expected = { march: 4, highlands: 4, frontier: 4, crown: 7 };
 for (const [id, count] of Object.entries({ vale: null, ...expected })) {
   g.enter(id);
   const z = g.zone();
-  assert.equal(z.regionalWorks, ['frontier', 'crown'].includes(id) ? 3 : 1, id);
+  assert.equal(z.regionalWorks, id === 'crown' ? 3 : id === 'frontier' ? 2 : 1, id);
   if (count !== null) assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
   assert.equal(new Set(z.props.map(p => p.id)).size, z.props.length);
   if (id === 'frontier') {
@@ -61,7 +61,7 @@ const round = Campaign.restore(g.snapshot());
 const saved = round.snapshot();
 assert.deepEqual(Campaign.restore(saved).snapshot(), saved);
 const props = saved.zones.crown.props;
-// The six-site revision took Crown below the former 512-prop ceiling.
+// The Crown revision took Crown below the former 512-prop ceiling.
 // Exercise that historical boundary explicitly as well as the current limit.
 assert(props.length < 640);
 while (props.length < 640) {

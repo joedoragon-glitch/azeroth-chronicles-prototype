@@ -3,7 +3,11 @@
   'use strict';
   const applyCourtyards = (z,areas,m)=>{
  function add(id,walls,boundary){
- if(!walls.length)return
+ // The open roost and approach retain their authored encounter areas.
+ // Empty wall sets grant no projectile cover through removed scenery.
+ const openSite = z.id === 'crown' && z.regionalWorks >= 3 &&
+   (id === 'ashbeast-roost-hold' || id === 'fortress-approach');
+ if (!walls.length && !openSite) return;
  const wallEdges=boundary.map((a,i)=>{let b=boundary[(i+1)%boundary.length],dx=b[0]-a[0],dy=b[1]-a[1];return {a,b,dx,dy,len2:dx*dx+dy*dy}})
  const extent=j=>[Math.min(...boundary.map(v=>v[j]))-m,Math.max(...boundary.map(v=>v[j]))+m]
  const [x,X]=extent(0),[y,Y]=extent(1)

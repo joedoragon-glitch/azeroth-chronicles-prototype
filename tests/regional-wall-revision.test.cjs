@@ -16,33 +16,43 @@ function inspect(g) {
   g.enter('frontier');
   const f = g.zone();
   assert.equal(belt(f, orc).length, 23);
+  assert.equal(f.regionalWorks, 2);
   assert.deepEqual(f.perimeters.find(p => p.id === orc),
-    { id: orc, x: 1610, y: 180, X: 2066, Y: 600 });
-  assert.equal(belt(f, overlook).length, 7);
-  assert(belt(f, overlook).every(p => p.x === 1650));
+    { id: orc, x: 1580, y: 145, X: 2110, Y: 620 });
+  assert.equal(belt(f, overlook).length, 30);
+  assert(belt(f, overlook).some(p => p.works?.gate));
   open(g, 1870, 655, 1870, 552);
   open(g, 1590, 2160, 1730, 2160);
-  open(g, 2090, 2200, 2220, 2200);
-  for (const x of [1610, 2066]) {
-    for (let y = 180; y <= 600; y++) assert(g.blocked(x, y, f.id, 15));
-  }
-  for (const n of f.nodes.filter(n => ['ravine-toll', 'overlook-cache'].includes(n.tributeId)))
-    assert(!g.blocked(n.x, n.y, f.id, 15));
+  assert(g.blocked(2160, 2150, f.id, 15));
   g.enter('crown');
   const z = g.zone();
   for (const id of ['settlement-major-8', 'settlement-minor-5'])
     assert(!z.props.some(p => p.id === id || p.belt === id));
-  assert.equal(belt(z, roost).length, 7);
-  assert(belt(z, roost).every(p => p.y === 3170 && p.works.h === 16));
-  assert.equal(belt(z, approach).length, 5);
-  assert(belt(z, approach).every(p => p.x === 3130));
+  assert.equal(belt(z, roost).length, 0);
+  assert.equal(belt(z, approach).length, 0);
+  assert(!z.props.some(p => p.structure === 'crown-fortress-checkpoint'));
+  assert(!z.roads.some(r => r.some(p => p.x === 3015 && p.y === 2780)));
+  assert(z.roads.some(r => r.some(p => p.x === 3130 && p.y === 3080)));
+  const gate = z.npcs.find(n => n.id === 'fortress-gate');
+  assert.equal(gate.x, 3050);
+  assert.equal(gate.y, 3080);
+  assert(!g.hasSiteReading(gate.id));
+  g.s.rescued.citadel = g.s.rescued.cindermaw = true;
+  assert(g.hasSiteReading(gate.id));
+  delete g.s.rescued.citadel;
+  delete g.s.rescued.cindermaw;
+  open(g, 1970, 3110, 1970, 3220);
+  open(g, 3060, 2680, 3200, 2680);
   open(g, 265, 220, 360, 220);
   open(g, 700, 2150, 700, 2260);
   open(g, 1960, 3585, 1960, 3680);
   open(g, 3060, 2780, 3210, 2780);
   open(g, 2760, 2730, 2860, 2730);
-  assert.equal(g.fortAreas().find(a => a.id === 'dark-fortress-court').props.size, 1);
-  assert.equal(g.fortAreas().find(a => a.id === 'fortress-approach').props.size, 5);
+  for (const id of ['dark-fortress-court', 'fortress-approach', 'ashbeast-roost-hold']) {
+    const area = g.fortAreas().find(a => a.id === id);
+    assert(area && area.props.size === 0, id);
+  }
+  assert(g.route(g.hero, gate).length);
 }
 inspect(game);
 const old = new C('normal', 'ranger', random);
@@ -59,11 +69,4 @@ inspect(restored);
 assert.equal(restored.hero.gold, 3789);
 const saved = restored.snapshot();
 assert.deepEqual(C.restore(C.storageSnapshot(structuredClone(saved)), random).snapshot(), saved);
-// The new north wall would overlap a returning player. Do not seal them in.
-Object.assign(prior.hero, { x: 1648, y: 190 });
-const paused = C.restore(prior, random);
-assert.equal(paused.zone().regionalWorks, 2);
-assert(!paused.blocked(paused.hero.x, paused.hero.y));
-Object.assign(paused.hero, { x: 1870, y: 650 });
-assert.equal(C.restore(C.storageSnapshot(paused.snapshot()), random).zone().regionalWorks, 3);
-console.log('PASS six sites, access, protection, ordered v5 saves and occupied stockade');
+console.log('PASS four Crown sites, no phantom walls, final quest gate, Frontier retention and ordered v5 reload');

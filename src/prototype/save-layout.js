@@ -44,7 +44,7 @@
   function layout(C, id, revision) {
     // A v5 ordered delta must expand against the exact pre-trim prop IDs
     // before World can retire them. Never relax order or identity validation.
-    const legacy = (id === 'frontier' || id === 'crown') && !(revision >= 3);
+    const legacy = id === 'crown' && !(revision >= 3);
     const keyForMap = legacy ? id + ':before-trim' : id;
     if (
       ![...C.data.regions, ...C.rules.sideDungeons, ...C.rules.supplyRooms].some(

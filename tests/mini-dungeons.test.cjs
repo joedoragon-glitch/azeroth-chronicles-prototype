@@ -41,7 +41,7 @@ test('Old saves with a retired resource mini normalize to one field compound wit
 
 test('Outdoor mini traps belong only to the field compound and stop after it is cleared',()=>{
  const map={vale:'crypt',march:'archive',highlands:'mine',frontier:'abyss',crown:'citadel'};
- for(const region of Object.keys(map).filter(r=>r!=='vale')){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps().filter(t=>t.miniId===m.id);assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.hero.hp<hp,region+' trap damages');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
+ for(const region of Object.keys(map).filter(r=>r!=='vale')){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps().filter(t=>t.miniId===m.id);assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.targetHp(c.hero)<hp,region+' trap queues damage');c.rollHp(c.hero,.1);assert(c.hero.hp<hp,region+' trap drains HP');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Side interiors replace failed resource-mini locations without becoming boss or gathering dungeons',()=>{
@@ -56,3 +56,4 @@ test('Peace leaves tribute recoverable without paying an unearned field-compound
 test('Malformed field-compound saves are rejected',()=>{for(const mutate of [s=>s.zones.vale.minis[0].id='bad',s=>s.zones.vale.minis[0].cleared='yes',s=>s.zones.vale.minis[0].trapPosts=[{x:NaN,y:1,kind:'spikes',index:100}]]){const s=fresh().snapshot();mutate(s);assert.throws(()=>C.restore(s));}});
 
 console.log(passed+' field-compound, stronghold and side-interior scenarios passed.');
+

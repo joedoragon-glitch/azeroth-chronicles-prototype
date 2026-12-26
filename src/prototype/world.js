@@ -1011,70 +1011,27 @@
     frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
     crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
   };
-  // Only the original six sites change. Preserve the combat districts of the
-  // open positions. Only the contracted stockade moves its defended boundary.
-  const occupiedStockades = new WeakSet();
-  function reviseDefenses(z, game) {
-    if (!z.regionalWorks || z.regionalWorks >= 3 || game.legacyWallReference) return;
-    if (z.id === 'crown') {
-      z.props = z.props.filter(p => {
-        switch (p.belt) {
-          case 'settlement-major-8':
-          case 'settlement-minor-5':
-            return false;
-          case 'stronghold-ashbeast-roost-hold-wall-':
-            // Low shelter along the backs of both roosts, open to the south.
-            if (p.y !== 3170 || p.works?.tower) return false;
-            p.works.h = 16;
-            return true;
-          case 'crown-layout-fortress-approach-14':
-            // Keep the road gate and both flank towers. The court also
-            // finds its projectile cover by district on the checkpoint.
-            if (p.x !== 3130) return false;
-            if (p.y === 2580) p.crownDistrict = 'fortress-approach';
-            return true;
-          default:
-            return true;
-        }
-      });
-    } else if (z.id === 'frontier') {
-      // zone() is a hot path. Retry an occupied layout on reload, never per frame.
-      if (occupiedStockades.has(z)) return;
-      const orc = 'stronghold-orc-road-fort-wall-';
-      const overlook = 'stronghold-stalker-cinder-hold-wall-';
-      const posts = z.props.filter(p => p.belt === orc);
-      const bounds = z.perimeters?.find(b => b.id === orc);
-      if (!bounds || posts.length !== 23) return;
-      // Keep IDs and the southern road entrance. Assign by original location
-      // so historical saves with a different prop order get the same plan.
-      const moves = posts.map(p => {
-        const x = 1610 + (p.x - 1580) * 456 / 530;
-        const y = 180 + (p.y - 145) * 420 / 475;
-        return { p, x, y };
-      });
-      const occupied = [...z.buildings, ...z.enemies.filter(e => e.hp > 0)];
-      if (game.zoneId === z.id) occupied.push(game.hero, ...game.s.party);
-      if (moves.some(({ p, x, y }) => occupied.some(a =>
-        a && Math.hypot(a.x - x, a.y - y) < p.r + (a.r || 16)))) {
-        occupiedStockades.add(z);
-        return;
-      }
-      for (const { p, x, y } of moves) Object.assign(p, { x, y });
-      Object.assign(bounds, { x: 1610, y: 180, X: 2066, Y: 600 });
-      z.props = z.props.filter(p => {
-        if (p.belt !== overlook) return true;
-        // The west path still opens onto the ravine. Cap both ends without
-        // a gatehouse or a defensive ring around the inland clearing.
-        if (p.x !== 1650 || p.decorative) return false;
-        if (!p.works.tower) p.works.h = 18;
-        return true;
-      });
-    } else return;
+  // These four Crown sites are open. The separate fortress-gate quest
+  // landmark, combat districts and all resident identities stay in place.
+  function openCrownSites(z, game) {
+    if (z.id !== 'crown' || !z.regionalWorks || z.regionalWorks >= 3 || game.legacyWallReference) return;
+    z.props = z.props.filter(p =>
+      p.belt !== 'settlement-major-8' &&
+      p.belt !== 'settlement-minor-5' &&
+      p.belt !== 'stronghold-ashbeast-roost-hold-wall-' &&
+      p.belt !== 'crown-layout-fortress-approach-14' &&
+      p.id !== 'crown-layout-fortress-approach-15'
+    );
+    // Only remove the old checkpoint spur. Keep the through road and
+    // the final approach to the actual fortress quest landmark.
+    z.roads = z.roads.filter(path => !(path.length === 2 &&
+      path[0].x === 3225 && path[0].y === 2780 &&
+      path[1].x === 3015 && path[1].y === 2780));
     z.regionalWorks = 3;
   }
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
-    reviseDefenses(z, game);
+    openCrownSites(z, game);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;
