@@ -105,6 +105,8 @@ Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCAT
 
 ## Flooded Marches · What the road misses
 
+Regional 2 and 4 below are first drafts retained for comparison. Read the [Marches review handoff](#marches-review-handoff) before resuming either.
+
 ### quest-7 · Unsafe Crossings / Cruces peligrosos
 
 **EN** Help make the marshes safer for everyone.
@@ -190,6 +192,97 @@ Keep night-site at night and existing two Wraith credits, in either order. No sa
 **Interact · nesting bank** Follow the tracks back from the water. See the hollows in the mud? This is where they come to eat and rest. / Sigue las huellas desde la orilla. ¿Ves los revolcaderos en el fango? Aquí vienen a comer y a descansar.
 
 Survey mire-nests + any two of wagon, bridge-lake, watch, port. L02 and Keeper’s Mirejaw record. The question concerns local territory, without granting a settlement political independence.
+
+## Marches review handoff
+
+**26 December 2026 · paused by Joel after brainstorming.** In #1014 at 2fdcba3a the two approved handwritten quests (regional 1 and 3, persisted quest-7 and quest-10) are implemented in draft. Preserve them. There is **no decision** on replacements for regional 2 and 4, removing Treasury caches, changing the garrison, adding a quest or establishing new lore. No release assignment. Continue design review with Ironroot. Return here when the owner wants to revisit the Marches.
+
+### What prompted the pause
+
+The first passes above are retained for comparison. The runtime still uses three guarded caches for quest-9 and any three eligible discoveries for quest-11. Requiring the nesting bank was only a draft. Joel objected to repeating Greenwood’s objectives under different names. Let the region and the main adventure determine the action. Neither four side quests per region nor a cache recovery in every Treasury is a creative requirement. Changing the number of quests or the reward distribution would still need a separate decision. The earlier idea of varying the counts by region was a suggestion.
+
+**Rejected directions.** Do not bring back *The Keeper’s Maps / Los mapas del Guardián* as the plan. Comparing a map at the Archive with uncharted shallow channels took the player away from the adventure. Its unused pitch was “The Keeper has drawn several maps of the Marches. Mirejaw knows his way around all of them. He also knows his way around several places the Keeper forgot to draw.” / “El Guardián ha dibujado varios mapas de las Marismas. Mirejaw sabe orientarse en todos. También en varios lugares que al Guardián se le olvidó dibujar.” *Gone Fishing / Se fue de pesca*, a possible fifth errand about the Keeper’s hobby and the fishing villages, was filler. No fifth slot requested.
+
+### What the sources support
+
+* The Keeper’s K01 and regional testimony place Reedport and Fisher Camp’s fisheries outside Mirejaw’s territory. Mirejaw knows channels absent from the Keeper’s maps. The existing quest says crews want provisions at the landing. The Spanish wording implies recovery more strongly than the English. Ownership, theft, taxes, extortion, quotas and a political settlement are unestablished. The Treasury has nets, fish racks, shells, mud beds and a pool. It is distinct from the Archive relief operation.
+* Mirejaw, a wetland hydrologist, holds Sela. Her existing [first conversation](../src/prototype/menus.js) describes teaching Mirelings whose instinct is to bite. Direjaw is his Treasury captain, a geotechnical engineer responsible for guards and supplies. Both addressed the Reed Beasts’ complaints about predation. Both suspect deliberate interference with the Archive and help prevent further damage. Neither knows what caused the flood. See [#290](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/290), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232) and [#235](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235).
+* The Keeper’s earlier drowning is separate. Snake involvement, any underground water mechanism, secret encounter and evidence connecting these events remain undecided. Preserve the concealed authorship of the notices. No hints on the shelf without specific author approval.
+
+### Regional 2 · quest-9 · A Good Instructor / Una buena instructora
+
+**Unapproved pitch.** Face Direjaw and the garrison Sela trained. Replace the collection step with a fight in which the player recognizes something Sela teaches. The original idea was to defeat Direjaw and his whole garrison. Simply subtracting the three caches would still leave an ordinary room clear. The open design question is what the player actually does differently. Keep Sela’s rescue independent and allow either encounter order.
+
+**Board EN** Sela has been teaching the Mirelings how to defend themselves. Direjaw has been particularly pleased with the results. You are in a rather unfortunate position to appreciate the quality of her instruction.
+
+**Board ES** Sela les ha estado enseñando a los Mirelings a defenderse. Direjaw está particularmente satisfecho con los resultados. A ti te ha tocado la desgracia de comprobar lo buena que es como instructora.
+
+**Treasury · The first lesson / La primera lección**
+
+**EN** The first thing Sela had to teach the Mirelings was that opening their mouths was a particularly poor way of protecting their teeth.
+
+**ES** Lo primero que Sela tuvo que enseñarles a los Mirelings fue que abrir la boca era una manera bastante mala de protegerse los dientes.
+
+**Optional exchange after rescue and victory, either order**
+
+| Speaker | English | Español |
+| --- | --- | --- |
+| Sela | How did they do? | ¿Cómo lo hicieron? |
+| Adventurer | They lost. | Perdieron. |
+| Sela | I know. I’m asking you how they did. | Ya sé. Te estoy preguntando cómo lo hicieron. |
+
+Direjaw’s satisfaction, the teeth joke and Sela’s pride in former pupils are proposed characterization. No dialogue or follow-up approved. This would be a specialist conversation, outside the deferred board epilogues.
+
+#### Sela’s actual curriculum
+
+Checked [training](../src/prototype/progression.js), [catalogs](../src/prototype/rules.js), [cards](../src/prototype/skill-reference.js) and instructor menus at 2fdcba3a. Controlled Normal-mode purchases succeeded for each class with Sela marked rescued and sufficient crowns. This was a rules check, not a campaign playthrough.
+
+| Class | First lessons available here | Combat application |
+| --- | --- | --- |
+| Paladin | Shield Stance / Shield Bash, Judgment / Grand Judgment | Defense, push, single and group taunts |
+| Mage | Spell Interrupt / Silence Field, Arcane Fracture / Arcane Rupture | Disruption and vulnerability |
+| Rogue | Beat Breaker / Shut the Band Up, Sour Note / Rotten Chorus | Interrupt, preparation protection, Hush, Wither and healing |
+| Ranger | Field Treatment, Party Heal, Companion Rally | Automatic individual care, charged group care, coordinated focus and faster movement and basics |
+
+The three paired classes learn slots 3 and 4 for 75 and 160 crowns and can train known slots 1–4 through rank 3. Ranger lessons 3, 11 and 4 cost 37, 38 and 80 separately. Known Ranger lessons 1, 9, 2, 10, 3, 11 and 4 can reach level 3. Shadow Step comes later. **Open copy defect** in [data.js](../src/prototype/data.js) under mire.service, which still advertises skills 3, 4 and 6. Do not use that string as the curriculum. The free Expedition rank 3 unlocks manual [Focus / Guard](../src/prototype/party.js) during engagements across classes. Shared Training reaches rank 2 of 5, giving 40% inheritance for applicable bonuses.
+
+#### What the garrison already does
+
+| Treasury post | Melee | Ranged | Captain |
+| --- | ---: | ---: | --- |
+| Entry | 1 | 1 | — |
+| Stores | 2 | 0 | — |
+| Reserve | 1 | 0 | — |
+| Command | 0 | 2 | Direjaw, hybrid |
+
+* Eight Mirelings including Direjaw. Only entry has a melee guard and a ranged partner in the same pack. The [targeting rule](../src/prototype/engine.js) prioritizes a living hero within 220 units of the ranged packmate. A controlled helper check switched at 218 versus 222 units. Recent attackers can override that choice. Targeting the hero does not entail stepping into an incoming shot.
+* With arrival protection cleared, engaging the entry guard alerted its partner and Direjaw. The captain responds across posts without automatically engaging the entire room. The [captain aura](../src/prototype/boss-combat.js) gives eligible subordinates within 600 units +13% power, +10 percentage points of critical chance and +10% basic attack frequency.
+* Ranged guards can heal across posts, backpedal away from danger and regroup with support. Ordinary blocking and projectile contact already exist. No deliberate search for cover behind a melee partner, ordered interception or garrison-wide command switch was found. No full encounter balance claim.
+* **Earlier idea, superseded in discussion:** teach new interposition, retreat behind melee allies and captain-controlled formations. **Later alternative, also undecided:** redistribute the same seven guards into mixed posts first. Reuse existing protection, healing and retreat. Consider a visible Direjaw order to Guard threatened allies or Focus one target with engaged troops. Preserve survival, targeting, taunt and control rules. No proposed stat increases, extra spawns or global AI rewrite. Identify a readable counterplay opportunity before committing.
+
+If revisited, decide whether to remove the collection step and physical caches independently. Check previously paid, partly collected, cleared, peace-closed and reentered rooms, captain return, recovery of lost crowns, old guidance, quest IDs and single payout. Do not revive defeated enemies or require a second rescue to unlock conversation.
+
+### Regional 4 · quest-11 · Two Very Qualified Crocodiles / Dos cocodrilos muy calificados
+
+Joel found the flooding premise interesting. Neither the earlier inspection tour (Treasury works, Watchhouse, waterline, pumps) nor the later interactive version was approved.
+
+**Board EN** Between Mirejaw and Direjaw, there ought to be very little about water and mud that somebody in this province doesn’t know. The Archive continues to flood.
+
+**Board ES** Entre Mirejaw y Direjaw, poca cosa debe quedar en esta provincia que alguien no sepa del agua y del fango. El Archivo se sigue inundando.
+
+**Later gameplay pitch.** During the Archive incursion, operate the restoration-wing pump, fight through the existing defenders and operate the lower pump. Let the water recede visibly, briefly exposing a submerged shelf. The water returns despite both pumps working. End the assignment on that observation. Leave the shelf contents and any future clue to Joel. No solution to the flooding, culprit or permanent drainage.
+
+**First pump EN** Mirejaw understands water. Direjaw understands what happens to the ground when there’s too much of it. Between the two of them, they ought to have been able to keep a library dry.
+
+**First pump ES** Mirejaw sabe de agua. Direjaw sabe lo que le pasa al terreno cuando hay demasiada. Entre los dos deberían haber podido mantener seca una biblioteca.
+
+**After the water returns** Both pumps are working. / Las dos bombas funcionan.
+
+[Existing scenery](../src/prototype/rules.js) includes an exterior relief pump, interior pump props at (600, 780) and (350, 1250), a submerged shelf at (490, 1160), the flooded lower room and adjoining preservation hall. The exterior pump is a reference, not a third proposed activation. The dynamic water, functional pumps and shelf interaction are hypothetical. Before implementation settle whether the shelf matters, what happens if the player leaves, dies or arrives after clearance, and how to preserve older survey progress. Avoid a missable timed pickup. Check Neri’s restoration route, Keeper encounter, rescue and exit access, saves and both renderers.
+
+### Next review · Ironroot Highlands
+
+Keep the four existing drafts below visible for critique. Reconsider the action before polishing the prose. The Crown’s wages, industrial work, ogre households and portrait coins offer different points of entry. The same question applies later to occupation and reconstruction in Ashen Frontier and government in Dark Crown. These are possible themes, with no new mandates or established events.
 
 ## Ironroot Highlands · Where the crowns come from
 
@@ -367,11 +460,11 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 
 ### Player path and engineering constraints
 
-1. Bind the content to persisted quest IDs, regional IDs and site keys. Do not bind logic to localized titles. Reuse the existing quest definition, regional discoveries and guard rules. Only the four remaining first-pass surveys use an anchor and two alternatives. Display those separately, show all eligible names in details and expose their positions through existing map guidance. Never imply every landmark qualifies. Resolve names from current world state, including renamed sites and the hamlet doorway. Do not reveal undiscovered lore through map pins.
+1. Bind the content to persisted quest IDs, regional IDs and site keys. Do not bind logic to localized titles. Reuse the existing quest definition, regional discoveries and guard rules. The four anchor-plus-two surveys are historical first-pass proposals, pending regional decisions. Display those separately, show all eligible names in details and expose their positions through existing map guidance. Never imply every landmark qualifies. Resolve names from current world state, including renamed sites and the hamlet doorway. Do not reveal undiscovered lore through map pins.
 2. Except for the approved Reed Beast restriction, keep the original patrol eligibility and stop incrementing the counter at its target. For combined objectives only, recheck both conditions on kill and discovery, including the last kill after visiting. Cap displayed progress at target while the place is missing. Check every direct patrol payout path as well as checkQuests. Point to the required site when missing, then a valid remaining enemy or eligible alternative. No automated travel, per-frame route scans or new enemy checks. For surveys show required site plus alternatives, with an explicit remaining choice even when three optional sites have been visited. Treasury guidance follows courtyard, entrance, surviving defenders and uncollected quest caches, never death recovery. Never require a rematch just to read.
 3. Use existing Interact target selection. For plain landmarks open a dismissible inspection on deliberate input, with hazard and guard status first. Where a menu exists add one small **Read / Leer** action with the quest title. Where an exit, gate, journey or service acts immediately, keep its primary action and offer the reading at the nearest existing safe inspection point for that place. If none exists, add a small separate inspection target at the safe approach, outside the primary interaction radius, verified on both renderers. No automatic pause on approach, extra confirmation on ordinary travel or stealing combat, loot, tutorial or rescue input. Never make a transient NPC, loot object, spawned boss or one-use prompt the only reader. Preserve Back, focus, world input lock and language switching.
 4. Separate automatic discovery from reading in engine discovery, landmark interaction, siteDescription and announceLandmark. Leave needed short status feedback. Remove quest prose emission only at the appropriate payQuest call. Keep payment, companion mastery, events, tutorial gates and other notice priorities. Keep storyReadings reconstructible for existing paid Chronicle and discovered landmark entries. For those entries offer the revised reading in the journal under the same earned condition. New optional details stay on site unless already earned by that rule. Never mark an unread note as read or require saving a new collection. Keep Keeper access, existing private-room discoveries and reveal gates. No duplicate entry for the same prose.
-5. Support current [v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) saves. The old v4 tests are historical evidence. Do not change import support or touch historical backups. Prefer a single optional campaign objective edition marker set to 2 at fresh creation, retained through reload, backup, import and Succession. Existing campaigns without it keep original objective rules, counts, guidance and goal text for all quests, including untouched regions. Apply revised prose and quiet delivery to both editions. No retroactive new requirements, rewards or free completion. Paid stays paid, peace-closed stays closed, partial progress stays intact. Keep IDs, old discoveries and one-time flags. Verify compatibility with actual validator and recovery before using a marker. If it cannot safely round-trip, hold changed objectives until resolved. Never infer edition from hero level or build currently installed.
+5. Support current [v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) saves. The old v4 tests are historical evidence. Do not change import support or touch historical backups. There is no global objective-edition switch. Greenwood’s five-stop survey uses its own fresh-campaign marker. Unsafe Crossings keeps old counts and filters new credit by species across campaigns. Decide compatibility per changed objective before any further implementation. Apply revised prose and quiet delivery to both editions. No retroactive new requirements, rewards or free completion. Paid stays paid, peace-closed stays closed, partial progress stays intact. Keep IDs, old discoveries and one-time flags. Verify compatibility with actual validator and recovery before using a marker. If it cannot safely round-trip, hold changed objectives until resolved. Never infer edition from hero level or build currently installed.
 6. In Completed keep the title, passage and rewards readable without a tracking action. Present prior events as journal history. Use a scrollable detail view within the existing landscape menu if needed. Keep normal font sizes. Test EN and ES independently with the longest passages and live localized labels, including mixed-language fallbacks. No forced flavor text during the tutorial.
 
 ### Source and review map
@@ -385,4 +478,4 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 * Exercise all 20 entries with real objective events, wrong-region controls and reward deltas against the baseline. Test Greenwood’s unrestricted count and all five estate arrivals in varied order, both forged notices, remaining patrol and survey rules, duplicate/extra discoveries, pre-board credit and tracking. Exercise all four Treasury lockouts, pending guards, partial recovery, reentry, captain return and zero lost crowns. Check the night boundary, both travel sites without paying, convoy permutations and gate before/after each rescue.
 * Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Confirm no edits to XP, crowns, combat, progression thresholds or tutorial rewards. Keep the same nominal reward table even though objective timing may shift. Record actual effort and timing for later Phase II without setting new amounts.
 * Run focused quest, tutorial, archive, navigation, narration and save checks. Verify each proposed inspection is actually reachable without blocking primary actions. Test simultaneous completions, combat, travel, language switches, menu dismissal and reload for no duplicate narrative. Inspect phone landscape and desktop on Pixi and Canvas. Distinguish controlled fixtures from earned regional playthroughs and owner device acceptance.
-* Follow the five regions in the order above for the implementation pass. Reconcile #937 and affected current documentation with actual behavior at implementation. No Phase II allocation, merge, publication, PWA update or external testing authorized by this design.
+* Review Ironroot next. Keep undecided Marches work paused. Implement only approved designs. Reconcile #937 and affected current documentation with actual behavior at implementation. No Phase II allocation, merge, publication, PWA update or external testing authorized by this design.

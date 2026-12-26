@@ -633,7 +633,7 @@ Players can [export or restore a campaign](../README.md#saves-updates-and-diagno
 - [Playtest Audit](PLAYTEST_AUDIT.md) — *Dated record.* Examines playtest for source or design inconsistencies, recording dated findings and limits.
 - [Proportion Implementation Checkpoint](PROPORTION_IMPLEMENTATION_CHECKPOINT.md) — *Dated record.* Explains how proportion was to be integrated, with its checkpoint-specific implementation evidence.
 - **[Quest Announcement Requirements](QUEST_ANNOUNCEMENT_REQUIREMENTS.md)** — **Reference.** Requirements for readable in-game quest, objective and discovery notifications.
-- [Secondary Quests 2.0 · Phase I](SECONDARY_QUESTS_V2_PHASE_ONE.md) — *Design proposal, PR #1014.* Bilingual board passages, optional readings and objective rules across five regions, pending implementation.
+- [Secondary Quests 2.0 · Phase I](SECONDARY_QUESTS_V2_PHASE_ONE.md) — *Draft PR #1014.* Four Greenwood cards and two Marches notices implemented. [Marches alternatives and evidence](SECONDARY_QUESTS_V2_PHASE_ONE.md#marches-review-handoff) are parked. Ironroot is next for design review.
 - [Quest Interiors V082](QUEST_INTERIORS_V082.md) — *Dated record.* Describes quest interiors decisions, constraints or engineering observations from its original development checkpoint.
 - [Rogue First Phone Acceptance 20261028](ROGUE_FIRST_PHONE_ACCEPTANCE_20261028.md) — *Dated record.* First Rogue phone playtest findings and remaining device-specific defects.
 - **[Sprint](SPRINT.md)** — **Reference.** Historical dormant Sprint design and why it does not appear in normal player controls.
