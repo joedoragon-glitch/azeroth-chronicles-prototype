@@ -40,6 +40,14 @@ The owner divides development among ordinary ChatGPT Project chats and Work-mode
 
 **Report intake.** Work with the supplied report or screenshot. Check the recorded revision and the relevant code before inferring which profiling fields were available. Missing fields are unknown. The controlled Chromium readback in [#789](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/789) alone cannot establish the cause of a phone stall. Investigate independently, without requiring repeated reports, developer settings, unredacted saves or personal metadata. A report alone grants no approval to change gameplay, run broad suites, merge or deploy.
 
+## Gameplay artwork review
+
+Standing owner direction, 26 December 2026. Use **Pixi as the visual reference** and **Canvas for compatibility**. Judge world assets in their actual surroundings at **125% and 175% camera zoom**. Keep rendering resolution at **100%** for both zoom levels.
+
+- **Verify each capture.** Set resolution to 100% and Optimization Mode to Off in the test session. Auto resolution operates independently. At capture time confirm the active renderer, camera zoom, full world buffer dimensions (one backing pixel per CSS pixel), effective optimization off and no emergency degradation. A 1280 × 720 screenshot can hide a 960 × 540 buffer.
+- **Reject degraded or unverified samples.** Recapture before judging, revising or presenting artwork for approval. If verification fails, mark that view unverified. Use reduced-resolution images only for clearly labeled diagnostics. Keep renderer benchmarking separate from asset review.
+- **Show actual game size.** Use unscaled crops and match framing, zoom and lighting for comparisons. Identify renderer and zoom. Enlarged studies may supplement gameplay views. Preserve approved details and isolate any requested correction before changing the design.
+
 ## Visual and sound effects review — standing owner direction, 23 December 2026
 
 Apply this to **all future visual and sound effects work**, including noncombat effects. For combat, give ordinary monsters, guardians, Ringleaders, captains, bosses, TRUE forms, summons, Charmed units, pets, companions and playable heroes the same review standard. Preserve differences in power and frequency. A basic attack can be restrained and still deserve careful craft.
