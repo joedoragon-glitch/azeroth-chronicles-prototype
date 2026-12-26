@@ -204,7 +204,7 @@ const server = http.createServer((req, res) => {
         const write = Storage.prototype.setItem;
         window.failUpdateSave = true;
         Storage.prototype.setItem = function (key, value) {
-          if (window.failUpdateSave && key.startsWith('azeroth-v4-'))
+          if (window.failUpdateSave && key.startsWith('azeroth-v5-'))
             throw Error('storage unavailable');
           return write.call(this, key, value);
         };

@@ -1,8 +1,8 @@
 /* Browser storage adapter. The engine remains responsible for validating saves. */
 (function (root) {
   'use strict';
-  const profileKey = 'azeroth-v4-profile',
-    saveKey = (mode) => 'azeroth-v4-' + mode,
+  const profileKey = 'azeroth-v5-profile',
+    saveKey = (mode) => 'azeroth-v5-' + mode,
     checkpointKey = (mode) => saveKey(mode) + '-checkpoints-v1';
   const checkpointLimit = 1,
     checkpointIntervalMs = 60000,
@@ -28,19 +28,16 @@
         if (cached && cached.raw === raw) return cached.entries.slice();
         if (!raw || raw.length > checkpointMaxChars) return [];
         const value = JSON.parse(raw);
-        if (value?.version !== 1 || !Array.isArray(value.entries)) return [];
-        // Read historical three-entry bundles; new writes always retain one.
-        const entries = value.entries
-          .slice(0, 3)
-          .filter(
-            (entry) =>
-              entry &&
-              typeof entry.bytes === 'string' &&
-              entry.bytes.length <= checkpointMaxChars &&
-              Number.isFinite(entry.savedAt) &&
-              entry.savedAt >= 0 &&
-              entry.savedAt <= 8.64e15,
-          );
+        if (
+          value?.version !== 5 ||
+          value.snapshot?.version !== 5 ||
+          value.snapshot.mode !== mode ||
+          !Number.isFinite(value.savedAt) ||
+          value.savedAt < 0 ||
+          value.savedAt > 8.64e15
+        )
+          return [];
+        const entries = [{ savedAt: value.savedAt, bytes: JSON.stringify(value.snapshot) }];
         checkpointCache.set(mode, { raw, entries });
         return entries.slice();
       } catch (_) {
@@ -49,7 +46,7 @@
     }
     function restoreCandidate(bytes, mode) {
       const data = JSON.parse(bytes),
-        candidate = data?.version === 2 ? Campaign.migrate(data) : Campaign.restore(data);
+        candidate = Campaign.restore(data);
       if (candidate.s.mode !== mode) throw Error('Mismatched recovery mode');
       // Restoration can normalize runtime state. The resulting campaign must
       // itself serialize into a valid, reloadable save before it is offered.
@@ -76,19 +73,14 @@
       } catch (_) {
         return; // An invalid primary can never be promoted to a good checkpoint.
       }
-      const next = [{ bytes, savedAt: timestamp }, ...entries].slice(0, checkpointLimit);
-      // Cap both count and encoded size. Quota pressure sheds oldest backups
-      // first; a failed atomic setItem leaves the previous bundle untouched.
-      while (next.length) {
-        const bundle = JSON.stringify({ version: 1, entries: next });
-        if (bundle.length <= checkpointMaxChars) {
-          try {
-            storage.setItem(checkpointKey(mode), bundle);
-            checkpointCache.set(mode, { raw: bundle, entries: next.slice() });
-            return;
-          } catch (_) {}
-        }
-        next.pop();
+      // Embed validated JSON directly. Escaping a second copy wastes shared storage.
+      const bundle = '{"version":5,"savedAt":' + timestamp + ',"snapshot":' + bytes + '}';
+      if (bundle.length <= checkpointMaxChars) {
+        try {
+          storage.setItem(checkpointKey(mode), bundle);
+          checkpointCache.set(mode, { raw: bundle, entries: [{ bytes, savedAt: timestamp }] });
+          return;
+        } catch (_) {}
       }
       backupWarning = true;
     }
@@ -231,20 +223,6 @@
             source: 'original',
             savedAt: null,
           },
-          ...(mode === 'normal'
-            ? [
-                {
-                  bytes: storage.getItem('azeroth-chronicles-prototype-save-v2'),
-                  source: 'legacy',
-                  savedAt: null,
-                },
-                {
-                  bytes: storage.getItem('azeroth-v2-original-backup'),
-                  source: 'legacy',
-                  savedAt: null,
-                },
-              ]
-            : []),
         ];
       const options = [],
         seen = new Set();
@@ -279,18 +257,31 @@
       previews.clear();
       return candidate;
     }
-    function migrateLegacy() {
-      if (!canWrite()) return null;
+
+    // Retired namespaces are never read as campaigns. Reclaim space only by explicit request.
+    function retiredKeys() {
+      const keys = ['azeroth-chronicles-prototype-save-v2', 'azeroth-v2-original-backup'];
+      for (const mode of ['normal', 'nightmare', 'developer', 'arena'])
+        for (const suffix of [
+          '',
+          '-checkpoints-v1',
+          '-unreadable-backup',
+          '-latest-unreadable-backup',
+        ])
+          keys.push('azeroth-v4-' + mode + suffix);
       try {
-        const original = storage.getItem('azeroth-chronicles-prototype-save-v2');
-        if (!original) return null;
-        const candidate = Campaign.migrate(JSON.parse(original));
-        if (!storage.getItem('azeroth-v2-original-backup'))
-          storage.setItem('azeroth-v2-original-backup', original);
-        return candidate;
-      } catch (_) {
-        status('Legacy save retained unchanged. Import a valid export to migrate.');
-        return null;
+        return keys.filter((k) => storage.getItem(k) != null);
+      } catch {
+        return [];
+      }
+    }
+    function discardRetired() {
+      if (!canWrite() || typeof storage.removeItem !== 'function') return false;
+      try {
+        for (const key of retiredKeys()) storage.removeItem(key);
+        return true;
+      } catch {
+        return false;
       }
     }
     return {
@@ -298,7 +289,8 @@
       saveProfile,
       save,
       load,
-      migrateLegacy,
+      retiredKeys,
+      discardRetired,
       recoveryOptions,
       recover,
       loadFailed: (mode) => failedLoads.has(mode),
@@ -369,7 +361,7 @@
   // A frozen browser cannot run a rescue callback. Keep only a tiny,
   // device-local in-progress marker so the NEXT launch can relocate a valid
   // campaign save safely. The marker never contains a save or replaces one.
-  const recoveryMarkerKey = 'azeroth-active-play-recovery-v1';
+  const recoveryMarkerKey = 'azeroth-v5-active-play-recovery-v1';
   function createRestartGuard({ storage, Campaign, canWrite = () => true }) {
     function read() {
       try {
@@ -479,7 +471,7 @@
   }
 
   // Only small advice metadata lives in origin storage, never save copies.
-  const externalReminderKey = 'azeroth-external-backup-advice-v1';
+  const externalReminderKey = 'azeroth-v5-external-backup-advice-v1';
   function createBackupAdvisor({ storage, now = Date.now } = {}) {
     const memory = new Map();
     const modes = ['normal', 'nightmare', 'developer', 'arena'];
@@ -553,17 +545,15 @@
       },
     };
   }
-  // A manual export must be a reloadable v4 file, not just plausible JSON.
+  // A manual export must be a reloadable v5 file, not just plausible JSON.
   function prepareExternalExport(game, Campaign, date = new Date()) {
     if (!game?.snapshot || !Campaign?.validate || !Campaign?.restore)
       throw Error('Campaign export unavailable');
     const snapshot = game.snapshot();
     Campaign.validate(snapshot);
-    if (snapshot.version !== 4) throw Error('Unsupported export version');
+    if (snapshot.version !== 5) throw Error('Unsupported export version');
     const text = JSON.stringify(
       Campaign.exportSnapshot ? Campaign.exportSnapshot(snapshot) : snapshot,
-      null,
-      2,
     );
     const verified = Campaign.restore(JSON.parse(text));
     if (
@@ -584,7 +574,7 @@
       heroClass: verified.hero.class,
       level: verified.hero.level,
       filename:
-        'SIBDLP_' +
+        'SIBDLP_v5_' +
         safe(verified.s.mode) +
         '_' +
         safe(verified.hero.class) +

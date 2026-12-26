@@ -9,7 +9,7 @@ for (const language of ['en', 'es']) {
   const storage = new Map();
   const original = new Campaign('normal', 'mage', () => 0.5).snapshot();
   const savedCampaign = JSON.stringify(original);
-  storage.set('azeroth-v4-normal', savedCampaign);
+  storage.set('azeroth-v5-normal', savedCampaign);
   storage.set('azeroth-fps-v1', language === 'en' ? '60' : 'auto60');
   storage.set('azeroth-adaptive-frame-skip-v1', 'off');
   storage.set('azeroth-render-resolution-v1', '50');
@@ -40,7 +40,7 @@ for (const language of ['en', 'es']) {
   first.scope.Prototype.platform.select('desktop');
   assert.equal(first.scope.Prototype.platform.cameraZoom, 1.5);
   assert.equal(storage.get('azeroth-camera-v2'), '{"desktop":1.5,"phone":1.5}');
-  assert.equal(storage.get('azeroth-v4-normal'), savedCampaign, 'v4 campaign remains byte-for-byte untouched');
+  assert.equal(storage.get('azeroth-v5-normal'), savedCampaign, 'v5 campaign remains byte-for-byte untouched');
   assert.equal(storage.get('unrelated-device-preference'), 'keep-me');
   assert.equal(storage.get('azeroth-display-language-v1'), language);
 
@@ -67,7 +67,7 @@ for (const language of ['en', 'es']) {
   storage.set('azeroth-camera-v2', JSON.stringify({ desktop: 1, phone: 1.75 }));
   storage.set('azeroth-screen-v1', 'phone');
   // Simulate a clean previous shutdown, not the unrelated crash-rescue path.
-  storage.delete('azeroth-active-play-recovery-v1');
+  storage.delete('azeroth-v5-active-play-recovery-v1');
   const second = shell(language, 'paladin', { storage });
   assert.doesNotMatch(second.elements.get('startup-update-notice').textContent,
     language === 'en' ? /Performance settings updated/ : /rendimiento/i);
@@ -78,7 +78,7 @@ for (const language of ['en', 'es']) {
   assert.equal(second.scope.Prototype.platform.cameraZoom, 1.75);
   second.scope.Prototype.platform.select('desktop');
   assert.equal(second.scope.Prototype.platform.cameraZoom, 1);
-  assert.equal(storage.get('azeroth-v4-normal'), savedCampaign);
+  assert.equal(storage.get('azeroth-v5-normal'), savedCampaign);
   assert.equal(storage.get(migrationKey), 'applied');
 }
 
@@ -115,4 +115,4 @@ shell('en', 'paladin', { storage: partial });
 assert.equal(partial.get(migrationKey), 'applied');
 assert.equal(partial.get('azeroth-pixi-resolution-v1'), 'auto');
 
-console.log('PASS one-time settings migration, retry, recovery, v4 save safety and WebGL2 trial touch layout');
+console.log('PASS one-time settings migration, retry, recovery, v5 save safety and WebGL2 trial touch layout');

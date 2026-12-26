@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 25 December 2026 — Campaign v5 · #1007 / #1011
+
+The prototype changes save format once. Everyone starts over. Pre-v5 campaigns, checkpoints and exported backups are incompatible. No automatic conversion or erasure. Use the installed world generator and persist player changes, encounter state and progression. Do not ship a second world catalogue. This supersedes older compatibility requirements for this transition only. Future changes must retain compatible v5 saves or obtain a new owner decision.
+
 ## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 
 Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.

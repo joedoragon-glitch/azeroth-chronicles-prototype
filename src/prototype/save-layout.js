@@ -1,10 +1,21 @@
-/* Local v4 representation only. Public exports remain fully materialized.
-   A released layout is immutable. Never substitute the current world generator. */
+/* v5. Derive references lazily from the game generator, isolated from live RNG and progression. */
 (function (root) {
   'use strict';
-  const read =
-    typeof module !== 'undefined' ? require('./save-world-347.js') : root.PrototypeSaveWorld347;
-  const cache = new Map();
+  const fields =
+    'family species name icon form type level baseHp baseDamage maxHp damage gold xp home pack guard site stronghold strongholdResident variant shotRange shotSpeed projectileStyle ranged mini sideDungeon hybrid projectileSlow nightOnly mountedCrownRider crownTroop crownAncestry forcedRole roomGuard captain roomCaptain captainProfile captainMentor captainVisualIdol visualScale fieldCaptain'.split(
+      ' ',
+    );
+
+  const caches = new WeakMap();
+  const geometry = [
+    'roads',
+    'greenwoodRoutes',
+    'footpaths',
+    'bridgeApproaches',
+    'greenwoodRoadKinds',
+    'perimeters',
+    'crownIndustrialRoutes',
+  ];
   const defaults = {
     telegraph: null,
     motion: null,
@@ -17,18 +28,48 @@
   const json = JSON.stringify;
   const copy = (value) => JSON.parse(json(value));
   const spawn = (e) => json([e.species, e.form, e.type, e.home]);
-  function layout(id) {
-    if (!cache.has(id)) {
-      const base = read(id);
-      if (!base) return null;
-      const index = new Map();
-      base.enemies.forEach((e, i) => {
-        const key = spawn(e);
-        index.set(key, index.has(key) ? -1 : i);
-      });
-      cache.set(id, { base, index, props: base.props.map((p) => json(p)) });
+
+  function layout(C, id) {
+    if (
+      ![...C.data.regions, ...C.rules.sideDungeons, ...C.rules.supplyRooms].some(
+        (r) => r.id === id,
+      ) &&
+      !C.dungeonIds.includes(id)
+    )
+      return null;
+    let cache = caches.get(C);
+    if (!cache) {
+      const generator = new C('normal', 'mage', () => 0.2, { deferZone: true });
+      // Only retain one clean starting state. Discard generated runtime objects.
+      cache = { generator, seed: copy({ ...generator.s, zones: {} }), maps: new Map() };
+
+      caches.set(C, cache);
     }
-    return cache.get(id);
+    if (!cache.maps.has(id)) {
+      // Start each map from the same clean campaign regardless of visit order.
+      const g = cache.generator;
+      g.s = copy(cache.seed);
+      g.s.zone = id;
+      const z = g.zone(),
+        index = new Map();
+      for (const e of z.enemies) {
+        const key = spawn(e);
+        index.set(
+          key,
+          index.has(key)
+            ? null
+            : copy(
+                Object.fromEntries(fields.filter((k) => Object.hasOwn(e, k)).map((k) => [k, e[k]])),
+              ),
+        );
+      }
+      const props = new Map(z.props.map((p) => [p.id, json(p)]));
+      check(props.size === z.props.length);
+      const shapes = new Map(geometry.filter((k) => z[k]).map((k) => [k, json(z[k])]));
+      g.s.zones = {};
+      cache.maps.set(id, { props, index, shapes });
+    }
+    return cache.maps.get(id);
   }
   // Called only on a disposable, validated snapshot. Never edit live state.
   function clean(s) {
@@ -52,39 +93,44 @@
     }
     return s;
   }
-  function pack(s) {
+  function pack(s, C) {
     clean(s);
     for (const [id, z] of Object.entries(s.zones)) {
-      const def = layout(id);
+      const def = layout(C, id);
       if (!def || z.id !== id) continue;
-      const { base, index, props } = def;
-      const changes = [];
-      z.props.forEach((p, i) => {
-        if (json(p) !== props[i]) changes.push([i, p]);
-      });
-      const ref = { layout: 'world-347', zone: id, count: z.props.length, changes, geometry: [] };
+
+      const { index, props, shapes } = def;
+      const ids = z.props.map((p) => p.id),
+        live = new Set(ids);
+      if (live.size !== ids.length || ids.some((k) => typeof k !== 'string')) continue;
+      const changes = z.props.filter((p) => props.get(p.id) !== json(p));
+      const removed = [...props.keys()].filter((k) => !live.has(k));
+      const ref = { layout: 5, zone: id, removed, changes, geometry: [] };
+      const natural = [
+        ...[...props.keys()].filter((k) => live.has(k)),
+        ...ids.filter((k) => !props.has(k)),
+      ];
+      if (json(ids) !== json(natural)) ref.order = ids;
       if (json(ref).length >= json(z.props).length) continue;
       z.props = ref;
-      for (const key of Object.keys(base)) {
-        if (key === 'props' || key === 'enemies') continue;
-        if (json(z[key]) === json(base[key])) {
+      for (const [key, value] of shapes) {
+        if (json(z[key]) === value) {
           ref.geometry.push(key);
           delete z[key];
         }
       }
       for (const e of z.enemies) {
-        if (Object.hasOwn(e, 'spawn347')) throw Error('Reserved save field');
+        if (Object.hasOwn(e, 'generated')) throw Error('Reserved save field');
         for (const [k, value] of Object.entries(defaults))
           if (e[k] === value || (k === 'sequence' && Array.isArray(e[k]) && !e[k].length))
             delete e[k];
-        const i = index.get(spawn(e));
-        if (!(i >= 0)) continue;
-        const template = base.enemies[i];
+        const template = index.get(spawn(e));
+        if (!template) continue;
         // Preserve the difference between an absent field and an explicit override.
         if (Object.keys(template).some((k) => !Object.hasOwn(e, k))) continue;
         for (const [k, value] of Object.entries(template))
-          if (e[k] === value || (k === 'home' && json(e[k]) === json(value))) delete e[k];
-        e.spawn347 = i;
+          if (!['species', 'form', 'type', 'home'].includes(k) && e[k] === value) delete e[k];
+        e.generated = true;
       }
     }
     return s;
@@ -93,60 +139,55 @@
     if (!ok) throw Error('Invalid saved layout');
   }
   // Operate on the validator's private clone. Templates must never alias game objects.
-  function expand(s) {
+  function expand(s, C) {
     if (!s?.zones) return;
     check(Object.keys(s.zones).length <= 20);
     for (const [id, z] of Object.entries(s.zones)) {
       const ref = z.props;
-      if (Array.isArray(ref)) continue;
-      check(ref?.layout === 'world-347' && ref.zone === id && z.id === id);
-      const def = layout(id);
-      check(
-        def &&
-          Number.isInteger(ref.count) &&
-          ref.count >= 0 &&
-          ref.count <= 640 &&
-          Array.isArray(ref.changes) &&
-          ref.changes.length <= ref.count &&
-          Array.isArray(ref.geometry) &&
-          Array.isArray(z.enemies) &&
-          z.enemies.length <= 2000,
-      );
-      const { base } = def;
-      const props = base.props.slice(0, ref.count);
-      let previous = -1;
-      for (const [i, p] of ref.changes) {
-        check(
-          Number.isInteger(i) &&
-            i > previous &&
-            i < ref.count &&
-            i <= props.length &&
-            p &&
-            typeof p === 'object' &&
-            !Array.isArray(p),
-        );
-        props[i] = p;
-        previous = i;
+      if (Array.isArray(ref)) {
+        check(Array.isArray(z.enemies) && z.enemies.every((e) => !Object.hasOwn(e, 'generated')));
+        continue;
       }
-      check(props.length === ref.count);
-      z.props = copy(props);
+
+      check(ref?.layout === 5 && ref.zone === id && z.id === id);
+      for (const list of [ref.removed, ref.changes, ref.geometry])
+        check(Array.isArray(list) && list.length <= 640);
+      check(Array.isArray(z.enemies) && z.enemies.length <= 2000);
+      const def = layout(C, id);
+      check(def);
+      const { index, props, shapes } = def;
+      const remaining = new Map(props),
+        seen = new Set();
+      for (const k of ref.removed) {
+        check(typeof k === 'string' && !seen.has(k));
+        seen.add(k);
+        remaining.delete(k);
+      }
+      for (const p of ref.changes) {
+        check(typeof p?.id === 'string' && !seen.has(p.id));
+        seen.add(p.id);
+        remaining.set(p.id, json(p));
+      }
+      check(remaining.size <= 640);
+      const ids = ref.order === undefined ? [...remaining.keys()] : ref.order;
+      check(
+        Array.isArray(ids) && ids.length === remaining.size && new Set(ids).size === ids.length,
+      );
+      z.props = ids.map((k) => {
+        check(remaining.has(k));
+        return JSON.parse(remaining.get(k));
+      });
       for (const k of ref.geometry) {
-        check(
-          typeof k === 'string' &&
-            k !== 'props' &&
-            k !== 'enemies' &&
-            Object.hasOwn(base, k) &&
-            !Object.hasOwn(z, k),
-        );
-        z[k] = copy(base[k]);
+        check(shapes.has(k) && !Object.hasOwn(z, k));
+        z[k] = JSON.parse(shapes.get(k));
       }
       for (const e of z.enemies) {
-        if (Object.hasOwn(e, 'spawn347')) {
-          const i = e.spawn347;
-          check(Number.isInteger(i) && i >= 0 && i < base.enemies.length);
-          for (const [k, v] of Object.entries(base.enemies[i]))
+        if (Object.hasOwn(e, 'generated')) {
+          const template = index.get(spawn(e));
+          check(e.generated === true && template);
+          for (const [k, v] of Object.entries(template))
             if (!Object.hasOwn(e, k)) e[k] = v && typeof v === 'object' ? copy(v) : v;
-          delete e.spawn347;
+          delete e.generated;
         }
         for (const [k, v] of Object.entries(defaults))
           if (!Object.hasOwn(e, k)) e[k] = k === 'sequence' ? [] : v;

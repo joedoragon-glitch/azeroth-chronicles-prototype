@@ -22,7 +22,7 @@
   // An explicit menu choice opts this session in without changing campaign startup.
   let developerEnabled = preferDeveloper;
   // Quiet fourth-class release. Register before profile/load/save validation,
-  // New Game and Succession; v4 storage keys and original classes stay intact.
+  // New Game and Succession; v5 uses independent campaign slots.
   Campaign.enableRoguePlaytest();
   const optimizationKey = 'azeroth-optimization-mode-v1';
   const graphicsGuard =
@@ -2698,7 +2698,7 @@
   }
   // Live game shell only. Standalone Campaign fixtures remain independent.
   // Bind once after each actual playable Campaign has been created/restored.
-  // Both isolated RNG streams resume from the same v4 save state.
+  // Both isolated RNG streams resume from the same v5 save state.
   function activateLiveCritical(candidate) {
     if (!candidate) return candidate;
     // Cosmetic capture nicknames follow the current interface language.
@@ -2726,20 +2726,8 @@
   let loaded = combatDiagnosticsEnabled
     ? load('arena')
     : (preferDeveloper && load('developer')) || load(profile.activeMode);
-  if (!loaded) {
-    game =
-      combatDiagnosticsEnabled ||
-      persistence.loadFailed(profile.activeMode) ||
-      persistence.exists('normal') ||
-      persistence.exists('nightmare')
-        ? null
-        : persistence.migrateLegacy();
-    if (game) {
-      game = activateLiveCritical(game);
-      loaded = true;
-      persistence.writeCandidate(game);
-    } else game = activateLiveCritical(new Campaign());
-  }
+  if (!loaded) game = activateLiveCritical(new Campaign());
+  let retiredSaves = persistence.retiredKeys().length > 0;
   startupEvent('save-load-finished', {
     loaded,
     canWrite: writerGuard.canWrite(),
@@ -2991,6 +2979,7 @@
           getOptimizationMode: () => false,
           getAtmosphericParticles: () => !pixiQuality.preset && pixiQuality.particles,
           getDiagnosticRecording: () => rendererDiagnosticActive,
+          isLoading: () => !!sceneTransition || titleLoading,
           onLoadingStage: (phase, info) => startup?.loading?.(phase, info),
           // Terrain tiles are one part of the work. Keep counts in the report.
           onFailure: (failure) => {
@@ -3040,10 +3029,10 @@
       };
       const check = () => {
         if (finished) return;
-        if (document.hidden || !focused) {
-          // Hidden/blurred preparation is already cancelled by the renderer
-          // guard. Do not leave an independent timer active in the background.
-          finish(false, document.hidden ? 'hidden' : 'blurred');
+        if (document.hidden) {
+          // Visibility cancels preparation. A blur alone (for example a
+          // system prompt) does not imply a renderer failure.
+          finish(false, 'hidden');
           return;
         }
         const current = graphicsProgressStamp();
@@ -3199,29 +3188,22 @@
         // Do not rebuild a GPU scene while the player is moving or enemies
         // could immediately engage. A recovery happens when the scene is
         // visible, idle and outside nearby danger.
-        canRecover: () => {
-          if (
-            !started ||
-            paused ||
-            menu ||
-            !focused ||
-            document.hidden ||
-            frameSkip.emergency ||
-            joy.x ||
-            joy.y ||
-            game.hero.order ||
-            game.hero.path?.length ||
-            game.s.projectiles?.length ||
-            keys.left ||
-            keys.right ||
-            keys.up ||
-            keys.down
-          )
-            return false;
-          return (game.zone()?.enemies || []).every(
-            (enemy) =>
-              enemy.hp <= 0 || Math.hypot(enemy.x - game.hero.x, enemy.y - game.hero.y) > 420,
-          );
+        canRecover: (stage) => {
+          // A ready upload still needs a safe reveal. Record the actual reason
+          // once at that boundary, never on every recovery eligibility poll.
+          let reason;
+          if (!started || sceneTransition) reason = 'entry-or-travel';
+          else if (document.hidden || !focused) reason = 'background';
+          else if (paused || menu || frameSkip.emergency) reason = 'paused-or-menu';
+          else if (joy.x || joy.y || game.hero.order || game.hero.path?.length ||
+                   keys.left || keys.right || keys.up || keys.down) reason = 'movement';
+          else if (game.s.projectiles?.length) reason = 'projectile';
+          else if ((game.zone()?.enemies || []).some(
+            (enemy) => enemy.hp > 0 && Math.hypot(enemy.x - game.hero.x, enemy.y - game.hero.y) <= 420,
+          )) reason = 'nearby-enemy';
+          if (reason && stage === 'reveal')
+            notePlaytestLifecycle('graphics-recovery-deferred', { reason });
+          return !reason;
         },
         showWebGL: () => {
           renderer.setRenderLayer('overlay');
@@ -3580,7 +3562,7 @@
       !game.s.challenge.gameOver
     );
   }
-  // Optional, campaign-local onboarding facts use the existing v4 discovery map.
+  // Optional, campaign-local onboarding facts use the existing v5 discovery map.
   // Old saves are deliberately not opted in. No lesson authorizes a gameplay action.
   const npePrefix = 'npe:v1:';
   let npeArrivalOwner = null;
@@ -3598,7 +3580,7 @@
       if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
   }
   // The reordered lessons are opt-in for deliberately created new adventures.
-  // Never hide previously available controls on an existing v4 save.
+  // Never hide previously available controls on an existing v5 save.
   function guidedRogueOpening() {
     return npeEnabled() && npeDone('guidedSequence') && game.hero.class === 'rogue' &&
       game.definition().id === 'vale' && !game.s.quests['quest-barracks']?.paid;
@@ -5396,13 +5378,19 @@
       cancelSceneTransition();
       return;
     }
-    if (!ticket.painted && drawReadyScene()) {
-      ticket.painted = true;
+    // Native admission has finished. Keep the interlude opaque until the
+    // terrain, actors and GPU are ready, then validate one actual draw.
+    if (!ticket.preparationStarted) {
+      ticket.preparationStarted = true;
       const gpuWarmup = prepareGpuForArrival();
       if (gpuWarmup) {
         ticket.gpuPreparing = true;
         void gpuWarmup.then((ready) => {
-          if (sceneTransition?.token !== token) return;
+          if (sceneTransition?.token !== token || ticket.campaign !== game) return;
+          if (document.hidden || !focused) {
+            ticket.gpuPreparing = ticket.preparationStarted = false;
+            return;
+          }
           if (!ready)
             graphicsController.webglFailed({
               type: 'arrival-preparation-failed',
@@ -5416,7 +5404,7 @@
       }
     }
     if (ticket.gpuPreparing) return;
-    if (!ticket.painted || !drawReadyScene()) {
+    if (!drawReadyScene()) {
       // Preserve committed progress. Leave a clear retryable interruption state
       // rather than showing a partially rendered world.
       $('scene-loading-text').classList.remove('loading-active');
@@ -5559,7 +5547,10 @@
         titleReminder
       : persistence.loadFailed(profile.activeMode)
         ? t('Saved adventure needs recovery', 'La partida requiere recuperación')
-        : '';
+        : retiredSaves
+          ? t('Older saves are incompatible. Start a new game. Manage old data in Saved Games & Backups.',
+              'Las partidas anteriores son incompatibles. Empieza una nueva. Gestiona los datos antiguos en Partidas y copias.')
+          : '';
     const importFeedback = $('title-import-feedback');
     importFeedback.hidden = !titleImportNotice || titleLoading;
     importFeedback.textContent = titleImportNotice
@@ -5593,6 +5584,8 @@
   }
   function showTitleScreen(reason = 'internal') {
     if (titleLoading) startup?.interrupt(reason);
+    graphicsController.interruptPreparation?.();
+    pixiGame.cancelArrival?.();
     if (started || titleLoading) notePlaytestLifecycle('return-to-title', { reason });
     titleBackupNotice = null;
     ++titleEpoch;
@@ -5661,7 +5654,8 @@
     let campaign = game;
     let entryAudioAttempted = false;
     const reveal = () => {
-      if (epoch !== titleEpoch || document.hidden || !writerGuard.canWrite() || campaign !== game) {
+      if (epoch !== titleEpoch) return;
+      if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
         titleLoading = false;
         refreshTitleScreen();
         return;
@@ -5677,12 +5671,8 @@
       campaign = game;
       if (menu) closeMenu();
       const finish = () => {
-        if (
-          epoch !== titleEpoch ||
-          document.hidden ||
-          !writerGuard.canWrite() ||
-          campaign !== game
-        ) {
+        if (epoch !== titleEpoch) return;
+        if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
           titleLoading = false;
           refreshTitleScreen();
           return;
@@ -5746,7 +5736,8 @@
         startupEvent('controls-ready', startupGraphics());
       };
       const paint = () => {
-        if (epoch !== titleEpoch || document.hidden || !writerGuard.canWrite()) {
+        if (epoch !== titleEpoch) return;
+        if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
           titleLoading = false;
           refreshTitleScreen();
           return;
@@ -5759,17 +5750,18 @@
             !writerGuard.canWrite()
           )
             return;
-          if (!drawReadyScene()) {
+          const drawPrepared = () => {
+            if (epoch !== titleEpoch || campaign !== game || document.hidden || !writerGuard.canWrite()) return;
+            if (drawReadyScene()) return requestAnimationFrame(finish);
             titleLoading = false;
             status('Unable to prepare the game scene. Canvas backup is available.');
             refreshTitleScreen();
-            return;
-          }
+          };
           startupEvent('arrival-start', startupGraphics());
           const gpuWarmup = prepareGpuForArrival();
           if (gpuWarmup)
             void gpuWarmup.then((ready) => {
-              if (epoch !== titleEpoch) return;
+              if (epoch !== titleEpoch || campaign !== game || document.hidden) return;
               startupEvent('arrival-settled', { ready: ready === true, ...startupGraphics() });
               if (!ready)
                 graphicsController.webglFailed({
@@ -5777,11 +5769,11 @@
                   stage: 'arrival-upload',
                   message: 'The GPU arrival scene could not be prepared',
                 });
-              requestAnimationFrame(finish);
+              drawPrepared();
             });
           else {
             startupEvent('arrival-settled', { ready: true, ...startupGraphics() });
-            requestAnimationFrame(finish);
+            drawPrepared();
           }
         };
         // The save supplies the actual zone/hero/party. Only after recovery
@@ -5887,6 +5879,23 @@
       'Saved Games & Backups',
       '',
       [
+        ...(retiredSaves ? [wide(action(
+          detail('Free space from older saves', 'Liberar espacio de partidas antiguas'),
+          () => {
+            if (!window.confirm(detail(
+              'Permanently delete all pre-v5 local runs and backups in every mode? Current v5 saves and exported files will stay.',
+              '¿Eliminar para siempre las partidas y copias locales anteriores a v5 de todos los modos? Se conservarán las partidas v5 y los archivos exportados.',
+            ))) return;
+            if (!persistence.discardRetired()) {
+              status(detail('Unable to clear older saves.', 'No se pudieron eliminar las partidas antiguas.'));
+              return;
+            }
+            retiredSaves = persistence.retiredKeys().length > 0;
+            titleSaveMenu();
+          },
+          detail('Incompatible with v5. Start a new game.', 'Incompatibles con v5. Empieza una nueva partida.'),
+          !writerGuard.canWrite(),
+        ))] : []),
         menuControls.section(es ? 'Tus partidas' : 'Your adventures'),
         ...modes.map((mode) => {
           const candidate = persistence.load(mode);
@@ -6323,7 +6332,6 @@
               checkpoint: 'Checkpoint',
               compatible: 'Compatible saved run',
               original: 'Preserved original',
-              legacy: 'Legacy saved run',
             }[option.source],
           ) +
             ' ' +
@@ -6810,7 +6818,7 @@
     );
   }
   // Opt-in, device-local, bounded samples. Never writes into campaign saves.
-  // Playtest evidence is deliberately separate from v4 campaign saves. The
+  // Playtest evidence is deliberately separate from v5 campaign saves. The
   // always-on journal is tiny; expensive per-Pixi-draw profiling stays opt-in.
   // Checkpoints survive a title transition or reload, not an arbitrary iOS
   // termination before the most recent successful local storage write.
@@ -6956,6 +6964,16 @@
     'preparationBakes',
     'predictiveBakes',
     'liveBakes',
+    'coveredDrawBakes',
+    'liveNpcBakes',
+    'liveEnemyBakes',
+    'liveSummonBakes',
+    'liveSceneryBakes',
+    'predictiveScans',
+    'predictiveCandidates',
+    'predictiveEmptyScans',
+    'predictiveBackoffSkips',
+    'predictiveCombatSkips',
     'predictiveCombatStops',
     'proceduralCacheHits',
     'sharedProceduralHits',
@@ -8328,7 +8346,16 @@
     try {
       if (file.size > 5 * 1024 * 1024) throw Error('too large');
       const data = JSON.parse(await file.text());
-      const candidate = data.version === 2 ? Campaign.migrate(data) : Campaign.restore(data);
+      if ([2, 3, 4].includes(data?.version)) {
+        back();
+        $('modal-description').textContent =
+          language === 'es'
+            ? 'Esta partida es anterior a v5. Empieza una nueva. Tu partida actual se conservó.'
+            : 'This save predates v5. Start a new game. Your current run was kept intact.';
+        e.target.value = '';
+        return;
+      }
+      const candidate = Campaign.restore(data);
       Campaign.validate(candidate.snapshot());
       if (candidate.s.mode === 'developer' && !developerEnabled)
         throw Error('Developer import disabled');
@@ -13567,19 +13594,6 @@
           ? persistence.load('arena')
           : ((preferDeveloper || game.s.mode === 'developer') && persistence.load('developer')) ||
             persistence.load(profile.activeMode);
-        if (
-          !refreshed &&
-          !combatDiagnosticsEnabled &&
-          !persistence.loadFailed(profile.activeMode) &&
-          !persistence.exists('normal') &&
-          !persistence.exists('nightmare')
-        ) {
-          refreshed = persistence.migrateLegacy();
-          if (refreshed) {
-            persistence.writeCandidate(refreshed);
-            profile.activeMode = refreshed.s.mode;
-          }
-        }
         if (refreshed) {
           game = activateLiveCritical(refreshed);
           if (game.s.mode === 'arena') {

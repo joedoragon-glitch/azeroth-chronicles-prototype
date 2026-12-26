@@ -1,5 +1,7 @@
 # Agent operating policy and dated repository context
 
+> **25 December 2026 · #1011 save boundary.** The owner approved a fresh start for v5. This supersedes earlier v4 retention and migration directives for the new format. Keep old data isolated until explicit cleanup. Protect v5 campaign continuity across compatible updates, including recovery and portable files. See [storage and recovery](docs/SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
+
 ## Prototype releases · owner decision of 22 December 2026
 
 Until the playable prototype is complete, explicit owner approval to merge a particular PR also authorizes publishing the resulting public development build. Check readiness, merge to main, let the release checks, offline build and Pages run, then verify the deployed revision. Record merge, publication and device uptake separately. If publishing fails, resume from the merged SHA. Never merge again just to retry. An explicit hold or merge-only instruction overrides the default. Use `[no-pages]` only for an intended publication hold. Draft preparation, passing tests and approval of another PR grant no release authority.

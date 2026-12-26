@@ -1,4 +1,4 @@
-/* Version-4 serialization, validation/repair and version-2 imports. Storage belongs to persistence.js. */
+/* Version-5 serialization, validation and restoration. Storage belongs to persistence.js. */
 (function (root) {
   'use strict';
   function install(
@@ -233,22 +233,22 @@
         return out;
       }
       static storageSnapshot(snapshot) {
-        return layout() ? layout().pack(snapshot) : snapshot;
+        return layout() ? layout().pack(snapshot, Campaign) : snapshot;
       }
       static exportSnapshot(snapshot) {
-        return layout() ? layout().clean(snapshot) : snapshot;
+        return Campaign.storageSnapshot(snapshot);
       }
       static validate(data) {
+        if (data?.version !== 5) throw Error('Unsupported campaign version');
         const s = clone(data);
-        layout()?.expand(s);
         if (
           !s ||
-          s.version !== 4 ||
           !['normal', 'nightmare', 'developer', 'arena'].includes(s.mode) ||
           !['adventure', 'awakening', 'peace'].includes(s.phase) ||
           !Object.hasOwn(classes, s.hero?.class)
         )
           throw Error('Invalid save');
+        layout()?.expand(s, Campaign);
         if (s.recallActive === undefined) s.recallActive = false;
         if (typeof s.recallActive !== 'boolean') throw Error('Invalid Recall order');
         if (s.recallActive) {
@@ -276,7 +276,7 @@
         validateName(s.hero.customArmorName);
         // Legacy v4 saves simply start with no collected Codices. Claimed
         // entries cannot be injected for other dungeons or overwritten by bad
-        // types; the original save version remains exactly 4.
+        // types; the campaign version is checked before reconstruction.
         s.criticalCodices ??= {};
         if (
           !s.criticalCodices ||
@@ -1579,7 +1579,7 @@
       }
       static restore(data, random = Math.random) {
         const s = Campaign.validate(data),
-          c = new Campaign(s.mode, s.hero.class, random);
+          c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
@@ -1652,7 +1652,6 @@
           }
         }
         if (c.s.awakeningAck === undefined) c.s.awakeningAck = c.s.phase !== 'awakening';
-        c.repairLegacyRescues();
         if (c.s.phase === 'awakening' && !c.s.awakeningLevel) c.s.awakeningLevel = c.hero.level + 2;
         c.s.projectiles = [];
         c.s.hazards = [];
@@ -1792,175 +1791,6 @@
         c.settleRangerRefund();
         return c;
       }
-      repairLegacyRescues() {
-        // Earlier v2 imports granted nine service unlocks without checking campaign progress.
-        if (!Array.isArray(this.s.legacyInventory) || this.s.legacyRescueAuditVersion === 1) return;
-        for (const id of [
-          'thorn',
-          'mire',
-          'ridge',
-          'warlord',
-          'citadel',
-          'crypt',
-          'mine',
-          'abyss',
-          'cindermaw',
-        ])
-          if (
-            this.s.rescued[id] &&
-            !this.s.normal[id] &&
-            !this.s.keys[id] &&
-            !this.s.statistics.events.some((e) => e.type === 'rescue' && e.family === id)
-          )
-            delete this.s.rescued[id];
-        this.s.legacyRescueAuditVersion = 1;
-      }
-      static migrate(old, random = Math.random) {
-        if (old?.version !== 2 || !old.player || !Object.hasOwn(classes, old.player.heroClass || 'paladin'))
-          throw Error('Unknown legacy save');
-        const c = new Campaign('normal', old.player.heroClass || 'paladin', random),
-          p = old.player,
-          h = c.hero;
-        c.s.mercyTime = 0;
-        for (const [a, b] of [
-          ['level', 'level'],
-          ['gold', 'gold'],
-          ['maxHp', 'maxHp'],
-          ['maxMp', 'maxMp'],
-          ['hp', 'hp'],
-          ['mp', 'mp'],
-          ['power', 'spellPower'],
-          ['armor', 'armor'],
-          ['speed', 'maxSpeed'],
-        ])
-          if (Number.isFinite(p[b]) && p[b] >= 0) h[a] = p[b];
-        h.xp = clamp(p.xp || 0, 0, 120 * h.level - 1);
-        h.skills = Array.from({ length: 8 }, (_, i) => clamp(p.spellLevels?.[i + 1] || 1, 1, 8));
-        if (h.class === 'ranger') {
-          h.rangerLevels = rangerLevelsFromPairs(h);
-          h.rangerRefundDue = 0; // Direct v2 imports never purchased the retired v4 lesson.
-        }
-        h.talents = (old.talents || [0, 0, 0, 0]).map((v, i) => clamp(v, 0, talentMaxRanks[i]));
-        h.talentPoints = p.talentPoints || 0;
-        {
-          const delta = (h.talents[2] || 0) * (c.talentProfile().hp - 30);
-          if (delta) {
-            const missing = Math.max(0, h.maxHp - h.hp),
-              alive = h.hp > 0;
-            h.maxHp = Math.max(1, h.maxHp + delta);
-            h.hp = alive ? Math.max(1, h.maxHp - missing) : 0;
-          }
-        }
-        // Legacy v2 imports also predate passives; their copied HP is pre-bonus.
-        if (h.class === 'paladin') {
-          const missing = Math.max(0, h.maxHp - h.hp);
-          const alive = h.hp > 0;
-          h.maxHp += R.balance.classPassives.paladin.hpPerLevel * h.level;
-          h.hp = alive ? Math.max(1, h.maxHp - missing) : 0;
-        }
-        c.s.legacyRescueAuditVersion = 1;
-        for (const id of ['crypt', 'mine', 'abyss', 'citadel'])
-          if (old.dungeonCleared?.[id] === true) {
-            c.victory(id, 'normal');
-            c.s.keys[id] = true;
-            c.s.paid['clear:' + id] = true;
-            c.s.earlyRoll[id] = random() < 1 / 3;
-            if (c.s.earlyRoll[id]) c.s.pending[id] = { kind: 'dungeon', count: 1 };
-          }
-        if (old.bossDefeated === true) {
-          c.victory('darklord', 'normal');
-          c.s.keys.darklord = true;
-        }
-        if (old.squad?.units) {
-          c.s.party = old.squad.units.slice(0, 100).map((u) => {
-            const type = u.type === 'archer' ? 'archer' : 'soldier',
-              v = c.unit(type, 300, 400),
-              oldMax = Math.max(1, u.maxHp || v.maxHp),
-              ratio = clamp((u.hp || 0) / oldMax, 0, 1);
-            v.hp = Math.round(v.maxHp * ratio);
-            v.carry = u.carry || 0;
-            return v;
-          });
-          const active = Math.min(6, c.s.party.length);
-          c.s.expeditionRank =
-            active >= 6 ? 6 : active === 5 ? 5 : active === 4 ? 4 : active === 3 ? 2 : 1;
-          c.s.party.forEach((u, i) => (u.active = i < active));
-        }
-        const equipped = old.inventory?.[old.equipped],
-          weaponPower =
-            {
-              'Espada de Cruzado': 10,
-              'Bastón de Escarcha': 10,
-              'Arco de Exploradora': 10,
-              'Martillo del Juicio': 18,
-              'Arma de la Frontera': 40,
-              'Arma de las Cumbres': 70,
-            }[equipped] || 0;
-        h.legacyWeaponPower = weaponPower;
-        h.legacyWeaponName = equipped || '';
-        h.power = Math.max(0, h.power - h.talents[0] * 8 - weaponPower);
-        h.speed = Math.max(50, h.speed - h.talents[3] * 40);
-        h.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
-        h.legacyPotions = [];
-        const legacyRegion = (region, x = 0) =>
-          dungeonIds.includes(region)
-            ? region
-            : x >= 2800
-              ? 'crown'
-              : x >= 1800
-                ? 'frontier'
-                : 'vale';
-        for (const b of old.squad?.buildings || []) {
-          const region = legacyRegion(b.region, b.wx),
-            previous = c.s.zone;
-          c.s.zone = region;
-          const z = c.zone(),
-            i = c.regionIndex(),
-            point = c.safe(
-              D.towns[i][0] + 200 + (z.buildings.length % 3) * 90,
-              D.towns[i][1] + 200,
-            );
-          z.buildings.push({
-            id: 'legacy-barracks-' + c.s.nextId++,
-            ...point,
-            progress: clamp(b.progress || 0, 0, 4),
-            queue: clamp(b.queue || 0, 0, 4),
-            queueType: null,
-            kind: 'barracks',
-            name: 'Barracks',
-            theme: region,
-            icon: '🏗️',
-            full: true,
-            upgradeProgress: 4,
-            upgradePaid: true,
-          });
-          c.s.zone = previous;
-        }
-        if (old.squad) {
-          for (const [region, nodeId] of [
-            ['vale', 'wood'],
-            ['highlands', 'ore'],
-            ['crown', 'crystal'],
-          ]) {
-            c.s.zone = region;
-            const zone = c.zone(),
-              savedNode = old.squad.nodes?.find((n) => n.id === nodeId);
-            zone.nodes[0].legacyCapacity = Math.min(900, Math.max(0, savedNode?.amount || 0));
-            zone.nodes[0].amount = zone.nodes[0].legacyCapacity;
-          }
-          c.s.zone = 'vale';
-        }
-        const origin = legacyRegion(old.activeRegion, p.wx);
-        c.normalizeManaProgression(true);
-        c.enter(origin);
-        c.s.legacyInventory = clone(old.inventory || []);
-        c.autoEquipBestWeapon();
-        c.s.legacyQuests = clone(old.quest || {});
-        c.refreshNPCs();
-        c.say('Legacy progression preserved. New regions and quests await.');
-        Campaign.validate(c.snapshot());
-        return c;
-      }
     }
     for (const name of Object.getOwnPropertyNames(Save.prototype))
       if (name !== 'constructor')
@@ -1969,7 +1799,7 @@
           name,
           Object.getOwnPropertyDescriptor(Save.prototype, name),
         );
-    for (const name of ['validate', 'restore', 'migrate', 'storageSnapshot', 'exportSnapshot'])
+    for (const name of ['validate', 'restore', 'storageSnapshot', 'exportSnapshot'])
       Object.defineProperty(Campaign, name, Object.getOwnPropertyDescriptor(Save, name));
   }
   const api = { install };

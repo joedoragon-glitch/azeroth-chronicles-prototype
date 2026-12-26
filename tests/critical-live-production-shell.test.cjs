@@ -23,9 +23,9 @@ for (const lang of ['en','es']) {
   assert.equal(enemy.chance,.2);
   assert.notEqual(g.s.criticalStreams.world,start.world);
   const snap=g.snapshot();
-  assert.equal(snap.version,4);
+  assert.equal(snap.version,5);
   assert.deepEqual(snap.criticalStreams,g.s.criticalStreams);
-  storage.set('azeroth-v4-normal',JSON.stringify(snap));
+  storage.set('azeroth-v5-normal',JSON.stringify(snap));
   const resumed=shell(lang,'paladin',{storage}).scope.Prototype.game;
   assert(resumed._criticalPartyNative?.enabled&&resumed._criticalWorldNative?.enabled);
   assert.deepEqual(resumed.s.criticalStreams,snap.criticalStreams,
@@ -41,4 +41,4 @@ assert(fresh._criticalPartyNative?.enabled&&fresh._criticalWorldNative?.enabled,
   'new player run has active criticals');
 assert.equal(Campaign.prototype._criticalPartyNative,undefined,
   'live shell must not patch isolated Campaign tests globally');
-console.log('PASS live production Party/World critical sessions, Level 3, v4 RNG resume and fresh starts');
+console.log('PASS live production Party/World critical sessions, Level 3, v5 RNG resume and fresh starts');

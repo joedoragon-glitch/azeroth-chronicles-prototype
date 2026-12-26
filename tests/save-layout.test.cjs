@@ -23,10 +23,10 @@ function session() {
 function checkLayout(game) {
   const snapshot = game.snapshot();
   const expected = L.clean(clone(snapshot));
-  const packed = L.pack(clone(snapshot));
+  const packed = L.pack(clone(snapshot), C);
   const raw = JSON.stringify(packed);
   const expanded = JSON.parse(raw);
-  L.expand(expanded);
+  L.expand(expanded, C);
   assert.deepEqual(expanded, expected);
   assert.deepEqual(C.validate(packed), C.validate(expected));
   assert.deepEqual(
@@ -46,7 +46,7 @@ for (const { id } of [
 assert.equal(Object.keys(dev.s.zones).length, 19);
 const packed = checkLayout(dev);
 assert(JSON.stringify(packed).length < JSON.stringify(dev.snapshot()).length * 0.55);
-assert.equal(packed.zones.vale.props.layout, 'world-347');
+assert.equal(packed.zones.vale.props.layout, 5);
 const altered = clone(packed);
 altered.zones.vale.props.layout = 'future';
 assert.throws(() => C.restore(altered));
@@ -54,7 +54,7 @@ const bad = clone(packed);
 bad.zones.vale.props.changes = [[9999, {}]];
 assert.throws(() => C.restore(bad));
 const invalid = clone(packed);
-invalid.zones.vale.enemies[0].spawn347 = 99999;
+invalid.zones.vale.enemies[0].generated = 99999;
 assert.throws(() => C.restore(invalid));
 const normal = new C('normal', 'mage', () => 0.8);
 const z = normal.zone();
@@ -80,8 +80,7 @@ const restored = C.validate(local);
 restored.zones.vale.props[1].x += 90;
 assert.equal(C.validate(local).zones.vale.props[1].x, z.props[1].x);
 const exported = JSON.parse(P.prepareExternalExport(normal, C).text);
-assert(Array.isArray(exported.zones.vale.props));
-assert(exported.zones.vale.enemies.every((e) => !Object.hasOwn(e, 'spawn347')));
+assert.equal(exported.zones.vale.props.layout, 5);
 assert(C.restore(exported));
 const nightmare = new C('nightmare', 'ranger', () => 0.2, { succession: true });
 checkLayout(nightmare);
@@ -106,5 +105,5 @@ for (const game of [dev, normal, nightmare]) {
   assert.equal(session().load(mode).hero.gold, game.hero.gold - 1);
 }
 console.log(
-  'PASS frozen layout round trips, exceptions, identities, exports, shared capacity and recovery',
+  'PASS generated layout round trips, exceptions, identities, exports, shared capacity and recovery',
 );

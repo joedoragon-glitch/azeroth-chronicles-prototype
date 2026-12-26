@@ -56,7 +56,7 @@ function startup({ online = true, controller = true, waiting = false,
     assert.equal(a.elements.get('startup-update').hidden, false);
     assert.equal(a.elements.get('title-screen').hidden, true);
     assert.equal(a.elements.get('title-continue').disabled, true);
-    const saved = a.storage.get('azeroth-v4-normal');
+    const saved = a.storage.get('azeroth-v5-normal');
     await flush();
     assert.equal(a.updates, 1, 'one freshness check before title');
     assert.equal(a.elements.get('startup-update').hidden, true);
@@ -69,19 +69,19 @@ function startup({ online = true, controller = true, waiting = false,
     for (const fn of a.documentEvents.visibilitychange || []) fn();
     await flush();
     assert.equal(a.updates, 1, 'focus, online and visible do not check for updates');
-    assert.equal(a.storage.get('azeroth-v4-normal'), saved, 'no save rewritten');
+    assert.equal(a.storage.get('azeroth-v5-normal'), saved, 'no save rewritten');
   }
   // The old menu must never be exposed while the new worker is waiting.
   {
     const a = startup({ waiting: true });
-    const saved = a.storage.get('azeroth-v4-normal');
+    const saved = a.storage.get('azeroth-v5-normal');
     await flush();
     assert.equal(a.updates, 0, 'a ready update needs no network');
     assert.deepEqual(a.messages, ['SKIP_WAITING']);
     assert.equal(a.elements.get('startup-update').hidden, false);
     assert.equal(a.elements.get('title-screen').hidden, true);
     assert.equal(a.scope.Prototype.started, false);
-    assert.equal(a.storage.get('azeroth-v4-normal'), saved);
+    assert.equal(a.storage.get('azeroth-v5-normal'), saved);
     a.controllerChange();
     a.controllerChange();
     assert.equal(a.reloads, 1, 'coherent new shell reloads once');
@@ -201,10 +201,10 @@ function startup({ online = true, controller = true, waiting = false,
       (element) => element.className === 'language-welcome-choices',
     );
     assert.equal(choices.children.length, 2);
-    const saved = storage.get('azeroth-v4-normal');
+    const saved = storage.get('azeroth-v5-normal');
     choices.children[1].click();
     assert.equal(storage.get('azeroth-display-language-v1'), 'es');
-    assert.equal(storage.get('azeroth-v4-normal'), saved, 'language does not rewrite save');
+    assert.equal(storage.get('azeroth-v5-normal'), saved, 'language does not rewrite save');
     assert.equal(welcome.hidden, true);
     assert.equal(a.elements.get('title-screen').hidden, false);
     a.elements.get('title-help').click();

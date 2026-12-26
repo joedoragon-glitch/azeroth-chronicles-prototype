@@ -215,7 +215,7 @@ for (const language of ['en', 'es']) {
   assert.equal(s.Prototype.frameSkip.enabled, true);
   assert.equal(storage.get(s.PrototypeRuntime.frameSkipPreferenceKey), 'on');
 
-  assert(!writes.some((key) => key.startsWith('azeroth-v4-')), 'device settings write no campaign saves');
+  assert(!writes.some((key) => key.startsWith('azeroth-v5-')), 'device settings write no campaign saves');
   back();
   title('Settings', 'Ajustes');
   click(t('Playtest tools', 'Herramientas de prueba'));
@@ -324,7 +324,7 @@ for (const language of ['en', 'es']) {
   // each persists the small audio profile, none serializes the campaign.
   assert.equal(writes.filter((key) => key === s.PrototypePersistence.profileKey).length, 22,
     'every audio adjustment persists its own profile change');
-  assert.equal(writes.filter((key) => key === 'azeroth-v4-normal').length, 0,
+  assert.equal(writes.filter((key) => key === 'azeroth-v5-normal').length, 0,
     'sound sliders and mute must not trigger full-campaign saves');
   storage.set = originalSet;
   back();
@@ -580,12 +580,12 @@ for (const language of ['en', 'es']) {
   g.xp(g.xpRequired() - g.hero.xp);
   s.Prototype.updateHUD();
   assert(panel.classList.contains('tutorial-highlight'), 'another point renews the reminder');
-  const pending = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', save]]) });
+  const pending = shell(language, 'paladin', { storage: new Map([['azeroth-v5-normal', save]]) });
   pending.scope.Prototype.updateHUD();
   assert(pending.elements.get('menu-button').classList.contains('tutorial-highlight'));
   const legacy = JSON.parse(save);
   delete legacy.discovered['npe:v1:talentPending'];
-  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', JSON.stringify(legacy)]]) });
+  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v5-normal', JSON.stringify(legacy)]]) });
   assert(!restored.elements.get('menu-button').classList.contains('tutorial-highlight'), 'old saved level does not replay the first-level event');
 }
 console.log(
@@ -619,8 +619,8 @@ console.log(
   assert(heroButton && !heroButton.disabled, 'Paladin class button remains accessible');
   heroButton.click();
   assert.equal(playtest.scope.Prototype.game.s.mode, 'arena');
-  assert(shared.has('azeroth-v4-arena'), 'diagnostic run uses its own v4 save');
-  assert.equal(JSON.parse(shared.get('azeroth-v4-profile')).activeMode, 'normal',
+  assert(shared.has('azeroth-v5-arena'), 'diagnostic run uses its own v5 save');
+  assert.equal(JSON.parse(shared.get('azeroth-v5-profile')).activeMode, 'normal',
     'diagnostic autosaves never hijack the ordinary profile');
   const resumed = shell('en', 'paladin', { storage: shared, location: diagnosticLocation });
   assert.equal(resumed.scope.Prototype.game.s.mode, 'arena',

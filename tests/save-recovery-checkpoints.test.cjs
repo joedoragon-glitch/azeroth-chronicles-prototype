@@ -38,7 +38,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert(f.p.save(f.g, {}));
   }
   assert.deepEqual(
-    f.bundle().entries.map((e) => JSON.parse(e.bytes).hero.gold),
+    [f.bundle().snapshot.hero.gold],
     [5],
     'Only the most recent preceding durable checkpoint remains',
   );
@@ -82,20 +82,18 @@ for (const mode of ['normal', 'nightmare']) {
 // Invalid, incompatible and other-mode entries are skipped, not repaired by guessing.
 {
   const f = fixture();
-  const valid = f.bundle().entries[0];
-  f.values.set(
-    P.checkpointKey('normal'),
-    JSON.stringify({
-      version: 1,
-      entries: [
-        { savedAt: valid.savedAt, bytes: '{bad' },
-        { savedAt: valid.savedAt, bytes: JSON.stringify(new C('nightmare').snapshot()) },
-        valid,
-      ],
-    }),
-  );
+  const valid = f.bundle();
   f.values.delete(P.saveKey('normal'));
   const p = P.create({ storage: f.storage, Campaign: C });
+  for (const bad of [
+    '{bad',
+    JSON.stringify({ ...valid, snapshot: new C('nightmare').snapshot() }),
+    JSON.stringify({ ...valid, snapshot: { version: 4 } }),
+  ]) {
+    f.values.set(P.checkpointKey('normal'), bad);
+    assert.deepEqual(p.recoveryOptions('normal'), []);
+  }
+  f.values.set(P.checkpointKey('normal'), JSON.stringify(valid));
   assert.equal(p.load('normal'), null);
   assert(p.loadFailed('normal'), 'A missing primary with recovery data opens recovery');
   const options = p.recoveryOptions('normal');
@@ -111,7 +109,7 @@ for (const mode of ['normal', 'nightmare']) {
   f.g.hero.gold = 2;
   assert(f.p.save(f.g, {}));
   assert.equal(
-    f.bundle().entries[0].savedAt,
+    f.bundle().savedAt,
     1699999999000,
     'A backwards device clock does not freeze future checkpoint rotation',
   );
@@ -126,7 +124,6 @@ for (const mode of ['normal', 'nightmare']) {
     now: () => clock,
     Campaign: {
       validate: C.validate,
-      migrate: C.migrate,
       restore(...args) {
         restores++;
         return C.restore(...args);
@@ -143,20 +140,6 @@ for (const mode of ['normal', 'nightmare']) {
   assert.equal(restores, 0, 'Ordinary validated autosaves never restore another Campaign');
   assert.equal(p.recoveryOptions('normal').length, 1);
   assert.equal(restores, 1, 'Candidate worlds are built only for explicit bounded inspection');
-}
-// An existing, documented v2 migration can rescue a misplaced old-format primary.
-{
-  const values = new Map([
-    [P.saveKey('normal'), JSON.stringify({ version: 2, player: { heroClass: 'mage', gold: 246 } })],
-  ]);
-  const storage = { getItem: (k) => values.get(k), setItem: (k, v) => values.set(k, v) };
-  const p = P.create({ storage, Campaign: C });
-  assert.equal(p.load('normal'), null);
-  const option = p.recoveryOptions('normal')[0];
-  assert.equal(option.source, 'compatible');
-  assert.equal(p.recover('normal', option.id).hero.gold, 246);
-  assert.equal(JSON.parse(values.get(P.saveKey('normal'))).version, 4);
-  assert.equal(JSON.parse(values.get(P.saveKey('normal') + '-unreadable-backup')).version, 2);
 }
 // Stale previews, non-owners and interrupted writes retain the original primary.
 for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
@@ -198,29 +181,34 @@ for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
   };
   const p = P.create({ storage, Campaign: C, now: () => 1700000180000 });
   const g = p.load('normal');
-  limit = JSON.stringify({ version: 1, entries: [f.bundle().entries[0]] }).length + 100;
+  limit = JSON.stringify(f.bundle()).length + 100;
   g.hero.gold = 42;
   assert(p.writeCandidate(g));
-  assert.equal(f.bundle().entries.length, 1, 'Quota pressure trims older entries first');
+  const beforeFailure = f.bundle();
   limit = 0;
   g.hero.gold = 43;
   assert(p.writeCandidate(g), 'An unavailable optional backup cannot prevent saving');
   assert.equal(JSON.parse(f.values.get(P.saveKey('normal'))).hero.gold, 43);
-  assert.equal(f.bundle().entries.length, 1, 'Failed bundle replacement preserves its old bytes');
+  assert.deepEqual(f.bundle(), beforeFailure, 'Failed bundle replacement preserves its old bytes');
 }
 // A capacity refusal must never spend the only fallback on a speculative retry.
 {
   const f = fixture();
-  const key = P.saveKey('normal'), checkpoint = P.checkpointKey('normal');
-  const before = f.values.get(key), backup = f.values.get(checkpoint);
-  const p = P.create({ Campaign: C, storage: {
-    getItem: f.storage.getItem,
-    removeItem: k => f.values.delete(k),
-    setItem(k, v) {
-      if (k === key && f.values.has(checkpoint)) throw Error('quota');
-      f.storage.setItem(k, v);
+  const key = P.saveKey('normal'),
+    checkpoint = P.checkpointKey('normal');
+  const before = f.values.get(key),
+    backup = f.values.get(checkpoint);
+  const p = P.create({
+    Campaign: C,
+    storage: {
+      getItem: f.storage.getItem,
+      removeItem: (k) => f.values.delete(k),
+      setItem(k, v) {
+        if (k === key && f.values.has(checkpoint)) throw Error('quota');
+        f.storage.setItem(k, v);
+      },
     },
-  } });
+  });
   f.g.hero.gold = 987;
   assert.equal(p.save(f.g, {}), false);
   assert.equal(f.values.get(key), before);
@@ -308,10 +296,10 @@ for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
   const bundle = f.bundle();
   assert.equal(P.checkpointLimit, 1);
   assert.equal(P.checkpointMaxChars, 2000000);
-  assert.equal(bundle.entries.length, 1);
-  assert(bundle.entries[0].bytes.length > 500000);
+  assert.equal(bundle.version, 5);
+  assert(JSON.stringify(bundle.snapshot).length > 500000);
   assert(f.values.get(P.checkpointKey('normal')).length <= P.checkpointMaxChars);
-  assert.equal(JSON.parse(bundle.entries[0].bytes).hero.gold, startingGold);
+  assert.equal(bundle.snapshot.hero.gold, startingGold);
 }
 // A schema-valid oversized envelope stays savable while backup size remains bounded.
 {
@@ -363,7 +351,10 @@ for (const language of ['en', 'es']) {
   f.values.delete(P.saveKey('normal'));
   const app = shell('en', 'mage', { storage: f.values, seedSave: false });
   app.elements.get('title-saves').click();
-  app.elements.get('modal-actions').children.find((b) => b.textContent === 'Try recovery').click();
+  app.elements
+    .get('modal-actions')
+    .children.find((b) => b.textContent === 'Try recovery')
+    .click();
   assert.equal(app.elements.get('modal-title').textContent, 'Saved run could not be opened');
   assert(
     app.elements.get('modal-actions').children.find((b) => b.textContent === 'Export original save')
@@ -387,5 +378,5 @@ for (const language of ['en', 'es']) {
   assert.equal(values.get(P.saveKey('normal') + '-unreadable-backup'), original);
 }
 console.log(
-  'PASS bounded rotation, throttling, mode isolation, validated migration/recovery, quota and stale-write safety, bilingual preview/cancel/accept',
+  'PASS bounded rotation, throttling, mode isolation, validated loading/recovery, quota and stale-write safety, bilingual preview/cancel/accept',
 );

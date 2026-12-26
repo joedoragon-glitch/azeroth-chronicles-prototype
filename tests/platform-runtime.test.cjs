@@ -88,7 +88,7 @@ assert.equal(
 console.log('PASS independent desktop/phone camera preferences, reload and invalid-data fallback');
 
 // Adaptive menu density resolves from CSS viewport geometry, not Retina pixels.
-// Settings persist independently of v4 campaign saves; effective Auto is cached.
+// Settings persist independently of v5 campaign saves; effective Auto is cached.
 assert.equal(P.resolveMenuDensity({ mode: 'phone', width: 844, height: 390 }), 'compact');
 assert.equal(P.resolveMenuDensity({ mode: 'phone', width: 900, height: 600 }), 'standard');
 assert.equal(
@@ -170,16 +170,16 @@ assert.equal(restored.hero.gold, 317);
 // Existing Greenwood migration adds the save-time Vale trail label marker to
 // the restored campaign. Compare against the same production restore boundary,
 // rather than falsely requiring the pre-migration live instance to be identical.
-const expectedRestored = C.restore(game.snapshot(), () => 0.9);
+const expectedRestored = C.restore(require("../src/prototype/save-layout").clean(game.snapshot()), () => 0.9);
 assert.equal(
   restored.s.zones.vale.greenwoodTrailTextVersion,
   1,
-  'v4 restore applies the current authored Vale trail label migration',
+  'v5 restore applies the current authored Vale trail label migration',
 );
 assert.deepEqual(
   restored.snapshot(),
   expectedRestored.snapshot(),
-  'v4 save reload remains equivalent after the current source-aware migrations',
+  'v5 save reload remains equivalent after the current source-aware migrations',
 );
 assert(store.exists('normal'));
 assert(!store.exists('nightmare'));
@@ -200,13 +200,13 @@ const blocked = Store.create({
 });
 assert.equal(blocked.save(game, profile), false);
 assert(messages.at(-1).includes('Export'));
-assert.equal(blocked.migrateLegacy(), null);
+assert.equal(blocked.migrateLegacy, undefined);
 items.set('azeroth-v2-original-backup', 'older original');
 items.set('azeroth-chronicles-prototype-save-v2', '{broken');
-assert.equal(store.migrateLegacy(), null);
+assert.equal(store.migrateLegacy, undefined);
 assert.equal(items.get('azeroth-v2-original-backup'), 'older original');
 console.log(
-  'PASS platform-independent v4 saves, independent modes, corrupt-save retention and storage failures',
+  'PASS platform-independent v5 saves, independent modes, corrupt-save retention and storage failures',
 );
 
 let clock = 0,

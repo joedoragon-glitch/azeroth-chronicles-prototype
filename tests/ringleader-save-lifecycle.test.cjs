@@ -106,7 +106,7 @@ for (let wave = 1; wave <= 984; wave++) {
   if (wave === 984) {
     Campaign.validate(game.snapshot());
     afterLimit = zone.enemies.length;
-    assert(persistence.save(game, {}), 'v4 persistence succeeds after the formerly failing wave');
+    assert(persistence.save(game, {}), 'v5 persistence succeeds after the formerly failing wave');
   }
 }
 assert(beforeLimit < 64 && afterLimit < 64, 'population stays bounded across 984 genuine waves');
@@ -117,7 +117,7 @@ assert([...initialIds].every((id) => zone.enemies.some((enemy) => enemy.id === i
 const durable = JSON.parse(storage.get(Persistence.saveKey('normal')));
 assert.equal(durable.zones.vale.enemies.length, afterLimit);
 assert.equal(durable.statistics.kills, game.s.statistics.kills);
-assert(Campaign.restore(durable, () => 0.2), 'the latest durable v4 primary reloads');
+assert(Campaign.restore(durable, () => 0.2), 'the latest durable v5 primary reloads');
 
 function verifyGuardAndNight(zoneId, species, guard) {
   const c = new Campaign('normal', 'paladin', () => 0.2);
@@ -199,7 +199,7 @@ assert(!one.s.pending[oneMembers[0].species]);
 assert(!oneZone.enemies.some((enemy) => enemy.id === solo.id));
 assert(oneMembers.every((enemy) => oneZone.enemies.some((present) => present.id === enemy.id)));
 Campaign.validate(one.snapshot());
-// A real pre-fix v4 save could validly contain 1,999 actors, most of them
+// A synthetic stress save contains 1,999 actors, most of them
 // paid/generated corpses. Reconstruct that legacy payload shape with native
 // enemy records and verify the next ordinary cohort is pruned *before* spawn,
 // not merely after its defeat. Never rewrite the old durable save to achieve it.
@@ -253,8 +253,8 @@ Campaign.validate(one.snapshot());
       removeItem: (k) => storage.delete(k),
     },
   });
-  assert(adapter.save(current, {}), 'old valid v4 session remains saveable during its new cohort');
+  assert(adapter.save(current, {}), 'near-cap v5 session remains saveable during its new cohort');
 }
 console.log(
-  'PASS #634 native 984-wave bound, pre-fix legacy near-cap recovery, live-reference protection, original packs, rewards, dungeon/night leaders and v4 save/restore',
+  'PASS #634 native 984-wave bound, synthetic near-cap recovery, live-reference protection, original packs, rewards, dungeon/night leaders and v5 save/restore',
 );

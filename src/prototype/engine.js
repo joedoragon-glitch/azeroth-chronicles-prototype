@@ -128,7 +128,7 @@
         };
       }
       this.s = {
-        version: 4,
+        version: 5,
         mode,
         phase: 'adventure',
         clock: 0,
@@ -272,7 +272,8 @@
           unit.y = 1170;
         });
       }
-      this.zone();
+      // Restoration installs validated zones immediately. Avoid building a disposable starting map.
+      if (!options.deferZone) this.zone();
     }
     get hero() {
       return this.s.hero;

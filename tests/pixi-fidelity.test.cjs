@@ -88,6 +88,7 @@ const facingOptions = [];
 let prepareRegistrations = 0,
   holdGpuUpload = false,
   resolveGpuUpload = null;
+let syntheticClock = null, loadYields = 0;
 let holdWarmFrames = false,
   deferredWarmFrame = null;
 let currentActorTextures = new Set(),
@@ -105,6 +106,8 @@ function canvas() {
     getContext(type) {
       if (type !== '2d') return null;
       return {
+        set ink(value) { surface.ink = value; },
+        set shift(value) { surface.shift = value; },
         setTransform(ratio) {
           this.ratio = ratio;
         },
@@ -113,11 +116,18 @@ function canvas() {
         clearRect() {},
         drawImage(...args) {
           if (args.length === 3) backgroundCopies++;
+          if (args.length === 9) {
+            surface.ink = args[0].ink;
+            surface.shift = args[0].shift;
+          }
         },
         getImageData() {
           const data = new Uint8ClampedArray(surface.width * surface.height * 4);
-          const x = Math.floor(surface.width / 2),
+          // Simulate different transparent spacing with the same visible
+          // pixel sequence, bounds and fingerprint in a finished crop.
+          const x = Math.floor(surface.width / 2) + (surface.width === 5 && surface.shift ? 1 : 0),
             y = Math.floor(surface.height * 0.8);
+          data[(y * surface.width + x) * 4] = surface.ink || 0;
           data[(y * surface.width + x) * 4 + 3] = 255;
           return { data };
         },
@@ -214,11 +224,15 @@ const textureFrom = (image) => ({
     if (releaseSource) destroyedProcedural++;
   },
 });
+// Give the mock painter distinct pixels for the distinct scenery used by
+// upload and eviction tests. Explicit inks exercise whole-image equality.
+const sceneryInks = new Map();
 const runtime = {
   Campaign: { rules: { terrain: [] }, data: { regions: [{ id: 'vale' }, { id: 'highlands' }] } },
   PIXI: {
     Application,
     PrepareSystem: class PrepareSystem {},
+    PrepareBase: { uploadsPerFrame: 4 },
     extensions: {
       add() {
         prepareRegistrations++;
@@ -253,7 +267,19 @@ const runtime = {
   },
   PrototypeSprites: { timeMs: () => 1000 },
   PrototypeVisuals: {
-    draw() {},
+    draw(ctx, entity) {
+      if (entity.renderKind === 'prop') {
+        if (!sceneryInks.has(entity.id)) sceneryInks.set(entity.id, sceneryInks.size % 240 + 1);
+        ctx.ink = entity.testInk ?? sceneryInks.get(entity.id);
+        ctx.shift = entity.testShift;
+      }
+      if (entity.renderKind === 'building')
+        ctx.ink = Math.floor(entity.progress) + (entity.full ? 10 : 0);
+      // Model one changed pixel for each distinct combat pose.
+      if (entity.species === 'orc')
+        ctx.ink = (entity.rangedAim ? 1 : 0) + (entity.frenzy ? 2 : 0) +
+          (entity.form === 'ringleader' ? 4 : 0);
+    },
     atmosphereMotes: Visuals.atmosphereMotes,
     barracksVisualState: Visuals.barracksVisualState,
     terrainMotionLines: () => [],
@@ -316,10 +342,7 @@ const runtime = {
       syncLiquidMotion() {},
       setVignette() {},
       draw() {
-        if (syntheticSceneDelayMs > 0) {
-          const until = Date.now() + syntheticSceneDelayMs;
-          while (Date.now() < until) {} // Deliberate short test-only stage delay.
-        }
+        if (syntheticSceneDelayMs > 0) syntheticClock += syntheticSceneDelayMs;
         if (failSceneDraw)
           throw Error(
             failSceneDraw === 'context' ? 'WebGL context lost' : 'Synthetic Pixi scene draw error',
@@ -340,7 +363,9 @@ vm.runInNewContext(
   {
     window: runtime,
     document: mockDocument,
+    performance: { now: () => syntheticClock == null ? Date.now() : (syntheticClock += 0.2) },
     requestAnimationFrame: (done) => {
+      if (syntheticClock != null) loadYields++;
       if (holdWarmFrames) deferredWarmFrame = done;
       else done();
     },
@@ -529,7 +554,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   );
   const regionMote = moteFrames[0].motes[0];
   assert(
-    regionMote.x >= -40 && regionMote.x <= 912 / 1.5 + 40,
+    // The artist adds two independent horizontal drifts of up to 6 and 10.
+    regionMote.x >= -56 && regionMote.x <= 912 / 1.5 + 56,
     'motes originate in the Canvas logical viewport, not the pixel backing',
   );
   gpu.activate();
@@ -733,13 +759,15 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   );
   assert.equal(
     coldReady.proceduralGpuPrepared,
-    48,
-    'all 48 fresh procedural sources are offered to Pixi GPU preparation',
+    25,
+    '24 individual carts and one identical monster image are uploaded',
   );
   assert(
     coldReady.cachedTerrainZones.includes('vale'),
     'terrain is also cached before the scene is revealed',
   );
+  assert.equal(coldReady.sharedMonsterRevisions, 23);
+  assert.equal(coldReady.proceduralTextures, 25);
   coldCrowdGpu.activate();
   game.hero.x -= 625;
   coldCrowdGpu.draw();
@@ -763,7 +791,17 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     coldCrowdGpu.status().proceduralCacheHits > 48,
     'cold and warm visible draws must hit the prepared texture cache',
   );
+  const crowd = () => frames.at(-1).filter((a) => a.key.startsWith('enemy:cold-west-'));
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 1);
+  game.enemies[1].frenzy = true;
+  coldCrowdGpu.draw();
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 2, 'one pixel separates textures');
+  game.enemies.shift();
+  coldCrowdGpu.draw();
+  assert.equal(crowd().length, 23, 'removing the original actor preserves its shared image');
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 2);
   coldCrowdGpu.release();
+  assert.equal(coldCrowdGpu.status().sharedMonsterRevisions, 0);
   // #783 R1: reproduce the reported *scene shape* at night in Greenwood.
   // This is a Pixi/Canvas mock, not a real Safari GPU/CPU timing benchmark.
   // The historical #481 westward crowd above remains an independent control.
@@ -929,8 +967,10 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert(Number.isFinite(newTrace.phaseMs.proceduralRegisterMs));
   assert(Number.isFinite(newTrace.phaseMs.actorCandidatesMs));
   assert(Number.isFinite(newTrace.phaseMs.actorSubmitMs));
+  syntheticClock = 0;
   syntheticSceneDelayMs = 18;
   const syntheticStall = valeNightGpu.draw();
+  syntheticClock = null;
   syntheticSceneDelayMs = 0;
   assert(syntheticStall.phaseMs.scene >= 15,
     'opt-in timings expose a deliberate 18ms Pixi scene submission stall');
@@ -1079,6 +1119,73 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     'warm frames preserve sharing without rebaking the two actors',
   );
   sharedGpu.release();
+
+  // Unknown scenery with distinct IDs uses the normal painter. A one-pixel
+  // change splits the texture even when the structure name stays the same.
+  game.props = [250, 250, 251, 250].map((testInk, i) => ({
+    id: 'regional-' + i, structure: 'future-crop', testInk, testShift: i === 3,
+    x: game.hero.x + i * 20, y: game.hero.y,
+  }));
+  const crops = runtime.PrototypePixiExperimental.create(gpuOptions);
+  assert(await crops.prepare());
+  const cropIds = () => frames.at(-1).filter((a) => a.key.startsWith('prop:regional-'))
+    .map((a) => a.textureId);
+  assert.equal(cropIds().length, 4);
+  assert.equal(cropIds()[0], cropIds()[1]);
+  assert.notEqual(cropIds()[1], cropIds()[2]);
+  assert.notEqual(cropIds()[0], cropIds()[3], 'matching fingerprints still require all pixels');
+  assert.equal(crops.status().sharedRegionalRevisions, 1);
+  assert.equal(crops.status().sharedMonsterRevisions, 0);
+  assert.equal(crops.status().proceduralGpuPrepared, 3);
+  assert.equal(crops.status().proceduralTextures, 3);
+  crops.activate();
+  const retained = cropIds()[0];
+  game.props.shift();
+  for (let i = 0; i < 20; i++) crops.draw();
+  assert.equal(cropIds()[0], retained);
+  assert.equal(crops.status().liveBakes, 0);
+  crops.release();
+
+  // #1006: identical IDs can describe different artwork in a different save.
+  // Direct Continue retains the same object. Mode-specific Continue loads a clone.
+  const campaign = (ink) => ({
+    ...game,
+    hero: { ...game.hero },
+    zone: () => ({
+      props: [ink, 240].map((testInk, i) => ({
+        id: 'same-id-' + i, structure: 'future-crop', testInk,
+        x: game.hero.x + i * 12, y: game.hero.y,
+      })),
+      enemies: [], buildings: [],
+    }),
+  });
+  let owner = campaign(241);
+  const switching = runtime.PrototypePixiExperimental.create({ ...gpuOptions, getGame: () => owner });
+  assert(await switching.prepare());
+  switching.activate();
+  const ids = () => frames.at(-1).filter((a) => a.key.startsWith('prop:same-id-'))
+    .map((a) => a.textureId);
+  const before = ids();
+  assert.equal(before.length, 2);
+  assert(await switching.warmArrival());
+  switching.draw();
+  assert.equal(switching.status().campaignRebinds, 0);
+  assert.equal(switching.status().proceduralBakes, 2);
+  for (const ink of [242, 242, 241, 242]) {
+    owner = campaign(ink);
+    assert(!switching.status().campaignBound);
+    assert(await switching.warmArrival());
+    switching.draw();
+    assert(switching.status().campaignBound);
+    assert.equal(switching.status().proceduralTextures, 2);
+    assert.equal(ids()[1], before[1], 'unchanged artwork survives the campaign switch');
+    assert.equal(switching.status().liveBakes, 0);
+  }
+  assert.notEqual(ids()[0], before[0], 'different pixels cannot reuse an old actor ID');
+  assert.equal(switching.status().proceduralGpuPrepared, 5);
+  assert.equal(switching.status().campaignTextureReuses, 5);
+  switching.release();
+  assert.equal(crops.status().sharedRegionalRevisions, 0);
   game.props = [];
   // A complete region is cached during readiness. Roaming and combat do
   // not trigger the retired idle camera-window painter or repeat native
@@ -1150,10 +1257,36 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   delete game.enemyRanged;
   combatGpu.release();
 
+  // Verify generic artwork added after preparation, with no asset registry edits.
+  let covered = true;
+  const late = runtime.PrototypePixiExperimental.create({ ...gpuOptions, isLoading: () => covered });
+  assert(await late.prepare());
+  late.activate();
+  game.props = [{ id: 'late-visible', x: game.hero.x + 5, y: game.hero.y, structure: 'cart' }];
+  late.draw();
+  assert.equal(late.status().coveredDrawBakes, 1);
+  assert.equal(late.status().liveBakes, 0);
+  covered = false;
+  game.props[0] = { ...game.props[0], id: 'replacement', structure: 'lumber-pile' };
+  late.draw();
+  late.draw();
+  assert.equal(late.status().liveBakes, 1);
+  assert.equal(late.status().liveSceneryBakes, 1);
+  assert.equal(late.status().recentLiveArtwork[0].art, 'lumber-pile');
+  late.release();
+  game.props = [];
   const optional = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert(await optional.prepare());
   optional.activate();
   optional.draw();
+  game.hero.x += 200;
+  optional.draw();
+  await idleCallback();
+  assert.equal(optional.status().predictiveEmptyScans, 1);
+  game.hero.x -= 200;
+  optional.draw();
+  assert.equal(optional.status().predictiveBackoffSkips, 1);
+  assert.equal(optional.status().predictiveScans, 1);
   game.props = Array.from({ length: 4 }, (_, i) => ({
     id: 'late-' + i, structure: 'lumber-pile', x: game.hero.x + 1100 + i, y: game.hero.y,
   }));
@@ -1169,6 +1302,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   deferredWarmFrame = null;
   await pending;
   assert.equal(optional.status().predictiveCombatStops, 1);
+  assert.equal(optional.status().predictiveScans, 2);
+  assert(optional.status().predictiveCandidates >= 4);
   assert.equal(optional.status().predictiveBakes, 2);
   assert(await optional.warmArrival(), 'mandatory work can finish in combat');
   assert.equal(optional.status().preparationBakes, 2);
@@ -1306,6 +1441,33 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   tinyGpu.draw();
   assert.equal(tinyGpu.status().active, true);
   assert(tinyGpu.status().proceduralBytes <= 800);
+  // Only an alias is visible while the tiny cache repeatedly evicts scenery.
+  const twins = ['original', 'copy'].map((id) => ({
+    id, species: 'orc', type: 'mob', x: game.hero.x + 10, y: game.hero.y, hp: 20, maxHp: 20,
+  }));
+  game.enemies = twins;
+  tinyGpu.draw();
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  const copyTexture = () => frames.at(-1).find((a) => a.key === 'enemy:copy').textureId;
+  const originalImage = copyTexture();
+  game.enemies = [twins[1]];
+  for (let i = 0; i < 16; i++) {
+    game.props[0].id = 'pressure-' + i;
+    tinyGpu.draw();
+    assert.equal(copyTexture(), originalImage);
+    assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  }
+  game.enemies = [];
+  for (let i = 0; i < 16; i++) {
+    game.props[0].id = 'away-' + i;
+    tinyGpu.draw();
+  }
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 0, 'eviction removes aliases');
+  game.enemies = twins;
+  tinyGpu.draw();
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  assert.equal(tinyGpu.status().active, true);
+  game.enemies = [];
   // A zone change must still clear retained old-zone assets.
   game.zoneId = 'highlands';
   tinyGpu.draw();
@@ -1314,7 +1476,41 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     'zone switching must preserve bounded art while reusing recent scenes',
   );
   tinyGpu.release();
-  // If iOS backgrounds the PWA during the short two-per-frame warmup,
+  // Controlled loading clock. Keep a real upload promise pending across
+  // slices to check both overlap and the final barrier before returning control.
+  const pipelineGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
+  game.zoneId = 'vale';
+  game.props = [];
+  assert(await pipelineGpu.prepare());
+  pipelineGpu.activate();
+  const previousBakes = pipelineGpu.status().preparationBakes;
+  const firstBatch = gpuUploadBatches.length;
+  game.props = Array.from({length: 48}, (_,i) => ({
+    id: 'pipeline-' + i, structure:'lumber-pile', x:game.hero.x + 610 + i, y:game.hero.y,
+  }));
+  syntheticClock = 0;
+  holdGpuUpload = true;
+  let revealed = false;
+  const waiting = pipelineGpu.warmArrival().then(ok => { revealed = true; return ok; });
+  for (let j=0; j<80 && !resolveGpuUpload; j++) await Promise.resolve();
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 8);
+  assert(gpuUploadBatches[firstBatch].length > 2 && gpuUploadBatches[firstBatch].length < 48);
+  for (let j=0; j<80; j++) await Promise.resolve();
+  assert.equal(pipelineGpu.status().preparationBakes - previousBakes, 48);
+  assert(loadYields > 0 && loadYields < 24);
+  assert.equal(revealed, false);
+  holdGpuUpload = false;
+  resolveGpuUpload();
+  resolveGpuUpload = null;
+  assert(await waiting);
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 4);
+  const submitted = gpuUploadBatches.slice(firstBatch).flat();
+  assert.equal(submitted.length, 48);
+  assert.equal(new Set(submitted).size, 48);
+  assert(await pipelineGpu.warmArrival());
+  assert.equal(gpuUploadBatches.slice(firstBatch).flat().length, 48, 'warm return skips submitted textures');
+  pipelineGpu.release();
+  // If iOS backgrounds the PWA during a loading slice,
   // the removed GPU scene may never be rebuilt by a stale async callback.
   resources.clear();
   currentActorTextures.clear();
@@ -1323,6 +1519,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     { id: 'fringe-a', x: game.hero.x - 580, y: game.hero.y, structure: 'lumber-pile' },
     { id: 'fringe-b', x: game.hero.x - 600, y: game.hero.y, structure: 'lumber-pile' },
   ];
+  // Force a yield on the small cancellation fixture.
+  game.props = Array.from({ length: 32 }, (_, i) => ({ ...game.props[0], id: 'cancel-' + i }));
   holdWarmFrames = true;
   const interruptedGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   const pendingWarm = interruptedGpu.prepare();
@@ -1330,9 +1528,11 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert.equal(
     typeof deferredWarmFrame,
     'function',
-    'two nearby procedural bakes yield before a trial can be revealed',
+    'the time budget yields before a trial can be revealed',
   );
   interruptedGpu.release();
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 4);
+  syntheticClock = null;
   const resumeFrame = deferredWarmFrame;
   holdWarmFrames = false;
   deferredWarmFrame = null;

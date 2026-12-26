@@ -207,11 +207,11 @@ console.log(
   process.exitCode = 1;
 });
 
-// External exports are validated v4 round trips with meaningful filenames.
+// External exports are validated v5 round trips with meaningful filenames.
 {
   const game = new C('nightmare', 'mage', () => 0.5);
   const prepared = P.prepareExternalExport(game, C, new Date('2026-11-03T12:34:00Z'));
-  assert.match(prepared.filename, /^SIBDLP_nightmare_mage_L1_2026-11-03-12-34.json$/);
+  assert.match(prepared.filename, /^SIBDLP_v5_nightmare_mage_L1_2026-11-03-12-34.json$/);
   assert.equal(C.restore(JSON.parse(prepared.text)).hero.class, 'mage');
   game.hero.cd[0] = Infinity;
   assert.throws(() => P.prepareExternalExport(game, C));
@@ -263,7 +263,7 @@ console.log(
     await Promise.resolve();
     await Promise.resolve();
     assert.equal(requests, 1);
-    assert.equal(app.storage.has('azeroth-v4-normal'), true);
+    assert.equal(app.storage.has('azeroth-v5-normal'), true);
   }
 })().catch((error) => {
   console.error(error);

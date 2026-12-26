@@ -1,17 +1,25 @@
 # Campaign storage and recovery
 
-## #1007 · compact v4 local saves · draft
+## Campaign v5 · #1007 and #1011
 
-The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) began copying the whole state tree. Every visited zone, new scene audit and recent combat record could grow both the primary and the previous-state backup. The phone warning was reproduced under a controlled shared quota. Actual phone usage remains unknown.
+The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) copied the entire state tree. New maps and diagnostics increased both primary and checkpoint size. Multiple modes compete for one origin quota. Simulated quota pressure reproduced the warning. The precise phone exception remains unverified.
 
-- The draft retains one checkpoint per mode, a 2,000,000-character encoded limit, the 60-second interval and old three-entry reads. Existing full v4 saves load directly. The next successful save writes compact local data. Old checkpoints can remain large until rotation. Never clear storage to accelerate conversion.
-- The primary uses the existing mode key. Atomic refusal keeps the old primary. Never remove the last checkpoint to retry. A rotation write failure leaves the previous bundle intact. A profile failure warns separately and does not reverse a committed save. Failed originals still need a separate archive before replacement. Keep writer locks and stale-tab checks.
-- `Campaign.snapshot()` stays materialized. For local writes, `save-layout.js` removes construction audits, retains rescue and boss-defeat history plus lifetime counters, and omits seven exact combat defaults. In-session diagnostics still see the live 400-event log. After reopening, ordinary combat details from earlier sessions are unavailable.
-- `save-world-347.js` is a frozen lookup table generated from authored game data, never from player saves. Its script loads before persistence. Each zone's props can reference that layout by revision, zone, length and indexed full exceptions. Changed arrays and novel objects survive. Omitted geometry must match exactly. Only uniquely matched enemy definitions qualify for a template. Actor IDs, reward state, timers, overrides and differences survive. Unmatched records stay explicit. Expansion uses independent objects before v4 validation. Never replace this table with a later generator. Add another revision if needed.
-- Manual JSON exports retain full scenery and enemies for portability. **Downgrade limit:** older clients cannot read compact local primaries. Before rollback, export each mode with a compatible build and keep copies outside browser storage. Never serve an older reader over compact saves without a forward-compatible reader or verified conversion. Check cached older tabs and offline upgrade before release.
-- #634 retires only spent, unreferenced generated Ringleaders before another cohort and after settlement. Keep authored and respawning actors, active cohorts, payouts, live references and surrender handling. Do not duplicate the overlapping part of #864 or assume its unrelated changes have landed.
+### Format boundary
 
-Focused checks include `save-layout`, `save-recovery-checkpoints`, `ringleader-save-lifecycle`, `migration`, `restart-recovery`, `critical-restart-recovery` and `campaign-domains` in tests. Simulation and shell checks do not establish physical device acceptance.
+The owner approved a fresh start on 25 December 2026. Only v5 loads. Ignore retired slots and restart markers, reject old exports before preview and never rewrite them. The old profile cannot unlock Nightmare or select an active v5 run. Old local campaigns still occupy space. Saved Games offers a confirmed, writer-only removal of known pre-v5 campaign keys across modes. It leaves unrelated settings, exported files and v5 slots alone. A rollback to v4 cannot open v5 files.
+
+### Data and update contract
+
+- The engine keeps full snapshots for simulation. Storage and external JSON share a compact representation. Validation checks the version and campaign header before reconstructing a private copy. External download preparation verifies a full restore.
+- Reuse the installed generator in an isolated Normal Mage campaign with fixed randomness. Cache reference data per visited map and discard its gameplay objects. Restore skips construction of a disposable starting map. No frozen definitions ship with the game.
+- Scenery records use prop IDs, removals, changed objects and exceptional ordering. Only identical route geometry is omitted. Enemy references use unique species, form, type and home matches. Preserve actual actor IDs, HP, timers, position, progression, loot state and deviations. Ambiguous or unmatched actors keep their definitions. Never respawn a missing actor from the reference list.
+- Keep campaign totals, rescues and boss-defeat records. Prior-session event detail and construction audits are omitted. #634 retires spent unreferenced generated Ringleaders while protecting live cohorts, authored actors, rewards and respawns.
+- Compatible generator edits must preserve reference identities and meanings. Check saves written by the preceding build before changing prop IDs, geometry, spawn homes or default stats. Missing actor references fail validation. Changes to omitted defaults affect reconstruction. Add explicit handling for such edits before shipping. A cache version bump alone never resets v5.
+- One previous validated checkpoint per mode, 60-second normal rotation, 2,000,000-character envelope limit. Embed the JSON directly. Do not delete the last fallback to retry a quota failure. Protect unreadable primaries and reject stale writers. Export before clearing site data.
+
+### Verification
+
+Run the Node suites for save-layout, save-recovery-checkpoints, persistence-safety, migration, restart-recovery, critical-restart-recovery, ringleader-save-lifecycle and campaign-domains. Check cold reconstruction in a new process, both interface languages and shared capacity. Device storage and installed PWA acceptance remain separate.
 
 ## Historical records · earlier settings and release instructions are superseded above
 

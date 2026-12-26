@@ -42,7 +42,7 @@ try {
     assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
     const restored = Campaign.restore(g.snapshot(), () => 0.9);
     assert.equal(restored.hero.class, 'rogue');
-    assert.equal(restored.s.version, 4, 'no new save schema');
+    assert.equal(restored.s.version, 5, 'no new save schema');
     assert.equal(JSON.stringify(g.snapshot()).includes('rogueCriticalLevels'), false);
   }
 
@@ -52,7 +52,7 @@ try {
   assert(g.talentProfile()?.power > 0);
   g.hero.talentPoints++;
   assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
-  // Succession class roster and v4 save validation now recognize the fourth class.
+  // Succession class roster and v5 save validation now recognize the fourth class.
   const s = new Campaign('normal', 'paladin', () => 0.9, { succession: true });
   assert.equal(Object.keys(Campaign.classes).length, 4);
   assert.equal(s.s.challenge.succession, true);
@@ -74,7 +74,7 @@ try {
     'Skill 5 placed music station must appear in real skill controls');
   assert(!/rogueCriticalMenu|rogueCriticalLevels/.test(app),
     'playable class does not turn developer critical intensity into a player setting');
-  console.log('PASS Rogue quiet public admission: normal URL, four classes, controls, v4 save, growth, Succession isolation');
+  console.log('PASS Rogue quiet public admission: normal URL, four classes, controls, v5 save, growth, Succession isolation');
 } finally {
   delete Campaign.classes.rogue;
   delete Campaign.talentProfiles.rogue;
