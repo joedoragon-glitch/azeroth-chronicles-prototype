@@ -6461,6 +6461,16 @@
   // Boss telegraphs stay readable, but idle gaps are short and basic attacks only interrupt sustained special pressure occasionally.
   // Sustained loss of fighting room is distinct from idle attack recovery.
   const companionRecall = { arrivalRadius: 100, formationRadius: 55, retreatDamageMultiplier: 0.5, durationSeconds: 5 };
+  // #1012: the midline role is approved. Reassess ALL measurements after
+  // Rogue balance and owner playtesting, including the smallest song radius.
+  const rogueFormation = {
+    preferred: 180, cohesion: 200, pursuit: 250, regroup: 160,
+    // Lateral and forward displacement, rotated with the travel heading.
+    // Pets share their role's seven lanes with Charmed and inherited troops.
+    melee: [[-45,60],[45,60],[-90,80],[90,80],[-125,35],[125,35],[0,80]],
+    ranged: [[-55,-45],[55,-45],[-85,-95],[85,-95],[-120,-70],[120,-70],[0,-105]],
+    meleeBand: [60,140], rangedBand: [60,150],
+  };
   const companionJudgment = {
     assessSeconds: 0.4,
     supportRadius: 260,
@@ -8100,6 +8110,7 @@
     resourceExpeditions: { durationCycles: 0.5 },
     dungeonCamp: { nearbyRadius: 300, builtRadius: 650 },
     companionJudgment,
+    rogueFormation,
     companionRecall,
     bossCadence,
     bossAreaGeometry,

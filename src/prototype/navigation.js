@@ -850,10 +850,12 @@
         return unsupportedPursuits.has(u);
       }
       companionPursuitRouteAllowed(u, path, stop = 0, target = null) {
-        const max = R.companionJudgment.maxAdvanceFromHero,
+        const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
+          max = R.companionJudgment.maxAdvanceFromHero,
           intercept = this.soldierInterceptRange(u, target),
           anchors = this.companionPursuitAnchors(u),
-          supported = p => intercept ? dist(p, this.hero) <= intercept :
+          supported = p => midline ? dist(p, this.hero) <= R.rogueFormation.pursuit :
+            intercept ? dist(p, this.hero) <= intercept :
             this.companionSupportDistance(u, p, anchors) <= max;
         return path.every((p, j) => {
           if (j < path.length - 1) return supported(p);

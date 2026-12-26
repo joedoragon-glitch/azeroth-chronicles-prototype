@@ -31,7 +31,7 @@
       !Array.isArray(startingCompanions) ||
       startingCompanions.length > 4 ||
       !startingCompanions.every((kind) => ['soldier', 'archer'].includes(kind)) ||
-      !['melee', 'ranged'].includes(formationRole)
+      !['melee', 'midline', 'ranged'].includes(formationRole)
     )
       throw Error('Incomplete hero class foundation');
     const saved = Object.freeze({
@@ -57,7 +57,7 @@
   // explicit admission; this alone grants no Charm, skills or class slot.
   defineClassFoundation('rogue', {
     startingCompanions: [],
-    formationRole: 'ranged',
+    formationRole: 'midline',
   });
 
   const talentMaxRanks = R.balance.disciplines.maxRanks;

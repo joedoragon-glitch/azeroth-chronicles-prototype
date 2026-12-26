@@ -524,33 +524,20 @@
           this.slowMovementFactor(u) *
           this.mireBogMovementFactor(u) *
           this.ashMovementFactor(u);
-        if (ranged && d < cfg.petRetreatRange) {
-          const reach = Math.min(cfg.petBasicRange, def.first.range, def.second.range);
+        const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
+          skillReach = Math.min(cfg.petBasicRange, def.first.range, def.second.range),
+          reach = !ranged ? cfg.petMeleeBasicRange :
+            midline && dist(this.hero, target) > R.rogueFormation.preferred + skillReach
+              ? cfg.petBasicRange : skillReach;
+        if ((ranged && d < cfg.petRetreatRange) || d > reach || !visible) {
+          const point = midline &&
+            this.rogueCombatPoint(u, target, living, reach, ranged ? cfg.petRetreatRange : 0);
           this.follow(
             u,
-            this.petCombatPoint(u, target, living, reach),
+            point || (ranged ? this.petCombatPoint(u, target, living, reach) : target),
             speed,
             dt,
-            cfg.petFollowStop,
-          );
-        } else if (
-          d > (ranged ? Math.min(cfg.petBasicRange, def.first.range, def.second.range) : cfg.petMeleeBasicRange) ||
-          !visible
-        ) {
-          // Pet-specific destination; shared navigation still owns collision and movement.
-          this.follow(
-            u,
-            ranged
-              ? this.petCombatPoint(
-                  u,
-                  target,
-                  living,
-                  Math.min(cfg.petBasicRange, def.first.range, def.second.range),
-                )
-              : target,
-            speed,
-            dt,
-            ranged ? cfg.petFollowStop : visible ? 55 : 0,
+            point ? this.rogueApproachStop(point, target, reach) : ranged ? cfg.petFollowStop : visible ? 55 : 0,
           );
         }
         // A shorter second skill must not suppress an otherwise usable first/basic.

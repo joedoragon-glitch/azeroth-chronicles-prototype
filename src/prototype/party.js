@@ -1286,6 +1286,21 @@
           });
         return hit;
       }
+      // A distant target is fine if it can be hit from a close position.
+      // Never extend the chase by bouncing support between party members.
+      rogueScreenTargets(u, targets, fieldRadius) {
+        const cfg = R.rogueFormation, reach = this.companionCombatReach(u);
+        let best = Infinity, choices = [];
+        for (const e of targets) {
+          const advance = dist(this.hero, e) - reach;
+          if (advance > cfg.pursuit) continue;
+          const tier = advance <= cfg.preferred ? 0 : advance <= cfg.cohesion ? 1 :
+            advance <= fieldRadius ? 2 : 3;
+          if (tier < best) { choices = []; best = tier; }
+          if (tier === best) choices.push(e);
+        }
+        return choices;
+      }
       // Guard can screen an active threat inside the ranged hero's firing
       // envelope. The extension is hero-centered, never chained via allies.
       soldierInterceptRange(u, target) {
@@ -1333,7 +1348,10 @@
             (u.hp / u.maxHp <= cfg.woundedFraction && nearby >= cfg.woundedThreatForce),
           ranged =
             u.type === 'archer' || (u.type === 'pet' && this.petDefinition(u)?.role === 'ranged'),
+          midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
           unsupported =
+            (midline && (dist(u, this.hero) > R.rogueFormation.pursuit ||
+              dist(target, this.hero) > R.rogueFormation.pursuit + this.companionCombatReach(u))) ||
             (dist(u, this.hero) > intercept &&
               this.companionSupportDistance(u, u) > cfg.maxAdvanceFromHero) ||
             this.companionPursuitDetour(u) ||
@@ -1369,7 +1387,8 @@
             ally.x + ((u.x - ally.x) / d) * 65,
             ally.y + ((u.y - ally.y) / d) * 65,
           );
-          points.push(point);
+          if (this.hero.class !== 'rogue' || dist(point, this.hero) <= R.rogueFormation.regroup)
+            points.push(point);
         }
         const score = (p) =>
           enemies
@@ -4017,7 +4036,19 @@
         this.event('squadRecall');
         return true;
       }
+      companyRanged(u) {
+        return u.type === 'archer' || (u.type === 'pet' && this.petDefinition(u)?.role === 'ranged');
+      }
       partyFormationOffset(u, living = this.activeLivingParty()) {
+        if (Campaign.classFoundationFor(this.hero.class)?.formationRole === 'midline') {
+          const ranged = this.companyRanged(u);
+          let lane = 0;
+          for (const ally of living) {
+            if (ally === u) break;
+            if (!ally.order && this.companyRanged(ally) === ranged) lane++;
+          }
+          return (ranged ? R.rogueFormation.ranged : R.rogueFormation.melee)[lane] || [0, 0];
+        }
         const rangedHero = Campaign.classFoundationFor(this.hero.class)?.formationRole === 'ranged';
         if (u.type === 'pet') {
           // Keep distinct mixed-pet lanes: melee pets screen a ranged hero and
@@ -4107,7 +4138,8 @@
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u);
-        return this.follow(u, this.partyFollowPoint(u, living), speed, dt, 45);
+        return this.follow(u, this.partyFollowPoint(u, living), speed, dt,
+          this.hero.class === 'rogue' ? 12 : 45);
       }
       soldierScreenTarget(u, targets, living, claimed) {
         const protectedUnits = [
@@ -4132,6 +4164,42 @@
                 dist(a, u) - dist(b, u),
             )[0] || null
         );
+      }
+      // Choose an attack position only when movement is needed. Keep a
+      // working shot, don't orbit a stationary enemy to perfect the spacing.
+      rogueCombatPoint(u, e, living, reach, retreat = 0) {
+        const cfg = R.rogueFormation, anchor = this.partyFollowPoint(u, living),
+          ranged = this.companyRanged(u), band = ranged ? cfg.rangedBand : cfg.meleeBand,
+          targetDistance = dist(this.hero, e),
+          side = this.partyFormationOffset(u, living)[0] < 0 ? -1 : 1,
+          bearing = Math.atan2(this.hero.y - e.y, this.hero.x - e.x),
+          inside = reach - 10;
+        if (ranged && dist(anchor, e) >= retreat + 10 && dist(anchor, e) <= inside &&
+            this.rangedLine(anchor, e)) return anchor;
+        // Start on the assigned flank. Prefer lateral retreat over backing
+        // through the company. Preserve each species' actual firing band.
+        const radius = Math.max(targetDistance - cfg.pursuit,
+          ranged ? Math.min(inside, Math.max(retreat + 15, targetDistance - band[0])) : inside);
+        if (radius > reach) return null;
+        const field = this.rogueMusicFields().reduce((n, f) => Math.min(n, f.radius), cfg.pursuit);
+        let best = null, cost = Infinity;
+        for (const turn of (ranged ? [2,-2,1,-1,0,3,-3,4] : [1,-1,0,2,-2])) {
+          const angle = bearing - side * turn * Math.PI / (ranged ? 4 : 6),
+            p = { x: e.x + radius * Math.cos(angle), y: e.y + radius * Math.sin(angle) },
+            d = dist(p, this.hero);
+          if (d > cfg.pursuit) continue;
+          const score = 3 * Math.max(0, d - band[1], band[0] - d) + dist(anchor, p) +
+            (d > field ? cfg.cohesion : 0) + (!ranged && !turn && d <= cfg.preferred ? 55 : 0);
+          if (score >= cost || this.blocked(p.x, p.y) ||
+              !(ranged ? this.rangedLine(p, e) : this.line(p, e))) continue;
+          best = p;
+          cost = score;
+        }
+        return best;
+      }
+      rogueApproachStop(point, target, reach) {
+        // At the pursuit boundary there may be less than six units to spare.
+        return Math.max(0, Math.min(6, reach - dist(point, target)));
       }
       archerCombatPoint(u, e, living) {
         const anchor = this.partyFollowPoint(u, living),
@@ -4212,6 +4280,9 @@
             visible = this.rangedLine(u, e),
             anchor = this.partyFollowPoint(u, living),
             retreat = monster?.retreat ?? 150;
+          const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
+            point = midline && (d < retreat || d > this.companionCombatReach(u) || !visible)
+              ? this.rogueCombatPoint(u, e, living, this.companionCombatReach(u), retreat) : null;
           if (d < retreat) {
             // A Charmed ranged creature can release its close-range native or
             // heritage skill while still retreating THIS frame. Otherwise short
@@ -4224,32 +4295,33 @@
               this.archerBasic(u, e, d);
             this.follow(
               u,
-              this.archerFallbackPoint(u, e, living),
+              point || this.archerFallbackPoint(u, e, living),
               this.companionRallyMoveSpeed(u, 270) *
                 eliteMove *
                 this.slowMovementFactor(u) *
                 this.mireBogMovementFactor(u) *
                 this.ashMovementFactor(u),
               dt,
-              35,
+              point ? 6 : 35,
             );
             return;
           }
           if (d > this.companionCombatReach(u) || !visible) {
             this.follow(
               u,
-              this.archerCombatPoint(u, e, living),
+              point || this.archerCombatPoint(u, e, living),
               this.companionRallyMoveSpeed(u, 260) *
                 eliteMove * this.charmedPursuitFactor(u, e) *
                 this.slowMovementFactor(u) *
                 this.mireBogMovementFactor(u) *
                 this.ashMovementFactor(u),
               dt,
-              35,
+              point ? this.rogueApproachStop(point, e, this.companionCombatReach(u)) : 35,
             );
             return;
           }
           if (
+            (!midline || dist(this.hero, u) > R.rogueFormation.cohesion) &&
             dist(u, anchor) > 70 &&
             dist(anchor, e) <= this.companionCombatReach(u) &&
             // Already in firing position. Do not step back into retreat range
@@ -4277,19 +4349,21 @@
         }
         if (u.type !== 'soldier') return;
         if (this.line(u, e) && dist(u, e) <= 185 && this.companionTrySkill(u, e)) return;
-        if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e))
+        if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e)) {
+          const point = this.hero.class === 'rogue' && !u.order && !this.s.recallActive &&
+            this.rogueCombatPoint(u, e, living, this.companionCombatReach(u));
           this.follow(
             u,
-            e,
+            point || e,
             this.companionRallyMoveSpeed(u, 250) *
               eliteMove * this.charmedPursuitFactor(u, e) *
               this.slowMovementFactor(u) *
               this.mireBogMovementFactor(u) *
               this.ashMovementFactor(u),
             dt,
-            this.line(u, e) ? 55 : 0,
+            point ? this.rogueApproachStop(point, e, this.companionCombatReach(u)) : this.line(u, e) ? 55 : 0,
           );
-        else if (u.cd <= 0) {
+        } else if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
           if (this.companionMeleeBasicDamage(u, e, criticalReceipt))
@@ -4367,6 +4441,16 @@
           }
         // Recall is a standing defensive order. Reaching formation never
         // silently authorizes companions to re-enter the previous fight.
+        const midline = this.hero.class === 'rogue',
+          fieldRadius = midline && context.engaged
+            ? this.rogueMusicFields().reduce((n, f) => Math.min(n, f.radius), R.rogueFormation.pursuit)
+            : 0;
+        const screen = (u, targets) => {
+          const local = midline ? this.rogueScreenTargets(u, targets, fieldRadius) : targets;
+          return u.type === 'soldier' || (midline && !this.companyRanged(u))
+            ? this.soldierScreenTarget(u, local, living, claimed)
+            : crowdTarget(u, local);
+        };
         const crowdTarget = (u, targets) =>
           targets
             .filter((e) => dist(u, e) < 620)
@@ -4708,9 +4792,7 @@
                 ];
                 if (adds.length) {
                   e =
-                    (u.type === 'soldier'
-                      ? this.soldierScreenTarget(u, adds, living, claimed)
-                      : crowdTarget(u, adds)) ||
+                    screen(u, adds) ||
                     adds
                       .slice()
                       .sort(
@@ -4728,11 +4810,7 @@
                   .slice()
                   .sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0] ||
                 null;
-            } else
-              e =
-                u.type === 'soldier'
-                  ? this.soldierScreenTarget(u, context.threats, living, claimed)
-                  : crowdTarget(u, context.threats);
+            } else e = screen(u, context.threats);
           }
           // An earlier companion may have dealt the fatal hit this tick.
           if (e?.hpTarget === 0) {

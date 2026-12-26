@@ -41,3 +41,20 @@ Candidate evidence update: exact runtime at b51e1da1 passed all 22 selected subs
 In Guard, a Soldier above the wounded threshold can intercept an engaged enemy visible within the Mage or Ranger's current basic attack range. The route must stay within that radius of the hero. An ally cannot extend this interception radius. A hero able to cover the Soldier with a clear shot counts as nearby support during interception.
 
 Ordinary pursuit still applies outside those conditions. Keep danger assessment, recovery time, failed-route handling, explicit orders, Recall and Focus. This changes neither the Soldier's melee reach nor the hero's damage or cooldowns. Verify with `tests/soldier-interception.test.cjs`, `tests/companion-regroup-resume.test.cjs` and `tests/companion-melee-basic-reach.test.cjs`.
+
+## #1012 • Rogue midline
+
+The Rogue plays forward of Mage and Ranger, with less commitment than Paladin. The role is approved. **All distances are provisional. Reassess after the Rogue balance pass and owner playtesting.** Review actual skill ranges, buff uptime, missed attacks and time spent regrouping in both open fights and cramped interiors. Change the tuning in `rules.js` under `rogueFormation` alongside the tests.
+
+Distances are world units from the Rogue. Travel slots rotate with her heading. Charmed creatures, pets and any existing troops share lanes by fighting role, skipping members on jobs. In order, paired slots use opposite sides.
+
+| Role | Forward displacement × lateral offset | Preferred combat distance |
+| --- | --- | --- |
+| Melee | +60 × ±45, +80 × ±90, +35 × ±125, +80 × 0 | 60–140 |
+| Ranged | −45 × ±55, −95 × ±85, −70 × ±120, −105 × 0 | 60–150 |
+
+- THREATS and ADDS favor enemies reachable while staying within 180, then 200, then inside the tightest live Skill 5 field when possible. Compare the required advance after accounting for each companion’s attack reach. A distant enemy may still be a good shot.
+- Aim for separate melee flanks and clear firing positions. Keep a working attack instead of constantly correcting spacing. Pursuit stops at 250, including detours. Ordinary regroup destinations stay within 160. Explicit TARGET and BOSS choices retain safety checks. Survival, Recall and work orders keep priority.
+- At current ranks the smallest normal radius is 220 and the smallest charged radius is 275. Terrain still matters. Most ally effects last until their original expiry after leaving. Skill 5 checks current coverage and can resume on re-entry. These measurements guide movement only. No performance, damage, cooldown, roster or save changes.
+
+Run `node tests/rogue-midline.test.cjs` for rotating slots, mixed pet and Charm combat, song exit and re-entry, tactical choices and pursuit boundaries.
