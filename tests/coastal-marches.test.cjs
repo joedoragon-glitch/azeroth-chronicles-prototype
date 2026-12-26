@@ -133,9 +133,11 @@ for (const seed of [0.13, 0.43, 0.73, 0.93]) {
   });
   const ferry = g.zone().npcs.find((n) => n.id === 'outbound');
   catalog.transport(ferry);
-  assert.equal(opened.actions.length, 2);
+  assert.equal(opened.actions.length, 3);
+  assert.equal(opened.actions[2].label,R.marchReadings.outbound.title[0]);
+  assert(!opened.actions[2].disabled,'the reading is available even when passage is closed');
   assert(
-    opened.actions.every((a) => a.disabled && a.detail.includes('daylight')),
+    opened.actions.slice(0,2).every((a) => a.disabled && a.detail.includes('daylight')),
     'fare and work rows explain night hold',
   );
   g.s.clock = 100;

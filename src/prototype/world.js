@@ -8017,7 +8017,7 @@
         // saves keep IDs, depletion, discovery, orders and cargo unchanged.
         if (
           z.id !== 'vale' ||
-          z.tributeFortPlacementVersion === 1 ||
+          z.tributeFortPlacementVersion === 2 ||
           R.greenwoodLayout?.version !== 2 ||
           z.greenwoodRedesignScene !== R.greenwoodLayout.sceneVersion
         )
@@ -8027,6 +8027,10 @@
           const marker = z.npcs.find((n) => n.id === source.site),
             node = z.nodes.find((n) => n.id === 'tribute-vale-' + source.id);
           if (!marker || !node) return; // No partial migration marker.
+          if (source.hidden) node.concealedTribute = true;
+          // Existing camps and mill platforms have already been placed.
+          if (z.tributeFortPlacementVersion === 1 &&
+              source.id !== 'orchard-stores' && source.id !== 'bridge-toll') continue;
           const [dx, dy] = source.offset,
             target = z.greenwoodCompoundRevision === 1 && source.id==='woodland-cache' ? {x:2110,y:1455} : this.safe(marker.x + dx, marker.y + dy, z.id);
           if (Math.hypot(target.x - node.x, target.y - node.y) > 1) moved.add(node.id);
@@ -8041,7 +8045,7 @@
             delete u.order.journey;
             this.clearGatheringIntent(u);
           }
-        z.tributeFortPlacementVersion = 1;
+        z.tributeFortPlacementVersion = 2;
       }
       resourceDeposits(z) {
         if (

@@ -1,6 +1,17 @@
 'use strict';
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine');
+// Stable quest IDs, including both rescues and the final gate. Combat pays separately.
+const questXP = [
+  170, 75, 120, 130, 40, 65,
+  290, 150, 330, 215, 125, 90,
+  460, 230, 500, 350, 150, 110,
+  700, 250, 800, 350, 200, 100,
+  925, 400, 900, 475, 180, 120,
+];
+function lifetimeXP({ level, xp }) {
+  return xp + 60 * level * (level - 1);
+}
 function kill(c, e) {
   e.hp = 0;
   e.heroParticipated = false;
@@ -12,6 +23,18 @@ for (const mode of ['normal', 'nightmare']) {
     : Array.from({ length: 30 }, (_, i) => i)) {
     const c = new C(mode, 'paladin', () => 0.9),
       q = c.questDefs().find((q) => q.id === 'quest-' + index);
+    assert.equal(q.xp, questXP[index], q.id + ' listed XP');
+    const pay = c.payQuest;
+    let payments = 0;
+    c.payQuest = function (quest, state) {
+      const before = lifetimeXP(this.hero);
+      const paid = pay.call(this, quest, state);
+      if (paid && quest.id === q.id) {
+        payments++;
+        assert.equal(lifetimeXP(this.hero) - before, questXP[index], q.id + ' quest XP alone');
+      }
+      return paid;
+    };
     c.enter(q.region);
     if (q.kind === 'rescue') {
       const b = c.boss(q.target);
@@ -24,12 +47,14 @@ for (const mode of ['normal', 'nightmare']) {
       if (boss.hp > 0) kill(c, boss);
       assert(c.rescue(q.target));
     } else if (q.kind === 'patrol') {
+      if(q.crossing) c.discover(q.crossing);
       for (const e of c
         .zone()
-        .enemies.filter((e) => e.type === 'mob' && !e.guard)
+        .enemies.filter((e) => e.type === 'mob' && !e.guard && (!q.species || e.species === q.species))
         .slice(0, q.target))
         kill(c, e);
     } else if (q.kind === 'bundles') {
+      if (q.clear) { for(const e of c.zone().enemies.filter(e=>e.mini===q.clear))e.hp=0;c.checkMinis(); }
       c.enter(C.rules.supplyRooms.find((room) => room.region === q.region).id);
       for (const e of c.zone().enemies.filter((e) => e.hp > 0)) kill(c, e);
       for (const n of c.zone().npcs.filter((n) => n.kind === 'bundle')) {
@@ -49,7 +74,7 @@ for (const mode of ['normal', 'nightmare']) {
           kill(c, e);
       }
       for (const id of q.requiresRescues || []) c.s.rescued[id] = true;
-      for (const id of q.sites.slice(0, q.minSites || q.sites.length)) c.discover(id);
+      for (const id of (q.anchor ? [q.anchor,...q.sites.filter(k=>k!==q.anchor).slice(0,2)] : q.sites.slice(0, q.minSites || q.sites.length))) c.discover(id);
     }
     c.checkQuests();
     assert(
@@ -60,8 +85,10 @@ for (const mode of ['normal', 'nightmare']) {
     c.checkQuests();
     assert(!c.claim(q.id));
     assert.equal(c.hero.gold, before.hero.gold);
+    assert.equal(payments, 1);
     const restored = C.restore(c.snapshot());
     restored.checkQuests();
+    assert.equal(lifetimeXP(restored.hero), lifetimeXP(before.hero), q.id + ' no replayed XP');
     assert(restored.s.quests[q.id].paid, 'paid saves retain completion');
     assert.equal(restored.notices.length, 0, 'paid saves do not replay notices');
   }

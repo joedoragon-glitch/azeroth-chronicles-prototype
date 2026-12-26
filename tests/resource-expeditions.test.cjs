@@ -131,9 +131,11 @@ function fixture() {
   });
   b.full = false;
   catalog.barracksMenu(b);
+  menu.actions.find((a) => a.label === 'Operations').action();
   assert(!menu.actions.some((a) => a.label === 'Resource expeditions'));
   b.full = true;
   catalog.barracksMenu(b);
+  menu.actions.find((a) => a.label === 'Operations').action();
   menu.actions.find((a) => a.label === 'Resource expeditions').action();
   assert.equal(menu.title, 'Resource expeditions');
   menu.actions.find((a) => a.label === C.data.regions[0].name).action();

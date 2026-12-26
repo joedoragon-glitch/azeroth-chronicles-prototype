@@ -196,7 +196,7 @@ frame(now += 20);
 interact(npc('quests'));
 assert(el('modal-description').textContent.includes('Mira'));
 assert(!learned('cellarReturn') && learned('observerIntro'));
-assert(rows().some(b => b.textContent.includes('Stolen Stores')));
+assert(rows().some(b => b.textContent.includes('First in Line')));
 choose('A Teacher Taken');
 choose('Track quest');
 checkpoint('Story Board');

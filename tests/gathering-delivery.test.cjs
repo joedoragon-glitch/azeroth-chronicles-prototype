@@ -26,7 +26,7 @@ z.enemies = [
   enemy,
   g.makeEnemy(
     { species: 'orc', level: 3, hp: 1000, damage: 10, gold: 0, xp: 0 },
-    { x: 300, y: 130 },
+    { x: C.data.towns[0][0], y: C.data.towns[0][1] },
   ),
 ];
 z.npcs = [

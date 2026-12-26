@@ -149,89 +149,6 @@
     "Veyra me puso a ayudar a preparar a los reclutas para sus ejercicios. Ha convertido a goblins, ogros y humanos en un verdadero ejército permanente. Detecta una formación torcida tan rápido como un mal corte de pelo; se nota que no ha olvidado su antiguo oficio de cosmetóloga. Respeto su talento. Lo habría admirado más desde casa."
   ]
 };
-  // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
-  const questLore = {
-  "Roads Under Threat": [
-    "The tracks between Millhaven and the farms are no longer entirely safe.",
-    "Los caminos entre Millhaven y las granjas ya no son del todo seguros."
-  ],
-  "Stolen Stores": [
-    "Scornfang's crews are carefully moving and preserving parts of the old Forest Crypt for the winter retreat. Millhaven's carters also want their seized supplies back.",
-    "Las cuadrillas de Scornfang trasladan y conservan con cuidado partes de la vieja Cripta del Bosque para la residencia invernal. Los carreteros de Millhaven también quieren recuperar las provisiones que les han quitado."
-  ],
-  "Keeping Trade Open": [
-    "The mill crossing links orchard wagons to Millhaven's working road.",
-    "El puente del molino conecta los carros del huerto con el camino comercial de Millhaven."
-  ],
-  "Who Owns the Woods?": [
-    "Farms, woodland creatures and the Crown's unfinished estate all share Greenwood's paths.",
-    "Granjas, criaturas del bosque y la residencia inacabada de la Corona comparten los caminos de Greenwood."
-  ],
-  "Unsafe Crossings": [
-    "Raised roads keep the fishing settlements connected, but the wetlands around them are dangerous.",
-    "Los caminos elevados comunican los pueblos pesqueros, pero las marismas que los rodean son peligrosas."
-  ],
-  "Hidden Provisions": [
-    "Direjaw controls the guards at Mirejaw's supply landing. Fisher crews want the provisions held beyond it.",
-    "Direjaw manda sobre los guardias del embarcadero de Mirejaw. Los pescadores quieren recuperar las provisiones retenidas allí."
-  ],
-  "Shadows After Sundown": [
-    "At Lantern Shore, some lights belong to neither boats nor villages.",
-    "En Lantern Shore, algunas luces no pertenecen a barcos ni a aldeas."
-  ],
-  "Beyond the Main Road": [
-    "Reedport, Fisher Camp and Mirejaw's marsh territory do not all answer to the same authority.",
-    "Reedport, Fisher Camp y el territorio de Mirejaw no responden todos a la misma autoridad."
-  ],
-  "Ore Workers at Risk": [
-    "Ironroot's working mines depend on dangerous roads through wolf country.",
-    "Las minas activas de Ironroot dependen de caminos peligrosos que atraviesan territorio de lobos."
-  ],
-  "The Master's Reserve": [
-    "Crag Tyrant keeps the Master of Coin's private Treasury, with paid riders guarding its stores.",
-    "Crag Tyrant custodia el Tesoro privado del Maestro de la Moneda, protegido por jinetes a sueldo."
-  ],
-  "Whose Mountain?": [
-    "The Crown claims Ironroot's silver and copper, but people still live and work on those slopes.",
-    "La Corona reclama la plata y el cobre de Ironroot, pero hay familias que viven y trabajan en esas laderas."
-  ],
-  "Follow the Crowns": [
-    "Silver and copper travel from separate ore workings to Stonecross, where the Dark Lord's portrait is struck on crowns.",
-    "La plata y el cobre llegan de minas distintas a Stonecross, donde se acuñan coronas con el retrato del Dark Lord."
-  ],
-  "An Army Needs Supplies": [
-    "Cinder Warlord inspects the Frontier's convoys and work crews for the military governor; the rebuilt roads have a price.",
-    "Cinder Warlord inspecciona los convoyes y cuadrillas de la Frontera en nombre del gobernador militar; reconstruir los caminos tiene un precio."
-  ],
-  "Roads Still Contested": [
-    "The army keeps the Frontier's repaired crossings open, but fighting has not ended.",
-    "El ejército mantiene abiertos los pasos reparados de la Frontera, pero la lucha no ha terminado."
-  ],
-  "Rebuilding Under Guard": [
-    "New gardens and pale saplings grow beside burned homes. Reconstruction continues under military orders.",
-    "Nuevos huertos y árboles jóvenes crecen junto a casas quemadas. La reconstrucción continúa bajo órdenes militares."
-  ],
-  "A Different Kind of Flight": [
-    "Emberwatch's civilian dragon passage is not Veyrith's unfinished military air project.",
-    "El transporte civil en dragón de Emberwatch no es el proyecto militar aéreo, aún inacabado, de Veyrith."
-  ],
-  "Hostile Ground": [
-    "The Crown's roads connect homes and workshops despite lava channels and Ash-beast territory.",
-    "Los caminos de la Corona conectan casas y talleres pese a los ríos de lava y los territorios de las bestias de ceniza."
-  ],
-  "Dreadmaw's Duty": [
-    "Dreadmaw handles food production and distribution across the provinces, and shares Treasury authority with Cindermaw.",
-    "Dreadmaw organiza la producción y distribución de alimentos entre las provincias y comparte la autoridad del Tesoro con Cindermaw."
-  ],
-  "The Machinery of Rule": [
-    "Crownwatch's public heat, roads and workshops function beside guarded gates, taxes and compulsory work.",
-    "La calefacción pública, los caminos y los talleres de Crownwatch funcionan junto a puertas vigiladas, impuestos y trabajos obligatorios."
-  ],
-  "Ready for the Dark Lord": [
-    "The final fortress lies beyond the Crown's military and ministerial strongholds.",
-    "La fortaleza final se alza tras los bastiones militares y ministeriales de la Corona."
-  ]
-};
   const travelBriefings = {
     march: [
       'The wagon stops at Reedport. Fishing keeps the Marches fed, and raised roads carry people and goods between the villages. Stick to those roads around the lake and give Mirejaw’s marsh island a wide berth.',
@@ -334,8 +251,47 @@
       onSpecialistIntroduction();
       return entry[getLanguage() === 'es' ? 1 : 0];
     }
+    const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
+    function reading(key, back) {
+      const game = getGame(), notes = Campaign.rules.regionalNotes[game.zoneId];
+      if (notes?.[key]) {
+        const noteAction = note => {
+          const title = localPair(note.title || Campaign.rules.questCards[note.quest].title);
+          return action(localPair(['Read', 'Leer']) + ' · ' + title,
+            () => openMenu(title, localPair(note.body), [], back));
+        };
+        const actions = [noteAction(notes[key])];
+        if (key === 'supply-entrance' && notes.accounts && game.s.rescued.cindermaw)
+          actions.push(noteAction(notes.accounts));
+        return actions;
+      }
+      if (game.zoneId === 'march') {
+        const note = Campaign.rules.marchReadings[key];
+        return note ? [action(localPair(note.title), () => openMenu(localPair(note.title), localPair(note.body), [], back))] : [];
+      }
+      const entry = Campaign.rules.greenwoodReadings[key];
+      if (getGame().zoneId !== 'vale' || !entry) return [];
+      const title = localPair(Campaign.rules.greenwoodCards[entry.quest].title);
+      const label = key === 'outbound' ? localPair(['Fine cloth', 'Tela fina']) :
+        key === 'board' ? localPair(['In the margin', 'Al margen']) :
+        localPair(['Read', 'Leer']) + ' · ' + title;
+      return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
+    }
+    function specialistReading(n, back) {
+      const pair = Campaign.rules.questFollowups[n.family];
+      if (!pair || !getGame().s.rescued[n.family]) return [];
+      const title = localPair({
+        crypt: ['The skeletons', 'Los esqueletos'],
+        archive: ['Preparation tonics', 'Tónicos de preparación'],
+        abyss: ['The launch platform', 'La plataforma de despegue'],
+      }[n.family]);
+      return [action(localPair(['Read', 'Leer']) + ' · ' + title,
+        () => openMenu(title, localPair(pair), [], back))];
+    }
     function questStory(q) {
-      return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
+      const card = Campaign.rules.questCards[q.id];
+      if (card) return localPair(card.story);
+      return '';
     }
     function dungeonEntranceMenu(ref, back = closeMenu) {
       const game = getGame(),
@@ -397,6 +353,8 @@
               !!reason,
             ),
           ]),
+          ...reading(entrance.id === 'entrance' ? 'crypt-exterior' : entrance.id,
+            () => dungeonEntranceMenu(entrance, back)),
         ],
         back,
       );
@@ -455,18 +413,19 @@
         actions.push(action(question, () => openMenu(n.name, es
           ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Lifebuilder nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.'
           : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.',
-          [action(es ? 'Volver' : 'Back', () => transport(n))])));
+          [], () => transport(n))));
       }
       if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',
         es ? 'Con esta carreta puedes salir de Greenwood. ¿Y después qué? Ni siquiera sabes dónde tiene el Señor Oscuro a los demás especialistas.\n\nQuizás el capitán de los esqueletos que anda por aquí lo sepa.'
            : 'This wagon can get you out of Greenwood. Then what? You don’t even know where the Dark Lord is keeping the other specialists.\n\nMaybe that skeleton captain nearby knows.',
-        actions);
+        [...actions, ...reading(n.id, () => transport(n))]);
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;
       openMenu(
         n.name,
-        (briefing ? briefing + '\n\n' : '') +
+        (game.zoneId === 'vale' && n.id === 'outbound' ? approvedNarrative.C05[getLanguage() === 'es' ? 'es' : 'en'] + '\n' : '') +
+          (briefing ? briefing + '\n\n' : '') +
           (ferryPassage ? ferryPassage + '\n\n' : '') +
           (game.s.mode === 'developer'
             ? 'FREE — Developer Mode. Travel has no fare or return-ticket requirement.'
@@ -476,7 +435,7 @@
               (work
                 ? ' Both local specialists are rescued: the crew will accept help with their supplies for the fare shortfall.'
                 : '')),
-        actions,
+        [...actions, ...reading(n.id, () => transport(n))],
       );
     }
     function expeditionSupportActions(n, refresh) {
@@ -1327,7 +1286,7 @@
             es
               ? 'Aquí puedes entregar el tributo que recuperen tus compañeros a cambio de coronas. Para enviarlos a recoger tributo, primero tendrás que rescatar a Mira y aprender el rango 2 de Expedición.'
               : 'Here you can exchange the tribute your companions recover for crowns. Before you can send them to collect tribute, you will need to rescue Mira and learn Expedition Rank 2.',
-            [inventoryLink],
+            [inventoryLink, ...(g.s.quests['quest-tutorial-board']?.paid ? reading(n.id, () => supplier(n, back)) : [])],
             back,
             { view: 'npc-service-catalog' },
           );
@@ -1336,7 +1295,7 @@
         openMenu(
           n.name,
           'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.',
-          [inventoryLink, barracksGatherAction(n, () => supplier(n, back))],
+          [inventoryLink, barracksGatherAction(n, () => supplier(n, back)), ...reading(n.id, () => supplier(n, back))],
           back,
           { view: 'npc-service-catalog' },
         );
@@ -1426,6 +1385,7 @@
               : 'No spent training points to refund',
             !spentTalents || getGame().hero.gold < respecCost,
           ),
+          ...specialistReading(n, () => supplier(n, back)),
         ],
         back,
         { view: 'npc-service-catalog' },
@@ -1616,6 +1576,7 @@
                 'Optional · cosmetic · free',
             ),
           ),
+          ...specialistReading(n, () => smith(n, back)),
           ...(supportActions.length
             ? [{ kind: 'section', label: 'Expedition support' }, ...supportActions]
             : []),
@@ -2239,11 +2200,16 @@
             !getGame().availableGatherers().length,
           ),
         );
-      if (getGame().zoneId === 'highlands') {
+      if (getGame().zoneId === 'vale' && b.kind !== 'barracks') {
+        if (hidden.length) actions.push(action(
+          localPair(['Search from a completed Barracks', 'Busca desde un cuartel terminado']),
+          () => {}, localPair(['Escort your companions to uncover hidden tribute.',
+            'Escolta a tus compañeros para encontrar el tributo oculto.']), true));
+      } else if (getGame().zoneId === 'highlands' || getGame().zoneId === 'vale') {
         for (const n of hidden)
           actions.push(
             action(
-              'Search ' + n.siteName,
+              localPair(['Search ' + n.siteName, 'Investigar ' + translate(n.siteName)]),
               () => {
                 if (getGame().scoutTribute(n.id, b.id)) closeMenu();
                 else barracksLaborMenu(b, back);
@@ -3001,7 +2967,7 @@
         },
         stock
           ? 'Consumes one · +10% maximum HP until rest or defeat'
-          : 'None owned · Buy one here or from Neri',
+          : localPair(Campaign.rules.questFollowups.archive),
       );
     }
     function barracksMenu(ref, back = closeMenu) {
@@ -3718,8 +3684,8 @@
         // The final approach is a Main Story milestone, not a Side Quest.
         // Put its one-line world clue at its actual presentation point.
         const approachLore = questStory(finalApproach);
-        present(summary + '\n' + finalApproach.name +
-          (approachLore ? '\n' + approachLore : ''), [
+        present(summary + '\n' + translate(finalApproach.name) + '\n' + approachLore + '\n' +
+          localPair(Campaign.rules.questCards[finalApproach.id].goal), [
           ...mainStory,
           guideAction(finalApproach.name, gate),
         ]);
@@ -3758,6 +3724,28 @@
           ),
         back,
       );
+    }
+    function regionalCard(q, completed, back) {
+      const game = getGame(), card = Campaign.rules.questCards[q.id];
+      const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
+      const resolved = game.s.quests[q.id]?.closedByPeace;
+      const summary = resolved ? localPair(['Resolved by peace', 'Resuelta por la paz']) : reward;
+      const goal = q.objective === card.goal[0] ? localPair(card.goal) : translate(q.objective);
+      const progress = translate(game.questProgress(q, undefined, getLanguage()));
+      const siteChecklist = q.id === 'quest-5' && !q.minSites;
+      const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
+      const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
+      const row = action(title, () => {
+        const target = !completed && game.questDestination(q.id);
+        const actions = completed ? [] : [
+          action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
+          action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
+        ];
+        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary].join('\n\n'),
+          actions, back, { view:'quest-detail', layout:'choices', handwritten });
+      }, completed ? summary : goal + '\n' + summary);
+      row.handwritten = handwritten;
+      return row;
     }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
@@ -3810,8 +3798,8 @@
               ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
-                ...(featureStores ? [action('Stolen Stores',
-                  () => storyNavigate(g.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+                ...(featureStores ? [action(Campaign.rules.greenwoodCards['quest-2'].title[0],
+                  () => storyNavigate(g.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
                   es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
                      : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
                 action(
@@ -3820,6 +3808,7 @@
                   'Optional tasks, exploration and extra rewards.',
                 ),
                 action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(atBoard && !introduction ? reading('board', returnHere) : []),
                 ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
               ]),
             ],
@@ -3848,10 +3837,11 @@
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
-          : 'Tap a quest to track it. Rewards arrive automatically.',
+          : (getLanguage() === 'es' ? 'Elige una misión. Las recompensas se entregan automáticamente.' : 'Choose a quest. Rewards arrive automatically.'),
         [
-          ...local.map((q) =>
-            action(
+          ...local.map((q) => Campaign.rules.questCards[q.id]
+            ? regionalCard(q, completed, returnHere)
+            : action(
               translate(q.name) + (completed ? '' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);
@@ -3910,7 +3900,279 @@
       announcements,
     };
   }
-  const api = { create };
+  // Static habitat portraits. All rendering and placement happens at map open/resize.
+  function monsterAtlas({ game, host, add, button, local, phone, clearCard, sync, visuals }) {
+    const populations = game.atlasPopulations();
+    const layer = add(host, 'div', 'atlas-fauna');
+    const buttons = [];
+    let tip, active, occupied;
+    const unknown = local('Unidentified', 'Sin identificar');
+    const instruction = local('Defeat it to identify it.', 'Derrótalo para identificarlo.');
+    const species = {
+      goblin: ['Goblin', 'Goblin'],
+      skeleton: ['Skeleton', 'Esqueleto'],
+      mireling: ['Mireling', 'Mireling'],
+      reedbeast: ['Reed beast', 'Bestia del juncal'],
+      wolf: ['Wolf', 'Lobo'],
+      ogre: ['Ogre', 'Ogro'],
+      archer: ['Raider', 'Saqueador'],
+      orc: ['Orc', 'Orco'],
+      ashbeast: ['Ash beast', 'Bestia de ceniza'],
+      crownguard: ['Crown guard', 'Guardia de la Corona'],
+      wraith: ['Wraith', 'Espectro'],
+      stalker: ['Stalker', 'Acechador'],
+    };
+    const ranged = {
+      goblin: 'Hondero goblin',
+      skeleton: 'Arquero esqueleto',
+      mireling: 'Mireling escupidor',
+      reedbeast: 'Bestia escupidora',
+      wolf: 'Arquero montado',
+      ogre: 'Ogro lanzapiedras',
+      orc: 'Orco lanzahachas',
+      archer: 'Arquero saqueador',
+      ashbeast: 'Bestia escupidora de ceniza',
+      crownguard: 'Tirador de la Corona',
+    };
+    const leader = (e) => e.type === 'boss' || e.captainProfile;
+    function name(e, short = false) {
+      if (leader(e)) return e.name;
+      const pair = species[e.species] || [e.name, e.name];
+      const ancestry = e.crownAncestry;
+      if (ancestry) {
+        const noun =
+          {
+            goblin: 'goblin',
+            orc: 'orco',
+            ogre: 'ogro',
+            archer: 'arquero',
+            crownguard: 'con escudo',
+            wolf: 'montado',
+          }[ancestry] || '';
+        if (ancestry === 'wolf')
+          return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+        if (short) return local(e.name.replace(/ (guard|marksman)$/i, ''), 'Guardia ' + noun);
+        return local(e.name, (e.ranged ? 'Tirador ' : 'Guardia ') + noun);
+      }
+      if (short) return local(...pair);
+      if (e.species === 'wolf' && e.mountedCrownRider)
+        return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+      const es = (e.ranged && ranged[e.species]) || pair[1];
+      const guard =
+        e.species === 'reedbeast' || e.species === 'ashbeast' ? ' guardiana' : ' guardián';
+      return local(e.name, es + (e.guard ? guard : ''));
+    }
+    function details(face) {
+      if (!face.known) return [unknown, instruction];
+      const e = face.e;
+      const role =
+        e.type === 'boss'
+          ? local('Boss', 'Jefe')
+          : e.captainProfile
+            ? local('Captain', 'Capitán')
+            : e.ranged
+              ? local('Ranged', 'A distancia')
+              : local('Melee', 'Cuerpo a cuerpo');
+      return [name(e), local('Level ', 'Nivel ') + face.level + ' · ' + role];
+    }
+    function portrait(b, face, large) {
+      const c = add(b, 'canvas', '');
+      c.width = c.height = 144;
+      const ctx = c.getContext('2d'),
+        e = face.e;
+      ctx.translate(72, 72);
+      ctx.scale(3.6, 3.6);
+      ctx.fillStyle = face.known ? (e.ranged ? '#324555' : '#422d38') : '#191523';
+      ctx.fillRect(-20, -20, 40, 40);
+      if (!face.known) {
+        ctx.fillStyle = '#f3eada';
+        ctx.font = 'bold 25px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('?', 0, 9);
+        return;
+      }
+      // Face centers in the native procedural art's coordinate system.
+      // Non-humanoids are often drawn far to the right of their ground anchor.
+      const framing = {
+        thorn: [-23, 21, 0.79],
+        crypt: [0, 32, 0.71],
+        mire: [-29, 5, 0.68],
+        archive: [0, 29, 0.72],
+        ridge: [0, 25, 0.62],
+        mine: [0, 28, 0.62],
+        warlord: [0, 25, 0.64],
+        abyss: [-24, 26, 0.7],
+        cindermaw: [0, 14, 0.64],
+        citadel: [0, 27, 0.65],
+        'supply-vale': [0, 29, 0.84],
+        'supply-march': [-25, 3, 0.76],
+        'supply-highlands': [0, 23, 0.72],
+        'supply-crown': [0, 11, 0.72],
+        'frontier-overseer': [0, 24, 0.72],
+        mireling: [-23, 4, 0.94],
+        reedbeast: [0, 11, 0.87],
+        wolf: [-18, 14, 0.98],
+        mounted: [0, 31, 0.67],
+        ashbeast: [0, 10, 0.88],
+      };
+      const [dx, dy, z] =
+        framing[e.captainProfile || e.family || (e.mountedCrownRider ? 'mounted' : e.species)] ||
+        (large ? [0, 18, 0.55] : [0, 24, 0.88]);
+      ctx.translate(dx, dy);
+      ctx.scale(z, z);
+      visuals.draw(
+        ctx,
+        { ...e, motion: null, telegraph: null, aggro: false, hp: e.maxHp },
+        { x: 0, y: 0 },
+        game.regionIndex(),
+      );
+    }
+    function close() {
+      tip?.remove();
+      active?.setAttribute('aria-expanded', 'false');
+      active = tip = null;
+    }
+    const overlaps = (p, q) =>
+      Math.abs(p.x - q.x) < (p.w + q.w) / 2 + 2 && Math.abs(p.y - q.y) < (p.h + q.h) / 2 + 2;
+    function reveal(b, face) {
+      const same = b === active;
+      close();
+      if (same) return;
+      clearCard();
+      active = b;
+      b.setAttribute('aria-expanded', 'true');
+      tip = add(layer, 'div', 'atlas-fact');
+      tip.setAttribute('role', 'status');
+      const [title, body] = details(face);
+      add(tip, 'strong', '', title);
+      add(tip, 'span', '', body);
+      const w = tip.offsetWidth,
+        h = tip.offsetHeight;
+      const x = b.offsetLeft,
+        y = b.offsetTop,
+        W = layer.clientWidth,
+        H = layer.clientHeight;
+      const options = [
+        [0, -h / 2 - 32],
+        [0, h / 2 + 32],
+        [w / 2 + 32, 0],
+        [-w / 2 - 32, 0],
+      ]
+        .map(([dx, dy]) => ({
+          x: Math.min(W - w / 2 - 3, Math.max(w / 2 + 3, x + dx)),
+          y: y + dy,
+          w,
+          h,
+        }))
+        .filter((p) => p.y > h / 2 && p.y < H - h / 2 && !overlaps(p, { x, y, w: 40, h: 40 }));
+      const score = (p) => occupied.reduce((s, q) => s + (overlaps(p, q) ? q.weight || 1 : 0), 0);
+      const pos = options.sort((a, b) => score(a) - score(b))[0] || { x: W / 2, y: H / 2 };
+      tip.style.left = pos.x + 'px';
+      tip.style.top = pos.y + 'px';
+      sync(b);
+      b.focus({ preventScroll: true });
+    }
+    function layout(project, reserved) {
+      close();
+      buttons.length = 0;
+      layer.replaceChildren();
+      occupied = reserved.map((p) => ({ ...p, weight: 10 }));
+      const W = layer.clientWidth,
+        H = layer.clientHeight;
+      for (const pack of populations) {
+        const paired = pack.faces.length > 1;
+        const known = pack.faces.filter((f) => f.known);
+        let caption;
+        if (!phone && known.length) {
+          caption = add(layer, 'div', 'atlas-species', name(known[0].e, true));
+          const levels = known.flatMap((f) => f.level.split('–').map(Number));
+          const lo = Math.min(...levels),
+            hi = Math.max(...levels);
+          add(caption, 'b', '', local('Lv. ', 'Nv. ') + lo + (hi > lo ? '–' + hi : ''));
+        }
+        const w = Math.max(paired ? 82 : 50, caption ? caption.offsetWidth + 4 : 0);
+        const h = (paired ? 62 : 54) + (caption ? 30 : 0);
+        const center = project(pack);
+        let pos;
+        // Honor towns, goals and player first. Search outward in rings; no per-frame work.
+        for (let radius = 0; radius <= Math.max(W, H) && !pos; radius += 16) {
+          const count = radius ? Math.ceil((2 * Math.PI * radius) / 16) : 1;
+          for (let i = 0; i < count; i++) {
+            const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+            const x = Math.round(center.x + Math.cos(angle) * radius);
+            const y = Math.round(center.y + Math.sin(angle) * radius);
+            const p = { x, y, w, h };
+            if (
+              x < w / 2 ||
+              x > W - w / 2 ||
+              y < h / 2 ||
+              y > H - h / 2 ||
+              occupied.some((q) => overlaps(p, q))
+            )
+              continue;
+            pos = p;
+            break;
+          }
+        }
+        if (!pos) {
+          caption?.remove();
+          continue;
+        }
+        occupied.push(pos);
+        const cy = pos.y - (caption ? 15 : 0);
+        if (caption) {
+          caption.style.left = pos.x + 'px';
+          caption.style.top = cy + 32 + 'px';
+        }
+        for (const face of pack.faces) {
+          const e = face.e,
+            side = paired ? (e.ranged ? 1 : -1) : 0;
+          const b = button(layer, 'atlas-face', '', () => reveal(b, face));
+          buttons.push(b);
+          b.style.left = pos.x + side * 18 + 'px';
+          b.style.top = cy + side * 8 + 'px';
+          b.setAttribute('aria-label', details(face).join(' · '));
+          b.setAttribute('aria-expanded', 'false');
+          const large = !!leader(e);
+          b.classList.toggle('leader', large);
+          b.classList.toggle('unknown', !face.known);
+          portrait(b, face, large);
+          if (!face.known) continue;
+          if (large)
+            add(b, 'span', e.captainProfile ? 'captain' : 'boss', e.captainProfile ? '◆' : '♛');
+          else {
+            const badge = add(b, 'span', e.ranged ? 'ranged' : 'melee');
+            const icon = add(badge, 'canvas', '');
+            icon.width = icon.height = 48;
+            const ctx = icon.getContext('2d');
+            ctx.translate(24, 24);
+            ctx.scale(3, 3);
+            ctx.rotate(0.72);
+            ctx.strokeStyle = '#ffd783';
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.stroke(
+              new Path2D(
+                e.ranged
+                  ? 'M-3 -5Q5 0 -3 5ZM-5 0H5M3 -2L5 0L3 2'
+                  : 'M0 5V-5L1 -3V1H-1V-3L0 -5M-3 2H3',
+              ),
+            );
+          }
+        }
+      }
+    }
+    return {
+      layout,
+      close,
+      buttons,
+      get active() {
+        return active;
+      },
+    };
+  }
+
+  const api = { create, monsterAtlas };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeMenus = api;
 })(typeof window !== 'undefined' ? window : globalThis);

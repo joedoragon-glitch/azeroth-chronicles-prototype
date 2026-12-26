@@ -31,6 +31,7 @@ Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, c
 Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis. Cruza el arroyo y detente en la curva antes del puente norte. Ahí puedes construirlo durante el tutorial.
 
 - En **Aventura → Diario de misiones** puedes consultar qué estabas haciendo cuando dejaste la partida.
+- Los retratos del mapa te indican por dónde suelen andar los monstruos. El signo de interrogación aparece hasta que derrotes a uno de ese tipo. En el teléfono, toca el retrato para ver su nombre y nivel. En la computadora aparecen debajo del retrato.
 - En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti. Cuando llegues al tablón, abre **El códice de las bodegas**, pulsa **Ver en el mapa** y elige **Ir** o **Seguir misión**. Con mirar el marcador no basta.
 - Consulta el **Diario de habilidades** para ver qué hace cada una. Los ataques básicos son automáticos salvo en el modo de desarrollador. En ese modo, pulsa **Ataque básico** para atacar una vez. Después de usar una habilidad hay que esperar a que se recargue.
 - Una vez terminado el **Cuartel**, entra en **Compañía** para elegir a tus acompañantes. En **Recuperación** puedes ocuparte de los caídos.

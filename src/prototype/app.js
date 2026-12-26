@@ -521,8 +521,8 @@
       'Derrota a 5 enemigos al aire libre en Greenwood Vale.',
     ],
     [
-      'Stolen Stores',
-      'Suministros robados',
+      'First in Line',
+      'Los primeros de la cola',
       "Recover 2 caches from Scornfang's Treasury",
       'Recupera 2 escondites del tesoro de Scornfang.',
     ],
@@ -698,6 +698,24 @@
     spanishText[englishTitle] = spanishTitle;
     spanishText[englishObjective] = spanishObjective;
   }
+  for (const card of Object.values(Campaign.rules.questCards)) {
+    spanishText[card.title[0]] = card.title[1];
+    spanishText[card.goal[0]] = card.goal[1];
+  }
+  const milestoneText = Campaign.rules.questFollowups.milestone;
+  spanishText[milestoneText[0]] = milestoneText[1];
+  for (const pair of Object.values(Campaign.rules.estateLabels)) spanishText[pair[0]] = pair[1];
+  Object.assign(spanishText, {
+    'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.': 'Por esta calzada que mantiene la Corona pasan el pescado de Reedport y el papel para el Archivo del Guardián.',
+    'Goblin roadside camp': 'Campamento goblin',
+    'Merchant wagon to Flooded Marches': 'Carreta de mercaderes a Flooded Marches',
+    'Mill bridge': 'Puente del molino',
+    'Mill pond': 'Estanque del molino',
+    'Orchard expansion': 'Ampliación del huerto',
+    'Organize searches from a completed Barracks.': 'Organiza las búsquedas desde un cuartel terminado.',
+    "Thornfang's Homestead": 'Casa de Thornfang',
+    'explore naturally': 'explora a tu ritmo',
+  });
   spanishText['A Place to Recover'] = 'Un lugar para recuperarse';
   Object.assign(spanishText, {
     'Your First Company': 'Tu primera compañía',
@@ -2011,6 +2029,12 @@
       );
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
+    const searchParty = /^Search party sent toward (.+?)\./.exec(piece);
+    if (searchParty) return 'Grupo de búsqueda en camino a ' + tr(searchParty[1]) +
+      '. Escolta a tus compañeros hasta que encuentren el tributo.';
+    const foundTribute = /^Scouts located Dark Lord Tribute at (.+?)\./.exec(piece);
+    if (foundTribute && ['Mill pond', 'Mill bridge'].includes(foundTribute[1]))
+      return 'Tus compañeros encontraron el tributo del Dark Lord en ' + tr(foundTribute[1]) + '.';
     if (/^Search /.test(piece)) return piece.replace('Search ', 'Investigar ');
     if (/^(Learn|Train) /.test(piece) && !spanishText[piece]) {
       const name = piece.slice(6);
@@ -4601,6 +4625,7 @@
     document.body.classList.add('menu-open');
     syncJoystickPresentation();
     $('modal').hidden = false;
+    $('modal').classList.toggle('handwritten', !!options.handwritten);
     $('modal-title').textContent = translateMenu(title);
     const descriptionHost = $('modal-description');
     const archiveReading = menu.view === 'archive-reading';
@@ -4965,6 +4990,7 @@
           details(b, a);
         }
         b.disabled = a.disabled === true;
+        b.classList.toggle('handwritten', !!a.handwritten);
         b.classList.toggle('tutorial-highlight', !!a.tutorialHighlight);
         b.onclick = () => {
           audio.unlock().then(() => audio.interfaceSound('confirm'));
@@ -8519,13 +8545,14 @@
     titleImportNotice = imported;
     showTitleScreen();
   }
+  const regionalReadingProps = new WeakMap();
   function nearestNPC() {
     const zone = game.zone();
     const homestead =
       zone.id === 'vale'
         ? zone.props.find((prop) => prop.id === 'greenwood-thorn-homestead-lodge')
         : null;
-    return [
+    const nearby = [
       ...(homestead
         ? [{ ...homestead, kind: 'thorn-homestead', name: "Thornfang's Homestead" }]
         : []),
@@ -8535,6 +8562,33 @@
     ]
       .filter((n) => game.interactionDistance(n) < 115)
       .sort((a, b) => game.interactionDistance(a) - game.interactionDistance(b))[0];
+    // Leave rest, gathering, combat clues and all primary interactions untouched.
+    if (!nearby && zone.id === 'march') {
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
+          (p.regionalDistrict === 'camp-work' && p.structure === 'fish-rack') ||
+          (p.regionalDistrict === 'archive-relief' && p.structure === 'drying-rack')));
+      const prop = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (prop) return { ...prop, kind: 'site-reading', id: prop.regionalDistrict,
+        name: Campaign.rules.marchReadings[prop.regionalDistrict].title[language === 'es' ? 1 : 0] };
+    }
+    if (!nearby && zone.id === 'frontier') {
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
+          p.regionalDistrict === 'burned-hamlet-home' && p.structure === 'garden'));
+      const garden = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (garden) return { ...garden, kind:'site-reading', id:'minor', name:zone.npcs.find(n=>n.id==='minor').name };
+    }
+    if (nearby || zone.id !== 'vale') return nearby;
+    const garden = game.estateApproaches().find(p => p.id === 'gardens');
+    if (garden && game.interactionDistance(garden) < 105)
+      return { ...garden, kind:'estate-reading' };
+    if (Math.abs(game.hero.x - 2035) < 115 && Math.abs(game.hero.y - 2350) < 115) {
+      const light = zone.props.find(p => p.id === 'greenwood-gardener-refuge-light');
+      if (light && game.interactionDistance(light) < 105)
+        return { ...light, id:'minor', kind:'estate-reading', name:'Gardener Hamlet' };
+    }
+
   }
   function appointmentMenu(n, group = null) {
     if (
@@ -8747,8 +8801,51 @@
       }
       return;
     }
-    if (n.kind === 'thorn-homestead') {
-      openMenu(n.name, siteBriefing(n.kind));
+    if (game.zoneId === 'march' && (n.kind === 'site-reading' || n.id === 'night-site')) {
+      const note = Campaign.rules.marchReadings[n.id], es = language === 'es', i = es ? 1 : 0;
+      const lines = [note.body[i]];
+      if (n.id === 'night-site') {
+        if (!game.interact(n)) return;
+        save();
+        const state = game.s.quests['quest-10'];
+        if (!state.paid && !state.closedByPeace) {
+          if (!game.s.discovered['march:night-site']) lines.push(es ? 'Visita Lantern Shore de noche.' : 'Visit Lantern Shore at night.');
+          if (state.count < 2) lines.push((es ? 'Derrota a los Lantern Wraiths' : 'Defeat Lantern Wraiths') + ' · ' + state.count + '/2');
+        }
+        lines.push(es ? 'De noche, el ferry espera hasta que despejen la salida. De día puedes cruzar.' :
+          'At night the ferry waits until the Wraiths blocking departure are cleared. Daylight opens the crossing again.');
+      }
+      openMenu(note.title[i], lines.join('\n\n'), []);
+      return;
+    }
+    const note = Campaign.rules.regionalNotes[game.zoneId]?.[n.id];
+    if (note && game.hasSiteReading(n.id) && (n.kind === 'landmark' || n.kind === 'site-reading')) {
+      const es = language === 'es', i = Number(es);
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      openMenu(Campaign.rules.questCards[note.quest].title[i], warning + note.body[i], []);
+      return;
+    }
+    const reading = game.zoneId === 'vale' && Campaign.rules.greenwoodReadings[
+      n.kind === 'thorn-homestead' ? 'homestead' : n.id
+    ];
+    if (reading && ['landmark', 'estate-reading', 'thorn-homestead'].includes(n.kind)) {
+      const es = language === 'es';
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const text = reading.body[es ? 1 : 0];
+      const title = n.id === 'bridge-north' ? (es ? 'Piedras a juego' : 'Matched stones') : n.name;
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      const details = n.id === 'bridge-north'
+        ? [action(es ? 'Sobre el puente' : 'About the bridge', () => openMenu(n.name, es ? 'Los carros de los goblins y las cuadrillas de esqueletos cruzan por aquí. El encargado del camino acepta coronas acuñadas en Ironroot para pagar la madera y las reparaciones.' : Campaign.rules.crownPeaceLinks.vale['bridge-north'], [], () => interact(n)))] : [];
+      openMenu(title, warning + text, details);
       return;
     }
     if (n.thornReport) {
@@ -8776,9 +8873,9 @@
           ? '¿Buscas a Mira? Thornfang la lleva consigo cuando sale de patrulla. Él es el jefe. Su discípulo Scornfang es capitán.'
           : 'Looking for Mira? Thornfang takes her along on patrol. He’s the boss. His pupil Scornfang is a captain.');
         if (available) {
-          report += es ? ' ¿Te acuerdas de las provisiones que faltan? Ya sabes quién las guarda.'
-            : ' Remember those missing supplies? Now you know who’s guarding them.';
-          options.push(action('Stolen Stores', () => storyNavigate(game.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+          report += es ? ' ¿Quieres saber dónde guardan lo que compran los goblins? En el tesoro de Scornfang.'
+            : ' Want to know where the goblins keep what they buy? In Scornfang’s Treasury.';
+          options.push(action(Campaign.rules.greenwoodCards['quest-2'].title[0], () => storyNavigate(game.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
             es ? 'Seguir la misión secundaria' : 'Track the side quest'));
         }
         options.push(action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu));
@@ -9559,6 +9656,7 @@
       outside = game.zoneId === region.id;
     const local = (en, es) => (language === 'es' ? es : en);
     const label = (n) => {
+      if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
       if (n.id === 'mason-coach') return tr(n.name);
@@ -9568,6 +9666,8 @@
       }
       if (n.thornReport) return local(n.name, 'Testigo del camino');
       if (n.id === 'port') return local('Departure point', 'Punto de partida');
+      const site = Campaign.rules.siteNamesEs[region.id]?.[n.id];
+      if (language === 'es' && site) return site;
       return tr(n.name || n.kind || 'Map');
     };
     const s = game.s,
@@ -9593,7 +9693,7 @@
       if (q) quests.push(q);
     }
     for (const q of quests) {
-      if (q.kind === 'patrol' || (q.kind === 'night' && !outside)) continue;
+      if ((q.kind === 'patrol' && !((q.species || q.crossing) && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
       const n =
         q.kind === 'night' &&
         q.region === region.id &&
@@ -9605,12 +9705,20 @@
         !n ||
         n.hidden ||
         n.internalSite ||
-        n.type === 'mob' ||
+        (n.type === 'mob' && !q.species && !q.crossing && q.kind !== 'bundles') ||
         n.thornFootprint ||
         !Number.isFinite(n.x) ||
         !Number.isFinite(n.y)
       )
         continue;
+      if (q.anchor && outside && q.region === region.id && (q.id === focusQuest || q.id === questGuide?.id) &&
+          q.sites.filter(id => id !== q.anchor && s.discovered[q.region + ':' + id]).length < 2) {
+        for (const option of places) {
+          if (option.id === n.id || !q.sites.includes(option.id) || s.discovered[q.region + ':' + option.id]) continue;
+          if (!pins.has(option)) pins.set(option, []);
+          pins.get(option).push(q);
+        }
+      }
       const place = find(n) || { ...n, name: n.name || q.name };
       if (!places.includes(place)) places.push(place);
       if (!pins.has(place)) pins.set(place, []);
@@ -9679,6 +9787,7 @@
       legend = false,
       project;
     const key = button(tools, 'atlas-key', local('Legend', 'Leyenda'), () => {
+      fauna.close();
       if (legend) return dismiss();
       choosing = null;
       card.replaceChildren();
@@ -9696,6 +9805,11 @@
       entry('▼', local('You', 'Tú'), 'hero');
       if (visible.some((p) => badge(p) === '◆'))
         entry('◆', local('Main story', 'Historia'), 'story');
+      if (fauna.buttons.length) {
+        entry('?', local('Defeat to identify', 'Sin identificar'));
+        entry('◆', local('Captain', 'Capitán'), 'captain');
+        entry('♛', local('Boss', 'Jefe'));
+      }
       if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
       if ([...groups.values()].some((g) => g.length > 1))
         entry('2+', local('Nearby sites', 'Lugares cercanos'));
@@ -9759,9 +9873,20 @@
         e.currentTarget.remove();
         sync(key);
       });
+    const fauna = PrototypeMenus.monsterAtlas({
+      game, host: root, add, button, local, phone: platform.mode === 'phone',
+      visuals: PrototypeVisuals, sync,
+      clearCard() {
+        if (legend || choosing || selected) {
+          legend = false;
+          dismiss();
+        }
+      },
+    });
     function sync(target) {
       buttons = [
         ...[...markers.values()].filter((b) => !b.hidden),
+        ...fauna.buttons,
         ...tools.querySelectorAll('button'),
         ...card.querySelectorAll('button'),
         close,
@@ -9771,6 +9896,7 @@
       highlight();
     }
     function dismiss() {
+      fauna.close();
       if (legend && selected) {
         const previous = selected;
         selected = null;
@@ -9799,6 +9925,7 @@
       first?.focus({ preventScroll: true });
     }
     function select(p, preview) {
+      fauna.close();
       if (selected === p && !legend) return dismiss();
       legend = false;
       choosing = null;
@@ -9842,7 +9969,7 @@
       else if (!route) add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
-        add(card, 'p', '', tr(game.questProgress(q)));
+        add(card, 'p', '', tr(game.questProgress(q, undefined, language)));
         button(card, '', local('Track quest', 'Seguir misión'), () => {
           storyNavigate(p, q.name, q.id);
           if (route && q.kind === 'tutorial-board' && p.family === 'side-vale-cellars' &&
@@ -10029,11 +10156,12 @@
         }
         if (!caption.style.left) caption.remove();
       }
+      fauna.layout(project, occupied);
       paint();
     }
     canvas.onclick = dismiss;
     // A keyboard user can close the preview before moving to a covered pin.
-    menu.back = () => (selected || choosing || legend ? dismiss() : back());
+    menu.back = () => (fauna.active ? fauna.close() : selected || choosing || legend ? dismiss() : back());
     let lastWidth = root.clientWidth,
       lastHeight = root.clientHeight;
     const observer = new ResizeObserver(() => {
@@ -10053,8 +10181,9 @@
       card.removeAttribute('aria-live');
     };
     layout();
-    const initial =
-      focusQuest && visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest));
+    const preferred = focusQuest && game.questDestination(focusQuest);
+    const initial = focusQuest && (visible.find(p => p.id === preferred?.id && pins.get(p)?.some(q => q.id === focusQuest)) ||
+      visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest)));
     if (initial) select(initial);
     else sync(markers.get(visible[0]) || key);
   }

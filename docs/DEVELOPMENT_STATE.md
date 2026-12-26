@@ -1,15 +1,19 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.355 -->
-**Current code/build version:** `0.9.1+snapshot.dev.355` — Lifebuilder #1015 atop #1014 · Greenwood merchant wagon.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.356 -->
+**Current code/build version:** `0.9.1+snapshot.dev.356` — Lifebuilder #1015 atop #1014 · Greenwood merchant wagon.
+
+[Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP, individual crown awards and previously paid quests stay unchanged.
+
+[Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Crown redistribution remains under review.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 26 December 2026 — dev.355 draft · Lifebuilder
+## 26 December 2026 — dev.356 draft · Lifebuilder
 
-This separate draft follows the five wagon workers on #1014. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
+This draft includes the five wagon workers on #1014. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
 
 Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Setting Out seats beveled stones. Double Refraction flashes the whole lane at contact and links the harmless reflection to its gem. Perfect Cleavage splits crystal facets along the three seams. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 3.8 to 2.85 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 
@@ -17,7 +21,7 @@ Mohs Hardness starts with malachite (4%). At 75%, 50% and 25% rolling HP, quartz
 
 In active campaigns the Greenwood wagon requires that surrender for paid and worked passage. Developer travel remains available. Both answers reveal the Flooded Marches. Decline twice for ordinary travel to Reedport, or accept for an additional single free ride to the Lantern Shore lighthouse with return passage. The private ride starts at dawn (Nightmare uses its 30-second transition). The captain warns about the wraiths and leaves. The shore board uses the regional quest list. The v5 discovery flags persist surrender, choice, ride and farewell. No prior-visit exception or new save format.
 
-## 26 December 2026 — dev.354 draft · #1014
+## 26 December 2026 — Quest foundation · #1014
 
 Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. The wagon change preserves quest, reward and camp behavior.
 
@@ -31,6 +35,14 @@ Keep both outdoor doors, one Lifebinder, one Borin and the existing patrol and r
 
 Run `node tests/orchard-passage.test.cjs` for the gate, both directions, four classes, repeated v5 restores and EN/ES shell transitions. Build and focused checks are draft evidence only. Physical-device and earned campaign acceptance remain open.
 
+## 26 December 2026 — Monster atlas
+
+Hostile nameplates no longer reserve space on either renderer. Keep engaged health bars, TRUE indicators, friendly names and combat cues. On map open, group existing home positions by family and role, including treasury captains at the regional entrance. These are approximate habitats. Existing destinations and quest guides retain their own interactions. Phone portraits reveal details on tap. Desktop adds captions for identified populations. No new lore panel.
+
+Campaign defeats record `atlas:` flags in the existing v5 discovery dictionary. Melee and ranged variants unlock separately. Boss forms and captains have their own keys. Use prior victory and treasury records when available. An old aggregate kill count cannot identify a species. Summons, arena fixtures and temporary Ringleaders do not create separate habitats. The Lifebuilder’s permanent surrender identifies his atlas entry using the existing v5 discovery flag.
+
+Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-map-visual.test.cjs`. These use controlled encounters and layout fixtures. They do not certify an earned playthrough or device acceptance.
+
 ## 26 December 2026 — Tutorial recovery · #1005
 
 [Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover the combined tutorial and v5 checks. Preserve field practice before the tour. First guided Rogue Charm succeeds by eligible hit four. Ordinary pity stays at eight. Fresh Developer games gain enrollment and all Developer classes gain manual basic attacks. Existing v5 adventures retain progress. The original Normal session and phone update adoption remain unverified. After the book, the Board introduces the two rescues and Stolen Stores. The Western road observer concludes the lesson. Both enemies remain optional to finish the tutorial. The owner authorized merge and publication after focused checks.
@@ -41,9 +53,9 @@ Run `node tests/orchard-passage.test.cjs` for the gate, both directions, four cl
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.354 candidate** | #1014 wagon roster only. Quest redesign remains a proposal. |
-| Build/cache version | **`0.9.1+snapshot.dev.355`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.354** | Focused wagon roster and v5 compatibility checks. |
+| Source | **dev.356 draft** | #1015 combines #1014 through ece0d85b with main at 225e29bc (#1016). |
+| Build/cache version | **`0.9.1+snapshot.dev.356`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.356** | Focused integration checks tracked in #1015. |
 | Published baseline automation | **dev.353** | #1012 focused gameplay checks. |
 | GitHub Pages publication | **dev.353** | #1012 published. #1014 remains a draft. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

@@ -19,6 +19,7 @@ for (const mode of ['normal', 'nightmare']) {
   const e = find(g), z = g.zone(), wagon = z.npcs.find(n => n.id === 'outbound');
   assert.equal(e.species, 'skeleton');
   assert.equal(e.name, 'Lifebuilder');
+  assert(!g.atlasKnown(e));
   assert.equal(e.captainMentor, 'crypt');
   assert.equal(e.captainVisualIdol, 'crypt');
   assert.equal(g.enemyRanged(e), false);
@@ -50,11 +51,14 @@ for (const mode of ['normal', 'nightmare']) {
   g.damage(e, 5000, 'hero');
   g.rollHp(e, 6, true);
   assert(e.deathPaid);
+  assert(g.atlasKnown(e));
   assert.equal(g.s.treasuryRecovery.vale?.captainVictories || 0,0);
   g = reload(g);
+  assert(g.atlasKnown(find(g)));
   assert(find(g).surrendered && find(g).neutral);
   Object.assign(g.hero,{x:800,y:500});
   g.updatePacks(61);
+  assert(g.atlasKnown(find(g)));
   assert(find(g).surrendered && find(g).neutral && find(g).hp > 0);
   assert(!g.updateIdleWander(find(g),1));
 }
@@ -135,16 +139,23 @@ for (const lang of ['en','es']) {
   let menu;
   const menus = require('../src/prototype/menus.js').create({
     getGame:()=>game, Campaign:C, D:C.data, getLanguage:()=>lang,
-    action:(name,run)=>({name,run}), openMenu:(title,body,actions)=>{menu={title,body,actions};},
+    action:(name,run)=>({name,run}), openMenu:(title,body,actions,back)=>{menu={title,body,actions,back};},
   });
   const before=game.hero.gold;
   menus.transport(wagon);
-  const travel=menu.actions[0].name;
-  menu.actions.at(-1).run();
+  const options=menu.actions.map(a=>a.name);
+  assert.deepEqual(options,lang==='es'
+    ? ['¿Y por qué paran tan lejos de Millhaven?', 'Tela fina']
+    : ['Why stop so far from Millhaven?', 'Fine cloth']);
+  menu.actions[0].run();
   assert(menu.body.endsWith(lang==='es'?'Que se distraen.':'They get distracted.'));
   assert(menu.body.includes(lang==='es'?'terminen el turno':'finish their shift'));
-  menu.actions[0].run();
-  assert.equal(menu.actions[0].name,travel);
+  menu.back();
+  assert.deepEqual(menu.actions.map(a=>a.name),options);
+  menu.actions[1].run();
+  assert(menu.body.includes('Lantern Shore'));
+  menu.back();
+  assert.deepEqual(menu.actions.map(a=>a.name),options);
   assert.equal(game.hero.gold,before);
   assert.equal(game.zoneId,'vale');
 }

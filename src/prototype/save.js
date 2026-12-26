@@ -145,7 +145,7 @@
   greenwoodDepartureClearanceVersion greenwoodEstateFacadeVersion greenwoodFreightDepotVersion
   greenwoodFrontageRoadVersion greenwoodFrontageVersion greenwoodGardenerHamletRevision
   greenwoodHomesteadPresentationVersion greenwoodHomesteadVersion greenwoodInteriorVersion
-  greenwoodMigrationUnresolved greenwoodOwnerCompoundVersion greenwoodOwnerHomesteadLayoutVersion
+  greenwoodOwnerCompoundVersion greenwoodOwnerHomesteadLayoutVersion
   greenwoodRedesignScene greenwoodRefinementVersion greenwoodRoadBridgeVersion
   greenwoodRollbackVersion greenwoodSceneVersion greenwoodSourceVersion greenwoodTrailTextVersion
   greenwoodTreasuryYardLayoutVersion greenwoodWatermillVersion guardRewardsVersion
@@ -164,6 +164,7 @@
   townVisualClearanceVersion travelSafetyVersion treasury treasuryEntryVersion treasuryVersion
   tributeFortPlacementVersion watchhouseInteriorVersion watchhousePondVersion worldLifeVersion`,
     {
+      greenwoodMigrationUnresolved: values,
       props: list(prop),
       enemies: list(enemy),
       npcs: list(npc),
@@ -351,7 +352,7 @@
         id: node.id,
         ...(u.order.cautious === true ? { cautious: true } : {}),
         ...(u.order.scouting === true &&
-        s.zone === 'highlands' &&
+        (s.zone === 'vale' || s.zone === 'highlands') &&
         node.hidden &&
         node.concealedTribute
           ? { scouting: true }
@@ -1840,7 +1841,7 @@
               n.amount > 0 &&
               (!n.hidden ||
                 s.discovered[s.zone + ':tribute:' + n.tributeId] ||
-                (s.zone === 'highlands' &&
+                ((s.zone === 'vale' || s.zone === 'highlands') &&
                   n.concealedTribute &&
                   s.party.some((u) => u.order?.id === n.id && u.order.scouting === true))),
           )

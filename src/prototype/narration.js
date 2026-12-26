@@ -209,8 +209,8 @@
       "es": "Las paredes de la fundición están dañadas, pero la forja sigue funcionando. Los soldados de la Corona comen y duermen junto a los bancos de reparación; entre sus tareas, dejan armas y equipo en los armeros."
     },
     "L01": {
-      "en": "Bedrolls lie around the Goblin camp's cookfire. Crates, provisions and raiding supplies occupy the nearby shelter; the place is lived in between excursions.",
-      "es": "Alrededor de la hoguera del campamento goblin hay mantas para dormir. Bajo el cobertizo guardan cajas, provisiones y objetos de sus incursiones. Aquí también viven cuando no están fuera."
+      "en": "The goblins came here for a paying job. Their families settled in the old fruit cellars, right next to the place they were going to work.",
+      "es": "Los goblins vinieron a trabajar por un sueldo. Sus familias se instalaron en las antiguas bodegas de los huertos, al lado mismo de donde iban a trabajar."
     },
     "L02": {
       "en": "Muddy nests and wallows cover this bank. Tracks run between the water and feeding ground; the Mire creatures use the place as a home, not merely as an ambush point.",

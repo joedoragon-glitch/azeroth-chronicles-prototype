@@ -188,6 +188,14 @@ function overlaps(a, b) {
               );
           });
         check(before);
+        const unknown = f.locator('.atlas-face.unknown').first();
+        assert(await unknown.isVisible());
+        await press(unknown);
+        assert.match(await f.locator('.atlas-fact').innerText(), /Defeat it|Derrótalo/);
+        assert.equal(await f.locator('.atlas-species').count(), 0);
+        assert.deepEqual(await geometry(), before);
+        await press(unknown);
+        assert.equal(await f.locator('.atlas-fact').count(), 0);
         await capture('');
         await press(f.locator('.atlas-key'));
         assert.deepEqual(await geometry(), before);
@@ -198,7 +206,8 @@ function overlaps(a, b) {
         await capture('key');
         await press(f.locator('.atlas-dismiss'));
         assert.deepEqual(await geometry(), before);
-        const minor = await f.evaluate(() => Prototype.game.definition().minor);
+        const minor = lang === 'es' && id === 'frontier'
+          ? 'Aldea quemada' : await f.evaluate(() => Prototype.game.definition().minor);
         const pin = f.locator('.atlas-pin:visible').filter({ hasText: minor });
         if (phone) await press(pin);
         else {
@@ -223,6 +232,9 @@ function overlaps(a, b) {
         await f.evaluate(() => {
           Prototype.closeMenu();
           const g = Prototype.game;
+          // Dense layout fixture. Real kill/restore receipts are exercised in monster-atlas.
+          for (const { faces } of g.atlasPopulations())
+            for (const { e } of faces) g.s.discovered['atlas:' + g.atlasIdentity(e)] = true;
           for (const n of g.visibleNPCs())
             if (n.kind === 'landmark' || n.sideDungeon)
               g.s.discovered[g.zoneId + ':' + n.id] = true;
@@ -231,6 +243,15 @@ function overlaps(a, b) {
         await f.locator('.atlas-ground').waitFor();
         const dense = await geometry();
         check(dense);
+        const face = f.locator('.atlas-face').first();
+        assert.equal(await f.locator('.atlas-face.unknown').count(), 0);
+        assert.equal(await f.locator('.atlas-species').count() > 0, !phone);
+        assert.equal(await f.locator('.atlas-face').count(),
+          await f.evaluate(() => Prototype.game.atlasPopulations().flatMap(p => p.faces).length));
+        await press(face);
+        assert.match(await f.locator('.atlas-fact').innerText(), /Level |Nivel /);
+        await press(face);
+        assert.deepEqual(await geometry(), dense);
         await capture('visited');
         assert((await f.locator('.atlas-pin').count()) > initialCount);
         console.log('PASS', lang, id, before.length, dense.length);

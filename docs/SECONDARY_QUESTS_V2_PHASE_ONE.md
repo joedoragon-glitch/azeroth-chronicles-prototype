@@ -1,6 +1,85 @@
-# Secondary Quests 2.0 · Phase I design
+# Secondary Quests 2.0 · Phases I and II
 
-**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. Quest copy and objectives remain proposals. The only authorized gameplay change in this draft is the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft). The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
+**Interim implementation for v0.9.2 · draft #1014.** Related to #1010 §5 and #937. All 19 secondary cards and the main fortress approach use the bilingual passages below. Greenwood includes the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork, orchard passage, road samples, merchant exchange and Borin’s optional reading. The Lifebuilder encounter remains in #1015. Keep a single merchant exchange when integrating those branches.
+
+Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision. No release authorized.
+
+## Greenwood tribute and scouting
+
+Draft #1014 keeps 160 quest crowns and 640 finite tribute crowns. No redistribution has been approved. The orchard chest now sits beside the workers’ equipment at (1280, 2545), and the toll chest at (1510, 1060) is on the west approach to Mill bridge. The Goblin camp and mill platform keep their locations. The merchant’s stones and the toll reserve are distinct.
+
+After Expedition 2, choose Operations → Gather resources at a completed Basic or Full Barracks. Send idle gatherers to search Mill pond or Mill bridge. The order sets a waypoint. As in Ironroot, the first searching companion within 48 world units with line of sight reveals the source and gathering continues. Revealing the chest awards no crowns. Deliver the cargo to receive payment. Town Supplies still takes cargo and can dispatch gatherers to known sources. Full Barracks expeditions from later regions still recover eligible leftovers, including undiscovered tribute, from this same pool.
+
+Placement revision 2 retains source IDs, depletion and previous discoveries. Obsolete journeys to moved sources are discarded. Unfinished scouting orders and the active waypoint survive a normal save and reload. The save writer now serializes the list of unresolved migration IDs as a list. Older geometry fixtures exercise map migration within the existing save pipeline, without changing accepted import formats.
+
+## Phase II allocation
+
+Greenwood uses Joel’s approved amounts. The remaining regions are a first balance pass based on required encounters, access conditions and overlap with the main route. Timed victories and device playtesting remain outstanding.
+
+| Region | Main story XP | Secondary XP | Total XP | Crowns |
+| --- | ---: | ---: | ---: | ---: |
+| Greenwood | 300 | 300 | 600 | 160 |
+| Flooded Marches | 620 | 580 | 1200 | 380 |
+| Ironroot Highlands | 960 | 840 | 1800 | 700 |
+| Ashen Frontier | 1500 | 900 | 2400 | 1200 |
+| Dark Crown | 1945 | 1055 | 3000 | 1900 |
+| Total | 5325 | 3675 | 9000 | 4340 |
+
+The main quest pays once at rescue. Boss combat XP stays separate and subject to the existing level gap. The fortress gate is its own final objective. Paid saves keep their XP. Any unpaid quest uses the current table on completion, so campaigns spanning the update may earn a different total. No back pay or clawback.
+
+| ID | Quest | Previous XP | New XP |
+| ---: | --- | ---: | ---: |
+| 0 | A Teacher Taken | 50 | 170 |
+| 1 | For the Satisfaction of It | 88 | 75 |
+| 2 | First in Line | 100 | 120 |
+| 3 | An Unfinished Retreat | 137 | 130 |
+| 4 | A New Pair of Eyes | 50 | 40 |
+| 5 | A Winter Residence | 175 | 65 |
+| 6 | The Island Prisoner | 225 | 290 |
+| 7 | Unsafe Crossings | 175 | 150 |
+| 8 | Records at Risk | 300 | 330 |
+| 9 | Hidden Provisions | 175 | 215 |
+| 10 | Shadows After Sundown | 150 | 125 |
+| 11 | Beyond the Main Road | 175 | 90 |
+| 12 | The Tyrant's Grip | 350 | 460 |
+| 13 | Ore Workers at Risk | 350 | 230 |
+| 14 | An Unwilling Hand | 475 | 500 |
+| 15 | The Master's Reserve | 225 | 350 |
+| 16 | Whose Mountain? | 250 | 150 |
+| 17 | Follow the Crowns | 150 | 110 |
+| 18 | Captive at the Front | 475 | 700 |
+| 19 | An Army Needs Supplies | 450 | 250 |
+| 20 | Wings of War | 625 | 800 |
+| 21 | Roads Still Contested | 400 | 350 |
+| 22 | Rebuilding Under Guard | 300 | 200 |
+| 23 | A Different Kind of Flight | 150 | 100 |
+| 24 | The Last Lesson | 825 | 925 |
+| 25 | Hostile Ground | 475 | 400 |
+| 26 | A Smith in Chains | 825 | 900 |
+| 27 | Dreadmaw's Duty | 400 | 475 |
+| 28 | The Machinery of Rule | 250 | 180 |
+| 29 | Ready for the Dark Lord | 225 | 120 |
+
+### Regional decisions
+
+* **Greenwood.** Five ordinary level-one kills plus the patrol give 120 XP. The bridge and wagon add 40. A level-two Thornfang victory adds 30 combat XP and Mira’s rescue adds 170 quest XP, reaching 360. The estate tour no longer outweighs either rescue.
+* **Flooded Marches.** Mirejaw’s compound and the Keeper’s Archive carry the largest awards. Direjaw and the three guarded caches now pay more than six Reed Beasts. Lantern Shore retains a premium over the survey for its night restriction and two Wraiths.
+* **Ironroot.** Seven outdoor enemies plus a crossing previously paid as much as rescuing Orin. Shift that weight toward the compound, the Colossus and Crag Tyrant’s guards. Keep the two-stop ore route below the three-site survey.
+* **Ashen Frontier.** No Treasury recovery here. Visiting the convoy, bridge and checkpoint can overlap the Warlord route. It now pays less than the eight-enemy patrol. Abyss Bastion and Lyss’s rescue take most of the difference. The passenger landing is one stop.
+* **Dark Crown.** Keep the two rescues close given Cindermaw’s compound and Veyra’s Citadel. Dreadmaw’s guarded Treasury outranks the patrol. Both rescue objectives already pay before the gate award, so the gate pays the smallest amount.
+
+## Phase II baseline
+
+The figures below are the nominal rewards in questDefs before redistribution. IDs are the suffixes of persisted quest keys. Each pair gives XP / crowns.
+
+| Region | Secondary quests in board order | Secondary subtotal | All regional quests |
+| --- | --- | --- | --- |
+| Greenwood | 1 (88 / 25), 2 (100 / 35), 4 (50 / 0), 5 (175 / 10) | 413 / 70 | 600 / 160 |
+| Flooded Marches | 7 (175 / 65), 9 (175 / 80), 10 (150 / 0), 11 (175 / 25) | 675 / 170 | 1200 / 380 |
+| Ironroot Highlands | 13 (350 / 120), 15 (225 / 140), 16 (250 / 20), 17 (150 / 20) | 975 / 300 | 1800 / 700 |
+| Ashen Frontier | 19 (450 / 250), 21 (400 / 200), 22 (300 / 50), 23 (150 / 0) | 1300 / 500 | 2400 / 1200 |
+| Dark Crown | 25 (475 / 300), 27 (400 / 250), 28 (250 / 60) | 1125 / 610 | 3000 / 1900 |
+| Total | 19 secondary, 11 main | 4488 / 1650 | 9000 / 4340 |
 
 ## What the adventurer collects
 
@@ -15,13 +94,13 @@ A person who reads just the board should come away knowing something worth remem
 
 [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) introduced 30 regional quests. #5 made targets explicit. #8 deliberately favored quests. #25 moved supplies to four Treasuries. #41 replaced the Frontier escort with reconnaissance and retired the supplier. #168 made surveys flexible and reallocated rewards. #188 integrated the selective narration from #184. #361, #362 and #364 changed fortifications, guidance and recovery. #861 supplied regional context without changing the work. #977 and #978 separated Mira from the Treasury courtyard. The design keeps those distinctions. Do not revive the supplier, import old #538 or #566 patches, or confuse lost crowns, tribute and quest caches.
 
-[Menus](../src/prototype/menus.js) gives 20 entries in questLore. Its actual filter yields **19 side quests and one Main Story finale**. Keep the ten specialist rescues and tutorial separate. Numbers below are zero-based persisted IDs, unlike the one-based Chronicle review. Titles remain provisional in both languages. Each entry gives proposed board prose, objective and optional Interact prose in English and Spanish, then the exact completion rule and evidence. Use current localized map labels for names in objectives. No fictional letters, witnesses, shipments, dates or additional motives.
+[Menus](../src/prototype/menus.js) and the regional cards cover 20 entries. Its actual filter yields **19 side quests and one Main Story finale**. Keep the ten specialist rescues and tutorial separate. Numbers below are zero-based persisted IDs, unlike the one-based Chronicle review. Titles remain provisional in both languages. Each entry gives proposed board prose, objective and optional Interact prose in English and Spanish, then the exact completion rule and evidence. Use current localized map labels for names in objectives. No fictional letters, witnesses, shipments, dates or additional motives.
 
 **Owner direction · 26 December.** Start with what the passage reveals, then derive both titles. Treat the original names as lookup aids only. Locals who benefit from the Crown’s arrangements can still enjoy hearing that somebody gave its people a beating. The Crown finds constant suppression more trouble than it is worth. Do not present these notices as official assignments, make every resident agree, or infer a crime from a combat target. Apply this principle to the other regional defeat notices when reviewed, except the forged pair below. The remaining regions are first drafts, including their titles. No post-completion epilogues in v0.9.2. Keep the original passage readable in Completed.
 
 ## Greenwood Vale · What it costs to spend the winter here
 
-Second pass. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are proposed voices, not additional named characters or historical documents.
+Implemented in draft #1014. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are local voices, not additional named characters or historical documents.
 
 ### quest-1 · For the Satisfaction of It / Por darnos el gusto
 
@@ -51,19 +130,35 @@ Keep the live regional five-count, including existing credit rules. No pond, roa
 
 Keep field-thorn courtyard clearance, interior guard checks, both quest caches and peace exceptions from #978. Distribution is the purpose of recovery, with no added delivery, return trip or claimed outcome. Remove legacy stolen/seized descriptions from this quest’s surfaces and translations. The goods were bought. Keep death-loss recovery and tribute independent.
 
-### quest-4 · Something to Spend It On / En qué gastarlo
+### quest-4 · A New Pair of Eyes / Un par de ojos nuevos
 
-**EN** A skeleton gets paid for working on the residence and makes a little extra doing the goblins’ shopping. He doesn’t have to buy food. If you’ve been wondering why anyone would bring precious metals and gemstones to a little farming town like Millhaven, take a good look at him.
+**EN** When I do my shopping in Millhaven, I’m lucky if I come home with any change. A skeleton does the goblins’ shopping and comes home with a new pair of eyes. I wonder if the goblins need anybody else.
 
-**ES** Un esqueleto cobra por trabajar en la residencia y se gana un extra haciéndoles los mandados a los goblins. En comida no gasta nada. Si te preguntas a quién se le ocurre venir a vender metales preciosos y piedras finas a un pueblo de agricultores como Millhaven, míralo bien.
+**ES** Cuando hago los mandados en Millhaven, con suerte me sobra algún menudo. Un esqueleto les hace los mandados a los goblins y vuelve con un par de ojos nuevos. Voy a ver si los goblins necesitan a alguien más.
 
-**Goal** Visit Mill bridge and the wagon stand. / Visita el puente del molino y la parada de la carreta.
+**Goal** Visit Mill bridge and the merchant wagon to the Flooded Marches. / Visita el puente del molino y la carreta de mercaderes que va a Flooded Marches.
 
-**Interact · Mill bridge, jeweller’s display** The metal is for plating bone. Those two stones go together. They’re for a pair of eye sockets. / El metal es para recubrir los huesos. Esas dos piedras se venden juntas. Son para las cuencas de los ojos.
+**Interact · Mill bridge · Matched stones / Piedras a juego**
 
-**Interact · wagon stand** If you like fine fabrics, take the wagon to Reedport and ask your way to Lantern Shore. The Lantern Wraiths know when the imported robes arrive. You should see what they spend on lanterns. / Si te gustan las telas finas, coge la carreta hasta Reedport y pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths saben cuándo llegan las túnicas importadas. Y eso que no has visto lo que se gastan en faroles.
+**EN** Two red stones, two green ones. I thought they were for earrings. Then I tried to remember the last time I’d seen a skeleton with ears.
 
-Keep bridge-north + port, either order, no fare or boarding required. C05’s route remains visible in travel. Design the stretch as a small luxury trade taking root. At the bridge approach show a matched pair of cut stones beside samples of ornamental plating. Along the road let a skeleton’s plated bones and inset gems explain the pair. At the stand show a roll of fine cloth beside passenger baggage and keep travel primary. The two regular skeleton designs are implemented in draft #1014 with the original approved detailing and connected necks. The roadside displays and cloth remain proposals. No new shop. Preserve paths, combat silhouettes, equipment readability and both renderers. Skeleton art direction is selective polished metal, matching gemstone eyes, variation in taste, no blanket armor or stat change. No invented metal, brand, export monopoly or change to town start. See #233 WB-C03 and #235 Wraith luxury direction. Social standing and disposable income differ.
+**ES** Dos piedras rojas y dos verdes. Pensé que eran para hacer aretes. Después me puse a pensar cuándo fue la última vez que vi a un esqueleto con orejas.
+
+**On the road** The bridge approach shows the two pairs beside small samples of polished metal. Keep the crossing clear. The plated workers near the wagon wear the answer, green on the swordsman and red on the archer. Their pay for building the winter residence and the extra money from the goblins now support a luxury trade in a farming town. Let the player see it without a banner, combat trigger or new shop. Keep the board and bridge intelligible even if the workers have already been cleared. Preserve the roadkeeper’s account and the toll chest.
+
+**Interact · merchant wagon · Why stop so far from Millhaven? / ¿Y por qué paran tan lejos de Millhaven?**
+
+The merchant’s bilingual action from **#1015** is included here. The skeletons are the best customers, so the wagon stops here first. The Lifebuilder asks the merchant to wait until the boys finish their shift before showing them the stones. End with “They get distracted.” / “Que se distraen.” Do not imply that he reserves first pick for himself. Do not copy it onto the board or create a second dialogue if the branches land separately. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
+
+**Interact · wagon baggage · Fine cloth / Tela fina**
+
+**EN** If you’re going to Reedport, ask how to get to Lantern Shore. The Lantern Wraiths can tell you when the next shipment of imported robes is due. If you want one, I’d get there before they do.
+
+**ES** Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos.
+
+**Travel and credit.** In #1015 the merchant’s conversation and optional cloth reading remain available while the captain blocks departure. Once he surrenders, show travel first with C05’s route and fare, followed by both readings. A roll of cloth in the baggage and the bridge samples are visible on the route. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain’s encounter, surrender and specialist information belong to the separate workstream. Never require his presence, reveal his offer here or replace his dialogue.
+
+**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works without #1015. Keep its single exchange independent of the captain’s presence. Sources include #233 WB-C03, #235, C05 and [the Lifebuilder workstream in #1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015).
 
 ### quest-5 · A Winter Residence / Una residencia de invierno
 
@@ -83,23 +178,41 @@ Keep bridge-north + port, either order, no fare or boarding required. C05’s ro
 
 **Interact · Forest Crypt exterior** The Lifebinder is adapting the underground rooms while construction continues above them. Before the Dark Lord could have guests, somebody had to move the people already buried here. That was part of Scornfang’s job as Superintendent of Reclamation. / El Lifebinder está adaptando las salas subterráneas mientras la obra continúa en la superficie. Antes de que el Dark Lord pudiera recibir visitas había que trasladar a los que ya estaban enterrados aquí. Esa era una de las responsabilidades de Scornfang, el encargado de recuperar y conservar lo que había en la Cripta.
 
-Five distinct outdoor arrivals, any order. Show each name and credit separately. Use minor at Gardener Hamlet and bridge-south. The confirmed lodge is greenwood-thorn-homestead-lodge in [app.js](../src/prototype/app.js). Give its public approach, an open garden gate and the exterior Crypt threshold distinct persistent discovery facts where missing. Verify reachability and disjoint credit radii on the actual map. No forced Interact, dungeon entry, clearance, cellar shortcut, camp, depot or boss requirement. Keep existing gate/entry actions and reuse the homestead inspection. The route is suggested, never compulsory in sequence. Preserve C06 context even after a defeat. The gardener’s individual house is not established as a separate target, so use the hamlet frontage pending map inspection.
+Five distinct outdoor arrivals in any order. New campaigns use the greenwood:estate-survey-v2 discovery flag. Prior campaigns retain their three-site rule and previous credit. Use the hamlet frontage, narrow bridge, public homestead approach, garden gate and Crypt exterior. No required reading, dungeon entry, clearance, cellar shortcut, camp, depot or boss fight.
 
 Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCATION_20261221.md). No confirmed contamination or new burial origin for the skeletons. The historical breach is independent of access. Keep #942’s shortcut under separate review and leave the Codex tutorial alone.
 
 ## Flooded Marches · What the road misses
 
-### quest-7 · Unsafe Crossings
+Regional 2 and 4 use the first drafts below as the interim implementation. Read the [Marches review handoff](#marches-review-handoff) before resuming either.
+
+### quest-7 · Unsafe Crossings / Cruces peligrosos
 
 **EN** Help make the marshes safer for everyone.
 
 **ES** Ayuda a que las marismas sean más seguras para todos.
 
-**Goal** Defeat 6 Reed Beasts outdoors in the Flooded Marches. / Derrota a 6 Reed Beasts en el exterior de las Marismas.
+**Goal** Defeat 6 Reed Beasts outdoors in the Flooded Marches. / Derrota a 6 Reed Beasts al aire libre en las Marismas.
 
-**Interact · lake causeway** Fish from Reedport and paper for the Archive travel along this road. / Por aquí pasa el pescado de Reedport y también el papel que va para el Archivo.
+**Interact · Fisher Camp fish rack · Two crocodiles / Dos cocodrilos**
 
-**Internal direction for 7 and 10.** #235 WB-C02-S1 and #937, 15 December. Both deliberately conventional notices are forgeries written by surviving snakes using their tails dipped in ink. Removing adult defenders exposes offspring and eggs. Removing lights helps the snakes at night. No authorship or motive in player text, metadata, accessibility labels or art. Flood cause unknown. Future boss deferred independently. Apply legible connected handwriting to both complete posted entries only, including titles, details and objectives in EN/ES. Keep standard controls and other entries unchanged. Journal typography remains a review choice. Six isolated browser cases passed with Lobster Two Italic, a candidate only. No implementation followed design approval. Recheck licensing, offline fallback, accents, keyboard, contrast, real phone and desktop layouts. Draft copy awaits review.
+**EN** Something was eating the Reed Beasts’ eggs and their young. You should have heard what they had to say about Mirejaw and Direjaw. What good were two grown crocodiles if they couldn’t take care of a problem like that?
+
+Well, they did.
+
+**ES** Algo se estaba comiendo los huevos y las crías de los Reed Beasts. Había que oírlos hablar de Mirejaw y Direjaw. ¿Para qué servían dos cocodrilos tan grandes si no podían resolver un problema como ese?
+
+Bueno, lo resolvieron.
+
+**Interact · Drowned Watchhouse entrance · Above the waterline / Hasta donde sube el agua**
+
+**EN** Just above the waterline, between the fish racks and the piles of shells, you can count the nests. If you want to count the eggs, you’ll have to take that up with the parents.
+
+**ES** Un poco más arriba de donde llega el agua, entre los secaderos de pescado y los montones de conchas, puedes contar los nidos. Si quieres contar los huevos, eso ya tienes que discutirlo con los padres.
+
+**Placement.** At Fisher Camp use the existing fish rack by district and structure, as the coastal revision relocates the scenery. At the outdoor watch entrance offer the reading after the entry action. Describe the interior without requiring entry or suggesting the indoor defenders count. Keep the existing watchhouse interior account and leave the nesting bank to quest-11. Keep fish and paper as causeway context only. Remove the causeway’s blanket claim that the Wraiths take care with their lamps when integrating both languages.
+
+**Internal direction for 7 and 10.** #235 WB-C02-S1 and #937, 15 December. Both deliberately conventional notices are forgeries written by surviving snakes using their tails dipped in ink. Removing adult defenders exposes offspring and eggs. Removing lights helps the snakes at night. No authorship or motive in player text, metadata, accessibility labels or art. Flood cause unknown. Future boss deferred independently. Apply legible connected handwriting to both complete posted entries only, including titles, details and objectives in EN/ES. Keep standard controls and other entries unchanged. Active listings and detail views use MarchHand, an embedded OFL Latin subset of Lobster Two Italic. Completed entries use normal journal type. EN desktop and ES phone-sized Chromium checks with networking disabled after load showed the two entries and standard controls separately. Physical phone acceptance remains open.
 
 No mandatory causeway. Preserve paid history and existing incomplete counts. For new rules use the actual Reed Beast species in both defeat and surrender credit wherever otherwise eligible, tracking and map navigation. Exclude guards, summons and wrong regions. Test all counts 0–5, save restore and no repeat payout. Keep the optional reading away from the posting.
 
@@ -115,7 +228,7 @@ No mandatory causeway. Preserve paid history and existing incomplete counts. For
 
 Keep three bundles. Use questLore and the Keeper’s Mirejaw entry. No invented seizure, ownership verdict or new boat route.
 
-### quest-10 · Shadows After Sundown
+### quest-10 · Shadows After Sundown / Sombras después del anochecer
 
 **EN** Help keep Lantern Shore safe after dark.
 
@@ -123,7 +236,27 @@ Keep three bundles. Use questLore and the Keeper’s Mirejaw entry. No invented 
 
 **Goal** Visit Lantern Shore at night and defeat 2 Lantern Wraiths in the Marches. / Visita Lantern Shore de noche y derrota a 2 Lantern Wraiths en las Marismas.
 
-**Interact · Lantern Shore** They came from Ironroot. Between the mines and the mint they could hardly stand living there anymore. / Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello.
+**Interact · Lantern Shore · Imported robes / Túnicas importadas**
+
+**EN** If you’re going to sell a Lantern Wraith an imported robe, you’d better know how much it costs where they make it. He does. What did you think he was studying at the Archive?
+
+**ES** Si vas a venderle una túnica importada a un Lantern Wraith, más vale que sepas cuánto cuesta en el país de origen. Él lo sabe. ¿Qué tú creías que estaba estudiando en el Archivo?
+
+**Interact · ferry landing · The other way / En sentido contrario**
+
+**EN** The Lantern Wraiths came the other way, from Ironroot. Between the mines and the mint they couldn’t stand it there anymore. You still want to go?
+
+**ES** Los Lantern Wraiths hicieron el viaje al revés. Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello. ¿Tú todavía quieres ir?
+
+**Interact · Sunken Archive drying rack · A little farther away / Un poquito más lejos**
+
+**EN** The Keeper is delighted to have the Lantern Wraiths help him with his records. He’d be even happier if they kept their lanterns a little farther from the paper. It took long enough to get it dry.
+
+**ES** Al Guardián le encanta que los Lantern Wraiths lo ayuden con los registros. Eso sí, que aparten un poquito el farol de la hoja. Con el trabajo que ha costado secarla.
+
+**Placement for review.** Put the first reading on night-site, the second at the Marches departure in the ferry menu below travel or the current blockade, and the third at the exterior archive-relief drying rack identified by district and structure. Offer the ferry line only while considering the Ironroot crossing, before paying. Keep the fare, time and departure conditions visible. At night-site show only outstanding steps in place of the static instruction to repeat the entire assignment. Retain K06 for the full migration, friendships and Archive account. No attributed NPC dialogue, new shop, transaction or incident. The examples dramatize WB-C03, without establishing a course of study or a damaged book.
+
+**Common delivery · implemented in draft #1014.** All five readings are optional, repeatable in either language by day or night, including before the board and after payment. Neither discovery nor a reading grants a kill, starts a dialogue automatically or requires a living enemy. Use existing Interact with service, danger and entrance actions first. No new banner or marker. Check on foot that reading by daylight never awards nighttime arrival. Check the ferry before and after clearance, payment with Wraiths still present, and return after travel. Verify independent discovery order, readable short screens, localized Back and no duplicate story when a site is discovered. Sources [#235 WB-C01, WB-C02-S1 and WB-C03](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232), I02, K06 and C11.
 
 Keep night-site at night and existing two Wraith credits, in either order. No same-night limit. Keep the actual nighttime ferry blockade and its current clearance instruction on the ferry, independent of the quest. Never attribute the flood to them. Canon lock 15D, C11 and Keeper records.
 
@@ -138,6 +271,97 @@ Keep night-site at night and existing two Wraith credits, in either order. No sa
 **Interact · nesting bank** Follow the tracks back from the water. See the hollows in the mud? This is where they come to eat and rest. / Sigue las huellas desde la orilla. ¿Ves los revolcaderos en el fango? Aquí vienen a comer y a descansar.
 
 Survey mire-nests + any two of wagon, bridge-lake, watch, port. L02 and Keeper’s Mirejaw record. The question concerns local territory, without granting a settlement political independence.
+
+## Marches review handoff
+
+**26 December 2026 · paused by Joel after brainstorming.** In #1014 at 2fdcba3a the two approved handwritten quests (regional 1 and 3, persisted quest-7 and quest-10) are implemented in draft. Preserve them. There is **no decision** on replacements for regional 2 and 4, removing Treasury caches, changing the garrison, adding a quest or establishing new lore. No release assignment. The interim implementation supersedes the earlier review order. Return here when the owner wants to revisit the Marches.
+
+### What prompted the pause
+
+The interim pass keeps three guarded caches for quest-9. Fresh campaigns require the nesting bank plus two other sites for quest-11. Earlier saves retain any three. Joel objected to repeating Greenwood’s objectives under different names. Let the region and the main adventure determine the action. Neither four side quests per region nor a cache recovery in every Treasury is a creative requirement. Changing the number of quests or the reward distribution would still need a separate decision. The earlier idea of varying the counts by region was a suggestion.
+
+**Rejected directions.** Do not bring back *The Keeper’s Maps / Los mapas del Guardián* as the plan. Comparing a map at the Archive with uncharted shallow channels took the player away from the adventure. Its unused pitch was “The Keeper has drawn several maps of the Marches. Mirejaw knows his way around all of them. He also knows his way around several places the Keeper forgot to draw.” / “El Guardián ha dibujado varios mapas de las Marismas. Mirejaw sabe orientarse en todos. También en varios lugares que al Guardián se le olvidó dibujar.” *Gone Fishing / Se fue de pesca*, a possible fifth errand about the Keeper’s hobby and the fishing villages, was filler. No fifth slot requested.
+
+### What the sources support
+
+* The Keeper’s K01 and regional testimony place Reedport and Fisher Camp’s fisheries outside Mirejaw’s territory. Mirejaw knows channels absent from the Keeper’s maps. The existing quest says crews want provisions at the landing. The Spanish wording implies recovery more strongly than the English. Ownership, theft, taxes, extortion, quotas and a political settlement are unestablished. The Treasury has nets, fish racks, shells, mud beds and a pool. It is distinct from the Archive relief operation.
+* Mirejaw, a wetland hydrologist, holds Sela. Her existing [first conversation](../src/prototype/menus.js) describes teaching Mirelings whose instinct is to bite. Direjaw is his Treasury captain, a geotechnical engineer responsible for guards and supplies. Both addressed the Reed Beasts’ complaints about predation. Both suspect deliberate interference with the Archive and help prevent further damage. Neither knows what caused the flood. See [#290](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/290), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232) and [#235](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235).
+* The Keeper’s earlier drowning is separate. Snake involvement, any underground water mechanism, secret encounter and evidence connecting these events remain undecided. Preserve the concealed authorship of the notices. No hints on the shelf without specific author approval.
+
+### Regional 2 · quest-9 · A Good Instructor / Una buena instructora
+
+**Unapproved pitch.** Face Direjaw and the garrison Sela trained. Replace the collection step with a fight in which the player recognizes something Sela teaches. The original idea was to defeat Direjaw and his whole garrison. Simply subtracting the three caches would still leave an ordinary room clear. The open design question is what the player actually does differently. Keep Sela’s rescue independent and allow either encounter order.
+
+**Board EN** Sela has been teaching the Mirelings how to defend themselves. Direjaw has been particularly pleased with the results. You are in a rather unfortunate position to appreciate the quality of her instruction.
+
+**Board ES** Sela les ha estado enseñando a los Mirelings a defenderse. Direjaw está particularmente satisfecho con los resultados. A ti te ha tocado la desgracia de comprobar lo buena que es como instructora.
+
+**Treasury · The first lesson / La primera lección**
+
+**EN** The first thing Sela had to teach the Mirelings was that opening their mouths was a particularly poor way of protecting their teeth.
+
+**ES** Lo primero que Sela tuvo que enseñarles a los Mirelings fue que abrir la boca era una manera bastante mala de protegerse los dientes.
+
+**Optional exchange after rescue and victory, either order**
+
+| Speaker | English | Español |
+| --- | --- | --- |
+| Sela | How did they do? | ¿Cómo lo hicieron? |
+| Adventurer | They lost. | Perdieron. |
+| Sela | I know. I’m asking you how they did. | Ya sé. Te estoy preguntando cómo lo hicieron. |
+
+Direjaw’s satisfaction, the teeth joke and Sela’s pride in former pupils are proposed characterization. No dialogue or follow-up approved. This would be a specialist conversation, outside the deferred board epilogues.
+
+#### Sela’s actual curriculum
+
+Checked [training](../src/prototype/progression.js), [catalogs](../src/prototype/rules.js), [cards](../src/prototype/skill-reference.js) and instructor menus at 2fdcba3a. Controlled Normal-mode purchases succeeded for each class with Sela marked rescued and sufficient crowns. This was a rules check, not a campaign playthrough.
+
+| Class | First lessons available here | Combat application |
+| --- | --- | --- |
+| Paladin | Shield Stance / Shield Bash, Judgment / Grand Judgment | Defense, push, single and group taunts |
+| Mage | Spell Interrupt / Silence Field, Arcane Fracture / Arcane Rupture | Disruption and vulnerability |
+| Rogue | Beat Breaker / Shut the Band Up, Sour Note / Rotten Chorus | Interrupt, preparation protection, Hush, Wither and healing |
+| Ranger | Field Treatment, Party Heal, Companion Rally | Automatic individual care, charged group care, coordinated focus and faster movement and basics |
+
+The three paired classes learn slots 3 and 4 for 75 and 160 crowns and can train known slots 1–4 through rank 3. Ranger lessons 3, 11 and 4 cost 37, 38 and 80 separately. Known Ranger lessons 1, 9, 2, 10, 3, 11 and 4 can reach level 3. Shadow Step comes later. **Open copy defect** in [data.js](../src/prototype/data.js) under mire.service, which still advertises skills 3, 4 and 6. Do not use that string as the curriculum. The free Expedition rank 3 unlocks manual [Focus / Guard](../src/prototype/party.js) during engagements across classes. Shared Training reaches rank 2 of 5, giving 40% inheritance for applicable bonuses.
+
+#### What the garrison already does
+
+| Treasury post | Melee | Ranged | Captain |
+| --- | ---: | ---: | --- |
+| Entry | 1 | 1 | — |
+| Stores | 2 | 0 | — |
+| Reserve | 1 | 0 | — |
+| Command | 0 | 2 | Direjaw, hybrid |
+
+* Eight Mirelings including Direjaw. Only entry has a melee guard and a ranged partner in the same pack. The [targeting rule](../src/prototype/engine.js) prioritizes a living hero within 220 units of the ranged packmate. A controlled helper check switched at 218 versus 222 units. Recent attackers can override that choice. Targeting the hero does not entail stepping into an incoming shot.
+* With arrival protection cleared, engaging the entry guard alerted its partner and Direjaw. The captain responds across posts without automatically engaging the entire room. The [captain aura](../src/prototype/boss-combat.js) gives eligible subordinates within 600 units +13% power, +10 percentage points of critical chance and +10% basic attack frequency.
+* Ranged guards can heal across posts, backpedal away from danger and regroup with support. Ordinary blocking and projectile contact already exist. No deliberate search for cover behind a melee partner, ordered interception or garrison-wide command switch was found. No full encounter balance claim.
+* **Earlier idea, superseded in discussion:** teach new interposition, retreat behind melee allies and captain-controlled formations. **Later alternative, also undecided:** redistribute the same seven guards into mixed posts first. Reuse existing protection, healing and retreat. Consider a visible Direjaw order to Guard threatened allies or Focus one target with engaged troops. Preserve survival, targeting, taunt and control rules. No proposed stat increases, extra spawns or global AI rewrite. Identify a readable counterplay opportunity before committing.
+
+If revisited, decide whether to remove the collection step and physical caches independently. Check previously paid, partly collected, cleared, peace-closed and reentered rooms, captain return, recovery of lost crowns, old guidance, quest IDs and single payout. Do not revive defeated enemies or require a second rescue to unlock conversation.
+
+### Regional 4 · quest-11 · Two Very Qualified Crocodiles / Dos cocodrilos muy calificados
+
+Joel found the flooding premise interesting. Neither the earlier inspection tour (Treasury works, Watchhouse, waterline, pumps) nor the later interactive version was approved.
+
+**Board EN** Between Mirejaw and Direjaw, there ought to be very little about water and mud that somebody in this province doesn’t know. The Archive continues to flood.
+
+**Board ES** Entre Mirejaw y Direjaw, poca cosa debe quedar en esta provincia que alguien no sepa del agua y del fango. El Archivo se sigue inundando.
+
+**Later gameplay pitch.** During the Archive incursion, operate the restoration-wing pump, fight through the existing defenders and operate the lower pump. Let the water recede visibly, briefly exposing a submerged shelf. The water returns despite both pumps working. End the assignment on that observation. Leave the shelf contents and any future clue to Joel. No solution to the flooding, culprit or permanent drainage.
+
+**First pump EN** Mirejaw understands water. Direjaw understands what happens to the ground when there’s too much of it. Between the two of them, they ought to have been able to keep a library dry.
+
+**First pump ES** Mirejaw sabe de agua. Direjaw sabe lo que le pasa al terreno cuando hay demasiada. Entre los dos deberían haber podido mantener seca una biblioteca.
+
+**After the water returns** Both pumps are working. / Las dos bombas funcionan.
+
+[Existing scenery](../src/prototype/rules.js) includes an exterior relief pump, interior pump props at (600, 780) and (350, 1250), a submerged shelf at (490, 1160), the flooded lower room and adjoining preservation hall. The exterior pump is a reference, not a third proposed activation. The dynamic water, functional pumps and shelf interaction are hypothetical. Before implementation settle whether the shelf matters, what happens if the player leaves, dies or arrives after clearance, and how to preserve older survey progress. Avoid a missable timed pickup. Check Neri’s restoration route, Keeper encounter, rescue and exit access, saves and both renderers.
+
+### Future review · Ironroot Highlands
+
+Keep the four existing drafts below visible for critique. Reconsider the action before polishing the prose. The Crown’s wages, industrial work, ogre households and portrait coins offer different points of entry. The same question applies later to occupation and reconstruction in Ashen Frontier and government in Dark Crown. These are possible themes, with no new mandates or established events.
 
 ## Ironroot Highlands · Where the crowns come from
 
@@ -289,13 +513,13 @@ Survey foundry + any two of shelf, crown-barracks, siege, bridge-north. Exterior
 
 Retain fortress-gate + citadel and cindermaw rescue facts in any order. Keep the existing Main Story reveal, access checks, throne and ending logic separate. No added gate restriction. Use C30, the specialist briefings and canon lock 16A. No new identity clue, prophecy or claim that the player has never met him.
 
-## Delivery and compatibility contract for the later implementation
+## Delivery and compatibility contract
 
 ### Chronicle decisions
 
 Use stable IDs from [narration.js](../src/prototype/narration.js). One source per language for each passage, referenced from its destinations. Do not edit one language or one of two parallel prose tables in isolation. No queued lore when multiple objectives finish together.
 
-| Existing delivery | Proposed destination |
+| Existing delivery | Phase I destination |
 | --- | --- |
 | C05 / C06 | Wagon and Thornfang’s Homestead. Keep transport facts at point of purchase. |
 | C11 | Shore reading plus live ferry condition. Kill credit is not permission to sail. |
@@ -315,11 +539,11 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 
 ### Player path and engineering constraints
 
-1. Bind the content to persisted quest IDs, regional IDs and site keys. Do not bind logic to localized titles. Reuse the existing quest definition, regional discoveries and guard rules. Only the four remaining first-pass surveys use an anchor and two alternatives. Display those separately, show all eligible names in details and expose their positions through existing map guidance. Never imply every landmark qualifies. Resolve names from current world state, including renamed sites and the hamlet doorway. Do not reveal undiscovered lore through map pins.
+1. Bind the content to persisted quest IDs, regional IDs and site keys. Do not bind logic to localized titles. Reuse the existing quest definition, regional discoveries and guard rules. Four surveys now require a named site and two alternatives in new campaigns. Display those separately, show all eligible names in details and expose their positions through existing map guidance. Never imply every landmark qualifies. Resolve names from current world state, including renamed sites and the hamlet doorway. Do not reveal undiscovered lore through map pins.
 2. Except for the approved Reed Beast restriction, keep the original patrol eligibility and stop incrementing the counter at its target. For combined objectives only, recheck both conditions on kill and discovery, including the last kill after visiting. Cap displayed progress at target while the place is missing. Check every direct patrol payout path as well as checkQuests. Point to the required site when missing, then a valid remaining enemy or eligible alternative. No automated travel, per-frame route scans or new enemy checks. For surveys show required site plus alternatives, with an explicit remaining choice even when three optional sites have been visited. Treasury guidance follows courtyard, entrance, surviving defenders and uncollected quest caches, never death recovery. Never require a rematch just to read.
 3. Use existing Interact target selection. For plain landmarks open a dismissible inspection on deliberate input, with hazard and guard status first. Where a menu exists add one small **Read / Leer** action with the quest title. Where an exit, gate, journey or service acts immediately, keep its primary action and offer the reading at the nearest existing safe inspection point for that place. If none exists, add a small separate inspection target at the safe approach, outside the primary interaction radius, verified on both renderers. No automatic pause on approach, extra confirmation on ordinary travel or stealing combat, loot, tutorial or rescue input. Never make a transient NPC, loot object, spawned boss or one-use prompt the only reader. Preserve Back, focus, world input lock and language switching.
 4. Separate automatic discovery from reading in engine discovery, landmark interaction, siteDescription and announceLandmark. Leave needed short status feedback. Remove quest prose emission only at the appropriate payQuest call. Keep payment, companion mastery, events, tutorial gates and other notice priorities. Keep storyReadings reconstructible for existing paid Chronicle and discovered landmark entries. For those entries offer the revised reading in the journal under the same earned condition. New optional details stay on site unless already earned by that rule. Never mark an unread note as read or require saving a new collection. Keep Keeper access, existing private-room discoveries and reveal gates. No duplicate entry for the same prose.
-5. Support current [v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) saves. The old v4 tests are historical evidence. Do not change import support or touch historical backups. Prefer a single optional campaign objective edition marker set to 2 at fresh creation, retained through reload, backup, import and Succession. Existing campaigns without it keep original objective rules, counts, guidance and goal text for all quests, including untouched regions. Apply revised prose and quiet delivery to both editions. No retroactive new requirements, rewards or free completion. Paid stays paid, peace-closed stays closed, partial progress stays intact. Keep IDs, old discoveries and one-time flags. Verify compatibility with actual validator and recovery before using a marker. If it cannot safely round-trip, hold changed objectives until resolved. Never infer edition from hero level or build currently installed.
+5. Support current [v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) saves. The old v4 tests are historical evidence. Do not change import support or touch historical backups. There is no global objective-edition switch. Greenwood’s five-stop survey uses its own fresh-campaign marker. Unsafe Crossings keeps old counts and filters new credit by species across campaigns. Fresh campaigns set `quests:regional-objectives-v2` in discoveries for surveys 11/16/22/28 and patrols 13/21/25 only. Its absence preserves earlier rules and labels for those seven IDs. Apply revised prose and quiet delivery to both editions. No retroactive new requirements, rewards or free completion. Paid stays paid, peace-closed stays closed, partial progress stays intact. Keep IDs, old discoveries and one-time flags. Verify compatibility with actual validator and recovery before using a marker. If it cannot safely round-trip, hold changed objectives until resolved. Never infer edition from hero level or build currently installed.
 6. In Completed keep the title, passage and rewards readable without a tracking action. Present prior events as journal history. Use a scrollable detail view within the existing landscape menu if needed. Keep normal font sizes. Test EN and ES independently with the longest passages and live localized labels, including mixed-language fallbacks. No forced flavor text during the tutorial.
 
 ### Source and review map
@@ -328,9 +552,9 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 * [Director rulings](DIRECTOR_WORLD_BUILDING_SNAPSHOT_CANON_LOCK_20261012.md), [decisions](DECISIONS.md), #232, #937 and subsequent owner corrections take precedence over old speculative regional handoffs. See [announcement history](QUEST_ANNOUNCEMENT_REQUIREMENTS.md) and [selective narration](AMBER_NARRATION_IMPLEMENTATION.md) for prior scope. #861 did ship. Its old draft header is historical. Proposed voice is the familiar narrator speaking to the adventurer. Rhetorical questions and conjecture do not add events to canon.
 * Ask Joel if a narrative beat needs a new fact. Greenwood incorporates the owner’s 26 December additions. Do not assign the Archive flood a cause, name the traded captive, invent a raiding faction or victim, conflate the Warlords, transfer the Treasury to Thornfang or expose the old party revelation. Do not turn a possible interpretation into a record a character supposedly signed.
 
-### Acceptance for implementation, all pending
+### Cross-region acceptance checklist
 
 * Exercise all 20 entries with real objective events, wrong-region controls and reward deltas against the baseline. Test Greenwood’s unrestricted count and all five estate arrivals in varied order, both forged notices, remaining patrol and survey rules, duplicate/extra discoveries, pre-board credit and tracking. Exercise all four Treasury lockouts, pending guards, partial recovery, reentry, captain return and zero lost crowns. Check the night boundary, both travel sites without paying, convoy permutations and gate before/after each rescue.
-* Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Confirm no edits to XP, crowns, combat, progression thresholds or tutorial rewards. Keep the same nominal reward table even though objective timing may shift. Record actual effort and timing for later Phase II without setting new amounts.
+* Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Verify individual Phase II payouts and unchanged regional totals, crowns, combat, thresholds and tutorial rewards. Record actual effort in earned runs.
 * Run focused quest, tutorial, archive, navigation, narration and save checks. Verify each proposed inspection is actually reachable without blocking primary actions. Test simultaneous completions, combat, travel, language switches, menu dismissal and reload for no duplicate narrative. Inspect phone landscape and desktop on Pixi and Canvas. Distinguish controlled fixtures from earned regional playthroughs and owner device acceptance.
-* Follow the five regions in the order above for the implementation pass. Reconcile #937 and affected current documentation with actual behavior at implementation. No Phase II allocation, merge, publication, PWA update or external testing authorized by this design.
+* Keep the Marches alternatives parked. Compare earned results to the Phase II allocation above. Reconcile #937 and affected current documentation with actual behavior at implementation. Merge, publication, PWA update and external testing remain outside this approval.

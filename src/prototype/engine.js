@@ -160,7 +160,8 @@
         recovery: {},
         treasuryRecovery: {},
         quests: {},
-        discovered: {},
+        // Absent in prior v5 campaigns. Restore their existing survey without migration.
+        discovered: { 'greenwood:estate-survey-v2': true, 'quests:regional-objectives-v2': true },
         // Earned optional manuals are permanent campaign knowledge, not items.
         // Crit chance stays OFF without an explicit native Party session.
         criticalCodices: {},
@@ -944,6 +945,21 @@
         this.s.refugeSite = { zone, id, x: point.x, y: point.y };
       }
     }
+    // Resolve the existing props once per outdoor zone. These are observation points,
+    // never additional NPCs, dungeon entrances or serialized scenery.
+    estateApproaches() {
+      const zone = this.s.zones.vale;
+      if (this._estateZone !== zone) {
+        const points = [];
+        for (const [id, prop] of [['homestead','greenwood-thorn-homestead-lodge'],['gardens','garden-cart-gate'],['crypt-exterior',null]]) {
+          const at = prop ? zone.props.find(p => p.id === prop) : zone.npcs.find(n => n.id === 'entrance');
+          if (at) points.push({ id, kind:'landmark', name:R.estateLabels[id][0], x:at.x, y:at.y });
+        }
+        this._estateZone = zone;
+        this._estatePoints = points;
+      }
+      return this._estatePoints;
+    }
     minorRefugePoint() {
       const minor = this.s.zones[this.s.zone]?.npcs.find(
         (n) => n.id === 'minor' && n.kind === 'rest',
@@ -1297,7 +1313,14 @@
         }[id] || null
       );
     }
+    hasSiteReading(id) {
+      if (this.zoneId === 'vale') return !!R.greenwoodReadings[id];
+      if (this.zoneId === 'march' && id === 'night-site') return true;
+      if (id === 'fortress-gate' && !(this.s.rescued.citadel && this.s.rescued.cindermaw)) return false;
+      return !!R.regionalNotes[this.zoneId]?.[id];
+    }
     announceLandmark(n) {
+      if (this.hasSiteReading(n.id)) return;
       const prose = this.landmarkNarrative(n.id);
       if (prose)
         this.notice(prose, 8, '', 'narration', { scope: 'region', region: this.definition().id });
@@ -1336,10 +1359,6 @@
             ? 'Dark Lord Tribute has been located here. Assign idle troops from Barracks Operations to recover it; exact value is tracked there.'
             : 'The recovered tribute at this site is exhausted.',
         );
-      if (n.id === 'convoy')
-        parts.push(
-          'Escort the supplier back to Emberwatch. Stay close so the convoy keeps moving.',
-        );
       if (n.id === 'checkpoint')
         parts.push(
           "This is the Ashen Warlord's occupied checkpoint; Lyss is held inside the compound.",
@@ -1350,8 +1369,7 @@
             ? 'Both Crown specialists are free. The fortress approach now leads to the Dark Lord.'
             : 'The Dark Lord remains beyond the fortress, but first free Vera from Cindermaw and Tovan from the Citadel.',
         );
-      if (n.id === 'night-site')
-        parts.push('Visit after dark and defeat two Lantern wraiths for Shadows After Sundown.');
+
       if (z.id === 'vale' && n.id === 'cache')
         parts.push(
           "Scornfang's Goblins move furnishings and building supplies through this yard as the old Forest Crypt becomes a winter retreat. Their records track what has been saved, repaired, or carefully moved.",
@@ -1470,7 +1488,7 @@
           null
         );
       }
-      if (q.kind === 'bundles' && q.clear && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
+      if (q.kind === 'bundles' && q.clear && !this.peace && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
         return z.npcs.find(n=>n.mini===q.clear && n.kind==='mini') || z.npcs.find(n=>n.id==='supply-entrance') || null;
       if (this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'dungeon' && n.family === targetZone) || null;
@@ -1485,8 +1503,12 @@
           z.npcs.find((n) => n.kind === 'cage' && n.family === rescue) ||
           null
         );
-      if (q.clear && !this.miniCleared(q.clear, q.region))
+      if (q.clear && !this.peace && !this.miniCleared(q.clear, q.region))
         return z.npcs.find((n) => n.mini === q.clear) || null;
+      if (q.kind === 'bundles' && this.supplyRoom() && !this.peace) {
+        const guard = nearest(z.enemies.filter(e => e.guard && e.hp > 0));
+        if (guard) return guard;
+      }
       if (q.kind === 'bundles')
         return (
           nearest(
@@ -1495,12 +1517,15 @@
             ),
           ) || null
         );
+      const required = q.crossing || q.anchor;
+      if (required && !seen(required)) return z.npcs.find(n => n.id === required) || null;
       if (q.kind === 'patrol')
         return (
           nearest(
             z.enemies.filter(
               (e) =>
                 e.type === 'mob' &&
+                this.patrolCredit(q, e) &&
                 !e.guard &&
                 !e.neutral &&
                 !e.summon &&
@@ -1521,16 +1546,21 @@
         );
       if (q.kind === 'sites') {
         const sites = z.npcs.filter((n) => q.sites.includes(n.id) && !seen(n.id));
+        if (q.id === 'quest-5' && !q.minSites)
+          sites.push(...this.estateApproaches().filter(n => !seen(n.id)));
         if (q.sites.includes('port') && !seen('port')) {
           const [x, y] = D.ports[D.regions.findIndex((r) => r.id === q.region)];
           sites.push({ id: 'port', kind: 'landmark', x, y });
         }
-        return nearest(sites) || null;
+        const site = nearest(sites);
+        if (site?.id === 'checkpoint' && site.internalSite)
+          return z.npcs.find(n => n.mini === 'field-warlord') || site;
+        return site || null;
       }
       if (q.kind === 'barracks') return nearest(z.buildings.filter((b) => b.progress < 4)) || null;
       return null;
     }
-    questProgress(q, captainStage) {
+    questProgress(q, captainStage, language = 'en') {
       const p = this.s.quests[q.id],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
       if (p?.paid)
@@ -1599,8 +1629,28 @@
           Array.from({ length: q.target }, (_, j) => j).filter((j) => seen('bundle-' + j)).length +
           '/' +
           q.target +
-          ' supplies recovered' + (q.clear && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
+          ' supplies recovered' + (q.clear && !this.peace && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
+      if (q.crossing || q.anchor || (q.kind === 'sites' && R.siteNamesEs[q.region] && !q.minSites)) {
+        const es = language === 'es', regionIndex = D.regions.findIndex(r => r.id === q.region);
+        const mark = id => {
+          const label = es ? R.siteNamesEs[q.region][id] :
+            id === 'minor' ? D.regions[regionIndex].minor :
+            id === 'port' ? ({march:'Ferry landing', highlands:'Caravan stand', frontier:'Passenger landing'})[q.region] :
+            R.sites[regionIndex].find(s => s[0] === id)?.[1];
+          return (seen(id) ? '✓ ' : '○ ') + label;
+        };
+        if (q.crossing) return mark(q.crossing) + ' · ' + p.count + '/' + q.target +
+          (es ? ' enemigos al aire libre' : ' outdoor enemies');
+        if (q.anchor) {
+          const rest = q.sites.filter(id => id !== q.anchor);
+          return mark(q.anchor) + '\n' + (es ? 'Otros lugares' : 'Other sites') + ' ' +
+            Math.min(2, rest.filter(seen).length) + '/2 · ' + rest.map(mark).join(' · ');
+        }
+        return [...q.sites.map(mark), ...(q.requiresRescues || []).map(id =>
+          (this.s.rescued[id] ? '✓ ' : '○ ') + this.boss(id).captive.split(' the ')[0])].join(' · ');
+      }
+      if (q.species === 'reedbeast') return (p?.count || 0) + '/' + q.target + ' Reed Beasts';
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
         return (
@@ -1611,6 +1661,14 @@
           (seen('night-site') ? 'shore observed' : 'observe Lantern Shore after dark')
         );
       if (q.kind === 'sites') {
+        if (q.id === 'quest-4') {
+          const es = language === 'es';
+          return [ ['bridge-north', es ? 'Puente del molino' : 'Mill bridge'],
+            ['port', es ? 'Carreta de mercaderes' : 'Merchant wagon'] ]
+            .map(([key,label]) => (seen(key) ? '✓ ' : '○ ') + label).join(' · ');
+        }
+        if (q.id === 'quest-5' && !q.minSites)
+          return q.sites.map(id => (seen(id) ? '✓ ' : '○ ') + R.estateLabels[id][language === 'es' ? 1 : 0]).join(' · ');
         if (q.minSites)
           return (
             q.sites.filter(seen).length +
@@ -3405,17 +3463,8 @@
       }
       const n = nodeId ? hidden.find((n) => n.id === nodeId) : hidden[0];
       if (!n) return false;
-      if (this.zoneId === 'highlands' && n.concealedTribute) {
-        if (
-          !this.zone().buildings.some(
-            (b) => b.id === barracksId && b.kind === 'barracks' && b.progress >= 4,
-          )
-        ) {
-          this.say('Organize Highlands searches from a completed Barracks.');
-          return false;
-        }
-        return this.gather(n.id, { scouting: true });
-      }
+      if (this.zoneId === 'vale' || this.zoneId === 'highlands')
+        return this.gather(n.id, { scouting: true, barracksId });
       return this.locateTribute(n);
     }
     locateTribute(n) {
@@ -3441,10 +3490,16 @@
       const n = this.zone().nodes.find((n) => n.id === nodeId),
         labor = this.availableGatherers(),
         scouting =
-          this.zoneId === 'highlands' &&
+          (this.zoneId === 'vale' || this.zoneId === 'highlands') &&
           n?.concealedTribute &&
           options?.scouting === true &&
           !this.tributeKnown(n);
+      if (scouting && !this.zone().buildings.some(
+        b => b.id === options.barracksId && b.kind === 'barracks' && b.progress >= 4,
+      )) {
+        this.say('Organize searches from a completed Barracks.');
+        return false;
+      }
       if (n?.tribute && !this.tributeKnown(n) && !scouting) {
         this.say('That tribute cache has not been located by your expedition yet.');
         return false;
@@ -3469,6 +3524,7 @@
           ...(scouting ? { scouting: true } : {}),
         };
       }
+      this.recordGatheringTutorialStep('gatherStarted');
       if (scouting) {
         this.say(
           'Search party sent toward ' +
@@ -3477,7 +3533,6 @@
         );
         return true;
       }
-      this.recordGatheringTutorialStep('gatherStarted');
       this.say(
         labor.length +
           ' troop' +
@@ -4057,7 +4112,7 @@
         case 'landmark': {
           const first = !this.s.discovered[this.definition().id + ':' + npc.id];
           this.discover(npc.id);
-          this.say(this.siteDescription(npc));
+          if (!this.hasSiteReading(npc.id)) this.say(this.siteDescription(npc));
           if (first) this.announceLandmark(npc);
           return true;
         }
@@ -4304,19 +4359,24 @@
       return [
         onboarding,
         ...D.quests.map((q, i) => {
-          const rule = R.quests[i],
+          const id = this.questId(i), card = R.questCards[id],
+            estate = id === 'quest-5' && this.s.discovered?.['greenwood:estate-survey-v2'],
+            revised = R.regionalObjectives[i],
+            legacy = revised && !this.s.discovered?.['quests:regional-objectives-v2'],
+            rule = estate ? R.estateSurvey : R.quests[i],
             room = rule.kind === 'bundles' ? R.supplyRooms.find((r) => r.region === q[0]) : null;
           return {
-            id: this.questId(i),
+            id,
             region: q[0],
-            name: q[1],
-            objective: q[2],
+            name: card ? card.title[0] : q[1],
             gold: q[3],
             xp: q[4],
             index: i % 6,
             ...rule,
+            ...(!legacy && revised),
             target: room ? room.count : rule.target,
             objective:
+              card && !legacy && (id !== 'quest-5' || estate) ? card.goal[0] :
               (room ? room.objective : q[2]) + (rule.clear ? (room ? '; clear courtyard guardians' : '; clear compound guards') : ''),
           };
         }),
@@ -4363,7 +4423,7 @@
               : q.kind === 'rescue'
                 ? !!this.s.rescued[q.target] && (!q.clear || this.miniCleared(q.clear, q.region))
                 : q.kind === 'patrol'
-                  ? p.count >= q.target
+                  ? p.count >= q.target && (!q.crossing || !!seen(q.crossing))
                   : q.kind === 'bundles'
                     ? (!q.clear || this.peace || this.miniCleared(q.clear,q.region)) && Array.from({ length: q.target }, (_, j) => j).every((j) =>
                         seen('bundle-' + j),
@@ -4373,7 +4433,7 @@
                       : q.kind === 'night'
                         ? p.count >= q.target && q.sites.every(seen)
                         : q.kind === 'sites'
-                          ? q.sites.filter(seen).length >= (q.minSites || q.sites.length) &&
+                          ? (!q.anchor || !!seen(q.anchor)) && q.sites.filter(seen).length >= (q.minSites || q.sites.length) &&
                             (!q.requiresRescues ||
                               q.requiresRescues.every((id) => this.s.rescued[id]))
                           : false;
@@ -4710,6 +4770,8 @@
           });
         return;
       }
+      const atlasId = this.atlasIdentity(e);
+      if (atlasId && this.s.mode !== 'arena') this.s.discovered['atlas:' + atlasId] = true;
       this.s.statistics.kills++;
       // One hero-involved monster kill ends the Vale's opening protection,
       // even while the hero is still level 1. A hit alone does not unlock it.
@@ -4737,10 +4799,10 @@
           p &&
           !p.closedByPeace &&
           !p.done &&
-          ((q.kind === 'patrol' && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
+          ((q.kind === 'patrol' && this.patrolCredit(q, e) && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
             (q.kind === 'night' && e.species === 'wraith' && e.nightOnly && this.night()))
         )
-          p.count++;
+          p.count = Math.min(q.target, p.count + 1);
       }
       this.checkQuests();
       if ((e.captain || e.roomCaptain) && !e.summon)
@@ -5329,12 +5391,17 @@
             const first = !this.s.discovered[this.definition().id + ':' + n.id];
             this.discover(n.id);
             if (first) {
-              this.say(this.siteDescription(n));
+              if (!this.hasSiteReading(n.id)) this.say(this.siteDescription(n));
               this.announceLandmark(n);
             }
           }
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
+        if (z.id === 'vale' && this.s.discovered['greenwood:estate-survey-v2'] &&
+            !this.s.quests['quest-5']?.paid && !this.s.quests['quest-5']?.closedByPeace) {
+          for (const point of this.estateApproaches())
+            if (!this.s.discovered['vale:' + point.id] && dist(h, point) < 110) this.discover(point.id);
+        }
         const minor = this.minorRefugePoint();
         // Burned Hamlet's visible doorway and its recovery point are distinct.
         // Reaching the building counts for exploration without moving the refuge.
@@ -6711,6 +6778,10 @@
       tacticalRogueRouteSearches.delete(e);
       return false;
     }
+    patrolCredit(q, e) {
+      return !q.species || (this.zoneId === q.region && e.species === q.species &&
+        !e.guard && !e.summon && !e.developerSummon && !e.owner);
+    }
     tacticalFieldSurrenderEligible(e) {
       if (e?.hpTarget === 0) return false;
       // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
@@ -6772,7 +6843,7 @@
       this.awardEnemyReward(e);
       for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
         const p = this.s.quests[q.id];
-        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol') p.count++;
+        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol' && this.patrolCredit(q, e)) p.count = Math.min(q.target, p.count + 1);
       }
       this.checkQuests();
       // Do not count a surrender as a kill, or create a kill-streak wave.

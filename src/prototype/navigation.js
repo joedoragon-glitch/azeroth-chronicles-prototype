@@ -1030,6 +1030,139 @@
         const d=Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));
         return this.zoneId==='march' && place.harbor && place.id==='outbound' && place.kind==='transport' ? Math.max(0,d-20):d;
       }
+      // Identity follows the artwork/role, never an actor ID or a spawn coordinate.
+      atlasIdentity(e) {
+        if (
+          !e ||
+          e.summon ||
+          e.developerSummon ||
+          e.arenaFixture ||
+          e.reinforcement ||
+          e.rogueEmergencyReinforcement ||
+          e.form === 'ringleader'
+        )
+          return null;
+        if (e.type === 'boss') return 'boss:' + e.family + ':' + e.form;
+        if (e.captainProfile) return 'captain:' + e.captainProfile;
+        if (e.type !== 'mob' || !e.species) return null;
+        // Crown troops rotate posts without changing ancestry, loadout or title.
+        return [
+          e.species,
+          e.crownAncestry || '',
+          e.guard && e.species !== 'crownguard' ? 'guard' : 'field',
+          e.ranged ? 'ranged' : 'melee',
+        ].join(':');
+      }
+
+      atlasKnown(e) {
+        const id = this.atlasIdentity(e);
+        if (!id) return false;
+        if (this.s.discovered['atlas:' + id]) return true;
+        if (e.type === 'boss') return !!this.s.victories[e.family + ':' + e.form];
+        if (!e.captainProfile) return false;
+        // Surrender is his permanent defeat. Earlier saves already record it.
+        if (e.captainProfile === 'vale-mason') return !!this.s.discovered['vale:mason-spared'];
+        const site = this.treasuryRecoverySite();
+        const state = this.s.treasuryRecovery?.[site?.region];
+        return (
+          site?.profile === e.captainProfile &&
+          !!(state?.captainVictories || state?.unlocked || state?.respawnAt > 0)
+        );
+      }
+
+      // Derive a few populations only when the atlas opens. Never poll live positions,
+      // generate an unexplored interior, or treat a death/respawn as a change of habitat.
+      atlasPopulations() {
+        const zone = this.zone(),
+          size = this.zoneSize(),
+          outside = !this.isDungeon();
+        const actors = zone.enemies.slice(),
+          site = this.treasuryRecoverySite();
+        const entrance = outside && zone.npcs.find((n) => n.id === 'supply-entrance');
+        if (entrance && site && site.zone !== zone.id) {
+          const profile = R.roomCaptains[site.profile];
+          const captain = this.s.zones[site.zone]?.enemies.find((e) => e.roomCaptain && !e.summon);
+          const slot = R.treasuryGuardFormations[site.zone]?.find((s) => s.captain);
+          actors.push({
+            type: 'mob',
+            form: 'normal',
+            species: profile.species || D.species[this.regionIndex()][0][0],
+            captain: true,
+            roomCaptain: true,
+            captainProfile: site.profile,
+            captainVisualIdol: profile.visualIdol || profile.mentor,
+            visualScale: profile.visualScale || 1.16,
+            name: profile.name,
+            ranged: !!slot?.ranged,
+            level: this.regionIndex() * 3 + 2,
+            ...captain,
+            home: entrance,
+          });
+        }
+        if (
+          zone.thornArrival?.boss &&
+          !actors.some((e) => e.family === 'thorn' && e.type === 'boss')
+        )
+          actors.push(zone.thornArrival.boss);
+        const groups = new Map();
+        for (const e of actors) {
+          const id = this.atlasIdentity(e);
+          if (!id || !Number.isFinite(e.home?.x) || !Number.isFinite(e.home?.y)) continue;
+          const leader = e.type === 'boss' || !!e.captainProfile;
+          const key = leader ? id : id.slice(0, id.lastIndexOf(':'));
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(e);
+        }
+        const result = [];
+        for (const group of groups.values()) {
+          // Split only well-separated habitats, at most once per family.
+          const sorted = group.slice().sort((a, b) => a.home.x - b.home.x);
+          let cut = 0,
+            gap = size * (outside ? 0.21 : 0.31);
+          // Crown troops are already grouped by ancestry. Do not multiply them
+          // again for individual posts in a city or fortress.
+          for (
+            let j = 1;
+            j < sorted.length && !sorted[0].crownAncestry && sorted[0].species !== 'crownguard';
+            j++
+          ) {
+            const delta = sorted[j].home.x - sorted[j - 1].home.x;
+            if (delta > gap) {
+              cut = j;
+              gap = delta;
+            }
+          }
+          for (const pack of cut ? [sorted.slice(0, cut), sorted.slice(cut)] : [sorted]) {
+            const center = (axis) => pack.reduce((sum, e) => sum + e.home[axis], 0) / pack.length;
+            const faces = [];
+            for (const ranged of [false, true]) {
+              const members = pack.filter((e) => !!e.ranged === ranged);
+              if (!members.length) continue;
+              const e = members[0],
+                levels = members.map((u) => u.level);
+              const low = Math.min(...levels),
+                high = Math.max(...levels);
+              faces.push({
+                e,
+                known: this.atlasKnown(e),
+                level: low === high ? String(low) : low + '–' + high,
+              });
+            }
+            // Snap a dispersed group's centroid toward an occupied habitat,
+            // so opposite banks don't produce a marker in the middle of a river.
+            const mid = { x: center('x'), y: center('y') };
+            const nearest = pack.reduce((a, b) => (dist(a.home, mid) <= dist(b.home, mid) ? a : b));
+            const anchor = dist(nearest.home, mid) > size * 0.12 ? nearest.home : mid;
+            result.push({ x: anchor.x, y: anchor.y, faces });
+          }
+        }
+        return result.sort(
+          (a, b) =>
+            Number(!!(b.faces[0].e.captainProfile || b.faces[0].e.type === 'boss')) -
+            Number(!!(a.faces[0].e.captainProfile || a.faces[0].e.type === 'boss')),
+        );
+      }
+
       mapDestinations() {
         const zone = this.zone(),
           region = this.definition(),
