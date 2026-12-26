@@ -9429,6 +9429,7 @@
       outside = game.zoneId === region.id;
     const local = (en, es) => (language === 'es' ? es : en);
     const label = (n) => {
+      if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
       if (n.kind === 'transport' && n.direction && language === 'es') {
@@ -9548,6 +9549,7 @@
       legend = false,
       project;
     const key = button(tools, 'atlas-key', local('Legend', 'Leyenda'), () => {
+      fauna.close();
       if (legend) return dismiss();
       choosing = null;
       card.replaceChildren();
@@ -9565,6 +9567,11 @@
       entry('▼', local('You', 'Tú'), 'hero');
       if (visible.some((p) => badge(p) === '◆'))
         entry('◆', local('Main story', 'Historia'), 'story');
+      if (fauna.buttons.length) {
+        entry('?', local('Defeat to identify', 'Sin identificar'));
+        entry('◆', local('Captain', 'Capitán'), 'captain');
+        entry('♛', local('Boss', 'Jefe'));
+      }
       if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
       if ([...groups.values()].some((g) => g.length > 1))
         entry('2+', local('Nearby sites', 'Lugares cercanos'));
@@ -9628,9 +9635,20 @@
         e.currentTarget.remove();
         sync(key);
       });
+    const fauna = PrototypeMenus.monsterAtlas({
+      game, host: root, add, button, local, phone: platform.mode === 'phone',
+      visuals: PrototypeVisuals, sync,
+      clearCard() {
+        if (legend || choosing || selected) {
+          legend = false;
+          dismiss();
+        }
+      },
+    });
     function sync(target) {
       buttons = [
         ...[...markers.values()].filter((b) => !b.hidden),
+        ...fauna.buttons,
         ...tools.querySelectorAll('button'),
         ...card.querySelectorAll('button'),
         close,
@@ -9640,6 +9658,7 @@
       highlight();
     }
     function dismiss() {
+      fauna.close();
       if (legend && selected) {
         const previous = selected;
         selected = null;
@@ -9668,6 +9687,7 @@
       first?.focus({ preventScroll: true });
     }
     function select(p, preview) {
+      fauna.close();
       if (selected === p && !legend) return dismiss();
       legend = false;
       choosing = null;
@@ -9898,11 +9918,12 @@
         }
         if (!caption.style.left) caption.remove();
       }
+      fauna.layout(project, occupied);
       paint();
     }
     canvas.onclick = dismiss;
     // A keyboard user can close the preview before moving to a covered pin.
-    menu.back = () => (selected || choosing || legend ? dismiss() : back());
+    menu.back = () => (fauna.active ? fauna.close() : selected || choosing || legend ? dismiss() : back());
     let lastWidth = root.clientWidth,
       lastHeight = root.clientHeight;
     const observer = new ResizeObserver(() => {
