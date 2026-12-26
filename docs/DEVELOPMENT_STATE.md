@@ -2,7 +2,7 @@
 
 ## 25 December 2026 — Tutorial recovery · #1005 draft
 
-[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover fresh Developer enrollment, Greenwood guidance, localized menus, the Barracks and Codex handoffs and map cleanup. The earlier Normal-mode discrepancy and physical device update adoption remain unverified. Integrated the published dev.348 loader baseline into this draft. Tutorial changes are unpublished.
+[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover fresh Developer enrollment, Greenwood guidance, localized menus, the Barracks and Codex handoffs and map cleanup. The owner has put integration and publication on hold for the v5 save redesign in #1011. Published dev.348 and the #1005 draft differ on Developer enrollment. The [audit](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#normal-mode-audit) reproduced several ways to bypass recommended lessons and verified dev.347 to dev.348 delivery in local Chromium. The original Normal session and adoption on the owner's phone remain unverified.
 
 ## 25 December 2026 — Regional loading · #1003 · dev.348 published
 

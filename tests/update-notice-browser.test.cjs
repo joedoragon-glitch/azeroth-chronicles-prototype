@@ -13,6 +13,25 @@ let generation = 'a',
   failUpdateCheck = false;
 const cacheName = () => 'azeroth-app-v' + version + '-notice-' + generation;
 const requestLog = [];
+
+// In the Chromium harness an async waitForFunction predicate can return
+// its first false result. Poll the resolved value in the active document.
+async function waitForWorkerState(page, read, label, timeout = 30000) {
+  const deadline = Date.now() + timeout;
+  do {
+    try {
+      const state = await page.evaluate(read);
+      if (state) return state;
+    } catch (error) {
+      // Activation can replace the document while CacheStorage is being read.
+      if (!error.message.includes('Execution context was destroyed')) throw error;
+    }
+    await page.waitForTimeout(100);
+  } while (Date.now() < deadline);
+  assert.fail('Timed out waiting for ' + label);
+}
+const waitingWorker = async () => !!(await navigator.serviceWorker.getRegistration())?.waiting;
+
 const releaseFile = (relative) => {
   const file = path.resolve(root, '.' + (relative === '/' ? '/index.html' : relative));
   const source = fs.readFileSync(file, 'utf8');
@@ -142,9 +161,7 @@ const server = http.createServer((req, res) => {
         const r = await navigator.serviceWorker.getRegistration();
         await r.update();
       });
-      await page.waitForFunction(
-        async () => !!(await navigator.serviceWorker.getRegistration()).waiting,
-      );
+      await waitForWorkerState(page, waitingWorker, 'manual update');
       await page.waitForFunction(() => !document.getElementById('update-button').hidden);
       const ready = await page.evaluate(async () => ({
         gold: Prototype.game.hero.gold,
@@ -293,7 +310,7 @@ const server = http.createServer((req, res) => {
         bootsBefore, { timeout: 90000 });
       // Capture progress in the same ready document. A second page.evaluate
       // can land in the next navigation before its game scripts initialize.
-      const releaseState = await page.waitForFunction(async () => {
+      const releaseState = await waitForWorkerState(page, async () => {
         // controllerchange triggers a genuine full-document navigation. The
         // old/new document may briefly be visible before the production game
         // scripts initialize; that is expected, not an update failure.
@@ -314,10 +331,9 @@ const server = http.createServer((req, res) => {
           !document.getElementById('title-screen').hidden &&
           document.querySelector('#title-screen nav')?.dataset.menuRevision === 'c' &&
           document.body.dataset.menuRevision === 'c' &&
-          JSON.stringify({ gold: window.Prototype.game.hero.gold });
-      }, null, { timeout: 90000 });
-      assert.equal(JSON.parse(await releaseState.jsonValue()).gold, 42424);
-      await releaseState.dispose();
+          { gold: window.Prototype.game.hero.gold };
+      }, 'updated title, scripts and offline cache', 90000);
+      assert.equal(releaseState.gold, 42424);
       const releaseRequests = requestLog.filter((entry) => entry.generation === 'c')
         .map((entry) => entry.relative);
       const releaseCache = await page.evaluate(async () => {
@@ -381,8 +397,7 @@ const server = http.createServer((req, res) => {
           const reg = await navigator.serviceWorker.getRegistration();
           await reg.update();
         });
-        await other.waitForFunction(async () =>
-          !!(await navigator.serviceWorker.getRegistration()).waiting);
+        await waitForWorkerState(other, waitingWorker, 'update in second tab');
         await other.waitForFunction(() => !document.getElementById('update-button').hidden);
         // On the title screen, the full-screen title panel covers the HUD.
         // Install via the visible Settings action, not a hidden-behind-title HUD click.
@@ -390,15 +405,26 @@ const server = http.createServer((req, res) => {
         await other.locator('#modal-actions').getByRole('button', {
           name: 'Instalar actualización', exact: true,
         }).click();
-        // Prove the other tab really completed the new worker activation:
-        // an updatefound notification alone must not masquerade as takeover.
-        await other.waitForFunction(async () => {
+        // The playing tab owns the save lock. Settings in a second game
+        // must respect the conflict guard, leaving the new worker waiting.
+        assert.equal(await other.locator('#modal-title').textContent(),
+          'La partida guardada está protegida');
+        assert(await other.evaluate(waitingWorker));
+        // Simulate an independent activation at the service worker boundary.
+        // The playing tab must still retain control over its own reload.
+        await other.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        });
+        // Check the shared registration from the stable playing document.
+        // An updatefound notification alone must not masquerade as takeover.
+        await waitForWorkerState(page, async () => {
           const reg = await navigator.serviceWorker.getRegistration();
           const names = await caches.keys();
           return reg?.active?.state === 'activated' && !reg.waiting &&
             names.includes('azeroth-app-v' + PrototypeBuild.version + '-notice-b') &&
             !names.includes('azeroth-app-v' + PrototypeBuild.version + '-notice-c');
-        }, null, { timeout: 90000 });
+        }, 'activation across tabs', 90000);
         // The other tab may change controller without reporting a new load.
         // Verify the *playing* tab remains alive and offers an optional update.
         await page.waitForFunction(() =>

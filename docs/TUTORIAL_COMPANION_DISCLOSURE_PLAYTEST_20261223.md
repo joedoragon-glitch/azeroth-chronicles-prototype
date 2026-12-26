@@ -2,7 +2,22 @@
 
 ## Draft #1005 · 25 December 2026
 
-This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft subsequently integrated main d9e1d7bc (published dev.348, #1003). Tutorial changes remain unpublished and physical-device acceptance is pending.
+This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft integrated main d9e1d7bc, which records the dev.348 deployment from 13447f25 (#1003). Tutorial changes remain unpublished and physical-device acceptance is pending.
+
+## Save and release handoff
+
+**Owner hold.** Keep #1005 in draft. No merge to main, release or PWA update. Do not infer permission from green checks or a mergeable branch. Work in #1011 owns the save redesign. [Candidate b466a345](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011/commits/b466a345a15fa59a0a90797b6805c962ca78555b) targets dev.349 with v5 only, using the existing world generator and a fresh start for older saves. It supersedes the compact v4 design in d7cd719. This tutorial branch still runs v4. Its v4 results establish a baseline only.
+
+**Isolated v5 check.** On b466a345, create a Normal and a Developer Ranger, brief companions, Recall and brief Barracks. Seed discovery flags for enrollment, practice, tour progress, a dismissed excursion, Barracks visit and pending return as a serialization fixture. Compare the full discovery map and all 33 quest records after JSON pack/restore, a new persistence session loading from memory storage, and restoring the external export. Both modes passed. The combined flags are artificial. This establishes record retention only. The combined game, import UI and recovery paths still need validation.
+
+A separate creator check with the unmodified b466a345 runtime and its production shell repeated all four Spanish Normal starts with an existing Developer Ranger. All four retained enrollment after v5 restore and left the Developer slot unchanged. The Developer Ranger still went directly to Recall there, as expected before #1005.
+
+Before any integration, compare the actual v5 implementation with the tutorial data below. Preserve their meaning through save, Continue, export/import and recovery within v5. Recheck Normal and Developer separately, including canceled replacement. Do not treat a legacy export or a tutorial skip as earned progress.
+
+- Preserve enrollment, skip, movement, skill inspection, first lawful Charm, both real cast receipts, Captain briefing, Recall practice and town visits. The three quest IDs alone cannot reconstruct this order.
+- Reconstruct the built Barracks and retain the optional first visit, Board steps, one-time Codex claim and pending Captain acknowledgment independently. Reload before and after each handoff. The bonus must apply exactly once.
+- Dismissing an excursion reminder cannot skip the lesson. Re-entering Millhaven must restore guidance. Keep the later gathering chapter separate.
+- Reconcile app.js, engine.js, the production shell, companion and quest UI tests and development state. Port the #1005 guidance test’s slot assertions to v5 and preserve the v5 simulated write failure in the update test alongside its polling fix. Regenerate the worker after reconciling versions against current main. Verify a distinct build identity for any future release, then seek owner authorization.
 
 ## Findings and changes
 
@@ -23,10 +38,10 @@ This replaces the Ranger-only checkpoint and the assessment-only status in [the 
 
 ## Verification and remaining acceptance
 
-Focused suites below passed during implementation. Run each with node tests/NAME.test.cjs. The visual suite used Playwright Chromium with CHROMIUM_EXECUTABLE set. Regenerate offline fingerprints with node scripts/build.cjs after integrating other code, including the integrated dev.348 loader.
+Focused suites below passed during implementation. Run each with node tests/NAME.test.cjs. The visual suite used Playwright Chromium with CHROMIUM_EXECUTABLE set. Regenerate offline fingerprints with node scripts/build.cjs after future runtime integration. The dev.348 loader is already in this draft.
 
 - Progression and menus — tutorial-guidance, tutorial-quest-chain-ui-v092, tutorial-quest-chain-v092, tutorial-board-gather-ui-v092, companion-onboarding-ui, refuge-onboarding-ui, field-onboarding, millhaven-onboarding, npe-onboarding.
-- Presentation and navigation — adaptive-hud, navigation-map-stage5, navigation-map-visual, skill-journal-ui, ranger-gear-draft. Retire obsolete walking, repeat practice, premature healing copy and paired Ranger expectations. Keep the independent checks and the Ranger-specific suite.
+- Presentation and navigation — adaptive-hud, navigation-map-stage5, navigation-map-visual, skill-journal-ui, ranger-gear-draft. Obsolete walking, repeat practice, premature healing copy and paired Ranger expectations were removed. Independent checks and the Ranger-specific suite remain.
 - Lifecycle — persistence-safety, scene-transition-lifecycle, startup-update, pwa-release-id and service-worker (19 offline checks).
 
 On the integrated dev.348 baseline, reran tutorial-guidance, tutorial-quest-chain-ui-v092, startup-update, adaptive-hud, pwa-release-id and service-worker. All passed. The additional tests/campaign-entry-browser.cjs run passed with active WebGL2 through a fresh Ranger, simulated background and Continue, save reload, canceled replacement and reload, and confirmed Mage replacement.
@@ -35,7 +50,25 @@ Controlled fresh-start probes compared all four classes in Normal and Developer.
 
 Phone-sized Spanish Chromium probes used local instrumentation with controlled positions and receipts. Canvas and active Pixi/WebGL2 showed the same Captain, excursion and Recall handoffs. The focused layout probe cleared competing notices and suspended the frame-skip emergency state after the busy software-rendered run produced a slowdown warning. The initial WebGL startup wait expired before the longer run succeeded. These checks do not certify performance. The map suite covered all five regions. The map-to-title probe left zero atlas toolbars. Closing the book explanation still allowed the Captain follow-up.
 
-Unverified — the earlier Normal/Rogue variation, actual device update adoption, physical iPhone suspension and a fully earned four-class campaign. The separate synthetic automatic-update readback timed out or failed despite matching live and stored gold in a diagnostic rerun. The historical cooldown upgrade requires a separate v0.8.118 fixture. No cache purge, updater rewrite, save migration or release in this branch. Check the running build and existing discovery flags before attributing any recurrence to delivery.
+## Normal mode audit
+
+**Confirmed on the release sources.** Using the Spanish creator in the production shell with a saved Developer Ranger present, all four fresh Normal classes on both c4e6281d and 13447f25 retained guided enrollment after restoration. Ranger, Mage and Paladin reached normal practice after briefing. Rogue reached Charm. The Developer Ranger reached Recall directly on both releases. These probes used the current mock DOM with each release's runtime. No player save was overwritten.
+
+A separate phone-sized Chromium run with dev.348 source and active Pixi used one page for Developer Ranger → Normal Ranger → Normal Rogue. Controlled positioning at the Captain and native interaction produced the adventurer welcome and Charm respectively. Both Normal starts left the Developer save unchanged. This checks the mode switch, not an earned outing.
+
+**Partial reproduction.** On both releases a real early Recall can skip the recommended warm-up. With an unvisited town it points to the Board for the tour. In controlled Ranger runs, visiting the Board, Supplies and acknowledging the Refuge before Recall advanced straight to the Barracks briefing. Separately, ordering a legal independent build after briefing and moving its worker to the site for completion activated the Codex chapter without combat or the tour. These are permitted shortcuts. None removed guided enrollment or explained the full advanced Barracks menu in a fresh guided Normal run.
+
+**Original session unresolved.** The later Normal Mage save has enrollment, normal and charged receipts, Recall practice and completed company and Board chapters, but no recallBriefed flag. This is consistent with direct Recall. It cannot establish action order or identify the earlier Normal session. The supplied Developer save is a Paladin, not the initial Ranger. The two Mage reports identify dev.347. Neither reports the original failing run. If it recurs, compare the running commit, mode, class, new versus continued state, enrollment/skip, actual visits and first construction before changing progression.
+
+## Update delivery audit
+
+- [Pages run 51896960007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51896960007) completed packaging and publication. The live Spanish Playtest tools panel showed dev.348 / 13447f2 before and after reload. The cloud browser showed a saved level-one Ranger, but fresh entry and Continue stayed on the loading screen during observation. Treat this as a separate launch observation for #1006. The live Captain was not verified there.
+- Local release replay used the two Git snapshots, pinned Pixi vendor and production release stamping, served under the project subpath. Desktop index and the phone.html wrapper each upgraded from dev.347 to dev.348 on reload and reopened offline. The active commit and release cache agreed. Cached index, phone wrapper, phone game, app, build info and Pixi implementation matched the new release bytes on both paths.
+- In a separate phone-wrapper replay, advancing the wall clock by four hours and dispatching visibility and focus events at the title retained dev.347 with no new worker request during observation. Reload installed dev.348. The foreground handler can show the title without rerunning startup. Browser-driven update discovery can still occur. A real device may also discard the document. Elapsed time alone does not identify which happened.
+- The synthetic check previously read false even though live and stored gold were both 42,424. In three minimal probes the installed Playwright harness returned the first async false before a later truthy result. Polling resolved page values verified automatic reload and save retention on desktop and phone. No production update or save logic changed in this audit.
+- The same false result hid a stale multi-tab expectation. The first game owns the save lock. A second game selecting Install from Settings should show the protected-save warning and leave the worker waiting. The browser test checks that guard, then sends the activation message directly to the waiting worker as a separate simulation. The active game must keep its document, read assets and retain 53,535 gold through an explicit reload. This does not establish that a read-only tab can install through Settings.
+
+The automatic check can keep an older installation playable when offline or when checks exceed their time limits. Neither a successful deployment nor a later correct launch proves what the original iPhone session ran. Physical suspension, that device's historical adoption and a fully earned campaign remain unverified. The separate historical cooldown fixture requires v0.8.118 and was not used for the release replay.
 
 ## Evidence index (PR conversation comment IDs)
 
