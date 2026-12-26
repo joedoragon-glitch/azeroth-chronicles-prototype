@@ -382,6 +382,10 @@
       trace.proceduralReadbackMs =
         (trace.proceduralReadbackMs || 0) + Math.max(0, readClock() - readbackAt);
     const alphaScanAt = trace ? readClock() : 0;
+    // Filter candidates during the existing alpha scan. Unique images need
+    // no second readback, and the fingerprint never decides equality.
+    const rgba = new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
+    let fingerprint = 0;
     let left = width,
       top = width,
       right = -1,
@@ -389,6 +393,7 @@
     for (let y = 0; y < readHeight; y++)
       for (let x = 0; x < readWidth; x++) {
         if (data[(y * readWidth + x) * 4 + 3] > 0) {
+          fingerprint = (Math.imul(fingerprint, 31) + rgba[y * readWidth + x]) | 0;
           left = Math.min(left, x + readLeft);
           right = Math.max(right, x + readLeft);
           top = Math.min(top, y + readTop);
@@ -423,6 +428,7 @@
       trace.proceduralCropMs = (trace.proceduralCropMs || 0) + Math.max(0, readClock() - cropAt);
     return {
       image,
+      fingerprint,
       dx: left / density - center.x,
       dy: top / density - center.y,
       logicalWidth: image.width / density,
@@ -463,8 +469,8 @@
       lastFailure = null;
     let silhouetteFrames = null;
     const baked = new Map(),
-      monsterAliases = new Map(),
-      monsterImages = new Map(),
+      imageAliases = new Map(),
+      imageGroups = new Map(),
       loaded = new Set();
     // Prefer retained graphics over repeated CPU bakes during play.
     // This is an emergency allocation guard, not an eager eviction target.
@@ -473,7 +479,8 @@
       : 1024 * 1024 * 1024;
     const trimAt = proceduralBudget;
     const trimTo = Math.floor(proceduralBudget * 0.9);
-    let imageBytes = 0,
+    let sharedMonsterRevisions = 0,
+      imageBytes = 0,
       disposed = false,
       baseGame = null,
       bakeZone = null,
@@ -731,8 +738,9 @@
       proceduralEvictions += baked.size;
       for (const body of baked.values()) body.texture.destroy?.(true);
       baked.clear();
-      monsterAliases.clear();
-      monsterImages.clear();
+      imageAliases.clear();
+      sharedMonsterRevisions = 0;
+      imageGroups.clear();
       skipNextPrediction = false;
       imageBytes = 0;
       bakeZone = null;
@@ -775,26 +783,29 @@
         (barracksStage ? ':' + barracksStage : '')
       );
     }
-    // Keep each actor's normal appearance revision. Compare only finished, single-image
-    // monsters on a cache miss. Never infer equivalence from a species or a body part.
-    function monsterPixels(image) {
+    // Keep independent revisions and transforms. Only complete single-image
+    // artwork of the same render kind can share a texture across actors.
+    function imagePixels(image) {
       const { data } = image.getContext('2d').getImageData(0, 0, image.width, image.height);
       return new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
     }
-    function matchMonster(body, revision, protectedRevisions) {
-      const { image, dx, dy, logicalWidth, logicalHeight } = body;
-      const pixels = monsterPixels(image);
-      let hash = 0;
-      for (let i = 0; i < pixels.length; i++) hash = Math.imul(hash, 31) + pixels[i] | 0;
-      const key = [image.width, image.height, dx, dy, logicalWidth, logicalHeight, hash].join(':');
-      body.monsterKey = key;
+    function matchImage(kind, body, revision, protectedRevisions) {
+      const { image, dx, dy, logicalWidth, logicalHeight, fingerprint } = body;
+      const key = [
+        kind, image.width, image.height, dx, dy, logicalWidth, logicalHeight, fingerprint,
+      ].join(':');
+      body.imageKey = key;
+      body.imageKind = kind;
+      let pixels;
       // The hash only narrows the search. Verify every RGBA pixel, even on collisions.
-      for (const owner of monsterImages.get(key) || []) {
+      for (const owner of imageGroups.get(key) || []) {
         const cached = baked.get(owner);
-        const other = monsterPixels(cached.image);
+        pixels ??= imagePixels(image);
+        const other = imagePixels(cached.image);
         if (!pixels.every((pixel, i) => pixel === other[i])) continue;
-        monsterAliases.set(revision, owner);
+        imageAliases.set(revision, owner);
         cached.aliases.add(revision);
+        if (kind === 'enemy') sharedMonsterRevisions++;
         protectedRevisions?.add(owner);
         return cached;
       }
@@ -812,11 +823,12 @@
         if (freed >= bytesNeeded) break;
         scene.unregisterTexture(body.id);
         body.texture.destroy?.(true);
-        if (body.monsterKey) {
-          for (const alias of body.aliases) monsterAliases.delete(alias);
-          const owners = monsterImages.get(body.monsterKey);
+        if (body.imageKey) {
+          if (body.imageKind === 'enemy') sharedMonsterRevisions -= body.aliases.size;
+          for (const alias of body.aliases) imageAliases.delete(alias);
+          const owners = imageGroups.get(body.imageKey);
           owners.delete(revision);
-          if (!owners.size) monsterImages.delete(body.monsterKey);
+          if (!owners.size) imageGroups.delete(body.imageKey);
         }
         baked.delete(revision);
         imageBytes -= body.bytes;
@@ -1319,7 +1331,7 @@
       detach = null,
       trace = null,
     ) {
-      const owner = monsterAliases.get(revision) || revision;
+      const owner = imageAliases.get(revision) || revision;
       if (baked.has(owner)) {
         proceduralCacheHits++;
         if (revision.includes(':shared-decor:')) sharedProceduralHits++;
@@ -1332,8 +1344,13 @@
           (trace.proceduralRasterMs || 0) + Math.max(0, measureNow() - started);
       }
       if (!body) return null;
-      const match = painted.renderKind === 'enemy' && !body.ambientParts.length &&
-        painted._ambientPart == null && matchMonster(body, revision, protectedRevisions);
+      const kind = painted.renderKind;
+      const match =
+        (kind === 'enemy' || kind === 'prop' || kind === 'npc' ||
+          kind === 'node' || kind === 'building') &&
+        !body.ambientParts.length &&
+        painted._ambientPart == null &&
+        matchImage(kind, body, revision, protectedRevisions);
       if (!match) {
         const bytes = body.image.width * body.image.height * 4;
         if (imageBytes + bytes > proceduralBudget && detach) {
@@ -1353,9 +1370,9 @@
           trace.proceduralRegisterMs =
             (trace.proceduralRegisterMs || 0) + Math.max(0, measureNow() - textureStarted);
         imageBytes += bytes;
-        if (body.monsterKey) {
-          if (!monsterImages.has(body.monsterKey)) monsterImages.set(body.monsterKey, new Set());
-          monsterImages.get(body.monsterKey).add(revision);
+        if (body.imageKey) {
+          if (!imageGroups.has(body.imageKey)) imageGroups.set(body.imageKey, new Set());
+          imageGroups.get(body.imageKey).add(revision);
           body.aliases = new Set();
         }
         baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
@@ -1521,7 +1538,7 @@
         if (chosen.supported) continue; // Canonical sprites already preloaded.
         if (chosen.reason !== 'original-game-procedural-art') continue;
         const revision = revisionFor(entity, visual, key, current, zoom);
-        if (baked.has(revision) || monsterAliases.has(revision)) continue;
+        if (baked.has(revision) || imageAliases.has(revision)) continue;
         // The warm-up never evicts current-frame art to make room.
         const cached = ensureProcedural(
           painted,
@@ -1807,7 +1824,7 @@
       const protectedRevisions = new Set();
       for (const { entity, visual, key } of visible) {
         const revision = revisionFor(entity, visual, key, current, zoom);
-        protectedRevisions.add(monsterAliases.get(revision) || revision);
+        protectedRevisions.add(imageAliases.get(revision) || revision);
         for (const part of baked.get(revision)?.ambientParts || [])
           protectedRevisions.add(revision + ':ambient:' + part.index);
       }
@@ -2523,7 +2540,8 @@
         loadedTextures: loaded.size,
         proceduralBytes: imageBytes,
         proceduralTextures: baked.size,
-        sharedMonsterRevisions: monsterAliases.size,
+        sharedMonsterRevisions,
+        sharedRegionalRevisions: imageAliases.size - sharedMonsterRevisions,
         proceduralEvictions,
         proceduralCacheEvictions,
         proceduralBakes,

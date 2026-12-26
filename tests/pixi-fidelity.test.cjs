@@ -107,6 +107,7 @@ function canvas() {
       if (type !== '2d') return null;
       return {
         set ink(value) { surface.ink = value; },
+        set shift(value) { surface.shift = value; },
         setTransform(ratio) {
           this.ratio = ratio;
         },
@@ -115,11 +116,16 @@ function canvas() {
         clearRect() {},
         drawImage(...args) {
           if (args.length === 3) backgroundCopies++;
-          if (args.length === 9) surface.ink = args[0].ink;
+          if (args.length === 9) {
+            surface.ink = args[0].ink;
+            surface.shift = args[0].shift;
+          }
         },
         getImageData() {
           const data = new Uint8ClampedArray(surface.width * surface.height * 4);
-          const x = Math.floor(surface.width / 2),
+          // Simulate different transparent spacing with the same visible
+          // pixel sequence, bounds and fingerprint in a finished crop.
+          const x = Math.floor(surface.width / 2) + (surface.width === 5 && surface.shift ? 1 : 0),
             y = Math.floor(surface.height * 0.8);
           data[(y * surface.width + x) * 4] = surface.ink || 0;
           data[(y * surface.width + x) * 4 + 3] = 255;
@@ -218,6 +224,9 @@ const textureFrom = (image) => ({
     if (releaseSource) destroyedProcedural++;
   },
 });
+// Give the mock painter distinct pixels for the distinct scenery used by
+// upload and eviction tests. Explicit inks exercise whole-image equality.
+const sceneryInks = new Map();
 const runtime = {
   Campaign: { rules: { terrain: [] }, data: { regions: [{ id: 'vale' }, { id: 'highlands' }] } },
   PIXI: {
@@ -259,6 +268,13 @@ const runtime = {
   PrototypeSprites: { timeMs: () => 1000 },
   PrototypeVisuals: {
     draw(ctx, entity) {
+      if (entity.renderKind === 'prop') {
+        if (!sceneryInks.has(entity.id)) sceneryInks.set(entity.id, sceneryInks.size % 240 + 1);
+        ctx.ink = entity.testInk ?? sceneryInks.get(entity.id);
+        ctx.shift = entity.testShift;
+      }
+      if (entity.renderKind === 'building')
+        ctx.ink = Math.floor(entity.progress) + (entity.full ? 10 : 0);
       // Model one changed pixel for each distinct combat pose.
       if (entity.species === 'orc')
         ctx.ink = (entity.rangedAim ? 1 : 0) + (entity.frenzy ? 2 : 0) +
@@ -1103,6 +1119,33 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     'warm frames preserve sharing without rebaking the two actors',
   );
   sharedGpu.release();
+
+  // Unknown scenery with distinct IDs uses the normal painter. A one-pixel
+  // change splits the texture even when the structure name stays the same.
+  game.props = [250, 250, 251, 250].map((testInk, i) => ({
+    id: 'regional-' + i, structure: 'future-crop', testInk, testShift: i === 3,
+    x: game.hero.x + i * 20, y: game.hero.y,
+  }));
+  const crops = runtime.PrototypePixiExperimental.create(gpuOptions);
+  assert(await crops.prepare());
+  const cropIds = () => frames.at(-1).filter((a) => a.key.startsWith('prop:regional-'))
+    .map((a) => a.textureId);
+  assert.equal(cropIds().length, 4);
+  assert.equal(cropIds()[0], cropIds()[1]);
+  assert.notEqual(cropIds()[1], cropIds()[2]);
+  assert.notEqual(cropIds()[0], cropIds()[3], 'matching fingerprints still require all pixels');
+  assert.equal(crops.status().sharedRegionalRevisions, 1);
+  assert.equal(crops.status().sharedMonsterRevisions, 0);
+  assert.equal(crops.status().proceduralGpuPrepared, 3);
+  assert.equal(crops.status().proceduralTextures, 3);
+  crops.activate();
+  const retained = cropIds()[0];
+  game.props.shift();
+  for (let i = 0; i < 20; i++) crops.draw();
+  assert.equal(cropIds()[0], retained);
+  assert.equal(crops.status().liveBakes, 0);
+  crops.release();
+  assert.equal(crops.status().sharedRegionalRevisions, 0);
   game.props = [];
   // A complete region is cached during readiness. Roaming and combat do
   // not trigger the retired idle camera-window painter or repeat native
