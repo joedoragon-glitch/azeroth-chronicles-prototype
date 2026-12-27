@@ -1109,8 +1109,8 @@
               '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
               power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
           troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
-            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada 14 s.'
-              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every 14 seconds.' },
+            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
+              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
           troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
               (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
