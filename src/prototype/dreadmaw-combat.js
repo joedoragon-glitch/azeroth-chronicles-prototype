@@ -207,7 +207,7 @@
         if (!dread(e)) return previous.startCaptainAttack.call(this, e, target, withdrawal, helpOnly);
         const plans = R.roomCaptains['supply-crown'].attacks,
           brood = this.captainOwnedSummons(e).length;
-        let eligible = plans
+        const eligible = plans
           .map((p, i) => ({ p, i }))
           .filter(
             (x) =>
@@ -224,22 +224,11 @@
           e.captainOpeningSummon = true;
         }
         if (!chosen) {
-          const withoutRepeat = eligible.filter((x) => x.i !== e.lastCaptainAttack);
-          if (withoutRepeat.length) eligible = withoutRepeat;
-          const candidates = eligible.map((x) => ({
-            ...x,
-            weight:
-              1 +
-              (x.i === 3 ? 4 - brood : 0) +
-              (x.i === 5 && brood >= 2 ? 1 : 0) +
-              (x.i === 1 && d(e, target) > 140 ? 1 : 0) +
-              (x.i === 2 && d(e, target) < 130 ? 1.2 : 0) +
-              (x.i === 4 && this.combatTargets().filter((u) => d(u, e) < 210).length > 1 ? 1 : 0),
-          }));
-          let roll = this.random() * candidates.reduce((n, x) => n + x.weight, 0);
-          chosen = candidates.at(-1);
-          for (const x of candidates) {
-            roll -= x.weight;
+          const scores = R.roomCaptains['supply-crown'].targetWeights[this.enemyTargetStrategy(target)];
+          let roll = this.random() * eligible.reduce((n, x) => n + scores[x.i], 0);
+          chosen = eligible.at(-1);
+          for (const x of eligible) {
+            roll -= scores[x.i];
             if (roll <= 0) {
               chosen = x;
               break;

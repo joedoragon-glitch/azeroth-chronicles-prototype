@@ -8,6 +8,9 @@ const filter = process.argv.slice(2);
 const g = new C('normal', 'mage', () => .95);
 const z = g.zone();
 g.line = () => true; // Isolate target priority in an open lane.
+g.clearSegment = () => true;
+g.blocked = () => false;
+g.route = (_,point) => [point];
 for (const key of ['props','buildings','npcs','enemies']) z[key] = [];
 g.s.party = [];
 g.s.mercyTime = 0;
@@ -37,9 +40,16 @@ function check(id, mode, rows) {
     const e = scene(id, mode, cls, gap);
     let weights;
     if (captain) {
-      weights = row.map((w,i) => plans[i].kind === 'cone' && gap > plans[i].radius + 25 ? 0 : w);
+      if (id === 'supply-crown') {
+        e.neutral = false;
+        weights = row.map((w,i) => g.dreadEligible(e,g.hero,i) ? w : 0);
+      } else weights = row.map((w,i) => plans[i].kind === 'cone' && gap > plans[i].radius + 25 ? 0 : w);
     } else {
       assert.equal(g.bossSkillScores(e), rows);
+      if (id === 'citadel') {
+        assert.equal(g.chooseBossAttack(e,g.hero),3); // Compulsory board first.
+        e.board = {phase:'warn'};
+      }
       weights = g.bossAttackWeights(e, g.hero);
       weights.forEach((w,i) => { if (w) assert.equal(w,row[i],id+' '+cls+' '+i); });
     }
@@ -145,4 +155,36 @@ if (!filter.length || filter.includes('abyss')) {
   chief.hp = chief.maxHp * .4;
   chief.summonCd = 4;
   assert.deepEqual(g.bossAttackWeights(chief),[0,3*2.25,0,5*2.25]);
+}
+if (!filter.length || filter.includes('darklord')) {
+  const herd = scene('supply-crown','normal','ranger',370);
+  herd.captainOpeningSummon = false;
+  g.random = () => .01;
+  assert(g.startCaptainAttack(herd,g.hero));
+  assert.equal(herd.telegraph.index,3);
+  const minister = scene('cindermaw','normal','ranger',370);
+  minister.cinderCordon = {};
+  minister.summonCd = 5;
+  assert.equal(g.chooseBossAttack(minister,g.hero),-1);
+  for (const cls of ['mage','ranger']) {
+    const lord = scene('darklord','normal',cls,370);
+    assert.equal(g.bossAttackWeights(lord)[4],0);
+    g.random = () => .43;
+    assert(g.startAttack(lord,g.hero));
+    assert.equal(lord.telegraph.index,cls === 'mage' ? 2 : 1);
+    lord.hp = .3 * lord.maxHp;
+    assert(g.bossAttackWeights(lord)[4] > 0);
+  }
+}
+if (!filter.length || filter.includes('cindermaw')) {
+  const e = scene('cindermaw','normal','mage',240);
+  const ash = g.makeEnemy({species:'ashbeast',name:'responder',level:5,hp:100,damage:5},
+    {x:e.x+60,y:e.y});
+  Object.assign(ash,{type:'mob',species:'ashbeast',neutral:false,hp:40,maxHp:100});
+  z.enemies.push(ash);
+  const soldier = {id:'soldier',type:'soldier',hp:80,x:e.x+80,y:e.y};
+  const w = g.bossAttackWeights(e,soldier);
+  assert.equal(w[4],5,'Equalisation uses healthiest Mage rather than the Soldier');
+  assert.equal(w[1],4);
+  assert(w[2] && w[5],'a real ally unlocks protection and delegation');
 }

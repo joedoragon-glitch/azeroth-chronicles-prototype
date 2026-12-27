@@ -5938,11 +5938,9 @@
         circleTarget = target !== this.hero && !target.shadowStep &&
           eligible.some(x => x.plan.kind === 'circle') && this.hero.hp > 0 &&
           dist(e, this.hero) < profile.specialRange && this.line(e, this.hero) ? this.hero : target,
-        weights = profile.targetWeights?.[this.enemyTargetStrategy(target)],
+        weights = profile.targetWeights[this.enemyTargetStrategy(target)],
         circleWeights = circleTarget === target ? weights :
-          profile.targetWeights?.[this.enemyTargetStrategy(circleTarget)],
-        available = weights ? eligible : eligible.filter((x) => x.index !== e.lastCaptainAttack),
-        weighted = [];
+          profile.targetWeights[this.enemyTargetStrategy(circleTarget)];
       let chosen = null;
       if (summonCfg?.opening && !e.captainOpeningSummon && owned === 0 && (e.summonCd || 0) <= 0) {
         const opening = eligible.find((x) => x.plan.kind === 'summon');
@@ -5952,24 +5950,16 @@
         }
       }
       if (!chosen) {
-        for (const x of available.length ? available : eligible) {
-          if (weights) {
-            // Only eligible entries contribute to the total, including the previous attack.
-            const row = x.plan.kind === 'circle' ? circleWeights : weights;
-            weighted.push({ ...x, weight: row[x.index] });
-            continue;
-          }
-          let weight = 1;
-          if (x.plan.kind === 'summon') weight += 1.5 + (summonCfg.cap || 3) - owned;
-          if (x.plan.kind === 'cone' && d < 170) weight += 1.4;
-          if (x.plan.kind === 'line' && d > 140) weight += 1.2;
-          if (x.plan.kind === 'circle' && d > 180) weight += 1;
-          weighted.push({ ...x, weight });
+        if (!eligible.length) return false;
+        let total = 0;
+        for (const x of eligible) {
+          const row = x.plan.kind === 'circle' ? circleWeights : weights;
+          x.weight = row[x.index];
+          total += x.weight;
         }
-        if (!weighted.length) return false;
-        let roll = this.random() * weighted.reduce((n, x) => n + x.weight, 0);
-        chosen = weighted[0];
-        for (const x of weighted) {
+        let roll = this.random() * total;
+        chosen = eligible[0];
+        for (const x of eligible) {
           roll -= x.weight;
           if (roll <= 0) {
             chosen = x;
