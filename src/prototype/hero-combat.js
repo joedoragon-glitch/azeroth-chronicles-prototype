@@ -2757,28 +2757,7 @@
           : (Math.imul(this.s.nextId, 747796405) + 2891336453) >>> 0;
         const next = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         this.s.rogueCharmRng = next;
-        // Separate the short first-company streak from ordinary progress.
-        // Both paths use one draw per eligible primary, even on a guarantee.
-        const d = this.s.discovered, charm = R.rogueHeroFoundation.charm;
-        const learning = d['npe:v1:guidedSequence'] && !d['npe:v1:firstCharm'] &&
-          this.definition().id === 'vale' && this.tutorialStage() === 'charm' &&
-          !Object.keys(this.s.charmCaptures || {}).length;
-        const failures = this.s.rogueCharmFailures ?? 0;
-        if (failures < charm.ordinaryGuarantee - 1 && next / 4294967296 >= charm.chance) {
-          if (!learning) {
-            this.s.rogueCharmFailures = failures + 1;
-            return false;
-          }
-          // Discovery facts are booleans. A miss is recorded only after
-          // the hit, species, source and capacity checks above all passed.
-          for (let i = 1; i < charm.tutorialGuarantee; i++) {
-            const key = 'npe:v1:charmMiss' + i;
-            if (!d[key]) {
-              d[key] = true;
-              return false;
-            }
-          }
-        }
+        if (next / 4294967296 >= R.rogueHeroFoundation.charm.chance) return false;
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
         // Naming is automatic in both active-group and reserve admissions.
@@ -2812,12 +2791,8 @@
         this.s.party.push(u);
         this.s.charmCaptures ??= {};
         this.s.charmCaptures[u.id] = { ...profile };
-        this.s.rogueCharmFailures = 0;
-        if (d['npe:v1:guidedSequence']) {
-          // Record success at conversion, even before the next HUD frame.
-          d['npe:v1:firstCharm'] = true;
-          for (let i = 1; i < charm.tutorialGuarantee; i++) delete d['npe:v1:charmMiss' + i];
-        }
+        const d = this.s.discovered;
+        if (d['npe:v1:guidedSequence']) d['npe:v1:firstCharm'] = true;
         // The lawful receipt now exists. Capture at night gets the same live
         // passive immediately; the bonus expires at dawn without saved flags.
         this.syncMonsterNightStats(u);

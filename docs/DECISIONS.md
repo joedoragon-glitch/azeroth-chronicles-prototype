@@ -836,10 +836,14 @@ Owner approved treating recovery and preparation as a joint balance budget, espe
 
 - **15 Dec 2026, #934 (integrated via #959):** owner approved Rogue automatic-primary Charm before damage. The fixed 12% roll occurs only after native hit gates and positive damage calculation; capture replaces HP loss and kill rewards, failed roll resolves native damage. Historical surviving-primary-only instructions are superseded for this candidate. All eligibility, quotas, save RNG and provenance remain unchanged. See `docs/HERO_SKILL_RANK_BALANCE_20261214.md`.
 
-### 15 December 2026: Charm pity, allied healing and class knowledge
+### 26 December 2026 — Rogue Charm playtest
+
+The owner retired both guarantees below. Each eligible automatic primary gets one 12% roll before damage. Splash never rolls. Preserve the first successful capture receipt, the RNG stream and existing companions. Discard legacy miss counters on load. Keep attack timing unchanged. Reassess after playtesting.
+
+### 15 December 2026 (Charm pity superseded): Charm pity, allied healing and class knowledge
 The owner approved hidden campaign-wide hard pity on the eighth eligible automatic-primary Charm contact after seven failures; normal chance stays 12%, success resets, invalid contacts never count. Capture is before HP loss and replaces the primary damage/reward. Optional compatible v4 `rogueCharmFailures` defaults to zero for historical saves. Native boss-pet instant ally Heal accounts for incoming restoration. Shared Training inherits applicable current discipline bonuses and current/fallen class innate growth at the current hero level: Paladin HP and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, Rogue critical chance. The existing 60% cooldown cap is retained; no historical level snapshots, fallen talent inheritance or personal multiclass hero stats. New individual companion special releases use the inherited reduction; recovery buffs apply consistently to eligible Heal casters. Basic cadence, global locks, interruption penalties and passive guard clocks remain unchanged. See shared Heal above for the second-effect threshold.
 
-### 26 December 2026 — First guided Charm in #1005
+### 26 December 2026 — First guided Charm in #1005 (guarantee superseded)
 
 The owner approved a shorter first lesson. Retain the 12% roll and ordinary eighth-contact guarantee. During Greenwood’s first guided Charm only, convert the fourth eligible contact if three have failed. Invalid targets do not advance either count. Save the lesson misses independently. Success clears both streaks and ends the exception permanently, including after companion loss. Skipping leaves the ordinary rule in force. The Rogue can initiate combat from the accepted briefing. Developer keeps automation off and offers one basic attack per press to every class, including valid Rogue Charm contacts.
 

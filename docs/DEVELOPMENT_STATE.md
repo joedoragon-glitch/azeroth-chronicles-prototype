@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.369 -->
-**Current code/build version:** `0.9.1+snapshot.dev.369` — Lifebuilder combat at the Greenwood wagon.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.370 -->
+**Current code/build version:** `0.9.1+snapshot.dev.370` — Rogue Charm uses a flat 12% per eligible primary hit. No guaranteed captures. Phone balance playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -69,7 +69,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 ## 26 December 2026 — Tutorial recovery · #1005
 
-[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover the combined tutorial and v5 checks. Preserve field practice before the tour. First guided Rogue Charm succeeds by eligible hit four. Ordinary pity stays at eight. Fresh Developer games gain enrollment and all Developer classes gain manual basic attacks. Existing v5 adventures retain progress. The original Normal session and phone update adoption remain unverified. After the book, the Board introduces the two rescues and Stolen Stores. The Western road observer concludes the lesson. Both enemies remain optional to finish the tutorial. The owner authorized merge and publication after focused checks.
+[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover the combined tutorial and v5 checks. Preserve field practice before the tour. All eligible Rogue primary hits now use the same 12% Charm chance, including guided practice. Fresh Developer games gain enrollment and all Developer classes gain manual basic attacks. Existing v5 adventures retain progress. The original Normal session and phone update adoption remain unverified. After the book, the Board introduces the two rescues and Stolen Stores. The Western road observer concludes the lesson. Both enemies remain optional to finish the tutorial. The owner authorized merge and publication after focused checks.
 
 
 
@@ -77,11 +77,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.369** | Lifebuilder damage, Dizzy, ground warnings and impact sound. |
-| Build/cache version | **`0.9.1+snapshot.dev.369`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.369** | See the owning PR for combat, presentation, reload and surrender checks. |
-| Published baseline automation | **dev.367** | Ringleader waves from level one in #1031. |
-| GitHub Pages publication | **dev.367** | Live build.txt matched 6b787be. |
+| Source | **dev.370** | Rogue Charm rolls once per eligible primary, with no guarantees. |
+| Build/cache version | **`0.9.1+snapshot.dev.370`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.370** | Controlled misses through hit 14, natural success on 15, splash isolation and v5 reload passed. |
+| Published baseline automation | **dev.369** | Lifebuilder combat in #1032. |
+| GitHub Pages publication | **dev.369** | Live build.txt matched a2060db. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

@@ -389,7 +389,7 @@
         chargeCfg = game.rogueSkill1Config(true, rank);
       auto = {
         title: 'Automatic basics',
-        effect: 'Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
+        effect: 'Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');

@@ -1,5 +1,7 @@
 # Tutorial recovery and interface defects
 
+> 26 December update — The fourth and eighth hit guarantees and their counter checks below are historical. Both now use the ordinary 12% roll. Preserve first Charm tutorial credit.
+
 ## #1005 · 26 December 2026
 
 This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The branch includes main a69a4b5a (published dev.350 including #1004 and #1011). See the PR for deployment evidence. Physical-device acceptance is separate.
