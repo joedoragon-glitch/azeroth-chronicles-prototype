@@ -104,6 +104,33 @@ Scornfang favors fast cone pressure against the Paladin, paired zones against ca
 
 Thornfang keeps the frontal arc for melee and favors landing against ranged targets. At 95 units the same 20% roll selects the cone against Paladin and a leap against Ranger. The Lifebinder pushes a front line back, pressures a Mage with mana-draining ground patches, fires volleys at a Ranger and slows mobile Rogue groups. Summons and self-defense use fixed base scores and retain their gates.
 
+### Flooded Marches
+
+**Direjaw** · Flow Sliding / Sand Boil / Mud Pumping
+
+- paladin · 2 5 3 → 20.0% / 50.0% / 30.0%
+- mage · 3 2 4 → 33.3% / 22.2% / 44.4%
+- ranger · 4 2 3 → 44.4% / 22.2% / 33.3%
+- rogue · 2 4 5 → 18.2% / 36.4% / 45.5%
+
+**Mirejaw** · Fluvial Incision / Hydraulic Jump / Inundation / Flood-Pulse Recruitment
+
+- paladin · 5 2 3 3 → 38.5% / 15.4% / 23.1% / 23.1%
+- mage · 1 3 5 3 → 8.3% / 25.0% / 41.7% / 25.0%
+- ranger · 1 5 4 3 → 7.7% / 38.5% / 30.8% / 23.1%
+- rogue · 4 2 5 3 → 28.6% / 14.3% / 35.7% / 21.4%
+
+**Drowned Keeper** · Anchor swing / Water jets / Undertow / Echo call / Cooldown Sabotage
+
+- paladin · 5 2 3 3 3 → 31.3% / 12.5% / 18.8% / 18.8% / 18.8%
+- mage · 1 5 4 3 5 → 5.6% / 27.8% / 22.2% / 16.7% / 27.8%
+- ranger · 1 3 5 3 2 → 7.1% / 21.4% / 35.7% / 21.4% / 14.3%
+- rogue · 4 3 4 3 4 → 22.2% / 16.7% / 22.2% / 16.7% / 22.2%
+
+Direjaw leans on the broad slowing cone against a Paladin and mud against a Rogue group. The instant charge stays below maximum weight even against a Ranger. At 370 units the cone is excluded and the charge takes 4/7 of Ranger rolls versus 3/7 of Mage rolls.
+
+Mirejaw favors the bite that enables a death roll at close range. In the long lane a 35% draw produces a charge against Ranger and mud beds against Mage. The Keeper favors mana drain and sabotage against Mage, Undertow against Ranger and a sweep against the front line. A staged Mage sabotage added three seconds and locked itself out of the next draw. Neither creature gains an extra summon opportunity outside the existing gates.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.
