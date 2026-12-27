@@ -4094,6 +4094,46 @@
       return tr('Open your hero panel and choose Establish Basic Barracks.');
     return null;
   }
+  // Presentation only. The existing guide owns selection, routing and cancellation.
+  const stepText = document.createElement('div');
+  stepText.id = 'quest-step';
+  stepText.setAttribute('role', 'status');
+  stepText.hidden = true;
+  $('hud').append(stepText);
+  const stepAccent = /Quest Board|tablón de misiones|Millhaven Supplies|puesto de suministros|Western road observer|observador del camino occidental|Refuge|refugio|Captain|capitán|Barracks|cuartel|the bend|la curva|Old Orchard Cellars|bodegas del viejo huerto|\d+\/\d+/i;
+  function trackedStep() {
+    const guide = questGuide;
+    if (!guide?.id || guide.companyTrail || guide.campaign !== game) return '';
+    const progress = game.s.quests[guide.id];
+    if (!progress || progress.done || progress.paid || progress.closedByPeace) return '';
+    if (!guide.definition)
+      guide.definition = game.questDefs().find(q => q.id === guide.id) ||
+        game.additionalTutorialDefs().find(q => q.id === guide.id);
+    if (!guide.definition) return '';
+    // Keep journal formatting out of the frame loop. The guide is transient.
+    if (guide.stepLanguage !== language || game.s.time >= guide.stepRefresh) {
+      guide.stepLanguage = language;
+      guide.stepRefresh = game.s.time + 0.5;
+      guide.step = tr(game.questProgress(guide.definition, undefined, language));
+    }
+    return guide.step;
+  }
+  function renderQuestStep(text) {
+    const hide = !text || !!criticalNotices.active.length;
+    if (stepText.hidden !== hide) stepText.hidden = hide;
+    if (hide) return;
+    stepText.classList.toggle('quiet', performance.now() < criticalNotices.quietAfter);
+    if (stepText.textContent === text) return;
+    const match = stepAccent.exec(text);
+    if (!match) {
+      stepText.textContent = text;
+      return;
+    }
+    const accent = document.createElement('span');
+    accent.textContent = match[0];
+    stepText.replaceChildren(text.slice(0, match.index), accent,
+      text.slice(match.index + match[0].length));
+  }
   function renderNpeHint(lesson, currentNpc) {
     const say = (en, es) => language === 'es' ? es : en;
     const host = $('status');
@@ -4107,7 +4147,7 @@
     const siteLesson = activePlay() && game.zoneId === 'vale' && game.guidedBarracksSite();
     const board = game.s.quests['quest-tutorial-board'];
     if (siteLesson && !game.atBarracksBend() && !combatLesson && !lesson?.charmLesson)
-      lesson = { sequenceLesson: true, text: tr(game.barracksDirections()) };
+      lesson = { sequenceLesson: true, objective: true, text: tr(game.barracksDirections()) };
     else if (!lesson && activePlay() && game.zoneId === 'vale' && npeDone('guidedSequence') &&
         board?.active && !board.paid && !board.boardOpened && !game.tutorialSkipped())
       lesson = game.firstBarracksVisit()
@@ -4147,7 +4187,12 @@
     const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
     host.classList.toggle('charm-lesson', showCharmLesson);
     host.classList.toggle('wide-charm-lesson', wideCharmLesson);
-    const wideTownTutorial = visible && !!hint && !panelHint && activePlay() &&
+    const objectiveHint = !!hint && (hint === tourHint || hint.objective || hint.targetKind);
+    // Keep the native Interact highlight below, even when the instruction moves.
+    renderQuestStep(visible && activePlay() && game.hero.hp > 0
+      ? objectiveHint ? hint.text : !hint ? trackedStep() : ''
+      : '');
+    const wideTownTutorial = !objectiveHint && visible && !!hint && !panelHint && activePlay() &&
       game.inTownProtection() &&
       !game.refugeThreat() && platform.mode === 'phone';
     host.classList.toggle('wide-town-tutorial', wideTownTutorial);
@@ -4167,7 +4212,7 @@
       button?.classList.toggle('npe-highlight', !!hint && visible && (hint.control === control || (!!hint.bothForms && control === 'charged-skill-1')));
     }
     if (!visible) return;
-    if (hint) {
+    if (hint && !objectiveHint) {
       host.dataset.noticeTier = 'tutorial';
       host.setAttribute('role', 'status');
       if (host.textContent !== hint.text) host.textContent = hint.text;
@@ -9562,11 +9607,7 @@
         next: 0,
       };
       updateQuestGuide(true);
-      status(
-        language === 'es'
-          ? 'Objetivo: ' + tr(label) + '. Sigue la ruta.'
-          : 'Tracking ' + label + '. Follow the waypoint.',
-      );
+      updateHUD();
       return;
     }
     if (!destination || !Number.isFinite(destination.x) || !Number.isFinite(destination.y)) {

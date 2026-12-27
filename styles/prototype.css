@@ -2707,3 +2707,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #modal[data-view='atlas'] .atlas-symbols .captain {
   color: #98e5df;
 }
+
+/* One passive instruction beneath the existing vitals and command panel. */
+#quest-step {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 6px;
+  pointer-events: none;
+  color: #fff6dd;
+  text-shadow: 0 1px 2px #071410, 0 0 4px #09170f, 0 1px 1px #101a11;
+  font: 600 13px/1.32 system-ui, sans-serif;
+  text-align: right;
+  overflow-wrap: anywhere;
+  opacity: .94;
+  transition: opacity .2s;
+}
+#quest-step:not([hidden]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+body[data-experience='phone'] #quest-step {
+  text-align: left;
+  font-size: 12px;
+}
+#quest-step span { color: #ffdb89; }
+#quest-step.quiet { opacity: .36; }
