@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Treasury captain returns · December 27, 2026
+
+Joel reduced the hero exclusion radius from 700 to 500 units for all five Treasury captains to discourage camping without blocking returns from farther away. The Cinder Warlord follows the same 120-second Treasury rule, with no independent pack return. The Lifebuilder still surrenders permanently. See [Treasury recovery](TREASURY_DEATH_RECOVERY_DEV128.md).
+
 ## Find a design decision
 
 [Current Ranger playtest](#ranger-playtest) · [December combat amendments](#december-amendments) · [Onboarding corrections](NPE_ONBOARDING_20261214.md)

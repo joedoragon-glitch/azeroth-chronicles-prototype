@@ -2147,8 +2147,14 @@
           },
           p,
         );
-        captain.pack = key;
+        if (mason) captain.pack = key;
         z.enemies.push(captain);
+      }
+      // Older saves can still have a second, ordinary pack countdown.
+      // Only Treasury recovery returns the native Cinder Warlord.
+      if (!mason) {
+        delete captain.pack;
+        delete z.packTimers[key];
       }
       if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;

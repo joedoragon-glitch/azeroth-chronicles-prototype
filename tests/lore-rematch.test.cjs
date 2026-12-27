@@ -119,7 +119,7 @@ function harness(g) {
   g.treasuryCaptainDefeated(captain);
   assert.equal(recovery.captainVictories, 1);
   // The native 120-second return is not skipped; move outside the
-  // authored 700-unit safety clearance before checking the timer.
+  // authored 500-unit safety clearance before checking the timer.
   Object.assign(g.hero, { x: 0, y: 0 });
   g.s.time = recovery.respawnAt + 1;
   g.syncTreasuryRecovery(zone);

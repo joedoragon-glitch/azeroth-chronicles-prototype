@@ -9078,7 +9078,7 @@
     supplyRooms,
     treasuryRecovery: {
       respawnSeconds: 120,
-      respawnClearance: 700,
+      respawnClearance: 500,
       sites: [
         {
           region: 'vale',
