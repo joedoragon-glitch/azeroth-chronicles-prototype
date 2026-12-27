@@ -1,6 +1,18 @@
-# Opening-field protection — dev.161
+# Greenwood opening-field protection
 
-Owner requests a quiet opening while learning companions and Barracks. Greenwood Vale field monsters still populate at level 1, but wait for a deliberate hero attack. Companion attacks alone cannot provoke or damage protected monsters. At level 2 ordinary aggression resumes. Movement automatic basics, already launched automatic projectiles and automatic combo splash cannot accidentally unlock an encounter. Deliberate native class skills remain available; dungeons and other regions keep their behavior.
+## Current rules in dev.368
+
+An intentional hero hit opens that enemy to automatic attacks and companion help. A protected healer joins the fight when it actually treats an engaged or provoked ally, including through an area heal. Approaching a patient, self-healing or standing nearby leaves protection intact. Helping an ally earns no hero participation credit by itself.
+
+The first credited kill with hero participation opens the ordinary field even at level one. The guided Rogue introduction after the Captain briefing and Thornfang's separate encounter rules remain independent.
+
+Continue resets enemy aggression and orders. If a surviving Greenwood mob retains a hero-inflicted wound with positive target HP, it remains eligible for basic attacks. Settled encounters still reset normally. Dying targets, concealment, line of sight and reach keep their usual rules. No new save fields are required.
+
+Regression coverage includes `tests/greenwood-opening-support.test.cjs` and `tests/field-onboarding.test.cjs`.
+
+## Historical dev.161 implementation and evidence
+
+Owner requests a quiet opening while learning companions and Barracks. Greenwood Vale field monsters still populate at level 1, but wait for a deliberate hero attack. Companion attacks alone cannot provoke or damage protected monsters. At the time, ordinary aggression resumed at level 2. Movement automatic basics, already launched automatic projectiles and automatic combo splash cannot accidentally unlock an encounter. Deliberate native class skills remain available; dungeons and other regions keep their behavior.
 
 Thornfang and captive Mira enter the active Vale population silently at level 2. Their same authored records and IDs are held as validated pending arrival in v4 snapshots, avoiding duplicate actors or replacement generations. Thornfang and owned summons remain attackable enemies rather than neutral actors. Until the hero personally strikes Thornfang once in the playthrough, he cannot acquire aggression. Companion contact cancels owned encounter effects and sends him physically toward a reachable distant patrol waypoint; Mira follows and he waits for her. Arrival resets through native encounter services. A hero attack during withdrawal starts normal combat. The saved once-per-run fact survives travel, reset, death and later encounters. Personally hitting a summon lets that summon respond without marking a hero hit on Thornfang.
 
