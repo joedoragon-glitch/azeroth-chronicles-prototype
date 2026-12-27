@@ -1536,14 +1536,14 @@
       bossSkillScores(e) {
         if (e.form !== 'true') return R.bossScores.normal[e.family];
         // Awakening upgrades pending dungeon encounters only. Field TRUE stays distinct.
-        if (this.s.phase === 'awakening' && Campaign.dungeonIds.includes(e.family)) return null;
+        if (this.s.phase === 'awakening' && Campaign.dungeonIds.includes(e.family))
+          return R.bossScores.awakening[e.family];
         return R.bossScores.true[e.family];
       }
-      bossAttackWeights(e, target = this.hero, allowRepeat = false) {
+      bossAttackWeights(e, target = this.hero) {
         const scores = this.bossSkillScores(e);
         const plans = R.attacks[e.family] || [],
           behavior = R.bossBehavior[e.family] || {},
-          d = dist(e, target),
           low = e.hp <= e.maxHp * 0.5,
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
@@ -1555,7 +1555,6 @@
             return 0;
           if (e.family === 'citadel' && index === 2 && !this.sentinelPatternPath(e).length)
             return 0;
-          if (!scores && !allowRepeat && index === e.lastAttackIndex && plans.length > 1) return 0;
           if (e.family === 'darklord' && index === 3 && !low) return 0;
           if (e.family === 'darklord' && index === 4 && e.hp > e.maxHp * 0.3) return 0;
           const attackTarget = this.bossAttackTarget(e, target, index);
@@ -1564,23 +1563,11 @@
           if (plan.kind !== 'summon' && dist(e, attackTarget) > R.bossCadence.specialRange)
             return 0;
           if (reach !== null && dist(e, attackTarget) > reach + 25) return 0;
-          let w = 1;
           if (plan.selfDefense && ((e.anastylosis || 0) > 0 || (e.anastylosisCd || 0) > 0))
             return 0;
           if (plan.sabotage && (e.sabotageCd || 0) > 0) return 0;
           if (plan.kind === 'summon' && (alive >= cap || (e.summonCd || 0) > 0)) return 0;
-          if (scores) {
-            w = scores[this.enemyTargetStrategy(attackTarget)][index];
-          } else if (plan.kind === 'summon') {
-            const missing = cap - alive;
-            w = 2.4 + missing * 1.15;
-            if (alive >= R.bossSummoning.pressureFloor) w *= 0.7;
-          } else {
-            if (d <= 170 && behavior.close?.includes(index)) w *= 2.4;
-            if (d >= 230 && behavior.far?.includes(index)) w *= 2.2;
-            if (d >= 330 && behavior.close?.includes(index)) w *= 0.55;
-            if (d <= 110 && behavior.far?.includes(index)) w *= 0.7;
-          }
+          let w = scores[this.enemyTargetStrategy(attackTarget)][index];
           if (low && behavior.phasePreferred?.includes(index)) w *= 2.25;
           return w;
         });
@@ -1595,20 +1582,17 @@
           dist(e, target) <= R.bossCadence.specialRange
         )
           return 3;
-        for (const allowRepeat of [false, true]) {
-          const weights = this.bossAttackWeights(e, target, allowRepeat).map((weight, index) =>
-              withdrawal && !this.enemyWithdrawalPlan(e, plans[index], index) ? 0 : weight,
-            ),
-            total = weights.reduce((n, w) => n + w, 0);
-          if (total <= 0) {
-            if (this.bossSkillScores(e)) return -1;
-            continue;
-          }
-          let roll = this.random() * total;
-          for (let i = 0; i < weights.length; i++) {
-            roll -= weights[i];
-            if (roll <= 0 && weights[i] > 0) return i;
-          }
+        const weights = this.bossAttackWeights(e, target);
+        let total = 0;
+        for (let i = 0; i < weights.length; i++) {
+          if (withdrawal && !this.enemyWithdrawalPlan(e, plans[i], i)) weights[i] = 0;
+          total += weights[i];
+        }
+        if (total <= 0) return -1;
+        let roll = this.random() * total;
+        for (let i = 0; i < weights.length; i++) {
+          roll -= weights[i];
+          if (roll <= 0 && weights[i] > 0) return i;
         }
         // If every special is out of reach, resume closing distance.
         return -1;
@@ -1995,7 +1979,7 @@
         const plans = R.attacks[e.family] || [];
         if (!plans.length) return false;
         if (helpOnly) {
-          const eligible = this.bossAttackWeights(e, target, true);
+          const eligible = this.bossAttackWeights(e, target);
           indexOverride = plans.findIndex((plan, i) => plan.kind === 'summon' && eligible[i] > 0);
           if (indexOverride < 0) return false;
         }

@@ -10,6 +10,10 @@ Bosses and captains use a continuous basic attack cooldown. A melee swing or ran
 
 The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules. Ordinary enemies and ringleaders retain their previous action timing.
 
+## Boss and captain special selection
+
+The [encounter tables and review procedure](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) cover standard, TRUE and Awakened fights. An eligible special can repeat. Each candidate uses the class of its intended target after redirection, with melee and ranged party roles mapped to Paladin and Ranger. Only legal choices enter the draw. A repeated move must still pass its cooldown, range, phase, suppression and encounter checks. Scripted openers, combos, summons outside the draw and independent basic attacks keep their own rules.
+
 ## Greenwood wall collision (#1040)
 
 Greenwood wall segments block sight and projectile paths within 11 units of their center line. This covers the gap between sight samples spaced up to 20 units apart. Walking clearance, wall art and hostile garrison firing privileges stay unchanged. A manual skill can still queue an approach without spending mana or starting recovery. Run `node tests/friendly-wall-release.test.cjs` for the Skeleton Watch wall and gate cases.

@@ -6543,6 +6543,38 @@
         rogue: [4, 4, 4, 5, 3, 3],
       },
     },
+    awakening: {
+      crypt: {
+        paladin: [5, 3, 2, 3, 4, 3],
+        mage: [2, 4, 2, 5, 3, 3],
+        ranger: [1, 5, 2, 3, 4, 3],
+        rogue: [4, 4, 2, 4, 5, 3],
+      },
+      archive: {
+        paladin: [5, 3, 3, 2, 4],
+        mage: [1, 5, 4, 2, 5],
+        ranger: [1, 4, 5, 2, 2],
+        rogue: [4, 4, 4, 2, 4],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 3],
+        mage: [3, 5, 4, 3, 3],
+        ranger: [2, 4, 4, 5, 3],
+        rogue: [3, 4, 5, 2, 3],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 3],
+        mage: [5, 5, 3, 3],
+        ranger: [3, 3, 5, 3],
+        rogue: [4, 5, 4, 3],
+      },
+      citadel: {
+        paladin: [5, 4, 2, 3, 2],
+        mage: [4, 4, 3, 3, 2],
+        ranger: [3, 4, 5, 3, 2],
+        rogue: [5, 4, 3, 3, 2],
+      },
+    },
   };
   const bossBehavior = {
     thorn: {
