@@ -720,7 +720,7 @@
             percent(R.companionSkills.veteran.soldierWard) +
             '% ward for ' +
             R.companionSkills.veteran.soldierWardSeconds +
-            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
+            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
             R.companionSkills.veteran.coveringRange +
             ' units; only the first arrow applies ' +
             slowDuration(R.companionSkills.veteran.coveringSlow) +
@@ -1332,7 +1332,7 @@
     'Healing restores living actors; it does not revive fallen companions. Some enemies can heal their allies too.':
       'La curación recupera a quienes siguen vivos; no resucita a los compañeros caídos. Algunos enemigos también curan a sus aliados.',
     'At Expedition Rank 4, troop training deepens: Soldiers protect themselves after a successful Power Strike; Rangers cover a close retreat with Triple Shot.':
-      'En el rango 4 de Expedición, las tropas mejoran sus técnicas: los soldados se protegen tras un Golpe de Poder acertado y los exploradores cubren una retirada cercana con Disparo Triple.',
+      'En el rango 4 de Expedición, las tropas mejoran sus técnicas: si aciertan con Golpe potente, los soldados se protegen. Los Rangers pueden usar Disparo triple al retirarse de un enemigo cercano.',
     'Each TRUE boss victory permanently unlocks a miniature companion in Barracks → Company → Boss pet collection. Each pet replaces a normal companion slot; no pet summons or performs labor.':
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
     'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Paladin basic block for melee companions only (base chance plus growth), Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
@@ -2015,11 +2015,11 @@
       'Ringleaders, captains and bosses have distinct basic maneuvers and stronger situational tricks. Watch the cast progress while they move: these are choices, not an automatic pair of attacks. Some commanders rally living troops or refill nearby defeated guard posts; their usual summoned creatures remain separate.',
       'Cabecillas, capitanes y jefes tienen maniobras básicas propias y recursos situacionales más potentes. Observa la preparación mientras se mueven: son decisiones, no una pareja automática de ataques. Algunos mandos reúnen tropas vivas o reponen puestos cercanos de guardias derrotados; sus criaturas invocadas habituales siguen siendo independientes.',
     ],
-    ['Power Strike grants a self-only ', 'Golpe de Poder concede solo al soldado una barrera del '],
+    ['Power Strike grants a self-only ', 'Golpe potente concede solo al soldado una barrera del '],
     ['% ward for ', '% durante '],
     [
-      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
-      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2.5 segundos con la mitad de salud o menos, con 14 segundos de recuperación. Un explorador puede usar Disparo Triple si está listo antes de retirarse de un enemigo situado a menos de ',
+      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
+      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 12 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
     ],
     [' units; only the first arrow applies ', ' unidades; solo la primera flecha aplica '],
     [

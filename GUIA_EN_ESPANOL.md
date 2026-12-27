@@ -42,6 +42,12 @@ Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedir
 
 En el cuartel, entra en la lista del grupo activo o en la de monstruos encantados. Con **Inspect** (inspeccionar) puedes consultar la salud, las habilidades y la maestría de cada uno sin cambiar el grupo. La maestría sube a los 4, 10 y 18 puntos. También puedes consultar las habilidades de tus mascotas en su colección.
 
+El soldado puede usar **Golpe potente** y el Ranger, **Disparo triple**, cada 7 segundos. Si no tienen a quién atacar, la habilidad queda lista. Cuando protegen al grupo, pueden aprovechar para atacar a otro enemigo que ya esté en la pelea y les quede al alcance, sin dejar de perseguir al primero.
+
+El Ranger puede disparar las tres flechas mientras se acerca o vuelve a la formación. Las tres van al mismo enemigo. A partir del rango 4 de Expedición también puede hacerlo mientras se aleja de un enemigo que se le acercó demasiado.
+
+Si al soldado le queda la mitad de la salud o menos en combate, **Guardia** lo hace inmune durante 2,5 segundos. Puede volver a usarla a los 12 segundos.
+
 Cuando rescates a Orin en Ironroot, por 100 coronas puedes hacer que entrene a uno de tus monstruos encantados para convertirlo en cabecilla. Fíjate bien en cuál escoges. Si tienes dos iguales, el otro se queda como estaba.
 
 </details>

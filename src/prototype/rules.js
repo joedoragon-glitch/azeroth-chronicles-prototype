@@ -7842,6 +7842,7 @@
     },
   };
   const companionSkills = {
+    guardCooldown: 12,
     globalCooldown: 1.5,
     veteran: {
       expeditionRank: 4,
@@ -7851,7 +7852,7 @@
       coveringSlow: 1,
     },
     first: {
-      cooldown: 8,
+      cooldown: 7,
       multiplier: 3,
       soldier: { name: 'Power Strike' },
       archer: { name: 'Triple Shot' },
