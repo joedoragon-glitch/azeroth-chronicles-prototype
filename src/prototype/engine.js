@@ -5838,10 +5838,9 @@
       const {x, y, angle} = a;
       const seam = (fromX, fromY, x, y, halfWidth) => ({fromX, fromY, x, y, halfWidth});
       if (a.index === 0) {
-        // Snap the near chalk line through the target. The middle stays clear.
-        const far = y + (a.fromY < y ? 136 : -136);
-        return [seam(x-86,y,x+86,y,16), seam(x+86,y,x+86,far,16),
-          seam(x+86,far,x-86,far,16), seam(x-86,far,x-86,y,16)];
+        // One row of paving stones across the target. Step toward or away from the mason.
+        const dx = 94*Math.sin(angle), dy = 94*Math.cos(angle);
+        return [seam(x-dx,y+dy,x+dx,y-dy,34)];
       }
       if (a.index === 1)
         return [seam(a.fromX,a.fromY,x+55*Math.cos(angle),y+55*Math.sin(angle),22)];

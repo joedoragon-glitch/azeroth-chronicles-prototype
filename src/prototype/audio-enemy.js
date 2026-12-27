@@ -249,18 +249,20 @@
           return true;
         }
         if (d.accent === 'vale-mason' && d.action === 'line') {
-          // Four setts seat in quick succession, a split glass ping, or one dry break.
+          // A mallet seats the row together. The heaviest blow also splits crystal.
           const glass = d.material === 'spectral';
           if (g.index === 2) {
+            this.sweep(64, 39, now, 0.14, 0.072, 'triangle');
             // A short brittle snap with two inharmonic resonances, once per fracture.
             this.noiseBurst(now, 0.046, 0.058, 'highpass', 3350, 0.8, 'effects', 'fall');
             this.tone(91, now, 0.13, 0.034, 'sine', 'effects', 0.002);
             this.tone(98.4, now + 0.018, 0.20, 0.017, 'sine', 'effects', 0.002);
             return true;
           }
-          const count = glass ? 2 : 4;
+          if (!glass) this.sweep(55, 38, now, 0.09, 0.055, 'triangle');
+          const count = glass ? 2 : 3;
           for (let i=0; i<count; i++) {
-            const at = now + i * (glass ? 0.072 : 0.046);
+            const at = now + i * (glass ? 0.058 : 0.024);
             this.noiseBurst(at, glass ? 0.032 : 0.055, glass ? 0.019 : 0.047,
               'bandpass', glass ? 3600 : 580, 1.3, 'effects', 'fall');
             this.tone(glass ? 87-i*0.65 : 44+i%2, at, glass ? 0.22 : 0.095,

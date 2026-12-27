@@ -1,5 +1,19 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Lifebuilder at the Greenwood wagon
+
+From dev.368 the field captain aims once. Movement during the warning can avoid the entire strike. Each victim takes at most one hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+
+| Skill | Warning | Damage | Counterplay |
+| --- | --- | --- | --- |
+| Setting Out | 1.55 s | 160% | Step toward or away from him to cross the short gold row before the stones rise. |
+| Double Refraction | 1.35 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus. |
+| Perfect Cleavage | 1.65 s | 210% | Move into a gap between the three violet seams or leave the marked area. |
+
+Line blocks still protect allies behind the blocker. High Polish shortens the special cooldown from 3.8 to 2.85 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
+
+## Earlier changes
+
 > **22 December 2026 · #965** — The [shared combat decisions](DECISIONS.md) supersede older descriptions of Slow as a cooldown penalty, continued cooldown recovery during Concussion and damage-only Weaken. Earlier dated candidate notes below record their original scope.
 
 > **15 December 2026 — historical #934 overlay, Part One subsequently integrated through #959:** Consult the [current workstream index](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for verified implementation status, binding decisions and outstanding validation. Dreadmaw and Cindermaw have specifically approved cleanse interactions; the [encounter decision record](HERO_SKILL_RANK_BALANCE_20261214.md#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) owns those mechanics. Historical entries describe their dated baseline, not independent authorization or current candidate task instructions.
