@@ -1204,7 +1204,7 @@
             : R.balance.companions.petMeleeBasicRange
           : u.type === 'archer'
             // The Archer's ordinary 280-unit shot is also its defensive and
-            // Recall basic reach; separate first skills keep their own 185.
+            // Recall basic reach; Triple Shot can reach 320.
             ? 280
             : R.balance.companions.soldierMeleeBasicRange;
       }
@@ -1915,7 +1915,7 @@
           });
           return true;
         }
-        if (dist(u, target) > 320 || !this.line(u, target)) return false;
+        if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
         u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
         u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
@@ -4278,7 +4278,30 @@
           });
         }
       }
-      companionFight(u, e, living, dt) {
+      // A ready personal clock is the pending request. Never store a target or
+      // route. Recheck the current threat list only on the judgment cadence.
+      companionMovingStrike(u, primary, threats, alreadyTried = false) {
+        if (u.charmOrigin || u.order || this.s.recallActive || this.peace ||
+            !this.ordinaryReady(u, 'skill1Cd') || !this.ordinaryReady(u, 'skillGlobalCd') ||
+            this._companionCharges?.has(u.id) || this.mageSilenceActive(u) ||
+            this.companionSurvivalMode(u)) return false;
+        const ranged = u.type === 'archer';
+        const available = foe => {
+          if (foe.hp <= 0 || foe.neutral || foe.returning || this.attackResetProtected(foe) ||
+              !this.tacticalDirectTargetable(foe)) return false;
+          const d = dist(u, foe);
+          return ranged ? d >= R.companionSkills.veteran.coveringRange && d <= 320 &&
+            this.rangedSegment(u, foe) : d <= 80 && this.line(u, foe);
+        };
+        if (available(primary)) return !alreadyTried && this.companionUseFirstSkill(u, primary);
+        const state = companionJudgments.get(u);
+        if (!state || !threats || threats.length < 2 || this.s.time < (state.nextStrikeCheck || 0))
+          return false;
+        state.nextStrikeCheck = this.s.time + R.companionJudgment.assessSeconds;
+        const other = threats.find(foe => foe !== primary && available(foe));
+        return !!other && this.companionUseFirstSkill(u, other);
+      }
+      companionFight(u, e, living, dt, threats = null) {
         if (this.townBlocksOffense(u)) return false;
         this._tacticalPartyTargets.set(u.id, e.id);
         const monster = this.charmedCompanionProfile(u),
@@ -4322,6 +4345,7 @@
             return;
           }
           if (d > this.companionCombatReach(u) || !visible) {
+            if (!monster) this.companionMovingStrike(u, e, threats);
             this.follow(
               u,
               point || this.archerCombatPoint(u, e, living),
@@ -4344,7 +4368,7 @@
             (monster || this.distanceToSegment(e, u, anchor) >= retreat) &&
             this.rangedLine(anchor, e)
           ) {
-            if (!monster) this.archerBasic(u, e, d);
+            if (!monster && !this.companionMovingStrike(u, e, threats)) this.archerBasic(u, e, d);
             this.follow(
               u,
               anchor,
@@ -4359,11 +4383,13 @@
             return;
           }
           if (this.companionTrySkill(u, e)) return;
+          if (!monster && threats?.length > 1 && this.companionMovingStrike(u, e, threats, true)) return;
           this.archerBasic(u, e, d);
           return;
         }
         if (u.type !== 'soldier') return;
         if (this.line(u, e) && dist(u, e) <= 185 && this.companionTrySkill(u, e)) return;
+        if (threats?.length > 1) this.companionMovingStrike(u, e, threats, true);
         if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e)) {
           const point = this.hero.class === 'rogue' && !u.order && !this.s.recallActive &&
             this.rogueCombatPoint(u, e, living, this.companionCombatReach(u));
@@ -4447,7 +4473,7 @@
             // This survival trigger is its own action: no basic-attack roll,
             // no new activation, no cooldown or immunity bypass.
             const guardReceipt = this.troopCriticalRelease(u, 'guard');
-            u.survivalCd = 14;
+            u.survivalCd = R.companionSkills.guardCooldown;
             const protection = guardReceipt?.critical
               ? this._criticalPartyNative.enhance(guardReceipt, 2.5, 'guardDuration', { max: 3 })
               : 2.5;
@@ -4842,7 +4868,10 @@
           }
           if (this.companionCautiousCombat(u, e, living, dt)) continue;
           claimed.add(e.id);
-          this.companionFight(u, e, living, dt);
+          // Only ordinary field screening may borrow another engaged target.
+          const flexible = !context.boss && this.s.squadDoctrine === 'guard' &&
+            !(rallyTarget && this.rangerRallyActive(u));
+          this.companionFight(u, e, living, dt, flexible ? context.threats : null);
         }
         performanceMark?.('partyUnitsEnd');
         const finishRecruit = (b) => {

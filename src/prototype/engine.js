@@ -481,6 +481,8 @@
       return { hp, damage };
     }
     mountedMovementFactor(e) {
+      if (this._masonCrew?.get(e)?.until > this.s.time)
+        return R.roomCaptains['vale-mason'].overtime.speed;
       return e.mountedCrownRider ? R.balance.mountedMovementMultiplier : 1;
     }
     nightTempo() {
@@ -5712,6 +5714,45 @@
       this.event('captainPhase', { profile: e.captainProfile, name: phase.name });
       return true;
     }
+    // Separate from the Frontier overseer's pack-wide Mandatory Overtime.
+    // The deadline also latches the threshold through healing for this encounter.
+    startMasonOvertime(e) {
+      const cfg = R.roomCaptains['vale-mason'].overtime;
+      if (!e.aggro || e.returning || e.neutral || e.hp <= 0 || e.hpTarget === 0 ||
+          e.telegraph || e.motion || e.rangedAim || this.peace) return false;
+      if (e.masonCallAt == null || this.s.time + 1e-8 < e.masonCallAt ||
+          this.mageSilenceActive(e) || this.rogueEnemySilenced(e)) return false;
+      e.masonCallAt = this.s.time + cfg.cooldown;
+      e.telegraph = { kind: 'formation', masonCall: true, captainProfile: 'vale-mason',
+        name: 'Overtime', timer: cfg.warning, total: cfg.warning, knocks: 0 };
+      return true;
+    }
+    releaseMasonOvertime(e) {
+      if (!e.aggro || e.neutral || e.returning || e.hp <= 0 || e.hpTarget === 0 || this.peace) return;
+      const cfg = R.roomCaptains['vale-mason'].overtime;
+      // Only at release. Native Ringleaders need not carry a pack ID.
+      const crew = this.zone().enemies.filter(u =>
+        u !== e && u.species === 'skeleton' && u.type === 'mob' &&
+        (u.form === 'normal' || u.form === 'ringleader') &&
+        u.hp > 0 && u.hpTarget !== 0 && !u.deathPaid && !u.neutral && !u.returning &&
+        !u.aggro && !u.captain && !u.roomCaptain && !u.guard && !u.mini && !u.site &&
+        !u.nightOnly && !u.summon && !u.developerSummon && !u.reinforcement &&
+        dist(e,u) <= cfg.radius && !this.awaitsHeroAttack(u)
+      ).sort((a,b) => dist(e,a)-dist(e,b) || this.idOrder(a,b));
+      const chosen = crew.slice(0,cfg.cap);
+      if (!chosen.some(u => u.ranged)) {
+        const bow = crew.find(u => u.ranged);
+        if (bow) chosen[chosen.length-1] = bow;
+      }
+      for (const u of chosen) {
+        this.engage(u, true, false); // No pack propagation beyond the three responders.
+        if (!u.aggro) continue;
+        this._masonCrew ??= new WeakMap();
+        this._masonCrew.set(u, {owner:e, until:this.s.time + cfg.boost});
+        u.path = [];
+        u.routeAge = 0;
+      }
+    }
     captainOvertimeRecruit(e) {
       const candidates = this.zone()
           .enemies.filter(
@@ -6411,6 +6452,9 @@
       return this.zone().npcs.find((n) => n.kind === 'cage' && n.family === e.family) || null;
     }
     tacticalRogueLeashAllows(e, target, territory) {
+      const foreman = this._masonCrew?.get(e)?.owner;
+      if (foreman?.aggro && foreman.masonCallAt != null && !foreman.neutral && !foreman.returning && foreman.hp > 0 &&
+          dist(e,foreman) <= 1000 && dist(target,foreman) <= 700 && target.hp > 0) return true;
       const response = this._tacticalCinderResponses?.get(e?.id);
       if (response?.joined && response.zone === this.zoneId) {
         const owner = this.zone().enemies.find((u) => u.id === response.owner);
@@ -8197,6 +8241,9 @@
         e.motion ||
         e.rangedAim ||
         this.tacticalRogueRegroup(e) ||
+        // A called worker must get its short approach before it can anchor back
+        // at its old post. Normal attacks, healing and movement remain available.
+        this._masonCrew?.get(e)?.until > this.s.time ||
         this.hawkRetreatLocked(e, 'regroup') ||
         (!newWound && (this._tacticalRogueNext?.get(e.id) || 0) > this.s.time) ||
         (!newWound &&
@@ -8752,6 +8799,9 @@
             e.captainOvertimeCd = 12;
           }
         }
+        if (e.captainProfile === 'vale-mason' && e.aggro && !e.returning &&
+            e.masonCallAt == null && e.hp <= e.maxHp * R.roomCaptains['vale-mason'].overtime.threshold)
+          e.masonCallAt = this.s.time;
         if (e.captain || e.roomCaptain) this.triggerCaptainPhase(e);
         if (
           e.form === 'ringleader' &&
@@ -9011,6 +9061,7 @@
           this.startBossRecovery(e)
         )
           continue;
+        if (e.masonCallAt != null && this.startMasonOvertime(e)) continue;
         // Native pursuit and existing Rogue tactics retain their own cadence.
         if (!this.mageSilenceActive(e) && this.tacticalAutoRogue(e, target)) continue;
         const covering = !!(e.telegraph?.withdrawal || e.rangedAim?.withdrawal),
@@ -9104,6 +9155,17 @@
           }
           e.telegraph.timer -= dt;
           e.noProgress = 0;
+          if (e.telegraph.masonCall) {
+            const a = e.telegraph;
+            if (a.knocks < 3 && a.total - a.timer + 1e-8 >= .25 + a.knocks * .5)
+              this.effects.push({type:'masonKnock', source:e.id, captain:e.captainProfile,
+                x:e.x, y:e.y, strike:++a.knocks});
+            if (a.timer <= 1e-8) {
+              e.telegraph = null;
+              this.releaseMasonOvertime(e);
+            }
+            continue;
+          }
           if (e.telegraph.timer <= 0) {
             const a = e.telegraph;
             const hero = this.hero,

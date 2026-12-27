@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.372 -->
-**Current code/build version:** `0.9.1+snapshot.dev.372` — The Lifebuilder alternates hero priority with normal aim and leaves dangerous paving for three seconds. A newly Charmed ranged monster can replace the lowest-HP melee Charm in a full group without a living ranged Charm. Phone playtest pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.373 -->
+**Current code/build version:** `0.9.1+snapshot.dev.373` — The Lifebuilder calls living skeletons, uses target-specific attack probabilities and leaves dangerous paving for three seconds. Includes #1039 companion changes. Desktop and phone playtests pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -11,13 +11,19 @@
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 27 December 2026 — dev.372 · Lifebuilder combat
+## 27 December 2026 — dev.373 · Lifebuilder combat
 
-The first, third and subsequent odd specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
+Overtime unlocks at 70% HP, uses its own ten-second clock and calls up to three living skeletons at release. See [the crew tests](ENCOUNTER_SKILL_SELECTION.md#overtime-comparison) and [the call rules](COMBAT_CONDITIONS_V09.md#overtime--horas-extra). The three hammer blows follow the live warning.
+
+The first, third and subsequent odd offensive specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
 
 The [target strategy pilot](ENCOUNTER_SKILL_SELECTION.md) applies only to the Lifebuilder. His three specials can repeat. The selected actor's class or combat role determines the weights. Future encounters need individual review.
 
-Against the first revision of #1038, the weighted pilot and Wedge opening increased average time to surrender for all four classes. The level 2 parties won all 32 isolated fights on each revision. In the separate four-seed Mage save reconstruction, direct special hits on the Mage changed from 12 to 9 in total and mean target HP at surrender changed from 105.25 to 104. Full field balance remains unverified.
+Earlier isolated evidence before Overtime and #1039. Against the first revision of #1038, the weighted pilot and Wedge opening increased average time to surrender for all four classes. The level 2 parties won all 32 isolated fights on each revision. In the separate four-seed Mage save reconstruction, direct special hits on the Mage changed from 12 to 9 in total and mean target HP at surrender changed from 105.25 to 104. Full field balance remains unverified.
+
+## 27 December 2026 — dev.372 · Companion skills
+
+Companions can strike while screening the party. Triple Shot can fire on approach or while moving back into formation. Power Strike and Triple Shot recover in seven seconds and Guard in twelve. Ranger healing is unchanged. Controlled checks covered field targeting, movement, Recall, focus, veteran skills, Guard, healing, saved timers and companion progression.
 
 ## 26 December 2026 — dev.369 · Lifebuilder combat
 
@@ -85,9 +91,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.371** | First ranged Charm gets a field slot if a living melee Charm can move to reserve. The flat 12% roll remains unchanged. |
-| Build/cache version | **`0.9.1+snapshot.dev.371`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.371** | Full group, automatic healing, reserves, kept slots, ties and v5 reload passed in controlled tests. |
+| Source | **dev.373** | Overtime, weighted targeting and paving for the Lifebuilder only. |
+| Build/cache version | **`0.9.1+snapshot.dev.373`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.373** | Staged crew fights, Overtime, interrupted warnings, sound dispatch, hazard expiry, passage and companion checks. Physical acceptance pending. |
 | Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
 | GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

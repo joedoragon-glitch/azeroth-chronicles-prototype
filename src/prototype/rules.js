@@ -6612,6 +6612,8 @@
       office: 'Lifebuilder',
       history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 2.5,
+      overtime: { threshold: .7, warning: 1.5, cooldown: 10, radius: 900, cap: 3,
+        speed: 1.3, boost: 3 },
       // In attack order: Setting Out, Double Refraction, Perfect Cleavage.
       targetWeights: {
         paladin: [30, 20, 50],
@@ -7849,6 +7851,7 @@
     },
   };
   const companionSkills = {
+    guardCooldown: 12,
     globalCooldown: 1.5,
     veteran: {
       expeditionRank: 4,
@@ -7858,7 +7861,7 @@
       coveringSlow: 1,
     },
     first: {
-      cooldown: 8,
+      cooldown: 7,
       multiplier: 3,
       soldier: { name: 'Power Strike' },
       archer: { name: 'Triple Shot' },
@@ -8768,7 +8771,7 @@
     actorContactRadii,
     enemyMeleeKits,
     masonSpanish: {
-      'Setting Out': 'Replanteo',
+      Overtime: 'Horas extra', 'Setting Out': 'Replanteo',
       'Double Refraction': 'Doble refracción', 'Perfect Cleavage': 'Exfoliación perfecta',
       'High Polish': 'Pulido a espejo', Wedge: 'Cuña', Repointing: 'Rejuntado',
     },

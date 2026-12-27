@@ -40,4 +40,38 @@ node scripts/lifebuilder-matchups.cjs > /tmp/after.csv
 node tests/master-mason.test.cjs
 ```
 
-Join CSV rows by class and seed. Each build runs eight seeds per level 2 class with a Soldier and Archer, no movement orders and normal Skill 1 attempts every half second. The recorded HP is the rolling target at the stopping point. The cast column uses zero-based attack indices and includes interrupted starts. Crew and pack replacement are disabled. This isolation is specific to the Lifebuilder. Keep summoned units in any future fixture where they are part of the encounter. The test suite separately samples the selector at percentage midpoints, including simulated class-bearing allies. These runs do not estimate campaign win rates.
+Join CSV rows by class and seed. Each build runs eight seeds per level 2 class with a Soldier and Archer, no movement orders and normal Skill 1 attempts every half second. The recorded HP is the rolling target at the stopping point. The cast column uses zero-based attack indices and includes interrupted starts. The default solo setup removes the crew and disables pack replacement. This isolation is specific to the Lifebuilder. Keep summoned units in any future fixture where they are part of the encounter. The test suite separately samples the selector at percentage midpoints, including simulated class-bearing allies. These runs do not estimate campaign win rates.
+
+
+## Overtime comparison
+
+Run these commands in the candidate checkout to compare the call in isolation from other balance changes.
+
+```sh
+node scripts/lifebuilder-matchups.cjs . post --no-call
+node scripts/lifebuilder-matchups.cjs . post
+node scripts/lifebuilder-matchups.cjs . pulled --no-call
+node scripts/lifebuilder-matchups.cjs . pulled
+node tests/lifebuilder-overtime.test.cjs
+```
+
+Both setups keep the five ordinary skeletons of the two nearby native packs and exclude unrelated entrants and replacements. In the pulled setup the captain starts at (3100, 1132) and retains his home anchor. This stages displacement without simulating the walk out. Both sides use the same companion cooldowns. The call counter measures completed warnings. The recruit counter measures admissions, so an ally that disengages and later answers again can count twice. A timeout means neither surrender nor hero death within 40 seconds. Results stop at the first outcome and do not establish safe passage after surrender. Test Ringleaders and replacement eligibility separately.
+
+### dev.373 crew results with #1039
+
+Eight level 2 runs per class per position on each side of the comparison. Each cell gives captain surrenders / player deaths / fights ongoing at 40 seconds. The baseline includes the same weighted attacks, companion changes and paving.
+
+| Position and hero | Without Overtime | With Overtime |
+| --- | --- | --- |
+| Post, Mage | 4 / 0 / 4 | 3 / 0 / 5 |
+| Post, Ranger | 8 / 0 / 0 | 8 / 0 / 0 |
+| Post, Paladin | 0 / 8 / 0 | 0 / 8 / 0 |
+| Post, Rogue | 4 / 0 / 4 | 5 / 0 / 3 |
+| Pulled, Mage | 1 / 0 / 7 | 1 / 1 / 6 |
+| Pulled, Ranger | 3 / 0 / 5 | 8 / 0 / 0 |
+| Pulled, Paladin | 0 / 7 / 1 | 0 / 0 / 8 |
+| Pulled, Rogue | 6 / 0 / 2 | 3 / 0 / 5 |
+
+The 64 Overtime runs produced 79 completed calls at the post and 96 after displacement. The latter recruited 116 times against 54 at the post. Every fight had at least two calls. One separate displacement test requires a melee skeleton to physically reach basic attack range. The test guards against a problem observed during development when workers regrouped near their old posts.
+
+These diagnostics use a static focus order and basic early-game skills. The combat RNG branches differently after a call. Compare outcomes by group, and avoid attributing individual wins to a single cause. Check Paladin positioning and Ranger sustain with live controls before changing damage.

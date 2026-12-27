@@ -2,7 +2,7 @@
 
 ## Lifebuilder at the Greenwood wagon
 
-From dev.372 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |
@@ -24,6 +24,14 @@ An actor's explicit class takes precedence. Cleavage pressures close formations,
 Setting Out leaves its full marked row dangerous for three seconds even if the strike misses. At 1, 2 and 3 seconds, units still inside take a separate area hit for 25% of weakened attack damage before mitigation. The pulses inherit no critical bonus. Walk through freely between pulses. Surrender, disengagement and reload clear the stones.
 
 Line blocks still protect allies behind the blocker on impact. High Polish shortens the special cooldown from 2.5 to 1.875 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
+
+### Overtime / Horas extra
+
+At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.5-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
+
+At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, dying, summoned and site-bound units stay out. A cleared area produces an empty call. Ordinary respawns can answer later.
+
+Responders retain their roles and abilities. They have 30% extra movement speed for three seconds and postpone regrouping during that approach. They can fight near their displaced foreman beyond their usual home leash. Their original home positions stay intact. The call, boost and temporary leash do not survive encounter reset or save restoration. The Frontier overseer's Mandatory Overtime remains independent.
 
 ## Earlier changes
 

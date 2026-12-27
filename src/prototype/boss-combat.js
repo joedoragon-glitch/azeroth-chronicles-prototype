@@ -542,6 +542,12 @@
       }
 
       clearEncounterState(e, units = [this.hero, ...this.s.party]) {
+        delete e.masonNormalTurn;
+        if (e.masonCallAt != null) {
+          delete e.masonCallAt;
+          delete this._masonCrew;
+        }
+        this._masonCrew?.delete(e);
         this.clearMageSuppression(e);
         mobility.delete(e);
         returns.delete(e);
@@ -621,7 +627,6 @@
         }
       }
       cancelEncounter(e) {
-        delete e.masonNormalTurn;
         this.clearCinderResponses(e);
         this.clearEncounterState(e);
         for (const u of this.zone().enemies) {

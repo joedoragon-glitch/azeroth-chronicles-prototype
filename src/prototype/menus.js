@@ -1102,17 +1102,17 @@
       const veteran = g.s.expeditionRank >= v.expeditionRank;
       openMenu('Companion combat skills', {
         sections: [
-          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros usan estas habilidades por su cuenta. El daño se compara con un ataque básico.'
-          : 'Companions use these skills automatically. Damage is relative to one basic attack.' },
+          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
+          : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
           troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
               '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
               power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
           troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
-            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada 14 s.'
-              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every 14 seconds.' },
+            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
+              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
           troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
-            text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
+            text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
               (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
               (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },
           troops.has('archer') && { title: es ? 'Ranger · Curación' : 'Ranger · Heal',

@@ -1988,7 +1988,7 @@
       if (
         e.hp > 0 &&
         !e.returning &&
-        FX.pendingWarning(e.telegraph) &&
+        FX.pendingWarning(e.telegraph) && !e.telegraph.masonCall &&
         !e.telegraph.anonymousCast &&
         !(e.family === 'ridge' && e.ledgerOpen)
       ) {

@@ -281,6 +281,49 @@
       return a.name;
     return R.masonSpanish[a.name] || a.name;
   }
+  // Three hammer blows tied to the live cast clock. No damaging floor marker.
+  function overtimeHammer(ctx, p, a) {
+    const beat = ((a.total - a.timer) % .5) * 2;
+    const lift = Math.abs(Math.cos(beat * Math.PI));
+    const x = p.x + 34, y = p.y - 4;
+    ctx.save();
+    ctx.translate(x,y);
+    if (beat >= .5) {
+      const t = (beat-.5)*2;
+      ctx.save();
+      ctx.globalAlpha *= 1-t;
+      ctx.strokeStyle = '#ffe697';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0,0,9+38*t,4+13*t,0,0,Math.PI*2);
+      ctx.stroke();
+      for (let i=0;i<5;i++) {
+        const angle = Math.PI*(.13+i*.18);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle)*(9+15*t),-Math.sin(angle)*(9+17*t));
+        ctx.lineTo(Math.cos(angle)*(13+17*t),-Math.sin(angle)*(13+21*t));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.translate(0,-7-29*lift);
+    ctx.rotate(-.8*lift);
+    ctx.fillStyle = '#2c2130';
+    ctx.fillRect(-3,-30,6,30);
+    ctx.fillStyle = '#dfab68';
+    ctx.fillRect(-1,-29,2,24);
+    ctx.fillStyle = '#302433';
+    ctx.fillRect(-12,-7,24,14);
+    ctx.fillStyle = '#f6c46e';
+    ctx.fillRect(-10,-5,20,10);
+    ctx.fillStyle = '#fff2c0';
+    ctx.fillRect(-10,-5,20,3);
+    ctx.fillStyle = '#26685f';
+    ctx.fillRect(-4,-5,8,10);
+    ctx.fillStyle = '#84f0c4';
+    ctx.fillRect(-2,-3,4,5);
+    ctx.restore();
+  }
   function actorCues(ctx, screen, game, heightFor = null) {
     // Most exploration frames have no cast: avoid three filtered rosters and
     // layout reads until the combat engine has committed a pending warning.
@@ -403,6 +446,7 @@
       const a = e.telegraph;
       // The skill belongs to the caster, not the player's marked landing point.
       const p = screen(e);
+      if (a.masonCall) overtimeHammer(ctx,p,a);
       ctx.font = 'bold 12px system-ui';
       ctx.textAlign = 'center';
       const transform = ctx.getTransform?.(),
@@ -773,6 +817,7 @@
       // These two presentation passes use the same telegraph state within one
       // renderer draw. Reuse only that draw's exact geometry, never a later
       // gameplay tick: moving warnings must still track their live hitboxes.
+      if (a.masonCall) continue;
       const frameEntry = frameWarningShapes?.get(a);
       const patches = frameEntry?.patches ?? game.attackPatches(a);
       const shapes = frameEntry?.shapes ?? warningShapes(a, patches);
