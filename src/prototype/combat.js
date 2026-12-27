@@ -2373,6 +2373,11 @@
           }
           a.life -= dt;
           a.tick -= dt;
+          if (a.kind === 'paving') {
+            // Keep exact-second pulses in sync with expiry at common frame rates.
+            if (a.life < 1e-8) a.life = 0;
+            if (a.tick < 1e-8 && a.tick > 0) a.tick = 0;
+          }
           const previousRadius = a.radius || 0;
           a.age = a.slowOnly ? Math.min(a.waveLife, (a.age || 0) + dt) : (a.age || 0) + dt;
           if (a.kind === 'ring') {
@@ -2413,9 +2418,13 @@
               }
             }
           } else if (a.tick <= 0) {
-            a.tick = 1;
+            const paving = a.kind === 'paving' && a.arenaLines[0];
+            // Carry fractional frames so the last pulse coincides with expiry.
+            a.tick = paving ? a.tick + 1 : 1;
             for (const u of this.combatTargets(!!a.slow))
-              if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
+              if (paving
+                ? this.distanceToSegment(u, { x: paving.fromX, y: paving.fromY }, paving) < paving.halfWidth
+                : dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
                   false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });

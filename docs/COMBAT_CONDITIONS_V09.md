@@ -2,7 +2,7 @@
 
 ## Lifebuilder at the Greenwood wagon
 
-From dev.369 the field captain aims once. Movement during the warning can avoid the entire strike. Each victim takes at most one hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |
@@ -10,7 +10,28 @@ From dev.369 the field captain aims once. Movement during the warning can avoid 
 | Double Refraction | 1.35 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus. |
 | Perfect Cleavage | 1.65 s | 210% | Move into a gap between the three violet seams or leave the marked area. |
 
-Line blocks still protect allies behind the blocker. High Polish shortens the special cooldown from 3.8 to 2.85 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
+The Lifebuilder can repeat any eligible special. He makes one weighted draw per selection using the actor he actually aims at, after target redirection. If a move is unavailable, the remaining moves retain their relative weights. High Polish keeps the same probabilities.
+
+| Target strategy | Setting Out | Double Refraction | Perfect Cleavage |
+| --- | ---: | ---: | ---: |
+| Paladin, Soldier, melee pet or melee Charm | 30% | 20% | 50% |
+| Mage | 40% | 35% | 25% |
+| Ranger, Archer, ranged pet or ranged Charm | 45% | 20% | 35% |
+| Rogue | 30% | 30% | 40% |
+
+An actor's explicit class takes precedence. Cleavage pressures close formations, paving denies firing positions, and Refraction puts skill recovery at risk. After two completed specials, a visible target within Wedge reach gives him time to finish melee recovery before the next special. Leaving that range releases the reservation. See [the encounter review procedure](ENCOUNTER_SKILL_SELECTION.md) for tests and scope.
+
+Setting Out leaves its full marked row dangerous for three seconds even if the strike misses. At 1, 2 and 3 seconds, units still inside take a separate area hit for 25% of weakened attack damage before mitigation. The pulses inherit no critical bonus. Walk through freely between pulses. Surrender, disengagement and reload clear the stones.
+
+Line blocks still protect allies behind the blocker on impact. High Polish shortens the special cooldown from 2.5 to 1.875 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
+
+### Overtime / Horas extra
+
+At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.5-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
+
+At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, dying, summoned and site-bound units stay out. A cleared area produces an empty call. Ordinary respawns can answer later.
+
+Responders retain their roles and abilities. They have 30% extra movement speed for three seconds and postpone regrouping during that approach. They can fight near their displaced foreman beyond their usual home leash. Their original home positions stay intact. The call, boost and temporary leash do not survive encounter reset or save restoration. The Frontier overseer's Mandatory Overtime remains independent.
 
 ## Earlier changes
 

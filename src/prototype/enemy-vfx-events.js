@@ -98,7 +98,7 @@
     return Object.freeze(value);
   }
   function emit(game, e, a, stage, point = null, identity = null) {
-    if (game.enemyVfxEnabled === false || !e || e.hp <= 0) return null;
+    if (game.enemyVfxEnabled === false || !e || e.hp <= 0 || a.masonCall) return null;
     const hiddenWindup =
       stage === 'windup' &&
       (a.anonymousCast || a.mobileRogueCast || (e.family === 'ridge' && e.ledgerOpen));

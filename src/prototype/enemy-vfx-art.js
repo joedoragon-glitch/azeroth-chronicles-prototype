@@ -1919,6 +1919,7 @@
         observer?.painted(f);
       }
     for (const h of game.s.hazards) {
+      if (h.kind === 'paving') continue; // Draw the actual row in the ground pass.
       const m = game.enemyVfxHazard?.(h);
       if (
         !m ||
@@ -1987,7 +1988,7 @@
       if (
         e.hp > 0 &&
         !e.returning &&
-        FX.pendingWarning(e.telegraph) &&
+        FX.pendingWarning(e.telegraph) && !e.telegraph.masonCall &&
         !e.telegraph.anonymousCast &&
         !(e.family === 'ridge' && e.ledgerOpen)
       ) {
