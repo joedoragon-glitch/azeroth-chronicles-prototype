@@ -30,6 +30,34 @@ Captains use `startCaptainAttack` in `engine.js`. A captain with `targetWeights`
 
 Bosses use `bossAttackWeights`, `chooseBossAttack` and `bossAttackTarget` in `boss-combat.js`. The effective target can differ by candidate. Evaluate that target inside the candidate loop if a future boss is approved. Preserve scripted overrides, target-independent actions, and Normal, Nightmare and TRUE differences. No boss currently uses the pilot table.
 
+## Recalculate a class row after a change
+
+For v0.9.2, prioritize a demonstrated encounter problem. A roster-wide conversion is optional. Keep existing moves and mechanics unless a functional blocker requires separate attention. Track the review in the encounter PR linked to [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982). A future session should be able to reproduce the decision from that record alone.
+
+1. **Find the affected matchups.** Compare the last reviewed revision with current source. Match moves by name and index before using any array. A reordered move needs remapping. A changed skill, class ability, terrain, crew, warning or basic cadence warrants checking the rows whose tactical assumptions changed. Check shared changes across relevant forms, including Awakening and TRUE. Reuse a row when the same reasoning still holds.
+2. **Establish the baseline.** For each actual target strategy, count eligible opportunities, selections, completions and useful effects separately. Include forced movement, delayed approaches and healing prevented where relevant. A move that never reaches a kiting Ranger cannot help by gaining weight. Investigate eligibility or reach first. A rarely chosen move that already dominates on a hit may need no increase.
+3. **Choose a small adjustment.** Start with the existing row. For a first conversion use the current selector's normalized chances in a stated reference situation, recording distance, HP, previous attack and summons. Name the tactic going unanswered, the move that can answer it, the player's escape and the competing move giving up probability. A five percentage point transfer is a useful first experiment. The size is a design judgment. Keep other rows fixed unless there is a reason to change them.
+4. **Recalculate.** For one changed share from A to B percent, multiply each unchanged competitor by (100 − B) / (100 − A) to preserve their relative odds. Alternatively transfer the difference directly from one named competitor if the others should stay fixed. For a removed move normalize surviving weights to 100. For a new move reserve its proposed share and distribute the remainder proportionally. If there is no surviving positive weight, design a fresh row. Round down and distribute remaining points by largest fractional remainder, breaking ties in attack order. Check nonnegative values, row length, intended zeros and a total of 100.
+5. **Verify the actual draw.** Record which distance, HP, summon and repeat modifiers remain. Avoid double-counting a preference already expressed by a row. Resolve each candidate's target and eligibility, then divide its final weight by the sum of all eligible final weights. Candidates aimed at different actors can draw from different rows. Check representative states with all moves available, one missing, one remaining and none available. Count scripted actions separately.
+6. **Decide.** Use the paired comparison above. Keep the change only if it improves the identified response while preserving playable counterplay. If results are inconclusive, retain the baseline and record what evidence would resolve the question. Equal class win rates are not the goal. Keep any redesign proposal separate.
+
+### Worked example using the Lifebuilder
+
+Against a Ranger the published dev.376 row is 45 / 20 / 35 in the order Setting Out, Double Refraction, Perfect Cleavage. Suppose a later change weakens the barricades and playtests show that repeated placements add little. With Setting Out reduced to 40, the other shares become 20 × 60 / 55 and 35 × 60 / 55. Rounded, the trial row is **40 / 22 / 38**. If Cleavage is unavailable, Setting Out has 40 / 62 ≈ 64.5% of that draw. This is an arithmetic example only. The pilot's historical crew results below predate the second barricade and independent basics. Establish a fresh baseline before drawing conclusions.
+
+### Copy into the encounter review
+
+Record the baseline and candidate SHAs, encounter, form, phase, move order, scripted exceptions and repeat rules. For each row use one value per move in that order. Mark unchanged rows with the reason or link to the prior decision.
+
+| Actual target strategy | Old → trial percentages | Tactic and intended response | Player counterplay | Evidence and decision |
+| --- | --- | --- | --- | --- |
+| Paladin | | | | |
+| Mage | | | | |
+| Ranger | | | | |
+| Rogue | | | | |
+
+Include reproduction commands, seeds, level, equipment, party, terrain, sample size and observed effective chances. Link the checks and state which forms or devices remain unverified. Name the change that would warrant revisiting the decision.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.
