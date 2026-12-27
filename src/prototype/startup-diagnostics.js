@@ -113,22 +113,49 @@
   function cleanLoad(input) {
     const row = {
       phase: code(input?.phase) || 'unknown',
-      state: ['started', 'ready', 'partial', 'failed', 'stopped', 'skipped', 'timeout'].includes(input?.state)
-        ? input.state : 'started',
+      state: ['started', 'ready', 'partial', 'failed', 'stopped', 'skipped', 'timeout'].includes(
+        input?.state,
+      )
+        ? input.state
+        : 'started',
     };
-    for (const key of ['zone', 'reason', 'entry'])
-      if (code(input?.[key])) row[key] = input[key];
-    for (const key of ['startMs', 'elapsedMs', 'total', 'completed', 'failed', 'cached', 'examined', 'http'])
-      if (Number.isFinite(input?.[key])) row[key] = Math.max(0, Math.min(1e9, Math.round(input[key])));
+    for (const key of ['zone', 'reason', 'entry']) if (code(input?.[key])) row[key] = input[key];
+    for (const key of [
+      'startMs',
+      'elapsedMs',
+      'total',
+      'completed',
+      'failed',
+      'cached',
+      'examined',
+      'http',
+    ])
+      if (Number.isFinite(input?.[key]))
+        row[key] = Math.max(0, Math.min(1e9, Math.round(input[key])));
     // Never retain arbitrary URLs, query strings, response bodies or exception text.
     for (const key of ['failedFiles', 'pendingFiles', 'readyFiles']) {
       if (!Array.isArray(input?.[key])) continue;
-      row[key] = input[key].slice(0, 4).filter(path =>
-        typeof path === 'string' && path.length <= 136 &&
-        /^\.\/assets\/(sprites|materials)\/[a-zA-Z0-9_./-]+\.(png|webp)$/i.test(path) &&
-        !path.includes('..'));
+      row[key] = input[key]
+        .slice(0, 4)
+        .filter(
+          (path) =>
+            typeof path === 'string' &&
+            path.length <= 136 &&
+            /^\.\/assets\/(sprites|materials)\/[a-zA-Z0-9_./-]+\.(png|webp)$/i.test(path) &&
+            !path.includes('..'),
+        );
     }
     return row;
+  }
+  // Shell history belongs to the current outer document only. Never persist it in the journal.
+  function phoneViewport(action) {
+    try {
+      if (root.parent && root.parent !== root)
+        return root.parent.phoneViewportHistory?.[action]() ?? null;
+    } catch (_) {
+      // A cross-origin embed or an older shell still gets the normal report.
+    }
+    return null;
   }
   function create({
     storage = null,
@@ -195,8 +222,13 @@
                       ...details(old.firstFailure),
                     }
                   : null,
-              loading: Array.isArray(old.loading) ? old.loading.slice(-MAX_LOADS).map(cleanLoad) : [],
-              droppedLoads: Number.isSafeInteger(old.droppedLoads) && old.droppedLoads > 0 ? old.droppedLoads : 0,
+              loading: Array.isArray(old.loading)
+                ? old.loading.slice(-MAX_LOADS).map(cleanLoad)
+                : [],
+              droppedLoads:
+                Number.isSafeInteger(old.droppedLoads) && old.droppedLoads > 0
+                  ? old.droppedLoads
+                  : 0,
               events,
             });
           }
@@ -235,8 +267,15 @@
       }
     }
     function loading(phase, info = {}) {
-      const attempt = current, start = clock();
-      const row = cleanLoad({ ...info, phase, startMs: start - origin, elapsedMs: 0, state: 'started' });
+      const attempt = current,
+        start = clock();
+      const row = cleanLoad({
+        ...info,
+        phase,
+        startMs: start - origin,
+        elapsedMs: 0,
+        state: 'started',
+      });
       if (attempt.loading.length >= MAX_LOADS) {
         attempt.loading.shift();
         attempt.droppedLoads++;
@@ -256,6 +295,7 @@
     }
     function record(stage, input = {}) {
       if (!stages.has(stage)) return false;
+      if (stage === 'title-shown') phoneViewport('title');
       const clean = details(input);
       if (stage === 'app-entered') {
         identity = { version: clean.version || null, buildCommit: clean.buildCommit || null };
@@ -342,6 +382,7 @@
       return JSON.parse(
         JSON.stringify({
           ...envelope(),
+          phoneViewport: phoneViewport('report'),
           retention: {
             maxLoadsPerAttempt: MAX_LOADS,
             maxAttempts: MAX_ATTEMPTS,

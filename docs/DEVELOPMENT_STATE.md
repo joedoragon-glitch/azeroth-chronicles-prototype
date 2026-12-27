@@ -1,13 +1,13 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.366 -->
-**Current code/build version:** `0.9.1+snapshot.dev.366` — Check for updates before play, on foreground return and at the main menu.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.367 -->
+**Current code/build version:** `0.9.1+snapshot.dev.367` — Phone viewport evidence in playtest reports. Diagnostic candidate for #1028.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.365` — [f2327f8](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/f2327f8b085670999cde06386a0d913f60bd5245) matched the live build marker. Device uptake unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.366` — [b521434](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b52143425d986106ad0e8aa673f79fcc28124a29) matched the live build marker. Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -69,11 +69,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.366** | [Automatic updates](BACKGROUND_RETURN_TO_TITLE_20261028.md#26-december-2026--updates-before-play-and-navigation-safety) at launch, foreground return and the main menu. |
-| Build/cache version | **`0.9.1+snapshot.dev.366`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.366** | Focused startup, resume, save protection, menu, installation retry and offline tests. See the owning PR for browser results. |
-| Published baseline automation | **dev.365** | Focused combat and presentation checks in #1024–1026. |
-| GitHub Pages publication | **dev.365** | Live build.txt matched f2327f8. |
+| Source | **dev.367** | [Phone viewport history](BACKGROUND_RETURN_TO_TITLE_20261028.md#phone-viewport-history) for [#1028](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1028). Intermittent launch strip remains open. |
+| Build/cache version | **`0.9.1+snapshot.dev.367`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.367** | Focused shell, startup journal and report checks. Physical iPhone reproduction pending. |
+| Published baseline automation | **dev.366** | #1027 covered update checks before play, on foreground return and at the main menu. |
+| GitHub Pages publication | **dev.366** | Live build.txt matched b521434. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

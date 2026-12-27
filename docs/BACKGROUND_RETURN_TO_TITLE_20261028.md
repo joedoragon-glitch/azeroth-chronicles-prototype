@@ -81,3 +81,9 @@ A controlled browser waits for a confirmed release, activates the complete offli
 - Existing save checkpoints, writer locks, renderer Canvas fallback, combat fairness, AI, controls and offline PWA remain intact. **The owner's historical `back_forward` navigation remains unattributed; this policy is not a proven Safari crash fix.**
 
 **Implementation/test ownership:** `src/prototype/app.js`, `tests/startup-update.test.cjs`, `tests/save-writer.test.cjs`, `tests/service-worker.test.cjs`, `tests/update-notice-browser.test.cjs`; run focused/targeted PWA checks before an owner-approved merge and confirm the published build separately. No untested physical-iPad acceptance claim.
+
+## Phone viewport history
+
+The normal playtest export includes `performance.startupDiagnostics.phoneViewport` on the phone shell. No profiler is required. If the bottom strip clears on rotation, export during the same session. The outer document keeps its opening, first title and first quiet reading after the title plus 12 recent observations in memory. A shell reload, including an update reload, discards them. Older shells and direct game pages can return null. Nothing is sent automatically or stored with a campaign.
+
+For [#1028](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1028), order samples by sequence. Compare outer and visual size against the transformed frame, then compare the inner game against the title. Title bounds are skipped on window and visual viewport resize events. The settled observation runs after 350 ms without another recorded event, subject to browser scheduling. Check usedPortrait at synchronization against subsequent media-change and settled readings. A stale orientation can misplace safe padding even with a full frame. No geometry reading proves what iOS painted. The observer neither reapplies padding nor reloads the game.
