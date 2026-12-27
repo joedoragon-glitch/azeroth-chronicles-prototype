@@ -73,9 +73,12 @@ async function audioHashes(cache) {
 // atomic addAll bursts can exhaust a browser's simultaneous fetch resources.
 // Install the complete release in bounded groups; the worker still cannot
 // activate until every group and its hash manifest have succeeded.
-async function addCacheInBatches(cache, requests) {
-    for (let i = 0; i < requests.length; i += 12)
-        await cache.addAll(requests.slice(i, i + 12));
+async function addCacheInBatches(cache, requests, advance) {
+    for (let i = 0; i < requests.length; i += 12) {
+        const batch = requests.slice(i, i + 12);
+        await cache.addAll(batch);
+        advance(batch.length);
+    }
 }
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -83,6 +86,19 @@ self.addEventListener('install', event => {
         // Fresh manifests are mandatory: never infer that a manifest is unchanged from its path.
         const audioManifest = appURL('./assets/audio/manifest.json');
         await cache.addAll([new Request(audioManifest, { cache: 'reload' })]);
+        // Count prepared entries, including cache reuse. Progress is best effort.
+        const windows = await self.clients.matchAll?.().catch(() => []) || [];
+        let spriteCount = 0;
+        let prepared = 1, last = 0;
+        function advance(count) {
+            prepared += count;
+            const percent = Math.min(99, Math.floor(spriteCount ? 50 + 50 * (prepared - APP_FILES.length) / spriteCount : 50 * prepared / APP_FILES.length));
+            if (percent < last + 5) return;
+            last = percent;
+            for (const client of windows) {
+                try { client.postMessage({ type: 'UPDATE_PROGRESS', percent }); } catch {}
+            }
+        }
         const wantedAudio = await audioHashes(cache);
         const previous = [];
         for (const name of await caches.keys()) {
@@ -114,15 +130,18 @@ self.addEventListener('install', event => {
                 if ((recordingHash && old.audio.get(url) === recordingHash) ||
                     trustedFingerprint || oldBytesMatch) {
                     await cache.put(url, response);
+                    advance(1);
                     reused = true;
                     break;
                 }
             }
             if (!reused) downloads.push(new Request(url, { cache: 'reload' }));
         }
-        if (downloads.length) await addCacheInBatches(cache, downloads);
+        if (downloads.length) await addCacheInBatches(cache, downloads, advance);
         const spriteDownloads = [];
-        for (const [url, hash] of await spriteHashes(cache)) {
+        const sprites = await spriteHashes(cache);
+        spriteCount = sprites.size;
+        for (const [url, hash] of sprites) {
             let reused = false;
             if (hash && /^[a-f0-9]{64}$/.test(hash)) {
                 for (const old of previous) {
@@ -130,18 +149,18 @@ self.addEventListener('install', event => {
                     const response = await old.cache.match(url);
                     if (!response?.ok) continue;
                     await cache.put(url, response);
+                    advance(1);
                     reused = true;
                     break;
                 }
             }
             if (!reused) spriteDownloads.push(new Request(url, { cache: 'reload' }));
         }
-        if (spriteDownloads.length) await addCacheInBatches(cache, spriteDownloads);
+        if (spriteDownloads.length) await addCacheInBatches(cache, spriteDownloads, advance);
         // Persist the release's trusted fingerprints for fast reuse on its next update.
         await cache.put(fingerprintURL, new Response(JSON.stringify(APP_FINGERPRINTS),
             { headers: { 'Content-Type': 'application/json' } }));
-        // The game activates waiting updates automatically only before title-screen entry.
-        // An update discovered during gameplay still waits for the player's explicit action.
+        // The client chooses a safe boundary before requesting activation.
     })());
 });
 self.addEventListener('activate', event => {

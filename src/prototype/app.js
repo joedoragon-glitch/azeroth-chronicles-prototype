@@ -2414,7 +2414,7 @@
     heroPanel.setAttribute('aria-label', label);
     heroPanel.title = label + ' · Esc';
   }
-  // Only the pre-title startup gate and an explicit Install action may check.
+  // Check at safe boundaries or on explicit installation, never on a play timer.
   // A browser-driven updatefound event can still expose a ready, opt-in update.
   function checkAppUpdate() {
     if (!appRegistration) return Promise.resolve();
@@ -2506,7 +2506,9 @@
   function refreshStartupUpdateNotice() {
     const notice = $('startup-update-notice');
     const updateMessage =
-      startupUpdateNotice === 'offline'
+      startupUpdateNotice === 'updated'
+        ? language === 'es' ? 'Juego actualizado.' : 'Game updated successfully.'
+        : startupUpdateNotice === 'offline'
         ? language === 'es'
           ? 'Sin conexión. No se pudieron buscar actualizaciones; jugarás con la última versión instalada.'
           : 'You are offline. Could not check for updates; playing the last installed version.'
@@ -2571,16 +2573,67 @@
       done();
     });
   }
-  function finishStartupUpdate() {
-    startupEvent('update-gate-finished', { reason: startupUpdateNotice || 'complete' });
-    if (!startupUpdatePending) return;
-    startupUpdatePending = false;
-    prepareSaveTransition();
-    $('startup-update').hidden = true;
-    refreshUpdateNotice();
-    showTitleScreen();
+  let foregroundCheckDue = false;
+  const updateBlocked = [];
+  function markUpdateReload() {
+    try {
+      sessionStorage.setItem('sibdlp-update-reload', '1');
+    } catch (_) { /* Storage may be disabled. */ }
   }
-  async function initializeStartupUpdate() {
+  const updateRetry = $('update-retry');
+  function finishStartupUpdate(resuming) {
+    if (!startupUpdatePending) return;
+    startupEvent('update-gate-finished', { reason: startupUpdateNotice || 'complete' });
+    startupUpdatePending = false;
+    $('startup-update').hidden = true;
+    for (const element of updateBlocked.splice(0)) element.inert = false;
+    refreshUpdateNotice();
+    if (!resuming) {
+      prepareSaveTransition();
+      try {
+        if (sessionStorage.getItem('sibdlp-update-reload')) {
+          sessionStorage.removeItem('sibdlp-update-reload');
+          if (!startupUpdateNotice) startupUpdateNotice = 'updated';
+        }
+      } catch (_) { /* Optional acknowledgement only. */ }
+      showTitleScreen();
+    } else {
+      refreshStartupUpdateNotice();
+      if (!started) refreshTitleScreen();
+      settleBackgroundVisibility('update-complete');
+    }
+  }
+  function checkForegroundUpdate(source) {
+    if (document.hidden || !foregroundCheckDue) return;
+    foregroundCheckDue = false;
+    if (startupUpdatePending || appReloadRequested) return;
+    if (!navigator.serviceWorker || appUpdateBusy) return settleBackgroundVisibility(source);
+    startupUpdatePending = true;
+    for (const element of Array.from(document.body.children || [])) {
+      if (element === $('startup-update') || element.inert) continue;
+      updateBlocked.push(element);
+      element.inert = true;
+    }
+    if (!started) refreshTitleScreen();
+    clearInput();
+    void initializeStartupUpdate(true);
+  }
+  function retryUpdate(resuming) {
+    appReloadRequested = false;
+    if (navigator.onLine === false) {
+      startupUpdateNotice = 'offline';
+      return finishStartupUpdate(resuming);
+    }
+    startupUpdateText('The update could not finish.', 'No se pudo completar la actualización.');
+    updateRetry.hidden = false;
+    updateRetry.textContent = language === 'es' ? 'Reintentar' : 'Retry';
+    updateRetry.onclick = () => void initializeStartupUpdate(resuming, true);
+    updateRetry.focus?.();
+  }
+  async function initializeStartupUpdate(resuming = false, confirmed = false) {
+    startupUpdateNotice = null;
+    $('startup-update').hidden = false;
+    updateRetry.hidden = true;
     startupEvent('update-check-start', { ready: !!navigator.serviceWorker?.controller });
     const supported =
       'serviceWorker' in navigator &&
@@ -2589,76 +2642,64 @@
         location.hostname === '127.0.0.1');
     if (!supported) {
       startupUpdateNotice = navigator.onLine === false ? 'offline' : 'unavailable';
-      return finishStartupUpdate();
+      return finishStartupUpdate(resuming);
     }
     const serviceWorker = navigator.serviceWorker;
     try {
       startupUpdateText('Checking for updates…', 'Buscando actualizaciones…');
-      const reg = await startupBound(
-        serviceWorker
-          .getRegistration('./')
-          .then((existing) => existing || serviceWorker.register('./sw.js')),
+      const reg = appRegistration || await startupBound(
+        serviceWorker.getRegistration('./').then((existing) => existing ||
+          serviceWorker.register('./sw.js', { updateViaCache: 'none' })),
         12000,
       );
-      if (!reg) {
-        startupUpdateNotice = navigator.onLine === false ? 'offline' : 'unavailable';
-        return finishStartupUpdate();
+      if (!reg) throw Error('Registration unavailable');
+      if (reg !== appRegistration) {
+        appRegistration = reg;
+        const watchWorker = () => {
+          refreshUpdateNotice();
+          reg.installing?.addEventListener('statechange', refreshUpdateNotice);
+        };
+        reg.addEventListener('updatefound', watchWorker);
+        watchWorker();
       }
-      appRegistration = reg;
-      const watchWorker = () => {
-        refreshUpdateNotice();
-        reg.installing?.addEventListener('statechange', refreshUpdateNotice);
-      };
-      reg.addEventListener('updatefound', watchWorker);
-      watchWorker();
-
-      // A fully downloaded waiting update also works offline. Otherwise do
-      // one explicit freshness check, before any menu or game-scene preparation.
-      if (!reg.waiting && serviceWorker.controller) {
+      if (!reg.waiting && !reg.installing && serviceWorker.controller && !appControllerChangedDuringPlay) {
         if (!(await startupNetworkAvailable())) startupUpdateNotice = 'offline';
-        else {
-          // A rejected or timed-out check is not an update: keep the complete
-          // installed version playable and explain what could not be verified.
-          const checked = await startupBound(
-            checkAppUpdate().then(
-              () => true,
-              () => false,
-            ),
-            12000,
-          );
-          if (!checked)
-            startupUpdateNotice = navigator.onLine === false ? 'offline' : 'unavailable';
-          if (reg.installing) {
-            startupUpdateText('Downloading update…', 'Descargando actualización…');
-            const installed = await startupBound(waitForWorkerInstall(reg.installing), 25000);
-            if (!installed && !reg.waiting) startupUpdateNotice = 'unavailable';
-          }
-        }
-      } else if (navigator.onLine === false && !reg.waiting) {
-        startupUpdateNotice = 'offline';
+        else if (!(await startupBound(checkAppUpdate().then(() => true), 12000)))
+          startupUpdateNotice = 'unavailable';
       }
-      if (reg.waiting && serviceWorker.controller) {
-        startupUpdateText('Applying update…', 'Aplicando actualización…');
+      if (reg.installing && serviceWorker.controller && !appControllerChangedDuringPlay) {
+        confirmed = true;
+        startupUpdateText('Downloading update…', 'Descargando actualización…');
+        // Never dismiss a confirmed download into an older online session.
+        await startupBound(waitForWorkerInstall(reg.installing), 120000);
+      }
+      if ((reg.waiting && serviceWorker.controller) || appControllerChangedDuringPlay) {
+        confirmed = true;
+        if (started && (!pendingBackgroundReturn?.saved || !writerGuard.canWrite() ||
+            persistence.conflicted(game.s.mode) || !save())) {
+          if (pendingBackgroundReturn) pendingBackgroundReturn.saved = false;
+          return finishStartupUpdate(resuming);
+        }
+        startupUpdateText('Installing update…', 'Instalando actualización…');
         appReloadRequested = true;
-        // controllerchange performs the one silent reload required to load
-        // the new HTML, JavaScript, CSS and translations as one coherent build.
+        if (appControllerChangedDuringPlay) {
+          appControllerReloaded = true;
+          markUpdateReload();
+          location.reload();
+          return;
+        }
         reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         setTimeout(() => {
-          // An activation that never completes must not trap offline players.
-          if (startupUpdatePending && !appControllerReloaded) {
-            appReloadRequested = false;
-            finishStartupUpdate();
-          }
+          if (startupUpdatePending && !appControllerReloaded) retryUpdate(resuming);
         }, 12000);
         return;
       }
-      finishStartupUpdate();
+      if (confirmed && startupUpdateNotice !== 'offline') return retryUpdate(resuming);
     } catch (_) {
-      // Network, registration and storage failures preserve the old game.
-      appReloadRequested = false;
+      if (confirmed) return retryUpdate(resuming);
       startupUpdateNotice = navigator.onLine === false ? 'offline' : 'unavailable';
-      finishStartupUpdate();
     }
+    finishStartupUpdate(resuming);
   }
 
   function runningAsApp() {
@@ -5955,6 +5996,8 @@
     }
     if (!crashRecoveryPending && !frameSkip.emergency) restartGuard.clean();
     showTitleScreen('manual-menu');
+    foregroundCheckDue = true;
+    checkForegroundUpdate('manual-menu');
     // Return to Main Menu is an explicit user gesture. Resume an interrupted
     // audio context and reselect title after Safari finishes the resume.
     if (!document.hidden && focused && audio.ctx?.state !== 'running')
@@ -11727,6 +11770,7 @@
     $('skills').append(quickItems);
   }
   addEventListener('keydown', (e) => {
+    if (startupUpdatePending) return;
     if (
       e.ctrlKey ||
       e.metaKey ||
@@ -12228,12 +12272,15 @@
     notePlaytestLifecycle('window-focus');
     focused = true;
     last = performance.now();
-    settleBackgroundVisibility('focus');
+    checkForegroundUpdate('focus');
     if (sceneTransition?.committed) {
       const token = sceneTransition.token;
       requestAnimationFrame(() => revealSceneTransition(token));
     }
     if (started && !paused && !document.hidden) restartGuard.arm(game);
+  });
+  addEventListener('offline', () => {
+    if (startupUpdatePending && !updateRetry.hidden) updateRetry.click();
   });
   addEventListener('online', () => {
     if (startupUpdateNotice === 'offline') {
@@ -12245,6 +12292,7 @@
     clearInput();
     last = performance.now();
     if (document.hidden) {
+      foregroundCheckDue = true;
       notePlaytestLifecycle('document-hidden');
       if (sceneTransition && !sceneTransition.committed) cancelSceneTransition();
       renderResolution.suspend();
@@ -12277,7 +12325,7 @@
       }
     } else {
       notePlaytestLifecycle('document-visible');
-      settleBackgroundVisibility('visibilitychange');
+      checkForegroundUpdate('visibilitychange');
       if (sceneTransition?.committed) {
         const token = sceneTransition.token;
         requestAnimationFrame(() => revealSceneTransition(token));
@@ -12327,7 +12375,7 @@
     // visibilitychange. Re-arm recovery eligibility from the actual document
     // state instead of leaving the renderer controller marked backgrounded.
     graphicsController.visibilityChanged(document.hidden);
-    settleBackgroundVisibility('pageshow');
+    checkForegroundUpdate('pageshow');
   });
   function updateCriticalNotice() {
     const host = $('message'),
@@ -13407,7 +13455,7 @@
     };
   }
   function frame(now) {
-    if (!started || sceneTransition) {
+    if (startupUpdatePending || !started || sceneTransition) {
       // Idle title runs its music director without simulating a campaign.
       if (!started && !sceneTransition && !startupUpdatePending && !titleLoading)
         audio.update(game, !focused || document.hidden, {
@@ -14040,6 +14088,11 @@
     status('Game installed. Open it from your home screen.');
   });
   if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', ({ data, source }) => {
+      if (startupUpdatePending && !appReloadRequested && source && source === appRegistration?.installing &&
+          data?.type === 'UPDATE_PROGRESS' && Number.isInteger(data.percent))
+        startupUpdateText('Downloading update… ' + data.percent + '%', 'Descargando actualización… ' + data.percent + '%');
+    });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (appControllerReloaded) return;
       if (hadServiceWorkerController) {
@@ -14056,12 +14109,16 @@
         appControllerReloaded = true;
         startupEvent('update-reload-requested', { reason: 'service-worker-controller-change' });
         notePlaytestLifecycle('service-worker-controller-change');
-        if (started && writerGuard.canWrite() && !save()) {
+        if (started && (!writerGuard.canWrite() || !save())) {
+          appControllerChangedDuringPlay = true;
+          if (pendingBackgroundReturn) pendingBackgroundReturn.saved = false;
+          if (startupUpdatePending) finishStartupUpdate(true);
           appControllerReloaded = false;
           appReloadRequested = false;
           status('Saving failed. Export your run before closing.');
           return;
         }
+        markUpdateReload();
         location.reload();
       } else hadServiceWorkerController = true;
     });
