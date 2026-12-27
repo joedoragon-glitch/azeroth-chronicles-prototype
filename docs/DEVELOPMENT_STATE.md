@@ -13,7 +13,7 @@
 
 ## 27 December 2026 — dev.375 · Lifebuilder ground control
 
-The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.373 paving pulses. Setting Out raises two temporary rows. Double Refraction adds knockback and Perfect Cleavage roots on hit. The ground markings use projected stone footprints and scored seams. No change to projectile clearance, skill selection, Overtime, dialogue or persistence.
+The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.373 paving pulses. Setting Out strikes first, then pushes occupants away from the Lifebuilder as two temporary rows rise. Unsafe pushes leave a gap. Double Refraction adds knockback and Perfect Cleavage roots on hit. The ground markings use projected stone footprints and scored seams. No change to projectile clearance, skill selection, Overtime, dialogue or persistence.
 
 ## 27 December 2026 — dev.373 · Lifebuilder combat
 

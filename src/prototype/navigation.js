@@ -1718,30 +1718,50 @@
       }
       // Movement only. Sight, projectile traces and the permanent terrain mesh stay unchanged.
       raiseBarricades(e, a) {
-        const actors = [this.hero, ...this.s.party, ...this.zone().enemies, ...this.zone().npcs]
-          .filter(u => u.hp !== 0);
-        const rows = [];
-        for (const l of a.arenaLines) {
-          const length = Math.hypot(l.x-l.fromX, l.y-l.fromY);
-          const ux = (l.x-l.fromX)/length, uy = (l.y-l.fromY)/length;
-          const point = d => ({ x:l.fromX+ux*d, y:l.fromY+uy*d });
-          // Keep the longest clear run. Reserve room for an actor to round either end.
+        const party = [this.hero, ...this.s.party].filter(u => u.hp > 0);
+        const fixed = [...this.zone().enemies, ...this.zone().npcs].filter(u => u.hp !== 0);
+        const overlaps = (r,u) => {
+          const dx = u.x-r.fromX, dy = u.y-r.fromY, along = dx*r.ux+dy*r.uy;
+          return along > -12 && along < r.length+12 && Math.abs(dy*r.ux-dx*r.uy) < 22;
+        };
+        // Fit to the terrain first so missing stones cannot shove anyone.
+        const fit = (line, actors, terrain) => {
+          const length = Math.hypot(line.x-line.fromX, line.y-line.fromY);
+          const ux = (line.x-line.fromX)/length, uy = (line.y-line.fromY)/length;
+          const point = d => ({ x:line.fromX+ux*d, y:line.fromY+uy*d });
           let start = 0, best = 0, count = 0;
-          for (let i=0; i<8; i++) {
-            const p = point(12+i*24);
-            if (this.blocked(p.x,p.y,this.zoneId,58) || this.barricadeCrossing(p,p,40) ||
-                actors.some(u => Math.abs((u.x-p.x)*ux+(u.y-p.y)*uy) < 24 &&
-                  Math.abs((u.y-p.y)*ux-(u.x-p.x)*uy) < 22)) {
+          for (let i=0; i<Math.round(length/24); i++) {
+            const p = point(12+i*24), tile = {fromX:p.x-12*ux, fromY:p.y-12*uy, ux, uy, length:24};
+            if ((terrain && (this.blocked(p.x,p.y,this.zoneId,58) || this.barricadeCrossing(p,p,40))) ||
+                actors.some(u => overlaps(tile,u))) {
               start = i+1;
             } else if (i+1-start > count) {
               best = start;
               count = i+1-start;
             }
           }
-          if (!count) continue;
+          if (!count) return null;
           const from = point(best*24), end = point((best+count)*24);
-          rows.push({ fromX:from.x, fromY:from.y, ...end, ux, uy, length:count*24, halfWidth:10 });
+          return { fromX:from.x, fromY:from.y, ...end, ux, uy, length:count*24, halfWidth:10 };
+        };
+        const planned = a.arenaLines.map(l => fit(l,fixed,true)).filter(Boolean);
+        const occupied = p => planned.some(r => overlaps(r,p));
+        // One short outward ray per occupant. Never slide sideways, pull inward,
+        // or move partially if there is no clear landing beyond the stones.
+        for (const u of party) {
+          if (!occupied(u) || u.immune > 0 || u.motion || u.deathRollHeld || u.keeperHeld ||
+              this.masonRooted(u)) continue;
+          const d = dist(e,u);
+          if (!d) continue;
+          for (let step=4; step<=52; step+=4) {
+            const p = { x:u.x+(u.x-e.x)*step/d, y:u.y+(u.y-e.y)*step/d };
+            if (occupied(p)) continue;
+            if (this.clearSegment(u,p) && !this.barricadeCrossing(u,p)) Object.assign(u,p);
+            break;
+          }
         }
+        // Any occupant still in the footprint takes priority over the row.
+        const rows = planned.map(r => fit(r,party,false)).filter(Boolean);
         if (!rows.length) return;
         this._hasBarricades = true;
         this.s.hazards.push({ kind:'paving', sourceId:e.id, x:a.x, y:a.y,
