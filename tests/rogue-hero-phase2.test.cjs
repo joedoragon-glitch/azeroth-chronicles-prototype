@@ -123,7 +123,7 @@ try {
   assert(m.companionBasicAttackDamage(ally) > baseline, 'friendly mirror actually changes basics');
   assert.equal(m.companionAttackDamage(ally), originalSpecial, 'special attacks not buffed');
   assert.equal(m.cast(1, foes[0].id), false, 'tap respects cooldown');
-  m.hero.cd[0] = 0;
+  assert(m.skillReady(1, true));
   assert(m.cast(1, foes[0].id, true), 'charged Skill 1 available at level one');
   assert(m.hero.chargedCd[0] > m.hero.cd[0], 'charged recovery distinct');
   assert.equal(m.cast(1, foes[0].id, true), false, 'charge respects longer cooldown');

@@ -1,5 +1,7 @@
 # Hero Skill 1 — consolidated numerical and implementation-ready design specification
 
+> **26 December 2026 · dev.362.** Skill 1 tap and charged forms recover independently for all four classes. Mage and Rogue keep 3s tap and 7s charged base cooldowns. Either order is legal when targeting and control requirements are met. Neither cast starts or refreshes the other timer. This supersedes historical shared recovery instructions for Skill 1 only.
+
 > **21 December 2026 · Draft #970.** [Part Three](HERO_SKILLS_PART_THREE_20261219.md) governs the Ranger kit, shared hawk and integration into #975. It supersedes older targeting, cooldown and condition instructions. Preserve #975’s Slow and Dizzy split. Rogue belongs to [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four). No merge or publication authorization.
 
 > **#934 historical amendment.** The October tables below are historical. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) records the reactive Hawk transfer, current independent forms and Paladin changes. Paladin sword reach is 120, Radiant Strike reaches 190 with 2s recovery and Radiant Cross has independent 5s recovery. Deliberate Cross commands may approach before release. Preserve manual cancellation and actual footprint checks.
