@@ -56,7 +56,7 @@ The actual hero panel is the Adventure button on both platforms. Keep Escape, ke
 
 The first earned level offers Talents via the notice and Adventure. Keep the Character and keyboard routes. Preserve warning priority and recheck available points. The opening premise, movement lesson and initial Charm guidance may use extra safe width in their own contexts. Keep ordinary notices clear of actionable controls.
 
-**Guided construction changed in #965.** The [Millhaven bend](NPE_ONBOARDING_20261214.md#first-barracks-at-the-millhaven-bend--19-december-2026--shipped-in-965) supersedes free site selection during this assignment. In [engine.js](../src/prototype/engine.js), guidedBarracksSite restricts construction itself. Check tutorialBarracksEligible, findBarracksPlot and the actual build action, including labor, active Recall, threat, gold and a lawful Charmed worker for Rogue. Recheck before highlighting or accepting the action. Preserve independent builds, skips and old saves. The Board lesson requires a separate route choice.
+**Guided construction changed in #965.** The [Millhaven bend](NPE_ONBOARDING_20261214.md#first-barracks-at-the-millhaven-bend--965-and-1005) supersedes free site selection during this assignment. In [engine.js](../src/prototype/engine.js), guidedBarracksSite restricts construction itself. Check tutorialBarracksEligible, findBarracksPlot and the actual build action, including labor, active Recall, threat, gold and a lawful Charmed worker for Rogue. Recheck before highlighting or accepting the action. Preserve independent builds, skips and old saves. The Board lesson requires a separate route choice.
 
 ### Deferred workstream: Regional visual pass and town protection
 

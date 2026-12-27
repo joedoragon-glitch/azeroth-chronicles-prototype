@@ -1,6 +1,6 @@
 # Tutorial recovery and interface defects
 
-> 26 December update — The fourth and eighth hit guarantees and their counter checks below are historical. Both now use the ordinary 12% roll. Preserve first Charm tutorial credit.
+> **Current handoff · dev.370.** #1005 shipped in dev.352. Its branch, approval and test notes below document that release. #1035 retired both Charm guarantees. Use the [current sequence](NPE_ONBOARDING_20261214.md) for new work.
 
 ## #1005 · 26 December 2026
 
@@ -10,9 +10,9 @@ This replaces the Ranger-only checkpoint and the assessment-only status in [the 
 
 Keep [the working opening](NPE_ONBOARDING_20261214.md) including field practice before the tour. The earlier Ranger route is diagnostic evidence. The later Mage run confirmed the structure while exposing real prompt, translation, tracking and ending problems. Do not reorder the lessons to recreate an earlier report.
 
-The Rogue could stall because opening protection prevented the automatic bell attack. Lift it at the accepted guided briefing for the Rogue only. Developer suppressed automatic attacks and Charm independently. Keep automation off, provide one manual basic per press for all four classes and allow natural eligible targets. Developer summons remain excluded. The introductory 12% roll now succeeds by eligible hit four. Ordinary play retains the eighth-hit guarantee. No free recruit or simulated manual skill credit.
+The Rogue could stall because opening protection prevented the automatic bell attack. Lift it at the accepted guided briefing for the Rogue only. Developer suppressed automatic attacks and Charm independently. Keep automation off, provide one manual basic per press for all four classes and allow natural eligible targets. Developer summons remain excluded. The original fourth- and eighth-hit guarantees ended in dev.370. No free recruit or simulated manual skill credit.
 
-- Run `node tests/developer-basic.test.cjs` for protection, manual input, restored streaks, skipped lessons, invalid contacts and ordinary pity after losing the first companion.
+- Run `node tests/developer-basic.test.cjs` and `node tests/rogue-hero-phase2.test.cjs` for manual input, eligibility, splash isolation and misses beyond the former limits.
 - Run `node tests/tutorial-field-playthrough.cjs rogue` and repeat with `rogue developer`. The accelerated production shell uses simulated controls, real movement, combat and interactions, and reloads at checkpoints. All four Normal classes and Developer Rogue reached the book, Board and Western road observer. This exercises the opening only. A separate Nightmare Ranger run used an already eligible profile.
 - Additional cases covered early visits, dismiss and resume, skip, return by wagon from Reedport, and death on entering the Cellars early. Ranger and Mage resumed practice after Refuge recovery.
 - Checked the Developer button in Chromium at phone sizes from 568×320 through 912×420 in both handed layouts and on desktop. Verified real input and Rogue conversion in controlled Canvas and Pixi scenes. Checked English and Spanish menu bounds. These are emulations.
@@ -32,7 +32,7 @@ The Rogue could stall because opening protection prevented the automatic bell at
 **Continuity requirements**
 
 - Preserve enrollment, skip, movement, skill inspection, first lawful Charm, both real cast receipts, Captain briefing, Recall practice and town visits. The three quest IDs alone cannot reconstruct this order.
-- Preserve npe:v1:charmMiss1 through charmMiss3 and firstCharm separately from rogueCharmFailures. Reload after three valid misses, then confirm the next valid bell contact converts and clears both streaks. A fallen companion never reopens introductory pity.
+- Preserve `npe:v1:firstCharm` even if the companion falls. [Restore](../src/prototype/save.js) removes `npe:v1:charmMiss1` through `charmMiss3` and `rogueCharmFailures`. The next eligible primary still rolls at 12%.
 - Reconstruct the built Barracks and retain the optional first visit, Board steps, one-time Codex claim and pending Board and observer visits independently. Reload before and after each handoff. The bonus must apply exactly once.
 - Dismissing an excursion reminder cannot skip the lesson. Re-entering Millhaven must restore guidance. Keep the later gathering chapter separate.
 
