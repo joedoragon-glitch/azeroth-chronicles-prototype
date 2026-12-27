@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.373 -->
-**Current code/build version:** `0.9.1+snapshot.dev.373` — The Lifebuilder calls living skeletons, uses target-specific attack probabilities and leaves dangerous paving for three seconds. Includes #1039 companion changes. Desktop and phone playtests pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.374 -->
+**Current code/build version:** `0.9.1+snapshot.dev.374` — Greenwood walls now block party targeting across thin segments. The Lifebuilder and companion changes remain included. Physical playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -91,9 +91,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.373** | Overtime, weighted targeting and paving for the Lifebuilder only. |
-| Build/cache version | **`0.9.1+snapshot.dev.373`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.373** | Staged crew fights, Overtime, interrupted warnings, sound dispatch, hazard expiry, passage and companion checks. Physical acceptance pending. |
+| Source | **dev.374** | Greenwood wall collision for sight and fire (#1040). |
+| Build/cache version | **`0.9.1+snapshot.dev.374`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.374** | `node tests/friendly-wall-release.test.cjs` passed for blocked and open attacks, hostile fire and gate clearance. Device acceptance pending. |
 | Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
 | GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

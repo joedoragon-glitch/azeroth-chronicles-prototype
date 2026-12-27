@@ -1,5 +1,9 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Greenwood wall collision (#1040)
+
+Greenwood wall segments block sight and projectile paths within 11 units of their center line. This covers the gap between sight samples spaced up to 20 units apart. Walking clearance, wall art and hostile garrison firing privileges stay unchanged. A manual skill can still queue an approach without spending mana or starting recovery. Run `node tests/friendly-wall-release.test.cjs` for the Skeleton Watch wall and gate cases.
+
 ## Lifebuilder at the Greenwood wagon
 
 From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
