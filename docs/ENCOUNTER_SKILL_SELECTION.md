@@ -131,6 +131,33 @@ Direjaw leans on the broad slowing cone against a Paladin and mud against a Rogu
 
 Mirejaw favors the bite that enables a death roll at close range. In the long lane a 35% draw produces a charge against Ranger and mud beds against Mage. The Keeper favors mana drain and sabotage against Mage, Undertow against Ranger and a sweep against the front line. A staged Mage sabotage added three seconds and locked itself out of the next draw. Neither creature gains an extra summon opportunity outside the existing gates.
 
+### Ironroot Highlands
+
+**Crag Tyrant** · Hostile Takeover / Margin Call / Bad Deal
+
+- paladin · 2 3 5 → 20.0% / 30.0% / 50.0%
+- mage · 4 5 2 → 36.4% / 45.5% / 18.2%
+- ranger · 5 3 2 → 50.0% / 30.0% / 20.0%
+- rogue · 2 4 5 → 18.2% / 36.4% / 45.5%
+
+**Ridge Tyrant** · Coinage Blow / Rolling Cargo / Toll Collection / Payroll Order
+
+- paladin · 5 3 2 3 → 38.5% / 23.1% / 15.4% / 23.1%
+- mage · 2 5 4 3 → 14.3% / 35.7% / 28.6% / 21.4%
+- ranger · 2 3 5 3 → 15.4% / 23.1% / 38.5% / 23.1%
+- rogue · 4 4 3 3 → 28.6% / 28.6% / 21.4% / 21.4%
+
+**Stone Colossus** · Punching Shear / Progressive Collapse / Dynamic Compaction / Pile Driving / Mass Underpinning
+
+- paladin · 4 3 5 2 3 → 23.5% / 17.6% / 29.4% / 11.8% / 17.6%
+- mage · 3 5 4 3 3 → 16.7% / 27.8% / 22.2% / 16.7% / 16.7%
+- ranger · 2 4 4 5 3 → 11.1% / 22.2% / 22.2% / 27.8% / 16.7%
+- rogue · 3 4 5 2 3 → 17.6% / 23.5% / 29.4% / 11.8% / 17.6%
+
+Crag Tyrant uses the surrounding strike against melee, scattered circles against casters and a charge against kiting. At 370 units the charge draws 5/8 against Ranger and 4/9 against Mage. Ridge Tyrant splits ranged pressure between cargo for casting lanes and a charge for mobile targets. At that distance a 35% roll launched a real cargo projectile against Mage and selected the charge against Ranger.
+
+Stone Colossus keeps a mix of exposed-core attacks and protected pressure. A close Paladin draws both shockwaves on a 55% roll, with the second still queued 0.7 seconds later. Repeated ground marks pressure Mage positioning, while the charge risks a core opening to reach Ranger.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.
