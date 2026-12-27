@@ -203,7 +203,7 @@
         return closeMenu();
       const showHelp = current.id !== 'minor' ||
         (!owner.tutorialSkipped() && !owner.s.discovered['vale:refuge-help:minor']);
-      const reason = owner.refugeThreat()
+      const reason = owner.recoveryThreat()
         ? 'End nearby combat first.'
         : owner.s.restCooldown > 0 && !owner.peace
           ? 'Rest ready in ' + Math.ceil(owner.s.restCooldown) + 's.'

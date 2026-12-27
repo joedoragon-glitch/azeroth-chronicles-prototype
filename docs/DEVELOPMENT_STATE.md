@@ -1,15 +1,19 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.383 -->
-**Current code/build version:** `0.9.1+snapshot.dev.383` — Awakening special selection candidate. Merge and publication pending owner approval.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.384 -->
+**Current code/build version:** `0.9.1+snapshot.dev.384` — Recovery radius and direct Barracks resumption candidate.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.376` — [Pages run 52098263819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52098263819) deployed [f5df362](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/f5df362b81a070b94c8c48f7ef67750e24170e32). Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.383` — [Pages run 52104989819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52104989819) deployed [bf2e07d](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/bf2e07d5760fac5c410f1ba53c13448ed3a42b69). Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
+
+## 27 December 2026 — dev.383 · Encounter scoring
+
+[PR #1050](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1050) completed the five regions, TRUE and Awakening rollout. [Pages run 52104989819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52104989819) built and published `bf2e07d`. Installed device uptake remains unverified.
 
 ## 27 December 2026 — dev.376 · Combat warning ceiling
 
@@ -99,11 +103,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.383** | [Scored selection](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) through Awakening. |
-| Build/cache version | **`0.9.1+snapshot.dev.383`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.383** | `node tests/encounter-scores.test.cjs` checks staged selection. See each regional or form PR for scope and limitations. |
-| Live build marker | **dev.376** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `f5df362b81a070b94c8c48f7ef67750e24170e32` on 27 December. |
-| GitHub Pages publication | **dev.376** | [Pages run 52098263819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52098263819) completed the offline build and deployment. |
+| Source | **dev.384** | 400-unit recovery and construction checks, direct Barracks resumption. |
+| Build/cache version | **`0.9.1+snapshot.dev.384`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.384** | `node tests/recovery-radius.test.cjs` checks facility limits, costs and interrupted work. |
+| Last independently read live build marker | **dev.376** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `f5df362b81a070b94c8c48f7ef67750e24170e32` on 27 December. |
+| GitHub Pages publication | **dev.383** | [Pages run 52104989819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52104989819) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

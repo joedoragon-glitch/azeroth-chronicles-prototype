@@ -3285,10 +3285,10 @@
         )
           this.rangerSupport('mana', false);
       }
-      companionServiceReason() {
+      companionServiceReason({ recovery = false } = {}) {
         if (this.hero.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver)
           return 'Companion services require a living, available hero.';
-        if (this.refugeThreat()) return 'Companion services wait until nearby combat has ended.';
+        if (recovery ? this.recoveryThreat() : this.refugeThreat()) return 'Companion services wait until nearby combat has ended.';
         return '';
       }
       companionServiceSourceReason(barracksId, zone = this.zoneId) {
@@ -3486,7 +3486,7 @@
             : 'No requested party member is still wounded.';
         if (targets.some((u) => u.expeditionId))
           return 'A requested companion is away on a resource expedition.';
-        const serviceReason = this.companionServiceReason();
+        const serviceReason = this.companionServiceReason({ recovery: true });
         if (serviceReason) return serviceReason;
         if (options.checkSource) {
           const sourceReason = this.companionServiceSourceReason(request.barracksId, request.zone);
@@ -3644,7 +3644,7 @@
           p.every(u => u.hp <= 0 && !u.expeditionId && !u.charmOrigin) &&
           this.hero.gold < 2 * this.companionRecoveryCost() &&
           !!captain && this.interactionDistance(captain) <= 115 &&
-          !this.companionServiceReason();
+          !this.companionServiceReason({ recovery: true });
       }
       captainRecoveryAssistance() {
         if (!this.captainRecoveryAssistanceAvailable()) return false;
