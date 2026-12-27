@@ -104,7 +104,7 @@ function verifySound(index, hit) {
 for(let i=0;i<3;i++) {
   g.effects = [];
   const a=cast(i);
-  assert.equal(e.specialCd,3.8);
+  assert.equal(e.specialCd,2.5);
   const before=g.targetHp(g.hero);
   g.resolveAttack(e);
   assert(g.targetHp(g.hero)<before, a.name+' hits the mark');
@@ -127,7 +127,7 @@ e.hp = e.maxHp/2;
 assert(g.triggerCaptainPhase(e));
 for (let i=0; i<3; i++) {
   const a = cast(i);
-  assert(Math.abs(e.specialCd - 2.85) < 1e-8);
+  assert(Math.abs(e.specialCd - 1.875) < 1e-8);
   assert.equal(a.total, [1.55,1.35,1.65][i]);
   e.telegraph = null;
 }
@@ -380,4 +380,82 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
   game.resolveAttack(mason);
   assert.deepEqual([h.x,h.y],[x-55,y]);
   console.log('PASS Wedge AI, lateral split, radius, dodge, cover, collision, sound and unchanged Bone Hook');
+}
+
+// Alternate only committed casts. A failed cast leaves the hero turn available.
+{
+  const game = new C('normal','mage',()=>.01);
+  completeFieldOpening(game);
+  game.skipTutorial();
+  const m = find(game), h = game.hero;
+  game.zone().enemies = [m];
+  game.s.time = 30;
+  game.s.mercyTime = 0;
+  m.aggro = true;
+  Object.assign(h,origin);
+  const ally = game.unit('soldier',h.x+55,h.y);
+  game.s.party = [ally];
+  const aim = (unit) => {
+    m.telegraph = null;
+    assert(game.startCaptainAttack(m,unit));
+    return m.telegraph.x;
+  };
+  assert(!game.startCaptainAttack(m,ally,false,true));
+  assert.equal(aim(ally),h.x);
+  assert.equal(aim(ally),ally.x);
+  h.hpTarget = 0;
+  assert.equal(aim(ally),ally.x);
+  delete h.hpTarget;
+  aim(ally);
+  assert.equal(aim({...ally,shadowStep:true}),ally.x);
+  aim(ally);
+  const line = game.line.bind(game);
+  game.line = (a,b) => b !== h && line(a,b);
+  assert.equal(aim(ally),ally.x);
+  game.line = line;
+  aim(ally);
+  h.x = m.x-421;
+  assert.equal(aim(ally),ally.x);
+  game.cancelEncounter(m);
+  Object.assign(h,origin);
+  assert.equal(aim(ally),h.x);
+}
+
+{
+  g.s.party = [];
+  g.s.hazards = [];
+  const pave = () => {
+    const a = cast(0);
+    g.hero.x += 66; // Dodge the release, then walk back onto the row.
+    g.resolveAttack(e);
+    e.telegraph = null;
+    const row = g.s.hazards.at(-1);
+    assert.equal(row.kind,'paving');
+    assert.deepEqual(row.arenaLines,a.arenaLines);
+    assert.equal(row.damage,g.weakenedEnemyDamage(e)*.25);
+    assert(!row.criticalExecution);
+    assert(g.companionDangerShapes().some(s=>s.source===row && s.shape==='line' && s.width===34));
+    return row;
+  };
+  const pulses = [];
+  g.hitParty = (unit,damage,mana,id) => { pulses.push([unit,damage,id]); return true; };
+  for (const fps of [20,30,60,120]) {
+    const row = pave();
+    pulses.length = 0;
+    for (let i=1;i<=3*fps;i++) {
+      if(i===fps+1) Object.assign(g.hero,origin);
+      g.updateProjectiles(1/fps);
+      assert.equal(pulses.length,Math.max(0,Math.floor(i/fps)-1));
+      assert.equal(g.s.hazards.length,i===3*fps ? 0 : 1);
+    }
+    assert(pulses.every(([u,d,id])=>u===g.hero && d===row.damage && id===e.id));
+  }
+  pave();
+  assert.equal(reload(g).s.hazards.length,0);
+  g.cancelEncounter(e);
+  assert.equal(g.s.hazards.length,0);
+  pave();
+  g.kill(e);
+  assert(e.surrendered && !g.s.hazards.length);
+  console.log('PASS Lifebuilder alternating aim, cover, Shadow Step, paving geometry, expiry and cleanup');
 }

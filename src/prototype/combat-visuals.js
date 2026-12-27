@@ -1050,6 +1050,21 @@
       }
     }
     for (const a of game.s.hazards) {
+      if (a.kind === 'paving') {
+        ctx.save();
+        polygon(ctx, screen, warningShapes(a, [])[0]);
+        if (cue) {
+          ctx.strokeStyle = '#ffbc5a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#d8511770';
+          ctx.fill();
+          masonStone(ctx, screen, a, 0.55);
+        }
+        ctx.restore();
+        continue;
+      }
       const kind = hazardKind(a),
         color =
           kind === 'cold'

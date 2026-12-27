@@ -5858,6 +5858,16 @@
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
       if (!plans.length) return false;
+      // Alternate only committed specials. Keep Shadow Step and mortal-control targeting intact.
+      const mason = e.captainProfile === 'vale-mason';
+      if (mason && !e.masonNormalTurn && target !== this.hero && !target.shadowStep &&
+          !withdrawal && target.hpTarget !== 0 && this.hero.hp > 0 && this.hero.hpTarget !== 0 &&
+          dist(e, this.hero) < profile.specialRange &&
+          this.tacticalRogueLeashAllows(e, this.hero, this.enemyTargetTerritory(e)) &&
+          (this.isDungeon() || dist(this.hero, {
+            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+          }) >= this.townSafetyRadius('disengage')) && this.line(e, this.hero))
+        target = this.hero;
       const summonCfg = profile.summon,
         owned = this.captainOwnedSummons(e).length,
         d = dist(e, target),
@@ -5996,6 +6006,7 @@
       const sequence = [...(a.sequence || [])];
       delete a.sequence;
       if (!this.prepareAttackSequence(e, a, sequence)) return false;
+      if (mason) e.masonNormalTurn = !e.masonNormalTurn;
       e.lastCaptainAttack = index;
       e.sequence = sequence;
       e.telegraph = a;

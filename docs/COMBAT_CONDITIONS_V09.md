@@ -2,7 +2,7 @@
 
 ## Lifebuilder at the Greenwood wagon
 
-From dev.369 the field captain aims once. Movement during the warning can avoid the entire strike. Each victim takes at most one hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+From dev.372 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |
@@ -10,7 +10,9 @@ From dev.369 the field captain aims once. Movement during the warning can avoid 
 | Double Refraction | 1.35 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus. |
 | Perfect Cleavage | 1.65 s | 210% | Move into a gap between the three violet seams or leave the marked area. |
 
-Line blocks still protect allies behind the blocker. High Polish shortens the special cooldown from 3.8 to 2.85 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
+Setting Out leaves its full marked row dangerous for three seconds even if the strike misses. At 1, 2 and 3 seconds, units still inside take a separate area hit for 25% of weakened attack damage before mitigation. The pulses inherit no critical bonus. Walk through freely between pulses. Surrender, disengagement and reload clear the stones.
+
+Line blocks still protect allies behind the blocker on impact. High Polish shortens the special cooldown from 2.5 to 1.875 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.
 
 ## Earlier changes
 

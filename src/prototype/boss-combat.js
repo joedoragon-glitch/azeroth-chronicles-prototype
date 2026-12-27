@@ -621,6 +621,7 @@
         }
       }
       cancelEncounter(e) {
+        delete e.masonNormalTurn;
         this.clearCinderResponses(e);
         this.clearEncounterState(e);
         for (const u of this.zone().enemies) {
@@ -2993,6 +2994,15 @@
             if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
+        // The floor retains the warned row, even on a dodge. No second critical roll.
+        if (a.captainProfile === 'vale-mason' && a.index === 0 && a.arenaLines?.length &&
+            !e.returning && !e.neutral && e.hp > 0 && !this.peace) {
+          this.s.hazards.push({
+            kind: 'paving', sourceId: e.id, skillShape: 'area', x: a.x, y: a.y,
+            arenaLines: a.arenaLines, index: 0, life: 3, tick: 1,
+            damage: this.weakenedEnemyDamage(e) * 0.25,
+          });
+        }
         if (a.persistent)
           for (const p of patches) {
             // This is a separate native over-time hazard, not a second

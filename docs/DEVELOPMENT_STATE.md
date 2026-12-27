@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.371 -->
-**Current code/build version:** `0.9.1+snapshot.dev.371` — A newly Charmed ranged monster can replace the lowest-HP melee Charm in a full group without a living ranged Charm. Phone playtest pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.372 -->
+**Current code/build version:** `0.9.1+snapshot.dev.372` — The Lifebuilder alternates hero priority with normal aim and leaves dangerous paving for three seconds. A newly Charmed ranged monster can replace the lowest-HP melee Charm in a full group without a living ranged Charm. Phone playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -11,9 +11,15 @@
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
+## 27 December 2026 — dev.372 · Lifebuilder combat
+
+The first, third and subsequent odd specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
+
+In four staged level 2 Mage fights with a Soldier and Ranger, the Mage issued no movement orders and the party won all four on both builds. Direct special hits on the Mage rose from zero to three per fight. Mean time to surrender rose from 10.7 to 14.5 seconds. Field repopulation was disabled to isolate the captain. These runs do not establish full encounter difficulty.
+
 ## 26 December 2026 — dev.369 · Lifebuilder combat
 
-[Attack rules and counterplay](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.356 rectangle and false reflection. The warning uses the same frozen lines as contact and party avoidance. Keep both rays inside the cyan lane. The golden row lands together with one mallet stroke and a short stone rattle. The violet split has a heavier strike under the crystal snap. Only a landed hit adds the contact accent. No extra hazard, texture or campaign field. Staged encounters and browser captures are distinct from phone acceptance.
+[Attack rules and counterplay](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.356 rectangle and false reflection. The warning uses the same frozen lines as contact and party avoidance. Keep both rays inside the cyan lane. The golden row lands together with one mallet stroke and a short stone rattle. The violet split has a heavier strike under the crystal snap. Only a landed hit adds the contact accent. The original release had no lingering hazard. See dev.372 for the paving change. Staged encounters and browser captures are distinct from phone acceptance.
 
 ## 26 December 2026 — dev.368 · Greenwood opening protection
 
@@ -39,7 +45,7 @@ Keep the Havana graffiti influence in the skulls, linework and bright stone face
 
 The Lifebuilder joins the five wagon workers. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. The captain adds no quest. Both wagon readings and the two-site quest remain independent of his surrender.
 
-The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 3.8 to 2.85 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
+The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 2.5 to 1.875 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 
 Mohs Hardness starts with malachite (4%). At 75%, 50% and 25% rolling HP, quartz, corundum and diamond add 7, 9 and 10 percentage points for 11%, 20% and 30% total protection. Healing never removes or repeats a layer. Hero piercing bypasses this factor. Full disengage resets the layers. v5 retains the earned tier during a pending HP roll and clears it on an ordinary full-health encounter reset. High Polish still activates at half health. The tactical selector favors Repointing during regrouping. Bone Hook remains a single-target 55-unit backward shove. Wedge (Cuña) also gets a close-range opportunity after two completed specials, subject to visibility, recovery, silence and tactical cooldown. Its 0.95 s warning fixes a circle of radius 114 and the splitting axis at cast start. The entire disk deals 20% Power once. Unblocked victims move 85 units perpendicular to the seam where terrain permits. Those on the seam split toward the less crowded side. The cracks and hammer strike are cosmetic and leave no persistent hazard.
 
