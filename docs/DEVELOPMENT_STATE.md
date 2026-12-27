@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.367 -->
-**Current code/build version:** `0.9.1+snapshot.dev.367` — Normal Ringleader waves from level one.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.368 -->
+**Current code/build version:** `0.9.1+snapshot.dev.368` — Greenwood opening combat and wounded targets on Continue.
+
+Before the first credited kill, a healer that treats a fighting ally joins combat. Uninvolved monsters retain protection. Continue restores basic attack eligibility for surviving Greenwood mobs with a retained hero wound. Encounter orders and aggro still reset. Thornfang keeps his separate introduction.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -69,9 +71,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.367** | Normal Ringleader streaks and pending timers from level one. |
-| Build/cache version | **`0.9.1+snapshot.dev.367`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.367** | See the owning PR for wave, reload and long-session checks. |
+| Source | **dev.368** | Greenwood opening protection. |
+| Build/cache version | **`0.9.1+snapshot.dev.368`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.368** | See the owning PR for four-class opening and reload checks. |
 | Published baseline automation | **dev.366** | Update checks before play and on resume in #1027. |
 | GitHub Pages publication | **dev.366** | Live build.txt matched b521434. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
