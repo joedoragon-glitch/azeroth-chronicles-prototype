@@ -469,8 +469,8 @@
         }
         return marks;
       }
-      bossAttackWeights(e, target = this.hero, allowRepeat = false) {
-        if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target, allowRepeat);
+      bossAttackWeights(e, target = this.hero) {
+        if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target);
         const plans = R.attacks.cindermaw,
           scores = this.bossSkillScores(e),
           wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),

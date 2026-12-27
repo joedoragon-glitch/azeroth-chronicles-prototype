@@ -34,7 +34,7 @@ Trace the target from acquisition through any taunt, priority turn, decoy or mov
 2. For each class, list tactics actually available at the expected encounter level. Consider distance, healing, movement, defensive skills, interrupts and party formation. For every proposed counter identify a feasible response during its warning. Check narrow terrain, stacked hazards and sustained control separately.
 3. Propose one row per strategy in the encounter's own attack order. Explain which tactic each weight addresses. Include a phase-specific row only where the encounter needs it. Check repeated rolls for safety. Avoid copying another encounter's table.
 4. Filter ineligible moves before rolling once. Preserve range, suppression, mortal-target, retreat, summon and phase rules. Divide eligible weights by their sum. If nothing is eligible, use the encounter's normal fallback. Preserve selection outside the current rollout.
-5. Force consecutive rolls of each move in both phases. Check that recovery cannot indefinitely crowd out other actions. Test retargeting, blocked sight, displacement, evasion, death, surrender, retreat, save and reload. Verify the probabilities separately from combat outcomes.
+5. Check eligible repeats and affected phase gates. Where the change touches targeting or lifecycle boundaries, test the relevant redirection, cover, retreat, save or reload behavior. Verify the probabilities separately from combat outcomes.
 6. For this selection pass, use focused deterministic checks. Compare the same legal options across classes, verify an actual cast or tactical effect, exercise restrictions and record what the check cannot establish. Reserve paired full fights for a specific balance question. A change in cast share alone does not establish win rates.
 
 ## Where the selectors differ
@@ -73,9 +73,9 @@ Include reproduction commands, seeds, level, equipment, party, terrain, sample s
 
 ## Regional rollout
 
-Sections below describe implemented coverage on this branch. Keep the [Lifebuilder table](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon). A regional entry covers its captain and standard bosses in either difficulty. Until a form is listed, it retains its prior selector. The later form passes are separate. No new persisted data.
+Sections below describe implemented coverage on this branch. Keep the [Lifebuilder table](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon). A regional entry covers its captain and standard bosses in either difficulty. The TRUE and Awakening sections cover the later forms. The Dark Lord has no Awakening encounter. No new persisted data.
 
-Each line gives scores and full-pool reference shares in source order. These are conditional, not fight-wide frequencies. Zero out illegal choices, use each candidate’s actual target and retain the boss low-HP preference multiplier (2.25 where authored). Forced moves, queued follow-ups, special overrides and support calls are outside that comparison. Use `node tests/encounter-scores.test.cjs` with optional family IDs. The test stages an open lane at 95 or 370 units and reports legal scores and totals in Paladin, Mage, Ranger, Rogue order. Scripted conditions can narrow the pool further. Check the PR for specific limitations.
+Each line gives scores and full-pool reference shares in source order. These are conditional, not fight-wide frequencies. Zero out illegal choices, use each candidate’s actual target and retain the boss low-HP preference multiplier (2.25 where authored). Forced moves, queued follow-ups, special overrides and support calls are outside that comparison. Edit `roomCaptains[id].targetWeights` or `bossScores[form][id]` in `src/prototype/rules.js`. The older close and far lists describe moves but no longer multiply scores. Use `node tests/encounter-scores.test.cjs` with optional family IDs. The test stages an open lane at 95 or 370 units and reports legal scores and totals in Paladin, Mage, Ranger, Rogue order. Scripted conditions can narrow the pool further. Check the PR for specific limitations.
 
 ### Greenwood Vale
 
@@ -301,6 +301,47 @@ Cindermaw favors the cordon at contact, a lunge against a kiter and successive s
 TRUE uses the same attack order with its own scores. Compare with the regional row above. Where the answer has not changed, keep the tactical ranking. Thornfang, Mirejaw, Ridge Tyrant and Stone Colossus give the stronger warband one additional point without increasing the cap. The Ashen Warlord and Cindermaw similarly value their eight-unit rosters. The Lifebinder instead favors the faster volley, while the Keeper's second water channel improves lane coverage. The Abyss Dragon gains a delayed patch after the cone. Veyra gives less priority to a charge that exposes her, except against a kiter.
 
 The TRUE Dark Lord can call six guards. At full health and 370 units a 40% draw calls them against a Mage but selects a landing against a Ranger. At 30% the finisher becomes legal for both. Defeating him starts Awakening. Field TRUE actors continue to use this table during that phase.
+
+### Awakening
+
+**Lifebinder** · Excarnation / Stay Alive / Clerk of Works / Differential Settlement / Algor Mortis / Anastylosis
+
+- paladin · 5 3 2 3 4 3 → 25.0% / 15.0% / 10.0% / 15.0% / 20.0% / 15.0%
+- mage · 2 4 2 5 3 3 → 10.5% / 21.1% / 10.5% / 26.3% / 15.8% / 15.8%
+- ranger · 1 5 2 3 4 3 → 5.6% / 27.8% / 11.1% / 16.7% / 22.2% / 16.7%
+- rogue · 4 4 2 4 5 3 → 18.2% / 18.2% / 9.1% / 18.2% / 22.7% / 13.6%
+
+**Drowned Keeper** · Anchor swing / Water jets / Undertow / Echo call / Cooldown Sabotage
+
+- paladin · 5 3 3 2 4 → 29.4% / 17.6% / 17.6% / 11.8% / 23.5%
+- mage · 1 5 4 2 5 → 5.9% / 29.4% / 23.5% / 11.8% / 29.4%
+- ranger · 1 4 5 2 2 → 7.1% / 28.6% / 35.7% / 14.3% / 14.3%
+- rogue · 4 4 4 2 4 → 22.2% / 22.2% / 22.2% / 11.1% / 22.2%
+
+**Stone Colossus** · Punching Shear / Progressive Collapse / Dynamic Compaction / Pile Driving / Mass Underpinning
+
+- paladin · 4 3 5 2 3 → 23.5% / 17.6% / 29.4% / 11.8% / 17.6%
+- mage · 3 5 4 3 3 → 16.7% / 27.8% / 22.2% / 16.7% / 16.7%
+- ranger · 2 4 4 5 3 → 11.1% / 22.2% / 22.2% / 27.8% / 16.7%
+- rogue · 3 4 5 2 3 → 17.6% / 23.5% / 29.4% / 11.8% / 17.6%
+
+**Abyss Dragon** · Compressor Surge / Wake Vortex / Lazy Eight / Scramble Order
+
+- paladin · 5 4 2 3 → 35.7% / 28.6% / 14.3% / 21.4%
+- mage · 5 5 3 3 → 31.3% / 31.3% / 18.8% / 18.8%
+- ranger · 3 3 5 3 → 21.4% / 21.4% / 35.7% / 21.4%
+- rogue · 4 5 4 3 → 25.0% / 31.3% / 25.0% / 18.8%
+
+**Veyra, Ash Sentinel** · Microdermabrasion / Dress Ranks / Deep-Tissue Contouring / Fractional Resurfacing / Volumize
+
+- paladin · 5 4 2 3 2 → 31.3% / 25.0% / 12.5% / 18.8% / 12.5%
+- mage · 4 4 3 3 2 → 25.0% / 25.0% / 18.8% / 18.8% / 12.5%
+- ranger · 3 4 5 3 2 → 17.6% / 23.5% / 29.4% / 17.6% / 11.8%
+- rogue · 5 4 3 3 2 → 29.4% / 23.5% / 17.6% / 17.6% / 11.8%
+
+Awakening uses the TRUE attack kit with returning, level-scaled dungeon guards. Give replenishment less weight than in an early TRUE encounter, leaving more opportunities to use the existing attacks. This is a static decision even after guards die. It adds no new population scan. Keep the Lifebinder's faster volley and Keeper's extra channel. The Stone Colossus retains core openings, and the Dragon retains its delayed flame. Veyra favors issuing orders when a soldier can actually receive them.
+
+At 370 units against Ranger, a 28.5% draw gave an early TRUE Lifebinder attendants and the Awakened Lifebinder a staggered volley. Veyra's formation weight went from zero without soldiers to four with an eligible guard. This tests timing of the opportunity, not an increase in damage or a prediction of difficulty.
 
 ## Reproduce the pilot
 

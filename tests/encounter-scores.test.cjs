@@ -214,3 +214,27 @@ if (!filter.length || filter.includes('darklord')) {
   assert(g.startAttack(sentinel,g.hero));
   assert.equal(sentinel.telegraph.opening,2.5);
 }
+if (!filter.length || filter.includes('awakening')) {
+  assert.deepEqual(Object.keys(R.bossScores.awakening).sort(),[...C.dungeonIds].sort());
+  assert.deepEqual(Object.keys(R.bossScores.normal).sort(),Object.keys(R.attacks).sort());
+  for (const profile of Object.values(R.roomCaptains)) assert(profile.targetWeights);
+  const field = scene('thorn','true','ranger',370);
+  g.s.phase = 'awakening';
+  assert.equal(g.bossSkillScores(field),R.bossScores.true.thorn);
+  const early = scene('crypt','true','ranger',370);
+  g.random = () => .285;
+  assert(g.startAttack(early,g.hero));
+  assert.equal(early.telegraph.index,2);
+  const late = scene('crypt','awakening','ranger',370);
+  assert(g.startAttack(late,g.hero));
+  assert.equal(late.telegraph.index,1);
+  assert(late.telegraph.staggered);
+  const sentinel = scene('citadel','awakening','paladin',95);
+  sentinel.board = {phase:'warn'};
+  assert.equal(g.bossAttackWeights(sentinel)[1],0);
+  const guard = g.makeEnemy({species:'crownguard',level:14,hp:500,damage:10},
+    {x:sentinel.x+30,y:sentinel.y+30});
+  Object.assign(guard,{species:'crownguard',awakenedGuard:true,neutral:false});
+  z.enemies.push(guard);
+  assert.equal(g.bossAttackWeights(sentinel)[1],4);
+}

@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.382 -->
-**Current code/build version:** `0.9.1+snapshot.dev.382` — TRUE special selection candidate. Merge and publication pending owner approval.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.383 -->
+**Current code/build version:** `0.9.1+snapshot.dev.383` — Awakening special selection candidate. Merge and publication pending owner approval.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -99,9 +99,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.382** | [Scored selection](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) through TRUE. |
-| Build/cache version | **`0.9.1+snapshot.dev.382`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.382** | `node tests/encounter-scores.test.cjs` checks staged selection. See each regional or form PR for scope and limitations. |
+| Source | **dev.383** | [Scored selection](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) through Awakening. |
+| Build/cache version | **`0.9.1+snapshot.dev.383`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.383** | `node tests/encounter-scores.test.cjs` checks staged selection. See each regional or form PR for scope and limitations. |
 | Live build marker | **dev.376** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `f5df362b81a070b94c8c48f7ef67750e24170e32` on 27 December. |
 | GitHub Pages publication | **dev.376** | [Pages run 52098263819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52098263819) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
