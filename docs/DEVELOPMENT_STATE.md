@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.372 -->
-**Current code/build version:** `0.9.1+snapshot.dev.372` — Companion Power Strike and Triple Shot recover in 7 seconds and Guard in 12. Ranger healing is unchanged. Phone playtest pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.374 -->
+**Current code/build version:** `0.9.1+snapshot.dev.374` — Greenwood walls now block party targeting across thin segments. The Lifebuilder and companion changes remain included. Physical playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -11,9 +11,23 @@
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
+## 27 December 2026 — dev.373 · Lifebuilder combat
+
+Overtime unlocks at 70% HP, uses its own ten-second clock and calls up to three living skeletons at release. See [the crew tests](ENCOUNTER_SKILL_SELECTION.md#overtime-comparison) and [the call rules](COMBAT_CONDITIONS_V09.md#overtime--horas-extra). The three hammer blows follow the live warning.
+
+The first, third and subsequent odd offensive specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
+
+The [target strategy pilot](ENCOUNTER_SKILL_SELECTION.md) applies only to the Lifebuilder. His three specials can repeat. The selected actor's class or combat role determines the weights. Future encounters need individual review.
+
+Earlier isolated evidence before Overtime and #1039. Against the first revision of #1038, the weighted pilot and Wedge opening increased average time to surrender for all four classes. The level 2 parties won all 32 isolated fights on each revision. In the separate four-seed Mage save reconstruction, direct special hits on the Mage changed from 12 to 9 in total and mean target HP at surrender changed from 105.25 to 104. Full field balance remains unverified.
+
+## 27 December 2026 — dev.372 · Companion skills
+
+Companions can strike while screening the party. Triple Shot can fire on approach or while moving back into formation. Power Strike and Triple Shot recover in seven seconds and Guard in twelve. Ranger healing is unchanged. Controlled checks covered field targeting, movement, Recall, focus, veteran skills, Guard, healing, saved timers and companion progression.
+
 ## 26 December 2026 — dev.369 · Lifebuilder combat
 
-[Attack rules and counterplay](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.356 rectangle and false reflection. The warning uses the same frozen lines as contact and party avoidance. Keep both rays inside the cyan lane. The golden row lands together with one mallet stroke and a short stone rattle. The violet split has a heavier strike under the crystal snap. Only a landed hit adds the contact accent. No extra hazard, texture or campaign field. Staged encounters and browser captures are distinct from phone acceptance.
+[Attack rules and counterplay](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.356 rectangle and false reflection. The warning uses the same frozen lines as contact and party avoidance. Keep both rays inside the cyan lane. The golden row lands together with one mallet stroke and a short stone rattle. The violet split has a heavier strike under the crystal snap. Only a landed hit adds the contact accent. The original release had no lingering hazard. See dev.372 for the paving change. Staged encounters and browser captures are distinct from phone acceptance.
 
 ## 26 December 2026 — dev.368 · Greenwood opening protection
 
@@ -39,7 +53,7 @@ Keep the Havana graffiti influence in the skulls, linework and bright stone face
 
 The Lifebuilder joins the five wagon workers. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. The captain adds no quest. Both wagon readings and the two-site quest remain independent of his surrender.
 
-The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 3.8 to 2.85 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
+The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 2.5 to 1.875 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 
 Mohs Hardness starts with malachite (4%). At 75%, 50% and 25% rolling HP, quartz, corundum and diamond add 7, 9 and 10 percentage points for 11%, 20% and 30% total protection. Healing never removes or repeats a layer. Hero piercing bypasses this factor. Full disengage resets the layers. v5 retains the earned tier during a pending HP roll and clears it on an ordinary full-health encounter reset. High Polish still activates at half health. The tactical selector favors Repointing during regrouping. Bone Hook remains a single-target 55-unit backward shove. Wedge (Cuña) also gets a close-range opportunity after two completed specials, subject to visibility, recovery, silence and tactical cooldown. Its 0.95 s warning fixes a circle of radius 114 and the splitting axis at cast start. The entire disk deals 20% Power once. Unblocked victims move 85 units perpendicular to the seam where terrain permits. Those on the seam split toward the less crowded side. The cracks and hammer strike are cosmetic and leave no persistent hazard.
 
@@ -77,9 +91,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.372** | Companions can take an in-range strike while screening the party. Triple Shot can fire on approach or while moving back into formation. |
-| Build/cache version | **`0.9.1+snapshot.dev.372`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.372** | Field targeting, movement, Recall, focus, veteran skills, Guard, healing, saved timers and companion progression passed in controlled tests. |
+| Source | **dev.374** | Greenwood wall collision for sight and fire (#1040). |
+| Build/cache version | **`0.9.1+snapshot.dev.374`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.374** | `node tests/friendly-wall-release.test.cjs` passed for blocked and open attacks, hostile fire and gate clearance. Device acceptance pending. |
 | Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
 | GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

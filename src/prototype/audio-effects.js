@@ -252,6 +252,7 @@
         const e = typeof input === 'string' ? { type: input } : input || {},
           type = e.type;
         if (e.presentationHandled) return null;
+        if (type === 'masonKnock') return 'masonKnock';
         if (type === 'enemyVfx') {
           const d = this.enemySoundDecision(e);
           return d?.mode === 'shared' ? d.key : null;
@@ -743,6 +744,14 @@
           kind = this.soundKind(e),
           now = this.ctx.currentTime;
         if (!kind) return;
+        if (kind === 'masonKnock') {
+          // A dry hammer blow and short steel ring. The final call lands harder.
+          const last = e.strike === 3;
+          this.sweep(57, 35, now, .085, last ? .076 : .059, 'triangle');
+          this.noiseBurst(now, .045, .045, 'bandpass', 1800, 1.2, 'effects', 'fall');
+          this.tone(87.5, now, last ? .21 : .12, .023, 'sine', 'effects', .002);
+          return;
+        }
         if (e.style === 'cargo' && type === 'projectileLaunch' && !e.stage) this.duck(0.4);
         const actorKey =
             e.actor === 'hero'
