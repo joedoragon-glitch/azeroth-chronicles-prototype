@@ -6444,6 +6444,18 @@
         ranger: [2, 4, 4, 5, 3],
         rogue: [3, 4, 5, 2, 3],
       },
+      warlord: {
+        paladin: [5, 3, 3, 2],
+        mage: [2, 5, 3, 3],
+        ranger: [2, 3, 3, 5],
+        rogue: [4, 5, 3, 2],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 3],
+        mage: [4, 5, 3, 3],
+        ranger: [2, 3, 5, 3],
+        rogue: [3, 5, 4, 3],
+      },
     },
   };
   const bossBehavior = {
@@ -6986,6 +6998,12 @@
       ],
     },
     'frontier-overseer': {
+      targetWeights: {
+        paladin: [5, 3, 2],
+        mage: [2, 5, 3],
+        ranger: [2, 3, 5],
+        rogue: [4, 5, 2],
+      },
       mentor: 'warlord',
       name: 'Cinder Warlord',
       office: 'Frontier inspection captain',

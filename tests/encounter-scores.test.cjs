@@ -18,7 +18,8 @@ function scene(id, mode, cls, gap) {
   Object.assign(g.hero,{class:cls, x:pos.x + gap, y:pos.y, hp:10000, maxHp:10000});
   const e = R.roomCaptains[id] ? Object.assign(g.makeEnemy(
     {species:'goblin',name:id,level:4,hp:10000,damage:100,xp:0,gold:0},pos),
-    {captain:true,roomCaptain:true,captainProfile:id,captainOpeningSummon:true}) :
+    {captain:true,roomCaptain:id !== 'frontier-overseer',fieldCaptain:id === 'frontier-overseer',
+      captainProfile:id,captainOpeningSummon:true}) :
     g.bossEnemy(g.boss(id),mode === 'normal' ? 'normal' : 'true',pos);
   z.enemies = [e];
   return e;
@@ -125,4 +126,23 @@ if (!filter.length || filter.includes('ridge')) {
   assert(g.startAttack(stone,g.hero));
   assert(stone.telegraph.doubleWave);
   assert.equal(stone.sequence[0].timer,.7);
+}
+if (!filter.length || filter.includes('abyss')) {
+  g.random = () => .4;
+  for (const cls of ['mage','ranger']) {
+    const captain = scene('frontier-overseer','normal',cls,370);
+    assert(g.startCaptainAttack(captain,g.hero));
+    assert.equal(captain.telegraph.index,cls === 'mage' ? 1 : 2);
+    const dragon = scene('abyss','normal',cls,370);
+    assert(g.startAttack(dragon,g.hero));
+    assert.equal(dragon.telegraph.index,cls === 'mage' ? 1 : 2);
+    if (cls === 'ranger') {
+      assert(dragon.telegraph.flightPath.length);
+      assert(dragon.sequence[0].flightPath.length);
+    }
+  }
+  const chief = scene('warlord','normal','ranger',370);
+  chief.hp = chief.maxHp * .4;
+  chief.summonCd = 4;
+  assert.deepEqual(g.bossAttackWeights(chief),[0,3*2.25,0,5*2.25]);
 }
