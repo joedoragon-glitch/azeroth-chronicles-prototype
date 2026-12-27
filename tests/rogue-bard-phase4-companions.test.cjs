@@ -493,6 +493,41 @@ try {
   assert.deepEqual(g.s.charmCaptures[id], origin);
   assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
 
+  // A newly captured healer can enter combat without a Barracks visit.
+  {
+    const g = fresh(), first = capture(g), low = capture(g), third = capture(g);
+    low.hp = 18;
+    low.path = [{x: 600, y: 1500}];
+    const healer = capture(g, 'goblin', true);
+    assert.deepEqual(g.activeParty(), [first, third, healer]);
+    assert.equal(low.hp, 18);
+    assert.deepEqual(low.path, []);
+    assert.equal(low.order, null);
+    assert(g.isCharmedCompanion(low));
+    assert.equal(capture(g, 'skeleton', true).active, false, 'already has a healer');
+    const loaded = Campaign.restore(g.snapshot());
+    assert.deepEqual(loaded.activeParty().map(u => u.id), [first.id, third.id, healer.id]);
+    assert.equal(loaded.s.party.find(u => u.id === low.id).active, false);
+    g.hero.hp = 20;
+    for (let i = 0; i < 20; i++) g.tick(.05);
+    assert(healer.charmSupportCd > 0 && g.hero.hp > 20, 'automatic healing begins');
+  }
+  {
+    const g = fresh(), resting = capture(g, 'goblin', true);
+    resting.active = false;
+    const kept = capture(g), first = capture(g), last = capture(g);
+    g.s.rogueFallenCharmSlotPolicy = 'keep';
+    kept.hp = 0;
+    first.hp = last.hp = 30;
+    const healer = capture(g, 'skeleton', true);
+    assert.deepEqual(g.activeParty(), [kept, last, healer], 'reserve does not block, ties use roster order');
+  }
+  {
+    const g = fresh();
+    for (let i = 0; i < 3; i++) g.s.party.push(g.unit('soldier', 500, 1500));
+    assert.equal(capture(g, 'goblin', true).active, false, 'no eligible Charmed melee');
+  }
+
   // Authentic Rogue Charmed allies release their field slot on native death,
   // without visiting a Barracks or spending crowns.
   const field = fresh();

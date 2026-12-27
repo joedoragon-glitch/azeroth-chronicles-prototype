@@ -3791,6 +3791,28 @@
         this.event('rogueCharmSlotPolicyChanged', { policy });
         return true;
       }
+      // Callers establish eligibility. Capture and defeat can happen in combat.
+      movePartyMemberToReserve(u) {
+        this.clearPartyCharge(u);
+        this.clearCompanionJudgment(u);
+        u.active = false;
+        u.order = null;
+        u.path = [];
+        return true;
+      }
+      admitNewCharm(recruit) {
+        const active = this.activeParty(), cap = this.expeditionPartyCap();
+        if (active.length < cap) return true;
+        if (active.length !== cap || recruit.type !== 'archer') return false;
+        let weakest = null;
+        for (const ally of active) {
+          // Respect slots explicitly kept for fallen allies. Reserves cannot heal.
+          if (ally.hp <= 0 || !this.isCharmedCompanion(ally)) continue;
+          if (ally.type === 'archer') return false;
+          if (ally.type === 'soldier' && (!weakest || ally.hp < weakest.hp)) weakest = ally;
+        }
+        return weakest !== null && this.movePartyMemberToReserve(weakest);
+      }
       reserveFallenRogueCharm(u) {
         // This defeat transition bypasses the no-combat restriction on
         // manual Barracks Rest, but never bypasses Charm provenance or quotas.
@@ -3804,12 +3826,7 @@
           !this.isCharmedCompanion(u)
         )
           return false;
-        this.clearPartyCharge(u);
-        this.clearCompanionJudgment(u);
-        u.active = false;
-        u.order = null;
-        u.path = [];
-        return true;
+        return this.movePartyMemberToReserve(u);
       }
       companionRestReason(id) {
         const u = this.s.party.find((u) => u.id === id);
@@ -3826,12 +3843,7 @@
           return false;
         }
         const u = this.s.party.find((u) => u.id === id);
-        this.clearPartyCharge(u);
-        this.clearCompanionJudgment(u);
-        u.active = false;
-        u.order = null;
-        u.path = [];
-        return true;
+        return this.movePartyMemberToReserve(u);
       }
       companionActivationReason(id, barracksId) {
         const u = this.s.party.find((u) => u.id === id && u.active === false),
