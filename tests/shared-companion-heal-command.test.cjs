@@ -226,7 +226,7 @@ try {
       assert.equal(g.alliedHealCooldownRecoveryMultiplier(),
         R.rangerSupport.idleHealCooldownRecoveryMultiplier);
       g.tick(0.05);
-      assert(Math.abs(ally[key] - (10 - 0.05 *
+      assert(Math.abs(ally[key] - (7 - 0.05 *
         R.rangerSupport.idleHealCooldownRecoveryMultiplier)) < 1e-6,
         'idle Heal clock accelerates for caster ' + index);
       assert(ally.cd > 0.9 && ally.skill1Cd > 2.9,
@@ -312,7 +312,7 @@ try {
     assert(g.hasSupportEffect(g.hero, 'health'));
     assert(!g.hasSupportEffect(other, 'health'));
     assert.equal(g.queuedRangerHeal(), null);
-    assert.equal(healer.charmSupportCd, 10);
+    assert.equal(healer.charmSupportCd, 7);
     assert.equal(g.castCompanionHeal(healer, other), false, 'cannot bypass cooldown');
     g.updateRangerSupport(1);
     assert(g.hero.hp > g.hero.maxHp - 20);
@@ -358,12 +358,12 @@ try {
     assert(!g.healCompanionCasters().includes(ordinary));
     g.hero.hp = g.hero.maxHp - 33;
     assert(g.requestRangerHeal());
-    assert.equal(pet.healCd, 10);
+    assert.equal(pet.healCd, 7);
     assert.equal(pet.skill1Cd, 0);
     assert.equal(effects(g).length, 1);
     const restored = Campaign.restore(g.snapshot(), () => 0.9);
     assert(restored);
-    assert.equal(restored.s.party.find((u) => u.petFamily === 'crypt').healCd, 10);
+    assert.equal(restored.s.party.find((u) => u.petFamily === 'crypt').healCd, 7);
   }
   // Native Stay Alive must account for already committed shared restoration
   // at contact, without changing its damage, self heal or independent clock.
@@ -450,7 +450,7 @@ try {
     assert(g.requestRangerHeal(), cls);
     assert(g.hasSupportEffect(g.hero, 'health'));
     assert(!g.hasSupportEffect(wounded, 'health'));
-    assert.equal(ranger.healCd, 10);
+    assert.equal(ranger.healCd, 7);
   }
   console.log('PASS shared H Heal: Rogue Charm, Lifebinder, queued priority, safeguards, saves and ordinary Rangers');
 } finally {

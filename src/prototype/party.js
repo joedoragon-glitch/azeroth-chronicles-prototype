@@ -2231,7 +2231,7 @@
       }
       // A Charmed ranged healer uses the same automatic HP recovery as a
       // conventional Ranger: the Neri-trained amount, five-second pulses,
-      // ten-second combat cooldown (faster idle recovery) and idle/combat triage. Unlike the
+      // seven-second combat cooldown (faster idle recovery) and idle/combat triage. Unlike the
       // original hostile healer, it must support the friendly party while idle.
       // Keep this separate from Ranger mana and offensive skill ownership.
       charmedRangedSupport(u, living = this.activeLivingParty()) {

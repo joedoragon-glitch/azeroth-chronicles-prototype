@@ -1853,6 +1853,8 @@
         const s = Campaign.validate(data),
           c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
+        // Older saves carry the former Paladin base. Gear and reforges are separate.
+        if (s.hero.class === 'paladin' && s.hero.armor === 8) s.hero.armor = classes.paladin.armor;
         // Previous versions marked every notice active. Retain all progress
         // and paid/closed outcomes, but require an explicit choice for open work.
         if (!s.discovered['quests:manual-side']) {

@@ -136,7 +136,7 @@ for (const level of [1, 2, 3]) {
   assert.equal(tally.count(), 1, 'queue does not count as a new cast');
   const saved = Campaign.restore(boosted.snapshot(), () => 0.9);
   assert(saved);
-  assert.equal(saved.s.party.find((u) => u.id === healer.id).charmSupportCd, 10);
+  assert.equal(saved.s.party.find((u) => u.id === healer.id).charmSupportCd, 7);
   assert.equal(saved.queuedRangerHeal(), null, 'queued input remains transient');
 }
 
@@ -147,7 +147,7 @@ for (const level of [1, 2, 3]) {
   g.hero.hp = g.hero.maxHp - 40;
   g.autoRangerSupport();
   assert.equal(g.hero.supportEffects[0].remaining, 66);
-  assert.equal(healer.charmSupportCd, 10);
+  assert.equal(healer.charmSupportCd, 7);
   g.autoRangerSupport();
   assert.equal(tally.count(), 1, 'automatic triage respects a single release/cooldown');
 }

@@ -9,7 +9,7 @@ const near = (actual, wanted, name) =>
 assert.equal(rules.captain.missingFraction, 0.5, 'approved captain recipient missing-HP fraction');
 assert.equal(rules.captain.duration, 5, 'approved captain recipient treatment seconds');
 assert.equal(rules.captain.threshold, 0.9, 'approved captain recipient eligibility gate');
-assert.equal(rules.cooldown, 10, 'approved independent per-source leader eligibility');
+assert.equal(rules.cooldown, 7, 'approved independent per-source leader eligibility');
 
 function scene() {
   const g = new Campaign('normal', 'mage', () => 0.9);
@@ -80,17 +80,22 @@ function elapsed(g, dt) {
     g.advanceEnemySupportHeal(ally, 3);
     near(ally.hp, ally.maxHp, 'captain completes every nearby ally');
   }
-  elapsed(g, 7);
-  near(captain.supportHealCd || 0, 0, 'ordinary support ready after seven seconds');
-  first.hp = 300;
-  assert(g.enemySupportHeal(captain), 'captain treats ally while self recovery remains on cooldown');
-  assert(first.supportHeal);
-  assert(!captain.supportHeal, 'self recovery not prematurely refreshed by fast support');
-  g.advanceEnemySupportHeal(first, 3);
+  elapsed(g, 6.9);
+  assert(!g.enemySupportHeal(captain), 'self-heal not ready before seven seconds');
+  elapsed(g, 0.11);
+  assert(g.enemySupportHeal(captain), 'self-heal ready at seven seconds');
+  near(captain.supportHealCd || 0, 0, 'self-only cast leaves ally support ready');
+  g.advanceEnemySupportHeal(captain, 5);
   elapsed(g, 3);
-  assert(captain.supportHealCd > 0, 'ordinary support still on independent cooldown');
-  assert(g.enemySupportHeal(captain), 'captain may self-heal at ten seconds despite pending support cooldown');
-  assert(captain.supportHeal, 'self pulse is actually queued');
+  first.hp = 300;
+  assert(g.enemySupportHeal(captain), 'captain treats ally while self recovery is pending');
+  assert(first.supportHeal);
+  assert(!captain.supportHeal);
+  g.advanceEnemySupportHeal(first, 3);
+  elapsed(g, 4);
+  assert(captain.supportHealCd > 0);
+  assert(g.enemySupportHeal(captain), 'self-heal ready independently of later ally cast');
+  assert(captain.supportHeal);
 }
 {
   const { g, actor } = scene();
@@ -228,4 +233,4 @@ for (const [id, count] of expected) {
   const slots = Campaign.rules.treasuryGuardFormations[id];
   assert.equal(slots.filter(slot => !slot.captain && slot.role === 'ranged').length, count);
 }
-console.log('PASS captain support: area/full ordinary repair, independent 7s/10s readiness, idle pulses, midpoint ally healing, Direjaw phase, Treasury formations');
+console.log('PASS captain support: area/full ordinary repair, independent 7s clocks, idle pulses, midpoint ally healing, Direjaw phase, Treasury formations');

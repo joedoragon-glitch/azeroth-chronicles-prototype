@@ -7037,7 +7037,7 @@
     criticalHealThreshold: 0.3,
     maxConcurrentHeals: 1,
     manaThreshold: 0.35,
-    cooldown: 10,
+    cooldown: 7,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.
     // This applies to Ranger, lawful Charmed ranged and ally-healing pets.
     idleHealCooldownRecoveryMultiplier: 2,
@@ -7047,7 +7047,7 @@
     healUpgradeCost: 50,
     manaUpgradeCost: 40,
   };
-  // Enemy restorative support parallels the Archer's ten-second Heal without
+  // Enemy restorative support parallels the Archer's seven-second Heal without
   // altering existing boss self-recovery, lifesteal or specialist attack slots.
   // Profiles use authored species/family IDs, never presentation labels.
   const enemySupportHealing = Object.freeze({
@@ -7973,7 +7973,7 @@
       roomGuardCrownsFraction: 0.35,
     },
     classes: {
-      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 8, speed: 300 },
+      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 11, speed: 300 },
       mage: { icon: '🧙‍♀️', hp: 90, mp: 100, power: 22, armor: 3, speed: 300 },
       ranger: { icon: '🏹', hp: 105, mp: 70, power: 20, armor: 5, speed: 320 },
     },
@@ -8150,7 +8150,7 @@
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
-      armor: { soldier: 8, archer: 5, pet: 6 },
+      armor: { soldier: 10, archer: 5, pet: 6 },
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
