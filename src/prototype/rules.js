@@ -7360,7 +7360,10 @@
       },
     },
     ranger: {
-      thread: { cooldown: 8, radius: 180 },
+      thread: {
+        cooldown: 8, radius: 180, minimumProgress: 0.5, obstructionSeconds: 1.5,
+        tiredSeconds: 10, durationByStacks: [1, 0.75, 0.5],
+      },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       piercingArrow: { damage: 10, travel: 750, retained: .7 },
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },

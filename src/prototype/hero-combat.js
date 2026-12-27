@@ -155,10 +155,13 @@
       }
       silverThreadSpec(rank, tired = 0) {
         return { count: 1 + Math.floor((rank - 1) / 2),
-          seconds: tired >= 2 ? 1 : tired === 1 ? 3 : 3 + .5 * (rank - 1) };
+          seconds: (3 + .5 * (rank - 1)) * R.heroTactics.ranger.thread.durationByStacks[tired] };
       }
       tiredStacks() {
-        return this._tired?.until > this.s.time ? this._tired.stacks : 0;
+        if (!this._tired) return 0;
+        let count = 0;
+        for (const expiry of this._tired) if (expiry > this.s.time + 1e-8) count++;
+        return count;
       }
       isAbducted(unit) {
         return !!this._threads?.has(unit);
@@ -351,7 +354,7 @@
         if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
         const { rank, excluded, length } = p.thread;
         if (this.shadowPinned(primary) || excluded.includes(primary.id)) return;
-        const tired = this.tiredStacks(), { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
+        const { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
         const priority = e => this.enemyHealProfile(e) ? 0 :
           this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
         const nearby = count === 1 ? [] : this.zone().enemies
@@ -375,7 +378,10 @@
         }
         if (!threads.size) return;
         this._threads = threads;
-        this._tired = { stacks: Math.min(2, tired + 1), until: this.s.time + 12 };
+        // One expiry per successful group. At the cap neither timer restarts.
+        const active = this._tired?.filter(expiry => expiry > this.s.time + 1e-8) || [];
+        if (active.length < 2) active.push(this.s.time + R.heroTactics.ranger.thread.tiredSeconds);
+        this._tired = active;
         this.event('threadBind', { actor: 'hero', class: 'ranger', slot: 1, x: point.x, y: point.y, count: threads.size });
       }
       snapThread(e) {
@@ -465,8 +471,14 @@
             }
             const step = Math.min(over, cap, Math.max(0, delta) + (t.blocked ? cap : 0));
             this.move(e, h, step, 1);
-            t.blocked = dist(e, h) > d - step + .01 ? t.blocked + dt : 0;
-            if (!vaulting && t.blocked >= .35 - 1e-8) { this.snapThread(e); continue; }
+            // Count only progress toward the Ranger. Sliding sideways cannot clear a snag.
+            const cfg = R.heroTactics.ranger.thread;
+            const progress = d - dist(e, h);
+            t.blocked = progress + 1e-8 < step * cfg.minimumProgress ? t.blocked + dt : 0;
+            if (!vaulting && t.blocked + 1e-8 >= cfg.obstructionSeconds) {
+              this.snapThread(e);
+              continue;
+            }
           } else if (over <= 1e-6) t.blocked = 0;
           t.x = e.x;
           t.y = e.y;
