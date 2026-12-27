@@ -1,13 +1,13 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.376 -->
-**Current code/build version:** `0.9.1+snapshot.dev.376` — Combat warning ceiling of 1.25 seconds and independent boss and captain basics. Physical playtest pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.377 -->
+**Current code/build version:** `0.9.1+snapshot.dev.377` — Greenwood Vale special selection candidate. Merge and publication pending owner approval.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.370` — [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) deployed [6cf5e56](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc). Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.376` — [Pages run 52098263819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52098263819) deployed [f5df362](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/f5df362b81a070b94c8c48f7ef67750e24170e32). Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -25,7 +25,7 @@ Overtime unlocks at 70% HP, uses its own ten-second clock and calls up to three 
 
 The first, third and subsequent odd offensive specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
 
-The [target strategy pilot](ENCOUNTER_SKILL_SELECTION.md) applies only to the Lifebuilder. His three specials can repeat. The selected actor's class or combat role determines the weights. Future encounters need individual review.
+At dev.373 the [target strategy pilot](ENCOUNTER_SKILL_SELECTION.md) covered the Lifebuilder alone. The [regional rollout](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) records subsequent coverage.
 
 Earlier isolated evidence before Overtime and #1039. Against the first revision of #1038, the weighted pilot and Wedge opening increased average time to surrender for all four classes. The level 2 parties won all 32 isolated fights on each revision. In the separate four-seed Mage save reconstruction, direct special hits on the Mage changed from 12 to 9 in total and mean target HP at surrender changed from 105.25 to 104. Full field balance remains unverified.
 
@@ -99,11 +99,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.376** | Warning ceiling and concurrent basics on top of #1041. |
-| Build/cache version | **`0.9.1+snapshot.dev.376`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.376** | `node tests/combat-warning-limit.test.cjs` checks the ceiling, shorter stages and rematch scaling. `tests/melee-basic-cadence-native.test.cjs` covers independent clocks and simultaneous release. The revised combat scenarios await execution. Device acceptance pending. |
-| Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
-| GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
+| Source | **dev.377** | [Scored selection](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) through Greenwood Vale. |
+| Build/cache version | **`0.9.1+snapshot.dev.377`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.377** | `node tests/encounter-scores.test.cjs` checks staged selection. See each regional or form PR for scope and limitations. |
+| Live build marker | **dev.376** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `f5df362b81a070b94c8c48f7ef67750e24170e32` on 27 December. |
+| GitHub Pages publication | **dev.376** | [Pages run 52098263819](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52098263819) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

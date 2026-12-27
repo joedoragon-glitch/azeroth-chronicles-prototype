@@ -71,6 +71,39 @@ Record the baseline and candidate SHAs, encounter, form, phase, move order, scri
 
 Include reproduction commands, seeds, level, equipment, party, terrain, sample size and observed effective chances. Link the checks and state which forms or devices remain unverified. Name the change that would warrant revisiting the decision.
 
+## Regional rollout
+
+Sections below describe implemented coverage on this branch. Keep the [Lifebuilder table](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon). A regional entry covers its captain and standard bosses in either difficulty. Until a form is listed, it retains its prior selector. The later form passes are separate. No new persisted data.
+
+Each line gives scores and full-pool reference shares in source order. These are conditional, not fight-wide frequencies. Zero out illegal choices, use each candidate’s actual target and retain the boss low-HP preference multiplier (2.25 where authored). Forced moves, queued follow-ups, special overrides and support calls are outside that comparison. Use `node tests/encounter-scores.test.cjs` with optional family IDs. The test stages an open lane at 95 or 370 units and reports legal scores and totals in Paladin, Mage, Ranger, Rogue order. Scripted conditions can narrow the pool further. Check the PR for specific limitations.
+
+### Greenwood Vale
+
+**Scornfang** · Selective Deconstruction / Encapsulation / Dust Entrainment / Cradle-to-Grave Tracking / Hot Zone
+
+- paladin · 3 4 5 2 4 → 16.7% / 22.2% / 27.8% / 11.1% / 22.2%
+- mage · 4 4 3 3 5 → 21.1% / 21.1% / 15.8% / 15.8% / 26.3%
+- ranger · 5 4 1 5 2 → 29.4% / 23.5% / 5.9% / 29.4% / 11.8%
+- rogue · 2 3 4 4 5 → 11.1% / 16.7% / 22.2% / 22.2% / 27.8%
+
+**Thornfang** · Use-of-Force Escalation / Dynamic Entry / Tripwire / Quick Reaction Force
+
+- paladin · 5 2 3 3 → 38.5% / 15.4% / 23.1% / 23.1%
+- mage · 2 5 3 3 → 15.4% / 38.5% / 23.1% / 23.1%
+- ranger · 1 5 4 3 → 7.7% / 38.5% / 30.8% / 23.1%
+- rogue · 4 3 4 3 → 28.6% / 21.4% / 28.6% / 21.4%
+
+**Lifebinder** · Excarnation / Stay Alive / Clerk of Works / Differential Settlement / Algor Mortis / Anastylosis
+
+- paladin · 5 2 3 3 4 3 → 25.0% / 10.0% / 15.0% / 15.0% / 20.0% / 15.0%
+- mage · 2 3 3 5 3 3 → 10.5% / 15.8% / 15.8% / 26.3% / 15.8% / 15.8%
+- ranger · 1 5 3 4 4 3 → 5.0% / 25.0% / 15.0% / 20.0% / 20.0% / 15.0%
+- rogue · 4 3 3 4 5 3 → 18.2% / 13.6% / 13.6% / 18.2% / 22.7% / 13.6%
+
+Scornfang favors fast cone pressure against the Paladin, paired zones against casters and groups, and charge or tracking fire against a Ranger. At 370 units the cone drops out and those two gap responses account for 10/16 for Ranger versus 7/16 for Mage. Circles use the marked hero when redirected.
+
+Thornfang keeps the frontal arc for melee and favors landing against ranged targets. At 95 units the same 20% roll selects the cone against Paladin and a leap against Ranger. The Lifebinder pushes a front line back, pressures a Mage with mana-draining ground patches, fires volleys at a Ranger and slows mobile Rogue groups. Summons and self-defense use fixed base scores and retain their gates.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.

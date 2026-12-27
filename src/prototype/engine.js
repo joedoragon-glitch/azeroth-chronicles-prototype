@@ -5934,8 +5934,13 @@
               return d <= (x.plan.radius || R.bossAreaGeometry.captainDefaultConeRadius) + 25;
             return true;
           }),
-        // Resolve after hero priority and Shadow Step, once per cast.
+        // Circle marks can redirect to the hero even while another actor holds aggro.
+        circleTarget = target !== this.hero && !target.shadowStep &&
+          eligible.some(x => x.plan.kind === 'circle') && this.hero.hp > 0 &&
+          dist(e, this.hero) < profile.specialRange && this.line(e, this.hero) ? this.hero : target,
         weights = profile.targetWeights?.[this.enemyTargetStrategy(target)],
+        circleWeights = circleTarget === target ? weights :
+          profile.targetWeights?.[this.enemyTargetStrategy(circleTarget)],
         available = weights ? eligible : eligible.filter((x) => x.index !== e.lastCaptainAttack),
         weighted = [];
       let chosen = null;
@@ -5950,7 +5955,8 @@
         for (const x of available.length ? available : eligible) {
           if (weights) {
             // Only eligible entries contribute to the total, including the previous attack.
-            weighted.push({ ...x, weight: weights[x.index] });
+            const row = x.plan.kind === 'circle' ? circleWeights : weights;
+            weighted.push({ ...x, weight: row[x.index] });
             continue;
           }
           let weight = 1;
@@ -5982,12 +5988,7 @@
         attackWarning = baseWarning > 0
           ? R.rematchWarning(plan, baseWarning, { ...rematch, warningFloor: R.rematchAdaptation.captainWarningFloor })
           : 0,
-        markHero =
-          !target.shadowStep && plan.kind === 'circle' &&
-          this.hero.hp > 0 &&
-          dist(e, this.hero) < profile.specialRange &&
-          this.line(e, this.hero),
-        actualTarget = markHero ? this.hero : target,
+        actualTarget = plan.kind === 'circle' ? circleTarget : target,
         angle = Math.atan2(actualTarget.y - e.y, actualTarget.x - e.x),
         center = ['cone', 'sector', 'ring'].includes(plan.kind)
           ? { x: e.x, y: e.y }

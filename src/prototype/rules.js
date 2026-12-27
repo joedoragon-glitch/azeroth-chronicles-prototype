@@ -6405,6 +6405,23 @@
       },
     },
   });
+  // Columns follow attacks[family]. Normalize only the eligible moves at selection.
+  const bossScores = {
+    normal: {
+      thorn: {
+        paladin: [5, 2, 3, 3],
+        mage: [2, 5, 3, 3],
+        ranger: [1, 5, 4, 3],
+        rogue: [4, 3, 4, 3],
+      },
+      crypt: {
+        paladin: [5, 2, 3, 3, 4, 3],
+        mage: [2, 3, 3, 5, 3, 3],
+        ranger: [1, 5, 3, 4, 4, 3],
+        rogue: [4, 3, 3, 4, 5, 3],
+      },
+    },
+  };
   const bossBehavior = {
     thorn: {
       close: [0],
@@ -6639,6 +6656,12 @@
       ],
     },
     'supply-vale': {
+      targetWeights: {
+        paladin: [3, 4, 5, 2, 4],
+        mage: [4, 4, 3, 3, 5],
+        ranger: [5, 4, 1, 5, 2],
+        rogue: [2, 3, 4, 4, 5],
+      },
       mentor: 'thorn',
       name: 'Scornfang',
       office: 'Superintendent of Reclamation',
@@ -8821,6 +8844,7 @@
       captainWarningFloor: 0.62,
     }),
     bossSummoning,
+    bossScores,
     bossBehavior,
     greenwoodPassives,
     marchesPassives,
