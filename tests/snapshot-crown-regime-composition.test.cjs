@@ -4,7 +4,7 @@ const Campaign = require('../src/prototype/engine.js');
 
 const expected = {
   highlands: { crown: 4, mounted: 4, banners: 4 },
-  frontier: { crown: 10, mounted: 0, banners: 4 },
+  frontier: { crown: 10, mounted: 2, banners: 4 },
   crown: { crown: 28, mounted: 0, banners: 6 },
   mine: { crown: 10, mounted: 10, banners: 0 },
   citadel: { crown: 32, mounted: 0, banners: 0 },

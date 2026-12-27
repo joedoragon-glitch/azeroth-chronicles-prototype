@@ -1421,15 +1421,19 @@
     fieldRanks.set('frontier-pack-9', ['orc', 'orc', 'orc', null]);
     const shield = { ancestry: 'crownguard' }, orc = { ancestry: 'orc' },
       ogre = { ancestry: 'ogre' }, archer = { ancestry: 'archer', ranged: true };
-    fieldRanks.set('frontier-pack-11', [orc, orc, archer, archer]);
+    const mounted = { ancestry: 'wolf', ranged: true };
+    const orcMarksman = { ancestry: 'orc', ranged: true };
+    const goblinMarksman = { ancestry: 'goblin', ranged: true };
+    fieldRanks.set('frontier-pack-11', [orc, orc, mounted, mounted]);
     fieldRanks.set('frontier-pack-13', [orc, orc, ogre, archer]);
-    for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, archer]);
-    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, archer]);
-    fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, { ancestry: 'goblin', ranged: true }]);
-    fieldRanks.set('crown-pack-9', [shield, shield, ogre, archer, archer]);
-    fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, archer, archer]);
+    for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, orcMarksman]);
+    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, { ancestry: 'crownguard', ranged: true }]);
+    fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, goblinMarksman]);
+    fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
+    fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
 
     function militaryLabel(e) {
+      if (e.mountedCrownRider && e.ranged) return 'Crown direwolf mounted archer';
       return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
         (e.ranged ? ' marksman' : ' guard');
     }
@@ -1454,6 +1458,7 @@
           if (z.id === 'frontier') [e.species, , e.icon] = nativeTypes.get(rank.ancestry);
           e.crownTroop = true;
           e.crownAncestry = rank.ancestry;
+          if (rank === mounted) e.mountedCrownRider = true;
         }
         e.forcedRole = rank.ranged ? 'ranged' : 'melee';
         // A surrendered slot stays neutral until its own return timer expires.
@@ -6449,7 +6454,9 @@
                 : !e.guard &&
                   !e.mini &&
                   !e.strongholdResident &&
-                  ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species)) &&
+                  // A mounted Frontier post still consumes its existing roster slot.
+                  ((z.id === 'frontier' && e.mountedCrownRider) ||
+                    ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species))) &&
               distance(e) < (z.id === 'crown' ? 1550 : 880),
           )
           .sort((a, b) => distance(a) - distance(b) || this.idOrder(a, b))

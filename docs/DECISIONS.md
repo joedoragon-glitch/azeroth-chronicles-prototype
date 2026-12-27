@@ -6,6 +6,8 @@
 
 Keep Thornfang's skeletons, the Marches' reed beasts and Ironroot's ogres local. Each affected beast or ogre pair retains one hybrid. Raiders always use bows. Orcs screen the Warlord's archers and the Drill Redoubt. Crown patrols repeat practical formations with specialist assignments such as an ogre near overlapping Frontier bow fire and a goblin on the Dark Crown front line. Named formations take precedence over distance-based military assignments.
 
+Seven standard Crown marksmen rotate out one for one. Two mounted archers join Frontier patrol 11. Orc marksmen support Cindermaw, a shield marksman joins the barracks, and Ogre and Goblin marksmen join capital patrols 9 and 11 respectively. Keep each field post's reward and role. The existing Ironroot riders remain in place.
+
 Hybrid stance switching is independent of ordinary role scaling. On affected posts only, replace obsolete role multipliers while preserving relative wounds and pending returns. Leave the capital's hybrid Ash Beasts alone.
 
 ## Ordinary monster returns · December 27, 2026
