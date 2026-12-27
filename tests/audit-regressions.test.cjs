@@ -47,7 +47,7 @@ test('F02 sealed boss resets; ground blasts retain footprints and directed attac
  for(let i=0;i<10;i++){c.s.time+=.1;c.updateEnemies(.1);}
  assert(!e.aggro,'after retreat boss remains disengaged');
 });
-test('F03 TRUE crypt volleys stagger and family follow-ups retain full warnings',()=>{for(const [id,index]of [['crypt',1],['archive',1],['mine',1],['abyss',0]]){const c=fresh();c.enter(id);const e=c.bossEnemy(c.boss(id),'true',c.zone().enemies.find(u=>u.type==='boss').home);c.zone().enemies=[e];Object.assign(c.hero,c.safe(e.x+150,e.y));e.attackIndex=0;assert(c.startAttack(e,c.hero,index));if(id==='crypt'){c.resolveAttack(e);assert.deepEqual(c.s.projectiles.map(x=>x.delay),[0,.28,.56]);assert.equal(c.s.hazards.length,0);}else{assert(e.sequence.length);assert(e.sequence.every(a=>a.timer>=1.5));if(id==='abyss')assert(e.sequence.some(a=>a.kind==='circle'&&a.persistent));}}});
+test('F03 TRUE crypt volleys stagger and family follow-ups retain full warnings',()=>{for(const [id,index]of [['crypt',1],['archive',1],['mine',1],['abyss',0]]){const c=fresh();c.enter(id);const e=c.bossEnemy(c.boss(id),'true',c.zone().enemies.find(u=>u.type==='boss').home);c.zone().enemies=[e];Object.assign(c.hero,c.safe(e.x+150,e.y));e.attackIndex=0;assert(c.startAttack(e,c.hero,index));if(id==='crypt'){c.resolveAttack(e);assert.deepEqual(c.s.projectiles.map(x=>x.delay),[0,.28,.56]);assert.equal(c.s.hazards.length,0);}else{assert(e.sequence.length);assert(e.sequence.every(a=>a.timer===C.rules.warningLimit));if(id==='abyss')assert(e.sequence.some(a=>a.kind==='circle'&&a.persistent));}}});
 test('F04 rejects fractional equipment and missing pending records; historical victory maps reconstruct',()=>{const c=fresh('mage','nightmare');for(const mutate of [s=>s.hero.weapon=.5,s=>delete s.pending]){const s=c.snapshot();mutate(s);assert.throws(()=>C.restore(s));}const historical=c.snapshot();delete historical.victories;assert.deepEqual(C.restore(historical).s.victories,{});C.restore(c.snapshot());});
 test('F06 class skills retain frost, arrows, dedicated haste and class-specific ultimates',()=>{
  for(const cls of ['mage','ranger','paladin']){
@@ -76,7 +76,18 @@ test('F10 minor refuge survives death and reload',()=>{
 });
 test('F11 Succession preserves a recovery crossing after paid outward travel',()=>{const c=fresh('paladin','normal',{succession:true});c.hero.gold=25;c.s.discovered['vale:mason-spared']=true;assert(c.travel(1));c.die();c.successor('mage');assert(c.travel(1));assert.equal(c.hero.gold,0);});
 test('F12 ranged basics aim and fire faster while remaining dodgeable and terrain-blocked',()=>{const c=fresh();c.enter('frontier');const e=c.zone().enemies.find(e=>e.species==='archer');c.s.party=[];c.zone().enemies=[e];Object.assign(e,{x:1600,y:750,home:{x:1600,y:750}});Object.assign(c.hero,{x:1760,y:750});c.engage(e);const hp=c.hero.hp;c.updateEnemies(.1);assert(e.rangedAim);assert.equal(e.rangedAim.timer,C.rules.rangedEnemyCombat.aimTime);for(let i=0;i<4;i++)c.updateEnemies(.1);assert(c.s.projectiles.length);assert.equal(c.hero.hp,hp);const p=c.s.projectiles[0];assert.equal(p.speed,850);assert(Math.abs(p.speed*p.life-650)<1e-8);assert.equal(e.cd,C.rules.rangedEnemyCombat.cooldown);c.zone().props.push({x:p.x+p.dx*35,y:p.y+p.dy*35,r:24});c.updateProjectiles(.3);assert.equal(c.s.projectiles.length,0);assert.equal(c.hero.hp,hp);const b=c.bossEnemy(c.boss('crypt'),'normal',{x:1000,y:1000});b.attackIndex=0;c.zone().enemies=[b];Object.assign(c.hero,{x:1200,y:1000});c.startAttack(b,c.hero,1);c.resolveAttack(b);assert.equal(c.s.projectiles[0].speed,720);});
-test('F13 boss specials chain rapidly while warnings stay authored and every fourth special yields one fast basic',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+60,y:e.y,maxHp:100000,hp:100000});c.engage(e);e.attackIndex=2;c.startAttack(e,c.hero,2);const warning=e.telegraph.total,hp=c.hero.hp,coefficient=e.telegraph.coefficient,expected=Math.max(3,e.damage*coefficient-c.armor()*(0.35+0.01*c.hero.level));c.resolveAttack(e);console.log("F13_DAMAGE",JSON.stringify({rawDamage:e.damage,coefficient,armor:c.armor(),level:c.hero.level,expected,actual:hp-c.hero.hp,warning}));assert(Math.abs(hp-c.hero.hp-expected)<1e-8,"authored Paladin armor mitigation");assert.equal(warning,1.2);e.telegraph.timer=0;c.updateEnemies(.1);assert.equal(e.cd,.25);assert.equal(e.basicDue,false);e.cd=0;c.updateEnemies(.1);assert(e.telegraph,'boss immediately begins another warned special');e.telegraph=null;e.motion=null;e.sequence=[];e.attackIndex=3;e.cd=0;e.basicDue=false;c.startAttack(e,c.hero,3);e.telegraph.timer=0;c.updateEnemies(.1);assert(e.basicDue,'fourth special schedules one basic');e.cd=0;c.updateEnemies(.1);assert.equal(e.telegraph,null);assert.equal(e.basicDue,false);assert.equal(e.cd,.75);assert.equal(C.rules.bossCadence.specialRange,720);});
+test('F13 boss specials remain available after four casts while the basic recovers',()=>{
+ const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());
+ const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.s.party=[];c.zone().enemies=[e];
+ Object.assign(c.hero,{x:e.x+60,y:e.y,maxHp:100000,hp:100000});
+ c.engage(e);e.attackIndex=3;e.basicCd=.75;
+ assert(c.startAttack(e,c.hero,2));assert.equal(e.telegraph.total,1.2);
+ e.telegraph.timer=0;c.updateEnemies(.1);
+ assert.equal(e.cd,.25);assert.equal(e.basicCd,.65);
+ e.cd=0;c.updateEnemies(.1);
+ assert(e.telegraph,'a recovering basic cannot delay the next special');
+ assert.equal(C.rules.bossCadence.specialRange,720);
+});
 test('F14 pounce moves to its mark, mine openings increase output, and Dark Lord Crown phase becomes weighted rather than scripted',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.zone().props=[];c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+150,y:e.y});e.attackIndex=0;c.startAttack(e,c.hero,1);const mark={x:e.telegraph.x,y:e.telegraph.y};c.resolveAttack(e);for(let i=0;i<10&&e.motion;i++)c.advanceMotion(e,.1);assert(Math.hypot(e.x-mark.x,e.y-mark.y)<20);c.enter('mine');const m=boss(c);Object.assign(c.hero,c.safe(m.x-60,m.y));m.open=0;const h=m.hp;c.damage(m,100);const closed=h-m.hp;m.open=3;const h2=m.hp;c.damage(m,100);assert(m.hp<h2-closed);c.enter('crown');const d=c.bossEnemy(c.boss('darklord'),'normal',{x:3250,y:3200});c.zone().enemies=[d];const crownRangeTarget={x:d.x+210,y:d.y};d.hp=d.maxHp*.8;assert.equal(c.bossAttackWeights(d,crownRangeTarget)[3],0);d.hp=d.maxHp*.4;const low=c.bossAttackWeights(d,crownRangeTarget);assert(low[3]>0);d.lastAttackIndex=3;assert.equal(c.bossAttackWeights(d,c.hero)[3],0,'Crown phase cannot immediately repeat itself');});
 test('F16 arrival failure rolls back fare, ticket and destination even after mutation',()=>{const c=fresh();c.hero.gold=25;c.s.discovered['vale:mason-spared']=true;const before=c.snapshot();c.enter=()=>{c.s.zone='march';c.hero.gold=0;throw Error('arrival');};assert(!c.travel(1));assert.deepEqual(c.snapshot(),before);});
 test('F17 idle night health preserves fraction',()=>{const c=fresh(),e=c.zone().enemies.find(x=>x.type==='mob');c.zone().enemies=[e];e.hp=e.baseHp/2;c.s.clock=500;c.updateEnemies(.1);assert(Math.abs(e.hp/e.maxHp-.5)<1e-9);assert(e.maxHp>e.baseHp);});
@@ -579,14 +590,14 @@ test('F66 rogue binding warnings use their actual hit circle and respect cover',
  e.aggro=true;c.zone().enemies=[e];c.s.party=[];c.line=()=>true;c.tacticalRogueOutnumbered=()=>true;
  Object.assign(c.hero,{x:1490,y:1700,hp:1000,maxHp:1000,slow:0});
  assert(c.tacticalRogueMove(e,c.hero));const move=e.telegraph;
- assert(move.rogueSignature&&move.effect==='bind'&&move.total>=1.4);
+ assert(move.rogueSignature&&move.effect==='bind'&&move.total===C.rules.warningLimit);
  const hp=c.hero.hp;
  c.hero.x+=move.radius+30;c.tacticalResolveRogueMove(e,move);
  assert.equal(c.hero.hp,hp,'stepping outside the visible mark avoids the hit');
  c.hero.x=move.x;c.line=()=>false;c.tacticalResolveRogueMove(e,move);
  assert.equal(c.hero.hp,hp,'solid cover negates the mark');
  c.line=()=>true;c.tacticalResolveRogueMove(e,move);
- assert(c.hero.hp<hp&&c.hero.slow>0,'remaining inside the readable mark gets modest snare');
+ assert(c.targetHp(c.hero)<hp&&c.hero.dizzy>0,'remaining inside the readable mark gets modest snare');
 });
 test('F67 Thornfang scatter forces living attackers apart with transient terrain-safe movement',()=>{
  const c=fresh(),e=c.bossEnemy(c.boss('thorn'),'normal',{x:1200,y:1000}),
@@ -625,14 +636,14 @@ test('F68 captain orders rally existing defenders without recruiting distant pac
 });
 test('F69 rogue telegraphs do not advance or fabricate normal boss basic-attack cadence',()=>{
  const c=fresh(),e=c.bossEnemy(c.boss('thorn'),'normal',{x:1400,y:1700});
- c.zone().enemies=[e];c.s.party=[];e.aggro=true;e.attackIndex=4;e.basicDue=false;
+ c.zone().enemies=[e];c.s.party=[];e.aggro=true;e.attackIndex=4;e.basicCd=.75;
  Object.assign(c.hero,{x:1490,y:1700,hp:10000,maxHp:10000});
  c.line=()=>true;c.tacticalRogueOutnumbered=()=>true;
  assert(c.tacticalRogueMove(e,c.hero),'signature starts');
  const before=e.attackIndex;
  e.telegraph.timer=0.01;c.updateEnemies(.1);
  assert.equal(e.attackIndex,before,'rogue special does not count as a boss rotation skill');
- assert.equal(e.basicDue,false,'rogue special does not schedule a free follow-up basic attack');
+ assert.equal(e.basicCd,.65,'rogue special leaves the basic clock alone');
 });
 test('F70 the regroup anchor retains signature eligibility when the local squad reaches parity',()=>{
  const c=fresh(),e=c.bossEnemy(c.boss('warlord'),'normal',{x:1400,y:1700});

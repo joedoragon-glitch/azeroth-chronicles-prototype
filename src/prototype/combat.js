@@ -20,6 +20,7 @@
     ];
     const SLOW_ENEMY_COOLDOWNS = [
       'cd',
+      'basicCd',
       'specialCd',
       'summonCd',
       'healCd',
@@ -999,7 +1000,7 @@
           key = move === 'auto' ? 'basicCd' :
             (move.endsWith('-tap') ? 'tap' : 'hold') + (parseInt(move, 10) - 1);
         } else if (world) {
-          key = action.includes('/basic/') ? 'cd' :
+          key = action.includes('/basic/') ? this.enemyBasicClock(u) :
             action.includes('/support/') ? supportClock :
             action.includes('/rogue/') ? 'rogue' :
             u.type === 'boss' ? 'cd' : 'specialCd';

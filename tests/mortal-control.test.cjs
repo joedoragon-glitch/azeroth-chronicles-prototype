@@ -79,7 +79,7 @@ for(const charged of [false,true]) {
   const g=scene(), h=g.hero, boss=g.bossEnemy(g.boss('thorn'),'normal',{x:570,y:1200});
   g.zone().enemies=[boss];
   g.admitOpeningHeroAttack(boss);
-  Object.assign(boss,{aggro:true,cd:0,basicDue:false});
+  Object.assign(boss,{aggro:true,cd:0,basicCd:0});
   g.hitParty(h,1e6,0,null,true);
   const ally=g.unit('soldier',530,1200);
   g.s.party=[ally];

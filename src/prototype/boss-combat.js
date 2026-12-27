@@ -1111,7 +1111,7 @@
         } else {
           b.phase = 'warn';
           b.beat = (b.beat + 1) % 8;
-          b.timer += 1.45;
+          b.timer += R.boardWarning;
         }
         b.timer = Math.max(0.05, b.timer);
       }
@@ -1222,7 +1222,7 @@
         if (!(state?.remaining > 0)) {
           // Only during recovery and close pressure. A hybrid whose melee
           // basic is ready should commit, not perpetually refuse engagement.
-          if (e.cd <= 0 || gap > switchRange ||
+          if (!(e[this.enemyBasicClock(e)] > 0) || gap > switchRange ||
               (state?.readyAt || 0) > now) return false;
           state = {
             targetId: key,
@@ -1289,8 +1289,7 @@
             skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
           else if (
             e.type === 'boss' &&
-            gap < R.bossCadence.specialRange &&
-            (!e.basicDue || gap > 200)
+            gap < R.bossCadence.specialRange
           )
             skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
@@ -1312,7 +1311,7 @@
             gap <= this.enemyHybridMeleeRange(e)
           );
         if (
-          e.cd > 0 ||
+          e[this.enemyBasicClock(e)] > 0 ||
           gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
           !(ranged ? this.enemyRangedLine(e, target) : visible)
         )
@@ -1450,13 +1449,27 @@
         }
         return receipt;
       }
+      // Leaders have a dedicated basic clock. Other enemies keep their normal action clock.
+      enemyBasicClock(e) {
+        return e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain ? 'basicCd' : 'cd';
+      }
+      leaderAutoAttack(e, target) {
+        if (e.rangedAim || e.hpTarget === 0 || !(target?.hp > 0) ||
+            target.hpTarget === 0 || this.concussionActive(e)) return;
+        const gap = dist(e, target);
+        const ranged = this.enemyRanged(e) && !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
+        if (gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
+            !(ranged ? this.enemyRangedLine(e, target) : this.line(e, target))) return;
+        this.enemyStartBasic(e, target, ranged);
+      }
       enemyStartBasic(e, target, ranged) {
         if (target.hpTarget === 0) return false;
         const nightTempo = this.nightTempo();
         if (ranged) {
           this.releaseEnemyRangedBasic(e, target, nightTempo);
         } else {
-          e.cd =
+          const clock = this.enemyBasicClock(e);
+          e[clock] =
             (R.balance.enemyMeleeBasicInterval *
               (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
               (e.captainAttackRate || 1) *
@@ -1465,7 +1478,7 @@
           // Only a basic recovery is shortened; authored special timers
           // are not multiplied. The next release samples current leadership.
           const aura = this.enemyLeaderAuraBonuses(e);
-          e.cd /= 1 + aura.basicFrequencyPercent;
+          e[clock] /= 1 + aura.basicFrequencyPercent;
           const criticalReceipt = this.worldCriticalRelease(e, 'melee', undefined, aura.criticalChancePoints);
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {
@@ -1499,7 +1512,6 @@
             });
           if (e.form === 'ringleader') e.pursuitBurstUsed = false;
         }
-        e.basicDue = false;
       }
       bossCenteredReach(e, plan) {
         const shape = R.bossAreaGeometry;
@@ -2011,7 +2023,7 @@
           const tuning = R.rematchAdaptation.field;
           for (const cast of [built.first, ...sequence]) {
             if (!cast || cast.anonymousCast || !(cast.total > 0)) continue;
-            const warning = Math.max(tuning.warningFloor, cast.total * tuning.warningScale);
+            const warning = R.rematchWarning(R.attacks[e.family][cast.index], cast.total, tuning);
             cast.total = warning;
             cast.timer = warning;
           }
@@ -2579,7 +2591,7 @@
           if (!e.board) {
             this.worldBossRelease(e, a);
             e.board = {
-              ...a.boardPlan, beat: 0, phase: 'warn', timer: 1.45,
+              ...a.boardPlan, beat: 0, phase: 'warn', timer: R.boardWarning,
               ...(a.criticalExecution ? { criticalExecution: a.criticalExecution } : {}),
             };
           }
@@ -3180,8 +3192,6 @@
                 ? { family: e.family, anonymousCast: true }
                 : { family: e.family },
             );
-          else if (!a.rogueMove)
-            e.basicDue = e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0;
         }
       }
     }

@@ -26,7 +26,7 @@ function scene(mode = 'normal', cls = 'mage', form = 'normal', succession = fals
 function roar(c, e) {
   assert(c.tacticalRogueMove(e, c.hero, true));
   assert(e.telegraph.rogueSignature);
-  assert.equal(e.telegraph.total, 1.5);
+  assert.equal(e.telegraph.total, 1.25);
   assert.equal(e.telegraph.anonymousCast, true);
   return e.telegraph;
 }
@@ -42,7 +42,7 @@ function distantOnly(c, e) {
 // planning clock without advancing responders before the movement assertions.
 function release(c, e) {
   const warning = e.telegraph;
-  for (let n = 0; n < 29; n++) {
+  for (let n = 0; n < 24; n++) {
     c.s.time += 0.05;
     c.planCinderResponses(e, warning);
     assert.equal(c._tacticalCinderResponses.size, 0);
@@ -258,6 +258,6 @@ for (const boundary of ['disengage', 'death', 'travel', 'blocked']) {
   assert(labels.includes('Preparing…'));
   assert(!labels.some((t) => t.includes('Broodscreen') || t.includes('SIGNATURE')));
   assert(e.telegraph.anonymousCast);
-  assert.equal(e.telegraph.timer, 1.5);
+  assert.equal(e.telegraph.timer, 1.25);
   console.log('PASS actual 375px Canvas anonymous preparation bar; spatial/name warning absent');
 }

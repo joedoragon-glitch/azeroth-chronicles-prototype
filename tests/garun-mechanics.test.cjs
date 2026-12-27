@@ -15,7 +15,7 @@ const { game: builder, boss: mason } = fresh();
 const collapse = builder.buildBossAttack(mason, 1, { x: 910, y: 1100 });
 assert.equal(collapse.first.kind, 'circle');
 assert.equal(collapse.first.count, 1);
-assert.equal(collapse.first.warning, 1.7);
+assert.equal(collapse.first.warning, 1.25);
 assert.equal(
   collapse.sequence.length,
   2,
@@ -78,7 +78,7 @@ console.log('PASS occupied support sites cancel safely without creating surprise
 const { game: waveGame, boss: waveBoss } = fresh();
 const compaction = waveGame.buildBossAttack(waveBoss, 2, { x: waveBoss.x, y: waveBoss.y });
 assert.equal(compaction.first.kind, 'ring');
-assert.equal(compaction.first.warning, 1.6);
+assert.equal(compaction.first.warning, 1.25);
 assert.equal(compaction.sequence.length, 1);
 assert.equal(compaction.sequence[0].timer, 0.7);
 assert.equal(compaction.first.slowDuration, 1.5);
@@ -111,7 +111,7 @@ Object.assign(slabGame.hero, position);
 slabGame.hero.immune = 0;
 const beforeHp = slabGame.hero.hp,
   beforeX = slabGame.hero.x;
-assert.equal(Campaign.rules.tacticalFoundation.rogueMoves.bosses.mine.warning, 1.3);
+assert.equal(Campaign.rules.tacticalFoundation.rogueMoves.bosses.mine.warning, 1.25);
 slabGame.tacticalResolveRogueMove(engineer, {
   rogueMove: true,
   rogueSignature: false,

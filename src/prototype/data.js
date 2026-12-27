@@ -152,7 +152,7 @@ const PrototypeData = {
       place: 'Orchard den',
       attacks: [
         'Use-of-Force Escalation: short frontal arc, 0.8 second warning and 0.8 second recovery.',
-        'Dynamic Entry: marks a landing circle for 1.3 seconds; after the leap ends (hit or miss), Thornfang has 0.375 seconds of normal recovery, with no extra exposed-core vulnerability.',
+        'Dynamic Entry: marks a landing circle for 1.25 seconds; after the leap ends (hit or miss), Thornfang has 0.375 seconds of normal recovery, with no extra exposed-core vulnerability.',
         'Tripwire: a narrow ground line warns for 1.2 seconds and briefly slows on contact.',
         'Quick Reaction Force: warns for 0.9 seconds, then calls three low health pups; a maximum of three pups may be alive.',
       ],
@@ -176,7 +176,7 @@ const PrototypeData = {
       attacks: [
         'Excarnation: frontal arc, 1.0 second warning, light backward push and a safe rear arc.',
         'Stay Alive: three visible projectiles with 1.2 second windup; solid pillars block them.',
-        'Clerk of Works: 1.6 second warning, then three estate attendants; each cast adds a new group up to the encounter safety ceiling.',
+        'Clerk of Works: 1.25 second warning, then three estate attendants; each cast adds a new group up to the encounter safety ceiling.',
         'Differential Settlement: four separated eruptions in two warned pairs; each patch lasts 4 seconds with escape routes.',
         'Algor Mortis: a warned expanding cold wave; contact causes no HP damage and 2 seconds of Slow.',
         'Anastylosis: brief stone assembly, then 20% incoming damage reduction for exactly 4 seconds; no attack damage.',
@@ -201,9 +201,9 @@ const PrototypeData = {
       place: 'Marsh island',
       attacks: [
         'Fluvial Incision: frontal bite with 0.9 second warning; a successful bite can trigger Vortex Shedding, the committed death roll.',
-        'Hydraulic Jump: straight charge marked for 1.4 seconds; collisions end the charge.',
-        'Inundation: three mud beds warn for 1.5 seconds and progressively slow for 4 seconds; damage ticks have a fixed interval.',
-        'Flood-Pulse Recruitment: summons three mirelings after 1.6 seconds; no more than three remain alive.',
+        'Hydraulic Jump: straight charge marked for 1.25 seconds; collisions end the charge.',
+        'Inundation: three mud beds warn for 1.25 seconds and progressively slow for 4 seconds; damage ticks have a fixed interval.',
+        'Flood-Pulse Recruitment: summons three mirelings after 1.25 seconds; no more than three remain alive.',
       ],
     },
     {
@@ -224,10 +224,10 @@ const PrototypeData = {
       place: 'Sunken Archive',
       attacks: [
         'Anchor swing: frontal sweep with 1.1 second warning.',
-        'Water jets: two parallel lanes warn for 1.5 seconds and leave a safe channel.',
-        'Undertow: one patch slows rather than immobilizes; 1.5 second warning and 4 second duration.',
-        'Echo call: summons three drowned echoes after 1.7 seconds; the arena remains navigable.',
-        'Cooldown Sabotage: after a 1.5-second targeted warning, adds 3 seconds to an available healer or hero cooldown without dealing damage.',
+        'Water jets: two parallel lanes warn for 1.25 seconds and leave a safe channel.',
+        'Undertow: one patch slows rather than immobilizes; 1.25 second warning and 4 second duration.',
+        'Echo call: summons three drowned echoes after 1.25 seconds; the arena remains navigable.',
+        'Cooldown Sabotage: after a 1.25-second targeted warning, adds 3 seconds to an available healer or hero cooldown without dealing damage.',
       ],
     },
     {
@@ -249,9 +249,9 @@ const PrototypeData = {
       place: 'Mountain watchtower',
       attacks: [
         'Coinage Blow: frontal hammer arc with the normal attack timing.',
-        'Rolling Cargo: winds up for 1.5 seconds, then sends actual moving cargo down the aimed lane; the projectile can be avoided or intercepted by cover.',
-        'Toll Collection: straight charge lane with a 1.5 second attack windup.',
-        'Payroll Order: calls three contracted archers after 1.8 seconds, subject to the summon cooldown.',
+        'Rolling Cargo: winds up for 1.25 seconds, then sends actual moving cargo down the aimed lane; the projectile can be avoided or intercepted by cover.',
+        'Toll Collection: straight charge lane with a 1.25 second attack windup.',
+        'Payroll Order: calls three contracted archers after 1.25 seconds, subject to the summon cooldown.',
       ],
     },
     {
@@ -272,10 +272,10 @@ const PrototypeData = {
       xp: 375,
       place: 'Colossus Mine',
       attacks: [
-        'Punching Shear: circle warns for 1.6 seconds and exposes the core for 2.5 seconds afterward.',
-        'Progressive Collapse: three successive impacts each warn for 1.7 seconds, followed by up to two nine-second stone supports previewed on the floor.',
-        'Dynamic Compaction: two expanding shockwaves, separated by 0.7 seconds after a 1.6 second warning, damage and slow anyone caught by their moving edge.',
-        'Pile Driving: lane warns for 1.7 seconds; when the charge ends, the core is exposed for 3 seconds, with or without an obstacle collision.',
+        'Punching Shear: circle warns for 1.25 seconds and exposes the core for 2.5 seconds afterward.',
+        'Progressive Collapse: three successive impacts each warn for 1.25 seconds, followed by up to two nine-second stone supports previewed on the floor.',
+        'Dynamic Compaction: two expanding shockwaves, separated by 0.7 seconds after a 1.25 second warning, damage and slow anyone caught by their moving edge.',
+        'Pile Driving: lane warns for 1.25 seconds; when the charge ends, the core is exposed for 3 seconds, with or without an obstacle collision.',
         'Mass Underpinning: signals three Ogre wardens; TRUE form replenishes its six-unit elite warband.',
       ],
     },
@@ -298,9 +298,9 @@ const PrototypeData = {
       place: 'Occupied checkpoint',
       attacks: [
         'Cleaving combo: two marked frontal arcs with a safe interval; 1.2 second initial warning. While engaged, the Warlord also leaves stationary Choking Ash for six seconds, recurring every eighteen seconds: 180-unit cloud, reduced movement and accuracy, with a short lingering effect on exit.',
-        'Banner Bombardment: six separated, simultaneously marked impact circles warn for 1.8 seconds; dodge between their footprints.',
-        'Guard command: calls four guards after 1.8 seconds; TRUE form commands a larger eight-unit warband.',
-        'Pursuit charge: marks a lane for 1.6 seconds and leaves 2.5 seconds of recovery.',
+        'Banner Bombardment: six separated, simultaneously marked impact circles warn for 1.25 seconds; dodge between their footprints.',
+        'Guard command: calls four guards after 1.25 seconds; TRUE form commands a larger eight-unit warband.',
+        'Pursuit charge: marks a lane for 1.25 seconds and leaves 2.5 seconds of recovery.',
       ],
     },
     {
@@ -321,10 +321,10 @@ const PrototypeData = {
       xp: 725,
       place: 'Abyss Bastion',
       attacks: [
-        'Compressor Surge: 1.5 second warning with a safe flank.',
-        'Wake Vortex: an expanding ring follows a 1.7 second warning.',
-        'Lazy Eight: two marked landing circles resolve sequentially after 1.8 second warnings.',
-        'Scramble Order: summons three Ash-beast defenders after 2 seconds; TRUE form replenishes its six-unit warband.',
+        'Compressor Surge: 1.25 second warning with a safe flank.',
+        'Wake Vortex: an expanding ring follows a 1.25 second warning.',
+        'Lazy Eight: two marked landing circles resolve sequentially after 1.25 second warnings.',
+        'Scramble Order: summons three Ash-beast defenders after 1.25 seconds; TRUE form replenishes its six-unit warband.',
       ],
     },
     {
@@ -397,7 +397,7 @@ const PrototypeData = {
         'Pathfinder’s Gambit: three collision-aware marked landing strikes with separate warnings.',
         'Royal Muster: summons up to four Crown guards in Normal form (six in TRUE); each newly summoned guard takes 20% less damage for six seconds.',
         'Freedom Has a Price: below half health, alternating prohibited and protected sectors receive separate warnings.',
-        'No More Heroes: below thirty percent health, an anonymous 1.5-second cast bar precedes a narrow 1.5× finishing thrust; no ground warning, followed by two seconds of recovery.',
+        'No More Heroes: below thirty percent health, an anonymous 1.25-second cast bar precedes a narrow 1.5× finishing thrust; no ground warning, followed by two seconds of recovery.',
         'Royal Taxation: marks up to four living party members for ten seconds. Four damaging hits, including every marked member (four distinct attackers with a full party), grant a shield worth twelve percent maximum HP.',
       ],
     },

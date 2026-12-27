@@ -36,7 +36,7 @@ assert(m.telegraph?.masonCall);
 assert.deepEqual(FX.warningShapes(m.telegraph,[]),[]);
 assert.equal(m.masonCallAt,start+10);
 game.effects = [];
-step(29);
+step(24);
 assert(m.telegraph?.masonCall);
 const knocks = game.effects.filter(f=>f.type==='masonKnock');
 assert.deepEqual(knocks.map(f=>f.strike),[1,2,3]);
@@ -69,7 +69,7 @@ const save = Campaign.exportSnapshot(game.snapshot());
 assert(!JSON.stringify(save).includes('masonCall'));
 assert(!Campaign.restore(save).zone().enemies.find(u=>u.id===m.id).telegraph);
 assert(m.telegraph.masonCall);
-step(29);
+step(24);
 // A new arrival just before release counts. No early scan or escalation to its pack.
 for(const [i,u] of [a,b,c,d,bow].entries()) {
   Object.assign(u,{x:m.x-450-i*45,y:m.y,pack:'same',aggro:false,returning:0});

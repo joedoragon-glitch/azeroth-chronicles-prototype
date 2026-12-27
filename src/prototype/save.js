@@ -68,7 +68,7 @@
     `aggro arenaFixture attackIndex awakenedGuard awakeningStatsLevel baseDamage baseHp captain
   captainAttackRate captainEnduranceVersion captainGuard captainMentor captainOpeningSummon
   captainOvertimeCd captainPatrolIndex captainPatrolWait captainPhase captainPhaseMove captainProfile
-  captainPursuit captainReflect captainVisualIdol cd cinderInspectionPause cinderProtectionCd
+  captainPursuit captainReflect captainVisualIdol basicCd cd cinderInspectionPause cinderProtectionCd
   cinderReturn cinderStop crownAncestry crownTroop damage deathPaid defenderHomeVersion
   developerSummon dreadFeedCd eliteKey eliteNightBonus family fieldCaptain fieldCaptainVersion
   fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
@@ -1703,7 +1703,12 @@
         };
         for (const unit of [s.hero, ...s.party]) checkControl(unit, Campaign.rules.cooldownBalance.partyDizzyMaxStacks);
         for (const z of Object.values(s.zones))
-          for (const unit of z.enemies || []) checkControl(unit, Campaign.rules.cooldownBalance.enemyDizzyMaxStacks);
+          for (const unit of z.enemies || []) {
+            // Earlier saves only had the shared action timer and a fourth-special flag.
+            delete unit.basicDue;
+            if (unit.basicCd !== undefined) finite(unit.basicCd, 0, 1e9);
+            checkControl(unit, Campaign.rules.cooldownBalance.enemyDizzyMaxStacks);
+          }
         // Optional v4 condition detail; older saves simply use ordinary Slow.
         for (const unit of [s.hero, ...s.party])
           if (unit.rogueSlow !== undefined) {

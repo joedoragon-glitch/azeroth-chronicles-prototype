@@ -128,7 +128,7 @@ assert(g.triggerCaptainPhase(e));
 for (let i=0; i<3; i++) {
   const a = cast(i);
   assert(Math.abs(e.specialCd - 1.875) < 1e-8);
-  assert.equal(a.total, [1.55,1.35,1.65][i]);
+  assert.equal(a.total, [1.25,1.25,1.25][i]);
   e.telegraph = null;
 }
 // No critical boost, no extra hits at intersections and no status from a blocked lane.

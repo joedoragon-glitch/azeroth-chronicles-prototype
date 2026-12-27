@@ -38,7 +38,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert(game.bossAttackWeights(lord, game.hero, true)[4] > 0);
     const finisher = game.buildBossAttack(lord, 4, game.hero).first;
     assert.equal(finisher.kind, 'line');
-    assert.equal(finisher.warning, 1.5);
+    assert.equal(finisher.warning, 1.25);
     assert(finisher.anonymousCast, 'No More Heroes has an anonymous cast bar');
     assert.equal(finisher.recovery * C.rules.bossCadence.specialRecoveryMultiplier, 2);
     assert.equal(game.buildBossAttack(lord, 3, game.hero).first.royalTerritory, true);
