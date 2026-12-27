@@ -5854,6 +5854,11 @@
         return seam(x-dx,y-dy,x+dx,y+dy,14);
       });
     }
+    enemyTargetStrategy(target) {
+      // Explicit actor classes override formation roles. Charm uses the same roles as troops.
+      if (['paladin', 'mage', 'ranger', 'rogue'].includes(target.class)) return target.class;
+      return target.shadowStep || this.companyRanged(target) ? 'ranger' : 'paladin';
+    }
     startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -5884,7 +5889,9 @@
               return d <= (x.plan.radius || R.bossAreaGeometry.captainDefaultConeRadius) + 25;
             return true;
           }),
-        available = eligible.filter((x) => x.index !== e.lastCaptainAttack),
+        // Resolve after hero priority and Shadow Step, once per cast.
+        weights = profile.targetWeights?.[this.enemyTargetStrategy(target)],
+        available = weights ? eligible : eligible.filter((x) => x.index !== e.lastCaptainAttack),
         weighted = [];
       let chosen = null;
       if (summonCfg?.opening && !e.captainOpeningSummon && owned === 0 && (e.summonCd || 0) <= 0) {
@@ -5896,6 +5903,11 @@
       }
       if (!chosen) {
         for (const x of available.length ? available : eligible) {
+          if (weights) {
+            // Only eligible entries contribute to the total, including the previous attack.
+            weighted.push({ ...x, weight: weights[x.index] });
+            continue;
+          }
           let weight = 1;
           if (x.plan.kind === 'summon') weight += 1.5 + (summonCfg.cap || 3) - owned;
           if (x.plan.kind === 'cone' && d < 170) weight += 1.4;
@@ -9160,12 +9172,14 @@
         if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
         // Regrouping normally selects Repointing. Give Wedge a real melee opening
         // between specials, using the distance and visibility already computed.
-        if (e.masonSpecials === 2 && e.captainProfile === 'vale-mason' && e.cd <= 0 && visible &&
-            d <= R.tacticalFoundation.rogueMoves.captains['vale-mason'].radius &&
-            !this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            this.tacticalRogueMove(e, target, false, true)) continue;
+        const wedgeDue = e.masonSpecials === 2 && e.captainProfile === 'vale-mason' && visible &&
+          d <= R.tacticalFoundation.rogueMoves.captains['vale-mason'].radius &&
+          !this.mageSilenceActive(e) && !this.rogueEnemySilenced(e);
+        if (wedgeDue && e.cd <= 0 && this.tacticalRogueMove(e, target, false, true)) continue;
+        // A fast repeat can otherwise restart recovery forever. Reserve only the
+        // remaining melee recovery, and release immediately if the target leaves.
         if (
-          (e.captain || e.roomCaptain) &&
+          (e.captain || e.roomCaptain) && !(wedgeDue && e.cd > 0) &&
           !this.mageSilenceActive(e) &&
           this.ordinaryReady(e, 'specialCd') &&
           visible &&

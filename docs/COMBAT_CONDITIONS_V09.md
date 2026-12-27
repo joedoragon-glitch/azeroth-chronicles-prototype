@@ -10,6 +10,17 @@ From dev.372 the Lifebuilder prefers the hero for his first special and every ot
 | Double Refraction | 1.35 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus. |
 | Perfect Cleavage | 1.65 s | 210% | Move into a gap between the three violet seams or leave the marked area. |
 
+The Lifebuilder can repeat any eligible special. He makes one weighted draw per selection using the actor he actually aims at, after target redirection. If a move is unavailable, the remaining moves retain their relative weights. High Polish keeps the same probabilities.
+
+| Target strategy | Setting Out | Double Refraction | Perfect Cleavage |
+| --- | ---: | ---: | ---: |
+| Paladin, Soldier, melee pet or melee Charm | 30% | 20% | 50% |
+| Mage | 40% | 35% | 25% |
+| Ranger, Archer, ranged pet or ranged Charm | 45% | 20% | 35% |
+| Rogue | 30% | 30% | 40% |
+
+An actor's explicit class takes precedence. Cleavage pressures close formations, paving denies firing positions, and Refraction puts skill recovery at risk. After two completed specials, a visible target within Wedge reach gives him time to finish melee recovery before the next special. Leaving that range releases the reservation. See [the encounter review procedure](ENCOUNTER_SKILL_SELECTION.md) for tests and scope.
+
 Setting Out leaves its full marked row dangerous for three seconds even if the strike misses. At 1, 2 and 3 seconds, units still inside take a separate area hit for 25% of weakened attack damage before mitigation. The pulses inherit no critical bonus. Walk through freely between pulses. Surrender, disengagement and reload clear the stones.
 
 Line blocks still protect allies behind the blocker on impact. High Polish shortens the special cooldown from 2.5 to 1.875 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Neither the paving nor the fragments persist as obstacles.

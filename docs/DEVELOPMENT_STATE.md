@@ -15,7 +15,9 @@
 
 The first, third and subsequent odd specials prefer a legal hero target. Even casts keep the normal target. The [combat rules](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) cover cooldowns and the three-second paving strip. No dialogue, travel, save format or other captain changes. Desktop and phone acceptance remain open.
 
-In four staged level 2 Mage fights with a Soldier and Ranger, the Mage issued no movement orders and the party won all four on both builds. Direct special hits on the Mage rose from zero to three per fight. Mean time to surrender rose from 10.7 to 14.5 seconds. Field repopulation was disabled to isolate the captain. These runs do not establish full encounter difficulty.
+The [target strategy pilot](ENCOUNTER_SKILL_SELECTION.md) applies only to the Lifebuilder. His three specials can repeat. The selected actor's class or combat role determines the weights. Future encounters need individual review.
+
+Against the first revision of #1038, the weighted pilot and Wedge opening increased average time to surrender for all four classes. The level 2 parties won all 32 isolated fights on each revision. In the separate four-seed Mage save reconstruction, direct special hits on the Mage changed from 12 to 9 in total and mean target HP at surrender changed from 105.25 to 104. Full field balance remains unverified.
 
 ## 26 December 2026 — dev.369 · Lifebuilder combat
 

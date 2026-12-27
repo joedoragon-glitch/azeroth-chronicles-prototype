@@ -277,8 +277,8 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
 
 // Let the stock Greenwood encounter choose Wedge, without setting its cast,
 // target, tactical turn or cooldown. Keep only the player alive for observation.
-{
-  const game = new C('normal','mage',()=>.95);
+for (const roll of [.01,.48,.95]) {
+  const game = new C('normal','mage',()=>roll);
   completeFieldOpening(game);
   game.skipTutorial();
   game.s.time = 30;
@@ -458,4 +458,59 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
   g.kill(e);
   assert(e.surrendered && !g.s.hazards.length);
   console.log('PASS Lifebuilder alternating aim, cover, Shadow Step, paving geometry, expiry and cleanup');
+}
+
+// Sample the native selector at each percentage midpoint. The local player
+// stays a Mage even when another actor supplies the target class.
+{
+  const game = new C('normal','mage',()=>.01);
+  const m = find(game), h = game.hero;
+  Object.assign(h,origin);
+  const soldier = game.unit('soldier',h.x+55,h.y);
+  const archer = game.unit('archer',h.x+30,h.y);
+  game.s.party = [soldier,archer];
+  const roll = (target, value, normal = true) => {
+    m.telegraph = null;
+    m.masonNormalTurn = normal;
+    game.random = () => value;
+    assert(game.startCaptainAttack(m,target));
+    return m.telegraph.index;
+  };
+  const sample = (target, expected, n=100) => {
+    const counts = [0,0,0];
+    for (let i=0;i<n;i++) counts[roll(target,(i+.5)/n)]++;
+    assert.deepEqual(counts,expected);
+  };
+  const melee = [30,20,50], ranged = [45,20,35];
+  for (const phase of [false,true]) {
+    m.captainPhase = phase;
+    sample(h,[40,35,25]);
+    sample({...archer,class:'paladin'},melee);
+    sample({...soldier,class:'ranger'},ranged);
+    sample({...soldier,class:'mage'},[40,35,25]);
+    sample({...archer,class:'rogue'},[30,30,40]);
+    sample(soldier,melee);
+    sample(archer,ranged);
+    sample({...soldier,charmOrigin:{role:'soldier'}},melee);
+    sample({...archer,charmOrigin:{role:'archer'}},ranged);
+    for (const boss of C.data.bosses) {
+      const pet = game.unit('pet',archer.x,archer.y,boss.id);
+      sample(pet,game.petDefinition(pet).role==='ranged' ? ranged : melee);
+    }
+  }
+  // At 55%, Soldier chooses Cleavage, Mage chooses Refraction.
+  assert.equal(roll(soldier,.55,false),1);
+  assert.equal(m.telegraph.x,h.x);
+  assert.equal(roll(soldier,.55),2);
+  assert.equal(m.telegraph.x,soldier.x);
+  assert.equal(roll({...archer,shadowStep:true},.42,false),0);
+  assert.equal(m.telegraph.x,archer.x);
+  game.magePlanSuppressed = (_,plan) => plan.name === 'Double Refraction';
+  sample(soldier,[30,0,50],80);
+  game.magePlanSuppressed = () => false;
+  for(let i=0;i<5;i++) assert.equal(roll(h,.95),2);
+  m.captainProfile = 'supply-vale';
+  m.lastCaptainAttack = 0;
+  assert.notEqual(roll(h,.01),0);
+  console.log('PASS Lifebuilder target classes, troops, Charm, pets, rerouting, repeats and eligibility');
 }

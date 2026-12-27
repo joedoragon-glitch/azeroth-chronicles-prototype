@@ -6612,6 +6612,13 @@
       office: 'Lifebuilder',
       history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 2.5,
+      // In attack order: Setting Out, Double Refraction, Perfect Cleavage.
+      targetWeights: {
+        paladin: [30, 20, 50],
+        mage: [40, 35, 25],
+        ranger: [45, 20, 35],
+        rogue: [30, 30, 40],
+      },
       // Ordinary idle radius around the crew, well clear of the boarding point.
       post: [2730, 680],
       // Cumulative protection: malachite, quartz, corundum, diamond.
