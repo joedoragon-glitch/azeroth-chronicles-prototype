@@ -2061,6 +2061,9 @@
         push(e, 'resetArrival', 0.28, 2);
       else if (e.type === 'chargeInterrupted' && (!e.zone || e.zone === game.zoneId))
         push(e, 'chargeInterrupted', 0.45, 5);
+      // Keep hero hit sounds and combat events. Neither ordinary nor collision
+      // damage should draw a crossed ring that reads as a disabled action.
+      else if ((e.type === 'impactDamage' || e.type === 'hurt') && e.target === 'hero') continue;
       else if (e.type === 'impactDamage' && Number.isFinite(e.x)) push(e, 'hurt', 0.35, 3);
       else if (e.type === 'hurt' && Number.isFinite(e.x)) push(e, 'hurt', 0.25, 2);
       else if (e.type === 'heal') {
