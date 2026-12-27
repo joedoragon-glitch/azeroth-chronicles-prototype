@@ -6456,6 +6456,24 @@
         ranger: [2, 3, 5, 3],
         rogue: [3, 5, 4, 3],
       },
+      citadel: {
+        paladin: [5, 3, 3, 3, 3],
+        mage: [4, 3, 4, 3, 3],
+        ranger: [3, 3, 5, 3, 3],
+        rogue: [5, 3, 4, 3, 3],
+      },
+      cindermaw: {
+        paladin: [5, 4, 3, 3, 4, 4, 3],
+        mage: [3, 4, 3, 5, 5, 4, 3],
+        ranger: [2, 5, 3, 4, 3, 4, 3],
+        rogue: [4, 3, 3, 5, 4, 4, 3],
+      },
+      darklord: {
+        paladin: [5, 3, 3, 4, 4, 3],
+        mage: [3, 4, 3, 5, 5, 3],
+        ranger: [2, 5, 3, 3, 4, 3],
+        rogue: [4, 4, 3, 5, 3, 3],
+      },
     },
   };
   const bossBehavior = {
@@ -6862,6 +6880,12 @@
       ],
     },
     'supply-crown': {
+      targetWeights: {
+        paladin: [3, 2, 5, 3, 5, 3, 3],
+        mage: [4, 4, 2, 3, 2, 3, 5],
+        ranger: [3, 5, 2, 3, 3, 3, 4],
+        rogue: [3, 2, 4, 3, 5, 3, 5],
+      },
       mentor: 'cindermaw',
       visualIdol: 'darklord',
       name: 'Dreadmaw',

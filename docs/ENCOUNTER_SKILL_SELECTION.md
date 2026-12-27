@@ -185,6 +185,40 @@ The Cinder Warlord favors a quick cleave at contact. At range a 40% draw gave th
 
 Abyss Dragon favors the frontal mana drain against a Paladin, the expanding wave against Mage or Rogue groups, and two landings to chase a Ranger. A 40% roll at 370 units produced the Mage wave and both Ranger flight paths.
 
+### Dark Crown
+
+**Dreadmaw** · Subsoiling / Transhumance / Ensiling / Nucleus Herd / Purse-Seine Closure / Creep Feeding / Evapotranspiration
+
+- paladin · 3 2 5 3 5 3 3 → 12.5% / 8.3% / 20.8% / 12.5% / 20.8% / 12.5% / 12.5%
+- mage · 4 4 2 3 2 3 5 → 17.4% / 17.4% / 8.7% / 13.0% / 8.7% / 13.0% / 21.7%
+- ranger · 3 5 2 3 3 3 4 → 13.0% / 21.7% / 8.7% / 13.0% / 13.0% / 13.0% / 17.4%
+- rogue · 3 2 4 3 5 3 5 → 12.0% / 8.0% / 16.0% / 12.0% / 20.0% / 12.0% / 20.0%
+
+**Veyra, Ash Sentinel** · Microdermabrasion / Dress Ranks / Deep-Tissue Contouring / Fractional Resurfacing / Volumize
+
+- paladin · 5 3 3 3 3 → 29.4% / 17.6% / 17.6% / 17.6% / 17.6%
+- mage · 4 3 4 3 3 → 23.5% / 17.6% / 23.5% / 17.6% / 17.6%
+- ranger · 3 3 5 3 3 → 17.6% / 17.6% / 29.4% / 17.6% / 17.6%
+- rogue · 5 3 4 3 3 → 27.8% / 16.7% / 22.2% / 16.7% / 16.7%
+
+**Cindermaw** · Cordon Sanitaire / Administrative Distraint / Parens Patriae / Index of Multiple Deprivation / Horizontal Fiscal Equalisation / Devolution of Authority / Mutual Aid Agreement
+
+- paladin · 5 4 3 3 4 4 3 → 19.2% / 15.4% / 11.5% / 11.5% / 15.4% / 15.4% / 11.5%
+- mage · 3 4 3 5 5 4 3 → 11.1% / 14.8% / 11.1% / 18.5% / 18.5% / 14.8% / 11.1%
+- ranger · 2 5 3 4 3 4 3 → 8.3% / 20.8% / 12.5% / 16.7% / 12.5% / 16.7% / 12.5%
+- rogue · 4 3 3 5 4 4 3 → 15.4% / 11.5% / 11.5% / 19.2% / 15.4% / 15.4% / 11.5%
+
+**Dark Lord** · Veteran’s Repertoire / Pathfinder’s Gambit / Royal Muster / Freedom Has a Price / No More Heroes / Royal Taxation
+
+- paladin · 5 3 3 4 4 3 → 22.7% / 13.6% / 13.6% / 18.2% / 18.2% / 13.6%
+- mage · 3 4 3 5 5 3 → 13.0% / 17.4% / 13.0% / 21.7% / 21.7% / 13.0%
+- ranger · 2 5 3 3 4 3 → 10.0% / 25.0% / 15.0% / 15.0% / 20.0% / 15.0%
+- rogue · 4 4 3 5 3 3 → 18.2% / 18.2% / 13.6% / 22.7% / 13.6% / 13.6%
+
+Dreadmaw keeps the herd opener and can only feed living eligible brood. Favor the vapor cone and closing ring against close formations, a rush against Ranger and steam against groups. Veyra still establishes the board first. After that the canister covers melee and the linked charge pressures movement. Formation still needs actual soldiers.
+
+Cindermaw favors the cordon at contact, a lunge against a kiter and successive seals against groups. Equalisation reads the healthiest victim. The test uses a Mage behind a Soldier with a wounded Ash beast present. The Dark Lord favors sword beats in melee and landing strikes against Ranger. At 370 units the first Ranger landing chance is 5/11 versus 4/10 for Mage. Taxation and the 50% and 30% unlocks retain their existing mechanics.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.
