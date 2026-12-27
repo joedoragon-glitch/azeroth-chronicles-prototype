@@ -1,6 +1,19 @@
 # Reviewing special attack selection
 
-The Lifebuilder is the only approved pilot. Review each additional captain or boss separately with the owner before changing its behavior. Reuse the target classification and comparison method. Design the actual weights around that encounter.
+The Lifebuilder is the reference pilot. The owner approved implementing scored selection one region at a time, captains before bosses, followed by separate TRUE and Awakening reviews. Implementation approval does not authorize merging or publishing. Keep the pilot's tested percentages. Do not redesign moves or add a personality system for this pass.
+
+## Score existing choices
+
+For each move in source order, rate its tactical value against the actual target. Use **1** situational, **2** limited, **3** generally useful, **4** strong counter and **5** especially effective. Score the opportunity when legal. An unavailable action has zero probability for that draw regardless of score.
+
+| Strategy | Look for evidence of |
+| --- | --- |
+| Paladin | Close pressure, blocking, sustain and a packed front line |
+| Mage | Burst and casting windows, ranged control and interruption |
+| Ranger | Kiting, sustained fire and repositioning |
+| Rogue | Evasion, burst, Charm and extra bodies |
+
+Use these as hypotheses, not new sensing rules. No per-frame scoring. Store the four integer rows once. For a shared target and a full pool, scores 2, 5 and 3 give 20%, 50% and 30%. If the second move drops out, the others become 40% and 60%. Use exact weights in play and round only for display. Give target-independent choices a consistent score across rows. Keep scripted priorities, native conditions, phase transitions, cooldowns and attack sequences. Allow consecutive eligible rolls. Do not double-count legacy distance bonuses.
 
 ## Identify the combatant
 
@@ -19,27 +32,27 @@ Trace the target from acquisition through any taunt, priority turn, decoy or mov
 
 1. Inventory each move from its selector through resolution. Record its range, shape, warning, recovery, damage, control, block behavior and residual effects. Identify basic attacks, tactical moves, compulsory openers, summons and phase scripts outside the random pool.
 2. For each class, list tactics actually available at the expected encounter level. Consider distance, healing, movement, defensive skills, interrupts and party formation. For every proposed counter identify a feasible response during its warning. Check narrow terrain, stacked hazards and sustained control separately.
-3. Propose one row per strategy in the encounter's own attack order. Explain which tactic each weight addresses. Include a phase-specific row only where the encounter needs it. Decide explicitly whether repeats are safe. Avoid copying another encounter's table.
-4. Filter ineligible moves before rolling once. Preserve range, suppression, mortal-target, retreat, summon and phase rules. Divide eligible weights by their sum. If nothing is eligible, use the encounter's normal fallback. Preserve the original selection behavior for every encounter outside the pilot.
+3. Propose one row per strategy in the encounter's own attack order. Explain which tactic each weight addresses. Include a phase-specific row only where the encounter needs it. Check repeated rolls for safety. Avoid copying another encounter's table.
+4. Filter ineligible moves before rolling once. Preserve range, suppression, mortal-target, retreat, summon and phase rules. Divide eligible weights by their sum. If nothing is eligible, use the encounter's normal fallback. Preserve selection outside the current rollout.
 5. Force consecutive rolls of each move in both phases. Check that recovery cannot indefinitely crowd out other actions. Test retargeting, blocked sight, displacement, evasion, death, surrender, retreat, save and reload. Verify the probabilities separately from combat outcomes.
-6. Run paired fights with identical seeds and party composition on both revisions. Include each hero class, ordinary troops, pets and Charmed roles where accessible. Compare cast starts, completed hits, healing, lowest HP, duration, outcomes and periods without an effective response. Repeat with the full crew and earned equipment before judging difficulty. Report staged diagnostics and physical playtests separately.
+6. For this selection pass, use focused deterministic checks. Compare the same legal options across classes, verify an actual cast or tactical effect, exercise restrictions and record what the check cannot establish. Reserve paired full fights for a specific balance question. A change in cast share alone does not establish win rates.
 
 ## Where the selectors differ
 
-Captains use `startCaptainAttack` in `engine.js`. A captain with `targetWeights` opts into repeated specials and replaces generic distance bonuses with its own probabilities. The Lifebuilder's three entries all use the selected actor. His alternating hero priority and Wedge opening are local rules. See [the current table](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon).
+Captains use `startCaptainAttack` in `engine.js`, with a Dreadmaw override. Check the final hero mark for circles. Alternating hero priority and Wedge are local to the [Lifebuilder](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon).
 
-Bosses use `bossAttackWeights`, `chooseBossAttack` and `bossAttackTarget` in `boss-combat.js`. The effective target can differ by candidate. Evaluate that target inside the candidate loop if a future boss is approved. Preserve scripted overrides, target-independent actions, and Normal, Nightmare and TRUE differences. No boss currently uses the pilot table.
+Bosses use `bossAttackWeights`, `chooseBossAttack` and `bossAttackTarget` in `boss-combat.js`, with a Cindermaw override. Check each candidate's own target. Use the actor's form, not Nightmare difficulty alone. Awakening upgrades pending TRUE dungeon bosses in Campaign.dungeonIds. The Dark Lord belongs in the TRUE review and is gone after Awakening.
 
 ## Recalculate a class row after a change
 
-For v0.9.2, prioritize a demonstrated encounter problem. A roster-wide conversion is optional. Keep existing moves and mechanics unless a functional blocker requires separate attention. Track the review in the encounter PR linked to [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982). A future session should be able to reproduce the decision from that record alone.
+For v0.9.2, prioritize a demonstrated encounter problem. Review the agreed roster without expanding into redesigns. Keep existing moves and mechanics unless a functional blocker requires separate attention. Track the review in the encounter PR linked to [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982). A future session should be able to reproduce the decision from that record alone.
 
 1. **Find the affected matchups.** Compare the last reviewed revision with current source. Match moves by name and index before using any array. A reordered move needs remapping. A changed skill, class ability, terrain, crew, warning or basic cadence warrants checking the rows whose tactical assumptions changed. Check shared changes across relevant forms, including Awakening and TRUE. Reuse a row when the same reasoning still holds.
 2. **Establish the baseline.** For each actual target strategy, count eligible opportunities, selections, completions and useful effects separately. Include forced movement, delayed approaches and healing prevented where relevant. A move that never reaches a kiting Ranger cannot help by gaining weight. Investigate eligibility or reach first. A rarely chosen move that already dominates on a hit may need no increase.
-3. **Choose a small adjustment.** Start with the existing row. For a first conversion use the current selector's normalized chances in a stated reference situation, recording distance, HP, previous attack and summons. Name the tactic going unanswered, the move that can answer it, the player's escape and the competing move giving up probability. A five percentage point transfer is a useful first experiment. The size is a design judgment. Keep other rows fixed unless there is a reason to change them.
-4. **Recalculate.** For one changed share from A to B percent, multiply each unchanged competitor by (100 − B) / (100 − A) to preserve their relative odds. Alternatively transfer the difference directly from one named competitor if the others should stay fixed. For a removed move normalize surviving weights to 100. For a new move reserve its proposed share and distribute the remainder proportionally. If there is no surviving positive weight, design a fresh row. Round down and distribute remaining points by largest fractional remainder, breaking ties in attack order. Check nonnegative values, row length, intended zeros and a total of 100.
+3. **Rescore affected cells.** Name the unanswered tactic, the existing answer and the player's escape. Change the score only when supported by that matchup. Record unchanged rows and why. Treat a new move as a new column and remove deleted columns.
+4. **Recalculate.** Recompute each percentage as 100 × score / sum of scores. Check source order, one entry per move, integer range 1–5 and four rows. For the grandfathered pilot only, preserve its percentage rows and adjust proportionally as illustrated below.
 5. **Verify the actual draw.** Record which distance, HP, summon and repeat modifiers remain. Avoid double-counting a preference already expressed by a row. Resolve each candidate's target and eligibility, then divide its final weight by the sum of all eligible final weights. Candidates aimed at different actors can draw from different rows. Check representative states with all moves available, one missing, one remaining and none available. Count scripted actions separately.
-6. **Decide.** Use the paired comparison above. Keep the change only if it improves the identified response while preserving playable counterplay. If results are inconclusive, retain the baseline and record what evidence would resolve the question. Equal class win rates are not the goal. Keep any redesign proposal separate.
+6. **Decide.** Use the evidence above. Keep the change only if it improves the identified response while preserving playable counterplay. If results are inconclusive, retain the baseline and record what evidence would resolve the question. Equal class win rates are not the goal. Keep any redesign proposal separate.
 
 ### Worked example using the Lifebuilder
 
@@ -49,7 +62,7 @@ Against a Ranger the published dev.376 row is 45 / 20 / 35 in the order Setting 
 
 Record the baseline and candidate SHAs, encounter, form, phase, move order, scripted exceptions and repeat rules. For each row use one value per move in that order. Mark unchanged rows with the reason or link to the prior decision.
 
-| Actual target strategy | Old → trial percentages | Tactic and intended response | Player counterplay | Evidence and decision |
+| Actual target strategy | Old → trial scores and percentages | Tactic and intended response | Player counterplay | Evidence and decision |
 | --- | --- | --- | --- | --- |
 | Paladin | | | | |
 | Mage | | | | |
