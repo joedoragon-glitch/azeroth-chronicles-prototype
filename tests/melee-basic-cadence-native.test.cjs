@@ -56,7 +56,7 @@ function observe(attrs, options = {}) {
     const result = oldBasic.call(this, actor, target, ranged);
     if (actor === e) starts.push({
       time: g.s.time, ranged: !!ranged, hit: g.targetHp(g.hero) < before,
-      cooldown: actor.cd, damage: before - g.targetHp(g.hero),
+      cooldown: actor[g.enemyBasicClock(actor)], damage: before - g.targetHp(g.hero),
     });
     return result;
   };
@@ -132,7 +132,7 @@ for (const [attrs, base] of [
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });
   g.enemyStartBasic(e, g.hero, false);
-  close(e.cd, 0.75, 'boss uses shared melee timing');
+  close(e.basicCd, 0.75, 'boss uses shared melee timing');
 }
 {
   const { g } = scene();
@@ -143,8 +143,7 @@ for (const [attrs, base] of [
   close(g.basicSkillCooldown(), 0.68, 'hero earned CDR remains a separate path');
 }
 
-// Unforced observations: do not preseed boss.basicDue or remove its skills.
-// Skill priority and telegraphs decide when a legitimate basic can occur.
+// Unforced observations with the full special rotation available.
 for (const [name, attrs] of [
   ['captain', { captain: true, captainProfile: 'frontier-overseer' }],
   ['Crypt boss', { type: 'boss', family: 'crypt' }],
@@ -157,7 +156,6 @@ for (const [name, attrs] of [
   console.log('MELEE_895_UNFORCED ' + JSON.stringify({
     actor: name, specialStarts: warnings.length,
     basicStarts: starts.length, firstBasicAt: starts[0].time,
-    finalBasicDue: !!e.basicDue,
   }));
 }
 // Full authored boss-roster basic contact census. This verifies actual boss
@@ -180,7 +178,7 @@ for (const [name, attrs] of [
       g.enemyStartBasic(boss, g.hero, false);
       assert(g.targetHp(g.hero) < before,
         def.id + '/' + form + ': actual boss basic causes melee HP loss');
-      close(boss.cd, R.bossCadence.basicCooldown,
+      close(boss.basicCd, R.bossCadence.basicCooldown,
         def.id + '/' + form + ': boss basic clock');
       contactCases++;
     }
@@ -199,7 +197,8 @@ for (const [kind, attrs] of [
 ]) {
   const {g,e} = scene(attrs);
   const tick = () => { g.s.time+=.05; g.updateEnemies(.05); };
-  e.cd = .09;
+  e.basicCd = .09;
+  e.cd = .6;
   e.specialCd = 0;
   if (kind==='boss') {
     e.attackIndex = 3;
@@ -221,7 +220,7 @@ for (const [kind, attrs] of [
   assert.deepEqual([e.x,e.y],home);
   assert.equal(JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]),marks);
   close(warning.timer,warning.total-.1,kind+' warning advances');
-  close(e.cd,0,'basic does not own the action clock during a warning');
+  close(e.cd,.5,'basic does not own the action clock during a warning');
   if (kind!=='boss') close(e.specialCd,oldSpecial-.1,'special clock advances independently');
   const after=g.targetHp(g.hero);
   tick();
@@ -230,13 +229,11 @@ for (const [kind, attrs] of [
   if (kind==='boss') {
     while(e.telegraph===warning && g.s.time<32) tick();
     assert.notEqual(e.telegraph,warning);
-    assert.equal(e.basicDue,false,'the fourth special already included a basic');
+    assert(e.basicCd > 0,'special release preserves unfinished basic recovery');
     close(e.cd,warning.recovery*R.bossCadence.specialRecoveryMultiplier,'special recovery');
   } else {
     assert(g.interruptEnemyAction(e,warning));
-    assert(g.basicStillRecovering(e),'interruption cannot give a free second basic');
-    g.clearEncounterState(e);
-    assert(!g.basicStillRecovering(e));
+    assert(e.basicCd > 0,'interruption cannot give a free second basic');
   }
   console.log('PASS concurrent basic and locked warning',kind);
 }
@@ -262,4 +259,33 @@ for (const [kind, attrs] of [
   const hp=g.targetHp(g.hero);
   g.updateEnemies(.05);
   assert.equal(g.targetHp(g.hero),hp,'ordinary ringleaders still commit to preparation');
+}
+
+// Both clocks may mature on the same tick, including the fourth special.
+{
+  const {g,e} = scene({type:'boss',family:'crypt'});
+  e.attackIndex=3;
+  assert(g.startAttack(e,g.hero,0));
+  e.telegraph.timer=.04;
+  e.basicCd=.04;
+  const events=[];
+  for (const method of ['enemyStartBasic','resolveAttack']) {
+    const original=g[method];
+    g[method]=function(actor,...args) {
+      if (actor===e) events.push(method);
+      return original.call(this,actor,...args);
+    };
+  }
+  g.updateEnemies(.05);
+  assert.deepEqual(events,['enemyStartBasic','resolveAttack']);
+  close(e.basicCd,.75,'normal basic interval');
+  assert(e.cd>0 && e.cd<e.basicCd);
+  e.basicCd=.04;
+  e.cd=.5;
+  g.updateEnemies(.05);
+  assert.equal(events.filter(x=>x==='enemyStartBasic').length,2);
+  close(e.cd,.45,'basic leaves special recovery intact');
+  e.cd=0;
+  g.updateEnemies(.05);
+  assert(e.telegraph && e.basicCd>0,'next special can start during basic recovery');
 }

@@ -7207,7 +7207,6 @@
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
     basicCooldown: nonHeroMeleeSeconds,
-    skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
   };

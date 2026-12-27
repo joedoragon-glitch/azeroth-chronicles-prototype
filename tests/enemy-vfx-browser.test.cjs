@@ -280,7 +280,7 @@ fs.mkdirSync(out, { recursive: true });
                 y: 1700,
                 ranged: false,
                 hybrid: false,
-                basicDue: true,
+                basicCd: 0,
                 cd: 0,
                 specialCd: 999,
                 summonCd: 999,

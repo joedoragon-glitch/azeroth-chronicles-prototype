@@ -8,7 +8,6 @@
       returns = new WeakMap(),
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
       hybridSpacing = new WeakMap(),
-      castingBasics = new WeakMap(),
       leaderAuraFrames = new WeakMap();
     const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
@@ -550,7 +549,6 @@
         }
         this._masonCrew?.delete(e);
         this.clearMageSuppression(e);
-        castingBasics.delete(e);
         mobility.delete(e);
         returns.delete(e);
         this.clearWeaken(e);
@@ -1224,7 +1222,7 @@
         if (!(state?.remaining > 0)) {
           // Only during recovery and close pressure. A hybrid whose melee
           // basic is ready should commit, not perpetually refuse engagement.
-          if (e.cd <= 0 || gap > switchRange ||
+          if (!(e[this.enemyBasicClock(e)] > 0) || gap > switchRange ||
               (state?.readyAt || 0) > now) return false;
           state = {
             targetId: key,
@@ -1291,8 +1289,7 @@
             skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
           else if (
             e.type === 'boss' &&
-            gap < R.bossCadence.specialRange &&
-            (!e.basicDue || gap > 200)
+            gap < R.bossCadence.specialRange
           )
             skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
@@ -1314,7 +1311,7 @@
             gap <= this.enemyHybridMeleeRange(e)
           );
         if (
-          e.cd > 0 || this.basicStillRecovering(e) ||
+          e[this.enemyBasicClock(e)] > 0 ||
           gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
           !(ranged ? this.enemyRangedLine(e, target) : visible)
         )
@@ -1452,34 +1449,18 @@
         }
         return receipt;
       }
-      // The normal action clock also schedules boss specials. A basic during
-      // preparation must neither reset that clock nor lose its own recovery
-      // when the special resolves, is interrupted or advances to another stage.
-      tickCastingBasic(e, elapsed) {
-        const state = castingBasics.get(e);
-        if (state) state.remaining = Math.max(0, state.remaining - elapsed);
+      // Leaders have a dedicated basic clock. Other enemies keep their normal action clock.
+      enemyBasicClock(e) {
+        return e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain ? 'basicCd' : 'cd';
       }
-      basicStillRecovering(e) {
-        return castingBasics.get(e)?.remaining > 1e-8;
-      }
-      bossBasicDue(e) {
-        return e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0 &&
-          castingBasics.get(e)?.rotation !== e.attackIndex;
-      }
-      basicDuringWarning(e, target) {
-        if (e.cd > 0 || this.basicStillRecovering(e) || e.motion || e.rangedAim ||
-            e.hpTarget === 0 || !(target?.hp > 0) || target.hpTarget === 0 ||
-            this.concussionActive(e)) return;
-        const gap = dist(e,target);
+      leaderAutoAttack(e, target) {
+        if (e.rangedAim || e.hpTarget === 0 || !(target?.hp > 0) ||
+            target.hpTarget === 0 || this.concussionActive(e)) return;
+        const gap = dist(e, target);
         const ranged = this.enemyRanged(e) && !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
         if (gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
-            !(ranged ? this.enemyRangedLine(e,target) : this.line(e,target))) return;
-        const actionClock = e.cd, warning = e.telegraph;
-        this.enemyStartBasic(e,target,ranged);
-        // Contact can end the encounter. Never restore a pre-reset clock.
-        if (e.telegraph !== warning) return;
-        castingBasics.set(e, { remaining:e.cd, rotation:e.attackIndex });
-        e.cd = actionClock;
+            !(ranged ? this.enemyRangedLine(e, target) : this.line(e, target))) return;
+        this.enemyStartBasic(e, target, ranged);
       }
       enemyStartBasic(e, target, ranged) {
         if (target.hpTarget === 0) return false;
@@ -1487,7 +1468,8 @@
         if (ranged) {
           this.releaseEnemyRangedBasic(e, target, nightTempo);
         } else {
-          e.cd =
+          const clock = this.enemyBasicClock(e);
+          e[clock] =
             (R.balance.enemyMeleeBasicInterval *
               (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
               (e.captainAttackRate || 1) *
@@ -1496,7 +1478,7 @@
           // Only a basic recovery is shortened; authored special timers
           // are not multiplied. The next release samples current leadership.
           const aura = this.enemyLeaderAuraBonuses(e);
-          e.cd /= 1 + aura.basicFrequencyPercent;
+          e[clock] /= 1 + aura.basicFrequencyPercent;
           const criticalReceipt = this.worldCriticalRelease(e, 'melee', undefined, aura.criticalChancePoints);
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {
@@ -1530,7 +1512,6 @@
             });
           if (e.form === 'ringleader') e.pursuitBurstUsed = false;
         }
-        e.basicDue = false;
       }
       bossCenteredReach(e, plan) {
         const shape = R.bossAreaGeometry;
@@ -3211,8 +3192,6 @@
                 ? { family: e.family, anonymousCast: true }
                 : { family: e.family },
             );
-          else if (!a.rogueMove)
-            e.basicDue = this.bossBasicDue(e);
         }
       }
     }
