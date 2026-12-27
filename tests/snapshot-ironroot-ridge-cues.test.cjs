@@ -7,7 +7,7 @@ const ridge = C.data.bosses.find((boss) => boss.id === 'ridge');
 assert(ridge.attacks[1].includes('moving cargo'));
 assert(ridge.attacks[1].includes('lane'));
 assert(C.rules.attacks.ridge[1].cargo, 'Rolling Cargo remains a physical projectile');
-assert.equal(C.rules.attacks.ridge[1].warning, 1.5);
+assert.equal(C.rules.attacks.ridge[1].warning, 1.25);
 
 function renderWarning(ledgerOpen, rogueMove = false) {
   const operations = [];
@@ -23,7 +23,7 @@ function renderWarning(ledgerOpen, rogueMove = false) {
     family: 'ridge', type: 'boss', hp: 2400, ledgerOpen, x: 550, y: 430,
     telegraph: {
       name: rogueMove ? 'Stone Feint' : 'Rolling Cargo',
-      kind: 'line', timer: 0.6, total: 1.5, index: 1,
+      kind: 'line', timer: 0.6, total: 1.25, index: 1,
       angle: 0, x: 700, y: 430, fromX: 550, fromY: 430,
       radius: 90, rogueMove,
     },

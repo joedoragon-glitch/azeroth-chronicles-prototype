@@ -1111,7 +1111,7 @@
         } else {
           b.phase = 'warn';
           b.beat = (b.beat + 1) % 8;
-          b.timer += 1.45;
+          b.timer += R.boardWarning;
         }
         b.timer = Math.max(0.05, b.timer);
       }
@@ -2011,7 +2011,7 @@
           const tuning = R.rematchAdaptation.field;
           for (const cast of [built.first, ...sequence]) {
             if (!cast || cast.anonymousCast || !(cast.total > 0)) continue;
-            const warning = Math.max(tuning.warningFloor, cast.total * tuning.warningScale);
+            const warning = R.rematchWarning(R.attacks[e.family][cast.index], cast.total, tuning);
             cast.total = warning;
             cast.timer = warning;
           }
@@ -2579,7 +2579,7 @@
           if (!e.board) {
             this.worldBossRelease(e, a);
             e.board = {
-              ...a.boardPlan, beat: 0, phase: 'warn', timer: 1.45,
+              ...a.boardPlan, beat: 0, phase: 'warn', timer: R.boardWarning,
               ...(a.criticalExecution ? { criticalExecution: a.criticalExecution } : {}),
             };
           }

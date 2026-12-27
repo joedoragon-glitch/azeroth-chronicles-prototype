@@ -1,5 +1,9 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Combat warning ceiling
+
+From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.
+
 ## Greenwood wall collision (#1040)
 
 Greenwood wall segments block sight and projectile paths within 11 units of their center line. This covers the gap between sight samples spaced up to 20 units apart. Walking clearance, wall art and hostile garrison firing privileges stay unchanged. A manual skill can still queue an approach without spending mana or starting recovery. Run `node tests/friendly-wall-release.test.cjs` for the Skeleton Watch wall and gate cases.
@@ -10,9 +14,9 @@ From dev.373 the Lifebuilder prefers the hero for his first special and every ot
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |
-| Setting Out | 1.55 s | 160% | Leave both gold strips before the stones rise. Go around either end. |
-| Double Refraction | 1.35 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus and pushes the victim up to 100 units away from the Lifebuilder. |
-| Perfect Cleavage | 1.65 s | 210% | Move into a gap between the three violet seams or leave the marked area. An unblocked hit roots the victim for 1.5 seconds. |
+| Setting Out | 1.25 s | 160% | Leave both gold strips before the stones rise. Go around either end. |
+| Double Refraction | 1.25 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus and pushes the victim up to 100 units away from the Lifebuilder. |
+| Perfect Cleavage | 1.25 s | 210% | Move into a gap between the three violet seams or leave the marked area. An unblocked hit roots the victim for 1.5 seconds. |
 
 The Lifebuilder can repeat any eligible special. He makes one weighted draw per selection using the actor he actually aims at, after target redirection. If a move is unavailable, the remaining moves retain their relative weights. High Polish keeps the same probabilities.
 
@@ -31,7 +35,7 @@ Line blocks still protect allies behind the blocker on impact. High Polish short
 
 ### Overtime / Horas extra
 
-At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.5-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
+At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.25-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
 
 At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, dying, summoned and site-bound units stay out. A cleared area produces an empty call. Ordinary respawns can answer later.
 

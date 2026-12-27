@@ -47,7 +47,7 @@ test('F02 sealed boss resets; ground blasts retain footprints and directed attac
  for(let i=0;i<10;i++){c.s.time+=.1;c.updateEnemies(.1);}
  assert(!e.aggro,'after retreat boss remains disengaged');
 });
-test('F03 TRUE crypt volleys stagger and family follow-ups retain full warnings',()=>{for(const [id,index]of [['crypt',1],['archive',1],['mine',1],['abyss',0]]){const c=fresh();c.enter(id);const e=c.bossEnemy(c.boss(id),'true',c.zone().enemies.find(u=>u.type==='boss').home);c.zone().enemies=[e];Object.assign(c.hero,c.safe(e.x+150,e.y));e.attackIndex=0;assert(c.startAttack(e,c.hero,index));if(id==='crypt'){c.resolveAttack(e);assert.deepEqual(c.s.projectiles.map(x=>x.delay),[0,.28,.56]);assert.equal(c.s.hazards.length,0);}else{assert(e.sequence.length);assert(e.sequence.every(a=>a.timer>=1.5));if(id==='abyss')assert(e.sequence.some(a=>a.kind==='circle'&&a.persistent));}}});
+test('F03 TRUE crypt volleys stagger and family follow-ups retain full warnings',()=>{for(const [id,index]of [['crypt',1],['archive',1],['mine',1],['abyss',0]]){const c=fresh();c.enter(id);const e=c.bossEnemy(c.boss(id),'true',c.zone().enemies.find(u=>u.type==='boss').home);c.zone().enemies=[e];Object.assign(c.hero,c.safe(e.x+150,e.y));e.attackIndex=0;assert(c.startAttack(e,c.hero,index));if(id==='crypt'){c.resolveAttack(e);assert.deepEqual(c.s.projectiles.map(x=>x.delay),[0,.28,.56]);assert.equal(c.s.hazards.length,0);}else{assert(e.sequence.length);assert(e.sequence.every(a=>a.timer===C.rules.warningLimit));if(id==='abyss')assert(e.sequence.some(a=>a.kind==='circle'&&a.persistent));}}});
 test('F04 rejects fractional equipment and missing pending records; historical victory maps reconstruct',()=>{const c=fresh('mage','nightmare');for(const mutate of [s=>s.hero.weapon=.5,s=>delete s.pending]){const s=c.snapshot();mutate(s);assert.throws(()=>C.restore(s));}const historical=c.snapshot();delete historical.victories;assert.deepEqual(C.restore(historical).s.victories,{});C.restore(c.snapshot());});
 test('F06 class skills retain frost, arrows, dedicated haste and class-specific ultimates',()=>{
  for(const cls of ['mage','ranger','paladin']){
@@ -579,14 +579,14 @@ test('F66 rogue binding warnings use their actual hit circle and respect cover',
  e.aggro=true;c.zone().enemies=[e];c.s.party=[];c.line=()=>true;c.tacticalRogueOutnumbered=()=>true;
  Object.assign(c.hero,{x:1490,y:1700,hp:1000,maxHp:1000,slow:0});
  assert(c.tacticalRogueMove(e,c.hero));const move=e.telegraph;
- assert(move.rogueSignature&&move.effect==='bind'&&move.total>=1.4);
+ assert(move.rogueSignature&&move.effect==='bind'&&move.total===C.rules.warningLimit);
  const hp=c.hero.hp;
  c.hero.x+=move.radius+30;c.tacticalResolveRogueMove(e,move);
  assert.equal(c.hero.hp,hp,'stepping outside the visible mark avoids the hit');
  c.hero.x=move.x;c.line=()=>false;c.tacticalResolveRogueMove(e,move);
  assert.equal(c.hero.hp,hp,'solid cover negates the mark');
  c.line=()=>true;c.tacticalResolveRogueMove(e,move);
- assert(c.hero.hp<hp&&c.hero.slow>0,'remaining inside the readable mark gets modest snare');
+ assert(c.targetHp(c.hero)<hp&&c.hero.dizzy>0,'remaining inside the readable mark gets modest snare');
 });
 test('F67 Thornfang scatter forces living attackers apart with transient terrain-safe movement',()=>{
  const c=fresh(),e=c.bossEnemy(c.boss('thorn'),'normal',{x:1200,y:1000}),

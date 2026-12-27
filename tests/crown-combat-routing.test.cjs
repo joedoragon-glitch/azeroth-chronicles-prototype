@@ -72,8 +72,8 @@ for (const dt of [0.05, 0.1]) {
   g.engage(boss);
   assert(g.tacticalRogueMove(boss, g.hero, true));
   const warning = boss.telegraph;
-  assert.equal(warning.total, 1.5);
-  const steps = Math.round(1.5 / dt);
+  assert.equal(warning.total, 1.25);
+  const steps = Math.ceil(warning.total / dt);
   for (let n = 1; n < steps; n++) {
     g.tick(dt, { x: 0, y: 0 });
     assert.equal(boss.telegraph, warning);

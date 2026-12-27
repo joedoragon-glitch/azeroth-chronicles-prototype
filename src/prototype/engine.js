@@ -5980,7 +5980,7 @@
         rematch = R.rematchAdaptation.captain[Math.min(2, e.rematchTier || 0)],
         baseWarning = anonymousCast ? 0.9 : plan.warning,
         attackWarning = baseWarning > 0
-          ? Math.max(R.rematchAdaptation.captainWarningFloor, baseWarning * rematch.warningScale)
+          ? R.rematchWarning(plan, baseWarning, { ...rematch, warningFloor: R.rematchAdaptation.captainWarningFloor })
           : 0,
         markHero =
           !target.shadowStep && plan.kind === 'circle' &&
@@ -9161,7 +9161,7 @@
           e.noProgress = 0;
           if (e.telegraph.masonCall) {
             const a = e.telegraph;
-            if (a.knocks < 3 && a.total - a.timer + 1e-8 >= .25 + a.knocks * .5)
+            if (a.knocks < 3 && a.total - a.timer + 1e-8 >= (a.knocks + .5) * a.total / 3)
               this.effects.push({type:'masonKnock', source:e.id, captain:e.captainProfile,
                 x:e.x, y:e.y, strike:++a.knocks});
             if (a.timer <= 1e-8) {
@@ -10009,7 +10009,7 @@
       return posts.map(({ x, y, kind, index, miniId }) => {
         const p = this.safe(x, y),
           cycleLength = tune?.cycle || 8,
-          warningTime = tune?.warning || 1.5,
+          warningTime = Math.min(R.warningLimit, tune?.warning ?? 1.5),
           activeTime = tune?.active || 0.6,
           offset = tune?.offset || 1.35,
           elapsed = z.clock + index * offset,

@@ -8747,7 +8747,30 @@
     // Older active Crypt warnings in v4 saves may lack the explicit reach.
     return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
   }
+  // The longest playable charge sets the ceiling for each individual warning.
+  // Keep the authored time for rematches: scale first, then cap, so an already
+  // short rematch does not get a second reduction.
+  const warningLimit = Math.max(chargedSkills.holdSeconds,
+    ...Object.values(chargedSkills.heroPreparation).flatMap(forms => Object.values(forms)));
+  const authoredWarnings = new WeakMap();
+  function capWarnings(group) {
+    for (const plan of Object.values(group)) {
+      if (!plan || typeof plan !== 'object' || authoredWarnings.has(plan)) continue;
+      if (plan.warning > warningLimit) {
+        authoredWarnings.set(plan, plan.warning);
+        plan.warning = warningLimit;
+      }
+      capWarnings(plan);
+    }
+  }
+  capWarnings({ attacks, roomCaptains, bossRecovery, rogueMoves, rogueRingleaderSignatures, rogueSignatures });
   const R = {
+    warningLimit,
+    boardWarning: Math.min(1.45, warningLimit),
+    rematchWarning(plan, seconds, tuning) {
+      const base = plan && seconds === plan.warning ? authoredWarnings.get(plan) ?? seconds : seconds;
+      return Math.min(warningLimit, Math.max(tuning.warningFloor, base * tuning.warningScale));
+    },
     volleyReach,
     meleeReachTuning,
     meleeReach,

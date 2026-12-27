@@ -283,7 +283,7 @@
   }
   // Three hammer blows tied to the live cast clock. No damaging floor marker.
   function overtimeHammer(ctx, p, a) {
-    const beat = ((a.total - a.timer) % .5) * 2;
+    const beat = ((a.total - a.timer) * 3 / a.total) % 1;
     const lift = Math.abs(Math.cos(beat * Math.PI));
     const x = p.x + 34, y = p.y - 4;
     ctx.save();
@@ -758,8 +758,8 @@
         // Rest begins exactly when the selected cells inflict their hit.
         // Remove the old red footprint immediately; an impact spark, not
         // another danger tile, communicates the already-resolved strike.
-        // Each Sentinel beat starts its own 1.45 s warning in sentinelUpdateBoard.
-        if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(boss.board.timer, 1.45);
+        // Each Sentinel beat starts its own warning in sentinelUpdateBoard.
+        if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(boss.board.timer, R.boardWarning);
         ctx.lineWidth = warning ? 2.2 : 1.1;
         ctx.strokeStyle = warning ? '#fff1a7' : '#8794a766';
         ctx.fillStyle = warning ? '#df795655' : '#536b8917';
