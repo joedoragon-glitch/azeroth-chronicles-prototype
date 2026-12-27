@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **502 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **503 Markdown documents indexed**.
 
 **Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
 
@@ -502,6 +502,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 
 - [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
 - [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help.
+- [Tutorial recovery and companion disclosure](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) — #1005 findings and controlled v5 checks, with the later #1035 Charm correction.
 - **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract, published implementation and outstanding playtest findings.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
 
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
