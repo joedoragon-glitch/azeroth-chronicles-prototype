@@ -7674,6 +7674,7 @@
           u.returning = 0;
           this.clearEncounterState(u);
           u.cd = 0.25;
+          delete z.packTimers[u.id];
           u.noProgress = 0;
         }
         this._tacticalCinderResponses.set(u.id, {
@@ -7823,6 +7824,7 @@
           u.motion = null;
           u.sequence = [];
           u.cd = 0.25;
+          delete z.packTimers[u.id];
           u.noProgress = 0;
           if (dist(u, e) <= R.tacticalFoundation.supportRadius && this.line(e, u))
             this.engage(u, true, false);
@@ -7924,7 +7926,7 @@
           u.frenzy = false;
           u.cd = 0.5;
           u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
-          if (u.pack) delete z.packTimers[u.pack];
+          if (u.pack) delete z.packTimers[u.id];
           if (dist(u, e) <= R.tacticalFoundation.supportRadius && this.line(e, u))
             this.engage(u, true, false);
           revived++;
@@ -9960,50 +9962,67 @@
       z.guardianReinforcementTimer = 0;
       this.say('Dungeon guardians reinforce their posts.');
     }
+    ordinaryRespawnPoint(e, z) {
+      // The authored home never moves. Sample a disc, with bounded work even
+      // when the hero, terrain or other residents obstruct the entire post.
+      const home = e.home, radius = this.actorRadius(e);
+      const spread = 150, clearance = 350;
+      if (dist(home, this.hero) < clearance - spread) return null;
+      const angle = this.random() * Math.PI * 2;
+      const offset = this.random();
+      for (let i = 0; i < 12; i++) {
+        const direction = angle + i * 2.399963229728653, // golden angle
+          distance = spread * Math.sqrt((offset + i * 5 / 12) % 1),
+          p = { x: home.x + distance * Math.cos(direction),
+            y: home.y + distance * Math.sin(direction) };
+        if (dist(p, this.hero) < clearance || this.blocked(p.x, p.y, z.id, radius)) continue;
+        if (z.enemies.some(u => u !== e && u.hp > 0 && dist(p, u) < radius + this.actorRadius(u)))
+          continue;
+        if (this.clearSegment(home, p, radius)) return p;
+      }
+      return null;
+    }
     updatePacks(dt) {
-      if (this.peace) return;
-      const z = this.zone();
-      for (const pack of new Set(z.enemies.filter((e) => e.pack && !e.guard).map((e) => e.pack))) {
-        const members = z.enemies.filter((e) => e.pack === pack);
-        if (
-          members.some((e) => e.hp > 0 && !e.surrendered) ||
-          members.some((e) =>
-            [this.hero, ...this.activeLivingParty()].some((u) =>
-              dist(e.home, u) < 350 || (e.surrendered && dist(e, u) < 750)),
-          )
-        ) {
-          delete z.packTimers[pack];
+      if (this.peace || this.s.mode === 'arena') return;
+      const z = this.zone(), timers = z.packTimers;
+      for (const e of z.enemies) {
+        if (!e.pack || e.type !== 'mob' || e.form !== 'normal' || e.guard || e.captain ||
+            e.roomCaptain || e.fieldCaptain || e.summon || e.developerSummon || e.nightOnly ||
+            e.reinforcement || e.arenaFixture) continue;
+        // Split legacy pack progress once, without sharing any future clocks.
+        if (timers[e.pack] != null) {
+          for (const u of z.enemies)
+            if (u.pack === e.pack && (u.hp <= 0 || u.surrendered))
+              timers[u.id] ??= Math.min(60, timers[e.pack]);
+          delete timers[e.pack];
+        }
+        if (e.hp > 0 && !e.surrendered) {
+          if (timers[e.id] != null) delete timers[e.id];
           continue;
         }
-        z.packTimers[pack] = (z.packTimers[pack] || 0) + dt;
-        if (z.packTimers[pack] >= 60 && !members.some(e => e.hpTarget != null)) {
-          for (const e of members) {
-            // The ordinary offscreen pack renewal represents a new encounter;
-            // the old surrender is never revoked while the party is nearby.
-            if (e.surrendered) {
-              delete e.surrendered;
-              e.neutral = false;
-            }
-            Object.assign(e, e.home);
-            e.hp = e.baseHp;
-            e.maxHp = e.baseHp;
-            e.deathPaid = false;
-            e.heroParticipated = false;
-            e.aggro = false;
-            if (e.captain || e.roomCaptain) {
-              e.captainPhase = false;
-              delete e.mohsTier;
-              e.captainPhaseMove = 1;
-              e.captainAttackRate = 1;
-              e.captainGuard = 0;
-              e.captainReflect = 0;
-              e.captainPursuit = 0;
-              e.captainOvertimeCd = 0;
-              e.specialCd = 1.25;
-            }
-          }
-          delete z.packTimers[pack];
+        const elapsed = (timers[e.id] || 0) + dt;
+        if (elapsed < 60 - 1e-9) {
+          timers[e.id] = elapsed;
+          continue;
         }
+        // Leave one second on this actor's clock for every blocked retry.
+        timers[e.id] = 59;
+        if (e.hpTarget != null || z.enemies.some(u => u.pack === e.pack && u.hp > 0 &&
+            !u.neutral && (u.aggro || u.hpTarget != null || this.tacticalRogueRegroup(u)))) continue;
+        // Keep the white flag visible until the party has left the surrendered
+        // actor. Ordinary placement itself only measures the hero.
+        if (e.surrendered && (dist(e, this.hero) < 750 ||
+            this.activeLivingParty().some(u => dist(e, u) < 750))) continue;
+        const point = this.ordinaryRespawnPoint(e, z);
+        if (!point) continue;
+        delete timers[e.id];
+        delete e.surrendered;
+        e.neutral = false;
+        e.deathPaid = false;
+        e.path = [];
+        e.routeAge = 0;
+        Object.assign(e, point);
+        this.finishDisengage(e);
       }
     }
     traps() {

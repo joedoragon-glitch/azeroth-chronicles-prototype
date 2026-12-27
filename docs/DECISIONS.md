@@ -1,5 +1,13 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Ordinary monster returns · December 27, 2026
+
+Each defeated native ordinary pack member gets its own 60 seconds of active zone simulation. A quiet survivor no longer holds the others back. Active pack combat delays placement. A blocked monster retries once per simulation second without resetting its full cooldown.
+
+Each return samples up to 12 positions within 150 units of the original home, on clear ground reachable from that home. The hero must be at least 350 units from the chosen position. Companions and pets do not count toward that distance. The separate white-flag protection still keeps surrendered actors neutral within 750 units of the hero or active living party. They display a filled white flag in both renderers.
+
+The existing save timer dictionary now tracks individual enemy IDs. A pending legacy pack timer transfers its elapsed time to each defeated member. Home, identity, population, EXP and crown rules stay intact. This applies to ordinary packs in fields, forts and side interiors. Main dungeon reinforcements, captains, bosses, generated Ringleaders and summons retain separate rules.
+
 ## Treasury captain returns · December 27, 2026
 
 Joel reduced the hero exclusion radius from 700 to 500 units for all five Treasury captains to discourage camping without blocking returns from farther away. The Cinder Warlord follows the same 120-second Treasury rule, with no independent pack return. The Lifebuilder still surrenders permanently. See [Treasury recovery](TREASURY_DEATH_RECOVERY_DEV128.md).

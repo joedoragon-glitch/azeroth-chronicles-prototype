@@ -113,19 +113,19 @@ for(const flags of [{type:'boss'},{captain:true},{roomCaptain:true},{fieldCaptai
 // Test the actual shared paint call, including the neutral-only marker.
 {
   const e={id:'enemy-flag',hp:25,neutral:true,surrendered:true,x:100,y:100};
-  const strokes=[];
-  const ctx=new Proxy({strokeStyle:'',stroke(){strokes.push(this.strokeStyle)}},{
+  const fills=[];
+  const ctx=new Proxy({fillStyle:'',fill(){fills.push(this.fillStyle)}},{
     get(o,k){return k in o?o[k]:(()=>{});}
   });
   const game={hero:{x:10,y:10},s:{time:40},zoneId:'vale',
     zone:()=>({enemies:[e]}),activeLivingParty:()=>[],mageSilenceActive:()=>false};
   Presentation.statuses(ctx,p=>p,game,300,300);
-  assert(strokes.includes('#ffffff'),'white flag is painted on a living neutral');
-  strokes.length=0;
+  assert(fills.includes('#ffffff'),'white flag is painted on a living neutral');
+  fills.length=0;
   delete e.surrendered;
   game.rogueEnemySilenced=()=>false;game.rogueEnemyWithered=()=>false;
   Presentation.statuses(ctx,p=>p,game,300,300);
-  assert(!strokes.includes('#ffffff'),'ordinary neutral not falsely marked surrendered');
+  assert(!fills.includes('#ffffff'),'ordinary neutral not falsely marked surrendered');
 }
 // Generated elite cohort completes without losing a nearby living surrender.
 {
@@ -160,8 +160,8 @@ for(const flags of [{type:'boss'},{captain:true},{roomCaptain:true},{fieldCaptai
   assert(e.surrendered&&e.neutral,'no hostile revival within view');
   Object.assign(c.hero,{x:100,y:100});
   for(const u of c.s.party)Object.assign(u,{x:100,y:100});
-  z.packTimers[e.pack]=59.99;
-  c.updatePacks(.1);
+  z.props=[];
+  c.updatePacks(1);
   assert(!e.surrendered&&!e.neutral&&!e.deathPaid&&e.hp===e.baseHp,
     'normal offscreen renewal begins a new encounter');
 }

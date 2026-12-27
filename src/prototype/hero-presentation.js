@@ -308,16 +308,37 @@
     ctx.stroke();
     ctx.restore();
   }
+  function surrenderFlag(ctx, x, y) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, 10);
+    ctx.lineTo(-7, -9);
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = '#ebc58c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // A filled, rippling cloth stays legible on both snow and dark ground.
+    ctx.beginPath();
+    ctx.moveTo(-6, -8);
+    ctx.bezierCurveTo(0, -12, 3, -4, 10, -8);
+    ctx.lineTo(10, 2);
+    ctx.bezierCurveTo(3, 6, 0, -2, -6, 2);
+    ctx.closePath();
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+  }
   function glyph(ctx, x, y, motif, size = 10) {
     if (motif === 'silence') return silenceMark(ctx, x, y, size);
     ctx.beginPath();
-    if (motif === 'white-flag') {
-      ctx.moveTo(x - size, y + size * 1.3);
-      ctx.lineTo(x - size, y - size);
-      ctx.lineTo(x + size * 1.2, y - size);
-      ctx.lineTo(x + size * 1.2, y + size * 0.25);
-      ctx.lineTo(x - size, y + size * 0.25);
-    } else if (motif === 'vault') {
+    if (motif === 'vault') {
       for (const side of [-1, 1]) {
         ctx.moveTo(x + size * side * 0.8, y + size * 0.8);
         ctx.quadraticCurveTo(x + size * side, y - size * 0.55, x, y - size);
@@ -2923,6 +2944,10 @@
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
+        if (motif === 'white-flag') {
+          surrenderFlag(ctx, x, y);
+          continue;
+        }
         if (motif === 'silence') {
           silenceMark(ctx, x, y, 5);
           continue;

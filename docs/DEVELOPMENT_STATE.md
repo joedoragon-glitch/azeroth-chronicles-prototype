@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.386 -->
-**Current code/build version:** `0.9.1+snapshot.dev.386` — Treasury captain respawn candidate. The Cinder Warlord now uses only Treasury recovery. All five captains require 120 simulation seconds and at least 500 units of hero clearance.
+**Current code/build version:** `0.9.1+snapshot.dev.386` — Ordinary monster and Treasury captain respawn candidate. [Ordinary returns](DECISIONS.md#ordinary-monster-returns--december-27-2026) use independent 60-second timers, randomized positions and 350-unit hero clearance. The Cinder Warlord now uses only Treasury recovery. All five captains require 120 simulation seconds and at least 500 units of hero clearance.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
