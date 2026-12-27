@@ -10005,8 +10005,8 @@
           timers[e.id] = elapsed;
           continue;
         }
-        // Leave one second on this actor's clock for every blocked retry.
-        timers[e.id] = 59;
+        // Retry blocked ordinary returns after 0.25 simulation seconds.
+        timers[e.id] = 60 - 0.25;
         if (e.hpTarget != null || z.enemies.some(u => u.pack === e.pack && u.hp > 0 &&
             !u.neutral && (u.aggro || u.hpTarget != null || this.tacticalRogueRegroup(u)))) continue;
         // Keep the white flag visible until the party has left the surrendered

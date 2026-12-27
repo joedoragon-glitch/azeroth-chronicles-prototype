@@ -2,7 +2,7 @@
 
 ## Ordinary monster returns · December 27, 2026
 
-Each defeated native ordinary pack member gets its own 60 seconds of active zone simulation. A quiet survivor no longer holds the others back. Active pack combat delays placement. A blocked monster retries once per simulation second without resetting its full cooldown.
+Each defeated native ordinary pack member gets its own 60 seconds of active zone simulation. A quiet survivor no longer holds the others back. Active pack combat delays placement. A blocked monster retries every 0.25 simulation seconds without resetting its full cooldown.
 
 Each return samples up to 12 positions within 150 units of the original home, on clear ground reachable from that home. The hero must be at least 350 units from the chosen position. Companions and pets do not count toward that distance. The separate white-flag protection still keeps surrendered actors neutral within 750 units of the hero or active living party. They display a filled white flag in both renderers.
 

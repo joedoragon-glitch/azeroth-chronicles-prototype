@@ -31,7 +31,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   g.updatePacks(20);
   assert.equal(b.hp, 0);
   survivor.aggro = false;
-  g.updatePacks(.99);
+  g.updatePacks(.24);
   assert.equal(b.hp, 0);
   g.updatePacks(.01);
   assert(b.hp > 0);
@@ -60,13 +60,14 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   g.ordinaryRespawnPoint = (...args) => { calls++; return place(...args); };
   Object.assign(g.hero, home);
   for (let frame = 0; frame < 62 * 60; frame++) g.updatePacks(1 / 60);
-  assert.equal(calls, 3);
+  assert.equal(calls, 9); // At 60 seconds, then four retries per second.
   assert.equal(e.hp, 0);
   Object.assign(g.hero, { x: 120, y: 140 });
   Object.assign(g.s.party[0], home);
   const clear = g.clearSegment;
   g.clearSegment = () => false;
-  g.updatePacks(1);
+  g.updatePacks(.25);
+  assert.equal(calls, 10);
   assert.equal(e.hp, 0);
   g.clearSegment = clear;
   const positions = new Set();
@@ -74,7 +75,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   g.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let n = 0; n < 12; n++) {
     if (n) defeat(g, e);
-    g.updatePacks(n ? 60 : 1);
+    g.updatePacks(n ? 60 : .25);
     assert(e.hp > 0);
     assert.deepEqual(e.home, home);
     assert(distance(e, home) <= 150 && distance(e, g.hero) >= 350);
@@ -83,6 +84,20 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     positions.add(e.x);
   }
   assert(positions.size > 1);
+}
+
+{
+  const g = fresh(), [e] = pack(g);
+  defeat(g, e);
+  Object.assign(g.hero, e.home);
+  g.updatePacks(60);
+  g.updatePacks(.10);
+  const restored = Campaign.restore(g.snapshot(), () => .37);
+  Object.assign(restored.hero, { x: 120, y: 140 });
+  restored.updatePacks(.14);
+  assert.equal(pack(restored)[0].hp, 0, 'reload preserves the remaining retry delay');
+  restored.updatePacks(.01);
+  assert(pack(restored)[0].hp > 0, 'blocked return succeeds at 0.25 seconds across reload');
 }
 
 {
