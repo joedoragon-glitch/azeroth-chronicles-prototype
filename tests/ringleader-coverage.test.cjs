@@ -1,29 +1,28 @@
 'use strict';
 const assert=require('node:assert/strict'),Campaign=require('../src/prototype/engine');
-{
- const c=new Campaign('normal','paladin',()=>.9);
- const mob=c.zone().enemies.find(e=>e.species==='goblin'&&!e.guard);
- c.streak(mob);c.streak(mob);
- assert.equal(c.s.streak.count,0);
- assert(!c.s.pending.goblin && !c.effects.some(e=>e.type==='eliteWarning'));
- c.xp(c.xpRequired());
- assert.equal(c.hero.level,2);
- c.streak(mob);
- assert(!c.s.pending.goblin);
- c.streak(mob);
- assert.equal(c.s.pending.goblin.count,1);
- // A wave already queued in a previous build waits without losing its delay.
- const old=new Campaign('normal','paladin',()=>.9);
- old.s.pending.goblin=structuredClone(c.s.pending.goblin);
- const restored=Campaign.restore(old.snapshot());
- restored.updateElites(5);
- assert.equal(restored.s.pending.goblin.delay,2);
- assert(!restored.zone().enemies.some(e=>e.form==='ringleader'));
- restored.xp(restored.xpRequired());
- restored.updateElites(2.1);
- assert.equal(restored.zone().enemies.filter(e=>e.form==='ringleader').length,1);
- console.log('PASS level-one suppression, level-two streaks and older pending waves');
+for(const level of [1,2]){
+ for(const [roll,count] of [[.499,2],[.5,1]]){
+  const c=new Campaign('normal','paladin',()=>roll);
+  if(level===2)c.xp(c.xpRequired());
+  const pair=c.zone().enemies.filter(e=>e.species==='goblin'&&!e.guard).slice(0,2);
+  for(const [i,e] of pair.entries()){
+   e.hp=0;e.heroParticipated=true;c.kill(e);
+   assert.equal(c.hero.level,level);
+   assert.equal(c.effects.filter(effect=>effect.type==='eliteWarning').length,i);
+   if(!i)assert(!c.s.pending.goblin);
+  }
+  assert.equal(c.s.pending.goblin.count,count);
+  c.updateElites(.5);
+  const restored=Campaign.restore(c.snapshot(),()=>roll);
+  assert.equal(restored.s.pending.goblin.delay,1.5);
+  const leaders=()=>restored.zone().enemies.filter(e=>e.form==='ringleader');
+  restored.updateElites(1.4);
+  assert.equal(leaders().length,0);
+  restored.updateElites(.11);
+  assert.equal(leaders().length,count);
+ }
 }
+console.log('PASS matching level-one and level-two waves, warnings and saved timers');
 const zones=[...Campaign.data.regions.map(r=>r.id),...Campaign.dungeonIds];
 let cases=0;
 for(const zone of zones){
