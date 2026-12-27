@@ -8870,7 +8870,7 @@
         if (!game.interact(n)) return;
         save();
       }
-      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const guards = game.localGuardCount(n);
       const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
       openMenu(Campaign.rules.questCards[note.quest].title[i], warning + note.body[i], []);
       return;
@@ -8886,7 +8886,7 @@
       }
       const text = reading.body[es ? 1 : 0];
       const title = n.id === 'bridge-north' ? (es ? 'Piedras a juego' : 'Matched stones') : n.name;
-      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const guards = game.localGuardCount(n);
       const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
       const details = n.id === 'bridge-north'
         ? [action(es ? 'Sobre el puente' : 'About the bridge', () => openMenu(n.name, es ? 'Los carros de los goblins y las cuadrillas de esqueletos cruzan por aquí. El encargado del camino acepta coronas acuñadas en Ironroot para pagar la madera y las reparaciones.' : Campaign.rules.crownPeaceLinks.vale['bridge-north'], [], () => interact(n)))] : [];

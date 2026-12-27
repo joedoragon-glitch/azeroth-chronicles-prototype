@@ -1331,9 +1331,15 @@
       if (prose)
         this.notice(prose, 8, '', 'narration', { scope: 'region', region: this.definition().id });
     }
+    localGuardCount(n, z = this.zone()) {
+      // Compound defenders retain their original landmark tags. The northern
+      // Ash Beast patrol also kept the barracks tag after its authored move.
+      return z.enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral && !e.mini &&
+        !(e.pack === 'crown-pack-4' && n.id === 'crown-barracks' && e.home?.y < 600)).length;
+    }
     siteDescription(n) {
       const z = this.zone(),
-        guards = z.enemies.filter((e) => e.site === n.id && e.hp > 0 && !e.neutral).length,
+        guards = this.localGuardCount(n, z),
         parts = [];
       if (z.id === 'highlands' && R.ironrootLore?.[n.id]) parts.push(R.ironrootLore[n.id]);
       const crownLink = R.crownPeaceLinks?.[z.id]?.[n.id];
@@ -1424,7 +1430,7 @@
           guards
             ? 'Local patrol: ' +
                 guards +
-                ' guards alive. Patrols return after the whole party leaves.'
+                ' guards alive.'
             : 'No local guards remain.',
         );
       else parts.push('The war is over; this place is safe.');

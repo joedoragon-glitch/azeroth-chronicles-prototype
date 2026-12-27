@@ -1031,6 +1031,33 @@
   }
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
+    if (z.id === 'march' && z.watchhousePondVersion === 2 && z.regionalWorks) {
+      // The pond pass moved the door but left its two residents at the old shore.
+      const watch = z.npcs.find(n => n.id === 'watch');
+      if (watch && watch.x === 1450 && watch.y === 878) {
+        const posts = [[-100,122],[100,122],[-150,72],[150,72],[-100,-78],[-150,-78]]
+          .map(([dx,dy]) => ({ x: watch.x + dx, y: watch.y + dy }))
+          .filter(p => !game.blocked(p.x, p.y, z.id, 22) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x, p.y-b.y) < (b.r || 32) + 22) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x, p.y-e.home.y) < 45));
+        for (const e of z.enemies) {
+          if (e.site !== 'watch' || e.pack !== 'march-pack-2' || e.guard || e.mini ||
+              e.summon || e.form !== 'normal' || !e.home ||
+              Math.hypot(e.home.x-2600, e.home.y-1720) > 180) continue;
+          const post = posts.shift();
+          if (!post) break;
+          const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro &&
+            !e.motion && !e.telegraph && !e.returning && Math.hypot(e.x-e.home.x, e.y-e.home.y) < 1;
+          e.home = post;
+          if (idle) {
+            Object.assign(e, post);
+            delete e.path;
+            delete e.idleWanderTarget;
+          }
+        }
+        z.watchhousePondVersion = 3;
+      }
+    }
     openCrownSites(z, game);
     // The shared bunk artwork is a furnished bed. Leave field bedrolls,
     // shelters, den bedding and every interior furnishing alone.
@@ -1067,7 +1094,7 @@
   }
   function finishRegionalWorks(z, game) {
     finishWatchhouse(z, game);
-    if (z.id === 'march' && z.watchhousePondVersion !== 2) {
+    if (z.id === 'march' && (z.watchhousePondVersion ?? 0) < 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
       if (watch) {
         Object.assign(watch, { x: 1450, y: 878 });

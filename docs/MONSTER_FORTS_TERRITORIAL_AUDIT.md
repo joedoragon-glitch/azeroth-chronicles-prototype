@@ -6,6 +6,27 @@ The [field formation candidate](DECISIONS.md#field-formations--december-27-2026)
 
 Use the assembled map for access checks. The [Winter Estate](GREENWOOD_COMPOUND_RELOCATION_20261221.md) replaced Skeleton Watch. Lantern Shore, Ogre Hearth and the Ash Beast roost have open layouts. The Wolf hunting ground is at (480, 1010). The fort and courtyard tests cover all 13 sites. Current snapshot fixtures with older layouts do not establish real v4 save compatibility.
 
+## Patrol homes after relocation · dev.388 candidate
+
+Read the final map after regional layout passes. A home is the base for a return, even when the monster has wandered elsewhere. Classify by compound and stronghold first. An inherited landmark ID alone does not establish a current assignment.
+
+| Region | Stronghold packs | Named patrols | Independent patrols | Exterior guardian pairs |
+|---|---:|---:|---:|---:|
+| Greenwood | 2 | 3 | 5 | 2 |
+| Flooded Marches | 2 | 1 | 9 | 3 |
+| Ironroot | 2 | 1 | 7 | 4 |
+| Ashen Frontier | 2 | 1 | 9 | 5 |
+| Dark Crown | 3 | 2 | 8 | 6 |
+| Total | 11 | 8 | 38 | 20 |
+
+One of 19 ordinary groups with an assigned site was displaced. The Drowned Watchhouse moved from (2600, 1720) to (1450, 878). Its two Mirelings now live at (1350, 1000) and (1550, 1000). On older layouts the one-time repair checks the original post, preserves combat and independent death clocks, and tries alternate posts around construction. If all safe posts are taken the remaining old home is preserved. An existing northern Reed Beast patrol also responds at the door. Track overlap separately in #1054.
+
+The five Ash Beasts of Crown patrol 4 were explicitly stationed north in the regional art pass. Keep those posts. Exclude them and the 36 compound guardians with inherited landmark tags from unrelated local counts. The four actual barracks guards remain. No groups are added or removed.
+
+All 40 exterior guardians belong to an existing clearance objective. Greenwood uses Scornfang’s Treasury yard despite the old field-thorn identifier. Before assigning a genuinely displaced guard, check regional dungeon and Treasury approaches and existing occupants. Moving a still-linked defender can block clearance at its former compound. The Frontier uses a roaming Treasury captain.
+
+Run `node tests/field-patrol-homes.test.cjs` with the fort and courtyard checks. Measured distance limits in this test describe the current layouts. They set no combat or respawn ranges.
+
 ## Historical audit
 
 The October placements, saved layouts and November tribute proposal below describe earlier checkpoints. See [current tribute rules](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) for subsequent changes.
