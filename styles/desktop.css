@@ -412,15 +412,7 @@ body[data-experience='desktop'] #phone-skill-description {
   body[data-experience='desktop'] #skills > button[data-skill-form] { font-size: 9px; }
 }
 
-/* The passive step sits outside the panel. Retain scrolling on short windows. */
-@media (min-height: 360px) {
-  body[data-experience='desktop'] #hud:has(> #quest-step:not([hidden])) {
-    overflow: visible;
-  }
-}
-@media (max-height: 359px) {
-  body[data-experience='desktop'] #quest-step {
-    position: static;
-    grid-column: 1 / -1;
-  }
+/* Let the passive step extend below the panel without adding a scrollbar. */
+body[data-experience='desktop'] #hud:has(> #quest-step:not([hidden])) {
+  overflow: visible;
 }
