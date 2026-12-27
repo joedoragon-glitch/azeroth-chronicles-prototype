@@ -572,12 +572,12 @@
         const next = trip.path[0], before = dist(h, next);
         const speed = this.heroMoveSpeed() * this.hasteMovementFactor() *
           this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h);
-        if (dt <= 0 || speed <= 0 || (this._shadowPins && this.shadowPinned(h))) return;
+        if (dt <= 0 || speed <= 0 || this.masonRooted(h) || (this._shadowPins && this.shadowPinned(h))) return;
         // move checks the actual step. Only a stalled step needs a new plan.
-        this.move(h, next, speed, dt, trip.path.length === 1 ? 20 : 0);
+        const moved = this.walkLeg(h, next, speed, dt, trip.path.length === 1 ? 20 : 0);
         if (dist(h, order) <= 25) h.order = null;
         else if (dist(h, next) < 1 && trip.path.length > 1) trip.path.shift();
-        else if (dist(h, next) >= before) {
+        else if (dist(h, next) >= before && !(moved && this._stoneTurns?.has(h))) {
           if (++trip.attempts > 1) return blocked();
           trip.path = null;
         }
@@ -888,7 +888,7 @@
           }
           companionTrips.delete(u);
           u.path = [];
-          return this.move(u, target, speed, dt, stop);
+          return this.walkLeg(u, target, speed, dt, stop);
         }
         let trip = companionTrips.get(u);
         if (
@@ -965,7 +965,7 @@
           return false;
         }
         unsupportedPursuits.delete(u);
-        const moved = this.move(u, trip.path[0], speed, dt);
+        const moved = this.walkLeg(u, trip.path[0], speed, dt);
         if (dist(u, trip.path[0]) < 1) trip.path.shift();
         return moved;
       }
@@ -1711,27 +1711,150 @@
         const primary = search([starts[0]], [ends[0]]);
         return primary.length ? primary : search(starts, ends);
       }
+      masonRooted(u) {
+        const root = this._masonRoots?.get(u);
+        return !!root && root.until > this.s.time && root.zone === this.zoneId &&
+          root.source.hp > 0 && !root.source.returning && !root.source.neutral && !this.peace;
+      }
+      // Movement only. Sight, projectile traces and the permanent terrain mesh stay unchanged.
+      raiseBarricades(e, a) {
+        const actors = [this.hero, ...this.s.party, ...this.zone().enemies, ...this.zone().npcs]
+          .filter(u => u.hp !== 0);
+        const rows = [];
+        for (const l of a.arenaLines) {
+          const length = Math.hypot(l.x-l.fromX, l.y-l.fromY);
+          const ux = (l.x-l.fromX)/length, uy = (l.y-l.fromY)/length;
+          const point = d => ({ x:l.fromX+ux*d, y:l.fromY+uy*d });
+          // Keep the longest clear run. Reserve room for an actor to round either end.
+          let start = 0, best = 0, count = 0;
+          for (let i=0; i<8; i++) {
+            const p = point(12+i*24);
+            if (this.blocked(p.x,p.y,this.zoneId,58) || this.barricadeCrossing(p,p,40) ||
+                actors.some(u => Math.abs((u.x-p.x)*ux+(u.y-p.y)*uy) < 24 &&
+                  Math.abs((u.y-p.y)*ux-(u.x-p.x)*uy) < 22)) {
+              start = i+1;
+            } else if (i+1-start > count) {
+              best = start;
+              count = i+1-start;
+            }
+          }
+          if (!count) continue;
+          const from = point(best*24), end = point((best+count)*24);
+          rows.push({ fromX:from.x, fromY:from.y, ...end, ux, uy, length:count*24, halfWidth:10 });
+        }
+        if (!rows.length) return;
+        this._hasBarricades = true;
+        this.s.hazards.push({ kind:'paving', sourceId:e.id, x:a.x, y:a.y,
+          index:0, life:3, arenaLines:rows });
+      }
+      // Clip the whole step against each expanded stone rectangle, including fast dashes.
+      barricadeCrossing(a,b,pad=10) {
+        if (!this._hasBarricades) return false;
+        let active = false;
+        for (const h of this.s.hazards) {
+          if (h.kind !== 'paving') continue;
+          active = true;
+          for (const row of h.arenaLines) {
+            const {fromX,fromY,ux,uy,length,halfWidth} = row;
+            const x = a.x-fromX, y = a.y-fromY, dx = b.x-a.x, dy = b.y-a.y;
+            const along = x*ux+y*uy, across = y*ux-x*uy;
+            const width = halfWidth+pad;
+            // A scripted relocation inside a row must always have a way out.
+            if (along > -pad && along < length+pad && Math.abs(across) < width) {
+              if (a === b || pad !== 10) return true;
+              continue;
+            }
+            let first = 0, last = 1;
+            const clip = (p,v,min,max) => {
+              if (Math.abs(v)<1e-9) return p >= min && p <= max;
+              const t = (min-p)/v, u = (max-p)/v;
+              first = Math.max(first, Math.min(t,u));
+              last = Math.min(last, Math.max(t,u));
+              return first <= last;
+            };
+            if (clip(along,dx*ux+dy*uy,-pad,length+pad) &&
+                clip(across,dy*ux-dx*uy,-width,width)) return true;
+          }
+        }
+        this._hasBarricades = active;
+        return false;
+      }
+      // Route only blocked walking orders. Reuse the next corner until it is reached
+      // or a direct step is available. Forced motion and manual input never auto-steer.
+      walkLeg(u, goal, speed, dt, stop=0) {
+        if (!this._hasBarricades) return this.move(u,goal,speed,dt,stop);
+        if (this.masonRooted(u)) return false;
+        if (dist(u,goal) <= stop) return true;
+        if (!this.barricadeCrossing(u,goal)) {
+          this._stoneTurns?.delete(u);
+          return this.move(u,goal,speed,dt,stop);
+        }
+        if (this.barricadeCrossing(goal,goal)) return this.move(u,goal,speed,dt,stop);
+        this._stoneTurns ||= new WeakMap();
+        const turn = this._stoneTurns.get(u);
+        if (turn && dist(turn.goal,goal)<24) {
+          if (turn.retry > this.s.time) return false;
+          const path = turn.path;
+          while (path.length && dist(u,path[0].point)<=0.5) path.shift();
+          if (path.length && this.s.hazards.includes(path[0].wall) &&
+              !this.barricadeCrossing(u,path[0].point) && this.move(u,path[0].point,speed,dt))
+            return true;
+        }
+        // Side midpoints allow a straight approach through a narrow gate. Search only the local bypasses.
+        const nodes = [{ point:u, cost:0 }, { point:goal, cost:Infinity }];
+        for (const wall of this.s.hazards) if (wall.kind === 'paving') {
+          for (const r of wall.arenaLines) {
+            for (const t of [-15,r.length/2,r.length+15]) for (const side of [-25,25]) {
+              const point = { x:r.fromX+r.ux*t-r.uy*side, y:r.fromY+r.uy*t+r.ux*side };
+              nodes.push({ point, wall, cost:Infinity });
+            }
+          }
+        }
+        for (;;) {
+          let next = null;
+          for (const node of nodes)
+            if (!node.done && node.cost < (next?.cost ?? Infinity)) next = node;
+          if (!next || next === nodes[1]) {
+            const path = [];
+            for (let n=next?.previous; n?.wall; n=n.previous)
+              path.unshift({point:n.point, wall:n.wall});
+            this._stoneTurns.set(u,{path,goal:{x:goal.x,y:goal.y},retry:next ? 0 : this.s.time+0.25});
+            return !!path.length && this.move(u,path[0].point,speed,dt);
+          }
+          next.done = true;
+          for (const node of nodes) {
+            if (node.done) continue;
+            const cost = next.cost + dist(next.point,node.point);
+            if (cost >= node.cost || this.barricadeCrossing(next.point,node.point) ||
+                !this.clearSegment(next.point,node.point)) continue;
+            node.cost = cost;
+            node.previous = next;
+          }
+        }
+      }
       move(entity, target, speed, dt, stop = 0) {
-        if (this._shadowPins && this.shadowPinned(entity)) return false;
+        if (this.masonRooted(entity) || (this._shadowPins && this.shadowPinned(entity))) return false;
         const d = dist(entity, target);
         if (d <= stop) return true;
         const step = Math.min(d - stop, speed * dt),
           nx = entity.x + ((target.x - entity.x) / d) * step,
           ny = entity.y + ((target.y - entity.y) / d) * step;
-        if (this.clearSegment(entity, { x: nx, y: ny })) {
+        const clear = p => !this.barricadeCrossing(entity,p) &&
+          this.clearSegment(entity,p);
+        if (clear({ x: nx, y: ny })) {
           entity.x = nx;
           entity.y = ny;
           return true;
         }
         let moved = false;
-        if (this.clearSegment(entity, { x: nx, y: entity.y })) {
+        if (clear({ x: nx, y: entity.y })) {
           entity.x = nx;
           // Finish the slide on this axis. Joining both legs in one
           // captive step cuts the blocked corner at a bridge landing.
           if (entity.presentation === 'mobile-captive') return true;
           moved = true;
         }
-        if (this.clearSegment(entity, { x: entity.x, y: ny })) {
+        if (clear({ x: entity.x, y: ny })) {
           entity.y = ny;
           moved = true;
         }
@@ -2028,7 +2151,7 @@
             this.clearSegment(entity, target)) {
           entity.path = [];
           if (incremental) terrainTrips.delete(entity);
-          return this.move(entity, target, speed, dt, stop);
+          return this.walkLeg(entity, target, speed, dt, stop);
         }
         entity.routeAge = (entity.routeAge || 0) - dt;
         // The authored destination stays fixed throughout an intro retreat.
@@ -2112,7 +2235,7 @@
           // and invalidating its next legitimate route frontier.
           return !!((captainPatrol || supportApproach) && trip?.pending);
         }
-        const moved = this.move(entity, entity.path[0], speed, dt);
+        const moved = this.walkLeg(entity, entity.path[0], speed, dt);
         if (dist(entity, entity.path[0]) < 1) entity.path.shift();
         return moved;
       }

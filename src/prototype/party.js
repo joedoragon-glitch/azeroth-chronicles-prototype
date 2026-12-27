@@ -606,10 +606,7 @@
               width: R.combatGeometry.ringHalfWidth,
               source: a,
             });
-          } else if (a.kind === 'paving') {
-            const p = a.arenaLines[0];
-            line({ x: p.fromX, y: p.fromY }, p, p.halfWidth, a);
-          } else circle(a, a.radius);
+          } else if (a.kind !== 'paving') circle(a, a.radius);
         }
         for (const e of this.zone().enemies) {
           if (e.hp <= 0 || e.neutral || e.returning) continue;

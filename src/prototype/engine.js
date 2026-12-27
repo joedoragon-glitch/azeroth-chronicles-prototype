@@ -5883,9 +5883,13 @@
       const {x, y, angle} = a;
       const seam = (fromX, fromY, x, y, halfWidth) => ({fromX, fromY, x, y, halfWidth});
       if (a.index === 0) {
-        // One row of paving stones across the target. Step toward or away from the mason.
-        const dx = 94*Math.sin(angle), dy = 94*Math.cos(angle);
-        return [seam(x-dx,y+dy,x+dx,y-dy,34)];
+        // Freeze both rows at windup. Keep a walkable channel even at melee range.
+        const d = Math.hypot(x-a.fromX, y-a.fromY), c = Math.cos(angle), s = Math.sin(angle);
+        return [28, Math.max(94, d*0.7)].map((back, i) => {
+          const offset = i ? 36 : -36;
+          const cx = x-back*c-offset*s, cy = y-back*s+offset*c;
+          return seam(cx+96*s,cy-96*c,cx-96*s,cy+96*c,34);
+        });
       }
       if (a.index === 1)
         return [seam(a.fromX,a.fromY,x+55*Math.cos(angle),y+55*Math.sin(angle),22)];
