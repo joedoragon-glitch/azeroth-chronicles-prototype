@@ -6420,6 +6420,18 @@
         ranger: [1, 5, 3, 4, 4, 3],
         rogue: [4, 3, 3, 4, 5, 3],
       },
+      mire: {
+        paladin: [5, 2, 3, 3],
+        mage: [1, 3, 5, 3],
+        ranger: [1, 5, 4, 3],
+        rogue: [4, 2, 5, 3],
+      },
+      archive: {
+        paladin: [5, 2, 3, 3, 3],
+        mage: [1, 5, 4, 3, 5],
+        ranger: [1, 3, 5, 3, 2],
+        rogue: [4, 3, 4, 3, 4],
+      },
     },
   };
   const bossBehavior = {
@@ -6731,6 +6743,12 @@
       ],
     },
     'supply-march': {
+      targetWeights: {
+        paladin: [2, 5, 3],
+        mage: [3, 2, 4],
+        ranger: [4, 2, 3],
+        rogue: [2, 4, 5],
+      },
       mentor: 'mire',
       name: 'Direjaw',
       enduranceHp: 680,

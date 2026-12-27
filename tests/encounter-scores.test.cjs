@@ -92,3 +92,21 @@ if (!filter.length || filter.includes('thorn')) {
   e.anastylosisCd = 8;
   assert.equal(g.bossAttackWeights(e)[5],0);
 }
+if (!filter.length || filter.includes('archive')) {
+  // Same long lane, direct Mage cooldown pressure vs Ranger movement denial.
+  const e = scene('archive','normal','mage',370);
+  g.random = () => .94;
+  assert(g.startAttack(e,g.hero));
+  assert(e.telegraph.sabotage);
+  assert.equal(g.bossAttackWeights(e)[4],0);
+  const before = g.hero.cd.reduce((a,b) => a+b,0);
+  g.resolveAttack(e);
+  assert.equal(g.hero.cd.reduce((a,b) => a+b,0),before+3);
+  const croc = scene('mire','normal','ranger',370);
+  g.random = () => .35;
+  assert(g.startAttack(croc,g.hero));
+  assert(croc.telegraph.charge);
+  const caster = scene('mire','normal','mage',370);
+  assert(g.startAttack(caster,g.hero));
+  assert(caster.telegraph.persistent);
+}
