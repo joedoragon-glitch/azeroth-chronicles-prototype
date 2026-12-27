@@ -302,12 +302,20 @@ const server = http.createServer((req, res) => {
       requestLog.length = 0;
       const bootsBefore = await page.evaluate(() =>
         Number(sessionStorage.getItem('pwa-browser-boot-count') || 0));
-      await page.reload();
+      if (phone) {
+        // Exercise the foreground policy without navigating the old document.
+        await page.evaluate(() => {
+          Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+        });
+      } else await page.reload();
       // The new HTML/JS cannot be judged until the waiting worker activates
       // and the game performs its coherent second navigation.
       await page.waitForFunction((before) =>
-        Number(sessionStorage.getItem('pwa-browser-boot-count') || 0) >= before + 2,
-        bootsBefore, { timeout: 90000 });
+        Number(sessionStorage.getItem('pwa-browser-boot-count') || 0) >= before + 1,
+        bootsBefore + (phone ? 0 : 1), { timeout: 90000 });
       // Capture progress in the same ready document. A second page.evaluate
       // can land in the next navigation before its game scripts initialize.
       const releaseState = await waitForWorkerState(page, async () => {

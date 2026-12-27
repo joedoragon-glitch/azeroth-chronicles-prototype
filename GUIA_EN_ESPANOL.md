@@ -95,7 +95,7 @@ Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los
 - Si te ofrecen recuperar un punto de control, revísalo antes de empezar de cero. Es una copia local y puedes perderla al borrar los datos del navegador. El informe de pruebas tampoco sirve para restaurar la partida.
 - Para retomar la aventura, pulsa **Continuar**.
 - Normal, Pesadilla y el modo de desarrollador tienen partidas independientes.
-- La primera vez, deja que cargue el juego con conexión a Internet. Después puedes jugar sin conexión. Al arrancar comprueba si hay actualizaciones. Si tienes el juego instalado, puede que todavía estés usando la versión anterior hasta que apliques la actualización.
+- La primera vez, deja que el juego cargue con conexión a Internet. Después puedes jugar sin conexión. El juego busca actualizaciones al abrirlo, al volver de otra aplicación y al regresar al menú principal. Si hay una actualización, se instala antes de continuar. Si falla la instalación, pulsa **Reintentar**. Si no se puede guardar la partida, el juego queda en pausa. Exporta tu partida antes de cerrar.
 - Consulta **Ayuda y créditos → Acerca de, versión y créditos → Versión instalada** para saber cuál tienes. Si quieres guardar un informe, entra en **Ajustes → Herramientas de prueba → Exportar informe de prueba**.
 
 ## Palabras que quizá veas en inglés

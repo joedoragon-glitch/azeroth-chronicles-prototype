@@ -79,7 +79,7 @@ If you decide to keep playing, **export a backup before clearing your browser da
 - **Continue** resumes your adventure. In **Saved Games → Backups**, export the mode you want to keep and store the JSON file outside the browser. When importing, check the preview before you replace the adventure in that mode.
 - If the game offers a recovery checkpoint, review it before starting over. A local checkpoint can be lost along with the browser data. A playtest report is diagnostic information and can’t restore your save.
 - Normal, Nightmare and Developer Mode use separate saves. You can try **Developer Mode** from the main menu.
-- Let the game load online before playing offline. It checks for updates at startup. Returning to the menu after switching apps can leave the previous build running. An installed copy may still be running an earlier build until you apply the update.
+- Let the game load online once before playing offline. It checks for updates when you open it, switch back to it or return to the main menu. A confirmed update installs before play resumes. If installation fails, choose **Retry**. If the game cannot save your progress, it stays paused. Export your run before closing.
 - Check **Help & Credits → About, version & credits → Installed version**. You can export a report from **Settings → Playtest tools**.
 
 ## Graphics and audio

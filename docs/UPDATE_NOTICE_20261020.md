@@ -1,3 +1,5 @@
+> Historical implementation. See [current update policy](BACKGROUND_RETURN_TO_TITLE_20261028.md#26-december-2026--updates-before-play-and-navigation-safety).
+
 # Visible game updates — 20 October 2026
 
 Published in `0.9.1+snapshot.dev.112` through PR #346 after the optimization audit. [Exact-live receipt](evidence/OPTIMIZATION_DEV112_PUBLICATION_20261020.json). Joel requested notice inside the game and an easier route to install, independent of the forum.
