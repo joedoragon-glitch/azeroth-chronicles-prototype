@@ -24,7 +24,7 @@
     const safeProbe = document.getElementById('phone-safe-probe');
     const uprightPhone = window.matchMedia('(orientation: portrait)');
 
-    function syncPhoneSafeArea() {
+    function syncPhoneSafeArea(event) {
       // Both pages are same-origin. This only updates inherited CSS variables;
       // it never reloads the iframe or changes game state/input coordinates.
       const gameRoot = frame.contentDocument?.documentElement;
@@ -43,7 +43,8 @@
       // A clockwise turn maps physical top/bottom to game left/right and
       // physical right/left to game top/bottom. When already in landscape
       // the physical and game edges match directly.
-      const safe = uprightPhone.matches
+      const portrait = uprightPhone.matches;
+      const safe = portrait
         ? { top: physical.right, right: physical.bottom,
             bottom: physical.left, left: physical.top }
         : physical;
@@ -58,7 +59,73 @@
       // The iframe does not necessarily resize when only iOS safe insets change.
       // Update the cached menu-density decision once, not during rendering.
       if (changed) frame.contentWindow?.dispatchEvent(new Event('phone-safe-area-updated'));
+      observeViewport?.(event?.target === window.visualViewport ? 'visual-resize' : event?.type, portrait);
     }
+
+    // Observe only. Do not reapply insets when the media query catches up.
+    function installViewportHistory() {
+      const edges = ['top', 'right', 'bottom', 'left'];
+      const recent = [];
+      const launch = {};
+      let sequence = 0, settleTimer, firstTitlePending = false;
+      const round = Math.round;
+      function sample(reason, applied) {
+        try {
+          const doc = frame.contentDocument;
+          const visual = window.visualViewport;
+          const box = frame.getBoundingClientRect();
+          // Avoid forcing layout in the game during transient resize bursts.
+          const transient = reason === 'resize' || reason === 'visual-resize';
+          const title = transient ? null : doc?.getElementById('title-screen');
+          const bounds = title && !title.hidden ? title.getBoundingClientRect() : null;
+          const padding = getComputedStyle(safeProbe);
+          const row = {
+            sequence: ++sequence, ms: round(performance.now()), reason,
+            outer: [innerWidth, innerHeight],
+            visual: visual && [visual.width, visual.height, visual.offsetLeft, visual.offsetTop].map(round),
+            portrait: uprightPhone.matches, angle: screen.orientation?.angle ?? window.orientation ?? null,
+            frame: [box.x, box.y, box.width, box.height].map(round),
+            game: doc && [frame.contentWindow.innerWidth, frame.contentWindow.innerHeight],
+            title: bounds && [bounds.x, bounds.y, bounds.width, bounds.height].map(round),
+            physical: edges.map(edge => parseFloat(padding.getPropertyValue('padding-' + edge)) || 0),
+            applied: edges.map(edge => parseFloat(doc?.documentElement?.style.getPropertyValue('--phone-safe-' + edge))),
+          };
+          if (applied !== undefined) row.usedPortrait = applied;
+          if (reason === 'open') launch.open = row;
+          else if (reason === 'title' && !launch.title) {
+            launch.title = row;
+            firstTitlePending = true;
+          } else if (reason === 'settled' && firstTitlePending) {
+            launch.settled = row;
+            firstTitlePending = false;
+          } else {
+            recent.push(row);
+            if (recent.length > 12) recent.shift();
+          }
+          if (reason !== 'settled') {
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(() => sample('settled'), 350);
+          }
+        } catch (_) { /* An unavailable navigating frame cannot block startup. */ }
+      }
+      window.phoneViewportHistory = Object.freeze({
+        title: () => requestAnimationFrame(() => sample('title')),
+        report: () => ({
+          timeOrigin: performance.timeOrigin,
+          standalone: navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
+          screen: [screen.width, screen.height], launch, recent,
+          dropped: sequence - recent.length - Object.keys(launch).length,
+        }),
+      });
+      uprightPhone.addEventListener?.('change', () => sample('media-change'));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) sample('foreground');
+      });
+      sample('open');
+      return sample;
+    }
+    let observeViewport;
+    try { observeViewport = installViewportHistory(); } catch (_) { /* Optional diagnostics. */ }
 
     frame.addEventListener('load', syncPhoneSafeArea);
     window.addEventListener('resize', syncPhoneSafeArea, { passive: true });

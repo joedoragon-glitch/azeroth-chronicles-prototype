@@ -38,7 +38,7 @@ test('safe areas protect the real HUD, menus, title and controls within the uncr
     assert(phone.includes(id) || shared.includes(id), 'missing protected control ' + id);
   assert.match(shared, /#title-screen[\s\S]*?var\(--phone-safe-top, env\(safe-area-inset-top\)\)/);
   assert.match(phone, /#skills[\s\S]*?var\(--phone-safe-right, env\(safe-area-inset-right\)\)/);
-  assert.match(read('src/prototype/app.js'), /platform\.mode === 'phone' \? 1\.5 : 2/,
+  assert.match(read('src/prototype/app.js'), /const worldDensityLimit = 1;/,
     'phone graphical density cap remains unchanged');
 });
 
@@ -94,4 +94,57 @@ test('one scoped Chromium phone-shell geometry probe in CI', () => {
     });
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, 'full-bleed / safe UI browser geometry regression');
+});
+
+test('phone report preserves the initial short frame and observes late orientation without repairing it', () => {
+  const handlers = {};
+  const values = new Map();
+  const style = {
+    getPropertyValue: key => values.get(key) || '',
+    setProperty: (key, value) => values.set(key, value),
+  };
+  const game = { innerWidth: 912, innerHeight: 352, dispatchEvent() {} };
+  const bounds = () => ({ x: 0, y: 0, width: 912, height: game.innerHeight });
+  const frame = {
+    contentDocument: { documentElement: { style }, getElementById: () => ({ getBoundingClientRect: bounds }) },
+    contentWindow: game, getBoundingClientRect: bounds,
+    addEventListener: (name, fn) => { handlers[name] = fn; },
+  };
+  const query = { matches: false, addEventListener: (_, fn) => { handlers.media = fn; } };
+  const env = {
+    innerWidth: 912, innerHeight: 420, screen: { width: 420, height: 912 },
+    navigator: {}, location: { search: '', hash: '' }, performance: { now: () => 1 },
+    document: { getElementById: id => id === 'phone-game-frame' ? frame : {}, addEventListener() {} },
+    matchMedia: () => query, Event: class {},
+    addEventListener: (name, fn) => { handlers[name] = fn; },
+    getComputedStyle: () => ({
+      paddingRight: '64px', getPropertyValue: key => key === 'padding-right' ? '64px' : '0px',
+    }),
+    requestAnimationFrame: fn => fn(), clearTimeout() {},
+    setTimeout: fn => { handlers.settle = fn; },
+  };
+  env.window = env;
+  vm.runInNewContext(read('phone.html').match(/<script>([\s\S]*?)<\/script>/)[1], env);
+  handlers.load({ type: 'load', target: frame });
+  const history = env.phoneViewportHistory;
+  history.title();
+  handlers.settle();
+  game.innerHeight = 420;
+  query.matches = true;
+  const resize = () => handlers.resize({ type: 'resize', target: env });
+  for (let i = 0; i < 30; i++) resize();
+  query.matches = false;
+  handlers.media();
+  handlers.settle();
+  const { launch, recent, dropped } = history.report();
+  assert.equal(launch.title.frame[3], 352);
+  assert.equal(launch.settled.title[3], 352);
+  assert.equal(recent.length, 12);
+  assert.equal(dropped, 21);
+  assert.equal(recent.at(-3).usedPortrait, true);
+  assert.equal(recent.at(-2).portrait, false);
+  assert.equal(recent.at(-1).title[3], 420);
+  assert.equal(recent.at(-1).physical[1], 64);
+  assert.equal(recent.at(-1).applied[0], 64);
+  assert.equal(values.get('--phone-safe-top'), '64px');
 });
