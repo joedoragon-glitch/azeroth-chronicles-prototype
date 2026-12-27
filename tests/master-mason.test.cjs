@@ -82,21 +82,23 @@ const cast = i => {
   assert(g.startCaptainAttack(e,g.hero));
   const a = e.telegraph;
   assert.equal(a.index,i);
-  assert.equal(FX.warningShapes(a,[]).length,[4,1,3][i]);
+  assert.equal(FX.warningShapes(a,[]).length,[1,1,3][i]);
   g.random = () => .99;
   return a;
 };
 const {audio} = require('./helpers/audio-context.cjs');
 function verifySound(index, hit) {
-  const cues = audio(), notes = [];
+  const cues = audio(), notes = [], sweeps = [];
   cues.playSoundEvent = () => true;
-  cues.noiseBurst = cues.sweep = () => {};
+  cues.noiseBurst = () => {};
+  cues.sweep = (from,to) => sweeps.push([from,to]);
   cues.tone = pitch => notes.push(pitch);
   for (const f of g.effects.filter(f => f.type === 'enemyVfx')) {
     if (f.stage === 'release') cues.ctx.currentTime += 1.5;
     cues.effect(f);
   }
-  const release = [[44,45,44,45], [87,86.35], [91,98.4]][index];
+  assert.deepEqual(sweeps, [[[55,38]],[],[[64,39]]][index]);
+  const release = [[44,45,44], [87,86.35], [91,98.4]][index];
   assert.deepEqual(notes, hit ? [...release,69] : release, 'only a hit adds the contact accent');
 }
 for(let i=0;i<3;i++) {
@@ -113,8 +115,8 @@ for(let i=0;i<3;i++) {
   verifySound(i,true);
   g.effects = [];
   const next=cast(i);
-  // Inside the border, on the false reflection, or between adjacent cleavage planes.
-  const [dx,dy]=[[0,68],[0,58],[78,45]][i];
+  // Outside the row, beside the twin rays, or between adjacent cleavage planes.
+  const [dx,dy]=[[66,0],[0,58],[78,45]][i];
   Object.assign(g.hero,{x:next.x+dx,y:next.y+dy});
   g.resolveAttack(e);
   verifySound(i,false);
@@ -128,6 +130,47 @@ for (let i=0; i<3; i++) {
   assert(Math.abs(e.specialCd - 2.85) < 1e-8);
   assert.equal(a.total, [1.55,1.35,1.65][i]);
   e.telegraph = null;
+}
+// No critical boost, no extra hits at intersections and no status from a blocked lane.
+{
+  const game = new C('normal','mage',()=>.99);
+  completeFieldOpening(game);
+  game.skipTutorial();
+  game.s.time = 30;
+  game.s.mercyTime = 0;
+  const mason = find(game), h = game.hero;
+  game.zone().enemies = [mason];
+  game.s.party = [];
+  mason.aggro = true;
+  function aim(index) {
+    Object.assign(h,{x:mason.x-150,y:mason.y,immune:0,dizzy:0});
+    Object.assign(mason,{lastCaptainAttack:null,specialCd:0,cd:0,telegraph:null});
+    game.random = () => [.01,.48,.99][index];
+    assert(game.startCaptainAttack(mason,h));
+    game.random = () => .99;
+    assert.equal(mason.telegraph.index,index);
+  }
+  for (const i of [0,1,2]) {
+    aim(i);
+    const before = game.targetHp(h);
+    const expected = game.damageAfterArmor(h, [16,11,21][i], game.armor());
+    game.resolveAttack(mason);
+    assert(Math.abs(before-game.targetHp(h)-expected)<1e-6);
+    assert.equal(h.dizzy,i===1 ? 1.25 : 0);
+  }
+  aim(1);
+  h.y += 24;
+  game.resolveAttack(mason);
+  assert.equal(h.dizzy,0);
+  aim(1);
+  const shield = game.unit('soldier',mason.x-65,mason.y);
+  game.s.party = [shield];
+  game.rollSkillBlock = () => 0;
+  const before = game.targetHp(h);
+  game.resolveAttack(mason);
+  assert(game.targetHp(shield)<shield.hp);
+  assert(!shield.dizzy && !h.dizzy);
+  assert.equal(game.targetHp(h),before);
 }
 const dev=new C('developer','ranger');
 const copy=dev.developerSummon('captain:'+key);

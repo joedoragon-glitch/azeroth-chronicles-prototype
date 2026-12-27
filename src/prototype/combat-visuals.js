@@ -476,19 +476,17 @@
     const lines = a.arenaLines;
     if (!lines?.length) return;
     ctx.save();
-    const gem = (x,y,size,color,ghost = false) => {
+    const gem = (x,y,size,color) => {
       const p = screen({x,y});
       ctx.save();
       ctx.translate(p.x,p.y);
-      if (!ghost) {
-        ctx.fillStyle = '#231a29aa';
-        ctx.beginPath(); ctx.ellipse(0,2,size,3,0,0,Math.PI*2); ctx.fill();
-      } else ctx.globalAlpha *= 0.58;
+      ctx.fillStyle = '#231a29aa';
+      ctx.beginPath(); ctx.ellipse(0,2,size,3,0,0,Math.PI*2); ctx.fill();
       ctx.scale(size,size);
       ctx.beginPath(); ctx.moveTo(-1,-0.65); ctx.lineTo(-0.44,-1.37);
       ctx.lineTo(0.51,-1.37); ctx.lineTo(1,-0.65); ctx.lineTo(0,0.16); ctx.closePath();
       ctx.fillStyle = color; ctx.fill();
-      ctx.lineWidth = 1.65/size; ctx.strokeStyle = ghost ? '#bcf9ff' : '#312038'; ctx.stroke();
+      ctx.lineWidth = 1.65/size; ctx.strokeStyle = '#312038'; ctx.stroke();
       ctx.fillStyle = '#fff9df'; ctx.beginPath(); ctx.moveTo(-0.9,-0.65);
       ctx.lineTo(-0.4,-1.26); ctx.lineTo(0.39,-1.26); ctx.lineTo(-0.35,-0.65); ctx.fill();
       ctx.fillStyle = '#37214888'; ctx.beginPath(); ctx.moveTo(-0.88,-0.54);
@@ -505,6 +503,7 @@
       ctx.stroke();
       const dx = l.x-l.fromX, dy = l.y-l.fromY;
       if (a.index === 0) {
+        gem(l.x,l.y,8,'#42c6a5');
         gem(l.fromX,l.fromY,8,'#42c6a5');
         if (impact !== null) for (let i=0; i<7; i++) {
           const u = (i+0.5)/7;
@@ -521,21 +520,21 @@
           ctx.restore();
         }
       } else if (a.index === 1) {
-        // The entire lane strikes together. The reflected image never travels or hits.
-        const x = l.fromX+dx*0.44, y = l.fromY+dy*0.44;
-        const gx = x+58*Math.sin(a.angle), gy = y-58*Math.cos(a.angle);
-        const real = screen({x,y}), ghost = screen({x:gx,y:gy});
-        if (impact !== null) {
-          ctx.lineWidth = 9*(1-t)+2;
-          ctx.strokeStyle = '#80ebffba';
+        // Both rays stay inside the one damaging lane. No false second target.
+        const ox = 10*Math.sin(a.angle), oy = -10*Math.cos(a.angle);
+        for (const sign of [-1,1]) {
+          const x = l.fromX+dx*0.48, y = l.fromY+dy*0.48;
+          const m = screen({x:x+sign*ox,y:y+sign*oy});
+          ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(m.x,m.y);
+          ctx.lineTo(end.x,end.y);
+          ctx.strokeStyle = impact === null ? '#aaf4ff' : '#7feaff';
+          ctx.lineWidth = impact === null ? 1.4 : 8*(1-t)+2;
           ctx.stroke();
-          ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          if (impact !== null) {
+            ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          }
         }
-        ctx.beginPath(); ctx.moveTo(real.x,real.y-10);
-        ctx.lineTo(ghost.x,ghost.y-14); ctx.lineTo(ghost.x,ghost.y-5);
-        ctx.closePath(); ctx.fillStyle = '#9eebff50'; ctx.fill();
-        gem(gx,gy,13,'#97eafa',true);
-        gem(x,y,13,'#36bbdc');
+        gem(l.fromX+dx*0.48,l.fromY+dy*0.48,9,'#36bbdc');
       } else if (impact !== null) {
         // Six complementary facets separate along the actual projected seams.
         for (const sign of [-1,1]) {
@@ -798,8 +797,19 @@
             ? '#79b4bf17'
             : '#d7a96b1c';
       ctx.lineWidth = a.rogueSignature ? 2.2 : e.type === 'boss' ? 2 : 1.7;
+      const mason = a.captainProfile === 'vale-mason' && a.arenaLines;
+      if (mason) {
+        // Keep the full contact width visible through the last dodge frame.
+        ctx.globalAlpha = baseAlpha;
+        ctx.fillStyle = ['#f6b54952','#38cbed50','#cf71ff4d'][a.index];
+      }
       for (const points of shapes) {
         polygon(ctx, screen, points);
+        if (mason) {
+          ctx.lineWidth = 3.6; ctx.strokeStyle = '#241932cb'; ctx.stroke();
+          ctx.lineWidth = 1.7;
+          ctx.strokeStyle = ['#ffe597','#b2faff','#f3c6ff'][a.index];
+        }
         if (a.kind !== 'ring') ctx.fill();
         ctx.stroke();
       }
