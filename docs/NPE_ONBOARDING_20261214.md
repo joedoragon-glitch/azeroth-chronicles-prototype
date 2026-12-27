@@ -8,6 +8,8 @@ Millhaven Captain → Rogue first Charm if applicable → both manual skill form
 
 [Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh Normal, Nightmare and Developer adventures enroll. Arena remains excluded.
 
+For other heroes and returning campaigns, follow [Greenwood opening protection](FIELD_ONBOARDING_DEV161.md). A healer that treats a fighting ally joins combat. Continue can retain a wounded enemy’s eligibility even after aggro clears.
+
 **Save handoff.** Main a69a4b5a includes the published [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). #1005 retains its slot, checkpoint and external format. Earlier test records refer to v4 only as historical evidence. Existing v5 enrollment persists. Only new Developer adventures receive the new enrollment. No reset or retroactive lesson grants.
 
 The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:excursionHidden until returning to town. Guided construction sets npe:v1:visitBase for an optional first visit. The Codex chapter sets npe:v1:cellarReturn for the Millhaven Board, even after Back or reload. The Board introduces both rescues and highlights Stolen Stores as an optional side quest. It consumes that flag and sets npe:v1:observerIntro if Thornfang still holds Mira. The Western road observer explains the relationship between the boss and his captain, offers a current patrol lead when available, and ends the lesson on conversation. Neither pursuit is required. Preserve manual travel, prior quest credit, ordinary reports and independent exploration. These optional v5 discovery flags never grant a reward. Skip remains a separate choice.
@@ -77,7 +79,7 @@ Supplies links to inventory and retains gathering alongside Barracks. Skill inst
 ## Guided sequence and services
 
 1. Arrival, movement, Captain.
-2. Rogue first Charm. Accepting the briefing lifts the opening protection for the Rogue. Basic bell attacks are automatic in ordinary play. In Developer use the Basic attack button. A valid first companion is earned by the fourth eligible contact at the latest during this lesson. Keep the manual skills bypass and remember first success even if the ally falls.
+2. Rogue first Charm. Accepting the briefing lifts the opening protection for the Rogue. Basic bell attacks are automatic in ordinary play. In Developer use the Basic attack button. Each eligible primary hit has a 12% chance to Charm, including during the lesson. Splash cannot Charm. A run of misses never forces a capture (#1035). Keep the manual skills bypass and remember first success even if the ally falls.
 3. In the field, introduce the first manual skill, observe real normal and charged executions separately, then prompt return to Captain. Do not confuse automatic damage with a manual cast. Other classes receive class-appropriate combat/company lessons.
 4. Captain return, real companion Recall and shared Millhaven tour (Quest Board, Supplies, Refuge; one meaningful visit at a time). Use native guidance, markers and navigation; introductory Board visit is separate from advanced Board/map/Cellars/Codex chapter.
 5. Guide first free Basic Barracks only after the tour in the recommended sequence. Keep independent legal construction, native quests/rewards, recovery and v5 compatibility intact.

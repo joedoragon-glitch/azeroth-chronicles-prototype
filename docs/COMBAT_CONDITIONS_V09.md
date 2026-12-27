@@ -2,7 +2,7 @@
 
 ## Lifebuilder at the Greenwood wagon
 
-From dev.368 the field captain aims once. Movement during the warning can avoid the entire strike. Each victim takes at most one hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+From dev.369 the field captain aims once. Movement during the warning can avoid the entire strike. Each victim takes at most one hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |

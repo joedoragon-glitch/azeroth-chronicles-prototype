@@ -6,6 +6,18 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 26 December 2026 · Changes since dev.355
+
+If you’ve already cleared a stretch of road by the time you find out somebody was willing to pay you for it, go to the local Quest Board anyway. Open the notice and choose **Accept quest**. If you’ve met all the requirements, you’ll get paid on the spot. Otherwise, finish what’s left and you’ll get paid wherever you happen to be.
+
+You’ll meet the Lifebuilder at the merchant wagon in Greenwood. Watch the ground when he raises his hammer. Once he’s picked the spot, you can get out of the way. His teacher, the Lifebinder, is still in the Forest Crypt.
+
+You can use the charged form of your first skill while the other one recovers, whichever class you play. And while you’re getting close enough to use a skill on the enemy you picked, your hero can still hit somebody else who gets within reach.
+
+Ringleaders can turn up at level one again. If you play the Rogue, you might get your first companion right away or you might spend a while ringing that bell. Only the enemy you hit directly has a chance of joining you.
+
+The game checks for updates when you open it, switch back to it or return to the main menu. If you already have a v5 adventure, you can keep playing it.
+
 ## 26 December 2026 · dev.355 · The Dark Lord’s flags
 
 I wanted the Dark Lord’s likeness on the shields and banners that were already there. Somehow I ended up putting a flag on practically every tower. The man already won. I took the extra ones down.
