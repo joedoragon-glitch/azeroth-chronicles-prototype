@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const random = () => 0.73;
 const game = new Campaign('normal', 'ranger', random);
+require('./helpers/field-opening.cjs').completeFieldOpening(game);
+game.xp(game.xpRequired());
 const original = { vale: 32, march: 40, highlands: 48, frontier: 56, crown: 64 };
 const slots = z => z.enemies.filter(e => e.pack && !e.captain && !e.nightOnly && e.form === 'normal');
 const roster = z => slots(z).map(e => [e.id, e.pack, e.species, e.name, e.crownAncestry,
@@ -18,13 +20,13 @@ for (const [id, count] of Object.entries(original)) {
   }
 }
 const groups = Object.values(packs);
-assert.equal(groups.length, 85);
-assert.deepEqual(groups.filter(group => group.every(e => game.enemyRanged(e)))
-  .map(group => [group[0].pack, group.length]), [
-  ['stronghold-ogre-hearth-fort-1', 1],
-  ['stronghold-raider-drill-redoubt-1', 1],
-  ['stronghold-crown-field-barracks-hold-1', 1],
-]);
+assert.equal(groups.length, 77);
+assert(!groups.some(group => group.every(e => game.enemyRanged(e))));
+const forts = groups.filter(group => group.length === 4 && group[0].strongholdResident);
+assert.equal(forts.length, 8);
+for (const group of forts) {
+  assert(group.every(e => e.stronghold === group[0].stronghold));
+}
 function check(key, melee, ranged) {
   const group = packs[key];
   const roles = group.map(e => (e.crownAncestry || e.species) + (e.ranged ? 'R' : 'M'));
@@ -41,12 +43,12 @@ for (const [family, indices, front, back] of [
   ['warlord', [0, 1, 2, 3, 4], 'orc', 'archer'],
   ['cindermaw', [3, 5], 'crownguard', 'orc'],
 ]) for (const index of indices) check('field-' + family + '-guard-pair-' + index, [front], [back]);
-check('stronghold-raider-drill-redoubt-0', ['orc'], ['archer', 'archer']);
+check('stronghold-raider-drill-redoubt-0', ['orc'], ['archer', 'archer', 'archer']);
 check('frontier-pack-7', ['orc'], ['archer']);
 check('frontier-pack-9', ['orc', 'orc', 'orc'], ['archer']);
 check('frontier-pack-11', ['orc', 'orc'], ['wolf', 'wolf']);
 check('frontier-pack-13', ['orc', 'orc', 'ogre'], ['archer']);
-check('stronghold-crown-field-barracks-hold-0', ['crownguard', 'crownguard'], ['crownguard']);
+check('stronghold-crown-field-barracks-hold-0', ['crownguard', 'crownguard'], ['crownguard', 'crownguard']);
 check('stronghold-crown-toll-redoubt-0', ['crownguard', 'crownguard'], ['goblin']);
 check('crown-pack-9', ['crownguard', 'crownguard', 'ogre'], ['ogre', 'archer']);
 check('crown-pack-11', ['orc', 'orc', 'goblin'], ['goblin', 'archer']);
@@ -88,12 +90,8 @@ assert.equal(wounded.hp, wounded.maxHp / 2);
 restored = Campaign.restore(JSON.parse(JSON.stringify(Campaign.exportSnapshot(restored.snapshot()))), random);
 for (const id of Object.keys(original).reverse()) {
   restored.enter(id);
+  restored.s.mercyTime = 0; // Test normal pack alerts after travel protection expires.
   assert.deepEqual(roster(restored.zone()), expected[id], id + ' after reload');
-  const single = slots(restored.zone()).find(e => packs[e.pack].length === 1 && e.ranged);
-  if (single) {
-    single.hp = 0;
-    restored.kill(single);
-  }
   if (id === 'frontier') {
     const returning = restored.zone().enemies.find(e => e.id === old.id);
     assert.equal(returning.hp, 0);
@@ -101,10 +99,51 @@ for (const id of Object.keys(original).reverse()) {
     assert(returning.hp > 0 && !returning.ranged && returning.species === 'orc');
     assert.deepEqual(roster(restored.zone()), expected[id]);
   }
-  if (single) {
-    restored.updatePacks(60);
-    assert(single.hp > 0 && single.ranged, single.pack);
-    assert.deepEqual(roster(restored.zone()), expected[id]);
+  for (const group of forts) {
+    const defenders = restored.zone().enemies.filter(e => e.pack === group[0].pack);
+    if (!defenders.length) continue;
+    const sentry = id === 'vale' ? defenders[0] : defenders[3];
+    restored.engage(sentry);
+    assert(defenders.every(e => e.aggro), sentry.pack + ' alerts the full garrison');
+    for (const e of defenders) e.aggro = false;
   }
 }
-console.log('PASS 22 mixed formations, 85 groups, 240 slots, lone posts, save migration and return');
+
+// Restore all eight old 3+1 groups. The old solo clock differs from the
+// trio's shared clock, and an individual timer must take priority over both.
+const split = game.snapshot();
+for (const group of forts) {
+  const pack = group[0].pack;
+  const zone = Object.values(split.zones).find(z => z.enemies.some(e => e.pack === pack));
+  const members = zone.enemies.filter(e => e.pack === pack);
+  const solo = zone.id === 'vale' ? members.shift() : members.pop();
+  solo.pack = pack.slice(0, -1) + '1';
+  solo.hp = members[0].hp = members[1].hp = 0;
+  zone.packTimers[solo.pack] = 45;
+  zone.packTimers[pack] = 30;
+  zone.packTimers[members[1].id] = 10;
+}
+const migrated = Campaign.restore(split, random);
+for (const id of Object.keys(original)) {
+  migrated.enter(id);
+  migrated.s.mercyTime = 0;
+  const z = migrated.zone();
+  assert.deepEqual(roster(z), expected[id]);
+  const posts = forts.map(group => z.enemies.filter(e => e.pack === group[0].pack))
+    .filter(members => members.length);
+  for (const members of posts) {
+    const solo = id === 'vale' ? members.shift() : members.pop();
+    members.unshift(solo);
+    assert.deepEqual(members.map(e => z.packTimers[e.id]), [45, 30, 10, undefined]);
+    migrated.engage(members[3]);
+  }
+  for (const [seconds, alive] of [[15, 2], [15, 3], [20, 4]]) {
+    migrated.updatePacks(seconds);
+    for (const members of posts) {
+      assert.equal(members.filter(e => e.hp > 0).length, alive, members[0].pack);
+      assert(members[3].aggro, 'survivor keeps fighting');
+    }
+  }
+  assert.deepEqual(roster(z), expected[id]);
+}
+console.log('PASS 77 packs, 240 slots, eight unified garrisons, alerts and independent returns');

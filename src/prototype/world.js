@@ -193,7 +193,7 @@
           ["enemy-97",{"x":785,"y":3050,"home":{"x":785,"y":3050}},"ogre",{"x":845,"y":2990},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-98",{"x":912,"y":2985,"home":{"x":912,"y":2985}},"ogre",{"x":915,"y":2915},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-99",{"x":987,"y":3070,"home":{"x":987,"y":3070}},"ogre",{"x":1020,"y":2945},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
-          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-1","ogre-hearth-fort"],
+          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-117",{"x":2815,"y":2410,"home":{"x":2815,"y":2410}},"wolf",{"x":2850,"y":2580},"highlands-pack-10",null],
           ["enemy-118",{"x":2630,"y":2480,"home":{"x":2630,"y":2480}},"wolf",{"x":2733.8076988438497,"y":2567.1933942673036},"highlands-pack-10",null],
           ["enemy-119",{"x":2750,"y":2540,"home":{"x":2750,"y":2540}},"wolf",{"x":2794.5251836948037,"y":2605.189869886345},"highlands-pack-10",null],
@@ -454,7 +454,7 @@
           ["enemy-36",{"x":1770,"y":414,"home":{"x":1770,"y":414}},"orc",{"x":1745,"y":400},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-37",{"x":1800,"y":336,"home":{"x":1800,"y":336}},"orc",{"x":1815,"y":325},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-38",{"x":1930,"y":348,"home":{"x":1930,"y":348}},"orc",{"x":1920,"y":355},"stronghold-orc-road-fort-0","orc-road-fort"],
-          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-1","orc-road-fort"],
+          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-40",{"x":2290,"y":1520,"home":{"x":2290,"y":1520}},"archer",{"x":2350,"y":1550},"field-warlord-guard-pair-0",null],
           ["enemy-41",{"x":2360,"y":1680,"home":{"x":2360,"y":1680}},"archer",{"x":2350,"y":1625},"field-warlord-guard-pair-0",null],
           ["enemy-42",{"x":2575,"y":1510,"home":{"x":2575,"y":1510}},"archer",{"x":2670,"y":1650},"field-warlord-guard-pair-1",null],
@@ -679,8 +679,8 @@
           ["enemy-66",{"x":1820,"y":3350,"home":{"x":1820,"y":3350}},"ashbeast",{"x":1485,"y":3240},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-67",{"x":2020,"y":3290,"home":{"x":2020,"y":3290}},"ashbeast",{"x":1555,"y":3165},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-68",{"x":2110,"y":3435,"home":{"x":2110,"y":3435}},"ashbeast",{"x":1660,"y":3195},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
-          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-1","ashbeast-roost-hold"],
-          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-1","crown-field-barracks-hold"],
+          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
           ["enemy-72",{"x":3332,"y":1815,"home":{"x":3332,"y":1815}},"crownguard",{"x":3275,"y":1800},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-73",{"x":3340,"y":1715,"home":{"x":3340,"y":1715}},"crownguard",{"x":3345,"y":1725},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-74",{"x":3410,"y":1850,"home":{"x":3410,"y":1850}},"crownguard",{"x":3450,"y":1755},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
@@ -1416,7 +1416,7 @@
         [family === 'warlord' ? 'orc' : 'melee', null]);
     }
     // null preserves the original local marksman, including hybrid profiles.
-    fieldRanks.set('stronghold-raider-drill-redoubt-0', ['orc', null, null]);
+    fieldRanks.set('stronghold-raider-drill-redoubt-0', ['orc', null, null, null]);
     fieldRanks.set('frontier-pack-7', ['orc', null]);
     fieldRanks.set('frontier-pack-9', ['orc', 'orc', 'orc', null]);
     const shield = { ancestry: 'crownguard' }, orc = { ancestry: 'orc' },
@@ -1427,7 +1427,8 @@
     fieldRanks.set('frontier-pack-11', [orc, orc, mounted, mounted]);
     fieldRanks.set('frontier-pack-13', [orc, orc, ogre, archer]);
     for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, orcMarksman]);
-    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, { ancestry: 'crownguard', ranged: true }]);
+    const shieldMarksman = { ancestry: 'crownguard', ranged: true };
+    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, shieldMarksman, shieldMarksman]);
     fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, goblinMarksman]);
     fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
     fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
@@ -7868,7 +7869,7 @@
               if (e.hp > 0 && !e.aggro) Object.assign(e, p);
               e.stronghold = cfg.id;
               e.strongholdResident = true;
-              e.pack = 'stronghold-' + cfg.id + '-' + Math.floor(j / 3);
+              e.pack = 'stronghold-' + cfg.id + '-0';
               if (cfg.site) e.site = cfg.site;
               occupied.add(e.id);
             }

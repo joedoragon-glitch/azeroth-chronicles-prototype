@@ -3823,8 +3823,8 @@ const pos={
 for(const [id,[x,y]] of Object.entries(pos))move(z.props,id,x,y);
 move(z.npcs,'supply-entrance',205,2840);
 move(z.npcs,'goblin-camp',2260,1480);
-station('stronghold-goblin-road-fort-1', [[2160,1480]]);
-station('stronghold-goblin-road-fort-0', [[2010,1340],[2180,1220],[2220,1370]]);
+// The former solo sentry is first in native ID order.
+station('stronghold-goblin-road-fort-0', [[2160,1480],[2010,1340],[2180,1220],[2220,1370]]);
 // Gate and outside camping gear stay as part of the existing site, along with unrelated field encounter.
 move(z.nodes,"tribute-vale-woodland-cache",2110,1455);
 // Expand old treasury yard south/east: keep west gate and north alignment.

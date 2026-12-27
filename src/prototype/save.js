@@ -2012,6 +2012,23 @@
           return c;
         }
         for (const z of Object.values(c.s.zones)) {
+          // Before joining the old trio and sentry, attribute any legacy
+          // shared timers to their original members. Individual clocks win.
+          for (const hold of R.creatureStrongholds) {
+            if (hold.region !== z.id || hold.guardCount !== 4 || hold.night) continue;
+            const pack = 'stronghold-' + hold.id + '-0', solo = 'stronghold-' + hold.id + '-1';
+            for (const e of z.enemies) {
+              if (e.stronghold !== hold.id || (e.pack !== pack && e.pack !== solo)) continue;
+              const elapsed = z.packTimers[e.pack];
+              if (elapsed != null && (e.hp <= 0 || e.surrendered))
+                z.packTimers[e.id] ??= Math.min(60, elapsed);
+              e.pack = pack;
+            }
+            delete z.packTimers[pack];
+            delete z.packTimers[solo];
+            for (const wave of Object.values(c.s.pending))
+              if (wave.zone === z.id && wave.base?.pack === solo) wave.base.pack = pack;
+          }
           // Greenwood moves complete old groups before terrain can prune any identity.
           c.greenwoodMigrate?.(z);
           // Expand before old coordinates are filtered against the new floor.
