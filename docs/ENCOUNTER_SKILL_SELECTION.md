@@ -158,6 +158,33 @@ Crag Tyrant uses the surrounding strike against melee, scattered circles against
 
 Stone Colossus keeps a mix of exposed-core attacks and protected pressure. A close Paladin draws both shockwaves on a 55% roll, with the second still queued 0.7 seconds later. Repeated ground marks pressure Mage positioning, while the charge risks a core opening to reach Ranger.
 
+### Ashen Frontier
+
+**Cinder Warlord** · Inspection Cleave / Violation Marker / Compliance Charge
+
+- paladin · 5 3 2 → 50.0% / 30.0% / 20.0%
+- mage · 2 5 3 → 20.0% / 50.0% / 30.0%
+- ranger · 2 3 5 → 20.0% / 30.0% / 50.0%
+- rogue · 4 5 2 → 36.4% / 45.5% / 18.2%
+
+**Ashen Warlord** · Cleaving combo / Banner Bombardment / Guard command / Pursuit charge
+
+- paladin · 5 3 3 2 → 38.5% / 23.1% / 23.1% / 15.4%
+- mage · 2 5 3 3 → 15.4% / 38.5% / 23.1% / 23.1%
+- ranger · 2 3 3 5 → 15.4% / 23.1% / 23.1% / 38.5%
+- rogue · 4 5 3 2 → 28.6% / 35.7% / 21.4% / 14.3%
+
+**Abyss Dragon** · Compressor Surge / Wake Vortex / Lazy Eight / Scramble Order
+
+- paladin · 5 4 2 3 → 35.7% / 28.6% / 14.3% / 21.4%
+- mage · 4 5 3 3 → 26.7% / 33.3% / 20.0% / 20.0%
+- ranger · 2 3 5 3 → 15.4% / 23.1% / 38.5% / 23.1%
+- rogue · 3 5 4 3 → 20.0% / 33.3% / 26.7% / 20.0%
+
+The Cinder Warlord favors a quick cleave at contact. At range a 40% draw gave the Mage sequential marks and the Ranger a charge. His separate Overtime recruitment is unchanged. Ashen Warlord uses broad bombardment against groups or stationary casting and pursuit against sustained fire. At 40% HP with summons cooling down, both ranged options retain their native phase bonus.
+
+Abyss Dragon favors the frontal mana drain against a Paladin, the expanding wave against Mage or Rogue groups, and two landings to chase a Ranger. A 40% roll at 370 units produced the Mage wave and both Ranger flight paths.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.
