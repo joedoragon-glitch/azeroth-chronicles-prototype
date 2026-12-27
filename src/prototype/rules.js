@@ -6432,6 +6432,18 @@
         ranger: [1, 3, 5, 3, 2],
         rogue: [4, 3, 4, 3, 4],
       },
+      ridge: {
+        paladin: [5, 3, 2, 3],
+        mage: [2, 5, 4, 3],
+        ranger: [2, 3, 5, 3],
+        rogue: [4, 4, 3, 3],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 3],
+        mage: [3, 5, 4, 3, 3],
+        ranger: [2, 4, 4, 5, 3],
+        rogue: [3, 4, 5, 2, 3],
+      },
     },
   };
   const bossBehavior = {
@@ -6790,6 +6802,12 @@
       ],
     },
     'supply-highlands': {
+      targetWeights: {
+        paladin: [2, 3, 5],
+        mage: [4, 5, 2],
+        ranger: [5, 3, 2],
+        rogue: [2, 4, 5],
+      },
       mentor: 'ridge',
       name: 'Crag Tyrant',
       office: 'Treasury captain and the Master of Coin’s disciple',

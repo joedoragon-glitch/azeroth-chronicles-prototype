@@ -110,3 +110,19 @@ if (!filter.length || filter.includes('archive')) {
   assert(g.startAttack(caster,g.hero));
   assert(caster.telegraph.persistent);
 }
+if (!filter.length || filter.includes('ridge')) {
+  g.random = () => .35;
+  const caster = scene('ridge','normal','mage',370);
+  assert(g.startAttack(caster,g.hero));
+  assert(caster.telegraph.cargo);
+  g.resolveAttack(caster);
+  assert.equal(g.s.projectiles.pop().style,'cargo');
+  const kiter = scene('ridge','normal','ranger',370);
+  assert(g.startAttack(kiter,g.hero));
+  assert(kiter.telegraph.charge);
+  const stone = scene('mine','normal','paladin',95);
+  g.random = () => .55;
+  assert(g.startAttack(stone,g.hero));
+  assert(stone.telegraph.doubleWave);
+  assert.equal(stone.sequence[0].timer,.7);
+}
