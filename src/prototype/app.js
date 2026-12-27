@@ -4100,7 +4100,35 @@
   stepText.setAttribute('role', 'status');
   stepText.hidden = true;
   $('hud').append(stepText);
-  const stepAccent = /Quest Board|tablón de misiones|Millhaven Supplies|puesto de suministros|Western road observer|observador del camino occidental|Refuge|refugio|Captain|capitán|Barracks|cuartel|the bend|la curva|Old Orchard Cellars|bodegas del viejo huerto|\d+\/\d+/i;
+  const stepAccent = /Quest Board|tablón de misiones|Millhaven Supplies|puesto de suministros|Western road observer|observador del camino occidental|Refuge|refugio|Captain|capitán|Barracks|cuartel|the bend|la curva|Old Orchard Cellars|Antiguas bodegas del huerto|\d+\/\d+/i;
+  function compactQuestStep(q, progress, targetId) {
+    const es = language === 'es';
+    if (q.kind === 'tutorial-gather')
+      return progress.gatherStarted
+        ? es ? 'Escolta la carga al puesto de suministros.' : 'Escort the cargo to Town Supplies.'
+        : es ? 'Cuartel → Operaciones → Recoger recursos' : 'Barracks → Operations → Gather resources';
+    if (q.kind === 'rescue' && q.clear) {
+      const name = game.boss(q.target).captive.split(' the ')[0];
+      const rescue = es ? 'Rescata a ' + name : 'Rescue ' + name;
+      const guards = es ? 'Derrota a los guardianes' : 'Defeat the guardians';
+      if (!game.s.rescued[q.target])
+        return game.miniCleared(q.clear, q.region) ? rescue : rescue + ' · ' + guards;
+      if (!game.miniCleared(q.clear, q.region)) return guards;
+    }
+    const detail = game.questProgress(q, undefined, language);
+    if (q.kind === 'sites' && !q.minSites && !q.requiresRescues && q.sites.length > 2) {
+      // Reuse the journal's localized labels and the route's current destination.
+      // A compound entrance can stand in for the checkpoint, so don't guess a site.
+      const labels = detail.split(' · ');
+      const done = q.sites.filter(id => game.s.discovered[q.region + ':' + id]).length;
+      const count = (es ? 'Lugares visitados ' : 'Sites visited ') + done + '/' + q.sites.length;
+      const next = labels[q.sites.indexOf(targetId)];
+      return next?.startsWith('○ ') ? next.slice(2) + ' · ' + count : count;
+    }
+    // Regional surveys start with the required landmark and the other-sites tally.
+    if (q.anchor) return detail.split(' · ')[0];
+    return tr(detail);
+  }
   function trackedStep() {
     const guide = questGuide;
     if (!guide?.id || guide.companyTrail || guide.campaign !== game) return '';
@@ -4114,7 +4142,7 @@
     if (guide.stepLanguage !== language || game.s.time >= guide.stepRefresh) {
       guide.stepLanguage = language;
       guide.stepRefresh = game.s.time + 0.5;
-      guide.step = tr(game.questProgress(guide.definition, undefined, language));
+      guide.step = compactQuestStep(guide.definition, progress, guide.target?.id);
     }
     return guide.step;
   }
