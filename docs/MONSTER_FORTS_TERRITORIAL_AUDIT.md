@@ -1,6 +1,14 @@
-> **Reference boundary — 19 October 2026:** Design/ownership rules below remain reference material where consistent with current source and later director decisions. Version numbers, asset counts, historical verification and next-stage instructions describe their own checkpoints. Development is paused; use [current state](DEVELOPMENT_STATE.md) and [the documentation index](DOCUMENTATION_INDEX.md) before any new work.
-
 # Territorial Monster Forts — integrated placement audit
+
+## Current review · 27 December 2026
+
+The [field formation candidate](DECISIONS.md#field-formations--december-27-2026) keeps 41 daytime residents across 11 sites. Eight sites each have one pack of four and three have one pack of three. Two night sites remain separate. Packmates share alerts and return individually. Raider Drill Redoubt has one Orc and three bow Raiders. #1054 tracks overlapping encounters.
+
+Use the assembled map for access checks. The [Winter Estate](GREENWOOD_COMPOUND_RELOCATION_20261221.md) replaced Skeleton Watch. Lantern Shore, Ogre Hearth and the Ash Beast roost have open layouts. The Wolf hunting ground is at (480, 1010). The fort and courtyard tests cover all 13 sites. Current snapshot fixtures with older layouts do not establish real v4 save compatibility.
+
+## Historical audit
+
+The October placements, saved layouts and November tribute proposal below describe earlier checkpoints. See [current tribute rules](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) for subsequent changes.
 
 > **5 November 2026 author-directed exception (draft, not published):** The Greenwood Vale Goblin roadside fort is to shelter one **existing** visible 180-crown Dark Lord Tribute source. This supersedes the 9 October rule against placing tribute inside monster forts **for this one source only**. It does not create fort-clear rewards, a fifth chest, new monsters, respawn changes or extra currency, while the separate former Woodland supply cache landmark is relocated and renamed Scornfang's Supply Depot beside the Forest Crypt approach; that depot is not a tribute source. The stable `tribute-vale-woodland-cache` saved ID is intentionally retained while its physical source moves to the Goblin camp. Existing saves migrate this source without restoring previously gathered crowns. The historic design and verification below remain provenance, not present-day acceptance evidence.
 

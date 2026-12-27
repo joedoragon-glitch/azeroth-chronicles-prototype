@@ -659,6 +659,8 @@ These historical criteria apply when evaluating a separately scoped layout chang
 
 #### Territorial Monster Forts · 9 October 2026
 
+For current pack membership and independent returns see [Field formations](#field-formations--december-27-2026) and [Ordinary monster returns](#ordinary-monster-returns--december-27-2026). The placement work below records the October decision.
+
 Joel confirms Monster Forts are defended **ordinary-monster territorial homes**, not capturable forts, additional bosses, tribute strongholds, or player Barracks. Preserve native garrison populations, ordinary rewards and respawns, road/transport access and v4 saves; audit existing strongholds instead of introducing conquest systems. The Wolf hunting ground and Ash-beast roost require local placement correction to keep their established residents and navigable defenses together. See [MONSTER_FORTS_TERRITORIAL_AUDIT.md](MONSTER_FORTS_TERRITORIAL_AUDIT.md).
 
 #### Departure sites and arrival points

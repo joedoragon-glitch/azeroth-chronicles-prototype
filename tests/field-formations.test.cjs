@@ -9,11 +9,23 @@ const original = { vale: 32, march: 40, highlands: 48, frontier: 56, crown: 64 }
 const slots = z => z.enemies.filter(e => e.pack && !e.captain && !e.nightOnly && e.form === 'normal');
 const roster = z => slots(z).map(e => [e.id, e.pack, e.species, e.name, e.crownAncestry,
   !!e.ranged, !!e.hybrid, !!e.mountedCrownRider, e.baseHp, e.baseDamage, e.xp, e.gold, e.home]);
+// Ordinary packs, ordinary ranged, field guardian ranged, all hybrids.
+const regions = {
+  vale: [10, 9, 2, 0], march: [12, 15, 3, 18], highlands: [10, 8, 4, 10],
+  frontier: [12, 17, 5, 9], crown: [13, 18, 5, 11],
+};
 const packs = {};
 for (const [id, count] of Object.entries(original)) {
   game.enter(id);
   const z = game.zone();
   assert.equal(slots(z).length, count, id);
+  const ordinary = slots(z).filter(e => !e.guard);
+  assert.deepEqual([
+    new Set(ordinary.map(e => e.pack)).size,
+    ordinary.filter(e => game.enemyRanged(e)).length,
+    slots(z).filter(e => e.guard && game.enemyRanged(e)).length,
+    slots(z).filter(e => e.hybrid).length,
+  ], regions[id], id + ' field roles');
   for (const e of slots(z)) {
     (packs[e.pack] ??= []).push(e);
     if (e.species === 'archer') assert(game.enemyRanged(e), 'Raiders always carry bows');
