@@ -44,10 +44,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena(cls);
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
-  close(g.hero.cd[0], cls === 'mage' ? 3 * (1 - reduction) : 0);
+  close(g.hero.cd[0], 0);
   close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
-  assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
-  g.hero.cd[0] = 0;
+  assert(!g.cast(1, e.id, true), 'cannot charge again during charged recovery');
   const oldLock = g.hero.chargedCd[0];
   assert(g.cast(1, e.id, false), 'promoted Tap returns during longer charged cooldown');
   close(g.hero.cd[0], (cls === 'paladin' ? 2 : cls === 'ranger' ? 8 : 3) * (1 - reduction));
@@ -160,7 +159,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   close(migrated.hero.basicCd, 8);
 }
 
-console.log('PASS stage 1 Skill 1 forms, cooldown asymmetry, cross, beam, hawk, Shield Stance and v4 timers');
+console.log('PASS stage 1 Skill 1 forms, independent cooldowns, cross, beam, hawk, Shield Stance and v4 timers');
 
 /* Owner-approved beginner Paladin: assisted Cross, independent clocks and
  * contact-only native Concussion. Native terrain and target admission remain. */
@@ -239,3 +238,23 @@ for (const rank of [1, 8]) {
   assert.equal(g.hero.chargedCd[0], 0);
 }
 console.log('PASS Paladin beginner Skill 1 independent recovery, native Concussion, assisted Cross and empty-field rejection');
+
+Campaign.enableRoguePlaytest();
+for (const [cls, [tap, hold]] of Object.entries({
+  paladin: [2, 5], mage: [3, 7], ranger: [7.92, 4.95], rogue: [3, 7],
+})) {
+  for (const first of [false, true]) {
+    const {g, enemies: [target]} = arena(cls);
+    assert(g.cast(1, target.id, first), cls);
+    assert(!g.skillReady(1, first));
+    assert(g.skillReady(1, !first));
+    const running = first ? g.hero.chargedCd : g.hero.cd;
+    running[0] -= 0.5;
+    assert(g.cast(1, target.id, !first), cls + ' second form');
+    close(g.hero.cd[0], tap - (first ? 0 : 0.5));
+    close(g.hero.chargedCd[0], hold - (first ? 0.5 : 0));
+    assert(!g.skillReady(1, false) && !g.skillReady(1, true));
+    close(g.hero.basicCd, 0);
+  }
+}
+console.log('PASS independent Skill 1 in both orders for all four classes');

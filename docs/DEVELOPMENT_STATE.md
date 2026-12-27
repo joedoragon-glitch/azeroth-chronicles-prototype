@@ -1,13 +1,13 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.361 -->
-**Current code/build version:** `0.9.1+snapshot.dev.361` — Shared Heal now has a seven-second base cooldown. Ringleader streaks start at level two. Paladins and Soldiers gain armor.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.362 -->
+**Current code/build version:** `0.9.1+snapshot.dev.362` — Independent Skill 1 timers for Mage and Rogue.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.359` — #1020 at b8c19dda ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52026096612)). Device uptake unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.361` — #1021 and #1022 at f60b4c91 ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52028748660)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -69,11 +69,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.361** | Shared healing, level-two Ringleaders and starting armor. Includes dev.360 ([#1019](REGIONAL_ART_968.md), Dark Crown openings and outdoor furnishing cleanup). |
-| Build/cache version | **`0.9.1+snapshot.dev.361`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.361** | Focused companion, captain, boss, Ringleader and save checks. Campaign balance awaits playtesting. Physical device acceptance remains separate. |
-| Published baseline automation | **dev.359** | #1020 release checks passed. |
-| GitHub Pages publication | **dev.359** | Live artwork, revision, metadata and service worker matched. |
+| Source | **dev.362** | [Skill 1](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) tap and charged cooldowns are independent for all classes. |
+| Build/cache version | **`0.9.1+snapshot.dev.362`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.362** | Both casting orders and all 32 class and slot combinations checked. Device playtesting pending. |
+| Published baseline automation | **dev.361** | #1022 release checks passed after regenerating the #1021 service worker. |
+| GitHub Pages publication | **dev.361** | Public commit marker matched and main menu opened. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -157,4 +157,5 @@ For each newly published build, add one chronological line with all material cha
 - **26 December 2026 · dev.355** — #1017 removed repeated flags and shields from fortifications and kept the two original pennants and central shield at Mirejaw’s gate. [Pages run 52018315517](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52018315517) published `64f6b5dc`.
 - **26 December 2026 · dev.356** — #1014 and #1015 updated bilingual regional quests, manual acceptance and automatic rewards, XP and crowns, physical scouting, scenery, skeletons and the orchard passage. Added the Lifebuilder and Lantern Shore carriage. [Pages run 52018657619](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52018657619) published `2be4df0f`.
 - **26 December 2026 · dev.357** — #1018 revised skeleton palettes, guardian equipment, Lifebuilder colors and Lifebinder jewelry. [Pages run 52020507158](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52020507158) published `3d7b2a62`.
+- **26 December 2026 · dev.361** — #1021 updated healing, Ringleaders and armor. #1022 refreshed six offline fingerprints. [Pages run 52028748660](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52028748660) succeeded.
 - **26 December 2026 · dev.359** — #1020 revised the Lifebinder and silver Forest Crypt guardians. [Pages run 52026096612](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52026096612).

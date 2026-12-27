@@ -1427,9 +1427,9 @@
         // Approved independent forms, including both Mage chain spells.
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7 || slot === 8;
-          case 'mage': return [2, 3, 4, 5, 6, 7, 8].includes(slot);
+          case 'mage': return [1, 2, 3, 4, 5, 6, 7, 8].includes(slot);
           case 'ranger': return [1, 2, 3, 4, 5, 6, 7, 8].includes(slot);
-          case 'rogue': return slot === 3 || slot === 5 || slot === 8;
+          case 'rogue': return slot === 1 || slot === 3 || slot === 5 || slot === 8;
           default: return false;
         }
       }
@@ -2495,8 +2495,8 @@
           dist(u, h) <= form.radius && this.line(h, u));
         // Recall remains under player/timer control during all offense.
         this.engage(primary);
-        h.cd[0] = this.skillCooldown(1, false);
         if (charged) h.chargedCd[0] = this.skillCooldown(1, true);
+        else h.cd[0] = this.skillCooldown(1, false);
         this.s.heroTarget = primary.id;
         const criticalReceipt = this.rogueCriticalRelease(charged ? '1-charged' : '1-tap'),
           seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'rogueSongDuration'),
