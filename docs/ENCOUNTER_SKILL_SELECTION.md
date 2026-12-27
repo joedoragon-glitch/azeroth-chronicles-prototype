@@ -219,6 +219,89 @@ Dreadmaw keeps the herd opener and can only feed living eligible brood. Favor th
 
 Cindermaw favors the cordon at contact, a lunge against a kiter and successive seals against groups. Equalisation reads the healthiest victim. The test uses a Mage behind a Soldier with a wounded Ash beast present. The Dark Lord favors sword beats in melee and landing strikes against Ranger. At 370 units the first Ranger landing chance is 5/11 versus 4/10 for Mage. Taxation and the 50% and 30% unlocks retain their existing mechanics.
 
+### TRUE
+
+**Thornfang** · Use-of-Force Escalation / Dynamic Entry / Tripwire / Quick Reaction Force
+
+- paladin · 5 2 3 4 → 35.7% / 14.3% / 21.4% / 28.6%
+- mage · 2 5 3 4 → 14.3% / 35.7% / 21.4% / 28.6%
+- ranger · 1 5 4 4 → 7.1% / 35.7% / 28.6% / 28.6%
+- rogue · 4 3 4 4 → 26.7% / 20.0% / 26.7% / 26.7%
+
+**Lifebinder** · Excarnation / Stay Alive / Clerk of Works / Differential Settlement / Algor Mortis / Anastylosis
+
+- paladin · 5 3 3 3 4 3 → 23.8% / 14.3% / 14.3% / 14.3% / 19.0% / 14.3%
+- mage · 2 4 3 5 3 3 → 10.0% / 20.0% / 15.0% / 25.0% / 15.0% / 15.0%
+- ranger · 1 5 3 3 4 3 → 5.3% / 26.3% / 15.8% / 15.8% / 21.1% / 15.8%
+- rogue · 4 4 3 4 5 3 → 17.4% / 17.4% / 13.0% / 17.4% / 21.7% / 13.0%
+
+**Mirejaw** · Fluvial Incision / Hydraulic Jump / Inundation / Flood-Pulse Recruitment
+
+- paladin · 5 2 3 4 → 35.7% / 14.3% / 21.4% / 28.6%
+- mage · 1 3 5 4 → 7.7% / 23.1% / 38.5% / 30.8%
+- ranger · 1 5 4 4 → 7.1% / 35.7% / 28.6% / 28.6%
+- rogue · 4 2 5 4 → 26.7% / 13.3% / 33.3% / 26.7%
+
+**Drowned Keeper** · Anchor swing / Water jets / Undertow / Echo call / Cooldown Sabotage
+
+- paladin · 5 3 3 3 4 → 27.8% / 16.7% / 16.7% / 16.7% / 22.2%
+- mage · 1 5 4 3 5 → 5.6% / 27.8% / 22.2% / 16.7% / 27.8%
+- ranger · 1 4 5 3 2 → 6.7% / 26.7% / 33.3% / 20.0% / 13.3%
+- rogue · 4 4 4 3 4 → 21.1% / 21.1% / 21.1% / 15.8% / 21.1%
+
+**Ridge Tyrant** · Coinage Blow / Rolling Cargo / Toll Collection / Payroll Order
+
+- paladin · 5 3 2 4 → 35.7% / 21.4% / 14.3% / 28.6%
+- mage · 2 5 4 4 → 13.3% / 33.3% / 26.7% / 26.7%
+- ranger · 2 3 5 4 → 14.3% / 21.4% / 35.7% / 28.6%
+- rogue · 4 4 3 4 → 26.7% / 26.7% / 20.0% / 26.7%
+
+**Stone Colossus** · Punching Shear / Progressive Collapse / Dynamic Compaction / Pile Driving / Mass Underpinning
+
+- paladin · 4 3 5 2 4 → 22.2% / 16.7% / 27.8% / 11.1% / 22.2%
+- mage · 3 5 4 3 4 → 15.8% / 26.3% / 21.1% / 15.8% / 21.1%
+- ranger · 2 4 4 5 4 → 10.5% / 21.1% / 21.1% / 26.3% / 21.1%
+- rogue · 3 4 5 2 4 → 16.7% / 22.2% / 27.8% / 11.1% / 22.2%
+
+**Ashen Warlord** · Cleaving combo / Banner Bombardment / Guard command / Pursuit charge
+
+- paladin · 5 3 4 2 → 35.7% / 21.4% / 28.6% / 14.3%
+- mage · 2 5 4 3 → 14.3% / 35.7% / 28.6% / 21.4%
+- ranger · 2 3 4 5 → 14.3% / 21.4% / 28.6% / 35.7%
+- rogue · 4 5 4 2 → 26.7% / 33.3% / 26.7% / 13.3%
+
+**Abyss Dragon** · Compressor Surge / Wake Vortex / Lazy Eight / Scramble Order
+
+- paladin · 5 4 2 4 → 33.3% / 26.7% / 13.3% / 26.7%
+- mage · 5 5 3 4 → 29.4% / 29.4% / 17.6% / 23.5%
+- ranger · 3 3 5 4 → 20.0% / 20.0% / 33.3% / 26.7%
+- rogue · 4 5 4 4 → 23.5% / 29.4% / 23.5% / 23.5%
+
+**Veyra, Ash Sentinel** · Microdermabrasion / Dress Ranks / Deep-Tissue Contouring / Fractional Resurfacing / Volumize
+
+- paladin · 5 3 2 3 4 → 29.4% / 17.6% / 11.8% / 17.6% / 23.5%
+- mage · 4 3 3 3 4 → 23.5% / 17.6% / 17.6% / 17.6% / 23.5%
+- ranger · 3 3 5 3 4 → 16.7% / 16.7% / 27.8% / 16.7% / 22.2%
+- rogue · 5 3 3 3 4 → 27.8% / 16.7% / 16.7% / 16.7% / 22.2%
+
+**Cindermaw** · Cordon Sanitaire / Administrative Distraint / Parens Patriae / Index of Multiple Deprivation / Horizontal Fiscal Equalisation / Devolution of Authority / Mutual Aid Agreement
+
+- paladin · 5 4 3 3 4 4 4 → 18.5% / 14.8% / 11.1% / 11.1% / 14.8% / 14.8% / 14.8%
+- mage · 3 4 3 5 5 4 4 → 10.7% / 14.3% / 10.7% / 17.9% / 17.9% / 14.3% / 14.3%
+- ranger · 2 5 3 4 3 4 4 → 8.0% / 20.0% / 12.0% / 16.0% / 12.0% / 16.0% / 16.0%
+- rogue · 4 3 3 5 4 4 4 → 14.8% / 11.1% / 11.1% / 18.5% / 14.8% / 14.8% / 14.8%
+
+**Dark Lord** · Veteran’s Repertoire / Pathfinder’s Gambit / Royal Muster / Freedom Has a Price / No More Heroes / Royal Taxation
+
+- paladin · 5 3 4 4 4 3 → 21.7% / 13.0% / 17.4% / 17.4% / 17.4% / 13.0%
+- mage · 3 4 4 5 5 3 → 12.5% / 16.7% / 16.7% / 20.8% / 20.8% / 12.5%
+- ranger · 2 5 4 3 4 3 → 9.5% / 23.8% / 19.0% / 14.3% / 19.0% / 14.3%
+- rogue · 4 4 4 5 3 3 → 17.4% / 17.4% / 17.4% / 21.7% / 13.0% / 13.0%
+
+TRUE uses the same attack order with its own scores. Compare with the regional row above. Where the answer has not changed, keep the tactical ranking. Thornfang, Mirejaw, Ridge Tyrant and Stone Colossus give the stronger warband one additional point without increasing the cap. The Ashen Warlord and Cindermaw similarly value their eight-unit rosters. The Lifebinder instead favors the faster volley, while the Keeper's second water channel improves lane coverage. The Abyss Dragon gains a delayed patch after the cone. Veyra gives less priority to a charge that exposes her, except against a kiter.
+
+The TRUE Dark Lord can call six guards. At full health and 370 units a 40% draw calls them against a Mage but selects a landing against a Ranger. At 30% the finisher becomes legal for both. Defeating him starts Awakening. Field TRUE actors continue to use this table during that phase.
+
 ## Reproduce the pilot
 
 Run from the candidate checkout. Supply an unmodified baseline checkout as the argument for the first command.

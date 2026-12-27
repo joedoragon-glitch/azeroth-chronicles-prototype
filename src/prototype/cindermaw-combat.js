@@ -473,16 +473,14 @@
         if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target, allowRepeat);
         const plans = R.attacks.cindermaw,
           scores = this.bossSkillScores(e),
-          d = dist(e, target),
           wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),
           cap = this.bossSummonCap(e);
         const weights = plans.map((p, i) => {
           if (decisions.get(e)?.helpOnly && p.kind !== 'summon') return 0;
           if (this.magePlanSuppressed(e, p)) return 0;
-          if (!scores && !allowRepeat && e.lastAttackIndex === i) return 0;
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;
-          const offensiveTarget = [1, 3].includes(i) && (scores || this.enemyTauntTargetAllowed(e))
+          const offensiveTarget = i === 1 || i === 3
             ? this.bossAttackTarget(e, target, i) : target;
           if (i === 1 && !this.clearSegment(e, offensiveTarget, 15)) return 0;
           if (i === 3 && !this.cinderPlan(e, offensiveTarget, 'cinderSealPlan')) return 0;
@@ -496,12 +494,7 @@
           if (i === 5 && !this.cinderPlan(e, target, 'cinderDelegatePlan').length) return 0;
           if (i === 6 && (this.bossOwnedSummons(e).length >= cap || (e.summonCd || 0) > 0))
             return 0;
-          if (scores) return scores[this.enemyTargetStrategy(victim)][i];
-          let weight = i === 6 ? 2 + Math.max(0, cap - this.bossOwnedSummons(e).length) : 1;
-          if (i === 4 && wounded) weight *= 2.4;
-          if (d <= 180 && [0, 1, 2, 5].includes(i)) weight *= 1.8;
-          if (d > 230 && [0, 3, 4, 6].includes(i)) weight *= 1.8;
-          return weight;
+          return scores[this.enemyTargetStrategy(victim)][i];
         });
         // Do this last so a suspended route never repeats the Cordon scan.
         if (weights[0] && !this.cinderPlan(e, target, 'cinderGapPlan')) weights[0] = 0;

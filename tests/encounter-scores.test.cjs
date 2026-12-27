@@ -188,3 +188,29 @@ if (!filter.length || filter.includes('cindermaw')) {
   assert.equal(w[1],4);
   assert(w[2] && w[5],'a real ally unlocks protection and delegation');
 }
+if (!filter.length || filter.includes('darklord')) {
+  assert.deepEqual(Object.keys(R.bossScores.true).sort(),C.data.bosses.map(b => b.id).sort());
+  for (const cls of ['mage','ranger']) {
+    const lord = scene('darklord','true',cls,370);
+    assert.equal(g.bossSummonCap(lord),6);
+    g.random = () => .4;
+    assert(g.startAttack(lord,g.hero));
+    assert.equal(lord.telegraph.index,cls === 'mage' ? 2 : 1);
+    lord.hp = lord.maxHp * .31;
+    assert.equal(g.bossAttackWeights(lord)[4],0);
+    lord.hp = lord.maxHp * .3;
+    assert.equal(g.bossAttackWeights(lord)[4],cls === 'mage' ? 5*2.25 : 4*2.25);
+  }
+  const keeper = scene('archive','true','mage',370);
+  g.random = () => .12;
+  assert(g.startAttack(keeper,g.hero));
+  assert.equal(keeper.sequence[0].name,'Shifting water channels');
+  const dragon = scene('abyss','true','paladin',95);
+  assert(g.startAttack(dragon,g.hero));
+  assert.equal(dragon.sequence[0].name,'Delayed flame patch');
+  const sentinel = scene('citadel','true','ranger',370);
+  sentinel.board = {phase:'warn'};
+  g.random = () => .48;
+  assert(g.startAttack(sentinel,g.hero));
+  assert.equal(sentinel.telegraph.opening,2.5);
+}
