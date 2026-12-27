@@ -4963,19 +4963,30 @@
         return;
       }
       const key = e.family || e.species;
-      if (this.s.streak.key !== key) this.s.streak = { key, count: 1 };
-      else this.s.streak.count++;
+      if (this.s.streak.key !== key) {
+        // Keep only the first combat profile. The second kill still owns the
+        // spawn site, encounter flags, delay and the only population roll.
+        const first = {};
+        for (const field of [
+          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp', 'ranged',
+          'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'meleeBalanceVersion',
+        ]) {
+          if (e[field] !== undefined) first[field] = e[field];
+        }
+        this.s.streak = { key, count: 1, first };
+      } else this.s.streak.count++;
       if (this.s.streak.count < 2) return;
+      const first = this.s.streak.first;
       this.s.streak = { key: null, count: 0 };
       if (this.s.pending[key]) return;
-      if (e.type === 'boss' && this.boss(e.family).kind !== 'field') return;
-      if (e.family === 'darklord' && this.s.true.darklord) return;
+      const count = this.random() < 0.5 ? 2 : 1;
       this.s.pending[key] = {
-        kind: e.type === 'boss' ? 'field' : 'mob',
-        count: e.type === 'boss' ? 1 : this.random() < 0.5 ? 2 : 1,
+        kind: 'mob',
+        count,
+        ...(count === 2 && first && !!first.ranged !== !!e.ranged ? { first } : {}),
         zone: this.s.zone,
         base: clone(e),
-        delay: e.type === 'boss' ? 5 : 2,
+        delay: 2,
         ...(e.nightOnly ? { nightBonus: this.multipliers() } : {}),
       };
       this.event('eliteWarning', { family: key });
@@ -9673,20 +9684,22 @@
         if (points.length !== p.count) continue;
         // Old saves can already be within one spawn of the population limit.
         if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
-        for (const point of points) {
+        for (const [index, point] of points.entries()) {
+          const profile = index === 0 && p.kind === 'mob' && p.count === 2 && p.first
+            ? p.first : p.base;
           const e =
             p.kind === 'field'
               ? this.bossEnemy(this.boss(key), 'true', point)
               : this.makeEnemy(
                   {
                     species: key,
-                    name: p.base.name + ' Ringleader',
-                    icon: p.base.icon,
+                    name: profile.name + ' Ringleader',
+                    icon: profile.icon,
                     form: 'ringleader',
-                    hp: p.base.baseHp * R.ringleaderScaling.hp,
-                    damage: p.base.baseDamage * R.ringleaderScaling.damage,
-                    level: p.base.level + 2,
-                    ...this.ringleaderRewards(p.base),
+                    hp: profile.baseHp * R.ringleaderScaling.hp,
+                    damage: profile.baseDamage * R.ringleaderScaling.damage,
+                    level: profile.level + 2,
+                    ...this.ringleaderRewards(profile),
                   },
                   point,
                 );
@@ -9705,6 +9718,9 @@
             'shotSpeed',
             'projectileStyle',
             'meleeBalanceVersion',
+          ])
+            if (profile[f] !== undefined) e[f] = profile[f];
+          for (const f of [
             'guardianBalanceVersion',
             'nightBalanceVersion',
             'reinforcement',

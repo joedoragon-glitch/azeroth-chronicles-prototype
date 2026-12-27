@@ -86,6 +86,12 @@ Use the [audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji
 
 At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effectiveness is 0.35. Hero class and companion passives remain local. Resolve before existing encounter defenses, shields, Slow and rolling HP. Preserve piercing and direct terrain impact. Joel confirmed on 23 December that Mage and Rogue use the same Wither status. Arcane Compression, Sour Note and Rotten Chorus supply their own uncapped damage budgets, durations and healing suppression. Wither applies armor once to each damage budget at application. Subsequent ticks never pay again. Suppression alone deals no damage. Death Roll also pays once for three beats. Never bake temporary aura into saves, attack stats or Charmed companions.
 
+## Ringleader composition
+
+On 27 December 2026 Joel retained one streak across roles. Two consecutive qualifying kills of the same species trigger one roll. A single Ringleader takes the second role. A double wave after a mixed pair contains one melee and one ranged Ringleader in kill order. Matching pairs still yield matching roles. Each outcome has a 50% chance. The second kill determines placement and the two-second delay remains unchanged. Healing rules are unchanged.
+
+A pending or active wave blocks another for that species until no hostile member remains. Completed pairs during the lock are spent. Surrender or a hero-involved Ringleader death resets any partial streak. A death without hero participation can leave one kill on record. Loading preserves surviving members and never rerolls an existing group. Earlier saves without a first role retain the second-kill fallback for that pair.
+
 ## Enemy healing · 22 December 2026 (#976, #981)
 
 Joel confirmed 400 units for single-target treatment by ordinary hostile ranged healers and ranged Ringleaders, including their approach decisions. One eligible patient per cast, including self, with a 7s cooldown across all ranks. Ranged Ringleaders first check a separate 400-unit group treatment every 8s. Both treatments run over 5s and can coexist. Use the [combat reference](COMBAT_CONDITIONS_V09.md) for amounts. Preserve sight, pending recovery, rolling HP, Weaken at release and Wither per payment. Captain and boss casters keep their separate 350-unit rules. Hybrid Recovery and Charmed friendly healing remain independent.
