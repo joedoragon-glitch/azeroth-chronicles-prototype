@@ -67,8 +67,35 @@ for (const [key, group] of Object.entries(packs)) {
     assert(group.some(e => e.ranged && e.hybrid), key + ' retains a hybrid');
   }
 }
+// Level and HP caps alone cannot detect two multipliers on one soldier.
+function checkBudgets(zones) {
+  const riders = slots(zones.highlands).filter(e => e.mountedCrownRider && e.ranged);
+  const shield = slots(zones.crown).find(e => e.pack === 'crown-pack-7');
+  assert.equal(riders.length, 2);
+  for (const e of riders)
+    assert.deepEqual([e.baseHp, e.baseDamage, e.level], [330, 25, 7]);
+  assert.deepEqual([shield.baseHp, shield.baseDamage, shield.level], [1067, 70, 14]);
+  for (const z of Object.values(zones)) {
+    for (const e of slots(z).filter(e => e.crownTroop && !e.guard))
+      assert.deepEqual([!!e.meleeBalanceVersion, !!e.rangedBalanceVersion],
+        [!e.ranged, !!e.ranged], e.name + ' gets exactly one role multiplier');
+  }
+}
+checkBudgets(game.s.zones);
 const save = game.snapshot();
 const expected = Object.fromEntries(Object.keys(original).map(id => [id, roster(save.zones[id])]));
+// Legacy mounted archers were scaled as wolves first, shield guards as
+// marksmen first. Preserve rolling wounds and a dead rider's own timer.
+const [rider, fallen] = save.zones.highlands.enemies.filter(e => e.mountedCrownRider && e.ranged);
+for (const e of [rider, fallen])
+  Object.assign(e, { baseHp: 545, maxHp: 545, baseDamage: 35, damage: 35, meleeBalanceVersion: 1 });
+rider.hp = 545 * 0.75;
+rider.hpTarget = 545 * 0.5;
+fallen.hp = 0;
+save.zones.highlands.packTimers[fallen.id] = 42;
+const shield = save.zones.crown.enemies.find(e => e.pack === 'crown-pack-7');
+Object.assign(shield, { baseHp: 1654, maxHp: 1654, hp: 827, baseDamage: 95, damage: 95,
+  rangedBalanceVersion: 1 });
 // A pre-change archer awaiting return and a wounded guard with legacy double scaling.
 for (const e of save.zones.frontier.enemies.filter(e => e.pack === 'frontier-pack-11' && e.ranged)) {
   delete e.mountedCrownRider;
@@ -85,13 +112,26 @@ const guard = save.zones.crown.enemies.find(e => e.pack === 'stronghold-crown-to
 Object.assign(guard, { ranged: true, baseHp: 1654, maxHp: 1654, hp: 827, baseDamage: 95,
   damage: 95, rangedBalanceVersion: 1, meleeBalanceVersion: 1 });
 let restored = Campaign.restore(save, random);
+checkBudgets(restored.s.zones);
+const corrected = restored.s.zones.highlands.enemies.find(e => e.id === rider.id);
+assert.deepEqual([corrected.hp, corrected.hpTarget], [247.5, 165]);
+assert.equal(restored.s.zones.crown.enemies.find(e => e.id === shield.id).hp, 533.5);
 const wounded = restored.zone().enemies.find(e => e.id === guard.id);
 assert.equal(wounded.hp, wounded.maxHp / 2);
 restored = Campaign.restore(JSON.parse(JSON.stringify(Campaign.exportSnapshot(restored.snapshot()))), random);
+checkBudgets(restored.s.zones);
 for (const id of Object.keys(original).reverse()) {
   restored.enter(id);
   restored.s.mercyTime = 0; // Test normal pack alerts after travel protection expires.
   assert.deepEqual(roster(restored.zone()), expected[id], id + ' after reload');
+  if (id === 'highlands') {
+    const dead = restored.zone().enemies.find(e => e.id === fallen.id);
+    restored.updatePacks(17);
+    assert.equal(dead.hp, 0);
+    restored.updatePacks(1);
+    assert.equal(dead.hp, 330);
+    checkBudgets(restored.s.zones);
+  }
   if (id === 'frontier') {
     const returning = restored.zone().enemies.find(e => e.id === old.id);
     assert.equal(returning.hp, 0);

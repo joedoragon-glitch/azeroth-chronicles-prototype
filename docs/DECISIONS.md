@@ -8,7 +8,7 @@ Keep Thornfang's skeletons, the Marches' reed beasts and Ironroot's ogres local.
 
 Seven standard Crown marksmen rotate out one for one. Two mounted archers join Frontier patrol 11. Orc marksmen support Cindermaw, a shield marksman joins the barracks, and Ogre and Goblin marksmen join capital patrols 9 and 11 respectively. Keep each field post's reward and role. The existing Ironroot riders remain in place.
 
-Hybrid stance switching is independent of ordinary role scaling. On affected posts only, replace obsolete role multipliers while preserving relative wounds and pending returns. Leave the capital's hybrid Ash Beasts alone.
+Assign military roles before ordinary stat scaling. Each ordinary soldier receives one regional multiplier for its current role. Existing saves reverse obsolete multipliers in the opposite order to their original application, preserving relative wounds, rolling HP targets and pending returns. Ironroot mounted archers have 330 base HP and 25 damage. Dark Crown ordinary shield guards have 1,067 base HP and 70 damage. Hybrid stance switching and guardian scaling remain independent.
 
 ## Ordinary monster returns · December 27, 2026
 

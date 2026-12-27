@@ -1444,7 +1444,13 @@
       const slots = new Map();
       for (const e of z.enemies) {
         const ranks = fieldRanks.get(e.pack);
-        if (!ranks || e.form !== 'normal' || e.summon || e.type !== 'mob') continue;
+        if (!ranks) {
+          // Restored riders keep their posts even when roster selection is
+          // skipped after the Ironroot relocation.
+          if (e.crownTroop && e.forcedRole) reconcileFieldScaling(game, z, e);
+          continue;
+        }
+        if (e.form !== 'normal' || e.summon || e.type !== 'mob') continue;
         const i = slots.get(e.pack) || 0;
         slots.set(e.pack, i + 1);
         const rank = ranks[i];
@@ -1466,7 +1472,7 @@
         const neutral = e.neutral;
         try {
           e.neutral = false;
-          reconcileMilitaryRole(game, e, i);
+          reconcileMilitaryRole(game, z, e, i);
         } finally {
           e.neutral = neutral;
         }
@@ -1477,31 +1483,36 @@
           delete e.hybridSelfHeal;
           delete e.hybridSelfHealCd;
         }
-        // Old Crown posts can carry both multipliers after the distance roster
-        // changed roles. Unwind only affected slots and apply the new
-        // role once. Preserve wounds and active stat modifiers.
-        if (!e.guard && (e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) {
-          const region = game.regionIndex(z.id);
-          const hp = e.baseHp, damage = e.baseDamage;
-          for (const [key, scale] of [
-            ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
-            ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
-          ]) {
-            if (!e[key]) continue;
-            e.baseHp = Math.round(e.baseHp / scale.hp);
-            e.baseDamage = Math.round(e.baseDamage / scale.damage);
-            delete e[key];
-          }
-          const scale = (e.ranged ? R.ordinaryRangedScaling : R.ordinaryMeleeScaling)[region];
-          e.baseHp = Math.round(e.baseHp * scale.hp);
-          e.baseDamage = Math.round(e.baseDamage * scale.damage);
-          e[e.ranged ? 'rangedBalanceVersion' : 'meleeBalanceVersion'] = 1;
-          if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
-          e.maxHp = (e.maxHp / hp) * e.baseHp;
-          e.hp = (e.hp / hp) * e.baseHp;
-          e.damage = (e.damage / damage) * e.baseDamage;
-        }
+        reconcileFieldScaling(game, z, e);
       }
+    }
+    // Older saves may already have one or both ordinary multipliers. Undo
+    // them in reverse assignment order before applying the final role once.
+    function reconcileFieldScaling(game, z, e) {
+      if (e.guard || e.hybrid || e.summon || e.form !== 'normal' || e.type !== 'mob') return;
+      if (!(e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) return;
+      const region = game.regionIndex(z.id);
+      const hp = e.baseHp, damage = e.baseDamage;
+      const scales = [
+        ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
+        ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
+      ];
+      const [role, scale] = scales[e.ranged ? 1 : 0];
+      // Ironroot wolves started as melee. Crown soldiers started as ranged.
+      if (e.mountedCrownRider && z.id === 'highlands') scales.reverse();
+      for (const [key, previous] of scales) {
+        if (!e[key]) continue;
+        e.baseHp = Math.round(e.baseHp / previous.hp);
+        e.baseDamage = Math.round(e.baseDamage / previous.damage);
+        delete e[key];
+      }
+      e.baseHp = Math.round(e.baseHp * scale.hp);
+      e.baseDamage = Math.round(e.baseDamage * scale.damage);
+      e[role] = 1;
+      if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
+      e.maxHp = (e.maxHp / hp) * e.baseHp;
+      e.hp = (e.hp / hp) * e.baseHp;
+      e.damage = (e.damage / damage) * e.baseDamage;
     }
     const crownLineages = ['crownguard', 'goblin', 'orc', 'archer', 'ogre'];
     const crownAnchors = {
@@ -1523,7 +1534,7 @@
         [3200, 2860],
       ],
     };
-    function reconcileMilitaryRole(game, e, index) {
+    function reconcileMilitaryRole(game, z, e, index) {
       // Reapply only when configureEnemy's exact forced-role outputs differ.
       if (e.type !== 'mob' || e.summon || e.neutral) return;
       if (
@@ -1546,6 +1557,8 @@
       )
         return;
       game.configureEnemy(e, index);
+      // Later layout changes can also switch a distance-selected post.
+      reconcileFieldScaling(game, z, e);
     }
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
@@ -6429,7 +6442,7 @@
             e.crownAncestry = 'wolf';
             e.name = j % 2 ? 'Crown direwolf mounted archer' : 'Crown direwolf lance patrol';
             e.forcedRole = j % 2 ? 'ranged' : 'melee';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
             // Military posts use the no-farm contract while retaining the
             // original Wolf HP, damage, level and patrol/quest identity.
             e.gold = 0;
@@ -6471,7 +6484,7 @@
             // Existing open-capital troops had all defaulted to archery;
             // half now screen the rest with shields without stat inflation.
             e.forcedRole = j % 2 === 0 ? 'melee' : 'ranged';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
           }
           e.name = militaryLabel(e);
         }
@@ -6650,6 +6663,8 @@
         this.creatureStrongholds(z);
         this.frontierOccupationLayout(z);
         this.darkCrownLayout(z);
+        // Determine both distance-selected and authored posts before scaling.
+        this.crownMilitaryRoster(z);
         fieldFormations(this, z);
         this.ordinaryMeleePopulation(z);
         this.ordinaryRangedPopulation(z);
@@ -6662,7 +6677,6 @@
         this.regionalHandoffLife(z);
         this.greenwoodCountryLife(z);
         this.ironrootLivelihood(z);
-        this.crownMilitaryRoster(z);
         this.regimeHeraldry(z);
         this.recoveryAndThermalLife(z);
         this.roadsideLanternLife(z);
