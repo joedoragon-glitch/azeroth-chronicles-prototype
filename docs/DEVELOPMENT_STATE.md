@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.371 -->
-**Current code/build version:** `0.9.1+snapshot.dev.371` — A newly Charmed ranged monster can replace the lowest-HP melee Charm in a full group without a living ranged Charm. Phone playtest pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.372 -->
+**Current code/build version:** `0.9.1+snapshot.dev.372` — Companion Power Strike and Triple Shot recover in 7 seconds and Guard in 12. Ranger healing is unchanged. Phone playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -77,9 +77,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.371** | First ranged Charm gets a field slot if a living melee Charm can move to reserve. The flat 12% roll remains unchanged. |
-| Build/cache version | **`0.9.1+snapshot.dev.371`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.371** | Full group, automatic healing, reserves, kept slots, ties and v5 reload passed in controlled tests. |
+| Source | **dev.372** | Companions can take an in-range strike while screening the party. Triple Shot can fire on approach or while moving back into formation. |
+| Build/cache version | **`0.9.1+snapshot.dev.372`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.372** | Field targeting, movement, Recall, focus, veteran skills, Guard, healing, saved timers and companion progression passed in controlled tests. |
 | Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
 | GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
