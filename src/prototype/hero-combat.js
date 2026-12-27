@@ -181,7 +181,7 @@
           if (a > speed * speed * .5) {
             const b = x * vx + y * vy;
             const t = (b + Math.sqrt(b * b + a * (x * x + y * y))) / a;
-            if (t < 1.2 && this.rangedSegment(h, { x: target.x + vx * t, y: target.y + vy * t }))
+            if (t < 1.2 && this.rangedLine(h, { x: target.x + vx * t, y: target.y + vy * t }))
               return direction(x + vx * t, y + vy * t);
           }
         }
@@ -312,7 +312,7 @@
         const others = this.zone().enemies.filter(e =>
           e !== target && this.threadEligible(e) && dist(target, e) <= radius &&
           this.automaticHeroTargetAllowed(e) && !this.invalidChargedOpener(e, encountersAtStart) &&
-          this.rangedSegment(h, e)
+          this.rangedLine(h, e)
         ).sort((a,b) => dist(target,a) - dist(target,b) || this.idOrder(a,b));
         const foes = [target, ...others.slice(0, arrows - 1)];
         const total = Math.min(arrows, foes.length * perTarget);
@@ -326,7 +326,7 @@
           for (let j = 0; j < count; j++) {
             const offset = (j - (count - 1) / 2) * Math.min(11, d / 6);
             let origin = { x: h.x - offset * (foe.y - h.y) / d, y: h.y + offset * (foe.x - h.x) / d };
-            if (offset && (!this.rangedSegment(h, origin) || !this.rangedSegment(origin, foe))) origin = h;
+            if (offset && !this.rangedSegment(h, origin)) origin = h;
             this.queueFriendlyProjectile(h, {
               id: 'projectile-' + this.s.nextId++, source: 'hero', slot: 2, style: 'arrow',
               x: origin.x, y: origin.y, ...this.rangerArrowAim(foe, speed, origin),
@@ -3205,18 +3205,6 @@
               )
             : null;
         if (mageInterrupt && !interruptTarget) return false;
-        // Sight samples can skip a thin wall. Check the actual release before
-        // spending mana, recovery or an existing Silver Thread binding.
-        const shot = mageInterrupt ? interruptTarget : target;
-        const projectile = (!isCharged && (
-          (slot === 1 && !(automatic && this.hero.class === 'paladin')) ||
-          (slot === 2 && this.hero.class !== 'paladin') || mageInterrupt ||
-          (slot === 6 && this.hero.class === 'ranger') ||
-          (slot === 4 && this.hero.class !== 'ranger')
-        )) || vault || (isCharged && slot === 7 && this.hero.class === 'ranger');
-        if (projectile && shot && !this.rangedSegment(this.hero, shot)) return false;
-        if (isCharged && slot === 1 && this.hero.class === 'mage' &&
-            !this.clearSegment(this.hero, target, 0)) return false;
         // A companion-only rally needs an eligible recipient. Unlike tap
         // Haste, charged Ranger Skill 4 should never waste 20s in solo play.
         if (slot === 4 && this.hero.class === 'ranger' && isCharged) {

@@ -110,6 +110,9 @@
       routePlanningFrames = new WeakMap();
     const patrolResumes = new WeakMap();
     const sceneryReady = new WeakSet();
+    // Sight samples can be 20 units apart. Strict distance tests need more
+    // than 10 on either side for rays. Keep the original walking clearance.
+    const wallHalfWidth = radius => radius === 0 ? 11 : 5;
     // This shortlist exists only during one synchronous line/segment query.
     // No cache survives the return, so subsequent in-place geometry edits are fresh.
     const propQueries = new WeakMap();
@@ -162,7 +165,7 @@
                   p.greenwoodWall.a.y - p.greenwoodWall.b.y,
                 ) /
                   2 +
-                  5
+                  wallHalfWidth(query.padding)
               : 0,
           ) + query.padding;
         return (
@@ -1443,7 +1446,7 @@
               if (fort?.props.has(p.id)) return false;
               if (z.id === 'vale' && p.greenwoodWall) {
                 const { a, b } = p.greenwoodWall,
-                  reach = radius + 5;
+                  reach = radius + wallHalfWidth(radius);
                 // Exact segment distance is unnecessary outside its expanded
                 // box. Read current endpoints: moved saved walls stay correct.
                 if (

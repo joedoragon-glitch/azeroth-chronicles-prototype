@@ -1248,7 +1248,7 @@
           e.returning ||
           (!followUp && u.cd > 0) ||
           dist(u, e) > this.companionCombatReach(u) ||
-          !(u.type === 'archer' ? this.clearSegment(u, e, 0) : this.line(u, e)) ||
+          !this.line(u, e) ||
           !this.tacticalDirectTargetable(e)
         )
           return false;
@@ -1527,8 +1527,7 @@
             (e) => e.id === receipt.id && e.hp > 0 && !e.neutral && !e.returning,
           ),
           reach = this.companionCombatReach(u);
-        if (!e || dist(e, u) > reach || !this.tacticalDirectTargetable(e) ||
-            !(u.type === 'archer' ? this.clearSegment(u, e, 0) : this.line(u, e)))
+        if (!e || dist(e, u) > reach || !this.line(u, e) || !this.tacticalDirectTargetable(e))
           return;
         u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
@@ -1832,6 +1831,7 @@
             (e) =>
               e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
+              this.line(u, e) &&
               (def.shape === 'cone'
                 ? dist(e, u) <= def.range &&
                   Math.abs(delta(Math.atan2(e.y - u.y, e.x - u.x), angle)) <= def.halfAngle
@@ -1844,8 +1844,7 @@
                         this.distanceToSegment(e, from, end) <= def.halfWidth
                       );
                     })()
-                  : false) &&
-              (u.type === 'archer' ? this.clearSegment(u, e, 0) : this.line(u, e)),
+                  : false),
           )
           .sort((a, b) => this.idOrder(a, b));
       }
@@ -2466,7 +2465,6 @@
           return this.charmedEliteTrained(u) &&
             this.charmedSpeciesSpecial(u, target, heritage);
         }
-        if (ranged && !elite && !this.rangedSegment(u, target)) return false;
         const profile = elite ? signature : ordinary;
         const slot = elite ? 2 : 1;
         // Native Ringleaders have both a species basic and a separate
@@ -4248,7 +4246,7 @@
       // Movement does not consume a ready shot. All paths share its release and recovery.
       archerBasic(u, e, d) {
         if (this.townBlocksOffense(u)) return false;
-        if (u.cd <= 0 && this.rangedSegment(u, e)) {
+        if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
           const shot = Math.max(1, d);
@@ -4763,7 +4761,7 @@
                     !e.returning &&
                     dist(e, u) <= reach &&
                     dist(e, this.hero) <= 350 &&
-                    (u.type === 'archer' ? this.clearSegment(u, e, 0) : this.line(u, e)),
+                    this.line(u, e),
                 )
                 .sort((a, b) => dist(a, u) - dist(b, u) || this.idOrder(a, b))[0];
               if (pursuer) {

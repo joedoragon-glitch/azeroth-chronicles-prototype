@@ -15,6 +15,8 @@ for (const heroClass of ['mage', 'ranger', 'paladin']) {
   for (const blocked of [true, false]) {
     const pos = blocked ? { x: 2390, y: 2208 } : { x: 2210, y: 2388 };
     Object.assign(foe, pos, { home: pos, aggro: true, immune: 0 });
+    assert.equal(game.line(h, foe), !blocked);
+    assert.equal(game.rangedLine(h, foe), !blocked);
     assert.equal(game.rangedSegment(h, foe), !blocked);
     if (blocked) assert.ok(game.enemyRangedLine(foe, h), 'garrison fires outward');
 
@@ -30,7 +32,11 @@ for (const heroClass of ['mage', 'ranger', 'paladin']) {
       h.mp = 200;
       h.basicCd = h.cd[slot - 1] = h.chargedCd[slot - 1] = 0;
       game.s.projectiles = [];
-      assert.equal(game.cast(slot, foe.id, charged, null, basic), !blocked, label);
+      h.order = null;
+      const accepted = game.cast(slot, foe.id, charged, null, basic);
+      // A manual order can approach a blocked target without releasing.
+      if (blocked && accepted) assert.equal(h.order?.type, 'skill-approach', label);
+      if (!blocked) assert.ok(accepted, label);
       if (blocked) {
         assert.equal(h.mp, 200);
         assert.equal(h.basicCd + h.cd[slot - 1] + h.chargedCd[slot - 1], 0);
@@ -38,10 +44,18 @@ for (const heroClass of ['mage', 'ranger', 'paladin']) {
       } else if (!charged || heroClass !== 'mage') assert.ok(game.s.projectiles.length, label);
     }
     if (heroClass !== 'mage') continue;
+    const outside = { x: 2260, y: 2280 }, inside = { x: 2340, y: 2280 };
+    assert.ok(game.clearSegment(outside, inside, 15), 'walk through west gate');
+    assert.ok(game.rangedLine(outside, inside), 'fire through west gate');
+    assert.ok(game.rangedSegment(outside, inside), 'flight through west gate');
     const archer = game.s.party.find(u => u.type === 'archer');
     Object.assign(archer, { x: h.x, y: h.y, cd: 0 });
     game.s.projectiles = [];
-    game.archerBasic(archer, foe, 180);
+    archer.skillGlobalCd = 1;
+    game._tacticalPartyTargets = new Map();
+    game.companionFight(archer, foe, game.s.party, 1 / 60);
+    archer.skillGlobalCd = 0;
+    Object.assign(archer, { x: h.x, y: h.y });
     assert.equal(archer.cd > 0, !blocked);
     assert.equal(game.s.projectiles.length, Number(!blocked));
     assert.equal(game.companionUseFirstSkill(archer, foe), !blocked);

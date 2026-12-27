@@ -146,8 +146,7 @@
           target.returning ||
           !this.tacticalDirectTargetable(target, !!def.slow) ||
           dist(u, target) > def.range ||
-          !(def.shape === 'target' && this.petDefinition(u).role === 'ranged'
-            ? this.clearSegment(u, target, 0) : this.line(u, target))
+          !this.line(u, target)
         )
           return [];
         const dx = target.x - u.x,
@@ -440,7 +439,7 @@
           return false;
         const ranged = def.role === 'ranged';
         const distance = dist(u, target);
-        if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedSegment(u, target) : this.line(u, target)))
+        if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target)))
           return false;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
@@ -546,7 +545,7 @@
         const attackDistance = dist(u, target);
         if (attackDistance > (ranged ? cfg.petBasicRange : cfg.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target))) return;
         if (this.companionTrySkill(u, target)) return;
-        if (u.cd > 0 || (ranged && !this.rangedSegment(u, target))) return;
+        if (u.cd > 0) return;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
