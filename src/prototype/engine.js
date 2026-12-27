@@ -2988,11 +2988,14 @@
     townBlocksOffense(unit = this.hero) {
       return this.inMillhavenSanctuary() || (unit !== this.hero && this.inMillhavenSanctuary(unit));
     }
-    refugeThreat() {
+    recoveryThreat() {
+      return this.refugeThreat(400);
+    }
+    refugeThreat(radius = 700) {
       return (
         !this.peace &&
         this.zone().enemies.some(
-          (e) => e.hp > 0 && !e.neutral && e.aggro && dist(e, this.hero) < 700,
+          (e) => e.hp > 0 && !e.neutral && e.aggro && dist(e, this.hero) < radius,
         )
       );
     }
@@ -3055,7 +3058,7 @@
           (a, b) => dist(a.servicePoint || a, this.hero) - dist(b.servicePoint || b, this.hero),
         )[0];
       if (!site) return false;
-      if (this.refugeThreat()) {
+      if (this.recoveryThreat()) {
         this.say('Cannot rest while nearby enemies are engaged. Retreat and end the fight first.');
         return false;
       }
@@ -3255,7 +3258,7 @@
       if (!this.dungeonEntrance(ref)) return 'Visit the dungeon entrance to prepare a camp.';
       if (this.s.challenge.succession)
         return 'Succession uses successors instead of recovery points.';
-      if (this.refugeThreat()) return 'End nearby combat before preparing your camp.';
+      if (this.recoveryThreat()) return 'End nearby combat before preparing your camp.';
       const camp = this.dungeonCamp(ref);
       if (camp?.progress >= 4) return '';
       if (
@@ -3365,7 +3368,7 @@
         this.tutorialStage() !== 'barracks' ||
         (this.guidedBarracksSite() && !this.atBarracksBend()) ||
         this.s.recallActive ||
-        this.refugeThreat() ||
+        this.recoveryThreat() ||
         this.hero.gold < this.barracksBuildCost()
       )
         return false;
@@ -3383,6 +3386,10 @@
         return false;
       }
       if (this.isDungeon() || this.recallLaborBlocked()) return false;
+      if (this.recoveryThreat()) {
+        this.say('End nearby combat first.');
+        return false;
+      }
       const builder = this.availableLabor()[0],
         cost = this.barracksBuildCost();
       if (!builder) return false;
@@ -3415,16 +3422,21 @@
       return true;
     }
     assignBuilder(id) {
-      if (this.recallLaborBlocked()) return false;
-      const b = this.zone().buildings.find((b) => b.id === id && b.progress < 4),
-        already = this.activeLivingParty().some(
-          (u) => u.order?.type === 'build' && u.order.id === id,
-        ),
-        builder = this.availableLabor()[0];
-      if (!b || already || !builder) return false;
-
-      builder.order = { type: 'build', id: b.id };
-      this.say(this.companionDisplayName(builder) + ' assigned to resume construction.');
+      const site = this.zone().buildings.find(b => b.id === id && b.kind === 'barracks' && b.progress < 4);
+      if (!site || this.activeLivingParty().some(u => u.order?.type === 'build' && u.order.id === id))
+        return false;
+      if (this.s.recallActive || this.recoveryThreat()) {
+        this.notice(this.s.recallActive
+          ? 'Recall active. Tap Recall again or wait for the five-second hold before assigning work.'
+          : 'End nearby combat first.', 2.5, '', 'feedback');
+        return false;
+      }
+      const builder = this.availableLabor()[0];
+      if (!builder) {
+        this.notice('No idle companion available', 2.5, '', 'feedback');
+        return false;
+      }
+      builder.order = { type: 'build', id: site.id };
       return true;
     }
     upgradeBarracks(id) {
@@ -3977,6 +3989,8 @@
         return true;
       }
       switch (npc.kind) {
+        case 'barracks':
+          return npc.progress < 4 && this.assignBuilder(npc.id);
         case 'orchard-reading': {
           const record = this.visibleNPCs().find(n => n.id === npc.id && n.orchardRecord);
           if (!record || dist(record,this.hero) > 115) return false;
@@ -4165,7 +4179,7 @@
           // Post-coronation Rest works even at a fountain consumed long ago.
           if (this.peace)
             return this.completeFinalRest('fountain', npc) || this.s.finalRestCompleted;
-          if (this.refugeThreat()) {
+          if (this.recoveryThreat()) {
             this.say('Cannot use the preparation fountain during nearby combat.');
             return false;
           }
@@ -5407,7 +5421,7 @@
         const [tx, ty] = D.towns[this.regionIndex()];
         if (dist(h, { x: tx, y: ty }) < this.townSafetyRadius('healing')) {
           this.setRefuge(this.s.zone, 'rest');
-          if (!this.refugeThreat()) this.healHp(h, 8 * dt);
+          if (!this.recoveryThreat()) this.healHp(h, 8 * dt);
         }
         for (const n of z.npcs.filter((n) => n.kind === 'landmark' || n.sideDungeon))
           if (dist(h, n) < 120) {

@@ -1014,7 +1014,7 @@
       // and zone transitions use the same lifecycle as ordinary tap-to-move.
       advanceTapOrder(order, dt) {
         const h = this.hero, npc = order.tapNPC != null;
-        const target = npc ? this.visibleNPCs().find(n => n.id === order.tapNPC) : this.selectedHeroTarget();
+        const target = npc ? this.tapInteractionTarget(order.tapNPC) : this.selectedHeroTarget();
         if (order.zone !== this.zoneId || !target || h.hp <= 0 ||
             (!npc && (target.id !== order.tapEnemy || !this.manualHeroTargetLocked ||
               target.returning || this.basicInReach(target)))) {
@@ -1028,6 +1028,10 @@
         this.follow(h, npc ? order : target, speed, dt, 10);
         order.stalled = dist(h, before) < 0.1 ? order.stalled + dt : 0;
         if (order.stalled >= 2 || (!npc && this.basicInReach(target))) h.order = null;
+      }
+      tapInteractionTarget(id) {
+        return this.visibleNPCs().find(n => n.id === id) ||
+          this.zone().buildings.find(b => b.id === id && b.kind === 'barracks' && b.progress < 4);
       }
       interactionDistance(place) {
         const d=Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));

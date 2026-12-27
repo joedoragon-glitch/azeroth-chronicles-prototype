@@ -3598,11 +3598,14 @@
           const score = Math.hypot(dx, dy + height * 0.4);
           if (contacts && kind === 'enemy') contacts.push({ e, score });
           if (score < best) {
-            hit = { kind, id: e.id };
+            hit = { kind: kind === 'building' ? 'npc' : kind, id: e.id };
             best = score;
           }
         };
         for (const n of game.visibleNPCs()) consider(n, 'npc');
+        if (game.s.mode !== 'arena')
+          for (const b of game.zone().buildings)
+            if (b.kind === 'barracks' && b.progress < 4) consider(b, 'building');
         for (const e of game.zone().enemies) consider(e, 'enemy');
         // Never expand the hit boxes, override an NPC, or move a direct
         // center hit. Only a near tie in screen pixels merits a second look.

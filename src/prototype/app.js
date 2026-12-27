@@ -8324,6 +8324,7 @@
     const siteLesson = game.guidedBarracksSite(),
       awayFromSite = siteLesson && !game.atBarracksBend(),
       ready = game.tutorialBarracksReady(),
+      constructionBlocked = game.recoveryThreat(),
       canBuild = !game.isDungeon() && game.availableLabor().length > 0,
       cost = game.barracksBuildCost(),
       costLabel = cost ? ' · ' + cost + ' crowns' : '';
@@ -8346,12 +8347,12 @@
             : game.hero.class === 'rogue'
               ? 'An idle active Charmed companion is needed'
               : 'An idle active Soldier or Ranger is needed'
-          : siteLesson
+          : constructionBlocked ? 'End nearby combat first.' : siteLesson
             ? language === 'es'
               ? 'Un compañero levantará el cuartel con el equipo del capitán.'
               : 'A companion will set up the Barracks with the Captain’s gear.'
             : 'Open ground off the road. One companion builds it.',
-        !canBuild || game.hero.gold < cost || (siteLesson && !ready),
+        !canBuild || constructionBlocked || game.hero.gold < cost || (siteLesson && !ready),
         ready,
       ),
       ...(appUpdateReady ? [action('Install available game update', updateApp)] : []),
@@ -8719,7 +8720,7 @@
   function finishNPCApproach() {
     const order = game.hero.order;
     if (order?.tapNPC == null || order.zone !== game.zoneId || !activePlay()) return;
-    const npc = game.visibleNPCs().find(n => n.id === order.tapNPC);
+    const npc = game.tapInteractionTarget(order.tapNPC);
     if (npc && game.interactionDistance(npc) < 115) {
       cancelTravel();
       interact(npc);
@@ -8996,7 +8997,7 @@
           status('Defeat ' + game.boss(n.family).name + ' before freeing ' + n.name + '.');
         else if (n.kind === 'rest')
           status(
-            game.refugeThreat()
+            game.recoveryThreat()
               ? 'Cannot rest during combat.'
               : 'Rest ready in ' + Math.ceil(game.s.restCooldown) + 's.',
           );
@@ -9024,6 +9025,7 @@
     }
     if (n.kind === 'appointment') appointmentMenu(n);
     else if (n.kind === 'barracks') {
+      if (n.progress < 4) return game.interact(n);
       if (game.firstBarracksVisit()?.id === n.id) {
         delete game.s.discovered[npePrefix + 'visitBase'];
         save();
@@ -12162,7 +12164,7 @@
     // pursuit order behind when the movement thumb is released.
     if (!selectionOnly) cancelTravel();
     if (tap.actor?.kind === 'npc') {
-      const npc = game.visibleNPCs().find(n => n.id === tap.actor.id);
+      const npc = game.tapInteractionTarget(tap.actor.id);
       if (!npc) return;
       if (game.interactionDistance(npc) < 115) return interact(npc);
       const route = game.navigationTarget(npc);
