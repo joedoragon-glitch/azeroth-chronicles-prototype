@@ -1016,7 +1016,7 @@
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
         ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
         ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
-        entry('∅', 'Silence'),
+        entry('', 'Silence'),
         entry('◌', 'Wither'),
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
         ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
@@ -1032,7 +1032,7 @@
         ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
         ['↧', 'Shadow Pin', 'Sombra clavada', 'A pinned enemy cannot move or be selected by Silver Thread. It can still attack, cast, heal and grant auras.', 'Un enemigo inmovilizado no puede moverse ni ser elegido por Hilo de plata. Puede atacar, usar habilidades, curar y otorgar auras.'],
         ['⌁', 'Abduction', 'Secuestro', 'Bound enemies can fight but lose leader auras and cannot grant them. Allies cannot start healing them, even in an area. Self-healing, ongoing treatments, regeneration and life steal continue.', 'Los enemigos atados pueden luchar, pero no reciben ni otorgan auras de liderazgo. Sus aliados no pueden iniciar curaciones sobre ellos, ni siquiera en área. Se conservan la autocuración, los tratamientos en curso, la regeneración y el robo de vida.'],
-        ['Ⅱ', 'Tired', 'Cansancio', 'Each successful Silver Thread cast adds one stack, up to two. Your next binding lasts 3 s at one stack or 1 s at two. Damage stays the same. Both clear together when combat ends or after 12 s without a new binding.', 'Cada uso exitoso de Hilo de plata suma un nivel, hasta dos. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. El daño se mantiene. Ambos niveles desaparecen al salir del combate o tras 12 s sin atar a otro enemigo.'],
+        ['Ⅱ', 'Tired', 'Cansancio', 'Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both. Damage stays the same.', 'Cada vez que atas a uno o varios enemigos, sumas un nivel de Cansancio, hasta dos. Con un nivel, el siguiente vínculo dura el 75% de lo habitual. Con dos, dura el 50%. Cada nivel dura 10 s. Al salir del combate, desaparecen ambos. El daño se mantiene.'],
         ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
         ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
@@ -1040,7 +1040,8 @@
       ];
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
-          ({ title: icon + '  ' + (es ? name : en), text: es ? detail : brief })),
+          ({ title: (icon ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
+            condition: en === 'Silence' ? 'silence' : undefined })),
       }, [], back, { view: 'field-reference' });
     }
     function skillBook(back = closeMenu) {

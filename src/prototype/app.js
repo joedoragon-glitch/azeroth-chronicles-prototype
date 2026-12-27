@@ -1939,7 +1939,7 @@
     "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
   });
   Object.assign(spanishText, {
-    'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.': 'Secuestro anula las auras de liderazgo y bloquea nuevas curas de aliados. Las curas propias y las que ya están en curso continúan. Cada uso exitoso acumula Cansancio. Con un nivel, el próximo vínculo dura 3 s. Con dos, dura 1 s. Ambos desaparecen al salir del combate o tras 12 s sin atar enemigos.',
+    'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both.': 'Secuestro anula las auras de liderazgo y bloquea nuevas curas de aliados. Las curas propias y las que ya están en curso continúan. Cada vez que atas a uno o varios enemigos, sumas un nivel de Cansancio, hasta dos. Con un nivel, el siguiente vínculo dura el 75% de lo habitual. Con dos, dura el 50%. Cada nivel dura 10 s. Al salir del combate, desaparecen ambos.',
     'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.': 'Rompearmaduras reduce el mismo porcentaje de armadura a capitanes y jefes. Beneficia a los ataques que tienen en cuenta la armadura. Flecha perforante ya la ignora.',
     'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
     'Field Treatment / Party Heal': 'Cura de campaña / Curación de grupo',
@@ -4650,6 +4650,11 @@
         if (archiveLayout && !block.title && block.rows?.length === 1 && !block.rows[0].label)
           section.className = 'archive-prose';
         heading.textContent = renderedText(block.title);
+        if (block.condition) {
+          const icon = conditionCanvas(block.condition);
+          icon.style.cssText = 'width:1.4em;height:1.4em;vertical-align:middle';
+          heading.prepend(icon, ' ');
+        }
         if (block.title) section.append(heading);
         if (block.text) {
           const text = document.createElement('p');
@@ -11496,6 +11501,14 @@
     ['ward', /\b(?:wards?|barreras?)\b/giu],
     ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
+  function conditionCanvas(condition) {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 32;
+    icon.dataset.condition = condition;
+    icon.setAttribute('aria-hidden', 'true');
+    PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), condition);
+    return icon;
+  }
   function writeSkillBarDescription(body, description) {
     body.replaceChildren();
     const matches = phoneConditionWords.flatMap(([condition, pattern]) =>
@@ -11507,12 +11520,7 @@
       body.append(description.slice(cursor, match.index));
       const term = document.createElement('span');
       term.className = 'phone-skill-condition';
-      const icon = document.createElement('canvas');
-      icon.width = icon.height = 32;
-      icon.dataset.condition = match.condition;
-      icon.setAttribute('aria-hidden', 'true');
-      PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), match.condition);
-      term.append(icon, match.text);
+      term.append(conditionCanvas(match.condition), match.text);
       body.append(term);
       cursor = match.index + match.text.length;
     }

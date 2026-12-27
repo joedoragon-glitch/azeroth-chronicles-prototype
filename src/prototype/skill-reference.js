@@ -123,7 +123,7 @@
         'Automatic bow combo / Silver Thread / hunting hawk',
         'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.',
         'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.',
-        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.',
+        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both.',
       ],
       [
         'Shadow Pin',

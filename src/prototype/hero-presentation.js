@@ -274,7 +274,42 @@
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
+  // A sealed mouth. Keep the gold stitches legible in a 13px status row.
+  function silenceMark(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 5, size / 5);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.bezierCurveTo(-3, -1, -3, -5, 0, -2.8);
+    ctx.bezierCurveTo(3, -5, 3, -1, 6, 0);
+    ctx.bezierCurveTo(3, 5.2, -3, 5.2, -6, 0);
+    ctx.closePath();
+    ctx.strokeStyle = '#18152c';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.fillStyle = '#caa6ff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-5.8, 0);
+    ctx.quadraticCurveTo(0, 1.2, 5.8, 0);
+    ctx.lineWidth = 1.55;
+    ctx.stroke();
+    ctx.beginPath();
+    for (const dx of [-1.65, 1.65]) {
+      ctx.moveTo(dx, -1.55);
+      ctx.lineTo(dx, 2);
+    }
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffdf89';
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
+    ctx.restore();
+  }
   function glyph(ctx, x, y, motif, size = 10) {
+    if (motif === 'silence') return silenceMark(ctx, x, y, size);
     ctx.beginPath();
     if (motif === 'white-flag') {
       ctx.moveTo(x - size, y + size * 1.3);
@@ -428,7 +463,7 @@
       ctx.lineTo(x + size * 1.15, y - size * 0.9);
       ctx.lineTo(x + size * 0.8, y - size * 0.35);
       ctx.lineTo(x + size * 1.25, y + size * 0.05);
-    } else if (motif === 'interrupt' || motif === 'silence') {
+    } else if (motif === 'interrupt') {
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
       ctx.lineTo(x + size, y + size);
@@ -2888,6 +2923,10 @@
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
+        if (motif === 'silence') {
+          silenceMark(ctx, x, y, 5);
+          continue;
+        }
         const size = motif === 'judgment' ? 5.5 : 4;
         glyph(ctx, x, y, motif, size);
         ctx.strokeStyle = color;
@@ -2998,6 +3037,7 @@
   // The mobile skill reference reuses the existing combat glyphs and
   // palette at text size without adding a new asset or affecting world marks.
   function conditionIcon(ctx, condition) {
+    if (ctx && condition === 'silence') return silenceMark(ctx, 16, 16, 11);
     // #970's Tired badge uses two amber downward chevrons. Use the same
     // motif here without the live stack count.
     if (ctx && condition === 'tired') {
@@ -3021,7 +3061,6 @@
       slow: ['ice', palettes.frost[0]],
       dizzy: ['dizzy', '#ffce61'],
       concussion: ['concussion', '#ffd17a'],
-      silence: ['silence', palettes.arcane[0]],
       wither: ['wither', palettes.jingle[0]],
       weaken: ['sunder', palettes.holy[0]],
       fracture: ['fracture', palettes.arcane[0]],

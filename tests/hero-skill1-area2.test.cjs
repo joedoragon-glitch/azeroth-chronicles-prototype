@@ -330,7 +330,7 @@ console.log('PASS Resonant Shot rendering, reduced motion and release/impact not
   Object.assign(e,{x:320,y:160});
   g.zone().enemies = [e];
   g._threads = new Map([[e,{length:300,blocked:0}]]);
-  g._tired = {stacks:2,until:g.s.time+12};
+  g._tired = [g.s.time+2,g.s.time+10];
   const ctx = createCanvas(440,440).getContext('2d');
   HeroArt.statuses(ctx,p=>p,g,440,440);
   assert(ctx.getImageData(180,165,40,18).data.some((v,i)=>i%4===3 && v>0));
