@@ -4,6 +4,12 @@
 
 From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.
 
+## Basic attacks during preparation
+
+Bosses and captains can use their regular melee or ranged basic while a warning is active. The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules.
+
+A basic made during preparation keeps its own remaining recovery across release, interruption and chained stages. A boss that already attacked during its fourth special has satisfied the scheduled basic for that rotation. This change does not extend attack range or change special selection.
+
 ## Greenwood wall collision (#1040)
 
 Greenwood wall segments block sight and projectile paths within 11 units of their center line. This covers the gap between sight samples spaced up to 20 units apart. Walking clearance, wall art and hostile garrison firing privileges stay unchanged. A manual skill can still queue an approach without spending mana or starting recovery. Run `node tests/friendly-wall-release.test.cjs` for the Skeleton Watch wall and gate cases.

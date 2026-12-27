@@ -189,3 +189,77 @@ for (const [name, attrs] of [
 }
 
 console.log('PASS #895 native ordinary/elite/captain melee timing, night/Slow/Dizzy, Charmed isolation, hero independence and unforced basic fallback');
+
+// Start a real warning, then change the hero's position. Basics use present
+// reach while the original geometry, timing and special recovery stay intact.
+for (const [kind, attrs] of [
+  ['boss',{type:'boss',family:'crypt'}],
+  ['field captain',{captain:true,fieldCaptain:true,captainProfile:'vale-mason'}],
+  ['room captain',{roomCaptain:true,captainProfile:'supply-vale',ranged:true}],
+]) {
+  const {g,e} = scene(attrs);
+  const tick = () => { g.s.time+=.05; g.updateEnemies(.05); };
+  e.cd = .09;
+  e.specialCd = 0;
+  if (kind==='boss') {
+    e.attackIndex = 3;
+    assert(g.startAttack(e,g.hero,0));
+  } else assert(g.startCaptainAttack(e,g.hero));
+  const warning=e.telegraph, home=[e.x,e.y], queue=e.sequence;
+  const marks=JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]);
+  const hp=g.targetHp(g.hero), oldSpecial=e.specialCd;
+  const shots=()=>g.s.projectiles.filter(p=>p.basicAttack && p.sourceId===e.id).length;
+  tick();
+  assert.equal(g.targetHp(g.hero),hp);
+  assert.equal(shots(),0);
+  g.hero.y+=12;
+  tick();
+  if (attrs.ranged) assert.equal(shots(),1);
+  else assert(g.targetHp(g.hero)<hp,kind+' hits during preparation');
+  assert.equal(e.telegraph,warning);
+  assert.equal(e.sequence,queue);
+  assert.deepEqual([e.x,e.y],home);
+  assert.equal(JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]),marks);
+  close(warning.timer,warning.total-.1,kind+' warning advances');
+  close(e.cd,0,'basic does not own the action clock during a warning');
+  if (kind!=='boss') close(e.specialCd,oldSpecial-.1,'special clock advances independently');
+  const after=g.targetHp(g.hero);
+  tick();
+  assert.equal(g.targetHp(g.hero),after);
+  assert.equal(shots(),attrs.ranged ? 1 : 0);
+  if (kind==='boss') {
+    while(e.telegraph===warning && g.s.time<32) tick();
+    assert.notEqual(e.telegraph,warning);
+    assert.equal(e.basicDue,false,'the fourth special already included a basic');
+    close(e.cd,warning.recovery*R.bossCadence.specialRecoveryMultiplier,'special recovery');
+  } else {
+    assert(g.interruptEnemyAction(e,warning));
+    assert(g.basicStillRecovering(e),'interruption cannot give a free second basic');
+    g.clearEncounterState(e);
+    assert(!g.basicStillRecovering(e));
+  }
+  console.log('PASS concurrent basic and locked warning',kind);
+}
+{
+  const {g,e} = scene({captain:true,captainProfile:'vale-mason'},100,200);
+  e.cd=0;
+  assert(g.startCaptainAttack(e,g.hero));
+  const hp=g.targetHp(g.hero);
+  g.updateEnemies(.05);
+  assert.equal(g.targetHp(g.hero),hp,'out of reach');
+  g.hero.x=e.x+40;
+  g.line=()=>false;
+  g.updateEnemies(.05);
+  assert.equal(g.targetHp(g.hero),hp,'no melee through cover');
+  g.line=()=>true;
+  g.updateEnemies(.05);
+  assert(g.targetHp(g.hero)<hp,'can punish closing during the same preparation');
+}
+{
+  const {g,e} = scene({form:'ringleader'});
+  e.cd=0;
+  e.telegraph={kind:'circle',total:1,timer:1,x:e.x,y:e.y,radius:50};
+  const hp=g.targetHp(g.hero);
+  g.updateEnemies(.05);
+  assert.equal(g.targetHp(g.hero),hp,'ordinary ringleaders still commit to preparation');
+}

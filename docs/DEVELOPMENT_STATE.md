@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.376 -->
-**Current code/build version:** `0.9.1+snapshot.dev.376` — Combat warning ceiling of 1.25 seconds. Physical playtest pending.
+**Current code/build version:** `0.9.1+snapshot.dev.376` — Combat warning ceiling of 1.25 seconds and boss and captain basics during preparation. Physical playtest pending.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -13,7 +13,7 @@
 
 ## 27 December 2026 — dev.376 · Combat warning ceiling
 
-The [warning ceiling](COMBAT_CONDITIONS_V09.md#combat-warning-ceiling) follows the longest hero preparation. Environmental traps share the ceiling. Regional warnings are already shorter and only the 1.5-second fallback changes. Movement during casts, automatic attacks, interruption rules and cooldowns remain unchanged. Overtime keeps three hammer blows.
+The [warning ceiling](COMBAT_CONDITIONS_V09.md#combat-warning-ceiling) follows the longest hero preparation. Environmental traps share the ceiling. Regional warnings are already shorter and only the 1.5-second fallback changes. Bosses and captains can make basic attacks during preparation. Movement during casts, warning targets and interruption rules remain unchanged. Overtime keeps three hammer blows.
 
 ## 27 December 2026 — dev.375 · Lifebuilder ground control
 
@@ -99,9 +99,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.376** | Combat warning ceiling on top of #1041. |
+| Source | **dev.376** | Warning ceiling and concurrent basics on top of #1041. |
 | Build/cache version | **`0.9.1+snapshot.dev.376`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.376** | `node tests/combat-warning-limit.test.cjs` checks the ceiling, shorter stages and rematch scaling. Device acceptance pending. |
+| Candidate automation | **dev.376** | `node tests/combat-warning-limit.test.cjs` checks the ceiling, shorter stages and rematch scaling. `tests/melee-basic-cadence-native.test.cjs` checks concurrent basics and warning timing. Device acceptance pending. |
 | Live build marker | **dev.370** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `6cf5e56c1e7a7d88f56fc453b35796f05d73f1cc` on 26 December. |
 | GitHub Pages publication | **dev.370** | [Pages run 52040371623](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52040371623) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

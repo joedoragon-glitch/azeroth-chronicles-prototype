@@ -8,6 +8,7 @@
       returns = new WeakMap(),
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
       hybridSpacing = new WeakMap(),
+      castingBasics = new WeakMap(),
       leaderAuraFrames = new WeakMap();
     const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
@@ -549,6 +550,7 @@
         }
         this._masonCrew?.delete(e);
         this.clearMageSuppression(e);
+        castingBasics.delete(e);
         mobility.delete(e);
         returns.delete(e);
         this.clearWeaken(e);
@@ -1312,7 +1314,7 @@
             gap <= this.enemyHybridMeleeRange(e)
           );
         if (
-          e.cd > 0 ||
+          e.cd > 0 || this.basicStillRecovering(e) ||
           gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
           !(ranged ? this.enemyRangedLine(e, target) : visible)
         )
@@ -1449,6 +1451,35 @@
           }
         }
         return receipt;
+      }
+      // The normal action clock also schedules boss specials. A basic during
+      // preparation must neither reset that clock nor lose its own recovery
+      // when the special resolves, is interrupted or advances to another stage.
+      tickCastingBasic(e, elapsed) {
+        const state = castingBasics.get(e);
+        if (state) state.remaining = Math.max(0, state.remaining - elapsed);
+      }
+      basicStillRecovering(e) {
+        return castingBasics.get(e)?.remaining > 1e-8;
+      }
+      bossBasicDue(e) {
+        return e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0 &&
+          castingBasics.get(e)?.rotation !== e.attackIndex;
+      }
+      basicDuringWarning(e, target) {
+        if (e.cd > 0 || this.basicStillRecovering(e) || e.motion || e.rangedAim ||
+            e.hpTarget === 0 || !(target?.hp > 0) || target.hpTarget === 0 ||
+            this.concussionActive(e)) return;
+        const gap = dist(e,target);
+        const ranged = this.enemyRanged(e) && !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
+        if (gap > (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) ||
+            !(ranged ? this.enemyRangedLine(e,target) : this.line(e,target))) return;
+        const actionClock = e.cd, warning = e.telegraph;
+        this.enemyStartBasic(e,target,ranged);
+        // Contact can end the encounter. Never restore a pre-reset clock.
+        if (e.telegraph !== warning) return;
+        castingBasics.set(e, { remaining:e.cd, rotation:e.attackIndex });
+        e.cd = actionClock;
       }
       enemyStartBasic(e, target, ranged) {
         if (target.hpTarget === 0) return false;
@@ -3181,7 +3212,7 @@
                 : { family: e.family },
             );
           else if (!a.rogueMove)
-            e.basicDue = e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0;
+            e.basicDue = this.bossBasicDue(e);
         }
       }
     }

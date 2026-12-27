@@ -8724,6 +8724,8 @@
           e.hp = e.maxHp * ratio;
           e.damage = e.baseDamage * m.damage;
         }
+        const canBasicWhileCasting = e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain;
+        if (canBasicWhileCasting) this.tickCastingBasic(e, recovery);
         e.cd = this.controlTick(e, 'cd', e.cd, recovery, ordinary);
         e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
         e.summonCd = Math.max(0, (e.summonCd || 0) - ordinary);
@@ -8760,7 +8762,7 @@
                   gap < (this.captainProfile(e)?.specialRange || 420) && !e.specialCd &&
                   this.reserveControlRoll(e, 'specialCd') && this.startCaptainAttack(e, victim))
                 continue;
-              if (!e.cd && gap <= (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) &&
+              if (!e.cd && !this.basicStillRecovering(e) && gap <= (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) &&
                   (!ranged || this.enemyRangedLine(e, victim)) && this.reserveControlRoll(e, 'cd'))
                 this.enemyStartBasic(e, victim, ranged);
             }
@@ -9098,6 +9100,13 @@
             continue;
           }
         }
+        if (canBasicWhileCasting && e.telegraph?.timer > 0) {
+          const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+          this.basicDuringWarning(e, target);
+          if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+              this.s.challenge.pending || this.s.challenge.gameOver) return;
+          if (!e.telegraph) continue;
+        }
         if (e.telegraph && this.mageSilenceActive(e)) {
           // Mage's field can hold warned specials. Rogue Hush only blocks
           // NEW eligible special starts, not a committed action in progress.
@@ -9197,8 +9206,7 @@
                   ? R.bossCadence.specialRecoveryMultiplier
                   : e.captainAttackRate || 1);
               if (!a.rogueMove)
-                e.basicDue =
-                  e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0;
+                e.basicDue = this.bossBasicDue(e);
               if (a.opening)
                 e.open = e.form === 'true' && e.family === 'citadel' ? a.opening / 2 : a.opening;
             }
@@ -9284,7 +9292,8 @@
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
         if (!opportunity && e.hybrid && visible)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
-        if (!opportunity && d <= range && e.cd <= 0 && firingLine) {
+        if (!opportunity && d <= range && e.cd <= 0 && firingLine &&
+            !(canBasicWhileCasting && this.basicStillRecovering(e))) {
           this.enemyStartBasic(e, target, ranged);
           opportunity = true;
         }
