@@ -64,6 +64,9 @@
       charmOrigin: charm,
     },
   );
+  const firstRole = record(
+    'name icon baseHp baseDamage level gold xp ranged hybrid shotRange shotSpeed projectileStyle meleeBalanceVersion',
+  );
   const enemy = record(
     `aggro arenaFixture attackIndex awakenedGuard awakeningStatsLevel baseDamage baseHp captain
   captainAttackRate captainEnduranceVersion captainGuard captainMentor captainOpeningSummon
@@ -226,7 +229,9 @@
       appointments: flags,
       charmCaptures: dictionary(charm),
       pending: dictionary(
-        record('kind count zone delay', { base: enemy, nightBonus: record('hp damage') }),
+        record('kind count zone delay', {
+          first: firstRole, base: enemy, nightBonus: record('hp damage'),
+        }),
       ),
       treasuryRecovery: dictionary(
         record('crowns unlocked respawnAt captainVictories', { cachePoint: point }),
@@ -242,7 +247,7 @@
       barracksRespawn: site,
       gatheringTarget: site,
       loot: list(record('id zone x y gold')),
-      streak: record('key count'),
+      streak: record('key count', { first: firstRole }),
       expeditionSkills: record('sharedTraining sharedStrength'),
       rangerSupport: record('heal mana'),
       rogueNicknameCursor: record('en es'),
@@ -371,6 +376,8 @@
     class Save {
       snapshot() {
         const out = selectCampaign(this.s);
+        for (const [key, wave] of Object.entries(out.pending))
+          if (wave.kind === 'mob' && this.s.pending[key].active) wave.active = true;
         // Scripted removals may have happened since the last combat step.
         for (const u of [out.hero, ...out.party]) {
           if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
@@ -1486,6 +1493,7 @@
           if (
             !p ||
             !['field', 'dungeon', 'mob'].includes(p.kind) ||
+            (p.kind === 'mob' && p.active !== undefined && typeof p.active !== 'boolean') ||
             ![1, 2].includes(p.count) ||
             (p.kind === 'dungeon' && !dungeonIds.includes(id)) ||
             (p.kind === 'field' && (!ids.has(id) || p.count !== 1)) ||
@@ -1627,6 +1635,17 @@
         for (const l of s.loot) {
           if (!zones.has(l.zone)) throw Error('Invalid loot location');
           for (const f of ['x', 'y', 'gold']) finite(l[f], 0, 1e9);
+        }
+        for (const first of [s.streak.first, ...Object.values(s.pending).map(p => p.first)]) {
+          if (first === undefined) continue;
+          if (!first || typeof first.name !== 'string' ||
+              (first.ranged !== undefined && typeof first.ranged !== 'boolean') ||
+              (first.hybrid !== undefined && typeof first.hybrid !== 'boolean'))
+            throw Error('Invalid first Ringleader profile');
+          for (const f of ['level', 'baseHp', 'baseDamage', 'gold', 'xp'])
+            finite(first[f], 0, 1e9);
+          for (const f of ['shotRange', 'shotSpeed'])
+            if (first[f] !== undefined) finite(first[f], 0, 1e9);
         }
         for (const p of Object.values(s.pending))
           if (p.kind !== 'dungeon') {
@@ -1965,6 +1984,14 @@
                 'feedback',
               );
           }
+        }
+        // Older snapshots omitted the active flag. Preserve survivors without
+        // replaying their wave or replacing a defeated member on Continue.
+        for (const [key, wave] of Object.entries(c.s.pending)) {
+          if (wave.kind === 'mob' && wave.active === undefined &&
+              c.s.zones[wave.zone]?.enemies.some(e =>
+                e.eliteKey === key && e.form === 'ringleader' && e.hp > 0 && !e.surrendered))
+            wave.active = true;
         }
         if (c.s.awakeningAck === undefined) c.s.awakeningAck = c.s.phase !== 'awakening';
         if (c.s.phase === 'awakening' && !c.s.awakeningLevel) c.s.awakeningLevel = c.hero.level + 2;
