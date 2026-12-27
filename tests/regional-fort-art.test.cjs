@@ -37,7 +37,11 @@ for (const [i, { id }] of C.data.regions.entries()) {
   assert(g.clearSegment({x, y: north - 65}, {x, y: north + 65}, 14));
   if (i === 4) {
     const guards = z.enemies.filter(e => e.mini === 'field-cindermaw' && e.guard);
-    assert.equal(guards.length, 12);
+    assert.equal(guards.length, 6);
+    const sentries = z.enemies.filter(e => e.guard && e.site === 'entrance' && !e.mini);
+    assert.equal(sentries.length, 6);
+    const door = z.npcs.find(n => n.id === 'entrance');
+    for (const { home } of sentries) assert(g.route(door,home).length);
     for (const { home } of guards) {
       assert(!g.blocked(home.x, home.y, id, 14));
       assert(g.route({x, y: north - 65}, home).length);

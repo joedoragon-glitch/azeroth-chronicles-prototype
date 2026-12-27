@@ -6,17 +6,39 @@ require('./helpers/field-opening.cjs').completeFieldOpening(g);
 g.xp(g.xpRequired());
 const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 const watchPack = z => z.enemies.filter(e => e.pack === 'march-pack-2');
+const coverage = {
+  // Residents, then [guardians, ordinary] within 500 of boss, dungeon and Treasury.
+  vale: [32,[2,0],[0,4],[4,0]],
+  march: [40,[2,4],[2,3],[2,3]],
+  highlands: [48,[6,0],[2,2],[0,4]],
+  frontier: [56,[8,0],[0,8],[2,5]],
+  crown: [64,[6,2],[8,0],[6,2]],
+};
 const expected = {
-  // Strongholds, named patrols, independent patrols, compound pairs
+  // Strongholds, named patrols, independent patrols, guardian pairs (compound and detached)
   vale: [2,3,5,2], march: [2,1,9,3], highlands: [2,1,7,4],
   frontier: [2,1,9,5], crown: [3,2,8,6],
 };
-let inherited = 0;
+let inherited = 0, transferred = 0;
 for (const [region, counts] of Object.entries(expected)) {
   g.enter(region);
   const z = g.zone();
   const groups = Object.groupBy(z.enemies.filter(e => e.pack && !e.captain && !e.fieldCaptain &&
     !e.nightOnly && !e.summon && e.form === 'normal'), e => e.pack);
+  const residents = Object.values(groups).flat();
+  const [population,...around] = coverage[region];
+  assert.equal(residents.length,population);
+  const centers = [
+    z.enemies.find(e => e.type === 'boss').home,
+    z.npcs.find(n => n.id === 'entrance'),
+    z.npcs.find(n => n.id === 'supply-entrance') || z.enemies.find(e => e.fieldCaptain).home,
+  ];
+  // Count Vera’s live escort at the forge, even though their homes lie farther away.
+  assert.deepEqual(centers.map(p => {
+    const near = residents.filter(e => distance(e,p) <= 500);
+    const guards = near.filter(e => e.guard).length;
+    return [guards,near.length-guards];
+  }),around,region);
   const actual = [0,0,0,0];
   for (const [pack, members] of Object.entries(groups)) {
     const first = members[0];
@@ -24,7 +46,15 @@ for (const [region, counts] of Object.entries(expected)) {
     if (first.guard) {
       actual[3]++;
       const compound = z.minis.find(m => m.id === first.mini);
-      assert(compound && members.length === 2);
+      assert.equal(members.length,2);
+      if (!compound) {
+        const post = first.site ? z.npcs.find(n => n.id === first.site) :
+          z.enemies.find(e => e.fieldCaptain)?.home;
+        assert(post && members.every(e => e.guard && !e.mini && e.site === first.site &&
+          distance(e.home,post) <= 500),pack);
+        transferred += members.length;
+        continue;
+      }
       assert(members.every(e => e.guard && e.mini === compound.id && distance(e.home,compound) <= 425),pack);
       inherited += members.filter(e => e.site).length;
     } else if (first.stronghold) {
@@ -44,8 +74,8 @@ for (const [region, counts] of Object.entries(expected)) {
   }
   assert.deepEqual(actual,counts,region);
   for (const n of z.npcs.filter(n => n.id)) {
-    const local = z.enemies.filter(e => e.site === n.id && !e.guard && !e.neutral &&
-      e.hp > 0 && distance(e.home,n) < 300);
+    const local = z.enemies.filter(e => e.site === n.id && !e.mini && !e.neutral &&
+      e.hp > 0 && distance(e.home,n) <= 500);
     assert.equal(g.localGuardCount(n,z),local.length,n.id);
   }
   if (region === 'crown') assert.equal(g.localGuardCount(z.npcs.find(n => n.id === 'crown-barracks')),4);
@@ -69,8 +99,9 @@ for (const [region, counts] of Object.entries(expected)) {
     g.updateNight();
   }
 }
-assert.equal(inherited,36);
-console.log('PASS 77 daytime groups, 36 inherited site tags, two night strongholds');
+assert.equal(inherited,22);
+assert.equal(transferred,14);
+console.log('PASS 77 daytime groups, 14 transferred guardians, two night strongholds');
 
 g.enter('march');
 const old = g.snapshot();
@@ -114,3 +145,43 @@ for (const e of [fighter,idle]) assert(distance(e.home,current.buildings.at(-1))
 assert.equal(distance(idle,idle.home),0);
 assert(distance(fighter.home,idle.home) > 45);
 console.log('PASS occupied post fallback and active encounter continuity');
+
+// Recreate pre-transfer posts with a dead patrol member, a fallen guardian,
+// and a player structure on the new Archive watch. Changes are one-time.
+const previous = g.snapshot();
+const marsh = previous.zones.march;
+delete marsh.exteriorPostsVersion;
+const pair = marsh.enemies.filter(e => e.pack === 'field-mire-guard-pair-0');
+const patrol = marsh.enemies.filter(e => e.pack === 'march-pack-9');
+for (const [i,e] of pair.entries()) {
+  e.mini = 'field-mire';
+  e.site = 'wagon';
+  e.home = {x:1930,y:1020+i*75};
+  Object.assign(e,e.home);
+}
+for (const [i,e] of patrol.entries()) {
+  e.home = {x:1505+i*40,y:745-i*28};
+  Object.assign(e,e.home);
+}
+for (const e of [pair[0],patrol[0]]) Object.assign(e,{hp:0,deathPaid:true});
+marsh.packTimers[patrol[0].id] = 35;
+marsh.buildings.push({id:'test-camp',kind:'barracks',x:359,y:2491,r:32,progress:4,queue:0,full:false});
+const migrated = Campaign.restore(previous,()=>.73);
+const state = game => game.zone().enemies.filter(e => e.pack === pair[0].pack || e.pack === patrol[0].pack);
+const moved = state(migrated);
+assert.equal(moved.length,5);
+for (const e of moved) {
+  assert(!e.mini);
+  assert(distance(e.home,marsh.buildings.at(-1)) >= 60);
+  assert(!migrated.blocked(e.home.x,e.home.y,'march',migrated.actorRadius(e)));
+  const door = migrated.zone().npcs.find(n => n.id === (e.guard ? 'entrance' : 'supply-entrance'));
+  assert(distance(e.home,door) <= 500);
+}
+assert.equal(migrated.zone().packTimers[patrol[0].id],35);
+const again = Campaign.restore(migrated.snapshot(),()=>.73);
+const identity = e => [e.id,e.pack,e.home,e.hp,e.maxHp,e.gold,e.xp,e.site,e.mini];
+assert.deepEqual(state(again).map(identity),moved.map(identity));
+again.updatePacks(25);
+assert.equal(state(again).find(e => e.id === pair[0].id).hp,0);
+assert(state(again).find(e => e.id === patrol[0].id).hp > 0);
+console.log('PASS field reassignment, occupied approach, independent clocks and no guardian revival');

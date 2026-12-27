@@ -1029,6 +1029,77 @@
       path[1].x === 3015 && path[1].y === 2780));
     z.regionalWorks = 3;
   }
+  // Exterior posts are independent of room clearance. Keep the existing pack
+  // ID (including any individual return clocks) and the guardian reward class.
+  const exteriorPosts = {
+    march: [
+      ['field-mire-guard-pair-0', 'entrance', [[359,2491],[302,2548]]],
+      ['field-mire-guard-pair-1', 'supply-entrance', [[2589,661],[2471,627]]],
+      ['march-pack-9', 'supply-entrance', [[2871,379],[2837,261],[2928,322]]],
+    ],
+    highlands: [
+      ['field-ridge-guard-pair-1', 'entrance', [[3102,3085],[3223,3098]]],
+      ['highlands-pack-6', 'supply-entrance', [[1985,407],[1911,437],[1890,330],[1985,253]]],
+    ],
+    frontier: [
+      ['field-warlord-guard-pair-3', null, [[1385,1027],[1341,1091]]],
+      ['frontier-pack-13', 'entrance', [[2672,3033],[2593,2915],[2619,3086],[2523,2943]]],
+    ],
+    crown: [
+      ['field-cindermaw-guard-pair-1', 'entrance', [[2400,820],[2507,841]]],
+      ['field-cindermaw-guard-pair-2', 'entrance', [[1993,932],[2142,842]]],
+      ['field-cindermaw-guard-pair-3', 'entrance', [[2840,1100],[2807,932]]],
+    ],
+  };
+  function placeExteriorPosts(z, game) {
+    const posts = exteriorPosts[z.id];
+    if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
+    // Resolve the final pre-transfer roster once. New gate distances must
+    // never reassign an archer or retrain a neighboring soldier on reload.
+    if (z.id === 'crown' || z.id === 'frontier') game.crownMilitaryRoster(z);
+    for (const [pack, site, positions] of posts) {
+      const anchor = site ? z.npcs.find(n => n.id === site) :
+        z.enemies.find(e => e.fieldCaptain)?.home;
+      if (!anchor) continue;
+      const members = z.enemies.filter(e => e.pack === pack && e.type === 'mob' &&
+        e.form === 'normal' && !e.summon && !e.stronghold && !e.nightOnly && e.home)
+        .sort((a,b) => game.idOrder(a,b));
+      if (members.length !== positions.length) continue;
+      // Resolve the entire formation before changing duties. Leave it at its
+      // original post if player construction prevents a safe placement.
+      const homes = [];
+      for (const [x,y] of positions) {
+        const point = [[0,0],[70,0],[-70,0],[0,70],[0,-70],[70,70],[-70,-70],[70,-70],[-70,70]]
+          .map(([dx,dy]) => ({x:x+dx,y:y+dy}))
+          .find(p => Math.hypot(p.x-anchor.x, p.y-anchor.y) <= 500 &&
+            !game.blocked(p.x,p.y,z.id,24) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x,p.y-b.y) < (b.r || 32) + 28) &&
+            !z.npcs.some(n => Math.hypot(p.x-n.x,p.y-n.y) < 75) &&
+            !homes.some(h => Math.hypot(p.x-h.x,p.y-h.y) < 55) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x,p.y-e.home.y) < 55));
+        if (!point) break;
+        homes.push(point);
+      }
+      if (homes.length !== members.length) continue;
+      members.forEach((e,i) => {
+        const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y) < 1;
+        e.home = homes[i];
+        delete e.mini;
+        // Ordinary patrols keep their surrender and reinforcement eligibility.
+        if (e.guard) {
+          if (site) e.site = site;
+          else delete e.site;
+        }
+        if (idle) {
+          Object.assign(e, e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    z.exteriorPostsVersion = 1;
+  }
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
     if (z.id === 'march' && z.watchhousePondVersion === 2 && z.regionalWorks) {
@@ -1059,6 +1130,7 @@
       }
     }
     openCrownSites(z, game);
+    placeExteriorPosts(z, game);
     // The shared bunk artwork is a furnished bed. Leave field bedrolls,
     // shelters, den bedding and every interior furnishing alone.
     if ((z.id === 'frontier' || z.id === 'crown') && z.regionalWorks &&
@@ -6413,7 +6485,7 @@
       // Only visual/doctrine metadata and readable names change: never HP,
       // damage, level, rewards, spawn count, home or saved enemy identity.
       crownMilitaryRoster(z) {
-        if (this.peace) return;
+        if (this.peace || z.exteriorPostsVersion) return;
         // Ironroot's relocation preserves the already assigned soldiery. New
         // distances must not recruit another native Wolf into a mounted slot.
         if (z.id === 'highlands' && z.appalachianVersion) return;
