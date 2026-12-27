@@ -1094,7 +1094,10 @@
     const assignments = [];
     const actors = new Set(z.enemies);
     for (const [, change, species, home, pack, hold] of plan.enemies.edit) {
-      const actor = [...actors].find(e => e.species === species &&
+      // Frontier posts originally authored for bowmen can now hold infantry.
+      const actor = [...actors].find(e => (e.species === species ||
+        (z.id === 'frontier' && species === 'archer' && e.forcedRole === 'melee' &&
+          ['orc', 'ogre'].includes(e.species))) &&
         (e.pack || null) === pack && (e.stronghold || null) === hold &&
         e.home && home && Math.hypot(e.home.x-home.x,e.home.y-home.y)<1);
       if (!actor) continue;
@@ -1401,6 +1404,99 @@
     // normally fixed; reuse their geometric distance, never the mutable roster
     // eligibility/order/roles. Reassignment of a home invalidates immediately.
     const crownPostDistances = new WeakMap();
+    // Native enemy order is saved, including dead slots. Never regroup the
+    // survivors or use absolute enemy IDs (which depend on discovery order).
+    const mixedFields = new WeakSet();
+    const fieldRanks = new Map();
+    const nativeTypes = new Map(D.species.flat().map(row => [row[0], row]));
+    for (const [family, pairs] of Object.entries({
+      thorn: [1], mire: [0, 1, 2], ridge: [1, 3], warlord: [0, 1, 2, 3, 4],
+    })) {
+      for (const pair of pairs) fieldRanks.set('field-' + family + '-guard-pair-' + pair,
+        [family === 'warlord' ? 'orc' : 'melee', null]);
+    }
+    // null preserves the original local marksman, including hybrid profiles.
+    fieldRanks.set('stronghold-raider-drill-redoubt-0', ['orc', null, null]);
+    fieldRanks.set('frontier-pack-7', ['orc', null]);
+    fieldRanks.set('frontier-pack-9', ['orc', 'orc', 'orc', null]);
+    const shield = { ancestry: 'crownguard' }, orc = { ancestry: 'orc' },
+      ogre = { ancestry: 'ogre' }, archer = { ancestry: 'archer', ranged: true };
+    fieldRanks.set('frontier-pack-11', [orc, orc, archer, archer]);
+    fieldRanks.set('frontier-pack-13', [orc, orc, ogre, archer]);
+    for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, archer]);
+    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, archer]);
+    fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, { ancestry: 'goblin', ranged: true }]);
+    fieldRanks.set('crown-pack-9', [shield, shield, ogre, archer, archer]);
+    fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, archer, archer]);
+
+    function militaryLabel(e) {
+      return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
+        (e.ranged ? ' marksman' : ' guard');
+    }
+    function fieldFormations(game, z) {
+      if (mixedFields.has(z) || game.peace) return;
+      mixedFields.add(z);
+      const slots = new Map();
+      for (const e of z.enemies) {
+        const ranks = fieldRanks.get(e.pack);
+        if (!ranks || e.form !== 'normal' || e.summon || e.type !== 'mob') continue;
+        const i = slots.get(e.pack) || 0;
+        slots.set(e.pack, i + 1);
+        const rank = ranks[i];
+        if (!rank || (e.neutral && !e.surrendered)) continue;
+        if (typeof rank === 'string') {
+          const species = rank === 'melee' ? e.species : rank;
+          [e.species, e.name, e.icon] = nativeTypes.get(species);
+          if (e.guard) e.name += ' guardian';
+        } else {
+          // Frontier troops use their real species. Capital troops retain
+          // the regional Crown soldier type with its established ancestry.
+          if (z.id === 'frontier') [e.species, , e.icon] = nativeTypes.get(rank.ancestry);
+          e.crownTroop = true;
+          e.crownAncestry = rank.ancestry;
+        }
+        e.forcedRole = rank.ranged ? 'ranged' : 'melee';
+        // A surrendered slot stays neutral until its own return timer expires.
+        const neutral = e.neutral;
+        try {
+          e.neutral = false;
+          reconcileMilitaryRole(game, e, i);
+        } finally {
+          e.neutral = neutral;
+        }
+        if (e.crownTroop) e.name = militaryLabel(e);
+        if (!e.ranged) {
+          e.rangedAim = null;
+          delete e.projectileSlow;
+          delete e.hybridSelfHeal;
+          delete e.hybridSelfHealCd;
+        }
+        // Old Crown posts can carry both multipliers after the distance roster
+        // changed roles. Unwind only affected slots and apply the new
+        // role once. Preserve wounds and active stat modifiers.
+        if (!e.guard && (e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) {
+          const region = game.regionIndex(z.id);
+          const hp = e.baseHp, damage = e.baseDamage;
+          for (const [key, scale] of [
+            ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
+            ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
+          ]) {
+            if (!e[key]) continue;
+            e.baseHp = Math.round(e.baseHp / scale.hp);
+            e.baseDamage = Math.round(e.baseDamage / scale.damage);
+            delete e[key];
+          }
+          const scale = (e.ranged ? R.ordinaryRangedScaling : R.ordinaryMeleeScaling)[region];
+          e.baseHp = Math.round(e.baseHp * scale.hp);
+          e.baseDamage = Math.round(e.baseDamage * scale.damage);
+          e[e.ranged ? 'rangedBalanceVersion' : 'meleeBalanceVersion'] = 1;
+          if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
+          e.maxHp = (e.maxHp / hp) * e.baseHp;
+          e.hp = (e.hp / hp) * e.baseHp;
+          e.damage = (e.damage / damage) * e.baseDamage;
+        }
+      }
+    }
     const crownLineages = ['crownguard', 'goblin', 'orc', 'archer', 'ogre'];
     const crownAnchors = {
       highlands: [
@@ -6276,10 +6372,6 @@
         // distances must not recruit another native Wolf into a mounted slot.
         if (z.id === 'highlands' && z.appalachianVersion) return;
         const lineages = crownLineages;
-        const label = (e) =>
-          'Crown ' +
-          (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
-          (e.ranged ? ' marksman' : ' guard');
         if (z.id === 'citadel') {
           const native = z.enemies
             .filter((e) => e.guard && e.form === 'normal' && !e.reinforcement)
@@ -6288,7 +6380,7 @@
             if (e.species !== 'crownguard') continue;
             e.crownTroop = true;
             e.crownAncestry = lineages[j % lineages.length];
-            e.name = label(e);
+            e.name = militaryLabel(e);
           }
           return;
         }
@@ -6363,6 +6455,8 @@
           .sort((a, b) => distance(a) - distance(b) || this.idOrder(a, b))
           .slice(0, quota);
         for (const [j, e] of soldiers.entries()) {
+          // Keep the same distance slots for neighboring posts.
+          if (fieldRanks.has(e.pack)) continue;
           e.crownTroop = true;
           e.crownAncestry = e.species === 'crownguard' ? lineages[j % lineages.length] : e.species;
           if (z.id === 'crown') {
@@ -6371,7 +6465,7 @@
             e.forcedRole = j % 2 === 0 ? 'melee' : 'ranged';
             reconcileMilitaryRole(this, e, j);
           }
-          e.name = label(e);
+          e.name = militaryLabel(e);
         }
       }
       // Sparse state heraldry is decorative and avoids road obstructions.
@@ -6548,6 +6642,7 @@
         this.creatureStrongholds(z);
         this.frontierOccupationLayout(z);
         this.darkCrownLayout(z);
+        fieldFormations(this, z);
         this.ordinaryMeleePopulation(z);
         this.ordinaryRangedPopulation(z);
         this.guardianPopulation(z);
@@ -7738,7 +7833,11 @@
                   !e.captain &&
                   !e.roomCaptain &&
                   !e.sideDungeon &&
-                  e.species === cfg.species &&
+                  // Rebuilding the Redoubt must keep its infantry slot and
+                  // must not enlist an extra archer from another patrol.
+                  (e.stronghold === 'raider-drill-redoubt'
+                    ? cfg.id === e.stronghold
+                    : e.species === cfg.species) &&
                   !occupied.has(e.id),
               )
               .sort(

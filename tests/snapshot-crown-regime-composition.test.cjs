@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 
 const expected = {
-  highlands: { crown: 8, mounted: 4, banners: 4 },
+  highlands: { crown: 4, mounted: 4, banners: 4 },
   frontier: { crown: 10, mounted: 0, banners: 4 },
-  crown: { crown: 12, mounted: 0, banners: 6 },
+  crown: { crown: 28, mounted: 0, banners: 6 },
   mine: { crown: 10, mounted: 10, banners: 0 },
   citadel: { crown: 32, mounted: 0, banners: 0 },
   'supply-highlands': { crown: 6, mounted: 6, banners: 0 },
@@ -37,15 +37,15 @@ for (const [id, config] of Object.entries(expected)) {
       'Frontier retains independent native warbands');
   }
   if (id === 'crown' || id === 'citadel') {
-    assert.equal(roster.filter(e => e.ranged).length, config.crown / 2,
-      'Crown soldiers have a real half-marksman / half-melee defense');
+    assert.equal(roster.filter(e => e.ranged).length, id === 'crown' ? 10 : config.crown / 2,
+      'capital field formations and Citadel defenders keep their assigned marksmen');
     assert(new Set(roster.map(e => e.crownAncestry)).size >= 5,
       'armored military remains multiracial');
   }
   const raw = c.snapshot(), restored = Campaign.restore(raw);
   restored.enter(id);
   assert.deepEqual(restored.zone().enemies.map(e => e.id).sort(), nativeIDs,
-    id + ' did not add, duplicate, or revive soldiers on v4 restore');
+    id + ' did not add, duplicate, or revive soldiers on restore');
   assert.equal(restored.zone().enemies.filter(e => e.crownTroop).length, config.crown);
   const oldProps = restored.zone().props.filter(e => e.regimeHeraldry).map(e => e.id);
   restored.zone();
@@ -70,6 +70,8 @@ assert(goblinMove.mobileRogueCast, 'ancestral attack uses mobile bar');
 assert.equal(goblinMove.name, Campaign.rules.tacticalFoundation.rogueMoves.species.goblin.name);
 assert.equal(e.crownRogueTurn, 1);
 e.telegraph = null;
+assert.equal(c.tacticalRogueMove(e, c.hero), false, "the next doctrine waits for its cast window");
+c.s.time += Campaign.rules.tacticalFoundation.moveCooldownSeconds;
 assert(c.tacticalRogueMove(e, c.hero));
 const crownMove = e.telegraph;
 assert.equal(crownMove.name, Campaign.rules.tacticalFoundation.rogueMoves.species.crownguard.name);

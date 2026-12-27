@@ -1,5 +1,13 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Field formations · December 27, 2026
+
+[Field population #1054](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1054) keeps all 85 groups and 240 ordinary and guardian slots. Only 22 all-ranged groups with multiple members receive melee support. Leave lone posts, existing mixed groups, melee groups, locations, Ringleader rules and dungeon defenders alone.
+
+Keep Thornfang's skeletons, the Marches' reed beasts and Ironroot's ogres local. Each affected beast or ogre pair retains one hybrid. Raiders always use bows. Orcs screen the Warlord's archers and the Drill Redoubt. Crown patrols repeat practical formations with specialist assignments such as an ogre near overlapping Frontier bow fire and a goblin on the Dark Crown front line. Named formations take precedence over distance-based military assignments.
+
+Hybrid stance switching is independent of ordinary role scaling. On affected posts only, replace obsolete role multipliers while preserving relative wounds and pending returns. Leave the capital's hybrid Ash Beasts alone.
+
 ## Ordinary monster returns · December 27, 2026
 
 Each defeated native ordinary pack member gets its own 60 seconds of active zone simulation. Survivors can keep fighting while defeated packmates return. Returning monsters use normal targeting and detection. A blocked monster retries every 0.25 simulation seconds without resetting its full cooldown.

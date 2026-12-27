@@ -39,7 +39,8 @@ for (const region of Campaign.data.regions) {
     }
     assert.equal(residents.length, hold.guardCount, hold.id + ' reuses its existing garrison');
     for (const enemy of residents) {
-      assert.equal(enemy.species, hold.species, hold.id + ' preserves native species');
+      const infantry = hold.id === 'raider-drill-redoubt' && !enemy.ranged;
+      assert.equal(enemy.species, infantry ? 'orc' : hold.species, hold.id + ' preserves assigned species');
       assert(enemy.strongholdResident, hold.id + ' marks its living residents');
       assert(enemy.hp > 0, 'newly created fort residents are alive');
       assert(distance(enemy.home, center) <= 165, hold.id + ' keeps guards within its perimeter');
