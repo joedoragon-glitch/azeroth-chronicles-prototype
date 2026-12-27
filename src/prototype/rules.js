@@ -6475,6 +6475,74 @@
         rogue: [4, 4, 3, 5, 3, 3],
       },
     },
+    true: {
+      thorn: {
+        paladin: [5, 2, 3, 4],
+        mage: [2, 5, 3, 4],
+        ranger: [1, 5, 4, 4],
+        rogue: [4, 3, 4, 4],
+      },
+      crypt: {
+        paladin: [5, 3, 3, 3, 4, 3],
+        mage: [2, 4, 3, 5, 3, 3],
+        ranger: [1, 5, 3, 3, 4, 3],
+        rogue: [4, 4, 3, 4, 5, 3],
+      },
+      mire: {
+        paladin: [5, 2, 3, 4],
+        mage: [1, 3, 5, 4],
+        ranger: [1, 5, 4, 4],
+        rogue: [4, 2, 5, 4],
+      },
+      archive: {
+        paladin: [5, 3, 3, 3, 4],
+        mage: [1, 5, 4, 3, 5],
+        ranger: [1, 4, 5, 3, 2],
+        rogue: [4, 4, 4, 3, 4],
+      },
+      ridge: {
+        paladin: [5, 3, 2, 4],
+        mage: [2, 5, 4, 4],
+        ranger: [2, 3, 5, 4],
+        rogue: [4, 4, 3, 4],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 4],
+        mage: [3, 5, 4, 3, 4],
+        ranger: [2, 4, 4, 5, 4],
+        rogue: [3, 4, 5, 2, 4],
+      },
+      warlord: {
+        paladin: [5, 3, 4, 2],
+        mage: [2, 5, 4, 3],
+        ranger: [2, 3, 4, 5],
+        rogue: [4, 5, 4, 2],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 4],
+        mage: [5, 5, 3, 4],
+        ranger: [3, 3, 5, 4],
+        rogue: [4, 5, 4, 4],
+      },
+      citadel: {
+        paladin: [5, 3, 2, 3, 4],
+        mage: [4, 3, 3, 3, 4],
+        ranger: [3, 3, 5, 3, 4],
+        rogue: [5, 3, 3, 3, 4],
+      },
+      cindermaw: {
+        paladin: [5, 4, 3, 3, 4, 4, 4],
+        mage: [3, 4, 3, 5, 5, 4, 4],
+        ranger: [2, 5, 3, 4, 3, 4, 4],
+        rogue: [4, 3, 3, 5, 4, 4, 4],
+      },
+      darklord: {
+        paladin: [5, 3, 4, 4, 4, 3],
+        mage: [3, 4, 4, 5, 5, 3],
+        ranger: [2, 5, 4, 3, 4, 3],
+        rogue: [4, 4, 4, 5, 3, 3],
+      },
+    },
   };
   const bossBehavior = {
     thorn: {

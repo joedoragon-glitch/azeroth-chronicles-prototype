@@ -1534,7 +1534,10 @@
           (e.family === 'ridge' && (index === 1 || index === 2));
       }
       bossSkillScores(e) {
-        return e.form === 'true' ? null : R.bossScores.normal[e.family];
+        if (e.form !== 'true') return R.bossScores.normal[e.family];
+        // Awakening upgrades pending dungeon encounters only. Field TRUE stays distinct.
+        if (this.s.phase === 'awakening' && Campaign.dungeonIds.includes(e.family)) return null;
+        return R.bossScores.true[e.family];
       }
       bossAttackWeights(e, target = this.hero, allowRepeat = false) {
         const scores = this.bossSkillScores(e);
