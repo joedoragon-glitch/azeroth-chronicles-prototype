@@ -2771,7 +2771,7 @@
         u.damage = friendly.damage;
         u.maxHp = this.companionMaxHp(u);
         this.restoreFullHp(u);
-        u.active = this.activeParty().length < this.expeditionPartyCap();
+        u.active = this.admitNewCharm(u);
         // No kill() call: no XP, loot, quests, streaks or death rewards.
         // Retire every active target pointer/order before detaching the foe.
         // The existing dust-cover helper already centralizes this cleanup.
