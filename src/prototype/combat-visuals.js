@@ -516,53 +516,70 @@
   }
   // Keep the gold contour authoritative. Only the solid specimen gets a shadow.
   // No fake collision lane is sent to the movement planner.
+  // Project the entire footprint, including the joints. Only the finished
+  // stone caps rise vertically. The mortar stays on the contact plane.
+  function masonRow(ctx, screen, l, raised) {
+    const dx = l.x-l.fromX, dy = l.y-l.fromY, length = Math.hypot(dx,dy);
+    const count = Math.max(1,Math.round(length/24)), step = length/count;
+    const point = (d,w) => ({
+      x:l.fromX+(dx*d-dy*w)/length, y:l.fromY+(dy*d+dx*w)/length,
+    });
+    function slab(left,right,w,color,edge) {
+      polygon(ctx,screen,[point(left,-w),point(right,-w),point(right,w),point(left,w)]);
+      ctx.fillStyle=color; ctx.fill();
+      ctx.strokeStyle=edge; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    slab(-2,length+2,13,'#231b16ac','#33271e99');
+    const order = screen(l).y >= screen(point(0,0)).y;
+    for (let j=0;j<count;j++) {
+      const i=order ? j : count-1-j, d=i*step;
+      ctx.save();
+      if (raised) {
+        slab(d,d+step,10,'#42473f','#241e23');
+        ctx.translate(0,-5);
+        slab(d,d+step,10,'#6c7969','#34282a');
+        ctx.translate(0,-6);
+        slab(d,d+step,10,i%2 ? '#a6b49d' : '#c6c8a9','#322c29');
+        slab(d+3,d+step-3,7,'#859789','#fff1c8');
+      } else {
+        slab(d+1,d+step-1,10,'#8b5029','#ffc861');
+        slab(d+4,d+step-4,6,'#513420','#c08b48');
+      }
+      ctx.restore();
+    }
+  }
   function masonStone(ctx, screen, a, impact = null) {
     const lines = a.arenaLines;
     if (!lines?.length) return;
     ctx.save();
-    const gem = (x,y,size,color) => {
-      const p = screen({x,y});
-      ctx.save();
-      ctx.translate(p.x,p.y);
-      ctx.fillStyle = '#231a29aa';
-      ctx.beginPath(); ctx.ellipse(0,2,size,3,0,0,Math.PI*2); ctx.fill();
-      ctx.scale(size,size);
-      ctx.beginPath(); ctx.moveTo(-1,-0.65); ctx.lineTo(-0.44,-1.37);
-      ctx.lineTo(0.51,-1.37); ctx.lineTo(1,-0.65); ctx.lineTo(0,0.16); ctx.closePath();
-      ctx.fillStyle = color; ctx.fill();
-      ctx.lineWidth = 1.65/size; ctx.strokeStyle = '#312038'; ctx.stroke();
-      ctx.fillStyle = '#fff9df'; ctx.beginPath(); ctx.moveTo(-0.9,-0.65);
-      ctx.lineTo(-0.4,-1.26); ctx.lineTo(0.39,-1.26); ctx.lineTo(-0.35,-0.65); ctx.fill();
-      ctx.fillStyle = '#37214888'; ctx.beginPath(); ctx.moveTo(-0.88,-0.54);
-      ctx.lineTo(0.35,-0.54); ctx.lineTo(0,0.08); ctx.fill();
-      ctx.restore();
-    };
     const t = impact === null ? 0 : Math.min(1,impact*1.8);
     if (impact !== null) ctx.globalAlpha *= Math.min(1,(1-impact)*2.5);
     for (const l of lines) {
       const start = screen({x:l.fromX,y:l.fromY}), end = screen(l);
+      ctx.strokeStyle = '#26191cce';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(end.x,end.y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(end.x,end.y);
       ctx.strokeStyle = impact === null ? '#fff0bdac' : '#ffebbc';
       ctx.lineWidth = impact === null ? 1.4 : 3;
       ctx.stroke();
       const dx = l.x-l.fromX, dy = l.y-l.fromY;
-      if (a.index === 0) {
-        gem(l.x,l.y,8,'#42c6a5');
-        gem(l.fromX,l.fromY,8,'#42c6a5');
-        if (impact !== null) for (let i=0; i<7; i++) {
-          const u = (i+0.5)/7;
-          const p = screen({x:l.fromX+dx*u,y:l.fromY+dy*u});
-          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(end.y-start.y,end.x-start.x));
-          const w = Math.hypot(end.x-start.x,end.y-start.y)/7;
-          const left = -w/2, top = -6-4*t;
-          ctx.fillStyle = '#322d39'; ctx.fillRect(left,top,w,16+4*t);
-          ctx.fillStyle = '#536863'; ctx.fillRect(left+1,top+11,w-2,4+4*t);
-          ctx.fillStyle = '#ebdfbb'; ctx.fillRect(left+1,top+1,w-2,10);
-          ctx.fillStyle = i%2 ? '#92b1a2' : '#a7bca9';
-          ctx.fillRect(left+3,top+3,w-5,7);
-          ctx.fillStyle = '#607f79'; ctx.fillRect(left+3,top+9,w-5,2);
-          ctx.restore();
+      if (a.index && impact === null) {
+        // Branching score marks sit within each seam, projected like the floor.
+        for (let i=1; i<=8; i++) {
+          const u=i/9, sign=i%2 ? 1 : -1, k=sign*12/Math.hypot(dx,dy);
+          const notch = (step,side) => screen({
+            x:l.fromX+dx*(u+step)-dy*k*side,
+            y:l.fromY+dy*(u+step)+dx*k*side,
+          });
+          const base=notch(0,0), knee=notch(.023,.44), tip=notch(.012,1);
+          ctx.beginPath(); ctx.moveTo(base.x,base.y); ctx.lineTo(knee.x,knee.y);
+          ctx.lineTo(tip.x,tip.y); ctx.lineWidth=3; ctx.strokeStyle='#352635'; ctx.stroke();
+          ctx.lineWidth=1; ctx.strokeStyle=a.index===1 ? '#85edff' : '#e2afff'; ctx.stroke();
         }
+      }
+      if (a.index === 0) {
+        if (impact === null) masonRow(ctx,screen,l,false);
       } else if (a.index === 1) {
         // Both rays stay inside the one damaging lane. No false second target.
         const ox = 10*Math.sin(a.angle), oy = -10*Math.cos(a.angle);
@@ -578,7 +595,6 @@
             ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
           }
         }
-        gem(l.fromX+dx*0.48,l.fromY+dy*0.48,9,'#36bbdc');
       } else if (impact !== null) {
         // Six complementary facets separate along the actual projected seams.
         for (const sign of [-1,1]) {
@@ -594,9 +610,6 @@
           ctx.restore();
         }
       }
-    }
-    if (a.index === 2 && impact === null) {
-      for (const l of lines) gem(l.x,l.y,8,'#ce94ef');
     }
     ctx.restore();
   }
@@ -1094,20 +1107,15 @@
         ctx.strokeRect(x - 4, y - 5, 8, 10);
       }
     }
+    if (!cue && game._masonRoots) for (const u of [game.hero, ...game.s.party]) {
+      if (!game.masonRooted(u)) continue;
+      polygon(ctx,screen,circlePoints(u,23,8));
+      ctx.fillStyle='#64288e94'; ctx.fill();
+      ctx.strokeStyle='#edd4ff'; ctx.lineWidth=2; ctx.stroke();
+    }
     for (const a of game.s.hazards) {
       if (a.kind === 'paving') {
-        ctx.save();
-        polygon(ctx, screen, warningShapes(a, [])[0]);
-        if (cue) {
-          ctx.strokeStyle = '#ffbc5a';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#d8511770';
-          ctx.fill();
-          masonStone(ctx, screen, a, 0.55);
-        }
-        ctx.restore();
+        if (!cue) for (const row of a.arenaLines) masonRow(ctx, screen, row, true);
         continue;
       }
       const kind = hazardKind(a),

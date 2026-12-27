@@ -1256,7 +1256,8 @@
         const dx = direction * (target.x - origin.x) / gap,
           dy = direction * (target.y - origin.y) / gap;
         const pointAt = (length) => ({ x: from.x + dx * length, y: from.y + dy * length });
-        const terrainClear = (length) => this.clearSegment(from, pointAt(length));
+        const terrainClear = (length) => this.clearSegment(from, pointAt(length)) &&
+          !this.barricadeCrossing(from, pointAt(length));
         let physical = intended;
         if (!terrainClear(intended)) {
           let low = 0, high = intended;
@@ -2372,12 +2373,11 @@
             }
           }
           a.life -= dt;
-          a.tick -= dt;
           if (a.kind === 'paving') {
-            // Keep exact-second pulses in sync with expiry at common frame rates.
-            if (a.life < 1e-8) a.life = 0;
-            if (a.tick < 1e-8 && a.tick > 0) a.tick = 0;
+            if (a.life <= 1e-8 || this.peace) this.s.hazards.splice(this.s.hazards.indexOf(a), 1);
+            continue;
           }
+          a.tick -= dt;
           const previousRadius = a.radius || 0;
           a.age = a.slowOnly ? Math.min(a.waveLife, (a.age || 0) + dt) : (a.age || 0) + dt;
           if (a.kind === 'ring') {
@@ -2418,13 +2418,9 @@
               }
             }
           } else if (a.tick <= 0) {
-            const paving = a.kind === 'paving' && a.arenaLines[0];
-            // Carry fractional frames so the last pulse coincides with expiry.
-            a.tick = paving ? a.tick + 1 : 1;
+            a.tick = 1;
             for (const u of this.combatTargets(!!a.slow))
-              if (paving
-                ? this.distanceToSegment(u, { x: paving.fromX, y: paving.fromY }, paving) < paving.halfWidth
-                : dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
+              if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
                   false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });

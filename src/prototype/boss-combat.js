@@ -627,6 +627,9 @@
         }
       }
       cancelEncounter(e) {
+        if (this._masonRoots && e.captainProfile === 'vale-mason')
+          for (const u of [this.hero, ...this.s.party])
+            if (this._masonRoots.get(u)?.source === e) this._masonRoots.delete(u);
         this.clearCinderResponses(e);
         this.clearEncounterState(e);
         for (const u of this.zone().enemies) {
@@ -1513,7 +1516,7 @@
       }
       hostileControlPlan(e, plan, index) {
         if (!plan) return false;
-        if (plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
+        if (plan.rootSeconds || plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
         if (e.type !== 'boss') return false;
         return (index === 0 && (e.family === 'mire' || e.family === 'archive')) ||
           (e.family === 'ridge' && (index === 1 || index === 2));
@@ -2913,6 +2916,13 @@
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (landed && u.hp > 0 && a.captainProfile === 'vale-mason') {
+              if (a.knockback) this.ordinaryKnockback(e, u, a.knockback);
+              if (a.rootSeconds) {
+                this._masonRoots ||= new WeakMap();
+                this._masonRoots.set(u, { source: e, zone, until: this.s.time + a.rootSeconds });
+              }
+            }
             if (!landed && u === jawVictim) {
               // No grab or roll ticks on block. Pay the reduced bite once.
               this.hitParty(u, this.weakenedEnemyDamage(e) * a.coefficient, 0, e.id, false,
@@ -2999,14 +3009,10 @@
             if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
-        // The floor retains the warned row, even on a dodge. No second critical roll.
+        // The strike and construction are independent. Check occupancy at release.
         if (a.captainProfile === 'vale-mason' && a.index === 0 && a.arenaLines?.length &&
             !e.returning && !e.neutral && e.hp > 0 && !this.peace) {
-          this.s.hazards.push({
-            kind: 'paving', sourceId: e.id, skillShape: 'area', x: a.x, y: a.y,
-            arenaLines: a.arenaLines, index: 0, life: 3, tick: 1,
-            damage: this.weakenedEnemyDamage(e) * 0.25,
-          });
+          this.raiseBarricades(e, a);
         }
         if (a.persistent)
           for (const p of patches) {

@@ -82,7 +82,7 @@ const cast = i => {
   assert(g.startCaptainAttack(e,g.hero));
   const a = e.telegraph;
   assert.equal(a.index,i);
-  assert.equal(FX.warningShapes(a,[]).length,[1,1,3][i]);
+  assert.equal(FX.warningShapes(a,[]).length,[2,1,3][i]);
   g.random = () => .99;
   return a;
 };
@@ -116,7 +116,7 @@ for(let i=0;i<3;i++) {
   g.effects = [];
   const next=cast(i);
   // Outside the row, beside the twin rays, or between adjacent cleavage planes.
-  const [dx,dy]=[[66,0],[0,58],[78,45]][i];
+  const [dx,dy]=[[-66,0],[0,58],[78,45]][i];
   Object.assign(g.hero,{x:next.x+dx,y:next.y+dy});
   g.resolveAttack(e);
   verifySound(i,false);
@@ -425,30 +425,29 @@ for (const roll of [.01,.48,.95]) {
   g.s.party = [];
   g.s.hazards = [];
   const pave = () => {
-    const a = cast(0);
-    g.hero.x += 66; // Dodge the release, then walk back onto the row.
+    cast(0);
+    g.hero.x -= 66; // Dodge the release, then stand in the impact strip.
     g.resolveAttack(e);
     e.telegraph = null;
     const row = g.s.hazards.at(-1);
     assert.equal(row.kind,'paving');
-    assert.deepEqual(row.arenaLines,a.arenaLines);
-    assert.equal(row.damage,g.weakenedEnemyDamage(e)*.25);
-    assert(!row.criticalExecution);
-    assert(g.companionDangerShapes().some(s=>s.source===row && s.shape==='line' && s.width===34));
+    assert.equal(row.arenaLines.length,2);
+    assert(!row.damage && !row.criticalExecution);
+    assert(!g.companionDangerShapes().some(s=>s.source===row));
     return row;
   };
   const pulses = [];
   g.hitParty = (unit,damage,mana,id) => { pulses.push([unit,damage,id]); return true; };
   for (const fps of [20,30,60,120]) {
-    const row = pave();
+    pave();
     pulses.length = 0;
     for (let i=1;i<=3*fps;i++) {
       if(i===fps+1) Object.assign(g.hero,origin);
       g.updateProjectiles(1/fps);
-      assert.equal(pulses.length,Math.max(0,Math.floor(i/fps)-1));
+      assert.equal(pulses.length,0);
       assert.equal(g.s.hazards.length,i===3*fps ? 0 : 1);
     }
-    assert(pulses.every(([u,d,id])=>u===g.hero && d===row.damage && id===e.id));
+    assert(!g.barricadeCrossing(g.hero,e));
   }
   pave();
   assert.equal(reload(g).s.hazards.length,0);

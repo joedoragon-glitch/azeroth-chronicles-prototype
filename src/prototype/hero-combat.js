@@ -418,12 +418,13 @@
         const at = d => ({ x: h.x + v.dx * d, y: h.y + v.dy * d });
         // Clip against the same full-width terrain as walking, without axis sliding.
         let length = step;
-        if (!this.clearSegment(h, at(step))) {
+        const clear = p => !this.masonRooted(h) && !this.barricadeCrossing(h,p) && this.clearSegment(h,p);
+        if (!clear(at(step))) {
           let hi = step;
           length = 0;
           while (hi - length > .1) {
             const mid = (length + hi) / 2;
-            if (this.clearSegment(h, at(mid))) length = mid;
+            if (clear(at(mid))) length = mid;
             else hi = mid;
           }
         }

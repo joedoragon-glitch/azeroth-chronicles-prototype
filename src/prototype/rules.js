@@ -6634,8 +6634,8 @@
       attacks: [
         { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.6 },
         // Captain control uses Dizzy. The shared 0.25 s bonus brings this to 1.25 s.
-        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.1, slowDuration: 1 },
-        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, coefficient: 2.1 },
+        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.1, slowDuration: 1, knockback: 100 },
+        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, coefficient: 2.1, rootSeconds: 1.5 },
       ],
     },
     'supply-vale': {
