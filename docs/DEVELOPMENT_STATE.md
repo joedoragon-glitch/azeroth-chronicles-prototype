@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.364 -->
-**Current code/build version:** `0.9.1+snapshot.dev.364` — Ranger Silver Thread balance and removal of the crossed ring on hero damage.
+**Current code/build version:** `0.9.1+snapshot.dev.364` — Ranger Silver Thread balance and removal of all crossed damage rings and a sealed-mouth Silence icon.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -69,9 +69,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.364** | [Silver Thread](HERO_SKILLS_PART_THREE_20261219.md) tolerates brief snags. Tired scales with rank and stacks expire independently. Hero damage no longer draws a crossed ring. |
+| Source | **dev.364** | [Silver Thread](HERO_SKILLS_PART_THREE_20261219.md) tolerates brief snags. Tired scales with rank and stacks expire independently. All damage uses existing combat feedback without the crossed ring. Silence uses a violet mouth stitched shut in gold. |
 | Build/cache version | **`0.9.1+snapshot.dev.364`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.364** | Focused engine checks cover all six ranks, 20/30/60 Hz obstruction boundaries, group pulls and cleanup. Checked hero damage feedback across all four classes. Device playtesting pending. |
+| Candidate automation | **dev.364** | Focused engine checks cover all six ranks, 20/30/60 Hz obstruction boundaries, group pulls and cleanup. Checked shared damage feedback and Silence rendering. Device playtesting pending. |
 | Published baseline automation | **dev.362** | #1023 Skill 1 cooldown checks and publication passed. |
 | GitHub Pages publication | **dev.362** | Public commit marker matched and main menu opened. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

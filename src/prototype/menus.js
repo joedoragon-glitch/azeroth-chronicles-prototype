@@ -1016,7 +1016,7 @@
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
         ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
         ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
-        entry('∅', 'Silence'),
+        entry('', 'Silence'),
         entry('◌', 'Wither'),
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
         ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
@@ -1040,7 +1040,8 @@
       ];
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
-          ({ title: icon + '  ' + (es ? name : en), text: es ? detail : brief })),
+          ({ title: (icon ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
+            condition: en === 'Silence' ? 'silence' : undefined })),
       }, [], back, { view: 'field-reference' });
     }
     function skillBook(back = closeMenu) {

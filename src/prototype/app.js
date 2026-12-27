@@ -4650,6 +4650,11 @@
         if (archiveLayout && !block.title && block.rows?.length === 1 && !block.rows[0].label)
           section.className = 'archive-prose';
         heading.textContent = renderedText(block.title);
+        if (block.condition) {
+          const icon = conditionCanvas(block.condition);
+          icon.style.cssText = 'width:1.4em;height:1.4em;vertical-align:middle';
+          heading.prepend(icon, ' ');
+        }
         if (block.title) section.append(heading);
         if (block.text) {
           const text = document.createElement('p');
@@ -11496,6 +11501,14 @@
     ['ward', /\b(?:wards?|barreras?)\b/giu],
     ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
+  function conditionCanvas(condition) {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 32;
+    icon.dataset.condition = condition;
+    icon.setAttribute('aria-hidden', 'true');
+    PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), condition);
+    return icon;
+  }
   function writeSkillBarDescription(body, description) {
     body.replaceChildren();
     const matches = phoneConditionWords.flatMap(([condition, pattern]) =>
@@ -11507,12 +11520,7 @@
       body.append(description.slice(cursor, match.index));
       const term = document.createElement('span');
       term.className = 'phone-skill-condition';
-      const icon = document.createElement('canvas');
-      icon.width = icon.height = 32;
-      icon.dataset.condition = match.condition;
-      icon.setAttribute('aria-hidden', 'true');
-      PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), match.condition);
-      term.append(icon, match.text);
+      term.append(conditionCanvas(match.condition), match.text);
       body.append(term);
       cursor = match.index + match.text.length;
     }
