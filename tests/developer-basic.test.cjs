@@ -82,34 +82,31 @@ for (const mode of ['normal', 'nightmare', 'developer']) {
     assert(primary);
     return campaign.rogueCharmAttempt(primary, 1, campaign.zoneId);
   }
-  for (let i = 1; i <= 3; i++) {
-    assert(!attempt(g));
-    assert(facts()['npe:v1:charmMiss' + i]);
-    assert.equal(g.s.rogueCharmFailures, 0);
-  }
+  for (let i = 1; i <= 3; i++) assert(!attempt(g));
   const snapshot = g.snapshot();
+  assert.equal(snapshot.rogueCharmFailures, undefined);
+  for (let i = 1; i <= 3; i++) {
+    const key = 'npe:v1:charmMiss' + i;
+    assert.equal(snapshot.discovered[key], undefined);
+    snapshot.discovered[key] = true;
+  }
+  snapshot.rogueCharmFailures = 7;
   const skipped = Campaign.restore(structuredClone(snapshot));
   skipped.skipTutorial();
   assert(!attempt(skipped));
-  assert.equal(skipped.s.rogueCharmFailures, 1);
   g = Campaign.restore(snapshot);
   g.briefCompanions();
+  assert.equal(g.s.rogueCharmFailures, undefined);
+  assert(!Object.keys(facts()).some(k => k.startsWith('npe:v1:charmMiss')));
   const rng = g.s.rogueCharmRng;
   assert(!g.rogueCharmAttempt(null, 1, g.zoneId));
   assert.equal(g.s.rogueCharmRng, rng);
-  assert(attempt(g), mode + ' fourth eligible attempt');
+  for (let i = 4; i <= 14; i++) assert(!attempt(g), mode + ' miss ' + i);
+  assert(!facts()['npe:v1:firstCharm']);
+  assert(attempt(g));
   assert(facts()['npe:v1:firstCharm']);
-  assert(!Object.keys(facts()).some(k => k.startsWith('npe:v1:charmMiss')));
-  assert.equal(g.s.party.length, 1);
-  g = Campaign.restore(g.snapshot());
   g.s.party[0].hp = 0;
   g.s.rogueCharmRng = 0;
-  assert.equal(g.tutorialStage(), 'charm');
-  for (let i = 1; i < 8; i++) {
-    assert(!attempt(g));
-    assert.equal(g.s.rogueCharmFailures, i);
-  }
-  assert(attempt(g), mode + ' eighth ordinary eligible attempt');
-  assert.equal(g.s.rogueCharmFailures, 0);
+  for (let i = 1; i <= 8; i++) assert(!attempt(g));
 }
-console.log('PASS introductory fourth hit, restore, skipped lesson, fallen first ally and ordinary eighth hit');
+console.log('PASS flat Charm through restore, skipped lesson and fallen first ally');

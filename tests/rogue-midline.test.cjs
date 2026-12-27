@@ -42,7 +42,7 @@ for (const type of ['soldier', 'archer']) {
   assert(points.every(p => distance(p) <= 160));
 }
 for (const ranged of [false, false, true]) {
-  g.s.rogueCharmFailures = 7;
+  g.s.rogueCharmRng = 12345; // Natural success.
   assert(g.rogueCharmAttempt(enemy(60, ranged), 1, g.zoneId));
 }
 const party = g.activeLivingParty(), [a,b,r] = party;

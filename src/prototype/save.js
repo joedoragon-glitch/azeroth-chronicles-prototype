@@ -1277,11 +1277,12 @@
             s.rogueCharmRng > 4294967295)
         )
           throw Error('Invalid Charm RNG state');
-        // Optional v4 addition; saves predating hard pity start at zero.
-        if (s.rogueCharmFailures === undefined) s.rogueCharmFailures = 0;
-        if (!Number.isInteger(s.rogueCharmFailures) ||
-            s.rogueCharmFailures < 0 || s.rogueCharmFailures > 7)
+        // Accept legacy counters on import, then retire them without advancing Charm RNG.
+        if (s.rogueCharmFailures !== undefined && (!Number.isInteger(s.rogueCharmFailures) ||
+            s.rogueCharmFailures < 0 || s.rogueCharmFailures > 7))
           throw Error('Invalid Charm failure counter');
+        delete s.rogueCharmFailures;
+        for (let i = 1; i <= 3; i++) delete s.discovered['npe:v1:charmMiss' + i];
         // Legacy v4 campaigns have no nickname rotation yet.
         // Older version-4 runs retain the published default.
         s.rogueFallenCharmSlotPolicy ??= 'release';
