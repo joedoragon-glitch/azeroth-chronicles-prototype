@@ -706,6 +706,12 @@
         if (target === e) selfTreated = true;
         else {
           allyTreated = true;
+          // Only actual aid to a combatant breaks opening protection.
+          if ((target.aggro || target.introHeroProvoked) && this.awaitsHeroAttack(e) &&
+              !this.openingThornOwner(e)) {
+            e.introHeroProvoked = true;
+            this.engage(e, true, false);
+          }
           if (leader && captainHealer) leaderTreated = true;
         }
         healed++;

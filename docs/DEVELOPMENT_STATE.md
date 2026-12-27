@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.368 -->
-**Current code/build version:** `0.9.1+snapshot.dev.368` — Lifebuilder combat at the Greenwood wagon.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.369 -->
+**Current code/build version:** `0.9.1+snapshot.dev.369` — Lifebuilder combat at the Greenwood wagon.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -11,9 +11,13 @@
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 26 December 2026 — dev.368 · Lifebuilder combat
+## 26 December 2026 — dev.369 · Lifebuilder combat
 
 [Attack rules and counterplay](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) supersede the dev.356 rectangle and false reflection. The warning uses the same frozen lines as contact and party avoidance. Keep both rays inside the cyan lane. The golden row lands together with one mallet stroke and a short stone rattle. The violet split has a heavier strike under the crystal snap. Only a landed hit adds the contact accent. No extra hazard, texture or campaign field. Staged encounters and browser captures are distinct from phone acceptance.
+
+## 26 December 2026 — dev.368 · Greenwood opening protection
+
+Before the first credited kill, a healer that treats a fighting ally joins combat. Uninvolved monsters retain protection. Continue restores basic attack eligibility for surviving Greenwood mobs with a retained hero wound. Encounter orders and aggro still reset. Thornfang keeps his separate introduction.
 
 ## 26 December 2026 — dev.361 · Opening combat balance
 
@@ -35,7 +39,7 @@ Keep the Havana graffiti influence in the skulls, linework and bright stone face
 
 The Lifebuilder joins the five wagon workers. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. The captain adds no quest. Both wagon readings and the two-site quest remain independent of his surrender.
 
-The dev.368 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 3.8 to 2.85 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
+The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 3.8 to 2.85 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 
 Mohs Hardness starts with malachite (4%). At 75%, 50% and 25% rolling HP, quartz, corundum and diamond add 7, 9 and 10 percentage points for 11%, 20% and 30% total protection. Healing never removes or repeats a layer. Hero piercing bypasses this factor. Full disengage resets the layers. v5 retains the earned tier during a pending HP roll and clears it on an ordinary full-health encounter reset. High Polish still activates at half health. The tactical selector favors Repointing during regrouping. Bone Hook remains a single-target 55-unit backward shove. Wedge (Cuña) also gets a close-range opportunity after two completed specials, subject to visibility, recovery, silence and tactical cooldown. Its 0.95 s warning fixes a circle of radius 114 and the splitting axis at cast start. The entire disk deals 20% Power once. Unblocked victims move 85 units perpendicular to the seam where terrain permits. Those on the seam split toward the less crowded side. The cracks and hammer strike are cosmetic and leave no persistent hazard.
 
@@ -73,9 +77,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.368** | Lifebuilder damage, Dizzy, ground warnings and impact sound. |
-| Build/cache version | **`0.9.1+snapshot.dev.368`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.368** | See the owning PR for combat, presentation, reload and surrender checks. |
+| Source | **dev.369** | Lifebuilder damage, Dizzy, ground warnings and impact sound. |
+| Build/cache version | **`0.9.1+snapshot.dev.369`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.369** | See the owning PR for combat, presentation, reload and surrender checks. |
 | Published baseline automation | **dev.367** | Ringleader waves from level one in #1031. |
 | GitHub Pages publication | **dev.367** | Live build.txt matched 6b787be. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

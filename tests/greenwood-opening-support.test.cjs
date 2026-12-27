@@ -1,0 +1,30 @@
+'use strict';
+const assert = require('node:assert/strict');
+const Campaign = require('../src/prototype/engine');
+Campaign.enableRoguePlaytest();
+for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+  const g = new Campaign('normal', cls, () => .9);
+  g.s.mercyTime = 0;
+  const pack = g.zone().enemies.filter(e => e.pack === 'vale-pack-2');
+  const healer = pack.find(e => e.ranged);
+  const [foe, idle] = pack.filter(e => !e.ranged);
+  Object.assign(g.hero, { x: foe.x - 70, y: foe.y });
+  Object.assign(healer, { x: foe.x - 40, y: foe.y });
+  assert(!g.castMovementBasic(), cls);
+  assert(!g.enemySupportHeal(healer));
+  assert(g.awaitsHeroAttack(healer));
+  assert(g.damage(foe, 48, 'hero'));
+  assert(g.automaticHeroTargetAllowed(foe));
+  assert(g.enemySupportHeal(healer));
+  assert(healer.aggro && g.automaticHeroTargetAllowed(healer));
+  assert(!healer.heroParticipated);
+  assert(g.awaitsHeroAttack(idle));
+  assert(!g.s.valeFieldAwakened);
+  const restored = Campaign.restore(g.snapshot(), () => .9);
+  const find = u => restored.zone().enemies.find(e => e.id === u.id);
+  assert(!find(foe).aggro && restored.automaticHeroTargetAllowed(find(foe)));
+  assert(restored.awaitsHeroAttack(find(idle)));
+  assert(restored.castMovementBasic(), cls);
+  assert(g.castMovementBasic(), cls);
+  console.log('PASS', cls);
+}
