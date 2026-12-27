@@ -2079,18 +2079,6 @@
             ctx.lineTo(p.x + Math.cos(an) * (13 + grow * 5), p.y + Math.sin(an) * (13 + grow * 5));
             ctx.stroke();
           }
-        } else if (f.type === 'hurt') {
-          ctx.strokeStyle = '#f08b78';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 8 + grow * 12, -0.2, Math.PI * 1.35);
-          ctx.stroke();
-          ctx.globalAlpha = a * 0.65;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(p.x - 8 - grow * 5, p.y - 9);
-          ctx.lineTo(p.x + 9 + grow * 4, p.y + 6);
-          ctx.stroke();
         } else if (f.type === 'chargeInterrupted') {
           const actor = f.target === 'hero' ? game.hero : game.s.party.find(u => u.id === f.target);
           if (actor && actor.hp > 0 && actor.active !== false)

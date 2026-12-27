@@ -2850,8 +2850,7 @@
           (this.hero.basicCd || 0) > 0 ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
           (this.concussionActive(this.hero) && !this.hero.controlRolls?.basicCd?.critical) || this.tacticalScatterState(this.hero) ||
-          this.hero.deathRollHeld || this.hero.keeperHeld ||
-          this.hero.order?.type === 'skill-approach'
+          this.hero.deathRollHeld || this.hero.keeperHeld
         ) return false;
         const selected = this.selectedHeroTarget(),
           preferred = targetId ?? selected?.id ?? this.basicComboTargetId ?? this.s.heroTarget,
@@ -2925,9 +2924,8 @@
         return true;
       }
       castMovementBasic() {
-        // A released skill owns its approach. Passive covering fire must not
-        // replace the queued charged/ordinary command with Skill 1.
-        if (this.hero.order?.type === 'skill-approach') return false;
+        // Automatic targeting is range-limited and cannot issue a pursuit.
+        // Leave any pending skill approach in charge of movement and release.
         return this.cast(1, null, false, null, true);
       }
       rushDestination(target, spacing = 100) {
@@ -3268,7 +3266,8 @@
             this.hero[reactiveHawk === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] = this.skillCooldown(1, true);
           else if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
-        if (!reactiveHawk && target && requiresTarget && !assistedCross)
+        if (!reactiveHawk && target && requiresTarget && !assistedCross &&
+            !(automatic && this.hero.order?.type === 'skill-approach'))
           this.s.heroTarget = selected?.id || (target.hpTarget === 0 ? null : target.id);
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
