@@ -10007,8 +10007,8 @@
         }
         // Retry blocked ordinary returns after 0.25 simulation seconds.
         timers[e.id] = 60 - 0.25;
-        if (e.hpTarget != null || z.enemies.some(u => u.pack === e.pack && u.hp > 0 &&
-            !u.neutral && (u.aggro || u.hpTarget != null || this.tacticalRogueRegroup(u)))) continue;
+        // Only this actor's unresolved HP roll can delay its own return.
+        if (e.hpTarget != null) continue;
         // Keep the white flag visible until the party has left the surrendered
         // actor. Ordinary placement itself only measures the hero.
         if (e.surrendered && (dist(e, this.hero) < 750 ||

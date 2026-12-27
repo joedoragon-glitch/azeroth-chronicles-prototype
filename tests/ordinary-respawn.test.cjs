@@ -28,13 +28,21 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   assert.deepEqual(survivor, saved);
   assert.equal(b.hp, 0);
   survivor.aggro = true;
-  g.updatePacks(20);
+  g.updatePacks(19.99);
   assert.equal(b.hp, 0);
-  survivor.aggro = false;
+  g.updatePacks(.01);
+  assert(b.hp > 0 && survivor.aggro, 'a packmate still fighting does not delay the return');
+  assert(distance(b, g.hero) >= 350);
+  defeat(g, b);
+  const away = { x: g.hero.x, y: g.hero.y };
+  Object.assign(g.hero, b.home);
+  g.updatePacks(60);
+  assert.equal(b.hp, 0, 'hero clearance still applies during combat');
+  Object.assign(g.hero, away);
   g.updatePacks(.24);
   assert.equal(b.hp, 0);
   g.updatePacks(.01);
-  assert(b.hp > 0);
+  assert(b.hp > 0 && survivor.aggro && distance(b, g.hero) >= 350);
   assert.equal(Object.keys(g.zone().packTimers).length, 0);
 }
 
