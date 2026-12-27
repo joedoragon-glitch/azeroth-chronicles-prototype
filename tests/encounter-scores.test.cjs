@@ -1,0 +1,94 @@
+'use strict';
+// Staged selections, no claim about campaign difficulty. Run with optional family IDs.
+const assert = require('node:assert/strict');
+const C = require('../src/prototype/engine.js');
+const R = require('../src/prototype/rules.js');
+const classes = ['paladin', 'mage', 'ranger', 'rogue'];
+const filter = process.argv.slice(2);
+const g = new C('normal', 'mage', () => .95);
+const z = g.zone();
+g.line = () => true; // Isolate target priority in an open lane.
+for (const key of ['props','buildings','npcs','enemies']) z[key] = [];
+g.s.party = [];
+g.s.mercyTime = 0;
+g.s.time = 30;
+const pos = {x:1400, y:1700};
+function scene(id, mode, cls, gap) {
+  g.s.phase = mode === 'awakening' ? 'awakening' : 'adventure';
+  Object.assign(g.hero,{class:cls, x:pos.x + gap, y:pos.y, hp:10000, maxHp:10000});
+  const e = R.roomCaptains[id] ? Object.assign(g.makeEnemy(
+    {species:'goblin',name:id,level:4,hp:10000,damage:100,xp:0,gold:0},pos),
+    {captain:true,roomCaptain:true,captainProfile:id,captainOpeningSummon:true}) :
+    g.bossEnemy(g.boss(id),mode === 'normal' ? 'normal' : 'true',pos);
+  z.enemies = [e];
+  return e;
+}
+function check(id, mode, rows) {
+  if (filter.length && !filter.includes(id)) return;
+  const captain = R.roomCaptains[id], plans = captain?.attacks || R.attacks[id];
+  assert.deepEqual(Object.keys(rows).sort(), [...classes].sort());
+  const samples = [];
+  for (const cls of classes) {
+    const row = rows[cls];
+    assert.equal(row.length, plans.length);
+    assert(row.every(n => Number.isInteger(n) && n >= 1 && n <= 5));
+    const gap = cls === 'ranger' || cls === 'mage' ? 370 : 95;
+    const e = scene(id, mode, cls, gap);
+    let weights;
+    if (captain) {
+      weights = row.map((w,i) => plans[i].kind === 'cone' && gap > plans[i].radius + 25 ? 0 : w);
+    } else {
+      assert.equal(g.bossSkillScores(e), rows);
+      weights = g.bossAttackWeights(e, g.hero);
+      weights.forEach((w,i) => { if (w) assert.equal(w,row[i],id+' '+cls+' '+i); });
+    }
+    const total = weights.reduce((a,b) => a+b,0);
+    assert(total > 0);
+    let offset = 0;
+    for (const [i,w] of weights.entries()) {
+      if (!w) continue;
+      // Sample each interval with its own move also recorded as the previous one.
+      const value = (offset + w/2) / total;
+      offset += w;
+      g.random = () => value;
+      e.telegraph = null;
+      e.sequence = [];
+      e.lastCaptainAttack = e.lastAttackIndex = i;
+      if (captain) assert(g.startCaptainAttack(e,g.hero), id+' '+i);
+      else assert(g.startAttack(e,g.hero), id+' '+i);
+      assert.equal(e.telegraph.index, i, id+' '+cls+' repeat '+i);
+    }
+    samples.push(weights.join('')+'/'+total);
+  }
+  console.log('PASS', mode, id, ...samples);
+}
+for (const [id,p] of Object.entries(R.roomCaptains))
+  if (p.targetWeights && id !== 'vale-mason') check(id,'normal',p.targetWeights);
+for (const [mode,group] of Object.entries(R.bossScores))
+  for (const [id,rows] of Object.entries(group)) check(id,mode,rows);
+
+if (!filter.length || filter.includes('supply-vale')) {
+  const e = scene('supply-vale','normal','mage',180);
+  const soldier = {id:'guard',type:'soldier',hp:90,x:1490,y:1700};
+  // Mixed row 3,4,5,2,5. The second circle uses Mage priority.
+  g.random = () => .76;
+  assert(g.startCaptainAttack(e,soldier));
+  assert.equal(e.telegraph.index,4);
+  const wolf = scene('thorn','normal','mage',370);
+  assert.deepEqual(g.bossAttackWeights(wolf,soldier),[5,5,3,3]);
+  wolf.summonCd = 1;
+  assert.equal(g.bossAttackWeights(wolf,soldier)[3],0);
+}
+if (!filter.length || filter.includes('thorn')) {
+  // One identical roll in melee. Pressure the front line or close on a Ranger.
+  for (const [cls,index] of [['paladin',0],['ranger',1]]) {
+    const e = scene('thorn','normal',cls,95);
+    g.random = () => .2;
+    assert(g.startAttack(e,g.hero));
+    assert.equal(e.telegraph.index,index);
+    if (index === 1) assert(e.telegraph.landing);
+  }
+  const e = scene('crypt','normal','mage',370);
+  e.anastylosisCd = 8;
+  assert.equal(g.bossAttackWeights(e)[5],0);
+}

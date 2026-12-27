@@ -510,6 +510,6 @@ for (const roll of [.01,.48,.95]) {
   for(let i=0;i<5;i++) assert.equal(roll(h,.95),2);
   m.captainProfile = 'supply-vale';
   m.lastCaptainAttack = 0;
-  assert.notEqual(roll(h,.01),0);
+  assert.equal(roll(h,.01),0,'Scornfang can now repeat an eligible charge');
   console.log('PASS Lifebuilder target classes, troops, Charm, pets, rerouting, repeats and eligibility');
 }

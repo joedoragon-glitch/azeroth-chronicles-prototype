@@ -1533,7 +1533,11 @@
         return (index === 0 && (e.family === 'mire' || e.family === 'archive')) ||
           (e.family === 'ridge' && (index === 1 || index === 2));
       }
+      bossSkillScores(e) {
+        return e.form === 'true' ? null : R.bossScores.normal[e.family];
+      }
       bossAttackWeights(e, target = this.hero, allowRepeat = false) {
+        const scores = this.bossSkillScores(e);
         const plans = R.attacks[e.family] || [],
           behavior = R.bossBehavior[e.family] || {},
           d = dist(e, target),
@@ -1548,7 +1552,7 @@
             return 0;
           if (e.family === 'citadel' && index === 2 && !this.sentinelPatternPath(e).length)
             return 0;
-          if (!allowRepeat && index === e.lastAttackIndex && plans.length > 1) return 0;
+          if (!scores && !allowRepeat && index === e.lastAttackIndex && plans.length > 1) return 0;
           if (e.family === 'darklord' && index === 3 && !low) return 0;
           if (e.family === 'darklord' && index === 4 && e.hp > e.maxHp * 0.3) return 0;
           const attackTarget = this.bossAttackTarget(e, target, index);
@@ -1561,8 +1565,10 @@
           if (plan.selfDefense && ((e.anastylosis || 0) > 0 || (e.anastylosisCd || 0) > 0))
             return 0;
           if (plan.sabotage && (e.sabotageCd || 0) > 0) return 0;
-          if (plan.kind === 'summon') {
-            if (alive >= cap || (e.summonCd || 0) > 0) return 0;
+          if (plan.kind === 'summon' && (alive >= cap || (e.summonCd || 0) > 0)) return 0;
+          if (scores) {
+            w = scores[this.enemyTargetStrategy(attackTarget)][index];
+          } else if (plan.kind === 'summon') {
             const missing = cap - alive;
             w = 2.4 + missing * 1.15;
             if (alive >= R.bossSummoning.pressureFloor) w *= 0.7;
@@ -1591,7 +1597,10 @@
               withdrawal && !this.enemyWithdrawalPlan(e, plans[index], index) ? 0 : weight,
             ),
             total = weights.reduce((n, w) => n + w, 0);
-          if (total <= 0) continue;
+          if (total <= 0) {
+            if (this.bossSkillScores(e)) return -1;
+            continue;
+          }
           let roll = this.random() * total;
           for (let i = 0; i < weights.length; i++) {
             roll -= weights[i];
