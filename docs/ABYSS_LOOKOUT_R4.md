@@ -13,7 +13,7 @@ The two upper approaches to the workshop remain open. Rescue guidance follows Er
 
 The lookout test checks obstruction, remote interaction rejection, travel with a companion, return, and legacy save migration. The route test checks the upper approach, both thresholds and walking legs on each side against all 18 enlarged active hazards. The interception test uses injected damage in Normal and Nightmare and verifies the rescue quest targets, flight reloads, passage in both directions and release. The broader dungeon pressure suite passes the Bastion checks before the existing field rangedAim failure.
 
-For current captures and review limits, see [R8](#r8--current-draft) below.
+For current captures and review limits, see [R8](#r8--accepted-visuals) below.
 
 ## R5 visual review
 
@@ -35,7 +35,7 @@ R7 extended the cave faces beyond their openings. The left extension at the aeri
 
 Keep the windsock for wind direction. Remove the three R3 practice targets and the upper ground ring. The royal aerie keeps its ring. These are backdrop edits only. Cave positions, travel, collision, guards, rescue and saves are unchanged from R6.
 
-## R8 · current draft
+## R8 · accepted visuals
 
 * **Ascension Hill.** The plateau and southeast approach share one ground surface. The path rounds the bend between two wooded shoulders and joins the ridge road in the same paint passes.
 * **Upper-right hatchery.** The exposed strata taper into the slope. The spur curves past the foot of the cliff and reaches the open doorway beside the eggs.
@@ -43,4 +43,4 @@ Keep the windsock for wind direction. Remove the three R3 practice targets and t
 
 The hanging standards use the same gold, right-facing crowned profile as the Crown flags. The exposed training and hatchery flags keep their saved identities and use Crown art at draw time. Canvas centers the existing passage labels between the jambs to keep the insignia clear. Pixi continues to omit nameplates for interaction-only points. The windsock and upper waterfall are unchanged. R8 changes presentation only. The passage coordinates, collision, routes, guards, encounter and saves remain as in R7.
 
-Serve the checkout on loopback port 8194. Run the [capture script](../scripts/abyss-lookout-capture.cjs) with Playwright for fourteen Canvas views including the full map. Add `--review` with the pinned Pixi bundle present for the three locations at 125% and 175% in Pixi WebGL2 and Canvas. The review checks the active renderer, 1760 × 990 backing buffer at 100%, optimization off and unchanged campaign snapshots. Use `ABYSS_SWIFTSHADER=1` for local Chromium software WebGL. These are staged game views. Physical devices, earned play, encounter balance and director acceptance remain open.
+Serve the checkout on loopback port 8194. Run the [capture script](../scripts/abyss-lookout-capture.cjs) with Playwright for fourteen Canvas views including the full map. Add `--review` with the pinned Pixi bundle present for the three locations at 125% and 175% in Pixi WebGL2 and Canvas. The review checks the active renderer, 1760 × 990 backing buffer at 100%, optimization off and unchanged campaign snapshots. Use `ABYSS_SWIFTSHADER=1` for local Chromium software WebGL. These are staged game views. Joel accepted these visuals for the v0.9.2 milestone. Physical devices and earned play remain open. See the [deployment comparison](ABYSS_BASTION_DUNGEON_DEPTH.md#revised-deployment) for combat evidence.

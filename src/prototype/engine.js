@@ -8704,7 +8704,7 @@
       let fighting = false;
       for (const e of [...z.enemies]) {
         if (z.id === 'abyss' && e.type === 'boss' && e.family === 'abyss' &&
-            this.abyssInterception(z, e, dt)) continue;
+            z.abyssStage !== 'works' && this.abyssInterception(z, e, dt)) continue;
         if (e.hpTarget != null && !e.neutral) {
           // Settle time away on the owning map so kills never pay in another region.
           const elapsed = e.hpRollLeftAt == null ? dt : Math.max(dt, this.s.time - e.hpRollLeftAt);
@@ -8713,6 +8713,10 @@
           if (this.zone() !== z || this.s.statistics.deaths !== deaths) return;
           if (e.hp <= 0) continue;
         }
+        // Check visible HP after damage settles and before a Raider's heal tick
+        // can lift Veyrith back above the extraction threshold.
+        if (z.abyssStage === 'works' && e.type === 'boss' && e.family === 'abyss' &&
+            this.abyssInterception(z, e, dt)) continue;
         const engaged = e.aggro;
         if (observe && e.hp > 0 && !e.neutral && !e.returning) {
           if (engaged) fighting = true;

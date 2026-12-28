@@ -125,6 +125,76 @@ async function capture() {
         const before = JSON.stringify(g.snapshot());
         renderer.draw();
         if (JSON.stringify(g.snapshot()) !== before) throw Error('Draw mutated ' + name);
+        if (save === 'deployment') {
+          // Use the overview projection for the authored positions, before any ticks.
+          const project = p => [2550+.8512*(p.x-p.y),1170+.3024*(p.x+p.y-3540)];
+          const badge = (text,x,y,color='#172733',size=54) => {
+            ctx.font = 'bold '+size+'px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const w = ctx.measureText(text).width+size*.86;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x-w/2,y-size*.72,w,size*1.44,size*.38);
+            ctx.fill();
+            ctx.fillStyle = '#fffbea';
+            ctx.fillText(text,x,y+2);
+          };
+          ctx.save();
+          ctx.resetTransform();
+          ctx.fillStyle = '#0e1d2866';
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          for (const t of g.traps()) {
+            const [x,y] = project(t);
+            ctx.fillStyle = '#ff936f';
+            ctx.strokeStyle = '#321a12';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(x,y-30);
+            ctx.lineTo(x+29,y+21);
+            ctx.lineTo(x-29,y+21);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          const z = g.zone(), packs = new Set();
+          for (const e of z.enemies.filter(e=>e.guard)) {
+            packs.add(e.pack);
+            badge(String([...packs].indexOf(e.pack)+1),...project(e),e.ranged?'#6b3582':'#115568',46);
+          }
+          const {space,passages} = Campaign.rules.dungeonArchitecture.abyss;
+          for (const [label,p,dx,dy] of [
+            ['Eren',space.captive,-219,0],['Veyrith',space.boss,20,202],
+            ['Arrival',entry,-218,0],['Hatchery',passages[0],230,-160],
+            ['Royal aerie',passages[1],186,-178],
+          ]) {
+            const [x,y] = project(p);
+            ctx.strokeStyle = '#ffe7a3';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(x,y);
+            ctx.lineTo(x+dx,y+dy);
+            ctx.stroke();
+            ctx.fillStyle = '#ffe7a3';
+            ctx.beginPath();
+            ctx.arc(x,y,14,0,Math.PI*2);
+            ctx.fill();
+            badge(label,x+dx,y+dy,'#563c1c',51);
+          }
+          badge('ABYSS BASTION    /    13 guard pairs',797,135,'#172733',68);
+          badge('Academy',2550,588);
+          badge('Feeding terraces',475,916);
+          badge('Workshop',510,1710);
+          badge('High bridge',2350,1280);
+          badge('Ascension Hill',4530,1770);
+          badge('Orc',350,2300,'#115568');
+          badge('Raider',650,2300,'#6b3582');
+          badge('Matching numbers form a pair',1380,2300);
+          badge('▲   Trap center',2190,2300,'#823d2d');
+          badge('Initial positions    /    Before interception',4270,2300);
+          ctx.restore();
+          return canvas.toDataURL('image/jpeg',.93);
+        }
         if (save) return canvas.toDataURL('image/png');
       };
     }, review);
@@ -142,6 +212,13 @@ async function capture() {
           console.log(file);
         }
       }
+      return;
+    }
+    if (process.argv.includes('--deployment')) {
+      await page.evaluate(v => window.renderLookout(v,false),views[0]);
+      await page.waitForTimeout(800);
+      const data = await page.evaluate(v => window.renderLookout(v,'deployment'),views[0]);
+      fs.writeFileSync(path.join(output,'Abyss-Deployment.jpg'),Buffer.from(data.split(',')[1],'base64'));
       return;
     }
     for (const view of views) await page.evaluate(v => window.renderLookout(v, false), view);

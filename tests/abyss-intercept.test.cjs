@@ -27,11 +27,18 @@ for(const mode of ['normal','nightmare']){
   assert.deepEqual(boss().home,interception.landing);
   g.commitEnemyHpDamage(boss(),1e6,"hero",g.hero);
   assert.equal(boss().hpTarget,Math.ceil(interception.threshold*boss().maxHp));
+  // A live Raider heal must not erase the threshold between HP roll and takeoff.
+  boss().supportHeal = { remaining:500, seconds:5, allowIdle:true };
+  step(1);
+  assert.equal(g.zone().abyssStage,'works');
+  assert(boss().hpTarget > Math.ceil(interception.threshold*boss().maxHp));
   for(let i=0;i<160 && g.zone().abyssStage==="works";i++){
     g.commitEnemyHpDamage(boss(),1000,"hero",g.hero);
     step(1);
   }
   assert.equal(g.zone().abyssStage,'carry');
+  assert.equal(boss().hp,Math.ceil(interception.threshold*boss().maxHp));
+  assert(boss().supportHeal?.remaining>0);
   assert(!g.visibleNPCs().includes(worker()));
   assert(!g.tacticalDirectTargetable(boss()));
   reload();

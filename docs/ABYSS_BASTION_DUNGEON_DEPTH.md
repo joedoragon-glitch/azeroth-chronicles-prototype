@@ -22,7 +22,34 @@ Fresh Normal and Nightmare runs returned identical counts below. Use the [Citade
 
 No enemy healing events occurred in these baseline runs. No summons or reinforcements appeared at either sample. In separate stress runs set every guard’s hp and hpTarget to half maxHp before ticking. In both modes all 13 Raiders produced healing events. Veyrith also healed six guards at the hatchery and five at the aerie. Count distinct sources separately from targets of a single cast. This artificial injury pattern measures available support.
 
-The route test (`node tests/abyss-v09-routes.test.cjs`) passed both modes with all 18 hazards avoided. Next trace moving parties through each wing and identify which posts join the fight before testing relocation. Preserve Eren access and return paths. Ringleader waves, replenishment over time, Awakening, TRUE and earned campaign acceptance remain separate. No deployment changes approved.
+The original floor passed enlarged-hazard routing in both modes. The paired comparison below supersedes the earlier estimates for a grouped party. Ringleader waves, replenishment, Awakening, TRUE and earned campaign acceptance remain separate.
+## Revised deployment
+
+28 December 2026 · #1070 under #1060. Keep the 13 pairs for playtesting. The densest guard-centered group within 400 units fell from 14 to 3 including the center. The maximum number of other potential healers fell from 6 to 2. Five guards start within 500 of Veyrith, down from 10.
+
+Run `node scripts/abyss-pressure.cjs` on this branch. To reproduce the old floor, copy the script into the dev.395 scripts directory. The earlier table above left followers at entry. The paired comparison places both followers beside the hero for each fresh stationary sample. Same Paladin, 1M hero HP, RNG 0.73 and 50 ms ticks. Normal and Nightmare agreed. Values count original living guards alerted at 0.5 and 5 seconds. Some are outside attack range.
+
+| Location | dev.395 | Revised |
+| --- | --- | --- |
+| Arrival | 0 → 0 | 0 → 0 |
+| Hatchery | 12 → 11 | 2 → 2 |
+| Feeding terraces | 10 → 11 | 2 → 3 |
+| Eren | 6 → 8 | 6 → 5 |
+| Dragon position | 10 → 10 | 4 → 3 |
+
+The fresh dragon-position sample precedes interception. The final fight has a separate trace below. No original guard cast a heal in the uninjured stationary samples. Wounding engaged melee guards to 25% after 0.5 s at the dragon position gave five casts from five guards on five wounded melee on the old floor. The new floor gave three casts from two guards with two wounded melee. This measures local support under different loads.
+
+### Approaches and extraction
+
+Generate the post map with the [capture instructions](ABYSS_LOOKOUT_R4.md#r8--accepted-visuals), passing `--deployment` instead of `--review`. Pairs 1–2 cover the academy, 3–4 the west road and terraces, 5–6 the training road and hatchery, 7–8 the workshop, 9–10 the bridge ends and 11–13 the lower aerie. Numbers follow spawn order. Older pack names survive for continuity.
+
+Route around enlarged hazards, then restore normal collision for held movement and five seconds on arrival. The old direct, hatchery and feeding routes to the dragon peaked at 19, 21 and 20 original guards plus up to three summons. The new first fight is at Eren. The bridge route peaked at six (7, 8, 9). The academy route peaked at eight (4, 7, 8, 9). Rushing straight to the hatchery peaked at two (6). No summons or new defenders in those initial approaches.
+
+After either workshop approach, inject repeated boss damage with live Raider healing and return over the bridge. A heal could previously raise visible HP from 2030 to 2035.365 before takeoff on every tick in Normal. Check the provisional 35% threshold as damage settles before healing. The return peaked at six. Half a second after descending, six remained alerted including pair 6 upstairs. At five seconds only 11 and 12 remained alerted, with Veyrith active at about 52% Normal or 54% Nightmare. Check recovery during a slower pursuit in earned play before tuning. No changes to healing, deployment or reinforcement rules.
+
+The [interception test](../tests/abyss-intercept.test.cjs) covers healing at takeoff, flight reloads and rescue. The separate aviation test still fails its immediate fatal-strike assertion on both dev.395 and the draft. Later scheduler cases in that suite remain unverified.
+
+
 
 ## Dungeon purpose
 
