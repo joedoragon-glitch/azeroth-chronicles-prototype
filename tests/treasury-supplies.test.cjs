@@ -21,6 +21,7 @@ for (const room of Campaign.rules.supplyRooms) {
   let game = new Campaign('normal', 'mage', () => 0.73);
   game.enter(room.region);
   const quest = game.questDefs().find(q => q.kind === 'bundles' && q.region === room.region);
+  assert(game.accept(quest.id));
   const entrance = game.zone().npcs.find(n => n.id === 'supply-entrance');
   Object.assign(game.hero, { x: entrance.x, y: entrance.y });
   assert(game.interact(entrance));
@@ -40,11 +41,10 @@ for (const room of Campaign.rules.supplyRooms) {
   caches.reverse();
   approach(game, caches[0]);
   assert(!game.interact(caches[0]));
-  for (const enemy of z.enemies.filter(e => e.guard)) {
-    enemy.hp = 0;
-    enemy.heroParticipated = false;
-    game.kill(enemy);
-  }
+  const captain = z.enemies.find(e => e.roomCaptain);
+  captain.hp = 0;
+  game.kill(captain);
+  assert(!z.enemies.some(e => e.guard && e.hp > 0));
   for (const [index, cache] of caches.entries()) {
     const current = game.visibleNPCs().find(n => n.id === cache.id);
     assert(current);
@@ -72,6 +72,12 @@ for (const room of Campaign.rules.supplyRooms) {
   }
   assert(game.questProgress(quest).includes('Complete'));
   assert(game.s.quests[quest.id].done);
+  const state = game.treasuryRecoveryState(room.region);
+  game.s.time = state.respawnAt + 1;
+  game.syncTreasuryRecovery(game.zone());
+  assert(game.zone().enemies.some(e => e.roomCaptain && e.hp > 0));
+  assert(game.s.quests[quest.id].done);
+  assert(!game.visibleNPCs().some(n => caches.some(item => item.id === n.id)));
   const exit = game.zone().npcs.find(n => n.kind === 'exit');
   approach(game, exit);
   assert(game.interact(exit));

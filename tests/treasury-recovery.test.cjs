@@ -126,6 +126,8 @@ for (const mode of ['normal', 'nightmare'])
       g.syncTreasuryRecovery(room);
     }
     assert.equal(attempts, 0);
+    const blocked = g.blocked;
+    if (site.zone !== 'frontier') g.blocked = () => true;
     for (let frame = 0; frame < 3 * 60; frame++) {
       g.s.time = state.respawnAt + frame / 60;
       g.syncTreasuryRecovery(room);
@@ -133,13 +135,16 @@ for (const mode of ['normal', 'nightmare'])
     assert.equal(attempts, 3);
     assert.equal(g.treasuryCaptain(room, site).hp, 0);
     for (const e of room.enemies) e.aggro = false;
-    g.hero.x = cap.home.x + 500;
+    g.blocked = blocked;
+    if (site.zone === 'frontier') g.hero.x = cap.home.x + 500;
     g.s.time = state.respawnAt + 3;
     g.syncTreasuryRecovery(room);
     assert.equal(attempts, 4);
     const returned = g.treasuryCaptain(g.zone(), site);
     assert(returned.hp > 0, 'captain returns for another recovery cycle');
     assert.equal(returned.id, cap.id);
+    if (site.zone !== 'frontier')
+      assert(Math.hypot(g.hero.x - returned.x, g.hero.y - returned.y) >= 500);
     const ordinaryPrize = g.regionalEnemyRewards(g.regionIndex(site.region));
     assert.equal(returned.gold, Math.max(1, Math.floor(ordinaryPrize.gold / 2)),
       'named captain return pays only half an ordinary local enemy in crowns');

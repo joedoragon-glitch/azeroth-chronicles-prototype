@@ -1588,6 +1588,7 @@
     },
     {
       id: 'supply-highlands',
+      size: 980,
       region: 'highlands',
       boss: 'ridge',
       count: 3,
@@ -1763,17 +1764,17 @@
       ],
     },
     'supply-highlands': {
-      version: 3,
+      version: 4,
       walkable: [
         { id: 'receiving-vestibule', bounds: [40, 430, 40, 340] },
-        { id: 'guarded-household-hall', bounds: [80, 860, 240, 860] },
-        { id: 'accounts-and-vault', bounds: [460, 860, 80, 680] },
+        { id: 'guarded-household-hall', bounds: [80, 940, 240, 940] },
+        { id: 'accounts-and-vault', bounds: [460, 940, 80, 680] },
       ],
       surfaces: [
         { kind: 'hearth-rug', bounds: [115, 375, 330, 565] },
-        { kind: 'counting-slate', bounds: [465, 825, 275, 610] },
-        { kind: 'private-rug', bounds: [115, 370, 620, 825] },
-        { kind: 'rider-mats', bounds: [475, 825, 680, 830] },
+        { kind: 'counting-slate', bounds: [465, 905, 275, 610] },
+        { kind: 'private-rug', bounds: [115, 370, 620, 905] },
+        { kind: 'rider-mats', bounds: [475, 905, 680, 910] },
       ],
       partitions: [
         {
@@ -1782,13 +1783,13 @@
           x1: 410,
           x2: 450,
           y1: 150,
-          y2: 790,
+          y2: 870,
           gaps: [
             [285, 450],
             [610, 745],
           ],
         },
-        { id: 'reserve-screen', axis: 'x', x1: 450, x2: 840, y1: 620, y2: 650, gaps: [[530, 690]] },
+        { id: 'reserve-screen', axis: 'x', x1: 450, x2: 920, y1: 620, y2: 650, gaps: [[530, 690]] },
         { id: 'counting-pier-north', axis: 'x', x1: 515, x2: 555, y1: 325, y2: 365, gaps: [] },
         { id: 'counting-pier-south', axis: 'x', x1: 530, x2: 570, y1: 495, y2: 535, gaps: [] },
       ],

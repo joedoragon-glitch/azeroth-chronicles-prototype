@@ -16,7 +16,7 @@ for (const enemy of zone.enemies) {
 }
 const members = [...packs.values()].find(
   (list) =>
-    list.length >= 2 &&
+    list.length === 2 &&
     list.every((e) => e.species === list[0].species) &&
     Math.hypot(list[0].home.x - game.hero.x, list[0].home.y - game.hero.y) > 350,
 );
@@ -151,12 +151,13 @@ function verifyGuardAndNight(zoneId, species, guard) {
     enemy.heroParticipated = true;
     c.kill(enemy);
   }
-  const pending = c.s.pending[species];
+  const key = c.isDungeon() ? zoneId + ':' + species : species;
+  const pending = c.s.pending[key];
   assert(pending, zoneId + ' generated its normal leader cohort');
   c.s.time += 2.1;
   c.updateElites(2.1);
   const leaders = z.enemies.filter(
-    (e) => e.form === 'ringleader' && e.hp > 0 && e.eliteKey === species,
+    (e) => e.form === 'ringleader' && e.hp > 0 && e.eliteKey === key,
   );
   assert.equal(leaders.length, 2);
   for (const leader of leaders) {
@@ -166,7 +167,7 @@ function verifyGuardAndNight(zoneId, species, guard) {
     c.kill(leader);
   }
   c.updateElites(0.01);
-  assert(!c.s.pending[species]);
+  assert(!c.s.pending[key]);
   assert(leaders.every((leader) => !z.enemies.some((e) => e.id === leader.id)));
   assert(originals.every((enemy) => z.enemies.some((e) => e.id === enemy.id)));
   Campaign.validate(c.snapshot());
