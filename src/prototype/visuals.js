@@ -28359,12 +28359,13 @@
     );
   }
   // World-anchored traces share the live terrain layer and stay beneath actors.
-  const crownThermalVents = R.crownThermalWorksScenes.filter(([, , kind]) =>
-    kind === 'geothermal-heat-intake',
-  );
-  function crownTerrainMotion(visible, line, time) {
-    for (const [x, y] of crownThermalVents) {
-      if (!visible({ x, y })) continue;
+  function crownTerrainMotion(visible, line, time, props) {
+    let roost;
+    for (const p of props) {
+      if (p.stronghold === 'ashbeast-roost-hold' && p.structure === 'roost' &&
+          (!roost || p.x < roost.x)) roost = p;
+      if (p.structure !== 'geothermal-heat-intake' || !visible(p)) continue;
+      const { x, y } = p;
       const drift = Math.sin(time * 1.35 + x) * 4;
       for (let i = 0; i < 2; i++) {
         const offset = i * 9;
@@ -28378,7 +28379,8 @@
     }
     // A short gust crosses only the exposed ground beside the communal roost.
     const gust = (time % 18) / 18;
-    const origin = { x: 1665, y: 3240 };
+    if (!roost) return;
+    const origin = { x: roost.x - 75, y: roost.y - 10 };
     if (gust > 0.22 || !visible(origin)) return;
     const travel = gust * 290;
     const opacity = Math.round(Math.sin((gust / 0.22) * Math.PI) * 96)
@@ -29090,7 +29092,7 @@
 
   // Pixi's immutable terrain tiles omit these live strokes and draw them
   // over the cached background using the same world-space composition.
-  function terrainMotionLines(region, screen, viewport, time) {
+  function terrainMotionLines(region, screen, viewport, time, props = []) {
     if (
       !Number.isInteger(region) ||
       region < 0 ||
@@ -29118,7 +29120,7 @@
         return;
       lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, color, width });
     };
-    if (region === 4) crownTerrainMotion(visible, line, time);
+    if (region === 4) crownTerrainMotion(visible, line, time, props);
     return lines;
   }
 
@@ -29861,7 +29863,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           [1042, 413, 8, 15],
         ]) line({ x, y }, { x: x + dx, y: y + dy }, '#655966', 1.3);
       }
-      if (!omitTerrainMotion) crownTerrainMotion(visible, line, time);
+      if (!omitTerrainMotion) crownTerrainMotion(visible, line, time, props);
     }
     for (const p of R.terrain[region]) {
       const kind = p.kind || 'cliff';
@@ -31122,50 +31124,130 @@ function havenBanks(ctx,screen,poly,line,visible){
     ctx.restore();
   }
   // One presentation contract for Canvas and the optional Pixi world.
-  // Screen-space positions deliberately follow the original Canvas artist's
-  // deterministic motion; there is no random emitter or save-game state.
+  // Source materials, never site coordinates. Read the live prop list so replaced
+  // or moved scenery cannot leave a cached emitter behind. No campaign RNG.
+  const pollenSources = new Set(['wildflowers','fruit-tree','garden','bush','sapling']);
+  const wetSources = new Set(['cattails','reeds','wet-grass','mangrove','marsh-bush']);
+  const ridgeSources = new Set(['appalachian-tree','appalachian-fern','appalachian-laurel']);
+  const seedSources = new Set(['battlefield-poppies','pioneer-grasses','pioneer-brush',
+    'regrowth-birch','regrowth-willow','dry-scrub']);
+  const oreWork = new Set(['ore-cart','ore-sorting-bay','silver-sort-samples','copper-sort-samples']);
+  const wetWork = new Set(['fishing-net','drying-rack','water']);
+  const highWind = new Set(['royal-launch-platform','royal-flight-standard','citadel-muster']);
+  const heat = new Set(['crown-foundry-yard-flue','crown-foundry-furnace','silver-refining-hearth',
+    'forge','ember-pit','citadel-forge-bay','crown-glass-kiln']);
+  const indoorLights = new Set(['torch','warm-brazier','grave-lamp','estate-hearth',
+    'hurricane-lantern','ridge-hearth','cellar-hearth','cookfire','worker-tool-stand','reclamation-bench']);
+
   function atmosphereMotes({
-    width,
-    height,
-    region = 0,
-    darkness = 0,
-    dungeon = false,
-    room = false,
-    optimized = false,
-    time = 0,
+    width, height, region = 0, darkness = 0, dungeon = false, room = false,
+    optimized = false, time = 0, zone, size, screen, scale = 1,
   } = {}) {
-    if (optimized || (region === 4 && !dungeon && !room)) return [];
-    const dayMotes = ['#eadf9e', '#b8d8ca', '#dedcc7', dungeon || room ? '#b98569' : '#beb599', '#aa8ec0'],
-      nightMotes = [dungeon || room ? '#c5cbda' : '#ddd8bb', '#ceeec3', '#ebede0', dungeon || room ? '#e6a170' : '#f2df9b', '#c7a4df'],
-      count = dungeon || room ? 8 : region === 3 || region === 4 ? 18 : 14,
-      fade = Math.max(0, Math.min(1, darkness)),
-      day = dayMotes[region] || dayMotes[0],
-      night = nightMotes[region] || nightMotes[0],
-      rgb = [1, 3, 5].map((i) =>
-        Math.round(
-          parseInt(day.slice(i, i + 2), 16) * (1 - fade) +
-            parseInt(night.slice(i, i + 2), 16) * fade,
-        ),
-      ),
-      alpha = 0.18 + (dungeon || room ? .06 : [.12,.148,.13,.128,0][region]) * fade;
-    return Array.from({ length: count }, (_, j) => {
-      const seed = (j + 1) * 91 + region * 137;
-      const t = time + j * 3.1, outside = !dungeon && !room;
-      const dx = outside ? Math.sin(.74*t)*6 + Math.sin(.27*t)*10 : 0;
-      const dy = outside ? Math.cos(.63*t)*4 + Math.cos(j*1.8 + time*.32)*8 : 0;
-      return {
-        haloRgb: [[255,211,107],[184,216,202],[222,220,199],[243,202,98]][region],
-        halo: outside ? (.46 + .31*Math.sin(1.4*t)) * (.85 + .15*Math.cos(j)) * .52 : 0,
-        x: dx + ((seed * 37 + time * (region === 3 && outside ? 4 : region >= 3 ? 10 : 5)) % (width + 80)) - 40,
-        y:
-          dy + ((seed * 53 + Math.sin(time * 0.7 + j) * 22 + time * (region === 3 && outside ? .9 : region === 3 ? 5 : 1.5)) %
-            (height + 70)) -
-          35,
-        r: region >= 3 ? (j % 3 === 0 ? 1.8 : 1) : region === 1 ? (j % 4 === 0 ? 2.5 : 1.2) : 1.15,
-        rgb,
-        alpha,
-      };
-    });
+    const indoor = dungeon || room;
+    if (optimized || !zone || !screen) return [];
+    const limit = indoor ? 8 : region === 4 ? 4 : region === 3 ? 18 : 14;
+    const fade = Math.max(0, Math.min(1, darkness));
+    const day = ['#eadf9e','#b8d8ca','#dedcc7',indoor ? '#b98569' : '#d5c39d',indoor ? '#aa8ec0' : '#edd6af'][region];
+    const night = [indoor ? '#c5cbda' : '#ddd8bb','#ceeec3','#ebede0',
+      indoor ? '#e6a170' : '#beb9ad',indoor ? '#c7a4df' : '#ffdfb5'][region];
+    const rgb = [1,3,5].map(i => Math.round(
+      parseInt(day.slice(i,i+2),16)*(1-fade) + parseInt(night.slice(i,i+2),16)*fade));
+    const alpha = .18 + (indoor ? .06 : [.12,.148,.13,.08,.09][region])*fade;
+    const haloRgb = region === 0 ? [255,211,107] : [184,216,202];
+    const bounds = indoor && dungeonLayout(zone.id, size)?.walkable;
+    const out = [];
+    const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
+    for (const p of zone.props || []) {
+      const k = p.structure;
+      const hot = heat.has(k) && (indoor || region === 2 || k === 'crown-foundry-yard-flue');
+      const ore = region === 2 && oreWork.has(k);
+      const damp = indoor && region === 1 && wetWork.has(k);
+      const draft = indoor && highWind.has(k);
+      if (!hot && !ore && !damp && !draft && !(indoor ? indoorLights.has(k) :
+          sources?.has(k) || (region === 0 && p.greenwoodNature))) continue;
+      const anchor = screen(p);
+      const ax = anchor.x / scale, ay = anchor.y / scale;
+      if (ax < -100 || ax > width+100 || ay < -30 || ay > height+110) continue;
+      // Seed from the stable prop identity, independent of camera, zoom and list order.
+      const id = String(p.id || p.structure || p.greenwoodNature);
+      let seed = 0;
+      for (let i=0; i<id.length; i++) seed = (Math.imul(seed,31)+id.charCodeAt(i)) >>> 0;
+      const phase = (seed * .61803398875 % 1) * Math.PI * 2;
+      const t = time * (.8 + seed%11 * .035) + phase;
+      let dx, dy, r, halo = 0, stretch = 1;
+      if (hot) {
+        // A faint ripple of rising warm air. Keep the opening clear between lifts.
+        const lift = (t % 4) / 4;
+        const flue = k === 'crown-foundry-yard-flue';
+        dx = (flue ? -7 : 0) + 4*Math.sin(2*t);
+        dy = (flue ? -47 : -24) - 30*lift;
+        r = .8*Math.sin(Math.PI*lift);
+        if (r < .12) continue;
+        stretch = 5;
+      } else if (ore) {
+        // Short settling grit over sorting trays and carts.
+        dx = 12*Math.sin(t);
+        dy = -19 + 12*Math.sin(.65*t+phase);
+        r = .95;
+      } else if (damp) {
+        // An occasional glint falling from wet nets or drying racks.
+        const drop = (t % 5) / 5;
+        if (drop > .32) continue;
+        dx = 9*Math.sin(phase);
+        dy = -23 + 66*drop;
+        r = .85;
+        stretch = .65;
+      } else if (draft) {
+        dx = 66*Math.sin(.58*t);
+        dy = -28 + 8*Math.sin(t+phase);
+        r = .85;
+        stretch = 2.6;
+      } else if (indoor) {
+        dx = 34*Math.sin(.38*t+phase);
+        dy = -33 + 16*Math.cos(.49*t);
+        r = 1.05;
+      } else if (region === 0) {
+        // Pollen turns in a loose eddy above foliage.
+        dx = 43*Math.sin(.27*t) + 12*Math.sin(.74*t);
+        dy = -32 + 17*Math.cos(.32*t+phase) + 5*Math.cos(.63*t);
+        r = 1.15;
+        halo = (.46 + .31*Math.sin(1.4*t)) * .48;
+      } else if (region === 1) {
+        // Low reed-bed insects. Short, staggered pulses brighten after dusk.
+        dx = 24*Math.sin(.72*t) + 9*Math.cos(1.3*t);
+        dy = -18 + 9*Math.cos(.83*t+phase) + 4*Math.sin(1.7*t);
+        const pulse = Math.max(0,Math.sin(1.65*t+phase)) ** 4;
+        r = 1 + fade*pulse;
+        halo = (.04 + .56*fade)*pulse;
+      } else if (region === 2) {
+        // Crosswind catches light debris in the canopy. Narrow at the turn.
+        dx = 81*Math.sin(.39*t);
+        dy = -44 + 12*Math.sin(.78*t+phase);
+        r = .8;
+        stretch = 1 + 1.7*Math.abs(Math.cos(.39*t));
+      } else {
+        // Pale seed heads tumble over regrowth. No incandescent ash shower.
+        dx = 38*Math.sin(.43*t) + 9*Math.cos(.9*t);
+        dy = -14 - 24*(.5+.5*Math.sin(.57*t+phase))**2;
+        r = .95;
+        stretch = 1.45 + .55*Math.cos(2*t);
+      }
+      // Invert only the local displacement. Camera translation and zoom cancel.
+      // The inset includes the entire ellipse, even on a diagonal floor edge.
+      if (indoor) {
+        const wx = p.x + (dx/.76 + dy/.27)/2;
+        const wy = p.y + (dy/.27 - dx/.76)/2;
+        const pad = Math.hypot(r*stretch/.76,r/.27)/2 + 1;
+        if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
+          wx>=left+pad && wx<=right-pad && wy>=top+pad && wy<=bottom-pad) :
+          wx<pad || wy<pad || wx>size-pad || wy>size-pad) continue;
+      }
+      const x = ax + dx, y = ay + dy;
+      if (x < -8 || x > width+8 || y < -8 || y > height+8) continue;
+      out.push({ x,y,r,stretch,rgb,alpha,halo,haloRgb });
+      if (out.length === limit) break;
+    }
+    return out;
   }
 
   function drawLightFixtures(ctx, renderedLights) {
@@ -31495,6 +31577,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     // Atmospheric motes are shared with Pixi, so both art paths retain
     // identical day/night palettes, movement, sizes, and region counts.
     const motes = atmosphereMotes({
+      zone: opts.zone, size: opts.size, screen: opts.screen,
       width: canvas.width,
       height: canvas.height,
       region,
@@ -31509,9 +31592,10 @@ function havenBanks(ctx,screen,poly,line,visible){
         if (m.halo) softLight(ctx, m.x, m.y, 6, 6, m.haloRgb.join(','), m.halo);
       ctx.globalAlpha = motes[0].alpha;
       ctx.fillStyle = `rgb(${motes[0].rgb.join(',')})`;
-      for (const { x, y, r } of motes) {
+      for (const { x, y, r, stretch } of motes) {
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (stretch !== 1) ctx.ellipse(x, y, r*stretch, r, 0, 0, Math.PI * 2);
+        else ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
       }
     }

@@ -622,7 +622,9 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   const Visuals = require('../../src/prototype/visuals.js');
   const { PIXI, app } = pixiFixture();
   const scene = Bridge.create({ PIXI, app, width: 912, height: 420 });
+  const patch = require('../../tests/atmosphere-fixture.cjs');
   const daylight = Visuals.atmosphereMotes({
+    ...patch,
     width: 608,
     height: 280,
     region: 0,
@@ -639,7 +641,7 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   assert.deepEqual(
     moteGraphic.circles[0],
     [daylight[0].x * 1.5, daylight[0].y * 1.5, daylight[0].r * 1.5],
-    'CSS geometry matches Canvas zoom and the shared screen-space motion',
+    'CSS geometry matches Canvas zoom and the shared projected motion',
   );
   assert.equal(moteGraphic.fillStyle.color, 0xeadf9e, 'Vale daylight palette preserved');
   assert.equal(moteGraphic.fillStyle.alpha, 0.18, 'Canvas daylight opacity preserved');
@@ -651,7 +653,7 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   );
   scene.syncMotes(
     Visuals.atmosphereMotes({
-      width: 608,
+      ...patch, width: 608,
       height: 280,
       region: 0,
       darkness: 1,
@@ -670,7 +672,8 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
 
 test('Canvas atmosphere mote contract preserves regional counts, deterministic motion and optimization', () => {
   const Visuals = require('../../src/prototype/visuals.js');
-  const options = { width: 608, height: 280, region: 0, darkness: 0, time: 10 };
+  const options = { ...require('../../tests/atmosphere-fixture.cjs'),
+    width: 608, height: 280, region: 0, darkness: 0, time: 10 };
   const first = Visuals.atmosphereMotes(options);
   const same = Visuals.atmosphereMotes(options);
   assert.deepEqual(first, same, 'no randomized particle emitter or game state mutation');
@@ -684,7 +687,7 @@ test('Canvas atmosphere mote contract preserves regional counts, deterministic m
   assert.equal(Visuals.atmosphereMotes({ ...options, room: true }).length, 8);
   assert.deepEqual(Visuals.atmosphereMotes({ ...options, optimized: true }), []);
   const march = Visuals.atmosphereMotes({ ...options, region: 1 });
-  assert.equal(march[0].r, 2.5, 'approved marsh mist scale remains unchanged');
+  assert.equal(march[0].r, 1, 'daytime insects stay small');
   assert.deepEqual(march[0].rgb, [184, 216, 202]);
   assert.deepEqual(
     Visuals.atmosphereMotes({ ...options, region: 0, darkness: 1 })[0].rgb,

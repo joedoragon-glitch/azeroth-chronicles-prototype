@@ -1097,7 +1097,10 @@
         if (m.halo) halos.draw(m.haloRgb,m.x,m.y,6,6,0,m.halo,zoom);
       moteGraphic.visible = true;
       moteGraphic.clear();
-      for (const mote of list) moteGraphic.circle(mote.x * zoom, mote.y * zoom, mote.r * zoom);
+      for (const { x, y, r, stretch = 1 } of list) {
+        if (stretch === 1) moteGraphic.circle(x * zoom, y * zoom, r * zoom);
+        else moteGraphic.ellipse(x * zoom, y * zoom, r * stretch * zoom, r * zoom);
+      }
       moteGraphic.fill({ color: hex(list[0].rgb), alpha: list[0].alpha });
       moteCount = list.length;
       // The approved Canvas order is atmosphere grade → lamps → motes → vignette.
