@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.396 -->
-**Current code/build version:** `0.9.1+snapshot.dev.396` — [Abyss Bastion #1070](ABYSS_BASTION_DUNGEON_DEPTH.md#current-deployment-at-120) adds two elevations, the interception and dragon hatchlings.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.397 -->
+**Current code/build version:** `0.9.1+snapshot.dev.397` — Cindermaw travels with a fixed melee Ash beast and Cinder Spitter on new inspections (#1072).
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,10 +119,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.396** | #1070 implements the Abyss Bastion deployment under #1060. |
-| Build/cache version | **`0.9.1+snapshot.dev.396`** | Dungeon space revision 3 migrates earlier layouts without a reset. |
+| Source | **dev.397** | #1072 keeps existing inspection assignments and reuses two Ash beasts. |
+| Build/cache version | **`0.9.1+snapshot.dev.397`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.396** | Lookout, routing, interception, summons, hybrid support, healing art and enemy audio passed. The separate aviation suite still expects immediate death on a rolling hit on both the baseline and candidate. |
+| Focused automation | **dev.397** | Pack membership, joint alerts, combat routing and six Vera inspections across 150 facility routes passed. |
 | Last independently read live build marker | **dev.396** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=124689f3) returned `124689f39f94ea4b910705a745da25024b080d0d` on 28 December. |
 | GitHub Pages publication | **dev.396** | [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
@@ -233,4 +233,5 @@ For each newly published build, add one chronological line with all material cha
 - **27 December 2026 · dev.392** — #1062 unified the 14 interior encounters and added persistent mini dungeon reward pools. #1063 added direct quest acceptance and inline feedback. [Pages run 52209481506](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52209481506) deployed `87cc2f9e`. Live metadata, service worker, engine, menus, rewards and save scripts matched the release package.
 - **28 December 2026 · dev.394** — #1066 reorganized Citadel of Ashes defenses while retaining 32 guards. [Pages run 52231042471](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52231042471) deployed `8a0ecb1d`.
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
+- **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.

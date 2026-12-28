@@ -85,7 +85,7 @@
   secondWindUsed shotRange shotSpeed sideDungeon site slow slowStacks specialCd species stronghold
   strongholdResident summon summonBalanceVersion summonCd surrendered thornGuideStep thornIntroRetreat
   thornLeg thornPause thornReturn treasurySummon trueEntourageSpawned trueHalfSummonWave trueSummon
-  trueSummonRole type variant veraEquipment veraEscort visualScale x xp y basicDue pursuitBurst dizzy dizzyStacks`,
+  trueSummonRole type variant veraEquipment veraEscort veraHomePack visualScale x xp y basicDue pursuitBurst dizzy dizzyStacks`,
     {
       ...control,
       home: point,

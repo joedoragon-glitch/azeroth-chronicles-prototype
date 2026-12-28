@@ -53,27 +53,46 @@
         n.workKind = 'smith';
         n.context =
           'Vera is the paid but captive chief field engineer. Her guarded mobile forge travels on Cindermaw’s ministerial inspections. She repairs nearby Ash-beast defensive equipment, but cannot leave until freed.';
-        if (z.cinderInspectionVersion === 1) return;
-        // Designate existing ordinary residents once; no new troop or changed
-        // home, species, reward, population or respawn identity.
-        const home = this.fieldCenter(4);
-        const guards = z.enemies
-          .filter(
-            (u) =>
-              u.hp > 0 &&
-              u.type === 'mob' &&
-              u.species === 'ashbeast' &&
-              !u.summon &&
-              !u.guard &&
-              !u.mini &&
-              !u.strongholdResident,
-          )
-          .sort((a, b) => dist(a, home) - dist(b, home) || this.idOrder(a, b))
-          .slice(0, R.cinderInspection.guardCap);
-        n.escortGuardIds = guards.map((u) => u.id);
-        for (const u of guards) u.veraEscort = true;
-        for (const e of z.enemies) if (isMinister(e)) e.home = { ...home };
-        z.cinderInspectionVersion = 1;
+        const cfg = R.cinderInspection;
+        if (z.cinderInspectionVersion === 2) {
+          if (!this.veraHeld()) this.releaseCinderPack(z);
+          return;
+        }
+        const minister = z.enemies.find(e => isMinister(e) && !e.developerSummon);
+        if (!minister) return;
+        if (!z.cinderInspectionVersion) minister.home = { ...this.fieldCenter(4) };
+        // A saved roster is authoritative, even if a member is dead or absent.
+        // Fresh maps use the authored melee and Cinder Spitter slots, never
+        // proximity, live HP, or the order in which the regions were visited.
+        const resident = u => u.type === 'mob' && u.form === 'normal' &&
+          u.species === 'ashbeast' && !u.summon && !u.guard && !u.mini &&
+          !u.strongholdResident && !u.nightOnly;
+        if (!Array.isArray(n.escortGuardIds)) {
+          const slots = z.enemies.filter(u => u.pack === cfg.reservePack && resident(u));
+          n.escortGuardIds = cfg.escortSlots.map(i => slots[i]?.id).filter(Boolean);
+        }
+        if (this.veraHeld() && minister.hp > 0) {
+          minister.pack = cfg.escortPack;
+          for (const u of z.enemies) {
+            if (!resident(u) || !n.escortGuardIds.includes(u.id)) continue;
+            if (u.pack !== cfg.escortPack) u.veraHomePack = u.pack;
+            if ((u.hp <= 0 || u.surrendered) && z.packTimers[u.pack] != null)
+              z.packTimers[u.id] ??= Math.min(60, z.packTimers[u.pack]);
+            u.pack = cfg.escortPack;
+            u.veraEscort = true;
+          }
+        }
+        z.cinderInspectionVersion = 2;
+      }
+      releaseCinderPack(z) {
+        // Existing movement returns survivors on foot. Restore membership
+        // even for a fallen escort whose individual return clock is running.
+        for (const u of z.enemies) {
+          if (u.pack !== R.cinderInspection.escortPack) continue;
+          if (u.veraHomePack) u.pack = u.veraHomePack;
+          else delete u.pack;
+          delete u.veraHomePack;
+        }
       }
       cinderInspectionStops() {
         return R.cinderInspection.stops.map((p) => ({ ...p, ...this.safe(p.x, p.y, 'crown') }));
