@@ -15,7 +15,7 @@ g.enter('frontier');
 const z = g.zone();
 function inspect(game) {
   const zone = game.zone();
-  assert.equal(zone.regionalWorks, 6);
+  assert.equal(zone.regionalWorks, 7);
   assert(zone.footpaths.some(r => r.at(-1).x === 568 && r.at(-1).y === 2802));
   assert.deepEqual(xy(npc(zone, 'minor')), [528, 2762]);
   assert.deepEqual(xy(game.minorRefugePoint()), [425, 2760]);
@@ -65,12 +65,16 @@ const restored = C.restore(saved, random);
 inspect(restored);
 assert.deepEqual(xy(restored.s.refugeSite), [425, 2760]);
 assert.deepEqual(xy(restored.hero), xy(old.hero));
-const moved = new Set(['frontier-pack-2','frontier-pack-4','frontier-pack-7','field-warlord-guard-pair-3']);
+const moved = new Set(['frontier-pack-2','frontier-pack-4','frontier-pack-7','field-warlord-guard-pair-3','field-warlord-guard-pair-0']);
 const unaffected = zone => zone.enemies.filter(e => !moved.has(e.pack)).map(e => e.home);
 assert.deepEqual(unaffected(restored.zone()), unaffected(before));
 assert.deepEqual(restored.zone().enemies.filter(e => moved.has(e.pack)).map(e => e.home),
   z.enemies.filter(e => moved.has(e.pack)).map(e => e.home));
-assert.deepEqual(restored.zone().props.map(p => p.id), before.props.map(p => p.id).filter(id => id !== retired));
+const currentIds = new Set(z.props.map(p=>p.id));
+const oldIds = new Set(before.props.map(p=>p.id));
+assert.deepEqual(restored.zone().props.map(p=>p.id), [
+  ...before.props.filter(p=>currentIds.has(p.id)), ...z.props.filter(p=>!oldIds.has(p.id))
+].map(p=>p.id));
 const migrated = restored.snapshot();
 assert.deepEqual(C.restore(C.storageSnapshot(structuredClone(migrated)), random).snapshot(), migrated);
 console.log('PASS Frontier roads, refuge, both Crown returns and ordered v5 migration');

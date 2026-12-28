@@ -35,9 +35,9 @@ const snapshot = g.snapshot();
 const frontier = snapshot.zones.frontier;
 const posts = zone => zone.props.filter(p => p.structure === 'watchpost');
 const expected = posts(g.zone()).map(p => [p.id, p.x, p.y]);
-assert.equal(expected.length, 6);
+assert.equal(expected.length, 5); // The convoy post retired in Frontier revision 5.
 const positions = new Map(expected.map(([id, x, y]) => [id, [x, y]]));
-assert.deepEqual(positions.get('frontier-layout-route-inspection-spur-55'), [2700, 950]);
+assert.deepEqual(positions.get('frontier-layout-route-inspection-spur-55'), [2450, 990]);
 assert.deepEqual(positions.get('frontier-layout-roadworks-yard-22'), [1310, 580]);
 // Simulate the pre-#1008 positions in an expanded zone.
 frontier.regionalWorks = 1;

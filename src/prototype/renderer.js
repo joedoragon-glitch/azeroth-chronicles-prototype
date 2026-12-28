@@ -1166,10 +1166,12 @@
         /^(?:furrow-plot|garden|meadow|floor|paving|rune|path|road|ash-patch)$/.test(structure));
       const littlePlant = e.greenwoodNature === 'understory' ||
         /(?:^|[-_])(?:wildflowers|flowers|grass|poppies|reeds|cattails|ferns|shrubs|bush)(?:$|[-_])/i.test(structure);
-      if (littlePlant) { rx = 7; ry = 2; }
+      const frontierPlant = e.renderKind==='prop' && game.regionIndex()===3 &&
+        (e.icon==='🌳' || /^(regrowth-|pioneer-|dead-tree|dry-scrub|burned-log|battlefield-poppies)/.test(structure));
+      if (littlePlant || (frontierPlant && /brush|grasses|scrub|log/.test(structure))) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+      const selfGrounded = e.works?.gate || e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
@@ -1180,7 +1182,7 @@
       // Reading the existing daylight phase adds no saved state or new clock.
       const darkness = !game.isDungeon?.() ? game.daylightPhase?.().darkness || 0 : 0;
       const shadowOpacity = Math.round(16 * (e.greenwoodWall || e.marchSpan || e.marchRail || flatGround || selfGrounded ? 0 :
-        treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
+        frontierPlant ? (ry===2 ? .12 : .32) : treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
         (1 - 0.72 * darkness)) / 16;
       const type = e.renderKind,
         important =

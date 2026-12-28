@@ -3530,7 +3530,7 @@
       { kind: 'cliff', x1: 2910, x2: 3015, y1: 2390, y2: 2640 },
     ],
     [
-      { kind: 'fountain', x: 1775, y: 1120, r: 46 },
+      { kind: 'fountain', x: 2660, y: 300, r: 46 },
       { kind: 'rain-pools', pools: frontierRainPools },
       { kind: 'grain-silo', x: 850, y: 2850, r: 70 },
     ],

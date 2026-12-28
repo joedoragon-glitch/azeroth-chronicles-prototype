@@ -62,7 +62,9 @@
     // in Crown and Frontier. Only cache the layouts each region actually had.
     // Frontier revision 5 retired the convoy post and extended the roost road.
     // Reconstruct older ordered deltas before applying those edits.
-    const reference = id === 'frontier' && revision >= 6 ? 6 :
+    // Revision 7 expands the redoubt and clears the checkpoint approaches.
+    const reference = id === 'frontier' && revision >= 7 ? 7 :
+      id === 'frontier' && revision >= 6 ? 6 :
       id === 'frontier' && revision >= 5 ? 5 :
       (id === 'crown' || id === 'frontier') && !(revision >= 4)
       ? (id === 'crown' && revision === 3 ? 3 : 2)

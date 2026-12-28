@@ -54,10 +54,10 @@ for(const region of C.data.regions){
     assert(game.route(center, game.hero).length, hold.id + ' exit remains available');
     if(hold.id==='raider-drill-redoubt'){
       assert.equal(hold.defenseStyle,'fort');
-      assert.equal(walls.length,22,'continuous perimeter except one gate');
+      assert.equal(walls.length,26,'continuous perimeter except one gate');
       assert.equal(walls.filter(w=>w.fortCorner).length,4);
       const north=walls.filter(w=>Math.abs(w.y-(center.y-150))<1);
-      assert.equal(north.length,5,'two northern wall sections omitted as a gate');
+      assert.equal(north.length,7,'two northern wall sections omitted as a gate');
       assert(!north.some(w=>w.x===center.x||w.x===center.x+50));
     }
   }

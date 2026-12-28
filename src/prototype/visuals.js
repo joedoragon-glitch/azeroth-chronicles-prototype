@@ -5270,7 +5270,21 @@
     if(e.portArt)return art_splitart(ctx,e,p,region)
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
-    if(e.works){art_cast(ctx,p,region,e.works);return}
+    if(e.works){
+      // Wall collision runs to the pier axis. Stop the painted course at
+      // the masonry face, shifting the midpoint to keep the far joint fixed.
+      if(region===3 && e.belt==='mini-wall-field-warlord-' && e.works.length){
+        const alongY=e.works.flip, u=alongY?e.y:e.x;
+        const inset=alongY ? (u<1400?23:u>1800?-23:Math.abs(u-1590)<110?Math.sign(u-1590)*20:0)
+          : u<2300?23:u>2800?-23:0;
+        if(inset){
+          art_cast(ctx,{x:p.x+(alongY?-.38:.38)*inset,y:p.y+.135*inset},
+            region,{...e.works,length:e.works.length-Math.abs(inset)});
+          return;
+        }
+      }
+      art_cast(ctx,p,region,e.works);return;
+    }
     if (e.structure === 'watchpost' && region >= 3) {
       // Only the freestanding timber posts. Tents and wall towers have separate scales.
       ctx.save();
@@ -5407,6 +5421,8 @@
         ? e.visualScale
         : 1;
     if (scale !== 1) ctx.scale(scale, scale);
+    if(region===3 && (e.id?.startsWith('frontier-landing-') || e.id==='world-life-habitat-13'))
+      ctx.scale(e.structure==='roost'?1.4:1.22,e.structure==='roost'?1.4:1.22);
     if (e.mountedCrownRider) ctx.scale(mountedPatrolScale, mountedPatrolScale);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -8012,9 +8028,9 @@
     // adjoining bay, so neither the renderer order nor zoom can open a seam.
     function raiderPalisade() {
       const index = Number(e.id.split('-').at(-1));
-      const north = index <= 4,
-        south = index >= 5 && index <= 11;
-      const front = south || index >= 17,
+      const north = index <= 4 || index === 22 || index === 23,
+        south = (index >= 5 && index <= 11) || index >= 24;
+      const front = south || (index >= 17 && index <= 21),
         height = front ? 54 : 65;
       ctx.save();
       ctx.scale(1 / scale, 1 / scale);
@@ -20653,71 +20669,27 @@
           break;
         }
         case 'frontier-civic-fountain':
-          // A broad carved basin on two low steps, with a bronze lily and clear falling water.
-          oval(0, 17, 55, 19, '#292c2b55');
-          oval(0, 12, 52, 18, '#626e69');
-          oval(0, 8, 52, 18, '#b0b4a2');
-          oval(0, 7, 47, 15, '#d0cfb7');
-          oval(0, 3, 46, 15, '#7f9189');
-          oval(0, -2, 46, 15, '#d3d2bd');
-          oval(0, -3, 40, 11, '#487d83');
-          oval(0, -5, 35, 8, '#6ca4a5');
-          for (const x of [-33, -16, 0, 16, 33])
-            line(
-              [
-                [x, 7],
-                [x * 1.07, 13],
-              ],
-              '#868d7e',
-              0.8,
-            );
-          for (const side of [-1, 1]) {
-            shaped('#9eac9d', () => {
-              ctx.moveTo(side * 10, -3);
-              ctx.quadraticCurveTo(side * 13, -20, side * 6, -42);
-              ctx.lineTo(side * 3, -42);
-              ctx.lineTo(side * 3, -3);
-            });
+          // Low stave cistern, iron hoops and a hand pump for the flight yard.
+          oval(0,8,49,14,'#33291e55');
+          softRect(-43,-18,86,21,'#684834',1);
+          oval(0,2,43,13,'#765137');
+          for(let x=-40;x<=40;x+=8){
+            const y=12*Math.sqrt(1-(x/43)**2);
+            timber([x,y],[x,y-19],6,x%16?'#976e47':'#af8252');
           }
-          oval(0, -7, 15, 5, '#bbc1ab');
-          rimBowl(0, -43, 22, '#b8c2ae', '#669c98');
-          oval(0, -46, 17, 4, '#91c1b4');
-          for (const side of [-1, 1]) {
-            shaped('#a99461', () => {
-              ctx.moveTo(0, -48);
-              ctx.bezierCurveTo(side * 19, -51, side * 13, -63, side * 3, -61);
-              ctx.quadraticCurveTo(side * 6, -54, 0, -48);
-            });
-            ctx.strokeStyle = '#d8eee1';
-            ctx.lineWidth = 1.7;
-            ctx.beginPath();
-            ctx.moveTo(side * 7, -57);
-            ctx.bezierCurveTo(side * 27, -64, side * 36, -32, side * 29, -7);
-            ctx.stroke();
-            line(
-              [
-                [side * 18, -42],
-                [side * 20, -19],
-                [side * 18, -6],
-              ],
-              '#b1d8cb',
-              1.4,
-            );
-            oval(side * 29, -5, 5, 1.7, '#d5ede1');
+          for(const h of [-15,-3]){
+            ctx.strokeStyle='#434544';ctx.lineWidth=3;
+            ctx.beginPath();ctx.ellipse(0,h,43,13,0,0,Math.PI);ctx.stroke();
           }
-          ctx.strokeStyle = '#ddf1e4';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, -58);
-          ctx.bezierCurveTo(-5, -82, 7, -83, 2, -58);
-          ctx.stroke();
-          for (const y of [-4, 0]) {
-            ctx.strokeStyle = '#b9dcd0';
-            ctx.lineWidth = 0.7;
-            ctx.beginPath();
-            ctx.ellipse(0, y, 27, 5, 0, 0.1, Math.PI - 0.1);
-            ctx.stroke();
-          }
+          oval(0,-19,45,15,'#d1a670');
+          oval(0,-19,40,12,'#49382b');
+          oval(0,-17,38,10,'#487376');
+          oval(-7,-18,20,4,'#629295');
+          timber([-29,-21],[-29,-55],8,'#485657');
+          timber([-29,-47],[-13,-47],5,'#687975');
+          timber([-13,-47],[-13,-41],4,'#485657');
+          timber([-30,-56],[-49,-44],4,'#805638');
+          oval(-29,-55,5,4,'#bda069');
           break;
         case 'direwolf-kennel':
           nest(0, 3, 1.25);
@@ -29119,6 +29091,14 @@ function havenBanks(ctx,screen,poly,line,visible){
       settledSoil.addColorStop(1, 'rgba(103,118,83,0)');
       ctx.fillStyle = settledSoil;
       ctx.fillRect(0, 0, size, size);
+      // Compacted clay below the landing apron and the hatchery work area.
+      for(const [x,y,w,h] of [[2540,390,270,210],[2870,300,335,245],[3100,950,200,145]]){
+        ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+        const clay=ctx.createRadialGradient(0,0,0,0,0,1);
+        clay.addColorStop(0,'#b88751a8');clay.addColorStop(.66,'#9963376e');
+        clay.addColorStop(1,'#98674600');ctx.fillStyle=clay;
+        ctx.fillRect(-1,-1,2,2);ctx.restore();
+      }
       ctx.restore();
       for (const z of frontierGroundZones) {
         const p = screen({ x: z.x, y: z.y }),

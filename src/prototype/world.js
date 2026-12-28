@@ -1116,6 +1116,86 @@
     if(north)north.push({x:1200,y:350});
     z.regionalWorks=6;
   }
+  function arrangeFrontierRoost(z,game) {
+    const fort='raider-drill-redoubt', prefix='stronghold-'+fort+'-wall-';
+    const ring=z.props.filter(p=>p.id.startsWith(prefix));
+    const occupied=[...z.buildings,...z.enemies.filter(e=>e.hp>0)];
+    if(game.s.zone===z.id)occupied.push(game.hero,...game.s.party);
+    // The two gate towers stay on the approach. Move the entire eastern
+    // return together or keep the original enclosure if a save occupies it.
+    const east=ring.filter(p=>p.x===3200);
+    const posts=[[3200,800],[3250,800],[3200,1100],[3250,1100]];
+    const targets=[...posts,...east.map(p=>[3300,p.y])];
+    if(ring.length===22 && east.length===7 &&
+       targets.every(([x,y])=>!occupied.some(u=>Math.hypot(u.x-x,u.y-y)<(u.r||24)+30))){
+      for(const p of east)p.x=3300;
+      posts.forEach(([x,y],i)=>z.props.push({id:prefix+(22+i),x,y,r:26,
+        structure:'stockade',stronghold:fort,strongholdDefenseStyle:'fort',fortCorner:false}));
+    }
+
+    // The old forest fringe grew through the two adjacent stone corners.
+    // Retire only those stems and the spare detached road barriers.
+    const retired=new Set(['frontier-layout-route-north-ravine-works-54',
+      'frontier-layout-inspection-yard-30','recovery-heat-frontier-41',
+      'world-life-habitat-14','world-life-habitat-15','world-life-habitat-17',
+      'aesthetic-nature-87','aesthetic-nature-98','recovery-heat-frontier-48']);
+    z.props=z.props.filter(p=>!retired.has(p.id) &&
+      !(p.id.startsWith('forest-1-') && p.x>2030 && p.x<2280 && p.y>1720 && p.y<1950));
+    const plots={
+      'world-life-habitat-13':[2460,390,'roost'],
+      'regime-banner-frontier-4':[2980,180,'royal-flight-standard'],
+      'frontier-layout-route-inspection-spur-55':[2450,990],
+      'frontier-layout-route-inspection-spur-56':[3060,1520],
+      'frontier-layout-inspection-yard-31':[3190,1510],
+      'frontier-layout-inspection-yard-27':[3270,1650],
+      'frontier-layout-inspection-yard-29':[3110,1720],
+      'recovery-heat-frontier-39':[2240,1080],
+      'recovery-heat-frontier-42':[2350,245],
+      'recovery-heat-frontier-43':[3290,1820],
+      'stronghold-raider-drill-redoubt-prop-0':[2930,1180,'stacked-lumber'],
+      'stronghold-raider-drill-redoubt-prop-1':[3180,1180,'repair-brace'],
+      'stronghold-raider-drill-redoubt-prop-2':[3190,870],
+      'stronghold-raider-drill-redoubt-prop-3':[2985,1010],
+      'stronghold-raider-drill-redoubt-prop-4':[3200,1015],
+      'world-life-field-18':[2320,1430],
+      'world-life-field-20':[2480,1730],
+      'world-life-field-22':[2760,1410],
+      'frontier-poppy-16':[2770,1190],
+      'aesthetic-nature-93':[2540,120],
+      'aesthetic-nature-94':[2360,560],
+    };
+    for(const p of z.props){
+      const plot=plots[p.id];
+      if(!plot || p.r)continue;
+      [p.x,p.y]=plot;
+      if(plot[2])p.structure=plot[2];
+    }
+    // Use existing flight equipment at the transport stop, with an open
+    // landing lane. These are scenery only, never a second transport NPC.
+    for(const [structure,x,y] of [
+      ['egg-cradle',2630,470],['warm-brazier',2540,535],
+      ['flight-harness-station',2850,410],['supply-stack',2790,285],
+      ['royal-launch-platform',2840,160],['stacked-lumber',2680,125],
+    ]){
+      const id='frontier-landing-'+structure;
+      if(!z.props.some(p=>p.id===id))z.props.push({id,x,y,r:0,structure,decorative:true});
+    }
+    // Step the sentry back from the arch without changing the rescue or gate.
+    const sentry=z.enemies.find(e=>e.pack==='field-warlord-guard-pair-0' &&
+      e.home?.x===2290 && e.home.y===1520);
+    if(sentry && !game.blocked(2360,1560,z.id,24) &&
+        !z.buildings.some(b=>Math.hypot(b.x-2360,b.y-1560)<(b.r||32)+28)){
+      const idle=sentry.hp>0 && !sentry.neutral && !sentry.aggro && !sentry.returning &&
+        !sentry.motion && !sentry.telegraph && Math.hypot(sentry.x-2290,sentry.y-1520)<1;
+      sentry.home={x:2360,y:1560};
+      if(idle){
+        Object.assign(sentry,sentry.home);
+        delete sentry.path;
+        delete sentry.idleWanderTarget;
+      }
+    }
+    z.regionalWorks=7;
+  }
   function placeExteriorPosts(z, game) {
     const posts = exteriorPosts[z.id];
     if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
@@ -1251,6 +1331,8 @@
         }
       }
     }
+    if(z.id==='frontier' && z.regionalWorks===6 && (game.sceneryReferenceRevision ?? 7)>=7)
+      arrangeFrontierRoost(z,game);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;
@@ -7264,6 +7346,7 @@
         if (z.id === 'crown') this.arrangeRoost(z);
         this.repairRegionalJunctions(z);
         if (z.id === 'frontier') {
+          if(z.regionalWorks>=7)return;
           // The generic 85-unit road buffer can omit the three NW posts.
           // The road at y=725 leaves room for its half-width and the posts.
           const stronghold = 'raider-drill-redoubt';
