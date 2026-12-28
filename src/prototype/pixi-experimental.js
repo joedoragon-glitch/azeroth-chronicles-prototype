@@ -2191,7 +2191,8 @@
           : (phase.darkness ?? (current.night() ? 1 : 0));
       const lights = [];
       if (darkness > 0) {
-        for (const p of z.props) {
+        for (const source of z.props) {
+          const p = root.PrototypeVisuals.atmosphereProp?.(source, current.zoneId) || source;
           const projected = project(p);
           const fixtures = root.PrototypeVisuals.lightingFixtures?.(p, projected, zoom, region) || [];
           if (fixtures.length) {

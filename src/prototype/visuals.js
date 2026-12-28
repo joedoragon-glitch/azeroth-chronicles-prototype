@@ -1512,7 +1512,19 @@
   // One observation-only source of truth for the visible glass in each fixture.
   // This describes where an already-painted lamp is, NOT an actor or save flag.
   // No free-floating light sources are fabricated for unlit service characters.
+  // Some interiors reposition furnishings on a private render copy. A fixture
+  // must follow the painted location without moving the saved interaction.
+  function atmosphereProp(prop, zoneId) {
+    if (zoneId !== 'archive' && zoneId !== 'supply-march' && zoneId !== 'side-march-watchhouse')
+      return prop;
+    const visual = { ...prop };
+    furnishProp(visual, zoneId);
+    if (zoneId === 'archive') archiveArt.place(visual);
+    return visual;
+  }
+
   function lightingFixtures(e, point, projectionScale = 1, region = 0) {
+    if (!e || !point || e.interactionOnly) return [];
     const lights = e.portArt === 'quaylight' ? [[14,-41,63,.38]]
       : e.portArt === 'beacon' ? [[0,-128,76,.43],[0,-128,24,.58]]
       : e.portArt === 'textile' ? [[-43,-42,45,.32],[52,-42,45,.32]] : null;
@@ -1520,13 +1532,31 @@
       x: point.x + dx * projectionScale, y: point.y + dy * projectionScale,
       id: e.id + i, fixture: 'glass', radius: radius * projectionScale, alpha
     }));
-    if (!e || !point || e.interactionOnly) return [];
     const structure = String(e.structure || '');
     const kind = String(e.kind || '');
     let sites = [];
     let visualScale = 1;
-    // Existing watermill facade houses this lamp; no independent light actor.
-    if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
+    if (e.gardenAsset === 'gate' && e.carriage && e.gateWidth > 0) {
+      // Match drawEstateAsset's pier and glass centres. The foot gate has no glass.
+      visualScale = e.scale || 1;
+      sites = [-1, 1].map(side => ({
+        x: side * e.gateWidth * .38 + 5,
+        y: side * e.gateWidth * (e.axis === 'x' ? .135 : -.135) - 50,
+        role: 'gate', radius: 84, alpha: .26,
+      }));
+    } else if (e.portArt === 'gate' || e.portArt === 'mine') {
+      // art_splitart draws at its own size before generic NPC scaling.
+      sites = [-1, 1].map(side => ({
+        x: e.portArt === 'gate' ? -side * 63 * .76 : side * 62,
+        y: e.portArt === 'gate' ? side * 63 * .27 - 60 : -43,
+        role: 'gate', radius: 80, alpha: .24,
+      }));
+    } else if (e.archiveArt && structure === 'torch') {
+      sites = [{ x: 0, y: -37, role: 'archive', radius: 74, alpha: .23 }];
+    } else if (e.archiveArt && structure === 'scribe-desk' && e.dungeonDistrict !== 'record-intake') {
+      const lab = e.sceneRole === 'alchemy';
+      sites = [{ x: lab ? 25 : -26, y: lab ? -38 : -37, role: 'desk', radius: 54, alpha: .21 }];
+    } else if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
       visualScale=featureScale(e);
       sites=[{x:-35,y:-18,role:'workshop',radius:68,alpha:.20}];
     } else if (region === 0 && e.greenwoodFacility === 'thorn-lodge')
@@ -31157,14 +31187,15 @@ function havenBanks(ctx,screen,poly,line,visible){
     const bounds = indoor && dungeonLayout(zone.id, size)?.walkable;
     const out = [];
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
-    for (const p of zone.props || []) {
-      const k = p.structure;
+    for (const prop of zone.props || []) {
+      const k = prop.structure;
       const hot = heat.has(k) && (indoor || region === 2 || k === 'crown-foundry-yard-flue');
       const ore = region === 2 && oreWork.has(k);
       const damp = indoor && region === 1 && wetWork.has(k);
       const draft = indoor && highWind.has(k);
       if (!hot && !ore && !damp && !draft && !(indoor ? indoorLights.has(k) :
-          sources?.has(k) || (region === 0 && p.greenwoodNature))) continue;
+          sources?.has(k) || (region === 0 && prop.greenwoodNature))) continue;
+      const p = indoor ? atmosphereProp(prop, zone.id) : prop;
       const anchor = screen(p);
       const ax = anchor.x / scale, ay = anchor.y / scale;
       if (ax < -100 || ax > width+100 || ay < -30 || ay > height+110) continue;
@@ -32058,6 +32089,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     bridges,
     atmosphere,
     drawLightFixtures,
+    atmosphereProp,
     lightingFixtures,
     atmosphereMotes,
     greenwoodGlows,

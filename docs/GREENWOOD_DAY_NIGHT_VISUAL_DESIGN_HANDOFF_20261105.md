@@ -16,6 +16,12 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 
 **Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
 
+### Mounted lamps and nearby actors
+
+The estate carriage gate carries two lights at its painted posts. Its smaller foot gate stays dark. The two Greenwood timber gateways and Colossus Mine entrance also have paired lamps. Archive desk lamps follow their rendered furniture, with no added flame on the intake desk. In the Archive, Watchhouse and Marches Treasury, moved furnishings supply the same displayed positions to dust, drops and lights. Keep the saved locations intact.
+
+At night both renderers composite the lamp pools over the scene, including the hero. A hero near a working lamp should warm on the side nearest the glass. The hero’s baseline visibility glow is independent. Compare the same position, time and zoom with the local source disabled before changing the baseline. This is two-dimensional light falloff without surface normals or cast shadows.
+
 ## Lighting and landscape baseline · 23 December 2026 · PR #997
 
 Joel selected C for Greenwood outdoor night in the Millhaven and orchard comparison. The owner authorized the regional second pass, merge and publication, with device playtesting to follow. Let the place, its people and its materials tell the story. Neither political allegiance nor distance from Greenwood determines how dark, barren or purple a region should be.

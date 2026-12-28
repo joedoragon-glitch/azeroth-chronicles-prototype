@@ -4240,7 +4240,8 @@
       const nightSources = !(daylight ? daylight.darkness > 0 : nightNow)
         ? []
         : [
-            ...z.props.flatMap((prop) => {
+            ...z.props.flatMap((source) => {
+              const prop = PrototypeVisuals.atmosphereProp?.(source, game.zoneId) || source;
               const projected = screen(prop);
               const fixtures = PrototypeVisuals.lightingFixtures?.(prop, projected, 1, game.regionIndex()) || [];
               if (fixtures.length) return fixtures;

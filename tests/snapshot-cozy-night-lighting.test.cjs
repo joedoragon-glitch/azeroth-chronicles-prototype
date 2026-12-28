@@ -255,3 +255,44 @@ assert(sleepingPixels.every((value) => value === 0),
   'a sleeping cottage remains unlit even if its dormant fixture is examined');
 console.log('PASS real procedural lantern glass at native Canvas anchors and off-duty dark glass');
 
+
+// Gate lights belong to painted glass. The adjacent foot gate has no lamps.
+{
+  const c = new Campaign('normal', 'paladin', () => .73);
+  const gate = c.zone().props.find(p => p.id === 'garden-cart-gate');
+  const walk = c.zone().props.find(p => p.id === 'garden-walk-gate');
+  assert.equal(Visuals.lightingFixtures(walk, walk).length, 0);
+  for (const zoom of [1, 1.25, 1.75]) {
+    const lamps = Visuals.lightingFixtures(gate, {x:200,y:150}, zoom);
+    assert.equal(lamps.length, 2);
+    for (const [i, side] of [-1,1].entries()) {
+      const end = side * gate.gateWidth / 2;
+      assert(Math.abs(lamps[i].x - (200 + (end*.76+5)*zoom)) < 1e-6);
+      assert(Math.abs(lamps[i].y - (150 + (end*.27-50)*zoom)) < 1e-6);
+    }
+    assert.equal(probe(false, true, lamps).innerFlames, 0);
+    assert.equal(probe(true, true, lamps).innerFlames, 4);
+  }
+  for (const area of ['vale','highlands']) {
+    c.enter(area);
+    const z = c.zone();
+    const gates = [...z.props,...z.npcs].filter(p=>['gate','mine'].includes(p.portArt));
+    assert(gates.length);
+    for (const p of gates) {
+      const lamps = Visuals.lightingFixtures(p,{x:0,y:0},1,c.regionIndex());
+      assert.equal(lamps.length,2);
+      if (p.portArt === 'mine') assert.deepEqual(lamps.map(l=>[l.x,l.y]),[[-62,-43],[62,-43]]);
+      else assert.equal(Math.abs(lamps[0].x), 63*.76);
+    }
+  }
+  c.enter('archive');
+  const desks = c.zone().props.filter(p=>p.structure==='scribe-desk');
+  assert(desks.length);
+  for (const prop of desks) {
+    const before = JSON.stringify(prop);
+    const p = Visuals.atmosphereProp(prop,'archive');
+    assert.equal(Visuals.lightingFixtures(p,p,1,1).length, p.dungeonDistrict==='record-intake' ? 0 : 1);
+    assert.equal(JSON.stringify(prop),before);
+  }
+}
+console.log('PASS estate carriage, foot gate exclusion, timber and mine gates, Archive desks');
