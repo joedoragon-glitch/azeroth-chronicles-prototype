@@ -3582,23 +3582,86 @@
       return true;
     }
 
+    freshDungeonDefender(old, home, replacement = false) {
+      const unpaid = replacement || (!old.sideDungeon && (old.deathPaid || old.hp <= 0));
+      const fresh =
+        old.type === 'boss'
+          ? this.bossEnemy(this.boss(old.family), old.form, home)
+          : this.makeEnemy(
+              {
+                species: old.species,
+                name: old.name,
+                icon: old.icon,
+                family: old.family,
+                form: old.form,
+                level: old.level,
+                hp: old.baseHp,
+                damage: old.baseDamage,
+                gold: unpaid ? 0 : old.gold,
+                xp: unpaid ? 0 : old.xp,
+              },
+              home,
+            );
+      if (!replacement) fresh.id = old.id;
+      fresh.home = { x: home.x, y: home.y };
+      for (const key of Object.keys(old))
+        if (
+          /Version$/.test(key) ||
+          [
+            'guard',
+            'roomGuard',
+            'roomCaptain',
+            'rematchTier',
+            'captain',
+            'captainProfile',
+            'captainMentor',
+            'captainVisualIdol',
+            'visualScale',
+            'pack',
+            'forcedRole',
+            'ranged',
+            'hybrid',
+            'shotRange',
+            'shotSpeed',
+            'projectileStyle',
+            'mountedCrownRider',
+            'crownTroop',
+            'crownAncestry',
+            'crownRogueTurn',
+            'awakenedGuard',
+            'awakeningStatsLevel',
+            'sideDungeon',
+            'treasuryReinforcement',
+          ].includes(key)
+        )
+          fresh[key] = old[key];
+      fresh.specialCd = fresh.captain ? 1.25 : 0;
+      return fresh;
+    }
+    resetDungeonWaves(z) {
+      z.packTimers = {};
+      z.guardianReinforcementTimer = 0;
+      z.guardianReinforcementWave = 0;
+      this.s.streak = { key: null, count: 0 };
+      for (const [key, pending] of Object.entries(this.s.pending))
+        if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
+    }
     emptyDungeonDefenders(leader) {
       const z = this.zone();
-      z.enemies = z.enemies.filter((e) => !e.summon && !e.reinforcement && e.form !== 'ringleader');
       for (const e of z.enemies)
         if (e !== leader && !e.neutral && e.hp > 0) {
           this.cancelEncounter(e);
           this.clearEncounterState(e);
+          delete e.hpTarget;
+          delete e.hpRollLeftAt;
           e.hp = 0;
           e.deathPaid = true;
         }
-      z.packTimers = {};
-      z.guardianReinforcementTimer = 0;
-      for (const [key, pending] of Object.entries(this.s.pending))
-        if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
+      z.enemies = z.enemies.filter((e) => !e.summon && !e.reinforcement && e.form !== 'ringleader');
+      this.resetDungeonWaves(z);
     }
     resetDungeonDefenders() {
-      if (!this.isDungeon() || this.sideDungeon() || this.peace) return;
+      if (!this.isDungeon() || this.peace) return;
       const z = this.zone();
       const captain = this.supplyRoom() && z.enemies.find((e) => e.roomCaptain && !e.summon);
       const activeBoss = z.enemies.find(
@@ -3606,6 +3669,7 @@
       );
       // A defeated leader owns the return schedule. Door travel never
       // bypasses its cooldown or leaves defenders without their leader.
+      if (z.sideCleared) return this.resetDungeonWaves(z);
       if ((captain && captain.hp <= 0) || (dungeonIds.includes(z.id) && !activeBoss)) {
         this.emptyDungeonDefenders(captain || z.enemies.find((e) => e.type === 'boss'));
         return;
@@ -3623,65 +3687,9 @@
             (old.hp <= 0 || this.s[old.form === 'true' ? 'true' : 'normal'][old.family])
           )
             return old;
-          const home = old.home || old;
-          const fresh =
-            old.type === 'boss'
-              ? this.bossEnemy(this.boss(old.family), old.form, home)
-              : this.makeEnemy(
-                  {
-                    species: old.species,
-                    name: old.name,
-                    icon: old.icon,
-                    family: old.family,
-                    form: old.form,
-                    level: old.level,
-                    hp: old.baseHp,
-                    damage: old.baseDamage,
-                    gold: old.deathPaid || old.hp <= 0 ? 0 : old.gold,
-                    xp: old.deathPaid || old.hp <= 0 ? 0 : old.xp,
-                  },
-                  home,
-                );
-          fresh.id = old.id;
-          fresh.home = { x: home.x, y: home.y };
-          for (const key of Object.keys(old))
-            if (
-              /Version$/.test(key) ||
-              [
-                'guard',
-                'roomGuard',
-                'roomCaptain',
-                'captain',
-                'captainProfile',
-                'captainMentor',
-                'captainVisualIdol',
-                'visualScale',
-                'pack',
-                'forcedRole',
-                'ranged',
-                'hybrid',
-                'shotRange',
-                'shotSpeed',
-                'projectileStyle',
-                'mountedCrownRider',
-                'crownTroop',
-                'crownAncestry',
-                'crownRogueTurn',
-                'awakenedGuard',
-                'awakeningStatsLevel',
-                'sideDungeon',
-                'treasuryReinforcement',
-              ].includes(key)
-            )
-              fresh[key] = old[key];
-          fresh.specialCd = fresh.captain ? 1.25 : 0;
-          return fresh;
+          return this.freshDungeonDefender(old, old.home || old);
         });
-      z.packTimers = {};
-      z.guardianReinforcementTimer = 0;
-      for (const [key, pending] of Object.entries(this.s.pending))
-        if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
-      this.s.streak = { key: null, count: 0 };
+      this.resetDungeonWaves(z);
       const site = R.treasuryRecovery.sites.find((s) => s.zone === z.id);
       if (site && this.treasuryCaptain(z, site)?.hp > 0) {
         const state = this.treasuryRecoveryState(site.region);
@@ -3746,6 +3754,8 @@
       this._tacticalRepositions?.clear();
       this._tacticalPartyTargets?.clear();
       this.clearEncounterUnits();
+      // The field keeps its partial pair while a separate encounter owns streak.
+      const leavingDungeon = this.isDungeon();
       if (zone !== this.zoneId) this.resetDungeonDefenders();
       for (const oldZone of Object.values(this.s.zones))
         oldZone.props = oldZone.props.filter((p) => !p.garunTemporary && !p.garunPreview);
@@ -3753,7 +3763,15 @@
       this.noticeVisit++;
       this.clearPatrolResumes();
       this.zone();
-      if (zone !== previousZone && this.isDungeon()) this.resetDungeonDefenders();
+      if (zone !== previousZone) {
+        if (this.isDungeon()) {
+          if (!leavingDungeon) this.s.fieldStreak = this.s.streak;
+          this.resetDungeonDefenders();
+        } else if (leavingDungeon) {
+          this.s.streak = this.s.fieldStreak || { key: null, count: 0 };
+          delete this.s.fieldStreak;
+        }
+      }
       // A camp choice belongs to its region. Crossing into another region
       // starts recovery at that region's refuge until a local camp is chosen.
       if (previousRegion !== this.definition().id) {
@@ -4747,8 +4765,35 @@
         this.s.late[family] = true;
       return true;
     }
+    surrenderSideDungeon(speaker) {
+      const z = this.zone();
+      z.sideCleared = true;
+      z.sideSpeaker = speaker.id;
+      this.resetDungeonWaves(z);
+      speaker.hp = 1;
+      // Settle the whole fight before another rolling HP bar reaches zero.
+      for (const e of z.enemies) {
+        if (e.hp <= 0 || e.neutral) continue;
+        if (e.summon || e.developerSummon) {
+          this.cancelEncounter(e);
+          this.clearEncounterState(e);
+          e.hp = 0;
+          e.deathPaid = true;
+          continue;
+        }
+        this.neutralizeSurrender(e);
+        this.clearEncounterState(e);
+      }
+      this.event('enemySurrender', { actor: speaker.id, species: speaker.species, form: speaker.form });
+    }
     kill(e) {
       if (e.deathPaid) return;
+      if (this.sideDungeon() && !e.neutral && !e.summon && !e.developerSummon &&
+          e.type === 'mob' && !this.liveZone().sideCleared &&
+          (this.liveZone().sideXpLeft === 0 || this.liveZone().sideGoldLeft === 0)) {
+        this.surrenderSideDungeon(e);
+        return;
+      }
       if (e.captainProfile === 'vale-mason' && e.fieldCaptain && !e.summon &&
           !e.developerSummon && this.zoneId === 'vale' && this.s.mode !== 'arena') {
         e.hp = 1;
@@ -4927,6 +4972,7 @@
         if (e.form === 'true') delete this.s.pending[e.family];
         else if (this.s.pending[e.family]) e.respawn = 0;
       }
+      if (e.form === 'ringleader') this.resolveSideDungeon();
       if (this.thornPatroller(e)) {
         const n = this.thornCaptive();
         // The same Mira waits at her last physical position, never at a cloned cage.
@@ -4974,7 +5020,8 @@
         this.s.streak = { key: null, count: 0 };
         return;
       }
-      const key = e.family || e.species;
+      const species = e.family || e.species;
+      const key = this.isDungeon() ? this.zoneId + ':' + species : species;
       if (this.s.streak.key !== key) {
         // Keep only the first combat profile. The second kill still owns the
         // spawn site, encounter flags, delay and the only population roll.
@@ -5001,7 +5048,7 @@
         delay: 2,
         ...(e.nightOnly ? { nightBonus: this.multipliers() } : {}),
       };
-      this.event('eliteWarning', { family: key });
+      this.event('eliteWarning', { family: species });
     }
     returnGuardians(id) {
       const z = this.zone();
@@ -5177,6 +5224,10 @@
     makeHabitat(z) {
       if (z.habitat) return;
       z.habitat = true;
+      if (z.sideCleared && z.enemies.some(e => e.surrendered)) {
+        z.enemies = z.enemies.filter(e => e.surrendered);
+        return;
+      }
       z.enemies = [];
       if (this.supplyRoom(z.id)) return;
       const i = this.regionIndex(z.id),
@@ -6923,7 +6974,7 @@
       ) return false;
       return this.settleSurrender(e);
     }
-    settleSurrender(e) {
+    neutralizeSurrender(e) {
       // This is a resolved encounter, not a death or an HP-restoring reset.
       this.tacticalClearThreat(e);
       this.clearEnemyUnderFire(e);
@@ -6958,6 +7009,9 @@
       if (this.s.heroTarget === e.id) this.s.heroTarget = null;
       if (this.manualHeroTargetId === e.id) this.manualHeroTargetId = null;
       if (this.hero.order?.id === e.id) this.hero.order = null;
+    }
+    settleSurrender(e) {
+      this.neutralizeSurrender(e);
       this.s.valeFieldAwakened = true;
       this.awardEnemyReward(e);
       for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
@@ -9661,7 +9715,18 @@
         }
       return null;
     }
+    resolveSideDungeon() {
+      if (!this.sideDungeon()) return;
+      const z = this.zone();
+      // Called only on a resolved leader. An empty wave list at entry is not a win.
+      if (z.sideCleared || z.enemies.some(e => e.form === 'ringleader' && e.hp > 0 &&
+          !e.surrendered && !e.neutral) || Object.values(this.s.pending).some(p =>
+          p.zone === z.id && p.kind === 'mob' && !p.active)) return;
+      z.sideCleared = true;
+      this.emptyDungeonDefenders();
+    }
     updateElites(dt) {
+      if (this.liveZone().sideCleared) return;
       for (const [key, p] of Object.entries(this.s.pending)) {
         if (p.kind === 'dungeon' || p.zone !== this.s.zone || p.active) continue;
         p.delay -= dt;
@@ -9706,7 +9771,7 @@
               ? this.bossEnemy(this.boss(key), 'true', point)
               : this.makeEnemy(
                   {
-                    species: key,
+                    species: p.base.family || p.base.species,
                     name: profile.name + ' Ringleader',
                     icon: profile.icon,
                     form: 'ringleader',
@@ -9789,7 +9854,10 @@
           )
         ) {
           delete this.s.pending[key];
-          if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
+          if (p.kind === 'mob') {
+            this.retireSpentRingleaders(this.zone(), key);
+            this.resolveSideDungeon();
+          }
         }
       // Resolved generated leaders may leave the world after the party has
       // moved well away. Keep their white flag while near; never accumulate
@@ -9843,10 +9911,10 @@
     retireSpentReinforcements(z) {
       // Native corpses still anchor respawns and specialist revivals. Only
       // paid, ordinary dungeon reinforcement deaths are candidates for retirement.
-      if (!dungeonIds.includes(z.id)) return 0;
+      if (!dungeonIds.includes(z.id) && !this.supplyRoom(z.id) && !this.sideDungeon(z.id)) return 0;
       const disposable = (e) =>
         e.reinforcement === true &&
-        e.guard &&
+        (e.guard || e.sideDungeon) &&
         e.type === 'mob' &&
         e.form === 'normal' &&
         e.hp <= 0 &&
@@ -9876,21 +9944,27 @@
       return count - z.enemies.length;
     }
     updateGuardianReinforcements(dt) {
-      if (this.peace || !dungeonIds.includes(this.s.zone)) return;
+      if (this.peace || !this.isDungeon()) return;
       const z = this.zone();
+      if (z.sideCleared) return;
       this.retireSpentReinforcements(z);
-      const boss = z.enemies.find((e) => e.type === 'boss' && e.hp > 0 && !e.neutral),
+      const main = dungeonIds.includes(z.id),
+        side = this.sideDungeon(),
+        boss = z.enemies.find(e => (e.type === 'boss' || e.roomCaptain) && e.hp > 0 && !e.neutral),
         cfg = R.dungeonReinforcement;
-      if (!boss) {
+      if (!boss && !side) {
         z.guardianReinforcementTimer = 0;
         return;
       }
-      const region = this.definition(),
-        original = this.dungeonGuardCount(z.id),
+      // The authored roster supplies both the posts and the already scaled profiles.
+      const native = main ? null : z.enemies.filter(e =>
+          (side ? e.sideDungeon : e.roomGuard) && !e.roomCaptain && !e.summon &&
+          !e.reinforcement && e.form === 'normal' && !e.neutral),
+        original = main ? this.dungeonGuardCount(z.id) : native.length,
         target = Math.ceil(original * cfg.targetFraction),
-        formation = R.dungeonGuardFormations?.[z.id] || null,
-        postCount = formation?.length || R.guardPosts.length,
-        aliveGuards = () => z.enemies.filter((e) => e.guard && e.hp > 0 && !e.neutral);
+        postCount = native?.length ?? R.dungeonGuardFormations?.[z.id]?.length ?? R.guardPosts.length,
+        aliveGuards = () => z.enemies.filter(e => e !== boss && e.hp > 0 && !e.neutral &&
+          (e.guard || (side && (e.sideDungeon || e.form === 'ringleader'))));
       let alive = aliveGuards().length;
       if (alive >= target) {
         z.guardianReinforcementTimer = 0;
@@ -9900,8 +9974,8 @@
         return;
       z.guardianReinforcementTimer = (z.guardianReinforcementTimer || 0) + dt;
       if (z.guardianReinforcementTimer < cfg.delay) return;
-      const min = boss.aggro ? cfg.bossMinGroup : cfg.minGroup,
-        max = boss.aggro ? cfg.bossMaxGroup : cfg.maxGroup,
+      const min = boss?.aggro ? cfg.bossMinGroup : cfg.minGroup,
+        max = boss?.aggro ? cfg.bossMaxGroup : cfg.maxGroup,
         wanted = Math.min(
           target - alive,
           original - alive,
@@ -9914,11 +9988,11 @@
         let chosen = null;
         for (let n = 0; n < postCount; n++) {
           const index = (start + j + n) % postCount,
-            g = this.dungeonGuardBlueprint(z.id, index),
+            g = native ? native[index].home : this.dungeonGuardBlueprint(z.id, index),
             p = this.safe(g.x, g.y, z.id);
           if (
             targets.some((u) => dist(p, u) < cfg.spawnDistance) ||
-            dist(p, boss) < 180 ||
+            (boss && dist(p, boss) < 180) ||
             aliveGuards().some((e) => dist(p, e) < 90) ||
             points.some((q) => dist(p, q.p) < 100)
           )
@@ -9931,8 +10005,15 @@
       }
       if (!points.length) return;
       const i = this.regionIndex(),
-        awakened = boss.form === 'true' && this.s.phase === 'awakening' && this.s.awakeningLevel;
+        awakened = boss?.form === 'true' && this.s.phase === 'awakening' && this.s.awakeningLevel;
       for (const { p, index, g } of points) {
+        if (native) {
+          const e = this.freshDungeonDefender(native[index], p, true);
+          e.reinforcement = true;
+          e.pack = z.id + '-reinforcement-' + (z.guardianReinforcementWave || 0);
+          z.enemies.push(e);
+          continue;
+        }
         const pack = Math.floor(index / 2),
           sp = g.sp,
           level = awakened ? this.s.awakeningLevel : Math.max(1, i * 3 + (pack % 2) + 1),
@@ -9963,7 +10044,7 @@
         this.configureEnemy(e, index);
         z.enemies.push(e);
       }
-      this.guardianPopulation(z);
+      if (main) this.guardianPopulation(z);
       z.guardianReinforcementWave = (z.guardianReinforcementWave || 0) + 1;
       z.guardianReinforcementTimer = 0;
       this.say('Dungeon guardians reinforce their posts.');
@@ -9989,7 +10070,7 @@
       return null;
     }
     updatePacks(dt) {
-      if (this.peace || this.s.mode === 'arena') return;
+      if (this.peace || this.isDungeon() || this.s.mode === 'arena') return;
       const z = this.zone(), timers = z.packTimers;
       for (const e of z.enemies) {
         if (!e.pack || e.type !== 'mob' || e.form !== 'normal' || e.guard || e.captain ||

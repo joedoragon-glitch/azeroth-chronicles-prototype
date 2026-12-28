@@ -8883,6 +8883,19 @@
         : action(es ? 'No me interesa.' : 'No deal.', () => masonConversation(true)),
     ]);
   }
+  function promptSideSurrender() {
+    const z = game.s.zones[game.zoneId];
+    if (!z?.sideSpeaker || !activePlay() || sceneTransition || game.hero.hp <= 0) return;
+    const speaker = z.enemies.find(e => e.id === z.sideSpeaker);
+    delete z.sideSpeaker;
+    if (!speaker) return;
+    const es = language === 'es';
+    const title = es ? (speaker.form === 'ringleader' ? 'El cabecilla' : 'Un vecino') : speaker.name;
+    openMenu(title, es
+      ? '¡Ya está bueno! Nos has dejado a cada uno con una hoja de parra para taparnos las vergüenzas. ¿No lo ves?\n\nClaro que no. Para eso es la hoja.\n\nY yo aquí, dándote explicaciones. Hasta ahí llegó el pudor.'
+      : 'Enough is enough! All you’ve left us is a fig leaf apiece to cover our privates. Can’t you see?\n\nOf course you can’t. That’s what the fig leaf is for.\n\nSo much for decency.',
+      [action(es ? 'De acuerdo' : 'All right', closeMenu)]);
+  }
   // Offer once when safe. Interact can recover either conversation after a dismissal.
   let masonPromptOwner = null, masonPromptZone = '', masonRetry = 0;
   function promptMason() {
@@ -13748,6 +13761,7 @@
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
       syncTownEntry();
+      promptSideSurrender();
       promptMason();
       selectQueuedCharge();
       updateQuestGuide();

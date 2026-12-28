@@ -162,7 +162,7 @@
   reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
   lateTributeVersion marchTributeVersion regionalStreetRollbackVersion regionalWorks exteriorPostsVersion resourceDepositsVersion resourceMiniRetiredVersion
   roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
-  settlementLayoutVersion sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
+  settlementLayoutVersion sideCleared sideGoldLeft sideXpLeft sideSpeaker sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
   strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
   townVisualClearanceVersion travelSafetyVersion treasury treasuryEntryVersion treasuryVersion
   tributeFortPlacementVersion watchhouseInteriorVersion watchhousePondVersion worldLifeVersion`,
@@ -248,6 +248,7 @@
       gatheringTarget: site,
       loot: list(record('id zone x y gold')),
       streak: record('key count', { first: firstRole }),
+      fieldStreak: record('key count', { first: firstRole }),
       expeditionSkills: record('sharedTraining sharedStrength'),
       rangerSupport: record('heal mana'),
       rogueNicknameCursor: record('en es'),
@@ -1151,12 +1152,23 @@
         for (const [id, z] of Object.entries(s.zones)) {
           if (
             !zones.has(id) ||
+            (z.sideCleared !== undefined &&
+              (typeof z.sideCleared !== 'boolean' || !R.sideDungeons.some(d => d.id === id))) ||
             !Array.isArray(z.enemies) ||
             z.enemies.length > 2000 ||
             !Array.isArray(z.npcs) ||
             z.npcs.length > 100
           )
             throw Error('Invalid population');
+          if (z.sideGoldLeft !== undefined || z.sideXpLeft !== undefined || z.sideSpeaker !== undefined) {
+            if (!R.sideDungeons.some(d => d.id === id) ||
+                !Number.isSafeInteger(z.sideGoldLeft) || z.sideGoldLeft < 0 ||
+                !Number.isSafeInteger(z.sideXpLeft) || z.sideXpLeft < 0 ||
+                (z.sideSpeaker !== undefined && (!z.sideCleared ||
+                  (z.sideGoldLeft && z.sideXpLeft) ||
+                  !z.enemies.some(e => e.id === z.sideSpeaker && e.surrendered))))
+              throw Error('Invalid mini dungeon rewards');
+          }
           if (z.thornArrival !== undefined) {
             const arrival = z.thornArrival;
             if (
@@ -1625,6 +1637,9 @@
           if (!s[f] || typeof s[f] !== 'object' || Array.isArray(s[f]))
             throw Error('Missing campaign facts');
         if (
+          (s.fieldStreak !== undefined && (!s.fieldStreak ||
+            ![0, 1].includes(s.fieldStreak.count) ||
+            (s.fieldStreak.key !== null && typeof s.fieldStreak.key !== 'string'))) ||
           !s.streak ||
           ![0, 1].includes(s.streak.count) ||
           (s.streak.key !== null && typeof s.streak.key !== 'string') ||
@@ -1636,7 +1651,7 @@
           if (!zones.has(l.zone)) throw Error('Invalid loot location');
           for (const f of ['x', 'y', 'gold']) finite(l[f], 0, 1e9);
         }
-        for (const first of [s.streak.first, ...Object.values(s.pending).map(p => p.first)]) {
+        for (const first of [s.streak.first, s.fieldStreak?.first, ...Object.values(s.pending).map(p => p.first)]) {
           if (first === undefined) continue;
           if (!first || typeof first.name !== 'string' ||
               (first.ranged !== undefined && typeof first.ranged !== 'boolean') ||
@@ -1984,6 +1999,22 @@
                 'feedback',
               );
           }
+        }
+        // Pre-lifecycle saves keyed every wave by species alone. Move only
+        // indoor mob locks and their actors together, leaving TRUE entries intact.
+        if (c.isDungeon() && c.s.fieldStreak === undefined) {
+          c.s.fieldStreak = { key: null, count: 0 };
+          if (c.s.streak.key) c.s.streak.key = c.zoneId + ':' + c.s.streak.key;
+        }
+        for (const [key, wave] of Object.entries(c.s.pending)) {
+          if (wave.kind !== 'mob' || !(dungeonIds.includes(wave.zone) ||
+              c.sideDungeon(wave.zone) || c.supplyRoom(wave.zone))) continue;
+          const scoped = wave.zone + ':' + (wave.base.family || wave.base.species);
+          if (scoped === key) continue;
+          for (const e of c.s.zones[wave.zone]?.enemies || [])
+            if (e.eliteKey === key && e.form === 'ringleader') e.eliteKey = scoped;
+          c.s.pending[scoped] = wave;
+          delete c.s.pending[key];
         }
         // Older snapshots omitted the active flag. Preserve survivors without
         // replaying their wave or replacing a defeated member on Continue.

@@ -51,6 +51,28 @@
       }
       awardEnemyReward(e) {
         const r = this.enemyReward(e);
+        if (this.sideDungeon() && !e.developerSummon) {
+          const z = this.zone();
+          if (z.sideXpLeft === undefined) {
+            // One full roster at parity plus 15%. Older saves have no earnings
+            // ledger. Start once on the first award, never on entry or reload.
+            z.sideXpLeft = z.sideGoldLeft = 0;
+            for (const resident of z.enemies) {
+              if (!resident.sideDungeon || resident.reinforcement || resident.summon ||
+                  resident.developerSummon || resident.form !== 'normal') continue;
+              z.sideXpLeft += Math.floor(resident.xp * R.progression.ordinaryXpMultiplier);
+              z.sideGoldLeft += resident.gold;
+            }
+            z.sideXpLeft = Math.ceil(z.sideXpLeft * 115 / 100);
+            z.sideGoldLeft = Math.ceil(z.sideGoldLeft * 115 / 100);
+          }
+          // Reserve drops when created so uncollected bags cannot overdraw
+          // the pool. The normal pickup path never charges the room again.
+          r.xp = Math.min(r.xp, z.sideXpLeft);
+          r.gold = Math.min(r.gold, z.sideGoldLeft);
+          z.sideXpLeft -= r.xp;
+          z.sideGoldLeft -= r.gold;
+        }
         // Keep the campaign within its save limit without discarding existing drops.
         if (r.gold > 0 && this.s.loot.length >= 5000) this.grant(r.gold, 0);
         else if (r.gold > 0)
