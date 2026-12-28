@@ -73,8 +73,6 @@ function citadelArchitecture(study) {
     for(const {x,y,r,h,i} of rocks.sort((a,b)=>a.x+a.y-b.x-b.y))rock(x,y,r,h,i);
     // Extruded stone foundations and masonry apron.
     for(const {bounds:[l,r,t,b]} of walkable)
-      slab([l-8,r+8,t-8,b+8],'#3a3340','#211e2a',3, -24);
-    for(const {bounds:[l,r,t,b]} of walkable)
       slab([l-6,r+6,t-6,b+6],'#827375','#302936',2);
     c.save();
     PrototypeVisuals.dungeonFloorPath(c,screen,'citadel',size);c.clip();
@@ -107,18 +105,40 @@ function citadelArchitecture(study) {
     paving([190,590,1355,1740],'wood');
     paving([1355,1700,582,855],'wood');
     paving(rooms.quarters,'wood');
-    function carpet(x,y,X,Y,w){
-      const a=[[x,y],[X,Y]];
-      edge(a,'#352338',w+6);edge(a,'#c69a5f',w+2);edge(a,'#6e3449',w);
-      edge(a,'#893e54',w*.7);
-      for(let t=.08;t<1;t+=.115)poly(ring(x+(X-x)*t,y+(Y-y)*t,9,4,0,0),'#d39e64');
+    // The axial runner is woven along the gate-to-command sightline.
+    function carpet(start,end,w){
+      const [x,y]=p(start,start), length=p(end,end)[1]-y;
+      c.save();c.translate(x,y);
+      function stripe(l,r,color){
+        c.fillStyle=color;c.fillRect(l,0,r-l,length);
+      }
+      const half=w/2;
+      stripe(-half-1,half+1,'#352338');
+      stripe(-half,half,'#be9159');
+      stripe(1-half,half-1,'#582539');
+      stripe(6-half,half-6,'#933951');
+      for(let side of [-1,1]){
+        const u=side*(half-3.5);
+        stripe(u-1,u+1,'#964b43');
+        for(let v=3;v<length-2;v+=6)
+          shape([[u,v-2],[u+1.6,v],[u,v+2],[u-1.6,v]],'#e3bd79');
+      }
+      const count=Math.max(1,Math.round(length/32)),step=length/count;
+      for(let i=0;i<count;i++){
+        const mid=(i+.5)*step, d=step/2-1;
+        shape([[0,mid-d],[14,mid],[0,mid+d],[-14,mid]],'#66203b','#d8a763',1.2);
+        c.save();c.translate(0,mid+1);c.scale(.9,.74);
+        PrototypeVisuals.drawDarkLordProfile(c,true);c.restore();
+      }
+      for(const v of [0,length]){
+        c.fillStyle='#dbb16c';c.fillRect(-half,v-1,w,2);
+        for(let u=2-half;u<half;u+=3)c.fillRect(u,v?length:-3,1.3,3);
+      }
+      c.restore();
     }
-    carpet(322,322,515,515,45);
-    carpet(867,867,1150,1150,45);
-    carpet(1350,1350,1810,1810,48);
-    // Parade markings, central command dais, inlaid ritual court.
-    for (let x=505;x<=735;x+=56)for(let y=505;y<=735;y+=56)
-      if(Math.abs(x-y)>70) slab([x-12,x+12,y-12,y+12],null,'#e7cba38a',1.7);
+    carpet(322,515,49);
+    carpet(867,1150,49);
+    carpet(1350,1810,49);
     function dais(x,y,r,color){
       for(let j=0;j<3;j++)prism(ring(x,y,r-j*12,8,4*j+4),4,'#656071','#3b3544',j===2?color:'#8a8392','#403745');
       for(let j=0;j<2;j++)poly(ring(x,y,r-32-j*7,8,12),null,'#cfaa75',1.5);
@@ -131,7 +151,7 @@ function citadelArchitecture(study) {
     dais(1245,1245,169,'#534060');dais(1530,365,135,'#523562');
     dais(1810,1810,178,'#683248');dais(624,624,70,'#55465d');
     c.restore();
-    function wall(x1,x2,y1,y2,h,barred){
+    function wall(x1,x2,y1,y2,h,barred,rim){
       // One dressed stone face with bevelled ends and a projecting coping.
       // Only the shallow trim overhangs the collision rectangle.
       function course(z,depth,out,cap,left,right){
@@ -141,6 +161,7 @@ function citadelArchitecture(study) {
           [r-bevel,b,z],[l+bevel,b,z],[l,b-bevel,z],[l,t+bevel,z]],
           depth,left,right,cap);
       }
+      if(rim)course(0,14,0,'#51495b','#534b61','#42394c');
       course(h-4,h-4,0,'#716678','#685d70','#494053');
       course(5,5,1,'#807586','#5d5265','#3b3548');
       course(h,5,1.5,'#a498a2','#887b8c','#63596e');
@@ -177,8 +198,8 @@ function citadelArchitecture(study) {
         }
       }
     }
-    // A shared outside corner gives both coping strips the same diagonal
-    // cut. All low walls share a datum, including the sides of light wells.
+    // Butt joints. The x run owns an outside corner square. At inside
+    // corners the y run stops one cap width early to avoid doubling it.
     const corners=new Map();
     for(const run of slices){
       const {axis,row,side,a,b}=run;
@@ -188,69 +209,57 @@ function citadelArchitecture(study) {
         corners.get(key.join())[axis?0:1]=side;
       }
     }
-    const front=[],caps=[];
+    const front=[];
 
-    for(const {a,b,row,axis,side} of slices.sort((a,b)=>a.row+a.a-b.row-b.a)){
+    for(const run of slices.sort((a,b)=>a.row+a.a-b.row-b.a)){
+      const {row,axis,side}=run;
       if(row===275)continue;
+      // The command partitions themselves now form the rim of the wells.
+      if(partitions.some(w=>w.id.startsWith('headquarters-')&&
+        (axis?w.axis==='y':w.axis==='x')&&
+        row===(axis?(side<0?w.x2:w.x1):(side<0?w.y2:w.y1))&&
+        run.a>=(axis?w.y1:w.x1)&&run.b<=(axis?w.y2:w.x2)))continue;
       const pos=(t,d=0,h=0)=>axis?[row+d*side,t,h]:[t,row+d*side,h];
-      const corner=t=>corners.get(pos(t).slice(0,2).join())[axis?1:0];
+      function join(t,dir){
+        const turn=corners.get(pos(t).slice(0,2).join())[axis?1:0];
+        // Give tall parapets the whole corner on both mirrored wings.
+        const tall=row<=400&&side<0;
+        const meetsTall=t<=400&&turn<0;
+        const owns=tall!==meetsTall?tall:axis===0;
+        return t+(owns===(turn===dir)?turn*19:0);
+      }
+      const a=join(run.a,-1),b=join(run.b,1);
+      if(a>=b)continue;
       const back=side<0, h=back&&row<=400?(row===400?42:66):10;
       const len=b-a, parts=Math.max(1,Math.round(len/44));
-      const outer=(t,z)=>pos(t+((t===a||t===b)?corner(t)*19:0),19,z);
-      // The lip of a light well has floor beyond it. Only the outer
-      // silhouette needs the full exposed foundation face.
       const exterior=!back&&!walkable.some(({bounds:q})=>
-        q[axis]<b && q[axis+1]>a && q[3-axis]>row);
-      const bottom=back?0:exterior?-16:-3;
+        q[axis]<run.b && q[axis+1]>run.a && q[3-axis]>row);
+      function block(l,r,z,depth,cap,width=19){
+        const top=[pos(l,0,z),pos(r,0,z),pos(r,width,z),pos(l,width,z)];
+        // Both reflected runs need the same winding for visible faces.
+        if((axis===0)===back)top.reverse();
+        prism(top,depth,'#655c70','#4e485c',cap);
+      }
       function masonry(){
-        // Show the outside face on the near side, the inside face on the far
-        // side. Conceal partition ends behind the foreground coping.
-        const face=(t,z)=>back?pos(t,0,z):outer(t,z);
-        poly([face(a,bottom),face(b,bottom),face(b,h),face(a,h)],axis?'#494457':'#5e5565',ink,1.3);
+        block(a,b,h,h+(exterior?16:3),'#918595');
+        if(h<=10)return;
         for(let j=0;j<parts;j++){
           const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
-          edge([face(lo,bottom),face(lo,h)],'#383243',1);
-          if(h>10&&len>95){
-            if(j%2===0 && study.windowClear(axis,row,m) && study.windowClear(axis,row,m+32)){
-              poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
-              edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
-            }else edge([pos(m,0,1),pos(m,0,h)],'#827587',5);
-          }
+          edge([pos(lo),pos(lo,0,h)],'#383243',1);
+          if(j%2===0 && study.windowClear(axis,row,m) && study.windowClear(axis,row,m+32)){
+            poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
+            edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
+          }else edge([pos(m,0,1),pos(m,0,h)],'#827587',5);
+        }
+        const count=Math.max(2,Math.round(len/38)),unit=len/(count-.34);
+        for(let j=0;j<count;j++)block(a+j*unit,a+(j+.66)*unit,h+10,10,'#a4989e',18);
+        if(row<250)for(const v of [a+9,b-9]){
+          const [x,y]=pos(v,12);pier(x,y,h+12,23);
         }
       }
-      function coping(){
-        if(!back)for(const t of [a,b]){
-          // Close the visible end of a cutaway against the adjacent run.
-          if(corner(t)<0)poly([pos(t,0,h),outer(t,h),outer(t,bottom),pos(t,0,bottom)],'#51495b',ink);
-        }
-        // Close the exposed vertical returns down to the low foundation.
-        if(h>10)for(const t of [a,b]){
-          poly([pos(t,0,10),outer(t,10),outer(t,h),pos(t,0,h)],'#534b61',ink);
-        }
-        poly([pos(a,0,h),pos(b,0,h),outer(b,h),outer(a,h)],'#918595',ink,1.25);
-        for(let j=1;j<parts;j++){
-          const t=a+j*len/parts;
-          edge([pos(t,0,h),outer(t,h)],'#5e5463',.85);
-        }
-        if(h>10){
-          // A regular cadence from end to end, with a full block at each end.
-          const start=a+Math.max(0,corner(a)*19),end=b+Math.min(0,corner(b)*19);
-          const count=Math.max(2,Math.round((end-start)/38));
-          const unit=(end-start)/(count-.34);
-          for(let j=0;j<count;j++){
-            const l=start+j*unit,r=l+.66*unit;
-            prism([pos(l,0,h+10),pos(r,0,h+10),pos(r,18,h+10),pos(l,18,h+10)],
-              10,'#73677c','#5d5169','#a4989e');
-          }
-          if(row<250)for(const v of [a+9,b-9]){
-            const [x,y]=pos(v,12);pier(x,y,h+12,23);
-          }
-        }
-      }
-      if(exterior)front.push(()=>{masonry();coping()});
-      else {masonry();caps.push(coping)}
+      if(exterior)front.push(masonry);
+      else masonry();
     }
-    for(const cap of caps)cap();
     for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
       const along=w.axis==='x';let last=along?w.x1:w.y1;
       for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
@@ -259,17 +268,18 @@ function citadelArchitecture(study) {
         const mid=along?(w.y1+w.y2)/2:(w.x1+w.x2)/2;
         let lo=last,hi=end;
         for(const s of slices){
-          if(s.axis!==(along?2:0)||mid<s.a||mid>s.b||s.row<=400)continue;
+          if(s.axis!==(along?2:0)||mid<s.a||mid>s.b||s.row<=400||
+             w.id.startsWith('headquarters-'))continue;
           if(s.side===1&&Math.abs(s.row-end)<12)hi=Math.min(hi,s.row-4);
           if(s.side===-1&&Math.abs(s.row-last)<12)lo=Math.max(lo,s.row+4);
         }
-        if(hi>lo)wall(along?lo:w.x1,along?hi:w.x2,along?w.y1:lo,along?w.y2:hi,w.height,w.id==='gaol');
+        if(hi>lo)wall(along?lo:w.x1,along?hi:w.x2,along?w.y1:lo,along?w.y2:hi,w.height,w.id==='gaol',w.id.startsWith('headquarters-'));
         last=next;
       }
     }
     // Distinct roof supports embedded in the solid wall segments.
     for(const [x,y] of [[1650,582],
-      [1013,1140],[1140,1013],[1360,1488],[1488,1360],
+      [992,1140],[1140,987],[1360,1518],[1518,1360],
       [1597,1705],[1705,1597],[2000,1597],
       [555,1357],[591,1680]]){
       pier(x,y,72,10);

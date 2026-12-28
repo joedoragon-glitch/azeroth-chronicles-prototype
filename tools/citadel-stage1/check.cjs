@@ -58,3 +58,7 @@ assert(!windowClear(0,185,1354),'ritual return');
 assert(windowClear(2,190,1260),'unobstructed western window');
 // A standard body can now stand beside the kiln divider in the released strip.
 assert(!g.blocked(1948*scale,1010*scale));
+// Former command wall footprints must remain available to a standard body.
+for(const [x,y] of [[1015,1180],[1180,1010],[1080,1495],[1495,1080]]){
+  assert(!g.blocked(x*scale,y*scale),'command interior '+x+','+y);
+}
