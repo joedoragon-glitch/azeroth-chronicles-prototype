@@ -177,42 +177,93 @@ function citadelArchitecture(study) {
         }
       }
     }
-    for(const {a,b,row,axis,side} of slices.sort((a,b)=>a.row+a.a-b.row-b.a)){
-      if(row===275)continue;
-      // Interior returns already have partition masonry along these edges.
-      if(partitions.some(w=>w.axis===(axis?'y':'x') &&
-          Math.min(Math.abs(row-(axis?w.x1:w.y1)),Math.abs(row-(axis?w.x2:w.y2)))<12 &&
-          a>=(axis?w.y1:w.x1)-60 && b<=(axis?w.y2:w.x2)+60))continue;
-      const pos=(t,d=0,h=0)=>axis?[row+d*side,t,h]:[t,row+d*side,h];
-      const back=side<0, h=back?(row<400?66:row===400?42:18):10;
-      const len=b-a, parts=Math.ceil(len/50);
-      poly([pos(a),pos(b),pos(b,0,h),pos(a,0,h)],axis?'#494457':'#5e5565',ink,1.6);
-      for(let j=0;j<parts;j++){
-        const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
-        edge([pos(lo,0,0),pos(lo,0,h)],'#383243',1);
-        if(back&&h>=42&&len>95&&row<=400){
-          if(j%2===0 && study.windowClear(axis,row,m)){
-            poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
-            edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
-          }else{
-            edge([pos(m,0,1),pos(m,0,h)],'#827587',5);
-          }
-        }
-        poly([pos(lo,0,h),pos(hi,0,h),pos(hi,19,h),pos(lo,19,h)],'#918595',ink,1);
-        if(back&&len>120&&h>30&&row<=400){
-          const c1=pos(lo+3,0,h+10),c2=pos(m,0,h+10);
-          poly([c1,c2,pos(m,0,h),pos(lo+3,0,h)],'#716579',ink);
-          poly([c1,c2,pos(m,18,h+10),pos(lo+3,18,h+10)],'#a4989e',ink);
-        }
-      }
-      if(back&&len>320&&h>40&&row<250)for (const v of [a+9,b-9]){
-        const [x,y]=pos(v,12);pier(x,y,h+12,23);
+    // A shared outside corner gives both coping strips the same diagonal
+    // cut. All low walls share a datum, including the sides of light wells.
+    const corners=new Map();
+    for(const run of slices){
+      const {axis,row,side,a,b}=run;
+      for(const t of [a,b]){
+        const key=axis?[row,t]:[t,row];
+        if(!corners.has(key.join()))corners.set(key.join(),[0,0]);
+        corners.get(key.join())[axis?0:1]=side;
       }
     }
+    const front=[],caps=[];
+
+    for(const {a,b,row,axis,side} of slices.sort((a,b)=>a.row+a.a-b.row-b.a)){
+      if(row===275)continue;
+      const pos=(t,d=0,h=0)=>axis?[row+d*side,t,h]:[t,row+d*side,h];
+      const corner=t=>corners.get(pos(t).slice(0,2).join())[axis?1:0];
+      const back=side<0, h=back&&row<=400?(row===400?42:66):10;
+      const len=b-a, parts=Math.max(1,Math.round(len/44));
+      const outer=(t,z)=>pos(t+((t===a||t===b)?corner(t)*19:0),19,z);
+      // The lip of a light well has floor beyond it. Only the outer
+      // silhouette needs the full exposed foundation face.
+      const exterior=!back&&!walkable.some(({bounds:q})=>
+        q[axis]<b && q[axis+1]>a && q[3-axis]>row);
+      const bottom=back?0:exterior?-16:-3;
+      function masonry(){
+        // Show the outside face on the near side, the inside face on the far
+        // side. Conceal partition ends behind the foreground coping.
+        const face=(t,z)=>back?pos(t,0,z):outer(t,z);
+        poly([face(a,bottom),face(b,bottom),face(b,h),face(a,h)],axis?'#494457':'#5e5565',ink,1.3);
+        for(let j=0;j<parts;j++){
+          const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
+          edge([face(lo,bottom),face(lo,h)],'#383243',1);
+          if(h>10&&len>95){
+            if(j%2===0 && study.windowClear(axis,row,m) && study.windowClear(axis,row,m+32)){
+              poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
+              edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
+            }else edge([pos(m,0,1),pos(m,0,h)],'#827587',5);
+          }
+        }
+      }
+      function coping(){
+        if(!back)for(const t of [a,b]){
+          // Close the visible end of a cutaway against the adjacent run.
+          if(corner(t)<0)poly([pos(t,0,h),outer(t,h),outer(t,bottom),pos(t,0,bottom)],'#51495b',ink);
+        }
+        // Close the exposed vertical returns down to the low foundation.
+        if(h>10)for(const t of [a,b]){
+          poly([pos(t,0,10),outer(t,10),outer(t,h),pos(t,0,h)],'#534b61',ink);
+        }
+        poly([pos(a,0,h),pos(b,0,h),outer(b,h),outer(a,h)],'#918595',ink,1.25);
+        for(let j=1;j<parts;j++){
+          const t=a+j*len/parts;
+          edge([pos(t,0,h),outer(t,h)],'#5e5463',.85);
+        }
+        if(h>10){
+          // A regular cadence from end to end, with a full block at each end.
+          const start=a+Math.max(0,corner(a)*19),end=b+Math.min(0,corner(b)*19);
+          const count=Math.max(2,Math.round((end-start)/38));
+          const unit=(end-start)/(count-.34);
+          for(let j=0;j<count;j++){
+            const l=start+j*unit,r=l+.66*unit;
+            prism([pos(l,0,h+10),pos(r,0,h+10),pos(r,18,h+10),pos(l,18,h+10)],
+              10,'#73677c','#5d5169','#a4989e');
+          }
+          if(row<250)for(const v of [a+9,b-9]){
+            const [x,y]=pos(v,12);pier(x,y,h+12,23);
+          }
+        }
+      }
+      if(exterior)front.push(()=>{masonry();coping()});
+      else {masonry();caps.push(coping)}
+    }
+    for(const cap of caps)cap();
     for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
       const along=w.axis==='x';let last=along?w.x1:w.y1;
       for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
-        if(end>last)wall(along?last:w.x1,along?end:w.x2,along?w.y1:last,along?w.y2:end,w.height,w.id==='gaol');
+        // Stop the cutaway drawing at the inner lip of a transverse
+        // foundation. Keep the physical wall intact right up to the join.
+        const mid=along?(w.y1+w.y2)/2:(w.x1+w.x2)/2;
+        let lo=last,hi=end;
+        for(const s of slices){
+          if(s.axis!==(along?2:0)||mid<s.a||mid>s.b||s.row<=400)continue;
+          if(s.side===1&&Math.abs(s.row-end)<12)hi=Math.min(hi,s.row-4);
+          if(s.side===-1&&Math.abs(s.row-last)<12)lo=Math.max(lo,s.row+4);
+        }
+        if(hi>lo)wall(along?lo:w.x1,along?hi:w.x2,along?w.y1:lo,along?w.y2:hi,w.height,w.id==='gaol');
         last=next;
       }
     }
@@ -223,6 +274,7 @@ function citadelArchitecture(study) {
       [555,1357],[591,1680]]){
       pier(x,y,72,10);
     }
+    for(const paintFront of front)paintFront();
     // A high, open arch embedded in the caldera breach.
     const [cx,cy]=p(303,303);
     c.save();c.translate(cx,cy);
