@@ -15,10 +15,13 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
     c.s.hazards = [];
     Prototype.closeMenu();
     c.notice(text, 4, '', 'narration');
+    c.notice('New services unlocked', 4, '', 'milestone');
     Prototype.updateHUD();
   }, text);
   try {
-    await page.waitForFunction(() => document.querySelector('#message .notice-narration'));
+    await page.waitForFunction(() => document.querySelector('#message .notice-milestone'));
+    assert.equal(await page.locator('#message .notice-narration').count(), 0);
+    assert(await page.evaluate(t => Prototype.game.storyReadings().some(n => n.text === t), text));
     const geometry = await page.locator('#message').evaluate((el) => {
       const b = el.getBoundingClientRect();
       return {
@@ -38,8 +41,8 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
       };
     });
     assert.equal(geometry.pointer, 'none', 'strip cannot capture joystick/attack input');
-    assert(geometry.cardWidth <= geometry.clientWidth + 1, 'prose wraps without overflow');
-    assert.equal(geometry.text, text, 'the full Chronicle text is visible');
+    assert(geometry.cardWidth <= geometry.clientWidth + 1, 'milestone wraps without overflow');
+    assert.equal(geometry.text, 'New services unlocked', 'milestones still display');
     assert(
       geometry.x >= 0 && geometry.x + geometry.width <= viewport.width,
       'the strip fits the viewport',
@@ -54,7 +57,7 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
       );
     if (phone) {
       assert(geometry.width >= Math.min(300, viewport.width - 24));
-      assert(geometry.height <= 135, 'the Chronicle leaves room to play');
+      assert(geometry.height <= 135, 'the milestone leaves room to play');
     }
     await page.screenshot({ path: path.join(out, 'notice-strip-' + tag + '.png') });
     await page.evaluate(() => {
@@ -68,9 +71,9 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
       Prototype.updateHUD();
     });
     assert.equal(
-      await page.locator('#message .notice-narration').count(),
+      await page.locator('#message .notice-milestone').count(),
       0,
-      'combat hides existing prose immediately',
+      'combat hides existing milestone immediately',
     );
     await page.evaluate(() => {
       Prototype.game.notice('Danger remains', 0.1, '', 'warning');
@@ -86,9 +89,9 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
       Prototype.updateHUD();
     });
     assert.equal(
-      await page.locator('#message .notice-narration').count(),
+      await page.locator('#message .notice-milestone').count(),
       0,
-      'victory frame cannot immediately reshow prose',
+      'victory frame cannot immediately reshow milestone',
     );
     // This fixture deliberately replaces Campaign.tick with a no-op and can
     // remain on the title screen, where the normal active-play HUD pump is
@@ -97,58 +100,29 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
     await page.waitForFunction(
       () => {
         window.Prototype.updateHUD();
-        return !!document.querySelector('#message .notice-narration');
+        return !!document.querySelector('#message .notice-milestone');
       },
       null,
       { timeout: 4500 },
     );
     assert.equal(
-      await page.locator('#message .notice-narration').textContent(),
-      text,
-      'same story resumes once after disengagement',
+      await page.locator('#message .notice-milestone').textContent(),
+      'New services unlocked',
+      'same milestone resumes once after disengagement',
     );
-    await page.waitForFunction(
-      () => {
-        window.Prototype.updateHUD();
-        return !document.querySelector('#message .notice-card');
-      },
-      null,
-      { timeout: 7000 },
-    );
+    assert.equal(await page.locator('#message .notice-narration').count(), 0);
+    await page.waitForFunction(() => {
+      window.Prototype.updateHUD();
+      return !document.querySelector('#message .notice-card');
+    }, null, { timeout: 7000 });
     await page.evaluate(() => {
-      Prototype.game.notice(
-        'Trail witness',
-        5,
-        'Last sighting: temporary den, heading for Goblin territory. Mira is with him.',
-        'narration',
-      );
+      Prototype.game.notice('Trail witness', 5, 'Mira is with him.', 'narration');
       Prototype.updateHUD();
     });
-    await page.waitForFunction(() =>
-      document.querySelector('#message .notice-narration .notice-detail'),
-    );
-    const detail = await page.locator('#message .notice-detail').evaluate((el) => ({
-      color: getComputedStyle(el).color,
-      size: parseFloat(getComputedStyle(el).fontSize),
-      opacity: getComputedStyle(el).opacity,
-      overflow: el.scrollWidth > el.clientWidth + 1,
-    }));
-    const rgb = detail.color
-      .match(/[\d.]+/g)
-      .slice(0, 3)
-      .map(Number);
-    const luminance = (values) =>
-      values
-        .map((v) => v / 255)
-        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    // Against the lighter end of the actual opaque Chronicle gradient.
-    const contrast = (luminance(rgb) + 0.05) / (luminance([0x35, 0x2d, 0x23]) + 0.05);
-    assert(contrast >= 4.5, 'Chronicle detail has readable text contrast');
-    assert(detail.size >= 12, 'phone detail is not reduced to nine-pixel text');
-    assert.equal(detail.opacity, '1');
-    assert(!detail.overflow, 'trail report wraps inside the card');
-    await page.screenshot({ path: path.join(out, 'chronicle-detail-' + tag + '.png') });
+    assert.equal(await page.locator('#message .notice-card').count(), 0);
+    assert(await page.evaluate(() => Prototype.game.storyReadings().some(
+      n => n.text === 'Trail witness' && n.detail === 'Mira is with him.',
+    )));
   } finally {
     await page.evaluate(() => {
       const c = Prototype.game;
