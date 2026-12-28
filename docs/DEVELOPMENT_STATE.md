@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.398 -->
-**Current code/build version:** `0.9.1+snapshot.dev.398` — [The Crown Foundry](DEFENDER_SPACE_DEV129.md#the-crown-foundry) · #1071. The expanded works keep one freight gate, 14 guards and the original save identity.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.399 -->
+**Current code/build version:** `0.9.1+snapshot.dev.399` — [Colossus Mine](IRONROOT_HIGHLANDS_LAYOUT.md#colossus-mine) · #1060. Two approaches to Garun, 18 native guards and the original rescue.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,10 +119,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.398** | #1071 rebuilds the Crown Foundry on top of the dev.397 inspection escort. |
-| Build/cache version | **`0.9.1+snapshot.dev.398`** | No save reset. |
+| Source | **dev.399** | #1060 redesigns Colossus Mine on the dev.398 Foundry baseline. |
+| Build/cache version | **`0.9.1+snapshot.dev.399`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.398** | Foundry routes, collision, save migration, mixed posts, reinforcement and re-entry checks. Earned progression and device acceptance remain open. |
+| Focused automation | **dev.399** | Mine return routes, save migration, Garun, mixed posts, reinforcement and re-entry. Earned progression and device acceptance remain open. |
 | Last independently read live build marker | **dev.398** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=789adc92) returned `789adc92c20b081c176cabf30bb9c9218b18c524` on 28 December. |
 | GitHub Pages publication | **dev.398** | [Pages run 52347378866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52347378866) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

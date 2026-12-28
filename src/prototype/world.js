@@ -2302,6 +2302,57 @@
       dungeonSpaceLayout(z) {
         const space = R.dungeonSpace?.[z.id];
         if (!space || z.dungeonSpaceVersion === space.version) return;
+        if (z.id === 'mine') {
+          // Preserve identities, progression and any legal in-flight positions.
+          z.props = z.props.filter(p=>!p.ownerPracticalLight);
+          delete z.ownerOccupiedEnvironmentVersion;
+          for(const [j,[x,y,structure]] of R.dungeonDecor.mine.entries()){
+            const p=z.props.find(p=>p.id==='decor-'+j);
+            if(p)Object.assign(p,{x,y,structure});
+          }
+          const relocate = (p,r=15) => {
+            if (!p) return;
+            delete p.path;
+            delete p.pathTarget;
+            delete p.idleWanderTarget;
+            if(!this.blocked(p.x,p.y,z.id,r))return;
+            for(let d=20;d<=360;d+=20)for(let i=0;i<16;i++){
+              const x=p.x+d*Math.cos(i*Math.PI/8),y=p.y+d*Math.sin(i*Math.PI/8);
+              if(!this.blocked(x,y,z.id,r)){Object.assign(p,{x,y});return}
+            }
+            Object.assign(p,space.exit);
+          };
+          // A complete old roster has stable ID order. Partial rosters retain
+          // their own legal positions until the normal entry staging pass.
+          const native=z.enemies.filter(e=>e.guard && e.form==='normal' &&
+            !e.summon && !e.reinforcement && !e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+          const posts=R.dungeonGuardFormations.mine;
+          if(native.length===posts.length)for(const [i,e] of native.entries()){
+            const {x,y}=posts[i];
+            e.home={x,y};
+            if(e.hp>0 && !e.surrendered && !e.aggro && !e.returning &&
+              !e.telegraph && !e.motion && e.hpTarget==null &&
+              (this.s.zone!==z.id || Math.hypot(this.hero.x-x,this.hero.y-y)>100))
+              Object.assign(e,{x,y});
+          }
+          for(const e of z.enemies){
+            relocate(e,this.actorRadius(e));
+            relocate(e.home,this.actorRadius(e));
+          }
+          for(const p of [...z.nodes,...z.buildings])relocate(p);
+          for(const p of this.s.loot||[])if(p.zone===z.id)relocate(p);
+          for(const [id,w] of Object.entries(this.s.pending||{})){
+            if((id===z.id||w.zone===z.id)&&w.base){
+              relocate(w.base);
+              relocate(w.base.home);
+            }
+          }
+          if(this.s.zone===z.id){
+            for(const u of [this.hero,...this.activeParty()])relocate(u,this.actorRadius(u));
+          }
+          z.dungeonSpaceVersion=space.version;
+          return;
+        }
         if(z.id==='citadel')return this.migrateCitadel(z,space);
         if(z.id==='abyss')return this.migrateLookout(z,space);
       }

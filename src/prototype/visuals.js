@@ -1678,6 +1678,7 @@
   // These room-specific variants are presentation data only. The worker bedding
   // beyond the guest wing and all unlisted uses retain their original drawings.
   const furnishedProps = {
+    mine: ['mine-winch','mine-supports','ore-cart','game-table','forge','mine-old-markings'],
     crypt: ['estate-hearth', 'estate-rug', 'estate-lounge', 'sleep-roll', 'game-table'],
     'supply-vale': ['reclamation-cradles', 'reclamation-bench', 'reclamation-ledger', 'goblin-cot'],
     'side-vale-cellars': ['goblin-cot', 'tool-basket', 'preserve-rack'],
@@ -3273,6 +3274,7 @@
   // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if (id === "mine" && (visual.garunTemporary || visual.garunPreview)) return;
     if (id==='side-crown-foundry' && visual.structure!=='pillar') visual.decorative=true;
     if(id==='citadel' && /^decor-/.test(visual.id))
       visual.decorative=visual.structure!=='crown-ash-house';
@@ -3585,6 +3587,16 @@
         break;
       }
       case 'game-table':
+        if(id==='mine'){
+          table(43,19);
+          for(const [x,y,r] of [[-18,-43,14],[8,-38,10],[25,-51,7]]){
+            bar([x,-25,x,y],iron,4);
+            o(x,y,r,r,dark,gold,2);
+            for(let i=0;i<8;i++)l([x,y,x+r*Math.cos(i*.7854),y+r*Math.sin(i*.7854)],gold,2);
+            o(x,y,4,4,silver);
+          }
+          break;
+        }
         table(33, 16);
         poly([-22, -17, -17, -28, 14, -28, 20, -17], '#344941', gold);
         for (let x of [-13, -6, 4, 10]) o(x, x < 0 ? -21 : -24, 2.2, 2, x < 0 ? paper : '#413437');
@@ -3769,6 +3781,46 @@
         b(-22, -6, 15, 8, paper);
         for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
         for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
+        break;
+      case 'mine-old-markings':
+        poly([-21,2,-18,-42,0,-58,18,-42,21,2],iron);
+        poly([-14,-30,0,-46,14,-30,0,-14],ink,gold,2);
+        poly([-6,-30,0,-37,6,-30,0,-23],gold);
+        b(-24,-5,48,9,slate);
+        break;
+      case 'mine-supports':
+      case 'mine-winch':
+        for(const x of [-32,32]){
+          beam(x-5,-62,10,62);
+          b(x-8,-8,16,12,iron);
+          bar([x,-35,x*.34,-59],oak,6);
+          b(x-6,-54,12,6,iron);
+        }
+        beam(-43,-67,86,10);
+        for(const x of [-32,32])o(x,-61,2,2,silver);
+        if(k==='mine-winch'){
+          bar([-28,-5,0,-83,28,-5],oak,7);
+          o(0,-68,16,16,iron,gold,2);
+          for(let i=0;i<8;i++)l([0,-68,15*Math.cos(i*.7854),-68+15*Math.sin(i*.7854)],oak,2);
+          l([15,-68,15,-18,-13,-18,-13,-68],paper,2);
+          b(-22,-32,44,24,dark);
+          for(let x=-16;x<20;x+=5)l([x,-30,x,-10],oak,3);
+        }else{
+          l([0,-57,0,-46],iron,3);
+          b(-5,-46,10,14,gold);
+          o(0,-39,3,5,paper,null);
+        }
+        break;
+      case 'forge':
+        b(-30,-36,60,40,slate);
+        b(-19,-73,38,40,iron);
+        for(let y=-70;y<-37;y+=9)l([-19,y,19,y],slate,2);
+        b(-32,-77,64,9,slate);
+        b(-23,-29,46,27,ink,8);
+        fire(0,-6,1);
+        b(-34,-8,68,10,iron);
+        b(28,-19,19,24,dark);
+        poly([15,-30,62,-30,51,-20,25,-20],silver);
         break;
       case 'crown-foundry-furnace': {
         // Tapered basalt stack, iron binding, a tapping arch and paired runners.
@@ -30558,7 +30610,145 @@ function havenBanks(ctx,screen,poly,line,visible){
     dungeonEdgeCache.set(key, edges);
     return edges;
   }
+  // The back cuts rise above the floor. Foreground cuts expose their strata
+  // below it so the mine never hides a rider, a trap or an attack warning.
+  function mineArchitecture(ctx, screen, size) {
+    const edges = dungeonEdges('mine', size);
+    const face = (points, color, stroke) => {
+      ctx.beginPath();
+      points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+    };
+    function cut(a,b,back){
+      const count=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/36);
+      function slice(i){
+        const x=a.x+(b.x-a.x)*i/count,y=a.y+(b.y-a.y)*i/count;
+        const seed=Math.sin(x*.17+y*.057);
+        const h=back?-(76+seed*12):47+seed*9;
+        return [[x,y],[x+seed*4,y+h*.31],[x-seed*4,y+h*.77],[x,y+h]];
+      }
+      for(let i=0;i<count;i++){
+        const p=slice(i),q=slice(i+1);
+        const light=b.x>a.x;
+        for(let k=0;k<3;k++){
+          const shade=back?(light?36:25)+k*9+(i%3)*4:35-k*8+(i%3)*3;
+          face([p[k],q[k],q[k+1],p[k+1]],'rgb('+shade+','+(shade+5)+','+(shade+10)+')','#202129');
+          face([p[k],q[k+1],p[k+1]],'rgba(8,13,22,.23)');
+        }
+        if(back){
+          face([p[3],q[3],[q[3][0],q[3][1]-10],[p[3][0],p[3][1]-10]],'#272b32');
+          if(i%4===1)face([p[1],q[2],[q[2][0],q[2][1]+3]],light?'#bc784f':'#8faaa8');
+        }
+      }
+    }
+    ctx.save();
+    ctx.save();
+    ctx.beginPath();
+    const pending=edges.slice();
+    while(pending.length){
+      const [start,first]=pending.pop();
+      let end=first;
+      const p=screen(start);
+      ctx.moveTo(p.x,p.y);
+      while(end.x!==start.x||end.y!==start.y){
+        const q=screen(end);
+        ctx.lineTo(q.x,q.y);
+        const i=pending.findIndex(([a])=>a.x===end.x&&a.y===end.y);
+        if(i<0)break;
+        end=pending.splice(i,1)[0][1];
+      }
+      ctx.closePath();
+    }
+    ctx.rect(-5000,-5000,10000,10000);
+    ctx.clip('evenodd');
+    // Broken rock continues beyond the cut, including the two internal voids.
+    // Draw it first so adjoining floor tiles cover any inward overhang.
+    for(const [a,b] of edges){
+      const u=screen(a),v=screen(b);
+      const n=Math.ceil(Math.hypot(v.x-u.x,v.y-u.y)/28);
+      for(let i=0;i<n;i++){
+        const x=u.x+(v.x-u.x)*i/n,y=u.y+(v.y-u.y)*i/n;
+        const back=b.x>a.x||b.y<a.y;
+        for(let layer=3;layer>0;layer--){
+          const noise=Math.sin(a.x+a.y+i*13+layer*5);
+          const h=y+(back?-1:1)*(layer*31+noise*13+(back?40:3));
+          const w=44+noise*15;
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+w,h],[x+13,h+34],[x-26,h+27]],
+            ['','#252931','#1b1e25','#13171b'][layer]);
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+2,h+5]],'rgba(110,120,130,.09)');
+          face([[x-w,h],[x+2,h+5],[x+13,h+34],[x-26,h+27]],'rgba(0,0,0,.18)');
+        }
+      }
+    }
+    ctx.restore();
+    for(const [a,b] of edges)cut(screen(a),screen(b),b.x>a.x||b.y<a.y);
+    ctx.save();
+    dungeonFloorPath(ctx,screen,'mine',size);
+    ctx.clip();
+    const origin=screen({x:0,y:0});
+    ctx.transform(.76,.27,-.76,.27,origin.x,origin.y);
+    function slab(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+    slab(0,0,1500,1500,'rgba(60,47,36,.34)');
+    for(const [x,y,w,h] of [[95,955,275,425],[80,105,525,133],[335,1175,335,193]]){
+      for(let i=0;i<h;i+=16)slab(x,y+i,w,15,i%32?'#644c39':'#574130');
+      for(let i=12;i<w;i+=120)slab(x+i,y,5,h,'#372e28');
+    }
+    for(let x=950;x<1420;x+=59)for(let y=900;y<1410;y+=59)
+      slab(x,y,57,57,((x+y)%2)?'#47494c':'#404347');
+    ctx.save();
+    ctx.translate(1160,1110);
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);
+      for(const r of [100,117,183]){
+        slab(-r*.416,r,r*.832,4,r===117?'#272c36':'#97825c');
+        slab(-6,r-5,12,12,'#a78858');
+      }
+    }
+    ctx.restore();
+    function track(draw){
+      for(const [width,color,dash] of [[48,'#302821',[10,12]],[44,'#866248',[6,16]],[32,'#292328',[]],[28,'#a39b86',[]],[23,'#423733',[]]]){
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(dash);
+        ctx.beginPath();draw();ctx.stroke();
+      }
+    }
+    track(()=>ctx.roundRect(285,390,295,410,77));
+    track(()=>{ctx.moveTo(580,560);ctx.arcTo(580,420,720,420,115);ctx.lineTo(1250,420)});
+    track(()=>{ctx.moveTo(580,680);ctx.lineTo(580,1110)});
+    for(const [x,y] of [[1250,420],[580,1110]])slab(x-22,y-22,44,44,'#614a32');
+    ctx.restore();
+    for(const wall of R.dungeonArchitecture.mine.partitions){
+      const {x1,x2,y1,y2,axis,gaps,id}=wall;
+      const horizontal=axis==='x';
+      const chunks=gaps.length ? [[horizontal?x1:y1,gaps[0][0]],[gaps[0][1],horizontal?x2:y2]] : [[y1,y2]];
+      for(const [lo,hi] of chunks){
+        const a=horizontal?lo:x1,b=horizontal?hi:x2,c=horizontal?y1:lo,d=horizontal?y2:hi;
+        const corners=[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>screen({x,y}));
+        const ancient=id==='ancient-threshold';
+        const top=corners.map(p=>[p.x,p.y-23]);
+        for(const i of [1,2]){
+          const p=corners[i],q=corners[i+1];
+          face([[p.x,p.y],[q.x,q.y],top[i+1],top[i]],i===1?'#342f2d':'#26252a','#17191d');
+          const n=Math.ceil(Math.abs(p.x-q.x)/26);
+          for(let k=0;k<n;k++){
+            const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;
+            face([[x-2,y],[x+3,y],[x+4,y-24],[x-3,y-24]],ancient?'#a58352':'#73533c','#211e1b');
+          }
+        }
+        face(top,ancient?'#6c6863':'#514941',ancient?'#c7a46b':'#99846a');
+        for(let x=a+14;x<b-9;x+=23)for(let y=c+13;y<d-9;y+=22){
+          const p=screen({x,y}),v=p.y-23;
+          face([[p.x-14,v],[p.x,v-6],[p.x+14,v],[p.x,v+5]],ancient?'#b9a077':'#383636');
+          if(!ancient)face([[p.x-14,v],[p.x+3,v-10+4*Math.sin(x*y)],[p.x+14,v]],'#696056');
+        }
+      }
+    }
+    ctx.restore();
+  }
   function dungeonArchitecture(ctx, screen, dungeonId = '', size) {
+    if(dungeonId==='mine')return mineArchitecture(ctx,screen,size);
     if(dungeonId==='citadel') {
       citadelPainter ||= citadelArchitecture(R.citadelPlan);
       return citadelPainter(ctx,screen);
