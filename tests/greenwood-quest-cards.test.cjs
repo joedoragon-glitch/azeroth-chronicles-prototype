@@ -91,13 +91,15 @@ for(const lang of ['en','es']){
   for (const card of Object.values(cards)) {
     interact('board');
     click(es?'Misiones secundarias':'Side Quests');
-    click(card.title[i]);
-    assert(body().includes(card.story[i]),body());
+    const detail = () => choices().find(b=>b.textContent===card.title[i]).children[0].textContent;
+    assert(detail().includes(card.story[i]),detail());
     if (card === cards['quest-5']) {
-      for(const labels of Object.values(C.rules.estateLabels)) assert(body().includes(labels[i]),body());
-    } else assert(body().includes(card.goal[i]),body());
+      for(const labels of Object.values(C.rules.estateLabels)) assert(detail().includes(labels[i]),detail());
+    } else assert(detail().includes(card.goal[i]),detail());
     assert(!choices().some(b=>b.textContent.startsWith(es?'Seguir misión':'Track quest')));
-    click(es?'Aceptar misión':'Accept quest');
+    click(card.title[i]);
+    assert(detail().includes(es?'✓ Activa':'✓ Active'),detail());
+    click(card.title[i]);
     assert(choices().some(b=>!b.disabled&&b.textContent.startsWith(es?'Seguir misión':'Track quest')));
   }
   for(const [key,entry] of Object.entries(C.rules.greenwoodReadings)){

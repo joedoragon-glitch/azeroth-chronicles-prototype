@@ -43,9 +43,13 @@ for (const language of ['en', 'es']) {
     button.click();
   };
   press(language === 'es' ? 'Misiones secundarias' : 'Side Quests');
-  press(Campaign.rules.questCards[q.id].title[language === 'es' ? 1 : 0]);
+  const card = Campaign.rules.questCards[q.id], i = Number(language === 'es');
+  const row = () => elements.get('modal-actions').children.find(b => b.textContent === card.title[i]);
+  assert(row().children.some(c => c.textContent.includes(card.story[i])));
   assert(!game.s.quests[q.id].active && !game.s.quests[q.id].paid);
-  press(language === 'es' ? 'Aceptar misión' : 'Accept quest');
+  press(card.title[i]);
+  assert(row().disabled && row().children.some(c => c.textContent.includes(i ? 'Recompensa recibida' : 'Reward received')));
+  assert(!elements.get('modal-actions').children.some(b => /Accept quest|Aceptar misión/.test(b.textContent)));
   const loaded = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   assert(loaded.s.quests[q.id].paid);
   assert(!loaded.accept(q.id) && !loaded.claim(q.id));

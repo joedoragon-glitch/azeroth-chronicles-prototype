@@ -51,7 +51,8 @@ for (const language of ['en', 'es']) {
     press(language === 'en' ? 'Side Quests' : 'Misiones secundarias');
     for (const q of rescues)
       assert(!buttons().some((b) => b.textContent.includes(q.name)));
-    assert.equal(mainRows().length, 0);
+    // A full secondary notice may mention a captive in its story. Match titles only.
+    assert(!buttons().some(b => rowsFromJournal.includes(b.textContent)));
     const side = game.questDefs().filter(q => !q.tutorial && q.kind !== 'rescue' && !q.requiresRescues);
     assert.equal(side.length, 19);
     const pending = side.filter(q => !game.s.quests[q.id].paid && !game.s.quests[q.id].closedByPeace);
