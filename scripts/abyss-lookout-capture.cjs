@@ -4,11 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const views = [
-  ['Overview', 825, 825],
-  ['Pass', 285, 325],
-  ['Falls', 528, 1150],
-  ['Hatchery', 1122, 676.5],
-  ['Aerie', 1360, 1080],
+  ['Overview', 1770, 1770],
+  ['Pass', 730, 730],
+  ['Falls', 1010, 1170],
+  ['Training', 1970, 510],
+  ['Hatchery', 2630, 650],
+  ['Works', 1370, 3110],
+  ['Bridge', 2150, 2150],
+  ['Aerie', 2960, 2520],
 ];
 
 async function capture() {
@@ -27,7 +30,7 @@ async function capture() {
       const entry = { x: g.hero.x, y: g.hero.y };
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      const platform = { cameraZoom: 2, cameraAnchor: () => ({ x: 840, y: 565 }) };
+      const platform = { cameraZoom: 2, cameraAnchor: () => ({ x: 975, y: 630 }) };
       const renderer = PrototypeRenderer.create({
         getGame: () => g, platform, canvas, ctx,
         chargePresentation: () => null, isPaused: () => false, getGuideRoute: () => null,
@@ -36,13 +39,13 @@ async function capture() {
       });
       window.renderLookout = ([name, x, y], save) => {
         const wide = name === 'Overview';
-        canvas.width = wide ? 4480 : 1680;
-        canvas.height = wide ? 2460 : 1000;
-        platform.cameraZoom = wide ? 2 : 1.65;
+        canvas.width = wide ? 5100 : 1950;
+        canvas.height = wide ? 2460 : 1100;
+        platform.cameraZoom = wide ? 1.12 : 1.34;
         platform.cameraAnchor = () => wide ? {
-          x: 2240 + 1.52 * (entry.x - entry.y - x + y),
-          y: 1250 + 0.54 * (entry.x + entry.y - x - y),
-        } : { x: 840, y: 565 };
+          x: 2550 + 0.8512 * (entry.x - entry.y - x + y),
+          y: 1170 + 0.3024 * (entry.x + entry.y - x - y),
+        } : { x: 975, y: 630 };
         if (!wide && g.blocked(x, y, 'abyss', 15)) throw Error('Blocked camera point ' + name);
         Object.assign(g.hero, wide ? entry : { x, y });
         const before = JSON.stringify(g.snapshot());
@@ -55,7 +58,7 @@ async function capture() {
     await page.waitForTimeout(800);
     for (const view of views) {
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R1-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-R2-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

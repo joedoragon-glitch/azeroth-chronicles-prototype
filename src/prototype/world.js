@@ -2208,33 +2208,67 @@
         }
         z.dungeonSpaceVersion=space.version;
       }
+      migrateLookout(z,space) {
+        const plan=R.dungeonArchitecture.abyss;
+        // Transfer progress by destination, never by a uniform scale across
+        // the new gorge. Keep nearby party members on the same rim.
+        const oldScale=z.dungeonSpaceVersion===1 ? 1 : 1.1;
+        const landmarks=[
+          [120,140,0,480],[400,430,-90,800],[740,570,690,1180],
+          [1122,676,983,1550],[748,1188,-944,1750],[949,1095,-710,2150],
+          [1320,1397,-915,2300],[1276,1221,411,2840],[1440,925,0,2750],
+        ];
+        const relocate=p=>{
+          const x=p.x*oldScale,y=p.y*oldScale;
+          const distance=([a,b])=>(a-x)**2+(b-y)**2;
+          const [a,b,u,v]=landmarks.reduce((best,l)=>distance(l)<distance(best)?l:best);
+          const origin=plan.world(u,v);
+          const offset={x:origin.x+x-a,y:origin.y+y-b};
+          return plan.contains(offset.x,offset.y,42)?offset:origin;
+        };
+        const move=(p,target)=>{
+          if(!p)return;
+          const {x,y}=target||relocate(p);
+          p.x=x;p.y=y;
+          delete p.path;delete p.pathTarget;delete p.idleWanderTarget;
+        };
+        const native=z.enemies.filter(e=>e.guard&&e.form==='normal'&&!e.summon&&
+          !e.reinforcement&&!e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+        for(const e of z.enemies){
+          const post=e.family==='abyss'&&e.type==='boss'?space.boss:
+            R.dungeonGuardFormations.abyss[native.indexOf(e)];
+          move(e,post);
+          e.home={x:e.x,y:e.y};
+        }
+        for(const n of z.npcs)move(n,n.kind==='cage'?space.captive:space[n.kind]);
+        z.props=z.props.filter(p=>!p.id?.startsWith('owner-occupied-light-abyss-'));
+        delete z.ownerOccupiedEnvironmentVersion;
+        for(const p of z.props){
+          const row=R.dungeonDecor.abyss[/^decor-(\d+)$/.exec(p.id)?.[1]];
+          move(p,row?{x:row[0],y:row[1]}:null);
+        }
+        for(const p of [...z.nodes,...z.buildings])move(p);
+        for(const p of this.s.loot||[])if(p.zone===z.id)move(p);
+        for(const [id,w] of Object.entries(this.s.pending||{})){
+          if((id===z.id||w.zone===z.id)&&w.base){
+            move(w.base,w.base.type==='boss'?space.boss:null);
+            w.base.home={x:w.base.x,y:w.base.y};
+          }
+        }
+        if(this.s.zone===z.id){
+          move(this.hero);
+          for(const [i,u] of this.activeParty().entries()){
+            const x=this.hero.x+35*(i%3-1),y=this.hero.y+40+35*Math.floor(i/3);
+            move(u,plan.contains(x,y,24)?{x,y}:this.hero);
+          }
+        }
+        z.dungeonSpaceVersion=space.version;
+      }
       dungeonSpaceLayout(z) {
         const space = R.dungeonSpace?.[z.id];
         if (!space || z.dungeonSpaceVersion === space.version) return;
         if(z.id==='citadel')return this.migrateCitadel(z,space);
-        // Existing objects keep their IDs, wounds, deaths and progression. Only
-        // spatial coordinates change; attack radii and encounter tuning do not.
-        const moved = new Set(),
-          move = (p) => {
-            if (!p || moved.has(p)) return;
-            moved.add(p);
-            p.x *= space.scale;
-            p.y *= space.scale;
-            if (p.home) move(p.home);
-            delete p.path;
-            delete p.pathTarget;
-          };
-        for (const p of [...z.enemies, ...z.npcs, ...z.props, ...z.nodes, ...z.buildings]) move(p);
-        for (const p of z.props) {
-          const index = /^decor-(\d+)$/.exec(p.id || '')?.[1],
-            row = index === undefined ? null : R.dungeonDecor[z.id]?.[Number(index)];
-          if (row) [p.x, p.y] = row;
-        }
-        for (const p of this.s.loot || []) if (p.zone === z.id) move(p);
-        for (const [id, pending] of Object.entries(this.s.pending || {}))
-          if (id === z.id && pending.base) move(pending.base);
-        if (this.s.zone === z.id) for (const p of [this.hero, ...this.activeParty()]) move(p);
-        z.dungeonSpaceVersion = space.version;
+        if(z.id==='abyss')return this.migrateLookout(z,space);
       }
       dungeonBossHome(id = this.s.zone) {
         return (

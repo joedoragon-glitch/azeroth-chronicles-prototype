@@ -33,10 +33,11 @@ for (const mode of ['normal', 'nightmare']) {
   // Check genuine landing points *inside* the functional wings; do not use
   // c.safe() to silently move an unsafe requested destination elsewhere.
   const destinations = [
-    // The two design checkpoints were authored on the old 1500-unit floor.
-    // Preserve their locations on the 1650-unit layout, including the half unit.
-    ['hatchery/flight-training wing', { x: 1122, y: 676.5 }],
-    ['feeding/service wing', { x: 748, y: 1188 }],
+    ["hatchery", {x: 2630, y: 650}],
+    ["feeding terraces", {x: 805, y: 2695}],
+    ["training", {x: 1970, y: 510}],
+    ["bridge", {x: 2150, y: 2150}],
+    ["launch", {x: 2750, y: 2750}],
     ['Eren', { x: cage.x, y: cage.y }],
     ['Abyss Dragon', { x: dragon.x, y: dragon.y }],
   ];

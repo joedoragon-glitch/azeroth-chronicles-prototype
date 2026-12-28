@@ -138,7 +138,7 @@
       const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
-      if(id==='citadel'&&!z.dungeonSpaceVersion)continue;
+      if ((id === 'citadel' && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== 2)) continue;
       const { index, props, shapes } = def;
       const ids = z.props.map((p) => p.id),
         live = new Set(ids);
@@ -211,6 +211,16 @@
       const { index, props, shapes } = def;
       const remaining = id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
+      // v5 ordered deltas reference the two lights on the old 1650 floor.
+      // Restore those IDs before validating order. The world migration then
+      // moves the existing decor and regenerates practical lights on the rims.
+      if(id==='abyss' && z.dungeonSpaceVersion!==2){
+        for(const key of remaining.keys())if(key.startsWith('owner-occupied-light-abyss-'))remaining.delete(key);
+        for(const [key,x,y] of [['1:2',590,715],['1:3',392,1221]]){
+          const id='owner-occupied-light-abyss-'+key;
+          remaining.set(id,json({id,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true}));
+        }
+      }
       for (const k of ref.removed) {
         check(typeof k === 'string' && !seen.has(k));
         seen.add(k);

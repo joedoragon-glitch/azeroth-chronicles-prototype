@@ -523,7 +523,7 @@
 
   // Abyss Bastion, Lookout Mountain study. Coordinates in this painter use
   // unzoomed projected pixels. The engine's floor and gaps own traversal.
-  function drawLookout(c, plan, iso, floorPath) {
+  function drawLookout(c, plan) {
     let seed = 1060;
     const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
     const pick = colors => colors[Math.floor(rand()*colors.length)];
@@ -547,10 +547,6 @@
       colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
       return g;
     }
-    function at(x,y,h=0) {
-      const p=iso(x,y);
-      return [p.x,p.y-h];
-    }
     function timber(a,b,w=6) {
       stroke([a,b],ink,w+2);
       stroke([a,b],'#926044',w);
@@ -573,61 +569,6 @@
         }
       }
     }
-    // Successive ridges fade into the humid valley. The outer margins
-    // converge on the same mist color as the surrounding camera field.
-    c.fillStyle=wash(-275,960,['#b8d4ce','#ffe2ad','#afcbc1','#779f98','#476e70']);
-    c.fillRect(-1600,-480,3200,1900);
-    for(let i=0;i<6;i++){
-      const points=[];
-      for(let x=-1600;x<=1600;x+=8){
-        const y=-130+i*128+Math.sin(x/185+i*4)*60+Math.cos(x/67+i*2)*16+rand()*9;
-        points.push([x,y]);
-      }
-      poly([...points,[1600,1500],[-1600,1500]],wash(-145+i*128,100+i*128,
-        [ ['#96aead','#77989a','#66878a','#486d73','#355962','#2e5059'][i],'#a5c2b6']));
-      for(const [x,y] of points) dot(x,y+3,6+rand()*8,rand()*6+3,'#344f561f');
-    }
-    for(let i=0;i<95;i++){
-      const x=rand()*3000-1500,y=rand()*1000-170;
-      for(let j=0;j<8;j++) dot(x+rand()*170,y+rand()*14,22+rand()*75,2+rand()*8,'#fff5df14');
-    }
-    // Wooded slopes and two distant headlands frame the valley.
-    for(const side of [-1,1]){
-      for(let x=1450;x>840;x-=15){
-        const y=230+(1450-x)*.39+42*Math.sin(x*.013+side);
-        c.fillStyle='#325653';
-        c.fillRect(side*x-12,y,24,910);
-        for(let j=0;j<8;j++){
-          const v=y+j*62+rand()*28;
-          dot(side*x,v,23,38,pick(['#456754','#355959','#567455']));
-          dot(side*x,v-20,18,20,'#879a6e66');
-        }
-      }
-    }
-    c.fillStyle=wash(370,840,['#7ba19900','#aec6b8']);
-    c.fillRect(-1600,370,3200,1000);
-    // Broken sandstone courses. Longer courses at the cap, dark undercuts
-    // and a shale foot keep the sheer faces distinct from the walking plane.
-    function crag(x,y,w,h,grass=true) {
-      const t=y-h, lean=rand()*10-5;
-      poly([[x,t],[x+w,t],[x+w*.9,y],[x+w*.34,y+8],[x-2,y-6]],'#463a3b');
-      let z=t;
-      while(z<y-3){
-        const l=x+rand()*7-4+lean*(z-t)/h, r=x+w+rand()*6-3;
-        const d=Math.min(y-z,9+rand()*25), k=Math.min(d*.34,6), v=l+(r-l)*(.34+rand()*.36);
-        poly([[l,z],[r,z-3],[r-3,z+d-2],[v,z+d+2],[l,z+d-1]],pick(['#856453','#98755f','#70554d','#a27a5e']));
-        poly([[v,z+k],[r,z-3],[r-3,z+d-2],[v-4,z+d+1]],'#392d365e');
-        stroke([[l,z+1],[v,z+k],[r,z-2]],'#d4a67a',1.4);
-        stroke([[l+4,z+4],[v-5,z+k+3]],'#e9bc8c55');
-        if(rand()<.64) stroke([[v-9,z+k],[v-13,z+d*.54],[v-9,z+d]],'#503f3b88');
-        z+=d;
-      }
-      poly([[x-4,t],[x+w*.3,t-9],[x+w+4,t-4],[x+w-2,t+4],[x+w*.45,t+7],[x,t+5]],grass?'#697343':'#b18a68');
-      if(grass){
-        for(let i=0;i<10;i++) dot(x+rand()*w,t+rand()*9-6,rand()*9+2,2+rand()*3,pick(['#394f38','#859052','#adb068']));
-        if(rand()<.6)grove(x+w*.5,t,9+rand()*16);
-      }
-    }
     function falls(x,y,h,w) {
       dot(x,y,w*1.7,13,'#456e68');
       for(let j=0;j<24;j++){
@@ -636,142 +577,244 @@
         dot(u+rand()*w-w/2,y-rand()*9,4+rand()*8,2+rand()*5,'#dcf5e9aa');
       }
     }
-    // Back rim. Leave the broad eastern sky open beyond the takeoff deck.
-    for(let x=-880;x<840;x+=34){
-      const y=x<-453 ? 491+(x+886)*-.355 : 60+Math.abs(x+17)*.355;
-      crag(x,y+46,54,100+rand()*72+45*Math.cos(x/51));
-      if(rand()<.72)grove(x,y+6,12+rand()*19);
-    }
-    crag(-756,419,84,155);
-    crag(-699,413,68,142);
-    crag(-674,413,59,161);
-    dot(-697,270,32,6,'#75a299');
-    falls(-694,439,169,36);
-    // A continuous cliff beneath each exposed edge, including the recess
-    // between the feed terrace and the lower end of the royal aerie.
-    // Recessed strata join the projecting buttresses into a single mass.
-    for(let x=-870;x<870;x+=23){
-      const y=455+Math.abs(x)*.12;
-      const foot=x+Math.sin(x/48)*46;
-      poly([[x,y],[x+34,y],[foot+42,1130],[foot-12,1130]],pick(['#584744','#715447','#594642','#765b4d']));
-    }
-    const faces=[];
-    for(const {bounds:[a,b,d,e]} of plan.walkable){
-      for(let i=a;i<b;i+=51)faces.push(at(i,e));
-      for(let i=d;i<e;i+=51)faces.push(at(b,i));
-    }
-    faces.sort((a,b)=>a[1]-b[1]);
-    for(const [x,y] of faces) {
-      const depth=255+Math.sin(x/80)*52+rand()*83;
-      crag(x-26,y+depth-5,67,depth,false);
-      if(rand()<.36)grove(x,y+75+rand()*80,9+rand()*14);
-    }
-    // Break the regular floor silhouette with narrower outcrops below
-    // the lip. Leave the cascade and the projected launch beams clear.
-    for (const [x,y,w,h] of [
-      [-903,502,66,148],[-947,548,71,189],[-870,535,75,166],[-833,527,63,209],
-      [-791,568,48,131],[-581,614,54,161],[-546,652,88,156],[-469,668,60,133],
-      [-397,674,52,195],[-352,721,89,186],[-168,791,76,125],[-108,814,50,121],
-      [70,811,54,207],[119,802,56,160],[184,772,66,165],
-      [690,604,74,155],[750,570,63,219],[797,528,104,203],[880,494,63,177],
-      [857,447,50,123],[885,423,35,132]
-    ]) crag(x,y+h,w,h);
-    for(let i=0;i<175;i++){
-      const x=rand()*1680-840,y=900-Math.abs(x)*.33+rand()*128;
-      grove(x,y,8+rand()*21);
-    }
-    falls(-672,1110,556,28);
-    c.fillStyle=wash(575,1030,['#91b8af00','#8cb1ab66','#a5c2b6']);
-    c.fillRect(-1600,575,3200,660);
-    // Terrain follows the exact navigation footprint.
-    c.save();
-    floorPath(c,({x,y})=>iso(x,y),'abyss',1650);
-    c.clip();
-    c.fillStyle='#8b8958';c.fillRect(-1000,0,2000,900);
-    for(let i=0;i<1600;i++){
-      const x=rand()*1900-950, y=rand()*870;
-      dot(x,y,rand()*64,rand()*19,pick(['#b9ad6730','#454e3433','#627d462e','#cf9a5720']));
-    }
-    for(const [x,y,w,h] of [[-500,484,310,110],[688,402,235,100],[10,115,150,78],[105,718,262,93]]){
-      c.save();c.translate(x,y);c.scale(w,h);
-      const halo=c.createRadialGradient(0,0,0,0,0,1);
-      halo.addColorStop(0,x<0?'#4b7639db':'#614738ce');halo.addColorStop(1,'#71543c00');
-      c.fillStyle=halo;c.fillRect(-1,-1,2,2);c.restore();
-    }
-    function trail(points,width) {
-      c.lineJoin='round';c.lineCap='round';
-      stroke(points,'#70533544',width+10);
-      stroke(points,'#c2a47777',width+4);
-      stroke(points,'#aa8961',width);
-      stroke(points,'#cbab7677',width*.61);
-    }
-    trail([[-20,52],[-1,145],[18,226],[18,323],[33,384],[-165,453],[-261,555],[-175,625],[15,686],[167,662],[348,601],[474,651]],43);
-    trail([[114,339],[258,354],[389,437],[549,498],[487,588],[349,600]],32);
-    trail([[-170,457],[-359,432],[-468,497],[-600,514],[-526,564],[-273,581]],25);
-    trail([[507,482],[649,409],[713,414]],21);
-    for(let i=0;i<9500;i++){
-      const x=rand()*1880-940,y=rand()*830;
-      dot(x,y,rand()*4+.4,rand()*1.5+.2,pick(['#473c303b','#f6d79760','#fbdb913d','#4036342f']));
-      if(i%8===0)stroke([[x-2,y-3],[x,y],[x+2,y-5]],'#4a5b3999',1.4);
-    }
-    const creek=[[-694,417],[-669,448],[-715,470],[-729,505],[-669,528],[-673,580]];
-    stroke(creek,'#485f4b',36);stroke(creek,'#74aba0',29);stroke(creek,'#437b7a',21);
-    for(let i=0;i<60;i++)dot(-704+rand()*50,463+rand()*28,rand()*7,1,'#bddcc480');
-    function deck(x,y,w,d) {
-      const pts=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>at(a,b));
-      poly(pts,'#6b4535',ink);
-      for(let u=0;u<w;u+=12){
-        const v=Math.min(u+11,w);
-        poly([at(x+u,y),at(x+v,y),at(x+v,y+d),at(x+u,y+d)],pick(['#ae7952','#bd8b5d','#996544']));
-        stroke([at(x+u,y),at(x+u,y+d)],'#ebbe8177');
+    const xy=([u,v])=>[u*1.52,v*.54];
+    const [rim,basin]=plan.contours.map(r=>r.map(xy));
+    const move=(points,dx,dy)=>points.map(([x,y])=>[x+dx,y+dy]);
+    const route=(points,color,w)=>stroke(points.map(xy),color,w);
+    c.lineJoin='round';
+    c.lineCap='round';
+    // Long wooded ridges continue behind the playable rim.
+    c.fillStyle=wash(-280,1910,['#bcd5ce','#f4dfb1','#789696','#567979','#324e50']);
+    c.fillRect(-2800,-600,5600,3200);
+    for(let j=0;j<6;j++){
+      const layer=[];
+      for(let x=-2800;x<=2800;x+=10){
+        const y=-124+j*124+50*Math.cos(x/167+j*2)+28*Math.sin(x/63)+rand()*9;
+        layer.push([x,y]);
       }
-      stroke([...pts,pts[0]],'#533b30',2);
+      poly([...layer,[2800,2600],[-2800,2600]],wash(j*124-159,j*124+115,
+        [['#9eb8b2','#809c9e','#67878a','#56767a','#466865','#284d48'][j],'#a3b5a0']));
     }
-    for(let i=0;i<140;i++){
-      const x=-729+rand()*61,y=448+rand()*78;
-      if(x<-718||x>-684)dot(x,y,rand()*4+1,2,pick(['#858455','#88816a','#b5ad86']));
+    // Vary the bedding planes across each face rather than stacking blocks.
+    function face(edge,height,shade=0){
+      const bands=Math.ceil(height/30);
+      let prev=edge;
+      for(let i=1;i<=bands;i++){
+        const next=edge.map(([x,y],k)=>[x+Math.sin(i*.8+k)*9,y+height*i/bands+rand()*8]);
+        poly([...prev,...next.slice().reverse()],pick(['#9a7559','#ba8963','#856049','#926e59','#ad805d']));
+        for(let j=1;j<prev.length;j++){
+          const [a,b]=prev[j-1],[d,e]=prev[j],n=Math.ceil(Math.abs(a-d)/65);
+          for(let k=0;k<n;k++){
+            const t=(k+rand()*.6)/n,x=a+(d-a)*t,y=b+(e-b)*t;
+            stroke([[x,y+2],[x-5,y+12],[x+1,y+27]],'#37263061',2);
+            if(rand()<.6)stroke([[x+3,y+7],[x+31,y+7+(e-b)*28/((Math.abs(d-a)<28)?1000:d-a)]],'#f9cf9670',1.6);
+          }
+        }
+        stroke(prev,'#4d3930',3);
+        stroke(move(prev,0,3),'#e5b57a',2);
+        prev=next;
+      }
+      poly([...edge,...prev.reverse()],wash(edge[0][1],edge[0][1]+height,
+        [shade?'#362c3866':'#41323a14','#2c242e50','#152f36cd']));
     }
-    deck(255,313,240,212);
-    deck(671,600,206,157);
-    deck(470,1285,217,144);
-    // Concentric marks for rider exercises.
-    for(const r of [91,79,24]){
-      c.strokeStyle='#f6d89a99';c.lineWidth=2.4;c.beginPath();c.ellipse(285,399,r,r*.355,0,0,Math.PI*2);c.stroke();
+    function forest(x,y,w,h,n,scale){
+      for(let i=0;i<n;i++){
+        const u=x+rand()*w,v=y+h*i/n;
+        const r=(14+rand()*24)*scale;
+        const tone=pick(['#47613d','#526c41','#385948','#77733b','#3d5d40','#99592f']);
+        dot(u,v,r*1.12,r,'#203f37');
+        for(let j=0;j<9;j++){
+          const a=u+(rand()-.5)*r*1.67,b=v-rand()*r;
+          dot(a,b,r*.43,r*.45,tone);
+          dot(a-3,b-r*.23,r*.29,r*.18,'#dfcf625e');
+        }
+      }
     }
+    // Downstream walls frame the water instead of ending at a floating edge.
+    for(const s of [-1,1]){
+      for(let i=0;i<3;i++){
+        const x=s*(2450-i*420), y=520+i*320;
+        face([[x-590,y+95],[x-271,y+45],[x-158,y+51],[x+70,y-18],[x+360,y+57],[x+615,y+139]],560,true);
+        forest(x-630,y-165,1270,246,430,1.35);
+      }
+    }
+    c.fillStyle=wash(260,1440,['#334a4300','#34534ec9','#304e43']);
+    c.fillRect(-2800,260,5600,2300);
+    forest(-2670,830,5340,1500,4000,1.2);
+    // The far rim, including the escarpment above the two branches.
+    for(let i=0;i<rim.length;i++){
+      const [x,y]=rim[i],[X,Y]=rim[(i+1)%rim.length];
+      if(X<x || i>23)continue;
+      const n=Math.ceil(Math.hypot(X-x,Y-y)/50);
+      for(let j=0;j<=n;j++){
+        const a=x+(X-x)*j/n,b=y+(Y-y)*j/n;
+        const h=90+rand()*85+48*Math.sin(a/105);
+        face([[a-65,b-h],[a-24,b-h-9],[a+56,b-h+5]],h+38,true);
+        forest(a-54,b-h-45,96,52,12,.93);
+      }
+    }
+    // Exposed foreground and hanging sides of the gorge.
+    function escarpment(edge,h){
+      for(let j=1;j<edge.length;j++){
+        const a=edge[j-1],b=edge[j];
+        const dx=b[0]-a[0],dy=b[1]-a[1];
+        const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/68));
+        const points=Array.from({length:n+1},(_,i)=>[a[0]+dx*i/n,a[1]+dy*i/n+(i&&i<n?rand()*9:0)]);
+        face(points,h,j%3===0);
+        for(let i=0;i<n;i++){
+          const [x,y]=points[i];
+          if(rand()<.64)forest(x-22,y+h*.65+rand()*72,63,43,5,.76);
+        }
+      }
+    }
+    // The bridge itself is excluded from every vertical rock face.
+    const left=rim.slice(46).concat([rim[0]]);
+    // Recessed valley-side strata under the two spurs.
+    face([[-1960,1000],[-1600,1020],[-1350,1200],[-1150,1290],[-900,1280]],655,true);
+    face([[-110,1580],[270,1470],[728,1520],[1010,1500],[1180,1410]],648,true);
+    escarpment(left,590);
+    escarpment(rim.slice(22,46),560);
+    escarpment(basin.slice(1).concat([basin[0]]),462);
+    const water=[[0,1804],[-51,1890],[0,2015],[-50,2280],[-170,2410],[-365,2490],
+      [-460,2685],[-453,2980],[-642,3380],[-1030,3670],[-1210,4010],[-1580,4700]];
+    route(water,'#475b47',172); route(water,'#828365',130);
+    route(water,'#91bb9f',99); route(water,'#357676',86);
+    route(water,'#275d69',56);
+    for(let j=1;j<water.length;j++){
+      const [a,b]=xy(water[j-1]),[d,e]=xy(water[j]);
+      for(let k=0;k<35;k++){
+        const t=rand(), x=a+(d-a)*t,y=b+(e-b)*t;
+        dot(x+rand()*70-35,y,4+rand()*10,1.8,'#ceecd970');
+        for(const side of [-1,1]){
+          const u=x+side*(83+rand()*95);
+          dot(u,y,28,18,'#344f42');
+          dot(u,y-7,18,13,pick(['#65854c','#567751','#8f8b48']));
+        }
+      }
+    }
+    // River disappears into mist beyond the ledges.
+    c.fillStyle=wash(1400,2240,['#a3c2ba00','#a3c2ba44','#a3c2baee']);
+    c.fillRect(-2800,1400,5600,1200);
+    for(let i=0;i<125;i++){
+      const a=rand()*Math.PI*2,x=Math.sin(a)*166,y=953+Math.cos(a)*55;
+      if(y>985&&Math.abs(x)<80)continue;
+      const r=10+rand()*32;
+      dot(x,y,r,r*.53,'#4c5140');
+      dot(x,y-6,r*.86,r*.4,pick(['#8f8465','#777454','#617345']));
+    }
+    for(let j=0;j<34;j++)dot(rand()*190-95,940+rand()*35,41+rand()*18,19,'#45847e');
+    dot(0,959,110,34,'#387d7d');
+    // Continuous grass, scree, and worn trails clipped to the collision rings.
+    c.save();c.beginPath();
+    for(const loop of [rim,basin]){
+      loop.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+    }
+    c.clip('evenodd');
+    c.fillStyle=wash(165,1750,['#839153','#a7995c','#839053','#a17e56']);
+    c.fillRect(-2200,0,4400,2000);
+    for(let i=0;i<5800;i++){
+      dot(rand()*4200-2100,rand()*1800,12+rand()*88,4+rand()*26,
+        pick(['#4e613638','#72753f47','#f1c97933','#694e3825','#43603940']));
+    }
+    for(const loop of [rim,basin]){
+      stroke([...loop,loop[0]],'#364d3955',78);
+      stroke([...loop,loop[0]],'#c7ab7955',33);
+      stroke([...loop,loop[0]],'#edd098aa',7);
+    }
+    const roads=[
+      [[0,390],[-35,623],[12,800],[-379,940],[-590,1120],[-861,1365],[-902,1580],[-973,1820],[-855,2080],[-921,2325],[-997,2360]],
+      [[12,800],[389,929],[706,1160],[900,1300],[983,1530],[911,1806],[711,1964],[533,2150],[632,2310],[486,2560],[410,2790]],
+      [[-856,2110],[-487,2150],[321,2150],[533,2150]],
+      [[414,2790],[196,2780],[0,2740]],
+      [[975,1550],[1156,1630]],
+      [[-920,1647],[-1117,1770],[-1170,1790]]
+    ];
+    for(const road of roads)route(road,'#64463766',78);
+    for(const road of roads)route(road,'#bb935e',66);
+    for(const road of roads)route(road,'#d3b47b88',40);
+    for(let i=0;i<23000;i++){
+      const x=rand()*4200-2100,y=rand()*1840;
+      dot(x,y,rand()*6+.5,rand()*2+.4,pick(['#523a323b','#f8d58c55','#3739274d']));
+      if(i%5===0)stroke([[x-4,y-5],[x,y],[x+3,y-7]],'#455b38a9',1.5);
+    }
+    // Eroded lips and pockets of brush where the road skirts the drop.
+    for(const ring of [rim,basin]) {
+      for(let k=0;k<ring.length;k++){
+        const [a,b]=ring[k],[x,y]=ring[(k+1)%ring.length];
+        if(Math.abs(x-a)>900)continue;
+        for(let j=0;j<72;j++){
+          const t=rand(),u=a+(x-a)*t+rand()*56-28,v=b+(y-b)*t+rand()*29-14;
+          dot(u,v,rand()*7+1,rand()*3+1,pick(['#56443588','#ceae77','#7c7243','#606938']));
+          if(rand()<.36)stroke([[u-4,v-7],[u,v],[u+3,v-6]],'#526034',2);
+        }
+      }
+    }
+    // The spring feeding the plunge pool.
+    const run=[[123,525],[101,633],[100,776],[98,842],[106,928],[65,994],[22,1030],[0,1160]];
+    route(run,'#49654f',61);route(run,'#83b6a2',47);route(run,'#418985',34);
+    for(let j=0;j<13;j++)timber([95+j*10,394],[96+j*10,474],9);
+    for(const y of [394,474])timber([92,y],[220,y],5);
+    for(let j=0;j<42;j++){
+      const a=rand()*Math.PI*2,x=184+Math.sin(a)*46,y=292+Math.cos(a)*23;
+      if(y>300&&x<199)continue;
+      dot(x,y,15,9,'#435040');dot(x,y-6,12,6,'#9a8a64');
+    }
+    dot(183,291,38,20,'#68a59b');
+    grove(216,285,28);
+    for(let i=0;i<44;i++)dot(178+rand()*49-25,293+rand()*10,rand()*9,1,'#d4e6bd99');
     c.restore();
-    function cave(x,y,w,h) {
-      for(let i=-3;i<=3;i++) crag(x+i*w*.19-w*.14,y-5,w*.31,h+rand()*23);
-      const mouth=[[x-w*.5,y],[x-w*.44,y-h*.5],[x-w*.27,y-h*.67],[x+w*.13,y-h*.76],[x+w*.39,y-h*.54],[x+w*.5,y]];
-      stroke(mouth,'#c1956b',10);
-      poly(mouth,wash(y-h*.6,y,['#241f28','#443335','#8b6945']));
-      stroke(mouth,'#453132',5);
-      for(const s of [-1,1]){
-        const a=x+s*w*.38;
-        timber([a,y],[a,y-h*.48],9);
-        timber([a,y-h*.24],[a-s*24,y-h*.49]);
-        dot(a,y-h*.32,9,12,'#ffab443d');dot(a,y-h*.32,3,6,'#ffdd85');
+    falls(0,954,334,60);
+    for(const side of [-1,1]){
+      for(let j=0;j<4;j++){
+        const x=side*(148+j*95),y=686+j*42;
+        forest(x-36,y,72,18,7,.55);
+        for(let v=0;v<7;v++){
+          const u=x+rand()*51-25;
+          stroke([[u,y],[u-5,y+17],[u-8,y+27+rand()*46]],'#4a613b',3);
+        }
       }
-      timber([x-w*.43,y-h*.48],[x+w*.43,y-h*.48],10);
     }
-    cave(-19,65,155,145);
-    // A deeper asymmetric overhang sets the hatchery apart from the pass.
-    cave(718,411,241,174);
-    for(const [x,y,w,h] of [[559,408,58,102],[583,408,42,48],[817,423,60,137],[801,410,37,67],[782,328,48,28],[620,321,89,23]]){
-      crag(x,y,w,h);
+    for(let i=0;i<36;i++){
+      const x=rand()*490-245;
+      if(Math.abs(x)>60)grove(x,967+rand()*39,13+rand()*15);
     }
-    for(let i=0;i<12;i++){
-      const x=619+i*16;
-      poly([[x,302],[x+16,301],[x+8,310+rand()*20]],'#725348');
+    for(let j=0;j<110;j++)dot((rand()-.5)*177,955-rand()*43,rand()*21,rand()*12,'#edffef59');
+    // Suspension crossing between the high rims.
+    function bridge(x,end,y,width){
+      // Anchored suspension cables, with hangers ending at the deck.
+      for(const a of [x+22,end-22]){
+        timber([a,y],[a,y-144],14);
+        timber([a-39,y-1],[a,y-75],8);
+        timber([a+39,y-1],[a,y-75],8);
+        timber([a-15,y-140],[a+15,y-140],9);
+        stroke([[a,y-136],[a+(a<0?-106:106),y+5]],ink,4);
+      }
+      const cable=[];
+      for(let i=0;i<=24;i++){
+        const a=x+22+(end-x-44)*i/24,b=y-39-97*((i-12)/12)**2;
+        cable.push([a,b]);stroke([[a,b],[a,y]],ink,2.7);
+      }
+      stroke(cable,ink,6);stroke(cable,'#c39664',2);
+      for(let a=x;a<end-20;a+=74) {
+        timber([a,y+width],[a+37,y+width+24],5);
+        timber([a+37,y+width+24],[a+74,y+width],5);
+      }
+      timber([x+30,y+width+24],[end-15,y+width+24],7);
+      for(let a=x;a<end;a+=12){
+        c.fillStyle=pick(['#ba8553','#ad784a','#c49660','#986643']);c.fillRect(a,y,12,width);
+        stroke([[a,y],[a,y+width]],'#49332d',1.6);
+        stroke([[a+2,y],[a+2,y+width]],'#efc185',1);
+      }
+      for(const b of [y,y+width]){
+        timber([x,b],[end,b],9);
+        for(let a=x;a<end;a+=99){
+          const next=Math.min(end,a+99);
+          timber([a,b+5],[a,b-34],7);
+          stroke([[a,b-29],[(a+next)/2,b-19],[next,b-29]],ink,3);
+        }
+      }
     }
-    // Sheltered stone lip and a warm sand bed for the two egg groups.
-    dot(643,440,108,35,'#54382255');
-    dot(643,437,104,32,'#c8986066');
-    for(let j=0;j<19;j++){
-      const a=Math.PI*j/18;
-      dot(643+Math.cos(a)*108,438+Math.sin(a)*33,8,5,'#574333');
-      dot(643+Math.cos(a)*108,436+Math.sin(a)*33,7,4,'#ae916e');
-    }
-    // Open-front mountain sheds sit behind the work floors.
+    bridge(-774,480,1107,108);
     function shed(x,y,w,h,side,roof,job) {
       // Rear wall, exposed knee braces and a half-open gable.
       const p=(u,v,z=0)=>[x+side*(u-v),y+.355*(u+v)-z];
@@ -823,85 +866,95 @@
       poly([p(w,14,h),p(w,39,h),p(w,39,19),p(w,27,11),p(w,14,19)],'#654367','#e3b66b');
       dot(...p(w,26,h-15),4,4,'#f6d27c');
     }
-    const sheds = [
-      [-194,94,154,63,-1,'#a05336','harness'],
-      [219,113,169,74,1,'#675054','planning'],
-      [-494,329,140,61,-1,'#94543a','feed']
-    ];
-    // Low footings join shed thresholds to the sloping rear rim.
-    for(const site of sheds){
-      shed(...site);
-      const [x,y,w,,side]=site;
-      const a=[x-side*74,y+26],b=[x+side*(w-74),y+.355*(w+74)],d=[x+side*w,y+.355*w];
-      for(const [p,q] of [[a,b],[b,d]]){
-        poly([p,q,[q[0],q[1]+9],[p[0],p[1]+9]],'#786153',ink);
-        stroke([p,q],'#be9c72',2);
+    function hollow(x,y,w,h){
+      const cap=[];
+      for(let j=-7;j<=7;j++)cap.push([x+w*j/14,y-h-21*Math.cos(j*.29)-rand()*14]);
+      face(cap,h+40,true);
+      const arc=[[x-w*.41,y],[x-w*.36,y-h*.55],[x-w*.23,y-h*.82],[x+w*.06,y-h*.87],[x+w*.29,y-h*.75],[x+w*.4,y-h*.38],[x+w*.41,y]];
+      stroke(arc,'#cb9762',16);stroke(arc,'#4a322c',9);
+      poly(arc,wash(y-h*.75,y,['#181a22','#33292b','#6b4936']));
+      forest(x-w/2,y-h-84,w,47,32,.81);
+      for(const sign of [-1,1]){
+        const u=x+sign*w*.3;
+        timber([u,y+4],[u,y-.57*h],10);
+        timber([u,y-.28*h],[u-sign*35,y-.57*h]);
+        dot(u,y-37,19,24,'#ffc05135');dot(u,y-37,5,9,'#ffd577');
+      }
+      timber([x-w*.36,y-.57*h],[x+w*.36,y-.57*h],13);
+    }
+    hollow(0,208,326,152);
+    shed(-345,300,221,84,-1,'#974e36','harness');
+    shed(354,289,204,81,1,'#525565','planning');
+    shed(-1620,790,194,75,-1,'#8f5434','feed');
+    shed(-1640,1136,198,78,-1,'#56636a','harness');
+    // Protected breeding chamber, open toward the observer.
+    hollow(1812,904,367,211);
+    dot(1826,906,128,39,'#b28658');
+    for(let j=0;j<24;j++){
+      const a=j*Math.PI/23,x=1826+129*Math.cos(a),y=898+42*Math.sin(a);
+      dot(x,y,11,7,'#4b3a36');dot(x,y-4,11,6,'#d0b586');
+    }
+    // A low workshop hearth and stacked timber beside the prisoner.
+    for(let i=0;i<5;i++)timber([-1582,1260-i*6],[-1500,1288-i*6],6);
+    dot(-1530,1320,31,12,'#594435');
+    for(let i=0;i<12;i++)dot(-1530+27*Math.sin(i*.524),1318+9*Math.cos(i*.524),7,5,'#a79177');
+    for(let i=0;i<9;i++)dot(-1543+rand()*25,1316-rand()*11,6,9,pick(['#e87331','#ffd571']));
+    // The royal roost faces the unfinished cantilever, with enough
+    // open rock in front for the dragon to unfold both wings.
+    hollow(865,1451,417,191);
+    for(const x of [729,995]){
+      poly([[x-17,1337],[x+17,1337],[x+17,1419],[x,1437],[x-17,1419]],'#65385f','#daa954');
+      poly([[x,1350],[x+10,1378],[x,1396],[x-10,1378]],'#ebbb66');
+    }
+    for(const [x,y,r] of [[1060,653,164],[625,1540,204]]){
+      dot(x,y,r,r*.34,'#9f754544');
+      for(const k of [1,.89]){
+        c.strokeStyle='#ebcb93ae';c.lineWidth=3;c.beginPath();c.ellipse(x,y,r*k,r*.34*k,0,0,Math.PI*2);c.stroke();
       }
     }
-    // Rock ribs occupy only the solid spans between authored openings.
-    for(const p of plan.partitions){
-      const along=p.axis==='x',end=along?p.x2:p.y2;
-      let start=along?p.x1:p.y1;
-      for(const [lo,hi] of [...p.gaps,[end,end]]){
-        const point=t=>along?at(t,p.y1):at(p.x1,t);
-        const hull=along?[point(start),point(lo),at(lo,p.y2),at(start,p.y2)]:
-          [point(start),point(lo),at(p.x2,lo),at(p.x2,start)];
-        poly(hull,'#574538',ink);
-        for(let t=start;t<lo;t+=26){
-          const [u,v]=along?at(t+10,p.y1+30):at(p.x1+30,t+10);
-          crag(u-18,v+8,35,22+rand()*25,false);
-        }
-        start=hi;
+    // Two low stacks of cut lumber beside the unfinished launch.
+    for(let k=0;k<2;k++){
+      for(let j=0;j<6;j++){
+        const x=182+k*97,y=1487-j*5;
+        timber([x,y],[x+80,y-28],5);
       }
     }
-    // Wind-scoured nesting ledge beneath Veyrith.
-    dot(42,677,127,48,'#5a3a3077');
-    dot(42,677,117,40,'#b1855d88');
-    for(let j=0;j<42;j++){
-      const a=j*Math.PI/21;
-      if(Math.abs(Math.sin(a))<.29)continue;
-      const x=42+Math.cos(a)*123,y=677+Math.sin(a)*44;
-      dot(x,y,10,5,'#574538'); dot(x,y-2,9,4,'#b19773');
+    for(let y=1426;y<1546;y+=30){
+      timber([-177,y+84],[-358,y],10);timber([-358,y],[98,y],12);
     }
-    // A strand of royal pennants leaves the launch approach clear.
-    const top=[-53,635], right=[65,604];
-    for(const [x,y] of [top,right]){
-      timber([x,y],[x,y-42],5);
-      dot(x,y-43,4,4,'#dec184');
+    for(let x=-178;x<120;x+=14){
+      c.fillStyle=pick(['#b88050','#c39258','#a8754a']);c.fillRect(x,1422,14,122);
+      stroke([[x,1422],[x,1544]],ink,2);
     }
-    for(let j=0;j<8;j++){
-      const x=top[0]+j*14.75,y=top[1]-40-j*3.875+Math.sin(j*Math.PI/8)*8;
-      poly([[x,y],[x+15,y-4],[x+10,y+5],[x+7,y+10]],j%2?'#643d62':'#865279','#d5ab60');
+    for(const y of [1423,1544])timber([-180,y],[122,y],8);
+    timber([-146,1423],[-146,1236],15);timber([-290,1277],[-112,1277],11);
+    timber([-146,1341],[-219,1277],9);
+    stroke([[-145,1243],[-290,1277],[-290,1367]],ink,3);
+    dot(-290,1368,8,8,ink);
+    poly([[-145,1236],[-206,1221],[-255,1230],[-211,1240],[-145,1261]],'#784768','#e2ad61');
+    // Irregular tree line follows the ridge rather than lining every road.
+    for(const [j,p] of rim.entries()){
+      if(j===0||j>23||j===16||j===14||j===11||Math.abs(p[0])<212||j===13||j===15||j===18||j===6||j===5)continue;
+      for(let i=0;i<6;i++)grove(p[0]+rand()*100-50,p[1]-rand()*34,16+rand()*28);
     }
-    // The marshalling apron ends at the precipice. Project only open
-    // joists past the lip so the unfinished bay offers no false path.
-    for(const y of [867,925,983,1041]){
-      const a=at(1515,y), b=at(1658,y);
-      timber([a[0],a[1]+72],b,9);
-      timber(a,b,10);
-      timber([b[0],b[1]+9],[b[0],b[1]-15],6);
+    for(const [x,y] of [[-1220,819],[-1050,752],[-920,984],[-1832,1070],[-1640,1410],
+      [1270,1060],[1510,981],[1232,1300],[634,149],[1718,690],[295,1614],[-954,1263]]){
+      for(let i=0;i<5;i++)grove(x+rand()*90,y+rand()*36,14+rand()*19);
     }
-    deck(1375,859,154,190);
-    for(const y of [862,1049]){
-      const a=at(1392,y),b=at(1520,y);
-      for(const p of [a,b])timber(p,[p[0],p[1]-45],7);
-      stroke([[a[0],a[1]-37],[(a[0]+b[0])/2,(a[1]+b[1])/2-7],[b[0],b[1]-37]],'#543c30',2);
-    }
-    // Wind pennant and lifting tackle.
-    const [u,v]=at(1510,865);
-    timber([u,v],[u,v-122],9);timber([u-20,v-97],[u+76,v-97]);
-    timber([u,v-62],[u+46,v-97]);
-    stroke([[u,v-116],[u+76,v-97],[u+76,v-49]],ink,2);
-    dot(u+76,v-49,5,5,ink);
-    poly([[u,v-122],[u+28,v-127],[u+66,v-118],[u+31,v-116],[u,v-108]],'#754878','#edc786');
-    // Blend the far edges into the surrounding haze at wide zoom.
+    // Shade the bases of the near cliffs with receding forest.
+    forest(-1970,1580,810,320,220,1.18);
+    forest(-150,1870,1220,260,220,1.06);
+    c.fillStyle=wash(1750,2110,['#9db5b000','#a5c2b6cb']);
+    c.fillRect(-2700,1750,5400,640);
     for(const side of [-1,1]){
-      const fade=c.createLinearGradient(side*1130,0,side*1580,0);
+      const fade=c.createLinearGradient(side*2170,0,side*2690,0);
       fade.addColorStop(0,'#a5c2b600');fade.addColorStop(1,'#a5c2b6');
-      c.fillStyle=fade;c.fillRect(side*1130,-480,side*475,1850);
+      c.fillStyle=fade;c.fillRect(side*2170,-500,side*550,3000);
     }
-    c.fillStyle=wash(-460,-240,['#a5c2b6','#a5c2b600']);
-    c.fillRect(-1600,-480,3200,240);
+    for(const [y,h] of [[-120,-350],[1940,410]]){
+      c.fillStyle=wash(y,y+h,['#a5c2b600','#a5c2b6']);
+      c.fillRect(-2700,y,5400,h);
+    }
   }
 
   function create({
@@ -1104,17 +1157,18 @@
     function canyonBackdrop() {
       if (!lookout) {
         const surface = document.createElement('canvas');
-        surface.width = 3200;
-        surface.height = 1800;
+        surface.width = 4050;
+        surface.height = 2160;
         const c = surface.getContext('2d');
         if (!c || typeof c.createLinearGradient !== 'function') return false;
-        c.translate(1600, 480);
-        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss, iso, PrototypeVisuals.dungeonFloorPath);
+        c.scale(.75,.75);
+        c.translate(2700, 500);
+        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss);
         lookout = surface;
       }
       ctx.fillStyle = '#a5c2b6';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(lookout, origin.x - 1600, origin.y - 480);
+      ctx.drawImage(lookout, origin.x - 2700, origin.y - 500, 5400, 2880);
       return true;
     }
     function draw() {
