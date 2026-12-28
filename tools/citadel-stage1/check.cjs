@@ -43,3 +43,9 @@ for (const w of walls) {
 }
 assert(g.blocked(920*scale,1550*scale));
 console.log('Walked all destinations both ways and checked solid props, partitions and void.');
+// Partition envelopes can meet at corners, but must never share solid area.
+for (const [i,a] of walls.entries()) for (const b of walls.slice(i+1)) {
+  const dx=Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1);
+  const dy=Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);
+  assert(dx<=0 || dy<=0, a.id+' overlaps '+b.id);
+}

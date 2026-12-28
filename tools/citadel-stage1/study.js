@@ -2,7 +2,7 @@
   const study=createCitadelStudy(Campaign), {g,points,point}=study;
   const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
   const platform={cameraZoom:1.25,cameraAnchor:()=>({x:canvas.width/2,y:canvas.height*.55})};
-  const visuals={...PrototypeVisuals,furnishProp(e,id){PrototypeVisuals.furnishProp(e,id);e.decorative=e.structure!=='crown-ash-house'},dungeonArchitecture:citadelArchitecture(study)};
+  const visuals={...PrototypeVisuals,draw:drawYardRoof,furnishProp(e,id){PrototypeVisuals.furnishProp(e,id);e.decorative=e.structure!=='crown-ash-house'},dungeonArchitecture:citadelArchitecture(study)};
   const render=PrototypeRenderer.create({canvas,ctx,getGame:()=>g,platform,Campaign,
     chargePresentation:()=>null,isPaused:()=>false,PrototypeVisuals:visuals,
     PrototypeCombatVisuals,PrototypeSprites,PrototypeMaterials});

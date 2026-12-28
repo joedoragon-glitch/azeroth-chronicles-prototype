@@ -78,44 +78,35 @@ function citadelArchitecture(study) {
       slab([l-6,r+6,t-6,b+6],'#827375','#302936',2);
     c.save();
     PrototypeVisuals.dungeonFloorPath(c,screen,'citadel',size);c.clip();
-    for(let x=80;x<size;x+=80)for(let y=80;y<size;y+=80){
-      const {x:u,y:v}=screen({x,y});
-      PrototypeVisuals.floor(c,{x:u,y:v},x,y,4,false,'citadel',false,null);
-    }
-    for (const [name,bounds] of Object.entries(rooms)){
-      const [x,X,y,Y]=bounds;
-      const shade={east:'#61437a55',forge:'#b76a3a4a',west:'#86775c42',prison:'#18263855',
-        command:'#73688566',court:'#75445866'}[name]||'#87766544';
-      slab(bounds,shade);
-      for(const d of [14,21])slab([x+d,X-d,y+d,Y-d],null,'#ceb38991',1.4);
-      for(let k=x+40;k<X-25;k+=48)for(const j of [y+17,Y-17])
-        poly(ring(k,j,5,4,0,0),'#ceb389');
-    }
-    // Sunlit stone courts. Enclosed rooms have darker timber, with the
-    // threshold following the wall rather than the whole wing.
-    function paving([l,r,t,b],wood){
-      slab([l,r,t,b],wood?'#504047':'#736970');
-      const step=wood?19:47;
-      for(let y=t,j=0;y<b;y+=step,j++)for(let x=l-(j%2)*step;x<r;x+=wood?108:94){
-        const a=Math.max(l,x),z=Math.min(r,x+(wood?108:94));
-        if(z>a)slab([a,z,y,Math.min(b,y+step)],(wood?['#584749','#614b48','#56454a']:['#70676a','#7a7071','#766d6c'])[Math.floor(hash(x,y)*3)],wood?'#43383d':'#564e58',1);
+    // Continuous courses through all corridor intersections. No overlapping
+    // bands of separate hatch marks where two passages meet.
+    function paving([l,r,t,b],material){
+      const [width,height,base,alternate,joint]={
+        stone:[88,44,'#484452','#4d4956','#35313e'],
+        court:[88,44,'#756d6d','#71696a','#564e58'],
+        wood:[132,22,'#584749','#5e4b49','#44373d'],
+      }[material];
+      for(let j=Math.floor(t/height);j*height<b;j++){
+        const offset=(j%2)*width/2;
+        for(let i=Math.floor((l-offset)/width);i*width+offset<r;i++){
+          const x=i*width+offset,y=j*height;
+          slab([Math.max(l,x),Math.min(r,x+width),Math.max(t,y),Math.min(b,y+height)],
+            (i+j)%2 ? alternate : base,joint,1);
+        }
       }
-      for(const m of [8,15])slab([l+m,r-m,t+m,b-m],null,wood?'#ac855d':'#b4a18a',1.7);
+      if(material!=='stone')for(const m of [8,15])
+        slab([l+m,r-m,t+m,b-m],null,material==='wood'?'#ac855d':'#b4a18a',1.6);
     }
-    paving([190,865,1050,1355],false);
-    paving([1060,1355,185,855],false);
-    paving([190,590,1355,1740],true);
-    paving([1355,1700,582,855],true);
-    paving(rooms.quarters,true);
-    for(const {bounds:[x,X,y,Y]} of walkable.slice(Object.keys(rooms).length)){
-      const horiz=X-x>Y-y;
-      const steps=Math.max(X-x,Y-y);
-      for(let i=0;i<steps;i+=27){
-        const a=i/steps;
-        if(horiz)edge([[x+a*(X-x),y+7],[x+a*(X-x),Y-7]],'#c5af9150',2);
-        else edge([[x+7,y+a*(Y-y)],[X-7,y+a*(Y-y)]],'#c5af9150',2);
-      }
+    paving([180,2210,180,2260],'stone');
+    for(const [name,col] of Object.entries({east:'#61437a55',forge:'#b76a3a50',
+      prison:'#18263877',command:'#73688566',court:'#75445866',muster:'#87766544'})){
+      slab(rooms[name],col);
     }
+    paving([190,865,1050,1355],'court');
+    paving([1060,1355,185,855],'court');
+    paving([190,590,1355,1740],'wood');
+    paving([1355,1700,582,855],'wood');
+    paving(rooms.quarters,'wood');
     function carpet(x,y,X,Y,w){
       const a=[[x,y],[X,Y]];
       edge(a,'#352338',w+6);edge(a,'#c69a5f',w+2);edge(a,'#6e3449',w);
@@ -148,29 +139,16 @@ function citadelArchitecture(study) {
         prism([[l,t,H],[r,t,H],[r,v,H],[l,v,H]],H,'#62586b','#423b50',cap);
       };
       block(0,length,h,'#82778a');
-      for(let i=0;i<length;i+=36)block(i,Math.min(length,i+36),h+2,'#948897',.1);
-      if(h>=50)for(let i=0;i<length;i+=72)block(i,Math.min(length,i+32),h+10,'#aa9ba0',1);
+      const count=Math.max(1,Math.round(length/36));
+      for(let i=0;i<count;i++)block(i*length/count,(i+1)*length/count,h+2,'#948897');
+
       // No paired towers on short returns or abutting corners.
-      if(h>=50) pier((x1+x2)/2,(y1+y2)/2,h+20,21);
+
     }
     function pier(x,y,h,r){
       for(const [dh,dr,col] of [[0,0,'#857689'],[4,4,'#ad975e'],[11,0,'#978b9c']]){
         prism(ring(x,y,r+dr,8,h+dh),dh?6:h,'#6c6171','#42394c',col);
       }
-    }
-    for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
-      const along=w.axis==='x';let last=along?w.x1:w.y1;
-      for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
-        if(end>last)wall(along?last:w.x1,along?end:w.x2,along?w.y1:last,along?w.y2:end,w.height);
-        last=next;
-      }
-    }
-    // Distinct roof supports embedded in the solid wall segments.
-    for(const [x,y] of [[1357,582],[1650,582],
-      [1013,1140],[1140,1013],[1360,1488],[1488,1360],
-      [1597,1705],[1705,1597],[1597,2000],[2000,1597],
-      [555,1357],[230,1357],[591,1680]]){
-      pier(x,y,78,16);
     }
     // Retaining walls follow the exposed edges of the same walkable union.
     // Foreground faces are cut low so the nearest lane stays legible.
@@ -197,13 +175,13 @@ function citadelArchitecture(study) {
           Math.min(Math.abs(row-(axis?w.x1:w.y1)),Math.abs(row-(axis?w.x2:w.y2)))<12 &&
           a>=(axis?w.y1:w.x1)-60 && b<=(axis?w.y2:w.x2)+60))continue;
       const pos=(t,d=0,h=0)=>axis?[row+d*side,t,h]:[t,row+d*side,h];
-      const back=side<0, h=back?(row<430?66:row<900?42:18):10;
+      const back=side<0, h=back?(row<400?66:row===400?42:18):10;
       const len=b-a, parts=Math.ceil(len/50);
       poly([pos(a),pos(b),pos(b,0,h),pos(a,0,h)],axis?'#494457':'#5e5565',ink,1.6);
       for(let j=0;j<parts;j++){
         const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
         edge([pos(lo,0,0),pos(lo,0,h)],'#383243',1);
-        if(back&&h>=42&&len>95){
+        if(back&&h>=42&&len>95&&row<=400){
           if(j%2===0){
             poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
             edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
@@ -212,15 +190,29 @@ function citadelArchitecture(study) {
           }
         }
         poly([pos(lo,0,h),pos(hi,0,h),pos(hi,19,h),pos(lo,19,h)],'#918595',ink,1);
-        if(back&&len>120&&h>30){
+        if(back&&len>120&&h>30&&row<=400){
           const c1=pos(lo+3,0,h+10),c2=pos(m,0,h+10);
           poly([c1,c2,pos(m,0,h),pos(lo+3,0,h)],'#716579',ink);
           poly([c1,c2,pos(m,18,h+10),pos(lo+3,18,h+10)],'#a4989e',ink);
         }
       }
-      if(back&&len>320&&h>40)for (const v of [a+9,b-9]){
+      if(back&&len>320&&h>40&&row<250)for (const v of [a+9,b-9]){
         const [x,y]=pos(v,12);pier(x,y,h+12,23);
       }
+    }
+    for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
+      const along=w.axis==='x';let last=along?w.x1:w.y1;
+      for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
+        if(end>last)wall(along?last:w.x1,along?end:w.x2,along?w.y1:last,along?w.y2:end,w.height);
+        last=next;
+      }
+    }
+    // Distinct roof supports embedded in the solid wall segments.
+    for(const [x,y] of [[1650,582],
+      [1013,1140],[1140,1013],[1360,1488],[1488,1360],
+      [1597,1705],[1705,1597],[2000,1597],
+      [555,1357],[591,1680]]){
+      pier(x,y,78,16);
     }
     // A high, open arch embedded in the caldera breach.
     const [cx,cy]=p(303,303);
@@ -237,7 +229,8 @@ function citadelArchitecture(study) {
       c.fillStyle=brass;c.fillRect(s*68-15,-46,30,6);
     }
     c.restore();
-    for(const [x,y] of [[265,354],[354,265]])pier(x,y,96,30);
+
+    for(const [x,y] of [[265,354],[354,265]])pier(x,y,93,25);
     // Keep the two cell doors distinct from the stone dividers.
     for(let x=975;x<=1085;x+=16)edge([[x,1988,34],[x,1988,66]],'#242333',4);
     edge([[970,1988,66],[1090,1988,66]],'#a29383',4);
@@ -256,4 +249,41 @@ function citadelArchitecture(study) {
     }
     const o=screen({x:0,y:0});ctx.drawImage(surface,o.x-ox,o.y-oy,W,H);
   };
+}
+
+// The two roofed yard structures share slate courses, ridge and eaves.
+// Keep the original door, window and supplies below the eaves.
+function drawYardRoof(c,e,p,...args){
+  const guard=e.structure==='crown-ash-house';
+  if(!guard&&e.structure!=='crown-logistics-bay')return PrototypeVisuals.draw(c,e,p,...args);
+  const width=guard?52:47, eave=guard?-30:-27;
+  c.save();
+  c.beginPath();
+  c.rect(p.x-90,p.y+eave,180,140);
+  c.clip();
+  PrototypeVisuals.draw(c,e,p,...args);
+  c.restore();
+  c.save();
+  c.translate(p.x,p.y);
+  const top=eave-34;
+  function line(points,color,fill){
+    c.beginPath();
+    points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+    if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+    c.strokeStyle=color;c.lineWidth=1.3;c.stroke();
+  }
+  const ridge=width-32;
+  line([[-width,eave],[-ridge,top],[ridge,top],[width,eave]],'#292633','#52566a');
+  for(let j=0;j<5;j++){
+    const y=top+34*j/5, w=ridge+32*j/5;
+    line([[-w,y],[w,y]],'#878598');
+    for(let x=-48+j%2*6;x<w;x+=12)if(x>-w)line([[x,y+1],[x,y+6]],'#363748');
+  }
+  line([[-width,eave],[width,eave],[width,eave+4],[-width,eave+4]],'#302c39','#aa9879');
+  line([[-ridge,top],[ridge,top]],'#d2b47d');
+  if(guard){
+    line([[-9,eave-6],[9,eave-6],[8,eave+5],[0,eave+11],[-8,eave+5]],'#dbbe7a','#543459');
+    c.translate(0,eave+1); c.scale(.65,.65); PrototypeVisuals.drawDarkLordProfile(c);
+  }
+  c.restore();
 }
