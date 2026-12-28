@@ -464,9 +464,16 @@
     }
   })();
   const art_timber = (() => {
-    return (c,p,k,tent=false)=>{
+    return (c,p,k,tent=false,guardroom=false)=>{
      c.save();c.translate(p.x,p.y);c.lineJoin='round';c.lineCap='round'
-     const edge='#33292a',oak='#926445',sun='#c39360',dark='#654534',iron='#514c49',clay=k===4?'#595269':k===3?'#904d35':'#716943',lit=k===4?'#807893':k===3?'#be7850':'#ada36a'
+     // Match the Frontier workshops' timber and patched roofs at the river post.
+     const edge = guardroom ? '#25332c' : '#33292a',
+       oak = guardroom ? '#78604e' : '#926445',
+       sun = guardroom ? '#ab916e' : '#c39360',
+       dark = guardroom ? '#574b3d' : '#654534',
+       iron = guardroom ? '#465247' : '#514c49',
+       clay = guardroom ? '#68594e' : k === 4 ? '#595269' : k === 3 ? '#904d35' : '#716943',
+       lit = guardroom ? '#897364' : k === 4 ? '#807893' : k === 3 ? '#be7850' : '#ada36a';
      function fill(col,...pts){c.beginPath();pts.forEach(v=>c.lineTo(...v));c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke()}
      function line(col,w,...pts){c.beginPath();pts.forEach(v=>c.lineTo(...v));c.strokeStyle=col;c.lineWidth=w;c.stroke()}
      function beam(a,b,w=6,col=oak){line(edge,w+2,a,b);line(col,w,a,b);line(sun,1,[a[0]-1,a[1]-2],[b[0]-1,b[1]-2])}
@@ -499,6 +506,29 @@
      beam(u(-37,16),u(37,72),5);beam(u(37,16),u(-37,72),5)
      beam(u(-39,72),u(39,72),8)
      }
+     if(guardroom){
+       slab(49,1,'#30262466')
+       for(const d of [1,-1]){
+         const u=(a,h)=>d>0?pt(a,38,h):pt(38,a,h)
+         const block=(a,b,y,t,col)=>fill(col,u(a,y),u(b,y),u(b,t),u(a,t))
+         const palette=d>0?['#8c7d68','#877964','#91816b','#847661']:['#6d705c','#656853','#74755f','#686c58']
+         for(let i=0;i<8;i++)for(let j=-38-(i%2)*10;j<38;j+=20){
+            let a=Math.max(-38,j),b=Math.min(38,j+20),h=i*9
+            block(a,b,h,h+9,palette[(i * 3 + Math.floor((j + 48) / 10)) % 4])
+            line('#cfc09840',1,u(a+1,h+8),u(b-1,h+8))
+         }
+         block(-40,40,0,6,'#4d5143');block(-40,40,65,72,palette[2])
+         for(let a of [-29,29]){beam(u(a,58),u(a,74),6,dark);beam(u(a,61),d>0?pt(a,45,75):pt(45,a,75),4)}
+         if(d>0){
+           block(-19,19,0,39,dark)
+           for(let j=-16;j<16;j+=8)block(j,j+8,1,38,oak)
+           for(let h of [8,30])block(-16,16,h,h+3,iron)
+           for(let s of [-1,1])for(let i=0;i<5;i++)block(s*17,s*24,i*8,i*8+8,'#a08d71')
+           block(-25,25,40,47,'#a69277')
+           line('#cbb47d',3,u(8,19),u(8,21))
+         }else for(let a of [6,24]){block(a-3,a+3,31,52,'#25332c');line('#998766',1,u(a+3,31),u(a+3,52))}
+       }
+     }
      slab(44,78,sun)
      for(let a=-36;a<44;a+=11)line(dark,1,pt(a,-43,78),pt(a,43,78))
      for(let d of [-1,1]){
@@ -516,7 +546,7 @@
      for(let j=5;j>0;j--){
      let t=j/5,b=t-.2
      fill(d>0?lit:clay,v(-55,t),v(55,t),v(55,b),v(-55,b))
-     for(let a=-40+j%2*10;a<55;a+=22)line('#31263188',1,v(a,t),v(a*t/(b||1),b))}
+     for(let a=-40+j%2*10;a<55;a+=22)line(guardroom?'#2c322c72':'#31263188',1,v(a,t),v(a*t/(b||1),b))}
      beam(v(55,1),v(55,0),3)
      }
      beam([0,-171],[0,-180],4,sun)
@@ -4986,8 +5016,9 @@
       // Only the freestanding timber posts. Tents and wall towers have separate scales.
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.scale(0.75, 0.75);
-      art_timber(ctx, { x: 0, y: 0 }, region);
+      const guardroom = e.id==='frontier-layout-emberwatch-livelihood-5';
+      ctx.scale(guardroom?1.02:.75,guardroom?1.02:.75);
+      art_timber(ctx, { x: 0, y: 0 }, region,false,guardroom);
       ctx.restore();
       return;
     }
@@ -27214,7 +27245,7 @@
     if (e.structure === 'crown-orrery') return 165;
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
         crownUpperResidenceIds.has(e.id)) return 94;
-    if (e.structure === 'watchpost') return 95;
+    if (e.structure === 'watchpost') return e.id === 'frontier-layout-emberwatch-livelihood-5' ? 130 : 95;
     if (e.structure === 'frontier-grain-silo') return 165;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
