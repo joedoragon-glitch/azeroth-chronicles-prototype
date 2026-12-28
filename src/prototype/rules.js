@@ -3035,8 +3035,8 @@
         "Un ejército necesita suministros"
       ],
       "story": [
-        "You can follow the army’s supply line without asking a single soldier for directions. Start with the convoy. Find the crossing they guard and see where the road takes you.",
-        "Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Empieza por el convoy, busca el paso que custodian y fíjate adónde lleva el camino."
+        "You can follow the army’s supply line without asking a single soldier for directions. Find the wagons in the repair yard. Follow the road across the guarded bridge to the convoy.",
+        "Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Busca las carretas en el taller. Sigue el camino que cruza el puente vigilado y llegarás al convoy."
       ],
       "goal": [
         "Visit the convoy, guarded ravine bridge and occupied checkpoint in any order.",
@@ -3081,8 +3081,8 @@
         "Ya puedes ir volando a Dark Crown. Te lo aclaro porque, si te han contado todo lo que falta por hacer en Abyss Bastion, a lo mejor piensas que la espera va para largo."
       ],
       "goal": [
-        "Visit the passenger landing behind Emberwatch.",
-        "Visita el embarcadero de dragones para pasajeros detrás de Emberwatch."
+        "Visit the passenger landing across the southern bridge.",
+        "Visita el embarcadero de pasajeros al otro lado del puente sur."
       ]
     },
     "quest-25": {
@@ -3194,8 +3194,8 @@
       "convoy": {
         "quest": "quest-19",
         "body": [
-          "While the crews repair the wagons, Cinder Warlord makes his rounds. He inspects the work on behalf of the Ashen Warlord.",
-          "Mientras las cuadrillas reparan las carretas, Cinder Warlord hace su ronda. Es el encargado de inspeccionar el trabajo por orden del Ashen Warlord."
+          "The Ashen Warlord expects his supplies on time. On his rounds, the Cinder Warlord checks the wagon repairs, inspects both crossings and counts the loads at the gate.",
+          "El Ashen Warlord quiere sus suministros a tiempo. En su ronda, el Cinder Warlord revisa las carretas reparadas, inspecciona ambos puentes y cuenta las cargas en la entrada."
         ]
       },
       "bridge-south": {
@@ -7151,10 +7151,19 @@
       inspectionPause: 2.4,
       patrol: [
         [1200, 950],
-        [1660, 1390],
-        [1350, 1800],
+        [1030, 750],
+        [1260, 750],
+        [1550, 750],
+        [1260, 750],
+        [1150, 1290],
+        [1125, 1625],
+        [1275, 1780],
+        [1275, 2160],
+        [1480, 2160],
+        [1275, 2160],
+        [1275, 1625],
+        [1050, 1450],
         [1100, 1080],
-        [1740, 1050],
       ],
       phase: { threshold: 0.6, name: 'Mandatory Overtime', kind: 'overtime' },
       attacks: [

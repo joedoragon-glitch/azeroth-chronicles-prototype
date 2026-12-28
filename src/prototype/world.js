@@ -1303,7 +1303,8 @@
       'frontier-landing-royal-launch-platform':[3050,260],
       'regime-banner-frontier-4':[2940,185],
       'settlement-minor-3':[2110,2050],'settlement-minor-1':[1670,2490],
-      'stronghold-orc-road-fort-prop-0':[1760,240],
+      'stronghold-orc-road-fort-prop-0':[1750,290],
+      'stronghold-orc-road-fort-prop-6':[1700,635],
       'recovery-heat-frontier-43':[3180,1750]
     };
     for(const p of z.props){

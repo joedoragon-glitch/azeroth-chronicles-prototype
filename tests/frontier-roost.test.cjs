@@ -71,3 +71,47 @@ const night=upgraded.zone().enemies.filter(e=>e.nightOnly);
 assert.equal(night.length,4);
 assert(night.every(e=>Math.hypot(e.home.x-2470,e.home.y-290)<200));
 console.log('PASS revision 12 upgrade, checkpoint discovery and nighttime overlook patrol');
+
+// Follow the actual patrol. A waypoint inside the curtain kept the captain
+// moving toward a point he could never reach, even when a route was returned.
+const patrolGame=new C('normal','ranger',()=>.73);
+patrolGame.enter('frontier');
+const captain=patrolGame.zone().enemies.find(e=>e.fieldCaptain);
+const stops=patrolGame.captainProfile(captain).patrol;
+const perimeter=patrolGame.zone().perimeters[0];
+const inspections=[[923,716],[1620,750],[1450,2160],[975,1180]];
+let visits=0;
+for(let i=0;i<2600 && visits<stops.length+1;i++){
+  const index=captain.captainPatrolIndex||0;
+  patrolGame.s.time+=.05;
+  patrolGame.updateCaptainPatrol(captain,.05);
+  assert(captain.x<perimeter.x-30,'the inspector stays outside the garrison');
+  if(index===(captain.captainPatrolIndex||0))continue;
+  for(const stop of inspections)
+    if(Math.hypot(captain.x-stop[0],captain.y-stop[1])<160)stop.visited=true;
+  const [x,y]=stops[index];
+  assert(Math.hypot(captain.x-x,captain.y-y)<30,'skipped inspection '+index);
+  visits++;
+}
+assert(inspections.every(s=>s.visited),'inspect cart, gate deliveries, south bridge and workshop');
+assert.equal(visits,stops.length+1,'complete the inspection and return to the first stop');
+
+// Start on the last draft with the flight quest accepted but still unpaid.
+const rider=new C('normal','mage',()=>.73);
+rider.sceneryReferenceRevision=12;
+rider.enter('frontier');
+assert(rider.accept('quest-23'));
+assert.equal(rider.zone().npcs.find(n=>n.id==='outbound').y,360);
+const active=load(rider);
+const landing=active.zone().npcs.find(n=>n.id==='outbound');
+const waypoint=active.questDestination('quest-23');
+assert.deepEqual([waypoint.x,waypoint.y],[landing.x,landing.y]);
+assert(!active.s.quests['quest-23'].paid);
+Object.assign(active.hero,{x:landing.x+75,y:landing.y});
+active.tick(.016);
+assert(active.s.quests['quest-23'].paid);
+const paid=load(active);
+assert.equal(paid.questDestination('quest-23'),null);
+assert.equal(paid.hero.gold,active.hero.gold);
+assert.equal(paid.storyReadings().filter(r=>r.text.includes('cross the southern bridge')).length,1);
+console.log('PASS full inspection circuit and active flight quest through save, arrival and payment');

@@ -26,7 +26,18 @@ for(const region of C.data.regions){
     inspected++;
     const { center, walls, decor, open } = layout(game, z, hold);
     assert(center);
-    if (open) assert.equal(walls.length, 0, hold.id + ' retains its open layout');
+    if(region.id==='frontier'){
+      const [base]=z.perimeters;
+      assert.equal(base.id,'mini-occupation-wall-');
+      assert.equal(walls.length,0,'no separate enclosure around '+hold.id);
+      assert(center.x>base.x && center.x<base.X && center.y>base.y && center.y<base.Y);
+      if(hold.night){
+        assert.equal(decor.length,0);
+        assert(z.nodes.some(p=>p.tributeId==='overlook-cache' && dist(p,center)<120));
+        assert(game.route(game.hero,center).length && game.route(center,game.hero).length);
+        continue;
+      }
+    } else if (open) assert.equal(walls.length, 0, hold.id + ' retains its open layout');
     else assert(walls.length >= 3, hold.id + ' keeps defensible remains');
     assert(decor.length >= (hold.id === 'lantern-wraith-hold' ? 4 : 5), hold.id + ' has site furnishings');
     if (hold.id === 'skeleton-watch') {
@@ -52,14 +63,6 @@ for(const region of C.data.regions){
     }
     assert(game.route(game.hero, center).length, hold.id + ' reachable from arrival');
     assert(game.route(center, game.hero).length, hold.id + ' exit remains available');
-    if(hold.id==='raider-drill-redoubt'){
-      assert.equal(hold.defenseStyle,'fort');
-      assert.equal(walls.length,26,'continuous perimeter except one gate');
-      assert.equal(walls.filter(w=>w.fortCorner).length,4);
-      const north=walls.filter(w=>Math.abs(w.y-(center.y-150))<1);
-      assert.equal(north.length,7,'two northern wall sections omitted as a gate');
-      assert(!north.some(w=>w.x===center.x||w.x===center.x+50));
-    }
   }
   assert.deepEqual(z.enemies.map(e=>e.id),enemies,'no extra enemy population');
   const before=z.props.filter(p=>p.stronghold).map(p=>[p.id,p.x,p.y]);

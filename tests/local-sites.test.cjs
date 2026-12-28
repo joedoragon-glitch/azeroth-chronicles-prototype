@@ -144,7 +144,7 @@ test('Quest titles express motivations while objectives stay short, explicit and
   ["Wings of War", "Defeat Abyss Dragon; free Eren"],
   ["Roads Still Contested", "Visit the burned forest crossing and defeat 8 enemies outdoors in the Frontier."],
   ["Rebuilding Under Guard", "Reach Burned Hamlet and two other marked sites in the Frontier."],
-  ["A Different Kind of Flight", "Visit the passenger landing behind Emberwatch."],
+  ["A Different Kind of Flight", "Visit the passenger landing across the southern bridge."],
   ["The Last Lesson", "Defeat Ash Sentinel; free Tovan"],
   ["Hostile Ground", "Visit the lava ridge bridge and defeat 8 enemies outdoors in Dark Crown."],
   ["A Smith in Chains", "Defeat Cindermaw; free Vera"],

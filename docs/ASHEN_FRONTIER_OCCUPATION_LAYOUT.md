@@ -12,6 +12,12 @@ The south bridge serves civilian travel at (2010, 2240) without requiring passag
 
 The save decoder retains revision 12. A conflicting saved actor or building on the new wall line, or an incompatible previous road alignment, preserves the earlier perimeter on that save. The civilian stop still moves. Verify both travel directions, checkpoint discovery, Lyss's cage, blocked curtains, both open gates, night spawns and compact reload. Physical-device and earned campaign acceptance remain open.
 
+### Inspection and quest continuity
+
+The Cinder Warlord checks wagons at the repair yard, incoming supplies outside the north gate, the southern crossing and the workshop. He inspects the roads for the Ashen Warlord, who commands the garrison inside. Routine rounds stay outside the walls. Active combat retains its existing pursuit rules. The convoy inside the checkpoint is the receiving end of this route. Inspection stops do not add quest requirements or a new supply economy.
+
+An Army Needs Supplies still credits the convoy, northern bridge and checkpoint in any order. A Different Kind of Flight uses the civilian landing, including previously accepted quests. The journal and both language versions point to the southern crossing. The shrine, hamlet, Lyss, Eren and Abyss Bastion retain their progression roles. The interior review under #1060 remains open.
+
 ### Siege direction from Joel · proposed gameplay
 
 A defended stronghold should resist entry. Start with the two Frontier gates closed. Let the hero and companions target a gate with attacks and applicable skills while the garrison fires back. Give each gate its own visible HP bar. A breach opens that entrance to the party. The aim is a short assault using existing combat, with no separate siege mode required.

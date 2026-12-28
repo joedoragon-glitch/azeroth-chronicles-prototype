@@ -46,8 +46,8 @@ assert.equal(authored.length, 13, 'Only approved events are announced');
 const transcription = authored.map((entry) => [entry.id, entry.text, entry.es]);
 assert.equal(
   createHash('sha256').update(JSON.stringify(transcription)).digest('hex'),
-  'd26c0d5a85ddaf6cdf964c9026e3063594fe6ace256cd8759b2b6dc884447d45',
-  'N1 Chronicle wording must match all thirteen approved EN/ES pairs verbatim',
+  'f9a9dbdae177d92d76db1b4db80149ea6423f02590d05dee546c6c7d95feba40',
+  'Chronicle wording including the revised C24 southern landing must match all thirteen EN/ES pairs',
 );
 assert.equal(new Set(authored.map((x) => x.text)).size, authored.length);
 for (let i = 0; i < prose.length; i++) {
