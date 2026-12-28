@@ -1,8 +1,8 @@
 **Regional composition.** Frontier composition checks the Burned Hamlet household props against final roads and footpaths after Emberwatch streets are placed. It keeps the original 60-unit road clearance where a safe plot exists. Completed scenes keep their saved coordinates. The historical minor anchor predates the current service placement.
 
-> **Reference boundary — 19 October 2026:** Design/ownership rules below remain reference material where consistent with current source and later director decisions. Version numbers, asset counts, historical verification and next-stage instructions describe their own checkpoints. Development is paused; use [current state](DEVELOPMENT_STATE.md) and [the documentation index](DOCUMENTATION_INDEX.md) before any new work.
+> **Reference boundary — 19 October 2026:** Design/ownership rules below remain reference material where consistent with current source and later director decisions. Version numbers, asset counts, historical verification and next-stage instructions describe their own checkpoints. Use [current state](DEVELOPMENT_STATE.md) and [the documentation index](DOCUMENTATION_INDEX.md) before any new work.
 
-## Current draft #1068 · Frontier revision 13
+## Published dev.395 · #1068 · Frontier revision 13
 
 This section supersedes earlier placement notes for the northeastern forts, Cinder Hold, the overlook and civilian dragon transport. The earlier compound image was a rendering study. Revision 13 implements the layout in the world generator, renderer and save migration.
 
