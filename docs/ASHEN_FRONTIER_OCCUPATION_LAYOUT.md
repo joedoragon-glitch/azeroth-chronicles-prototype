@@ -137,3 +137,11 @@ The [Tipton Place reference](https://www.nps.gov/places/tipton-place.htm) inform
 The terrain layer draws the fields, short rails, watering trough, soil grains and poppy drifts. Both renderers skip the corresponding loose details and keep the original poppy IDs. Keep the two wells and leave the roads open. Western redcedars, younger hardwoods and resprouting snags share the existing tree positions. Revision 10 relocates loose tools, carts and bank dressing. Older saved references retain their own layout through revision 9.
 
 The deep river still uses the original blocking geometry. The new shallow edges are walkable. Both decks span the wider banks. An experimental widening of the blocked area changed roads and enemy placement during world generation and was discarded. The hamlet regression covers revision 9 restoration and both crossings. Day and night northwest renders are Canvas reviews. Device acceptance is pending.
+
+### Burned Hamlet and Ruined Shrine · draft #1068, southwest follow-up
+
+The red-roofed cottage loses its cross-braced gable. The green markup identified the Ruined Shrine. Its broken stone entrance, ring emblem, steps and tended offering basin suggest the preserved ritual furnishings inside the orc barracks. The entrance still leads to the same 12 enemies and Scornfang papers. The Paladin and other dungeon entrances are unchanged.
+
+The overlapping repair brace and foundation are retired from the outdoor drawing. The [Cable Mill corn crib at Cades Cove](https://irma.nps.gov/DataStore/FileSource/Get/2196011?filename=GRSM_Cable_Mill_20130628.PDF) informs the raised log store on piers with its pitched shingle roof. Short rows fit behind the cottages and larger plots follow the cart apron. Revision 11 moves only loose yard details, including both clotheslines. Revision 10 remains available to decode the preceding draft.
+
+A variable band of soil and grass follows both shores. The western shelf widens downstream of the southern bridge. Its pebbles and lighter water mark walkable shallows. The deep collision line, road crossings and Cinder Hold remain unchanged. The northeast military compound study is separate from this draft.

@@ -5188,7 +5188,7 @@
         stroke('#ddc599',1.2,-25,-55,-15,-61,-6,-50);
         stroke('#385258',5,-16,-51,-16,-45);
       }
-      if(home && choice===1 && (hamlet || seed%2===0)){
+      if(home && choice===1 && !hamlet && seed%2===0){
         // Projecting cross gable over the entry of the narrow porch plan.
         poly('#81402e',[-38,-42,-23,-65,-9,-70,5,-47,-10,-32]);
         poly(siding,[-38,-42,-23,-65,-10,-32]);
@@ -17565,6 +17565,43 @@
     }
 
     function gate(family) {
+      if (region===3 && family==='side-frontier-shrine' && e.kind==='dungeon') {
+        // Open court and broken lintel. The old ritual basin is still tended.
+        const slab=(x,y,w,h)=>{
+          softPoly([[x-w,y],[x,y+w*.31],[x+w,y],[x+w,y-h],[x-w,y-h]],'#66574b',1);
+          softPoly([[x-w,y-h],[x,y-h-w*.31],[x+w,y-h],[x,y-h+w*.31]],'#bdab89',1);
+        };
+        slab(0,1,54,5);
+        softPoly([[-30,-12],[-30,-37],[4,-49],[31,-39],[31,-12],[2,-2]],'#574e43',1);
+        softPoly([[-21,-9],[-21,-34],[0,-41],[20,-34],[20,-8],[0,-2]],'#222828',1);
+        // The stairs disappear into the darker inner passage.
+        for(let j=0;j<4;j++){
+          const w=8+j*3;
+          softPoly([[-w,-16+j*4],[w,-16+j*4],[w+2,-13+j*4],[-w-2,-13+j*4]],['#393734','#514941','#6a5e51','#887862'][j],.5);
+        }
+        for(const [x,y,n] of [[-42,-3,2],[39,-5,3],[-25,-5,5],[25,-5,5]]){
+          for(let j=0;j<n;j++)slab(x,y-j*8,8+j%2,8);
+          slab(x,y-n*8,11,4);
+          if(n===5)line([[x,y-35],[x,y-10]],'#80705a',2);
+        }
+        softPoly([[-36,-48],[-32,-57],[-9,-55],[-4,-58],[7,-54],[36,-54],[35,-46],[-36,-46]],'#98866b',1);
+        line([[-33,-54],[-11,-53],[-5,-56],[9,-52],[34,-52]],'#ddc59b',2);
+        oval(0,-48,8,8,'#554f40');
+        oval(0,-48,5,5,'#c69950');
+        oval(0,-48,3,3,'#5b543f');
+        for(let i=2;i>=0;i--)softRect(-17-i*3,1+i*4,34+i*6,5,'#ab997b',1);
+        slab(-42,7,9,9);
+        oval(-42,-5,10,4,'#74553a');
+        oval(-42,-6,8,2,'#e9bd65');
+        for(const x of [-26,24]){
+          line([[x-3,-31],[x,-34],[x+3,-31],[x,-28],[x-3,-31]],'#d5ae71',1.4);
+        }
+        for(const x of [-47,-42,-39])fillOval(x,-9,1.4,2.8,'#ffe9a4',.95);
+        for(const [x,y] of [[-34,-26],[36,-23],[44,-26],[30,2],[-35,6]])
+          for(let i=0;i<4;i++)fillOval(x+i*2,y+i%2*3,3,2,i%2?'#899653':'#5d723f',1);
+        return;
+      }
+
       if (e.lockedOrchard) {
         blockwork(-37, -39, 74, 52, '#83786a', 8);
         recessedDoor(0, -33, 40, 43, false);
@@ -20555,28 +20592,35 @@
           blockwork(-25, 9, 50, 18, '#93957f', 10);
           break;
         case 'frontier-grain-silo': {
-          // Raised dry store. Its loading doors face the walkable apron.
-          const face=(points,fill)=>poly(points,fill);
-          face([[-69,-4],[8,22],[68,2],[68,-12],[-69,-19]],'#746559');
-          face([[8,14],[68,-6],[68,-60],[39,-86],[8,-43]],'#755538');
-          face([[-69,-12],[8,14],[8,-43],[-69,-69]],'#ab7950');
-          for(let i=0;i<9;i++){
-            const x=-65+8*i;
-            timber([x,x/3+10],[x,x/3-45],5,i%3?'#bd9160':'#cca06b');
+          // Raised crib with open log courses, stone piers and a shingled gable.
+          for(const [x,y] of [[-58,-4],[3,16],[55,-3],[-27,6]]){
+            softPoly([[x-7,y],[x+6,y+2],[x+5,y-15],[x-5,y-16]],'#8c7960',1);
+            line([[x-5,y-7],[x+5,y-6]],'#473e32',1);
           }
-          for(let i=0;i<6;i++)line([[10,6-i*8],[66,-13-i*8]],'#4f3f32',1);
-          face([[-52,-7],[-10,7],[-10,-36],[-52,-50]],'#59422e');
-          for(const x of [-50,-30]){
-            face([[x,x/3+8],[x+18,x/3+14],[x+18,x/3-24],[x,x/3-30]],'#875530');
-            timber([x,x/3+7],[x+17,x/3-23],3,'#c69961');
+          poly([[-61,-20],[5,2],[60,-16],[60,-54],[32,-74],[5,-38],[-61,-60]],'#493426');
+          for(let i=0;i<7;i++){
+            const y=-21-i*6;
+            timber([-64,y],[7,y+23],4,i%2?'#b28958':'#c29866');
+            timber([4,y+23],[63,y+3],4,i%2?'#795332':'#92663f');
           }
-          face([[-76,-68],[-40,-113],[39,-86],[6,-40]],'#7c4634');
-          for(let i=1;i<6;i++)line([[-76+6*i,-68-7.5*i],[6+5.5*i,-40-7.7*i]],'#583e35',1.5);
-          line([[-76,-68],[6,-40],[39,-86],[74,-57]],'#edd09b',3);
-          line([[-40,-113],[39,-86]],'#c69469',3);
-          for(const x of [27,34,41,48])timber([x,-43],[x,-57],3,'#413a2c');
-          line([[-69,-11],[8,15],[68,-5]],'#543c2a',3);
-          for(const x of [-66,21,34])sack(x,x<0?-2:21-x/3,.92);
+          poly([[6,-37],[32,-75],[60,-54]],'#9d7244');
+          for(let j=0;j<4;j++)line([[25+j*4,-53],[25+j*4,-60]],'#493526',2);
+          poly([[-41,-16],[-17,-8],[-17,-37],[-41,-45]],'#6e482a');
+          for(let j=0;j<5;j++)timber([-39+j*5,-16+j*1.67],[-39+j*5,-44+j*1.67],4,'#ad7544');
+          timber([-41,-17],[-17,-37],3,'#e0b477');
+          poly([[-69,-60],[-39,-98],[34,-74],[6,-35]],'#685449');
+          for(let j=1;j<7;j++){
+            const x=-69+4.3*j,y=-60-5.4*j;
+            line([[x,y],[x+74,y+25]],'#433932',1.4);
+            for(let k=0;k<7;k++){
+              const d=k*10+(j%2)*5;
+              line([[x+d,y+d/3],[x+d-3,y+d/3+4]],'#907865',1);
+            }
+          }
+          line([[-69,-60],[6,-35],[34,-74],[68,-51]],'#edca92',3);
+          line([[-39,-98],[34,-74]],'#b7946d',3);
+          for(let j=0;j<3;j++)timber([-43-j*4,-13+j*4],[-18-j*4,-5+j*4],5,'#c19661');
+          sack(22,8,.84);
           break;
         }
         case 'frontier-civic-fountain':
@@ -28047,7 +28091,8 @@
   function frontierShore(y) {
     const [a,b]=R.channelBanks(3,y);
     const bend=12*Math.sin(y/111)+5*Math.cos(y/37);
-    return [a-30-bend,b+33+11*Math.sin(y/89)+6*Math.cos(y/43)];
+    const terrace=Math.max(0,Math.min(1,(y-2240)/410));
+    return [a-30-bend-terrace*(55+16*Math.sin(y/135)),b+33+11*Math.sin(y/89)+6*Math.cos(y/43)];
   }
   function rockyChannel(region, poly, line, visible) {
     const river = region === 2,
@@ -28062,6 +28107,16 @@
     const point = ({ lo, hi, y }, side, d) => ({ x: side < 0 ? lo + d : hi - d, y });
     const ribbon = (l, r, color, material = null) => poly(l.concat(r.slice().reverse()), color, material);
     const base = (side) => rows.map((p) => point(p, side, 0));
+    if(!river){
+      // A broken fringe of grass fades into the ash on both sides of the river.
+      for(const side of [-1,1]){
+        const edge=base(side);
+        for(let k=9;k>0;k--){
+          const fringe=rows.map(p=>point(p,side,-k*(16+5*Math.sin(p.y/121+side)+3*Math.sin(p.y/47))));
+          ribbon(fringe,edge,k>4?'#89944812':'#70854222');
+        }
+      }
+    }
     ribbon(base(-1), base(1), river ? '#285d70' : '#234e61', null);
     if (river) {
       const core = (side) =>
@@ -28097,6 +28152,14 @@
       } else {
         const deep=rows.map(p=>({x:R.channelBanks(3,p.y)[side<0?0:1],y:p.y}));
         ribbon(edge,deep,side<0?'#568b80':'#508179');
+        // Vary the depth tint across the gravel shelf, especially on the wide bend.
+        for(let j=1;j<=5;j++){
+          const contour=rows.map((p,i)=>{
+            const t=j/6+.06*Math.sin(p.y/43+j)+.03*Math.sin(p.y/17+side);
+            return {x:edge[i].x+(deep[i].x-edge[i].x)*t,y:p.y};
+          });
+          ribbon(contour,deep,'#145e792c');
+        }
         ribbon(edge,layer(n=>10+4*n),'#879574');
         // Weathered shelves below the lip descend into the shallows.
         const toe = layer((n, p) => 9 + 3 * n + 2 * Math.sin(p.y / 74 + side));
@@ -28122,7 +28185,7 @@
         };
         if (!visible(at(0, 0))) continue;
         if (!river) {
-          const deep = side < 0 ? 21 : 11,
+          const deep = side < 0 ? 12 : 9,
             span = 12 + (seed % 23);
           const start = at(1, -7),
             corner = at(deep * 0.62, -2),
@@ -28171,6 +28234,8 @@
   const fieldDetails=new Set(['aesthetic-hamlet-8','world-life-civilian-2','regional-handoff-0',
     'aesthetic-town-115','frontier-layout-emberwatch-livelihood-6','frontier-layout-roadworks-yard-21',
     'frontier-layout-emberwatch-livelihood-7','frontier-layout-route-north-ravine-works-53',
+    'frontier-layout-burned-hamlet-recovery-15','frontier-layout-burned-hamlet-recovery-8',
+    'frontier-layout-burned-hamlet-recovery-16','aesthetic-nature-33','aesthetic-nature-32',
     'aesthetic-nature-13','aesthetic-nature-14','aesthetic-nature-34','aesthetic-nature-46']);
   function frontierGroundDetail(e){
     return e.structure==='battlefield-poppies'||fieldDetails.has(e.id);
@@ -28207,7 +28272,10 @@
       [812,68,1040,199,0],[68,572,144,798,1],[259,583,364,763,2],
       [235,855,382,972,1],[76,1105,193,1218,2],[218,1180,285,1358,0],[286,1180,365,1245,0],
       [535,868,697,955,1],[537,1040,728,1187,2],[515,1208,725,1260,0],
-      [1095,1465,1210,1556,1]
+      [1095,1465,1210,1556,1],
+      // Small crofts behind the cottages, then grain and squash by the loading cart.
+      [576,2320,642,2460,1],[656,2398,741,2498,0],
+      [706,3005,895,3145,0],[913,2975,1015,3130,2]
     ];
     for(const [a,b,c,d,k] of plots){
       if(!visible({x:(a+c)/2,y:(b+d)/2})&&!visible({x:a,y:b})&&!visible({x:c,y:d}))continue;
@@ -28260,7 +28328,8 @@
     for(const edge of [[60,55,60,209],[60,55,345,55],[493,165,493,248],[815,62,1045,62],
       [1045,62,1045,199],[68,810,160,810],[68,810,68,575],[383,845,383,975],
       [76,1230,128,1230],[195,1230,195,1100],[220,1370,290,1370],[375,1240,375,1180],
-      [510,1270,562,1270],[736,1270,736,1200],[532,860,708,860],[1090,1420,1133,1420]]){
+      [510,1270,562,1270],[736,1270,736,1200],[532,860,708,860],[1090,1420,1133,1420],
+      [572,2470,642,2470],[751,2392,751,2505],[701,3157,1025,3157],[1025,3157,1025,2970]]){
       if(visible({x:edge[0],y:edge[1]})||visible({x:edge[2],y:edge[3]}))rails(...edge);
     }
     for(const p of props){
@@ -28308,6 +28377,31 @@
       ctx.beginPath();
       ctx.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
       ctx.fill();
+    }
+    for(const side of [-1,1])for(let j=0;j<182;j++){
+      const y=j*18.6+6*Math.sin(j*33+side);
+      if(!clear(y-15,30))continue;
+      const banks=frontierShore(y);
+      const x=banks[side<0?0:1]+side*(20+93*Math.pow(.5+.5*Math.sin(j*4.31+side),2));
+      const q=screen({x,y});
+      if(!vis(q))continue;
+      dot(q.x,q.y,12,4,'#465d31',.28);
+      for(let i=-3;i<=3;i++){
+        const h=3+3*Math.cos(i*27+j)+j%4;
+        dot(q.x+i*2,q.y-h*.45,1.7,h*.62,i%2?'#98a654':'#647930',.8,i*.32);
+      }
+    }
+    // Exposed stones and short wakes break up the broad southwest shallows.
+    for(let i=0;i<61;i++){
+      const y=2430+i*15+6*Math.sin(i*37);
+      const [land]=frontierShore(y),[deep]=R.channelBanks(3,y);
+      const p=screen({x:land+(deep-land)*(.37+.23*Math.sin(i*13.4)),y});
+      if(!vis(p))continue;
+      if(i%9<3){
+        dot(p.x,p.y,4+i%4,2.6,'#344f46',.78);
+        dot(p.x-1,p.y-1,3+i%4,1.9,'#928c68',.84);
+      }
+      ink([{x:p.x+4,y:p.y},{x:p.x,y:p.y+2},{x:p.x-9-i%7,y:p.y+4}], '#b4d6ba',1.1,.59);
     }
     // Islets of growth on the surviving river terraces.
     for (let s of [-1, 1])

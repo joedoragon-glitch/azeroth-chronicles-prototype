@@ -1439,6 +1439,19 @@
       for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
       z.regionalWorks=10;
     }
+    if(z.id==='frontier' && z.regionalWorks===10 && (game.sceneryReferenceRevision ?? 11)>=11){
+      // Clear the new beds and keep household washing beside the cottages.
+      const yards={
+        'regional-handoff-1':[277,2625],
+        'aesthetic-hamlet-12':[866,1293],
+        'aesthetic-nature-39':[1100,2870],
+        'frontier-layout-burned-hamlet-recovery-14':[804,2570],
+        'frontier-layout-burned-hamlet-recovery-11':[612,2820],
+        'recovery-heat-frontier-23':[533,2515]
+      };
+      for(const p of z.props)if(!p.r && yards[p.id])[p.x,p.y]=yards[p.id];
+      z.regionalWorks=11;
+    }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

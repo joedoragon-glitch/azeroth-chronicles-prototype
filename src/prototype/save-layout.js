@@ -66,7 +66,9 @@
     // Revision 8 clears the shrine, Cinder Hold and the southwest crossroads.
     // Revision 9 extends the hamlet road and consolidates the Bastion yard.
     // Revision 10 moves loose farm equipment away from the roads and banks.
-    const reference = id === 'frontier' && revision >= 10 ? 10 :
+    // Revision 11 clears the hamlet fields and rehomes the washing lines.
+    const reference = id === 'frontier' && revision >= 11 ? 11 :
+      id === 'frontier' && revision >= 10 ? 10 :
       id === 'frontier' && revision >= 9 ? 9 :
       id === 'frontier' && revision >= 8 ? 8 :
       id === 'frontier' && revision >= 7 ? 7 :

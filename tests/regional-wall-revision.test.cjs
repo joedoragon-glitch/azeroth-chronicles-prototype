@@ -16,7 +16,7 @@ function inspect(g) {
   g.enter('frontier');
   const f = g.zone();
   assert.equal(belt(f, orc).length, 23);
-  assert.equal(f.regionalWorks, 10);
+  assert.equal(f.regionalWorks, 11);
   assert(!f.props.some(p => p.structure === 'bunk'));
   assert(f.props.some(p => p.structure === 'sleep-roll'));
   assert(!f.props.some(p => p.id === 'frontier-layout-inspection-yard-26'));
