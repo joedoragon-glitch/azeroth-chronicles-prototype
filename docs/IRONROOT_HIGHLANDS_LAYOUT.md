@@ -14,7 +14,17 @@ Stonecross adds payroll, a small striking press, shipment loading and domestic s
 
 The personal Treasury retains its entrance, guard quota, three-cache quest and rewards. A connected domestic floor plan replaces the old dividers, with drawn walls matching collision. Supper, hearth, bed, game corner and a small study now dominate its furnishings. Wealth remains in a secure reserve. Crag Tyrant keeps the same Wolf body and captain attacks; his bedding identifies him as a trusted household protector.
 
-Colossus Mine replaces the legacy divider with receiving/haulage, new supported workings, older cuts, a repair forge, collapsed shafts, an ancient boss chamber and a reconnecting hauling loop. The 18 guardians retain the original species allocation and ranged profiles, including stone-throwing Ogres; no ranged Wolves or new weapon identities are introduced. Traps still number 18, with unchanged tuning. Routes to the boss, Dara and work areas allow travel without entering a trap footprint.
+## Colossus Mine
+
+**28 December 2026 · dev.399 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060)**
+
+1. The 1,500-unit floor keeps a single exit at (120,140). A timbered rail circuit connects receiving, production and the collapsed branch. The eastern workings now reach Garun through a second cut. The western route passes Dara and the ancient threshold. Five solid divisions use the same bounds for movement, line of fire and drawing.
+2. Sort silver and copper at the loading deck. Follow the loaded carts past the winding gear. The smith works at (470,1250) near the forge, tools and crew lodgings. The geometric stonework, small mechanisms and collection distinguish Garun’s workshop at (1160,1110). Scenery stays nonblocking. Temporary combat works keep their own warning and collision behavior.
+3. Seven groups retain ten mounted riders and eight Ogres, nine ranged roles in total. No changes to the 18 traps, rewards, healing, enemy detection, summons or encounters. The formation table owns arrival positions. The four former overrides are obsolete.
+
+The gameplay identity remains `mine`. Space revision 1 expands old v5 deltas against the prior ordered reference before moving existing records. Preserve defeated occupants during migration, active rolling damage, cleared rooms and rescue credit. The usual settled-health snapshot and uncleared-room exit resets still apply. No change to the existing save format boundary.
+
+**Verification.** See `tests/colossus-mine.test.cjs`, the Ironroot suite, Garun tests and #1060. In fixed ten-second Ranger runs with six companions, the peak original defenders alerted on a direct boss approach fell from 15 to 11 in both modes. It rose to 12 over 30 seconds. This measures convergence with immunity enabled. Difficulty during an earned campaign and physical-device acceptance remain open.
 
 ## Deliberate choices from the open handoff
 

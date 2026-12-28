@@ -62,7 +62,7 @@ for (const mode of ['normal', 'nightmare']) {
   const colossus = combo.zone().enemies.find((e) => e.family === 'mine' && e.type === 'boss');
   combo.zone().enemies = [colossus];
   combo.hero.hp = combo.hero.maxHp = 1000000;
-  Object.assign(combo.hero, combo.safe(1290, 1200, 'mine'));
+  Object.assign(combo.hero, combo.safe(1080, 1100, 'mine'));
   colossus.aggro = true;
   colossus.hp = colossus.maxHp * 0.4;
   combo.random = () => 0;
