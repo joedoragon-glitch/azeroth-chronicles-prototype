@@ -131,19 +131,28 @@ function citadelArchitecture(study) {
     dais(1245,1245,169,'#534060');dais(1530,365,135,'#523562');
     dais(1810,1810,178,'#683248');dais(624,624,70,'#55465d');
     c.restore();
-    function wall(x1,x2,y1,y2,h){
-      const hor=x2-x1>y2-y1, length=hor?x2-x1:y2-y1;
-      const block=(a,b,H,cap,over=0)=>{
-        const l=(hor?x1+a:x1)-over,r=(hor?x1+b:x2)+over;
-        const t=(hor?y1:y1+a)-over,v=(hor?y2:y1+b)+over;
-        prism([[l,t,H],[r,t,H],[r,v,H],[l,v,H]],H,'#62586b','#423b50',cap);
-      };
-      block(0,length,h,'#82778a');
-      const count=Math.max(1,Math.round(length/36));
-      for(let i=0;i<count;i++)block(i*length/count,(i+1)*length/count,h+2,'#948897');
-
-      // No paired towers on short returns or abutting corners.
-
+    function wall(x1,x2,y1,y2,h,barred){
+      // One dressed stone face with bevelled ends and a projecting coping.
+      // Only the shallow trim overhangs the collision rectangle.
+      function course(z,depth,out,cap,left,right){
+        const l=x1-out,r=x2+out,t=y1-out,b=y2+out;
+        const bevel=Math.min(5,(r-l)/3,(b-t)/3);
+        prism([[l+bevel,t,z],[r-bevel,t,z],[r,t+bevel,z],[r,b-bevel,z],
+          [r-bevel,b,z],[l+bevel,b,z],[l,b-bevel,z],[l,t+bevel,z]],
+          depth,left,right,cap);
+      }
+      course(h-4,h-4,0,'#716678','#685d70','#494053');
+      course(5,5,1,'#807586','#5d5265','#3b3548');
+      course(h,5,1.5,'#a498a2','#887b8c','#63596e');
+      if(barred){
+        const y=(y1+y2)/2, n=Math.ceil((x2-x1-10)/15);
+        for(let i=0;i<=n;i++){
+          const x=x1+5+(x2-x1-10)*i/n;
+          edge([[x,y,h],[x,y,52]],'#242333',3);
+        }
+        edge([[x1+3,y,52],[x2-3,y,52]],'#302c3b',6);
+        edge([[x1+3,y,54],[x2-3,y,54]],'#ac9981',2);
+      }
     }
     function pier(x,y,h,r){
       for(const [dh,dr,col] of [[0,0,'#857689'],[4,4,'#ad975e'],[11,0,'#978b9c']]){
@@ -182,7 +191,7 @@ function citadelArchitecture(study) {
         const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
         edge([pos(lo,0,0),pos(lo,0,h)],'#383243',1);
         if(back&&h>=42&&len>95&&row<=400){
-          if(j%2===0){
+          if(j%2===0 && study.windowClear(axis,row,m)){
             poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
             edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
           }else{
@@ -203,7 +212,7 @@ function citadelArchitecture(study) {
     for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
       const along=w.axis==='x';let last=along?w.x1:w.y1;
       for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
-        if(end>last)wall(along?last:w.x1,along?end:w.x2,along?w.y1:last,along?w.y2:end,w.height);
+        if(end>last)wall(along?last:w.x1,along?end:w.x2,along?w.y1:last,along?w.y2:end,w.height,w.id==='gaol');
         last=next;
       }
     }
@@ -212,7 +221,7 @@ function citadelArchitecture(study) {
       [1013,1140],[1140,1013],[1360,1488],[1488,1360],
       [1597,1705],[1705,1597],[2000,1597],
       [555,1357],[591,1680]]){
-      pier(x,y,78,16);
+      pier(x,y,72,10);
     }
     // A high, open arch embedded in the caldera breach.
     const [cx,cy]=p(303,303);
@@ -231,9 +240,6 @@ function citadelArchitecture(study) {
     c.restore();
 
     for(const [x,y] of [[265,354],[354,265]])pier(x,y,93,25);
-    // Keep the two cell doors distinct from the stone dividers.
-    for(let x=975;x<=1085;x+=16)edge([[x,1988,34],[x,1988,66]],'#242333',4);
-    edge([[970,1988,66],[1090,1988,66]],'#a29383',4);
   }
   // One static field for the study camera. Actors and props remain in the
   // game's depth-sorted live pass, including when the hero walks.

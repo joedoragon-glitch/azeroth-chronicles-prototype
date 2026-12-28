@@ -33,25 +33,34 @@
     corridors.forEach((bounds,i)=>room('passage-'+i,bounds));
     const wall = (id,x1,x2,y1,y2,gaps=[],height=34) =>
       partitions.push({id,x1,x2,y1,y2,axis:x2-x1>y2-y1?'x':'y',gaps,height});
-    wall('watch-west',275,402,456,505,[],52);
-    wall('watch-east',456,505,275,402,[],52);
-    wall('drill',410,761,798,833,[[500,661]]);
-    wall('arms',800,837,410,761,[[515,650]]);
-    wall('west-hall',190,852,1340,1374,[[357,525],[663,803]]);
-    wall('west-armory',575,608,1374,1730,[[1475,1610]]);
-    wall('east-hall',1340,1375,185,844,[[310,470],[635,795]]);
-    wall('sanctuary',1375,1690,565,597,[[1460,1590]]);
-    wall('headquarters-west',996,1030,1090,1500,[[1270,1420]],45);
-    wall('headquarters-east',1090,1500,995,1030,[[1270,1420]],45);
-    wall('headquarters-south',1030,1390,1470,1507,[[1150,1290]]);
-    wall('headquarters-north',1470,1507,1030,1390,[[1150,1290]]);
-    wall('gaol',955,1460,1970,2008,[[1100,1225],[1310,1410]]);
-    wall('cells',1245,1280,2008,2200);
-    wall('kiln',1950,1995,940,1470,[[1110,1260]]);
-    wall('court-west',1580,1614,1670,2020,[[1815,1950]],44);
-    wall('court-east',1670,2060,1580,1614,[[1815,1950]],44);
-    wall('private',1500,1795,2020,2044,[[1640,1750]],36);
-    wall('private-side',1770,1795,2044,2070);
+    // Fifteen drafting units give an 18-unit wall in the engine. The
+    // fortified gate cheeks are 24. Join returns flush at the new faces.
+    wall('watch-west',275,402,470,490,[],45);
+    wall('watch-east',470,490,275,402,[],45);
+    wall('drill',410,761,808,823,[[500,661]]);
+    wall('arms',810,825,410,761,[[515,650]]);
+    wall('west-hall',190,852,1350,1365,[[357,525],[663,803]]);
+    wall('west-armory',584,599,1365,1730,[[1475,1610]]);
+    wall('east-hall',1350,1365,185,844,[[310,470],[635,795]]);
+    wall('sanctuary',1365,1690,574,589,[[1460,1590]]);
+    wall('headquarters-west',1005,1020,1090,1496,[[1270,1420]],40);
+    wall('headquarters-east',1090,1496,1005,1020,[[1270,1420]],40);
+    wall('headquarters-south',1020,1390,1481,1496,[[1150,1290]]);
+    wall('headquarters-north',1481,1496,1020,1390,[[1150,1290]]);
+    wall('gaol',955,1460,1981,1996,[[1100,1225],[1310,1410]],16);
+    wall('cells',1255,1270,1996,2200);
+    wall('kiln',1965,1980,940,1470,[[1110,1260]]);
+    wall('court-west',1590,1605,1670,2025,[[1815,1950]],40);
+    wall('court-east',1670,2060,1590,1605,[[1815,1950]],40);
+    wall('private',1500,1795,2025,2040,[[1640,1750]],36);
+    wall('private-side',1780,1795,2040,2070);
+    // Keep a clear reveal where a partition meets a perimeter window.
+    function windowClear(axis,row,m){
+      return !partitions.some(w=>{
+        const [l,r,t,b]=axis?[w.y1,w.y2,w.x1,w.x2]:[w.x1,w.x2,w.y1,w.y2];
+        return row>=l-12 && row<=r+12 && m>=t-22 && m<=b+22;
+      });
+    }
     // The painter uses the original drafting grid. Expand positions in the
     // engine while keeping the hero, furnishings and their radii at game scale.
     const units = n => Math.round(n*scale);
@@ -90,7 +99,7 @@
     for(const key in points)points[key]=points[key].map(units);
     const point=([x,y])=>({x,y});
     Object.assign(g.hero,point(points.entry));
-    return {g,z,rooms,walkable,partitions,walls,scale,points,size,point};
+    return {g,z,windowClear,rooms,walkable,partitions,walls,scale,points,size,point};
   }
   if (typeof module!=='undefined') module.exports=create;
   else root.createCitadelStudy=create;

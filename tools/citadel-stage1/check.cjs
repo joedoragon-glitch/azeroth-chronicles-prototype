@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {g,z,points,point,walls,scale} = require('./plan')(require('../../src/prototype/engine'));
+const {g,z,points,point,walls,scale,windowClear} = require('./plan')(require('../../src/prototype/engine'));
 function walk(from, to, bounds) {
   Object.assign(g.hero, point(points[from]));
   const goal = point(points[to]);
@@ -49,3 +49,12 @@ for (const [i,a] of walls.entries()) for (const b of walls.slice(i+1)) {
   const dy=Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);
   assert(dx<=0 || dy<=0, a.id+' overlaps '+b.id);
 }
+for(const w of walls){
+  const thickness=Math.min(w.x2-w.x1,w.y2-w.y1);
+  assert.equal(thickness,w.id.startsWith('watch-')?24:18,w.id);
+}
+assert(!windowClear(2,190,1370),'barracks return');
+assert(!windowClear(0,185,1354),'ritual return');
+assert(windowClear(2,190,1260),'unobstructed western window');
+// A standard body can now stand beside the kiln divider in the released strip.
+assert(!g.blocked(1948*scale,1010*scale));
