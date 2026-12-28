@@ -56,6 +56,7 @@
           return;
         const state = this.treasuryRecoveryState(site.region);
         state.captainVictories = Math.min(3, state.captainVictories + 1);
+        if (site.zone==='supply-highlands') this.standDownRiders();
         if (this.supplyRoom()) this.emptyDungeonDefenders(e);
         state.unlocked = true;
         state.respawnAt = this.s.time + R.treasuryRecovery.respawnSeconds;

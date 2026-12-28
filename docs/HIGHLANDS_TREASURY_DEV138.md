@@ -1,5 +1,7 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
+**dev.400.** The rider quarters connect to the [Mine and surface shortcuts](IRONROOT_HIGHLANDS_LAYOUT.md#colossus-mine). Crag controls the loaned cavalry and field response. His first defeat ends both even when his own household returns. Ridge retains the accounts and Garun retains the Ogre watch. The original layout below describes the earlier Treasury.
+
 Joel requested a complete procedural interior rework on 21 October 2026, in the same Highlands update/PR #374. He identified arbitrary scattering and assets extending beyond usable space, and required obstacles that shape combat while supporting the defenders. He suggested this might become a standard for the other Treasuries. This change implements only the Highlands Treasury; future regional adaptations should be judged against the pilot after owner play.
 
 The Treasury belongs to Ridge Tyrant’s coinage administration. Crag Tyrant, his horned humanoid disciple/captain, runs its accounts, reserve and security household. Paid Crown riders and their larger armored direwolves share lodging, tack and bedding. The wider-region tribute concealment is Crag’s precaution, while Ridge remains Master of Coin.

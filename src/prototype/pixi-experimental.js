@@ -164,6 +164,7 @@
     }
     if (game.s.mode !== 'arena') {
       add(zone.props, 'prop');
+      if (game.zoneId === 'mine') add(root.PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(root.PrototypeVisuals?.archiveArt?.extras, 'prop');
       if (game.zoneId === 'highlands') add(root.PrototypeVisuals?.caravanScenery, 'prop');
     }

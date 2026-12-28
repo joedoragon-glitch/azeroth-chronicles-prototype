@@ -16,6 +16,20 @@ The personal Treasury retains its entrance, guard quota, three-cache quest and r
 
 ## Colossus Mine
 
+**28 December 2026 · dev.400 · Ironroot shortcuts and command**
+
+1. From the repair forge, the timbered cut connects to the Treasury quarters. On the field grid the Mine maps to (3145 − x, 3040 − y) and the Treasury to (2110 + x, 250 + y). The two thresholds are three units apart. The scene transition keeps both interiors separate and preserves wounded and defeated defenders between them. The original main door and treasury frontage remain.
+2. Five paired bunks, ten stalls, a tack rack and dispatch table identify Crag’s borrowed quarters. Interact at the ramp to emerge at the dispatch gate, silver or copper workings, Quarry Outpost, caravan post or main entrance. The first five lead directly back to the wing. The main door enters receiving. Travel remains free after victory. These are local shortcuts, with no changes to interregional transport.
+3. Eight riders moved into the wing and passage. Two remain in freight. Garun commands eight Ogres and retains Dara’s rescue. Crag’s first defeat withdraws all ten mounted posts and ends dispatches permanently, including during Treasury rematches. The six Treasury guards retain their own rematch rules. Garun alone cannot end the response.
+
+An engaged field enemy within 1,200 units can call the nearest ready post after four seconds. Two lances and an archer ride to the fight. Each post waits 60 simulation seconds after a successful launch. At most two squads can be active. These temporary reinforcements give no direct XP or gold and cannot call more squads. Save the post timers and victory record, never the transient squad or a pending call.
+
+**QA.** In fixed five-second stationary solo Ranger probes (level 8, immunity, RNG 0.73, starting 130 units left of each leader before safe placement), peak other alerted enemies were five for Crag, two for Garun and twelve for Ridge in both modes. Arriving through the tunnel also alerted five alongside Crag. Base HP / defense / damage were 1650 / 37 / 47, 3200 / 58 / 42 and 2400 / 47 / 36 respectively. Keep Crag’s current tuning pending earned play. These are proximity and response observations, not DPS or win rates.
+
+See `tests/ironroot-connection.test.cjs` for routes, separate boss clears, dispatch and save behavior. Raw and packed dev.399 visits to all three scenes restored and repacked. Device acceptance remains open.
+
+### Historical dev.399 baseline
+
 **28 December 2026 · dev.399 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060)**
 
 1. The 1,500-unit floor keeps a single exit at (120,140). A timbered rail circuit connects receiving, production and the collapsed branch. The eastern workings now reach Garun through a second cut. The western route passes Dara and the ancient threshold. Five solid divisions use the same bounds for movement, line of fire and drawing.

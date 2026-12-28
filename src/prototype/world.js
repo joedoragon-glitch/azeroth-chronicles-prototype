@@ -2420,6 +2420,10 @@
             .sort((a, b) => this.idOrder(a, b));
           for (const index of cfg.guards) {
             const post = (R.dungeonGuardFormations[z.id] || R.treasuryGuardFormations[z.id])[index];
+            if(z.id==='mine'){
+              if(guards.length!==R.dungeonGuardFormations.mine.length)continue;
+              guards[index].pack='mine-'+post.group;
+            }
             place(guards[index], { x: post.x, y: post.y });
           }
         }
@@ -3993,7 +3997,18 @@
           }
           audit.push({ id, status: 'unresolved' });
         };
-        if (interior) {
+        if (z.id === 'mine') {
+          // Keep the dev.399 ordered save reference independent of patrols.
+          for (const [key,x,y] of [
+            ['1:1',612,438],['2:0',825,359],['2:2',959,715],['3:0',1250,245],
+            ['3:1',1200,521],['3:2',1254,656],['0:3',241,1119],['2:3',691,1063],['3:3',1042,1203],
+          ]) {
+            const id='owner-occupied-light-mine-'+key;
+            if (!z.props.some(p=>p.id===id))
+              z.props.push({id,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+            audit.push({id,status:'placed'});
+          }
+        } else if (interior) {
           const cells = new Map();
           for (const e of z.enemies.filter((e) => !e.summon)) {
             const home = e.home || e,

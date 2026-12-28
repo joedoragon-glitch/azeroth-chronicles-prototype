@@ -2933,7 +2933,7 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
-    passageLabel: n => n.passage === 'abyss' ? tr(n.name) : n.passage === 'crypt'
+    passageLabel: n => n.es ? (language==='es'?n.es:n.name) : ['mine','supply-highlands','abyss'].includes(n.passage) ? tr(n.name) : n.passage === 'crypt'
       ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),
   };
@@ -9054,13 +9054,20 @@
       return;
     }
     if (n.kind === 'exit') {
+      if (n.id === 'dispatch-ramp') {
+        const es=language==='es';
+        openMenu(es?n.es:n.name,es?'¿Por dónde quieres salir?':'Where do you want to emerge?',
+          game.ironrootPosts().map(p=>action(es?p.es:p.name,()=>
+            sceneTransitionTo('highlands',es?p.es:p.name,()=>game.interact({...n,destination:p.id})))));
+        return;
+      }
       if (n.passage === 'abyss') {
         game.interact(n);
         return;
       }
       const destination =
         n.passage || game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
-      sceneTransitionTo(destination, n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
+      sceneTransitionTo(destination, n.es && language==='es' ? n.es : n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
       return;
     }
     if (
@@ -9795,6 +9802,7 @@
       if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.es && n.passage) return local(n.name,n.es);
       if (n.id === 'mason-coach') return tr(n.name);
       if (n.kind === 'transport' && n.direction && language === 'es') {
         const next = D.regions[game.regionIndex() + n.direction];
