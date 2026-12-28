@@ -32,7 +32,11 @@ for (const mode of ['normal', 'nightmare']) {
 
   // Check genuine landing points *inside* the functional wings; do not use
   // c.safe() to silently move an unsafe requested destination elsewhere.
+  const plan=Campaign.rules.dungeonArchitecture.abyss;
+  const [upper, lower]=plan.passages.map(({x,y})=>({x,y}));
   const destinations = [
+    ["upper cave",upper],
+    ["lower cave",lower],
     ["hatchery", {x: 2630, y: 650}],
     ["feeding terraces", {x: 805, y: 2695}],
     ["training", {x: 1970, y: 510}],
@@ -50,9 +54,12 @@ for (const mode of ['normal', 'nightmare']) {
       !c.blocked(destination.x, destination.y, 'abyss', 15),
       mode + ' ' + name + ' checkpoint must be clear of geometry and inflated traps',
     );
+    const origin=plan.below(destination)?lower:start;
+    if(plan.below(destination)) assert(!c.route(start,destination).length);
+    if(name==='lower cave') continue;
     for (const [from, to, direction] of [
-      [start, destination, 'entry'],
-      [destination, start, 'return'],
+      [origin, destination, 'entry'],
+      [destination, origin, 'return'],
     ]) {
       const route = c.route(from, to);
       assert(route.length > 0, mode + ' ' + name + ' must have a trap-free ' + direction + ' route');

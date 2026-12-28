@@ -9,10 +9,10 @@ const views = [
   ['Academy', 730, 730],
   ['Falls', 1010, 1170],
   ['Training', 1970, 510],
-  ['Hatchery', 2630, 650],
+  ['Hatchery', 2745, 495],
   ['Works', 1370, 3110],
   ['Bridge', 2150, 2150],
-  ['Aerie', 2960, 2520],
+  ['Aerie', 3180, 2240],
 ];
 
 async function capture() {
@@ -78,7 +78,7 @@ async function capture() {
     for (const view of [...views, ['Intercept',1385,3215], ['Carry',1385,3215], ['Final',2960,2520]]) {
       if (!views.includes(view)) await page.evaluate(name => window.stageEncounter(name),view[0]);
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R3-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-R4-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

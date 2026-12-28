@@ -1551,6 +1551,10 @@
         return true;
       }
       route(a, b, options = {}) {
+        if (this.zoneId === 'abyss') {
+          const { below } = R.dungeonArchitecture.abyss;
+          if (below(a) !== below(b)) return [];
+        }
         const terrainOnly = !!options.terrainOnly,
           target = this.safe(b.x, b.y),
           step = 50,

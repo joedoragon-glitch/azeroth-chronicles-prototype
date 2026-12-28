@@ -1,6 +1,6 @@
 # Abyss Bastion dungeon-depth pass
 
-> Draft #1070 replaces the historical six-room floor on this branch. Use the [R3 plan and validation](ABYSS_LOOKOUT_R3.md) for the new layout. The dev.395 baseline below remains the published comparison.
+> Draft #1070 replaces the historical six-room floor on this branch. Use the [R4 plan and validation](ABYSS_LOOKOUT_R4.md) for the new layout. The dev.395 baseline below remains the published comparison.
 Abyss Bastion is Ashen Frontier's main dungeon. It is the preparation center for the Dark Lord’s air-superiority project, housing his own purple dragon and personal flying mount. Joel’s 8 October decision supersedes the earlier generic containment interpretation; see `ABYSS_AIR_SUPERIORITY_CANON.md`.
 
 This pass is fully procedural and uses the same data-driven irregular-dungeon architecture/guardian framework already used by the Citadel. It does not introduce sprites.

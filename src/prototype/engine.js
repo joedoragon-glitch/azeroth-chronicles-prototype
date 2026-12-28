@@ -1298,6 +1298,7 @@
       }
       const stair = this.orchardStair();
       if (stair) visible.push(stair);
+      if (this.zoneId === 'abyss') visible.push(...R.dungeonArchitecture.abyss.passages);
       // Inspect existing furniture in place. No story pins or new physical obstacles.
       const records = R.orchardRecords[this.zoneId];
       if (records) for (const prop of this.zone().props) {
@@ -1490,6 +1491,18 @@
       if (q.kind === 'bundles')
         targetZone = R.supplyRooms.find((r) => r.region === q.region)?.id || targetZone;
       const currentRegion = this.definition().id;
+      if (this.zoneId === 'abyss') {
+        const {below, passages} = R.dungeonArchitecture.abyss;
+        const inAerie = below(this.hero);
+        if (targetZone !== 'abyss' && inAerie) return passages[1];
+        if (rescue === 'abyss' && !this.s.rescued.abyss) {
+          // Guide the first approach to the worker, then the descent.
+          const worker = z.npcs.find(n => n.id === 'cage-abyss');
+          const lowerGoal = z.abyssStage === 'carry' || (worker && below(worker));
+          if (inAerie !== !!lowerGoal) return passages[inAerie ? 1 : 0];
+          if (!z.abyssStage || z.abyssStage === 'intercept') return worker;
+        }
+      }
       if (this.isDungeon() && this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'exit') || null;
       if (currentRegion !== q.region) {
@@ -4161,6 +4174,21 @@
           return true;
         }
         case 'exit': {
+          if (this.zoneId === 'abyss' && npc.passage === 'abyss') {
+            const gate = R.dungeonArchitecture.abyss.passages.find(p => p.id === npc.id);
+            if (!gate || dist(this.hero, gate) > 115 || !this.clearSegment(this.hero, gate, 0)) return false;
+            // Intra-zone travel must not run enter(), which clears summons and combat.
+            const to = gate.landing;
+            Object.assign(this.hero, to, {order:null, path:[]});
+            let slot = 0;
+            for (const u of this.activeParty()) {
+              this.clearCompanionJudgment(u);
+              const dx = (slot++ % 3 - 1) * 25;
+              const p = this.safe(to.x+dx+22, to.y-dx+22);
+              Object.assign(u, p, {order:null, path:[]});
+            }
+            return true;
+          }
           if (npc.passage) {
             const stair = this.orchardStair();
             if (!stair || stair.id !== npc.id || dist(stair, this.hero) > 115) return false;

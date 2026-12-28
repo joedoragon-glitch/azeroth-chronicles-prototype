@@ -4661,7 +4661,7 @@
       [-80,302],[80,317],[165,398],[266,462],[320,622],[510,720],
       [592,842],[830,970],[901,1110],[1070,1234],[1120,1350],
       [1280,1435],[1355,1665],[1320,1820],[1220,1915],
-      // The descending Frontier spur joins only through the sandstone throat.
+      // Forest approach to the upper rim, independent of the lower aerie.
       [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
       [1430,3580],[1300,3350],[1250,2980],[1300,2730],[1190,2440],
       [1200,2140],[1170,2140],
@@ -4690,8 +4690,10 @@
     });
     // Recessed rock shelters and timber building backs are impassable.
     // Front thresholds remain open. Aerial silhouettes may extend past them.
+    // Continuous lip from the bridge abutment to the eastern cliff.
+    const shelf=[215,1110,2275,2330];
     const walls=[
-      [-106,106,301,380], [443,694,2250,2657], [1073,1300,1390,1556],
+      shelf,[-106,106,301,380], [443,694,2250,2657], [1073,1300,1390,1556],
       [-367,-209,553,658], [220,374,541,644],
       [-1177,-1030,1450,1585],[-1190,-1055,2070,2223]
     ];
@@ -4720,7 +4722,7 @@
       [916,1370],[812,1290],[840,1710],[1010,1760],
       [-855,2120],[-930,2050],[-825,2440],[-980,2500],
       [-540,2135],[-650,2170],[470,2120],[610,2020],
-      [403,2380],[776,2435],[210,2800],[295,2530],[660,2920],[580,3060]
+      [369,2580],[766,2700],[210,2800],[295,2530],[660,2920],[580,3060]
     ];
     const hazards = [
       [-320,780],[350,1040],[-704,1105],[-616,1380],[694,1030],[1035,1490],
@@ -4733,12 +4735,18 @@
       [1085,1610],[1120,1800],[746,1785],[924,1920],[1220,1613],[1190,1685],[1280,1670],[1020,1890],
       [-1090,1725],[-1110,1920],[-870,1590],[-1050,2320],[-1170,1790],[-1190,1900],
       [-670,2070],[-560,2240],[625,2800],[540,3160],[106,2910],[745,2850],
-      [384,3050],[851,2270],[248,2940],[-35,2750]
+      [384,3050],[705,3010],[248,2940],[-35,2750]
     ];
     const space = {version:2,size:5400,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
     const interception = { landing:world(-845,2310), release:world(555,2740),
       threshold:.35, duration:2.8 };
-    return {space,world,guards,hazards,fixtures,contours,contains,interception,
+    const upper=world(1125,1620), lower=world(470,2710);
+    const passages=[
+      {id:'abyss-descent', ...upper, landing:lower, name:'To the royal aerie'},
+      {id:'abyss-ascent', ...lower, landing:upper, name:'To the hatchery'}
+    ].map(n=>({...n,kind:'exit',passage:'abyss',interactionOnly:true}));
+    const below=p=>(p.x+p.y)/2>shelf[3] && (p.x-p.y)/2>-150 && (p.x-p.y)/2<1100;
+    return {space,world,guards,hazards,fixtures,contours,contains,interception,passages,below,
       version:3,partitions:[],walkable:[{id:'lookout',bounds:[40,5360,40,5360]}]};
   })();
   const dungeonSpace = {

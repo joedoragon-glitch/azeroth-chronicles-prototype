@@ -14,6 +14,9 @@ for(const mode of ['normal','nightmare']){
     g=C.restore(layout.pack(g.snapshot(),C));
     assert.equal(g.zone().abyssStage,stage);
   };
+  const quest=g.questDefs().find(q=>q.target==='abyss' && q.kind==='rescue');
+  const [down,up]=C.rules.dungeonArchitecture.abyss.passages;
+  assert.equal(g.questDestination(quest.id).id,worker().id);
   Object.assign(g.hero,space.captive);
   assert(!g.interact(worker()));
   step(15);
@@ -37,6 +40,10 @@ for(const mode of ['normal','nightmare']){
   reload();
   assert.deepEqual(boss().home,space.boss);
   assert.equal(worker().x,interception.release.x);
+  assert.equal(g.questDestination(quest.id).id,down.id);
+  Object.assign(g.hero,{x:down.x,y:down.y});
+  assert(g.interact(down));
+  assert.equal(g.questDestination(quest.id).id,boss().id);
   Object.assign(g.hero,interception.release);
   assert(!g.interact(worker()));
   g.commitEnemyHpDamage(boss(),1e6,"hero",g.hero);
@@ -45,7 +52,10 @@ for(const mode of ['normal','nightmare']){
     step(1);
   }
   assert(g.s.keys.abyss);
+  assert.equal(g.questDestination(quest.id).id,worker().id);
   assert(g.interact(worker()));
+  Object.assign(g.hero,{x:up.x,y:up.y});
+  assert(g.interact(up));
   assert(!g.visibleNPCs().includes(worker()));
   console.log(mode,'PASS crossing, extraction, save and rescue');
 }

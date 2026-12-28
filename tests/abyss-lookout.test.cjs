@@ -22,7 +22,27 @@ assert(g.blocked(2056,2056,'abyss',15));
 assert(!g.blocked(2070,2070,'abyss',15));
 assert(g.blocked(2251,2251,'abyss',0));
 assert(g.route(root,mid).length);
-for(const p of z.enemies)assert(g.route(root,p).length,p.id);
+const [upper,lower]=plan.passages;
+for(const p of z.enemies)assert(g.route(plan.below(p)?lower:root,p).length,p.id);
+assert(!g.route(g.hero,lower).length);
+assert(!g.clearSegment(plan.world(400,2250),plan.world(400,2400)));
+assert(!g.interact(upper));
+const original=g.activeParty().map(u=>[u,u.x,u.y]);
+const ally=g.unit('soldier',g.hero.x,g.hero.y);
+g.s.party.push(ally);
+for(const gate of [upper,lower]){
+  Object.assign(g.hero,{x:gate.x,y:gate.y});
+  assert(g.visibleNPCs().includes(gate));
+  assert(g.interact(gate));
+  assert.equal(g.hero.x,gate.landing.x);
+  assert.equal(g.hero.y,gate.landing.y);
+  assert(!g.blocked(ally.x,ally.y,'abyss',15));
+  assert.equal(plan.below(ally),plan.below(g.hero));
+  assert(!g.interact(gate));
+}
+Object.assign(g.hero,plan.space.exit);
+g.s.party.pop();
+for(const [u,x,y] of original)Object.assign(u,{x,y});
 const nearBoss=z.enemies.find(e=>e.type==='boss');
 console.log('guards inside 500',z.enemies.filter(e=>e.guard&&Math.hypot(e.x-nearBoss.x,e.y-nearBoss.y)<=500).length);
 for(let i=0;i<100;i++)g.tick(.05,{x:0,y:0});
