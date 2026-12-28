@@ -523,6 +523,7 @@
 
   // Abyss Bastion, Lookout Mountain study. Coordinates in this painter use
   // unzoomed projected pixels. The engine's floor and gaps own traversal.
+  const hatcheryCenter = 1812, aerieCenter = 865;
   function drawLookout(c, plan, visuals) {
     let seed = 1060;
     const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
@@ -1108,7 +1109,7 @@
     shed(-1640,1136,198,96,-1,'#56636a','forge');
     // The hatchery wall recesses into the wooded shoulder. The spur
     // bends around its foot to reach the open threshold.
-    hollow(1812,904,367,211,[
+    hollow(hatcheryCenter,904,367,211,[
       [[1454,813,20],[1465,773,65],[1483,759,90],[1489,721,131],
         [1516,701,158],[1542,665,196],[1581,669,204],[1605,691,191]],
       [[2016,692,195],[2048,721,146],[2081,751,66],[2096,790,18]]
@@ -1137,7 +1138,7 @@
     // open rock in front for the dragon to unfold both wings.
     // The high bridge lands at x=480. Only wrap its abutment. Keep
     // the ravine between that footing and the lower launch exposed.
-    hollow(865,1451,417,191,[
+    hollow(aerieCenter,1451,417,191,[
       [[423,1274,22],[440,1235,67],[454,1218,102],[495,1220,104],[525,1210,127],
         [571,1219,136],[591,1216,166],[626,1243,200]],
       [[1112,1263,173],[1143,1278,138],[1170,1308,121],[1221,1340,113],
@@ -4053,6 +4054,10 @@
         const name = labelText(e);
         if (!name) continue;
         const anchor = screen(e);
+        // The interactable points are left of the doorways, under the flags.
+        // Center the Canvas label between the jambs without moving the target.
+        if (e.passage === 'abyss')
+          anchor.x = offset().x + (e.id === 'abyss-ascent' ? aerieCenter : hatcheryCenter);
         if (
           anchor.x < -40 ||
           anchor.x > canvas.width + 40 ||
