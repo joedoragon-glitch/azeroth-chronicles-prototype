@@ -1527,6 +1527,8 @@
           ? [{ x: -25, y: -12, role: 'refuge', radius: 84, alpha: 0.27 }]
           : // Outside Greenwood, keep the historic dedicated entrance lantern.
             [{ x: -27, y: -9.5, role: 'refuge', radius: 76, alpha: 0.23 }];
+    } else if (region === 3 && structure === 'frontier-patched-house') {
+      sites=[{ x:-1, y:-12, role:'home', radius:57, alpha:.22, lit:frontierSeed(e)%4!==0 }];
     } else if (structure === 'vale-cottage' || structure === 'vale-workshop') {
       visualScale = featureScale({ ...e, renderKind: 'prop' });
       if (structure === 'vale-cottage') {
@@ -5003,7 +5005,183 @@
     }
     ctx.restore();
   }
+  // Frontier exteriors. Use the same static artwork for Canvas and Pixi bakes.
+  function frontierSeed(e) {
+    let seed = 17;
+    for (const c of String(e.id || e.structure)) seed = (Math.imul(seed,31)+c.charCodeAt(0))>>>0;
+    return seed;
+  }
+  const frontierPlants = new Set(['regrowth-birch','regrowth-willow','pioneer-brush',
+    'pioneer-grasses','dry-scrub','battlefield-poppies']);
+  function frontierScene(ctx,e,p) {
+    const shop=e.structure==='frontier-workshop', refuge=e.kind==='rest';
+    const kind=e.structure, forest=!kind && e.icon==='🌳', home=kind==='frontier-patched-house';
+    if (!home && !shop && !refuge && !forest && !frontierPlants.has(kind)) return false;
+    const seed=frontierSeed(e), ink='#302e29';
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.lineJoin=ctx.lineCap='round';
+    function poly(color,points,edge=ink,width=1.25) {
+      ctx.beginPath();
+      ctx.moveTo(points[0],points[1]);
+      for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if(edge){ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke();}
+    }
+    function stroke(color,width,...v) {
+      ctx.beginPath();
+      ctx.moveTo(v[0],v[1]);
+      for(let i=2;i<v.length;i+=2)ctx.lineTo(v[i],v[i+1]);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.stroke();
+    }
+    function oval(color,x,y,w,h,angle=0) {
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);
+      ctx.fill();
+    }
+    if (home || shop || refuge) {
+      const hamlet=e.id==='minor'||e.id?.startsWith('settlement-minor'), choice=refuge?2:shop?1:seed%3;
+      const siding=(hamlet?['#ae865d','#bb905e','#caab81']:['#e0c699','#bdcfba','#cfab77'])[choice];
+      const roof=['#586671','#93513d','#626862'][choice], timber='#664732';
+      if (refuge) { const scale=featureScale(e); ctx.scale(scale,scale); }
+      ctx.translate(0,4);
+      // Stone footings, side gable, shaded end wall and a boarded porch.
+      poly('#766859',[-41,-6,11,11,42,0,42,-9,-41,-14]);
+      poly('#927359',[11,6,42,-5,42,-37,26,-52,11,-27]);
+      poly(siding,[-41,-11,11,6,11,-27,-41,-44]);
+      for(let j=0;j<6;j++){
+        stroke('#6b462b6e',.9,-40,-14-j*5,10,2-j*5);
+        stroke('#47362a88',1,12,2-j*5,41,-8-j*5);
+      }
+      // Chimney stands behind the ridge.
+      poly('#96715b',[-26,-50,-26,-76,-16,-73,-16,-47]);
+      poly('#715244',[-16,-73,-10,-76,-10,-49,-16,-47]);
+      stroke('#473531',4,-27,-76,-16,-73,-9,-76);
+      for(let i=0;i<3;i++)stroke('#d5af87',1,-24,-71+i*5,-18,-69+i*5);
+      poly(roof,[-46,-43,-27,-70,27,-52,10,-24]);
+      for(let j=1;j<=5;j++)stroke('#29272977',1,-46+j*3.2,-43-j*4.5,10+j*2.9,-24-j*4.6);
+      for(let i=1;i<8;i++)stroke('#e7d4b72e',1,-46+7*i,-43+2.35*i,-27+6.75*i,-70+2.25*i);
+      stroke(ink,4,-46,-43,10,-24,27,-52,46,-36);
+      stroke('#edd3a1',1.7,-46,-44,10,-25,27,-53,46,-37);
+      stroke('#c19366',2,-27,-70,27,-52);
+      for(const x of [-32,-1,26]){
+        const y=x===26?-17:-16+x*.33;
+        ctx.save();ctx.translate(x,y);ctx.transform(1,x===26?-.34:.33,0,1,0,0);
+        ctx.fillStyle=timber;ctx.fillRect(-6,-8,12,16);
+        ctx.fillStyle=choice===1?'#48635e':'#435451';ctx.fillRect(-4,-6,8,12);
+        stroke('#e9d7ac',1,0,-6,0,6);stroke('#e9d7ac',1,-4,0,4,0);
+        stroke('#ffe0ad',1.8,-6,7,6,7);ctx.restore();
+      }
+      poly(['#734436','#3b5954','#733c30'][choice],[-22,-6,-22,-26,-10,-22,-10,-2]);
+      oval('#f7c477',-13,-12,1.2,1.2);
+      poly('#b78f66',[-41,-10,10,6,-1,11,-52,-6]);
+      poly('#887463',[-31,1,-18,5,-24,9,-37,5]);
+      for(const x of [-48,-25,0])stroke(timber,2.6,x,10+x*.32,x,-17+x*.32);
+      poly(roof,[-42,-34,10,-17,1,-10,-52,-27]);
+      stroke('#d7b787',2,-52,-27,1,-10);
+      if(shop){
+        poly('#352c29',[-39,-10,7,5,7,-9,-39,-24]);
+        for(let j=0;j<3;j++)stroke('#b38456',3,-37,-9-j*3,-10,-1-j*3);
+        stroke('#838882',3,-5,-6,3,-4);
+        stroke('#c28e56',2,-2,-1,0,-9);
+        stroke(timber,3,-25,2,-25,-18);
+      }
+      if(refuge){
+        // A roof lantern and lit porch distinguish the two occupied refuges.
+        poly('#dbb877',[-13,-53,0,-49,0,-64,-13,-68]);
+        poly('#846447',[0,-49,10,-53,10,-68,0,-64]);
+        poly('#475851',[-16,-68,-2,-81,13,-68,0,-62]);
+        stroke('#614934',3,-9,-61,-9,-55,-4,-54,-4,-60);
+        stroke(ink,2,-27,-22,-27,-16);
+        poly('#ffd88d',[-30,-16,-24,-16,-25,-11,-29,-11]);
+        stroke(ink,1.5,-31,-16,-27,-19,-23,-16);
+        stroke(timber,2,-48,-1,-48,-15);
+      }else if(!hamlet && !shop){
+        // A small attic dormer on the finished town homes.
+        poly(siding,[-23,-43,-8,-38,-8,-50,-15,-59,-23,-54]);
+        poly('#524c43',[-8,-38,-1,-48,-1,-51,-8,-50]);
+        stroke(ink,3,-25,-54,-15,-60,-6,-49);
+        stroke('#ddc599',1.2,-25,-55,-15,-61,-6,-50);
+        stroke('#385258',5,-16,-51,-16,-45);
+      }
+      if(hamlet)stroke('#ddb782',2.6,36,-6,36,-31);
+    } else {
+      const willow=kind==='regrowth-willow', birch=kind==='regrowth-birch';
+      const green=forest ? frontierGroundRecoveryAt(e.x,e.y) : 0;
+      const cedar=forest && seed%4===0, raw=forest && green<.11;
+      const tree=forest||willow||birch;
+      const colors=raw?['#3f4333','#62633d','#93824b']:willow?['#345244','#577653','#91a961']:
+        birch?['#40593a','#76924a','#b8bd61']:cedar?['#243f35','#3b6150','#64825b']:
+        seed%2?['#334633','#57743d','#92a751']:['#3b4934','#6b7c40','#a8ab58'];
+      // Break up the canopy edge with uneven lobes. Keep a single shadow
+      // from the world painter, so faded foliage never doubles its footprint.
+      let state=seed;
+      const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+      const tuft=(x,y,w,h)=>{
+        const tilt=random()-.5;
+        oval(colors[0],x,y,w,h,tilt);
+        for(let j=0;j<5;j++){
+          const dx=(j-2)*.39;
+          const top=y+h*(Math.abs(dx)*.66-.63+random()*.31);
+          oval(colors[1],x+w*dx,top,w*.43,h*(.5+random()*.45),tilt);
+          if(j<3)oval(colors[2],x+w*(dx-.07),top-h*.49,w*.31,h*.28,tilt-.14);
+        }
+      };
+      if(tree){
+        const k=(.84+(seed%7)*.043)*(raw ? .78 : 1);
+        ctx.scale(k,k);
+        ctx.translate(0,8);
+        const bark=birch?'#d6cfac':raw?'#675041':'#856748';
+        poly(bark,[-10,3,-4,-5,-3,-49,2,-52,4,-6,10,3,1,0,-2,4,-4,0]);
+        stroke('#41382d',1,2,-3,0,-33);
+        for(let i=0;!cedar && i<4;i++){
+          const side=i%2?1:-1,y=-15-i*7;
+          stroke(ink,4,0,y,side*13,y-11,side*16,y-20);
+          stroke(bark,2,0,y,side*13,y-11,side*16,y-20);
+          if(birch)stroke('#605643',1.5,-3,y+7,0,y+7);
+        }
+        if(cedar){
+          for(let i=0;i<5;i++){
+            const w=22-i*3,y=-20-10*i;
+            poly(colors[0],[-w,y,0,y-26,w,y,5,y-2,0,y+3,-9,y],null);
+            poly(colors[1],[-w,y-1,0,y-26,6,y-6,-5,y-9,-9,y-4],null);
+            stroke(colors[2],1.6,-w+6,y-6,-5,y-15);
+          }
+        }else{
+          const w=birch?11:raw?9:16;
+          for(let i=0;i<7;i++){
+            const x=[-16,14,1,-12,12,0,-2][i]+random()*10-5,
+              y=[-34,-37,-39,-49,-52,-59,-65][i]+random()*9;
+            if(i===5 && seed%2)continue;
+            if(willow)for(let j=-2;j<=2;j++)oval(j%2?colors[1]:colors[2],x+j*5,y+7,2,11+(i+j+2)%6,.08*j);
+            tuft(x,y,w-(i%3),w*.74);
+          }
+        }
+      }else{
+        ctx.translate(0,5);
+        if(kind==='pioneer-brush')for(let j=-1;j<=1;j++)tuft(j*9,-6-(1-Math.abs(j))*5,8,6);
+        for(let j=0;j<12;j++){
+          const x=j*3-17,h=4+(seed+j*13)%10,y=j%4-2;
+          stroke(kind==='dry-scrub'?'#b29761':j%2?'#96a557':'#566735',1.5,x,y,x+(j%5-2)*2,y-h);
+          if(kind==='battlefield-poppies'&&j%3!==1){
+            const a=x+(j%5-2)*2,b=y-h;
+            oval('#862f28',a,b,2.8,2.2);oval('#f75a38',a-1,b-1,2.1,1.6);oval(ink,a,b,.8,.8);
+          }
+        }
+      }
+    }
+    ctx.restore();
+    return true;
+  }
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (region===3 && (e.renderKind==='prop' ||
+      (e.renderKind==='npc' && e.kind==='rest' && ['rest','minor'].includes(e.id))) &&
+      frontierScene(ctx,e,p)) return;
     if (region === 0 && e.gardenAsset) return GreenwoodLandscape.drawEstateAsset(ctx,e,p,drawDarkLordProfile);
     // The separate currency recovery bundle keeps its existing artwork.
     if(e.kind==='bundle'&&!e.treasuryRecovery&&/^bundle-\d+$/.test(e.id)){
@@ -27243,6 +27421,7 @@
     if (e.greenwoodFacility === 'thorn-rest-bay') return 105;
     if (e.greenwoodFacility?.startsWith('thorn-')) return 80;
     if (e.miningFacility) return 90;
+    if (e.structure === 'frontier-patched-house' || e.structure === 'frontier-workshop') return 80;
     if (e.highlandsNature === 'tree') return 110;
     if (e.structure === 'crown-orrery') return 165;
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
@@ -27313,6 +27492,8 @@
       return { name, x, y, rx, ry, strength, rgb };
     })
     .filter(Boolean);
+  // Retain the old field succession and add the inhabited southwest crossroads.
+  frontierGroundZones.push({x:528,y:2762,rx:540,ry:450,strength:.86,rgb:'121,146,73'});
   function frontierGroundRecoveryAt(x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return 0;
     // Slowly warped ellipse edges avoid stamped circles and tile boundaries.
@@ -28852,9 +29033,9 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.save();
       ctx.transform(0.76, 0.27, -0.76, 0.27, start.x, start.y);
       const settledSoil = ctx.createLinearGradient(0, 0, 2000, 0);
-      settledSoil.addColorStop(0, 'rgba(99,125,78,0.31)');
-      settledSoil.addColorStop(0.45, 'rgba(101,123,81,0.21)');
-      settledSoil.addColorStop(0.8, 'rgba(103,118,83,0.06)');
+      settledSoil.addColorStop(0, 'rgba(107,138,76,0.66)');
+      settledSoil.addColorStop(0.45, 'rgba(110,131,72,0.49)');
+      settledSoil.addColorStop(0.8, 'rgba(133,126,74,0.16)');
       settledSoil.addColorStop(1, 'rgba(103,118,83,0)');
       ctx.fillStyle = settledSoil;
       ctx.fillRect(0, 0, size, size);
@@ -28874,8 +29055,8 @@ function havenBanks(ctx,screen,poly,line,visible){
         ctx.transform(0.76, 0.27, -0.76, 0.27, 0, 0);
         ctx.scale(z.rx, z.ry);
         const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        wash.addColorStop(0, `rgba(${z.rgb},${(z.strength * 0.33).toFixed(3)})`);
-        wash.addColorStop(0.46, `rgba(${z.rgb},${(z.strength * 0.22).toFixed(3)})`);
+        wash.addColorStop(0, `rgba(${z.rgb},${(z.strength * 0.58).toFixed(3)})`);
+        wash.addColorStop(0.46, `rgba(${z.rgb},${(z.strength * 0.39).toFixed(3)})`);
         wash.addColorStop(0.85, `rgba(${z.rgb},${(z.strength * 0.06).toFixed(3)})`);
         wash.addColorStop(1, `rgba(${z.rgb},0)`);
         ctx.fillStyle = wash;
@@ -28886,22 +29067,30 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
       // Sparse rooted grass in world coordinates: no checkerboard tiling.
       // All static and viewport-culled, including Canvas and Pixi backgrounds.
-      for (let x = 65; x < size; x += 135)
-        for (let y = 80; y < size; y += 135) {
+      for (let x = 65; x < size; x += 99)
+        for (let y = 80; y < size; y += 99) {
           const seed =
-              (Math.imul(Math.floor(x / 135) + 17, 73856093) ^
-                Math.imul(Math.floor(y / 135) + 29, 19349663)) >>>
+              (Math.imul(Math.floor(x / 99) + 17, 73856093) ^
+                Math.imul(Math.floor(y / 99) + 29, 19349663)) >>>
               0,
             wx = x + (seed % 35) - 17,
             wy = y + ((seed >>> 8) % 39) - 19;
           // Viewport check before the heavier lore-surface lookup. These tufts
           // are static cached terrain, not part of per-frame actor drawing.
           const p = screen({ x: wx, y: wy });
-          if (p.x < -20 || p.y < -20 || p.x > bounds.width + 20 || p.y > bounds.height + 20)
+          if (p.x < -40 || p.y < -24 || p.x > bounds.width + 40 || p.y > bounds.height + 24)
             continue;
           const recovery = frontierGroundRecoveryAt(wx, wy);
-          if (recovery < 0.24 || (seed % 101) / 101 > recovery * 0.8) continue;
+          if (recovery < 0.14 || (seed % 101) / 101 > recovery * 1.35) continue;
           ctx.save();
+          // Low clumps on the cool soil, beneath roads and settlement floors.
+          ctx.fillStyle = seed % 2 ? '#a9b76a24' : '#364d3229';
+          for(let j=0;j<4;j++){
+            ctx.beginPath();
+            ctx.ellipse(p.x+((seed>>>(j*4))%33)-16,p.y+(j-2)*4,
+              8+((seed>>>(j*5))%13),3+j,(j%2?1:-1)*.25,0,Math.PI*2);
+            ctx.fill();
+          }
           ctx.strokeStyle = seed % 3 ? '#879875' : '#a1a77a';
           ctx.lineWidth = 0.95;
           for (const offset of [-5, 0, 5]) {

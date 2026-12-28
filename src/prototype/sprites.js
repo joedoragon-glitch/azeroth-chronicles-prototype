@@ -226,7 +226,16 @@
     if (!inFrame) pump();
     return true;
   }
+  const frontierScenery = new Set(['frontier-patched-house','frontier-workshop','regrowth-birch','regrowth-willow',
+    'pioneer-brush','pioneer-grasses','dry-scrub','battlefield-poppies']);
+  function frontierRefuge(e, region) {
+    return region === 3 && e?.renderKind === 'npc' && e.kind === 'rest' &&
+      (e.id === 'rest' || e.id === 'minor');
+  }
   function definitionFor(e, region = 0, rescued = false) {
+    if (frontierRefuge(e, region)) return null;
+    if (region === 3 && e?.renderKind === 'prop' &&
+        (frontierScenery.has(e.structure) || (!e.structure && e.icon === '🌳'))) return null;
     if (
       !e ||
       e.lockedOrchard || e.passage || e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
@@ -791,6 +800,7 @@
   }
 
   function height(e, region = 0, rescued = false, fallback = 54) {
+    if (frontierRefuge(e, region)) return 112;
     const found = definitionFor(e, region, rescued);
     if (!found) return fallback;
     const entry = found.entry,
