@@ -1221,6 +1221,9 @@
       color
     });
   }
+  const flight = R.enemySupportHealing.hatchling;
+  healProfiles.set(flight.single, { id: 'wingman', color: '#dfb1ff' });
+  healProfiles.set(flight.area, { id: 'formation', color: '#ffd58d' });
   const HealPath = typeof Path2D === 'function' ? Path2D : typeof require === 'function' ? require('@napi-rs/canvas').Path2D : null;
   function paintTreatment(c, profile, elapsed, seconds, reduced) {
     const {
@@ -1700,6 +1703,20 @@
             glint(0, 16, 4 + beat * 4);
             break;
           }
+        case 'wingman':
+        case 'formation': {
+          const group = id === 'formation';
+          glow(0, 0, 45, group ? '#ffc07690' : '#c78af890');
+          mirror(() => {
+            at(0, lift, -.18 * beat, 1, () => {
+              shape('M4 2 Q19 -18 45 -22 Q39 -13 36 -5 Q27 -9 25 2 Q15 -2 9 9 Z', color);
+              line('M6 2 Q19 -12 44 -21', ink, '#fff5c4', 2);
+            });
+          });
+          gem(0, 3, 6, color);
+          if (group) for (const x of [-19,19]) gem(x, 16, 4, color);
+          break;
+        }
         case 'hybrid':
           {
             for (let i = 0; i < 2; i++) {
@@ -1733,7 +1750,7 @@
     'supply-vale': 'Chatarra al rescate', 'supply-march': 'Pulso de cieno',
     'supply-crown': 'Injerto', crypt: 'Reconstitución', mire: 'Caudal de base',
     archive: 'Reencuadernación', ridge: 'Rescate', abyss: 'Auxilio alado',
-    hybrid: 'Recuperación híbrida',
+    hybrid: 'Recuperación híbrida', wingman: 'Compañero de vuelo', formation: 'Recuperación en formación',
   };
 
   function enemySupportHeal(ctx, screen, f, caster, height) {

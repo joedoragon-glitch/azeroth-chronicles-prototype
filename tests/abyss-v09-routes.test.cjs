@@ -32,11 +32,19 @@ for (const mode of ['normal', 'nightmare']) {
 
   // Check genuine landing points *inside* the functional wings; do not use
   // c.safe() to silently move an unsafe requested destination elsewhere.
+  const plan=Campaign.rules.dungeonArchitecture.abyss;
+  const [upper, lower]=plan.passages.map(({x,y})=>({x,y}));
+  const at=(x,y)=>({x:x*plan.space.scale,y:y*plan.space.scale});
   const destinations = [
-    // The two design checkpoints were authored on the old 1500-unit floor.
-    // Preserve their locations on the 1650-unit layout, including the half unit.
-    ['hatchery/flight-training wing', { x: 1122, y: 676.5 }],
-    ['feeding/service wing', { x: 748, y: 1188 }],
+    ["upper cave",upper],
+    ["lower cave",lower],
+    ["hatchery", at(2630,650)],
+    ["feeding terraces", at(805,2695)],
+    ["training", at(1970,510)],
+    ["bridge", at(2150,2150)],
+    ["launch", at(2750,2750)],
+    ["aerie rescue", Campaign.rules.dungeonArchitecture.abyss.interception.release],
+    ["workshop interception", Campaign.rules.dungeonArchitecture.abyss.interception.landing],
     ['Eren', { x: cage.x, y: cage.y }],
     ['Abyss Dragon', { x: dragon.x, y: dragon.y }],
   ];
@@ -47,9 +55,12 @@ for (const mode of ['normal', 'nightmare']) {
       !c.blocked(destination.x, destination.y, 'abyss', 15),
       mode + ' ' + name + ' checkpoint must be clear of geometry and inflated traps',
     );
+    const origin=plan.below(destination)?lower:start;
+    if(plan.below(destination)) assert(!c.route(start,destination).length);
+    if(name==='lower cave') continue;
     for (const [from, to, direction] of [
-      [start, destination, 'entry'],
-      [destination, start, 'return'],
+      [origin, destination, 'entry'],
+      [destination, origin, 'return'],
     ]) {
       const route = c.route(from, to);
       assert(route.length > 0, mode + ' ' + name + ' must have a trap-free ' + direction + ' route');

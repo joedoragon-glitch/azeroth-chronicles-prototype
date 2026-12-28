@@ -788,6 +788,7 @@
         return e.form === 'true' ? p.trueCap : p.normalCap;
       }
       summonName(species) {
+        if (species === 'hatchling') return 'Abyss hatchling';
         return species === 'wolf'
           ? 'Den pup'
           : species === 'skeleton'
@@ -805,7 +806,7 @@
                       : species === 'orc'
                         ? 'Warband orc'
                         : species === 'ashbeast'
-                          ? 'Abyss hatchling'
+                          ? 'Ash broodling'
                           : 'Summoned ' + species;
       }
       summonCombatProfile(s, plan) {

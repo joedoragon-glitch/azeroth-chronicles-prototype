@@ -49,6 +49,7 @@
       reedbeast: ['claws', 'wet'],
       stalker: ['claws', 'claw'],
       ashbeast: ['claws', 'ash'],
+      hatchling: ['talons', 'ash'],
       wraith: ['spectral touch', 'spectral'],
     },
     bosses: {
@@ -153,7 +154,7 @@
       attack('cone', 1.5, 1.5, { manaDrain: 0.08 }),
       attack('ring', 1.7, 1.6, { manaDrain: 0.1 }),
       attack('circle', 1.8, 2, { count: 2, sequential: true, landing: true, coefficient: 1.4 }),
-      attack('summon', 2, 1.6, { species: 'ashbeast', ranged: false }),
+      attack('summon', 2, 1.6, { species: 'hatchling', ranged: true }),
     ],
     citadel: [
       attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
@@ -4650,20 +4651,127 @@
       partitions:walls,version:3};
     return {windowClear,rooms,walkable,partitions,walls,scale,size,architecture,fixtures};
   })();
+  // Lookout Mountain. Author in across-ridge / down-valley coordinates.
+  // This is a rotated world grid, not screen pixels. Both contours enclose
+  // the rock underfoot. Opposite winding cuts out the waterfall basin.
+  const lookout = (() => {
+    // Keep the approved painting in its original coordinates. Only map
+    // distances grow. Actor radii, movement and attack ranges stay in world units.
+    const scale = 1.2;
+    const world = (u,v) => ({x:(v+u)*scale,y:(v-u)*scale});
+    const position = (u,v) => {
+      const {x,y} = world(u,v);
+      return [x,y];
+    };
+    const crag = [
+      [-1290,1660],[-1220,1440],[-1100,1350],[-1050,1220],[-885,1120],
+      [-755,875],[-576,812],[-522,678],[-390,608],[-320,439],[-208,335],
+      [-80,302],[80,317],[165,398],[266,462],[320,622],[510,720],
+      [592,842],[830,970],[901,1110],[1070,1234],[1120,1350],
+      [1280,1435],[1355,1665],[1320,1820],[1220,1915],[1170,2140],
+      [1040,2270],[1010,2430],[877,2590],[898,2760],[817,2920],
+      [736,2960],[580,3205],[383,3300],[257,3266],[160,3180],
+      [37,3150],[-30,3030],[12,2910],[-118,2860],[-118,2630],
+      [66,2630],[133,2490],[260,2420],[304,2250],
+      [-493,2250],[-547,2400],[-740,2536],[-786,2670],[-950,2704],
+      [-1112,2600],[-1190,2420],[-1160,2210],[-1230,2120],
+      [-1310,1900]
+    ];
+    // The wooded descent joins the east shoulder without changing the
+    // underlying exposed-rock profile used by the cliff painter.
+    const approach = [
+      [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
+      [1430,3580],[1250,3330],[1190,2980],[1140,2720],[1115,2430],[1115,2240]
+    ];
+    const rim=[...crag.slice(0,26),...approach,...crag.slice(27)];
+    const gorge = [
+      [-493,2050],[304,2050],[400,1890],[564,1786],[571,1575],
+      [470,1495],[385,1336],[196,1270],[94,1155],[-92,1155],
+      [-204,1290],[-355,1330],[-394,1510],[-620,1625],[-685,1830]
+    ];
+    const contours = [rim,gorge];
+    // Bucket shoreline segments along the valley. Even the route solver
+    // checks just the local bank, with exact circular clearance at corners.
+    const bands = [];
+    for(const loop of contours) loop.forEach(([a,b],i)=>{
+      const [x,y]=loop[(i+1)%loop.length], dx=x-a,dy=y-b;
+      const edge={a,b,dx,dy,length2:dx*dx+dy*dy};
+      for(let k=Math.floor(Math.min(b,y)/100);k<=Math.floor(Math.max(b,y)/100);k++)
+        (bands[k] ||= []).push(edge);
+    });
+    // Recessed rock shelters and timber building backs are impassable.
+    // Front thresholds remain open. Aerial silhouettes may extend past them.
+    // Continuous lip from the bridge abutment to the eastern cliff.
+    const shelf=[215,1110,2275,2330];
+    const walls=[
+      shelf,[-106,106,301,380], [443,694,2250,2657], [1073,1300,1390,1556],
+      [-367,-209,553,658], [220,374,541,644],
+      [-1177,-1030,1450,1585],[-1190,-1055,2070,2223]
+    ];
+    function contains(x,y,r=0){
+      const u=(x-y)/(2*scale),v=(x+y)/(2*scale),radius=r*Math.SQRT1_2/scale;
+      let inside=false;
+      for(const e of bands[Math.floor(v/100)] || []){
+        if((v<e.b)!==(v<e.b+e.dy) && u<e.a+(v-e.b)*e.dx/e.dy) inside=!inside;
+      }
+      if(!inside) return false;
+      for(const [l,h,t,b] of walls)
+        if(u>l-radius&&u<h+radius&&v>t-radius&&v<b+radius)return false;
+      if(!radius)return true;
+      for(let k=Math.floor((v-radius)/100);k<=Math.floor((v+radius)/100);k++){
+        for(const e of bands[k] || []){
+          const a=u-e.a,b=v-e.b;
+          const t=Math.max(0,Math.min(1,(a*e.dx+b*e.dy)/e.length2));
+          if((a-t*e.dx)**2+(b-t*e.dy)**2<=radius*radius) return false;
+        }
+      }
+      return true;
+    }
+    const guards = [
+      [-462,928],[-560,975],[450,923],[558,1000],
+      [-817,1280],[-910,1370],[-917,1720],[-1000,1805],
+      [916,1370],[812,1290],[840,1710],[1010,1760],
+      [-855,2120],[-930,2050],[-825,2440],[-980,2500],
+      [-540,2135],[-650,2170],[470,2120],[610,2020],
+      [369,2580],[766,2700],[210,2800],[295,2530],[660,2920],[580,3060]
+    ];
+    const hazards = [
+      [-320,780],[350,1040],[-704,1105],[-616,1380],[694,1030],[1035,1490],
+      [735,1560],[1165,1750],[-1100,1650],[-804,1860],[-1060,2300],[-718,2330],
+      [530,1900],[854,2040],[860,2350],[355,2450],[588,2915],[300,2990]
+    ];
+    const fixtures = [
+      [-184,598],[184,598],[-446,795],[515,850],[15,780],[356,778],[-604,993],
+      [677,1080],[862,1195],[933,1430],[734,1350],[500,1195],[678,1200],[860,1285],
+      [1085,1610],[1120,1800],[746,1785],[924,1920],[1220,1613],[1190,1685],[1280,1670],[1020,1890],
+      [-1090,1725],[-1110,1920],[-870,1590],[-1050,2320],[-1170,1790],[-1190,1900],
+      [-670,2070],[-560,2240],[625,2800],[540,3160],[106,2910],[745,2850],
+      [384,3050],[705,3010],[248,2940],[-35,2750]
+    ];
+    const space = {version:3,scale,size:5400*scale,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
+    const interception = { landing:world(-845,2310), release:world(555,2740),
+      threshold:.35, duration:2.8 };
+    const upper=world(1125,1620), lower=world(470,2710);
+    const passages=[
+      {id:'abyss-descent', ...upper, landing:lower, name:'To the royal aerie'},
+      {id:'abyss-ascent', ...lower, landing:upper, name:'To the hatchery'}
+    ].map(n=>({...n,kind:'exit',passage:'abyss',interactionOnly:true}));
+    const below=p=>{
+      const u=(p.x-p.y)/(2*scale);
+      return (p.x+p.y)/(2*scale)>shelf[3] && u>-150 && u<1100;
+    };
+    const trail=[[1500,3520],[1460,3260],[1420,3110],[1350,2990],[1280,2790],
+      [1205,2570],[1170,2390],[1150,2210],[1050,2150],[960,2040],[838,1775]];
+    return {space,world,position,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
+      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40*scale,5360*scale,40*scale,5360*scale]}]};
+  })();
   const dungeonSpace = {
     citadel: {
       version:1, size:citadelPlan.size, scale:1.92,
       exit:{x:425,y:520}, captive:{x:1350,y:2510},
       boss:{x:1520,y:1530}, fountain:{x:522,y:775},
     },
-    abyss: {
-      version: 1,
-      size: 1650,
-      scale: 1.1,
-      exit: { x: 176, y: 264 },
-      captive: { x: 1320, y: 1397 },
-      boss: { x: 1276, y: 1221 },
-    },
+    abyss: lookout.space,
   };
   // Positions inside existing architecture: receiving buffer and prepared defenders.
   // No fort, perception, damage or skill-range bonuses are added here.
@@ -4671,7 +4779,7 @@
     crypt: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1180, y: 1210 } },
     archive: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1175, y: 1230 } },
     mine: { version: 1, entry: { x: 120, y: 140 } },
-    abyss: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1] },
+    abyss: { version: 3, entry: lookout.space.exit, boss: lookout.space.boss },
     citadel: { version: 2, entry: dungeonSpace.citadel.exit, boss: dungeonSpace.citadel.boss },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
   };
@@ -4682,7 +4790,7 @@
     crypt: { 0: [360,810], 1: [1020,590], 2: [260,785], 3: [470,860], 4: [650,840] },
     archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
     mine: { 0: [710,440], 1: [660,520], 2: [750,540], 9: [290,780] },
-    abyss: { 0: [500,680], 1: [630,560], 2: [690,490], 3: [520,770], 4: [730,400] },
+    abyss: Object.fromEntries(lookout.guards.slice(0,5).map(([u,v],i)=>[i,lookout.position(u,v)])),
     // Citadel posts come directly from the formation below.
     'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
     'supply-march': { 0: [480,640], 1: [710,440], 4: [330,720], 5: [730,300] },
@@ -4775,82 +4883,7 @@
         },
       ],
     },
-    abyss: {
-      version: 2,
-      walkable: [
-        {
-          id: 'handler-intake',
-          bounds: [88, 660, 110, 682],
-        },
-        {
-          id: 'containment-spine',
-          bounds: [473, 1056, 308, 1078],
-        },
-        {
-          id: 'hatchery-wing',
-          bounds: [792, 1342, 198, 1078],
-        },
-        {
-          id: 'feeding-service',
-          bounds: [330, 990, 902, 1496],
-        },
-        {
-          id: 'dragon-aerie',
-          bounds: [1023, 1529, 858, 1529],
-        },
-        {
-          id: 'service-loop',
-          bounds: [836, 1210, 990, 1375],
-        },
-      ],
-      partitions: [
-        {
-          id: 'containment-gate',
-          x1: 528,
-          x2: 836,
-          y1: 616,
-          y2: 677,
-          axis: 'x',
-          gaps: [[591, 751]],
-        },
-        {
-          id: 'hatchery-baffle',
-          x1: 913,
-          x2: 974,
-          y1: 396,
-          y2: 1078,
-          axis: 'y',
-          gaps: [
-            [531, 691],
-            [825, 985],
-          ],
-        },
-        {
-          id: 'service-gate',
-          x1: 550,
-          x2: 1012,
-          y1: 1100,
-          y2: 1161,
-          axis: 'x',
-          gaps: [
-            [625, 785],
-            [815, 975],
-          ],
-        },
-        {
-          id: 'aerie-gate',
-          x1: 1166,
-          x2: 1227,
-          y1: 858,
-          y2: 1375,
-          axis: 'y',
-          gaps: [
-            [940, 1120],
-            [1160, 1340],
-          ],
-        },
-      ],
-    },
+    abyss: lookout,
     citadel: citadelPlan.architecture,
     crypt: {
       version: 4,
@@ -5199,216 +5232,13 @@
         name: 'Crown direwolf lance rider',
       },
     ],
-    abyss: [
-      {
-        x: 360,
-        y: 490,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'intake-watch',
-      },
-      {
-        x: 530,
-        y: 490,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'intake-watch',
-      },
-      {
-        x: 275.0,
-        y: 550.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'intake-service',
-      },
-      {
-        x: 462.00000000000006,
-        y: 550.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'intake-service',
-      },
-      {
-        x: 682.0,
-        y: 396.00000000000006,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'containment-gate',
-      },
-      {
-        x: 836.0000000000001,
-        y: 396.00000000000006,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'containment-gate',
-      },
-      {
-        x: 704.0,
-        y: 792.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'containment-floor',
-      },
-      {
-        x: 880.0000000000001,
-        y: 792.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'containment-floor',
-      },
-      {
-        x: 1056.0,
-        y: 462.00000000000006,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'hatchery-upper',
-      },
-      {
-        x: 1232.0,
-        y: 462.00000000000006,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'hatchery-upper',
-      },
-      {
-        x: 1056.0,
-        y: 715.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'hatchery-lower',
-      },
-      {
-        x: 1254.0,
-        y: 715.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'hatchery-lower',
-      },
-      {
-        x: 462.00000000000006,
-        y: 990.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'feeding-entry',
-      },
-      {
-        x: 638.0,
-        y: 990.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'feeding-entry',
-      },
-      {
-        x: 462.00000000000006,
-        y: 1276.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'feeding-deep',
-      },
-      {
-        x: 660.0,
-        y: 1276.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'feeding-deep',
-      },
-      {
-        x: 869.0000000000001,
-        y: 1023.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'service-loop',
-      },
-      {
-        x: 1067.0,
-        y: 1023.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'service-loop',
-      },
-      {
-        x: 880.0000000000001,
-        y: 1298.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'service-deep',
-      },
-      {
-        x: 1078.0,
-        y: 1298.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'service-deep',
-      },
-      {
-        x: 1122.0,
-        y: 935.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-gate',
-      },
-      {
-        x: 1342.0,
-        y: 935.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-gate',
-      },
-      {
-        x: 1100.0,
-        y: 1188.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-inner',
-      },
-      {
-        x: 1386.0,
-        y: 1188.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-inner',
-      },
-      {
-        x: 1100.0,
-        y: 1408.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-rear',
-      },
-      {
-        x: 1386.0,
-        y: 1408.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-rear',
-      },
-    ],
+    abyss: lookout.guards.map(([u,v],i)=>({
+      ...lookout.world(u,v),
+      species: i%2 ? 'archer' : 'orc',
+      name: i%2 ? 'Raider guardian' : 'Orc guardian',
+      role: i%2 ? 'ranged' : 'melee',
+      group: ['intake-watch', 'intake-service', 'containment-gate', 'containment-floor', 'hatchery-upper', 'hatchery-lower', 'feeding-entry', 'feeding-deep', 'service-loop', 'service-deep', 'aerie-gate', 'aerie-inner', 'aerie-rear'][Math.floor(i/2)],
+    })),
     citadel: [
       {
         x: 1080,
@@ -5808,25 +5638,28 @@
       [640, 1140, 'seal'],
     ],
     abyss: [
-      [330.0, 473.00000000000006, 'seal'],
-      [506.00000000000006, 517.0, 'jet'],
-      [330.0, 627.0, 'seal'],
-      [385.00000000000006, 572.0, 'jet'],
-      [770.0000000000001, 495.00000000000006, 'seal'],
-      [836.0000000000001, 572.0, 'jet'],
-      [792.0000000000001, 770.0000000000001, 'seal'],
-      [858.0000000000001, 946.0000000000001, 'jet'],
-      [550.0, 990.0000000000001, 'seal'],
-      [572.0, 1265.0, 'jet'],
-      [715.0000000000001, 1375.0, 'seal'],
-      [902.0000000000001, 1408.0, 'jet'],
-      [1100.0, 935.0000000000001, 'seal'],
-      [1023.0000000000001, 1177.0, 'jet'],
-      [1485.0000000000002, 935.0000000000001, 'seal'],
-      [1485.0000000000002, 1155.0, 'seal'],
-      [1485.0000000000002, 1375.0, 'seal'],
-      [1045.0, 1452.0000000000002, 'jet'],
-    ],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['seal'],
+      ['seal'],
+      ['jet'],
+    ].map((details,i)=>{
+      const [u,v] = lookout.hazards[i];
+      return [...lookout.position(u,v),...details];
+    }),
     citadel: [
       [642, 702, 'spikes'],
       [876, 756, 'spikes'],
@@ -5987,45 +5820,48 @@
       [320, 1100, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
     ],
     abyss: [
-      [330, 374, 'torch', 'rider-preparation'],
-      [550, 374, 'torch', 'rider-preparation'],
-      [385, 616, 'flight-harness-station', 'rider-preparation'],
-      [550, 572, 'chain', 'rider-preparation'],
-      [400, 430, 'flight-planning-table', 'rider-preparation'],
-      [560, 390, 'feed-crate', 'rider-preparation'],
-      [506, 715, 'supply-stack', 'rider-preparation'],
-      [792, 363, 'roost', 'flight-training'],
-      [880, 363, 'banner', 'flight-training'],
-      [1023, 627, 'ember', 'flight-training'],
-      [880, 836, 'chain', 'flight-training'],
-      [770, 935, 'chain-anchor', 'flight-training'],
-      [774.3185165257813, 695.1763809020504, 'flight-harness-station', 'flight-training'],
-      [1034, 770, 'scorched-floor', 'flight-training'],
-      [1166, 396, 'banner', 'hatchery'],
-      [1232, 627, 'ember', 'hatchery'],
-      [1188, 836, 'chain', 'hatchery'],
-      [1298, 836, 'chain', 'hatchery'],
-      [1240, 340, 'hatchery', 'hatchery'],
-      [1240, 460, 'egg-cradle', 'hatchery'],
-      [1254, 946, 'warm-brazier', 'hatchery'],
-      [1320, 1034, 'ember', 'hatchery'],
-      [836, 572, 'bone-pile', 'feeding-service'],
-      [1012, 1056, 'ember', 'feeding-service'],
-      [1144, 1056, 'ember', 'feeding-service'],
-      [616, 1232, 'sleep-roll', 'feeding-service'],
-      [500, 1340, 'feeding-trough', 'feeding-service'],
-      [640, 1400, 'carcass-rack', 'feeding-service'],
-      [990, 1254, 'banner', 'feeding-service'],
-      [968, 1386, 'torch', 'feeding-service'],
-      [1440, 1360, 'treasure-hoard', 'royal-aerie'],
-      [1450, 1420, 'royal-flight-standard', 'royal-aerie'],
-      [1420, 1140, 'ember-pit', 'royal-aerie'],
-      [1460, 1210, 'roost', 'royal-aerie'],
-      [1386, 1364, 'torch', 'royal-aerie'],
-      [1309, 660, 'supply-stack', 'royal-aerie'],
-      [1199, 1309, 'claw-scrape', 'royal-aerie'],
-      [1440, 925, 'royal-launch-platform', 'royal-aerie'],
-    ],
+      ['hurricane-lantern', 'rider-preparation'],
+      ['hurricane-lantern', 'rider-preparation'],
+      ['flight-harness-station', 'rider-preparation'],
+      ['chain', 'rider-preparation'],
+      ['flight-planning-table', 'rider-preparation'],
+      ['feed-crate', 'rider-preparation'],
+      ['supply-stack', 'rider-preparation'],
+      ['roost', 'flight-training'],
+      ['banner', 'flight-training'],
+      ['ember', 'flight-training'],
+      ['chain', 'flight-training'],
+      ['chain-anchor', 'flight-training'],
+      ['flight-harness-station', 'flight-training'],
+      ['scorched-floor', 'flight-training'],
+      ['banner', 'hatchery'],
+      ['ember', 'hatchery'],
+      ['chain', 'hatchery'],
+      ['chain', 'hatchery'],
+      ['hatchery', 'hatchery'],
+      ['egg-cradle', 'hatchery'],
+      ['warm-brazier', 'hatchery'],
+      ['ember', 'hatchery'],
+      ['bone-pile', 'feeding-service'],
+      ['ember', 'feeding-service'],
+      ['ember', 'feeding-service'],
+      ['sleep-roll', 'feeding-service'],
+      ['feeding-trough', 'feeding-service'],
+      ['carcass-rack', 'feeding-service'],
+      ['banner', 'feeding-service'],
+      ['hurricane-lantern', 'feeding-service'],
+      ['treasure-hoard', 'royal-aerie'],
+      ['royal-flight-standard', 'royal-aerie'],
+      ['ember-pit', 'royal-aerie'],
+      ['roost', 'royal-aerie'],
+      ['hurricane-lantern', 'royal-aerie'],
+      ['supply-stack', 'royal-aerie'],
+      ['claw-scrape', 'royal-aerie'],
+      ['royal-launch-platform', 'royal-aerie'],
+    ].map((details,i)=>{
+      const [u,v] = lookout.fixtures[i];
+      return [...lookout.position(u,v),...details];
+    }),
     citadel: citadelPlan.fixtures.map(p=>[p.x,p.y,p.structure]),
   };
   const dungeonTrapTuning = {
@@ -6153,6 +5989,13 @@
       shotSpeed: 630,
       projectileStyle: 'axe',
     },
+    // Only Scramble Order creates these. No regional spawn or charm entry.
+    hatchling: {
+      hybrid: true,
+      shotRange: 320,
+      shotSpeed: 680,
+      projectileStyle: 'cinder',
+    },
     ashbeast: {
       variant: 'cinder spitter',
       hybrid: true,
@@ -6172,7 +6015,7 @@
     ordinaryDefault: { arrow: 850, spectral: 700 },
     ordinaryDistance: {
       goblin: 600, skeleton: 700, reedbeast: 550, mireling: 575,
-      ogre: 550, orc: 625, ashbeast: 600,
+      ogre: 550, orc: 625, ashbeast: 600, hatchling: 600,
       archer: 650, crownguard: 650, wraith: 650,
     },
     charmedDistance: {
@@ -6684,7 +6527,7 @@
       ridge: { species: 'archer', ranged: true },
       mine: { species: 'ogre', ranged: false },
       warlord: { species: 'orc', ranged: false },
-      abyss: { species: 'ashbeast', ranged: false },
+      abyss: { species: 'hatchling', ranged: true },
       cindermaw: { species: 'ashbeast', ranged: false },
       citadel: { species: 'crownguard', ranged: true },
       darklord: { species: 'crownguard', ranged: true },
@@ -7296,6 +7139,7 @@
     area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
+    hatchling: Object.freeze({ single: 'Wingman', area: 'Formation Recovery' }),
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
     // Captain casters retain their own eligibility and leader timer.
@@ -8446,6 +8290,7 @@
       reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: 0.14 },
       archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: 0.14, retreat: 120 },
       crownguard: { name: 'Shielded Backstep', style: 'withdraw', coefficient: 0.18, retreat: 105 },
+      hatchling: { name: 'Break Turn', style: 'withdraw', coefficient: 0.16, retreat: 110 },
       ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: 0.16 },
       orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: 0.18, retreat: 110 },
       ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: 0.18, retreat: 95 },
@@ -8680,6 +8525,10 @@
         radius: 186,
         slowSeconds: 2.7,
         coefficient: 0.1,
+      },
+      hatchling: {
+        name: 'Crosswind', effect: 'pivot', warning: 1.25, radius: 186,
+        slowSeconds: 2.7, sidestep: 125, coefficient: 0.09,
       },
       ashbeast: {
         name: 'Cinder Spitter Smokecloud',

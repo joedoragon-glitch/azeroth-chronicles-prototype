@@ -76,9 +76,9 @@ assert.deepEqual(
 assert.equal(rules.attacks.abyss[2].count, 2);
 assert.equal(rules.attacks.abyss[2].sequential, true);
 assert.equal(rules.attacks.abyss[2].landing, true);
-assert.equal(rules.attacks.abyss[3].species, 'ashbeast');
+assert.equal(rules.attacks.abyss[3].species, 'hatchling');
 assert.deepEqual(rules.bossBehavior.abyss.close, [0, 1]);
 assert.deepEqual(rules.bossBehavior.abyss.far, [2]);
 assert.equal(rules.bossRecovery.abyss.healFraction, 0.08);
-assert.equal(rules.dungeonArchitecture.abyss.version, 2);
+assert.equal(rules.dungeonArchitecture.abyss.version, 3);
 console.log('PASS Veyrith rescue clue, original Bastion lore, saved quest/discovery gates, Eren, 18 traps and unchanged normal attack contract');

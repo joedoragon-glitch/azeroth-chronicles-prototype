@@ -1,13 +1,13 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.395 -->
-**Current code/build version:** `0.9.1+snapshot.dev.395` — [Frontier #1068](ASHEN_FRONTIER_OCCUPATION_LAYOUT.md) merged and published. One garrison, a separate civilian landing, exterior supply inspections and revised bilingual directions are live.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.396 -->
+**Current code/build version:** `0.9.1+snapshot.dev.396` — [Abyss Bastion #1070](ABYSS_BASTION_DUNGEON_DEPTH.md#current-deployment-at-120) adds two elevations, the interception and dragon hatchlings.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
 **Open work.** [#1054](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1054) tracks field playtesting, including the Frontier hotspot where the first response fell from twelve enemies to eight. [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) tracks population and formation review across 14 interiors. [#638](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/638) records the 15 pre-existing scenery failures reproduced on dev.390. Citadel deployment is implemented in #1066. Environmental storytelling and final room assignments are deferred.
 
-**Active interior · Abyss Bastion (#1060).** [Stationary measurements](ABYSS_BASTION_DUNGEON_DEPTH.md#deployment-baseline) found 20 of 26 guards responding near Veyrith after five seconds. Trace moving approaches and test spacing before considering cuts. No interior change approved.
+**Abyss Bastion playtest · #1060.** Keep the 120% floor, 26 defenders and standard hybrid healing. [Moving approaches](ABYSS_BASTION_DUNGEON_DEPTH.md#current-deployment-at-120) replaced the old stationary comparison. Check visibility at the lower landing with companions and try burst damage and control against both TRUE encounters. The owner retained all six summons on 28 December. No reduction or healing adjustment is pending.
 
 **Citadel comparison.** With all 32 guards retained, 12 → 6 start within 500 units of Veyra. A stationary Normal Paladin 130 units to her left drew 20 → 6 guards after 0.5 seconds and 28 → 12 after 5 seconds. See [the fixed probe](../tests/citadel-deployment.test.cjs). These counts are observations for one position. Moving-party playtesting remains open.
 
@@ -119,10 +119,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.395** | #1068 changed outdoor Frontier. #1060 continues separately inside Abyss Bastion. |
-| Build/cache version | **`0.9.1+snapshot.dev.395`** merged and published | Frontier scenery revision 13 retains previous layout references. No save reset. |
+| Source | **dev.396** | #1070 implements the Abyss Bastion deployment under #1060. |
+| Build/cache version | **`0.9.1+snapshot.dev.396`** | Dungeon space revision 3 migrates earlier layouts without a reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.395** | Frontier objective, patrol, route and save checks passed. Existing scenery failures tracked in #638 remain separate. |
+| Focused automation | **dev.396** | Lookout, routing, interception, summons, hybrid support, healing art and enemy audio passed. The separate aviation suite still expects immediate death on a rolling hit on both the baseline and candidate. |
 | Last independently read live build marker | **dev.395** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=df15ce61) returned `df15ce618a12460c2a0947468fc766d463216a8e` on 28 December. |
 | GitHub Pages publication | **dev.395** | [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
@@ -170,7 +170,7 @@ Use [the encounter definitions](../src/prototype/data.js) for geography and [cam
 | Greenwood Vale · Forest Crypt | [Captain and Board lessons](NPE_ONBOARDING_20261214.md), [Mira rescue](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/977) and [Treasury relocation](GREENWOOD_COMPOUND_RELOCATION_20261221.md) are integrated. The first Barracks costs 20 crowns if the tutorial was skipped. | Start fresh and resume existing saves. Check the Rogue Charm path, rescue and training, construction, gathering and map credit. Confirm that the Treasury objective and Mira rescue remain independent. |
 | Flooded Marches · Sunken Archive | [Regional changes](REGIONAL_ART_968.md) include Reedport and ferry access. [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) changes Sela’s Ranger lessons. | Earn access, rescue Sela, check both travel directions, companion behavior, the Drowned Keeper encounter and return after a reload. |
 | Ironroot Highlands · Colossus Mine | [Orin’s training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md) distinguishes the selected Charmed creature from its species. [#971](PR971_REGIONAL_CHECKS.md) covers regional corrections. | Verify recruitment and equipment costs, the individual upgrade where eligible, Mine progression and return travel. |
-| Ashen Frontier · Abyss Bastion | [Bastion route checks](ABYSS_BASTION_DUNGEON_DEPTH.md#verification) cover the actual entrance, both functional wings, the dragon and Eren in both modes. | Earn entry, rescue Eren and leave with companions. Check meaningful trap avoidance under combat pressure and resume a historical save. |
+| Ashen Frontier · Abyss Bastion | [Encounter checks](ABYSS_BASTION_DUNGEON_DEPTH.md#dragon-hatchlings-in-1070) cover Normal, early TRUE and Awakened TRUE on both difficulties. | Reach Eren, follow the extraction through the hatchery, rescue him and leave with companions. Check the landing and warnings in earned play. |
 | Dark Crown · Citadel of Ashes | [#1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000) addressed combat routing and Vera’s escort. [#1001](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1001) made navigation advisory. | Reach the capital, rescue Tovan and Vera, play through the fortress and verify the throne interaction. Confirm that route guidance never substitutes for actual travel. |
 
 **Endings.** In [engine.js](../src/prototype/engine.js), the first normal dungeon victory rolls once for early TRUE eligibility. Defeating the TRUE Dark Lord triggers Awakening. Peace requires that victory, the throne claim and all five TRUE dungeon victories. Earlier TRUE wins count. Peace and the ending are separate. Check reload before and after the final rest at a refuge, fountain or completed Barracks. The [profile unlock](../src/prototype/app.js) requires peace, finalRestCompleted and permission to write. Verify Nightmare becomes selectable and Normal retains its own save. Exercise Succession separately where relevant.

@@ -1347,7 +1347,7 @@
         } else if (dungeon) {
           const architecture = R.dungeonArchitecture?.[zone];
           if (architecture) {
-            const inside = (architecture.walkable || []).some((a) => {
+            const inside = architecture.contains ? architecture.contains(x,y,radius) : (architecture.walkable || []).some((a) => {
               const [x1, x2, y1, y2] = a.bounds;
               return x > x1 + radius && x < x2 - radius && y > y1 + radius && y < y2 - radius;
             });
@@ -1551,6 +1551,10 @@
         return true;
       }
       route(a, b, options = {}) {
+        if (this.zoneId === 'abyss') {
+          const { below } = R.dungeonArchitecture.abyss;
+          if (below(a) !== below(b)) return [];
+        }
         const terrainOnly = !!options.terrainOnly,
           target = this.safe(b.x, b.y),
           step = 50,

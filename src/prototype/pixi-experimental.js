@@ -113,6 +113,7 @@
       .map(project);
     function add(entities, kind) {
       for (const entity of entities || []) {
+        if (game.zoneId === 'abyss' && game.abyssSceneryOnly(entity)) continue;
         if (kind === 'enemy' && entity.hp <= 0) continue;
         if(kind==='prop' && game.zoneId==='frontier' && root.PrototypeVisuals?.frontierGroundDetail?.(entity))continue;
         // drawEstateGround paints these once. They intentionally have no actor bitmap.

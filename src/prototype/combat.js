@@ -754,7 +754,7 @@
       }
 
       tacticalDirectTargetable(e, control = false) {
-        return !!e && (e.hpTarget !== 0 || (control && e.hp > 0 && !e.returning)) &&
+        return !!e && !this.abyssAirborne(e) && (e.hpTarget !== 0 || (control && e.hp > 0 && !e.returning)) &&
           (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
       }
 
@@ -1581,6 +1581,13 @@
         return damaged && !blocked;
       }
       commitEnemyHpDamage(e, amount, source, origin, options = null) {
+        if (e.family === 'abyss' && e.type === 'boss' && e.form === 'normal' &&
+            this.zoneId === 'abyss' && !this.s.keys.abyss && !this.s.rescued.abyss && !this.peace) {
+          if (this.abyssAirborne(e)) return false;
+          // A lethal burst can start the extraction, never skip it.
+          if (this.zone().abyssStage !== 'final')
+            amount = Math.min(amount, this.targetHp(e) - Math.ceil(e.maxHp * R.dungeonArchitecture.abyss.interception.threshold));
+        }
         const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         const reflected =
           !options?.impactDamage && e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;

@@ -861,6 +861,7 @@
                               ogre: 'Ogre wardens',
                               orc: 'Orc guards',
                               ashbeast: 'Ash beasts',
+                              hatchling: 'dragon hatchlings',
                             }[a.species] || 'reinforcements')
                       : a.persistent
                         ? ' — leaves danger on the ground'
@@ -909,6 +910,9 @@
                     '.',
                 )
                 .join('\n') +
+              (boss.id === 'abyss'
+                ? '\n\nScramble Order calls up to three dragon hatchlings. They use Talon Strike up close and spit fire from a distance with Strafing Fire. Break Turn covers their retreat. Wingman heals an ally and Hybrid Recovery heals the hatchling. TRUE Veyrith commands four hatchlings and two Ringleaders. Watch for Crosswind and Formation Recovery when the Ringleaders join the fight.'
+                : '') +
               ((!mana || boss.id === 'darklord') && recovery
                 ? '\n\n' +
                   recovery.name +

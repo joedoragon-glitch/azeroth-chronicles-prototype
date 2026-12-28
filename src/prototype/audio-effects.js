@@ -852,6 +852,7 @@
             skeleton: 'bone',
             crownguard: 'steel',
             ashbeast: 'ember',
+            hatchling: 'ember',
           }[e.species];
           this.encounterGesture(name || 'spirit', 0.65, 1.14);
         } else if (

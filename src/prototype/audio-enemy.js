@@ -36,6 +36,7 @@
     archer: [55, 50],
     crownguard: [55, 50],
     ashbeast: [44, 56],
+    hatchling: [64, 71],
   });
   const textures = Object.freeze({
     steel: [1800, 52, 36],

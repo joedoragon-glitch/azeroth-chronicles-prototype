@@ -279,7 +279,7 @@ console.log(
         assert(f.dangerous, 'rally/control damage keeps danger warning');
     }
   }
-  assert.equal(cases.length, 52);
+  assert.equal(cases.length, 53);
 }
 // Automatic TRUE births have the same existing summon slot identity, without a fake cast.
 {

@@ -1535,6 +1535,8 @@
       sites = [{ x: -8, y: -48, role: 'mill', radius: 60, alpha: 0.19 }];
     else if (structure === 'crown-bathhouse')
       sites = [{ x: 0, y: -20, role: 'public-bath', radius: 68, alpha: 0.18 }];
+    else if (structure === 'hurricane-lantern')
+      sites = [{ x: 0, y: -23, role: 'street', radius: 67, alpha: 0.23 }];
     else if (structure === 'roadside-lantern')
       sites = [{ x: 0, y: -42, role: 'street', radius: 80, alpha: 0.25 }];
     else if (structure === 'grave-lamp')
@@ -12583,6 +12585,58 @@
       );
     }
 
+    // Veyrith's young have broad, still-growing wings and a short muzzle.
+    // Keep the shoulders below the shared Ringleader crown.
+    function abyssHatchling() {
+      const hide = '#996bc3', belly = '#efd5a9', ridge = '#684685';
+      shaped(ridge, () => {
+        ctx.moveTo(2,-9);
+        ctx.bezierCurveTo(-19,5,-29,2,-30,-12);
+        ctx.bezierCurveTo(-35,1,-25,12,0,6);
+      });
+      poly([[-30,-8],[-35,-14],[-29,-19],[-27,-12]],'#c08cd7');
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(side,1);
+        shaped('#775399', () => {
+          ctx.moveTo(4,-12);
+          ctx.quadraticCurveTo(7,-34,18,-40);
+          ctx.quadraticCurveTo(29,-37,34,-19);
+          ctx.quadraticCurveTo(27,-23,24,-12);
+          ctx.quadraticCurveTo(18,-18,14,-9);
+          ctx.lineTo(5,-8);
+        });
+        fillPoly([[10,-17],[18,-36],[23,-16],[17,-18],[14,-13]],'#bc82c4');
+        line([[6,-12],[11,-29],[18,-39],[26,-33],[33,-21]],'#c5a3e9',2);
+        line([[18,-38],[24,-14]],'#e1abd4',1.3);
+        line([[18,-38],[15,-12]],'#e1abd4',1);
+        poly([[16,-38],[19,-44],[20,-38]],belly);
+        ctx.restore();
+        oval(8*side,-3,5,6,ridge);
+        oval(10*side,2,5,3,hide);
+        for (const x of [9,12]) fillPoly([[x*side,1],[(x+2)*side,5],[(x-1)*side,4]],belly);
+      }
+      oval(0,-12,11,14,hide);
+      oval(2,-11,7,11,belly);
+      for (const y of [-12,-8,-4]) line([[-3,y],[2,y+1],[7,y]],'#bc927e',1);
+      for (const side of [-1,1]) {
+        poly([[side*6,-31],[side*13,-40],[side*11,-29]],belly);
+        poly([[side*8,-29],[side*17,-31],[side*11,-22]],ridge);
+        oval(side*9,-13,3.5,5,hide);
+        fillPoly([[side*8,-11],[side*11,-10],[side*8,-6]],belly);
+      }
+      oval(1,-26,12,10,hide);
+      fillPoly([[-5,-34],[2,-38],[5,-34],[0,-29]],'#d9b3f4');
+      for (const x of [-4,8]) {
+        oval(x,-27,2.8,3.4,'#ffd579');
+        fillOval(x+.6,-27,1.1,2.6,'#392647');
+        fillOval(x,-28.5,.75,.75,'#fffbe5');
+      }
+      oval(3,-20,8,4.6,'#d7a3c3');
+      for (const x of [1,7]) fillOval(x,-21,.9,.8,ink);
+      line([[-2,-18],[4,-17],[10,-18]],'#56354b',1);
+      for (const x of [0,8]) fillPoly([[x-1,-18],[x+1,-18],[x,-15]],'#fff3d3');
+    }
     function dragon(c = '#765080', carrier=false) {
       // Shoulder, elbow and finger rays support curved, tensioned membranes.
       for (const side of [-1, 1]) {
@@ -23047,6 +23101,28 @@
           lantern(0, -25);
           rockPiece(0, 12, 11, 9);
           break;
+        case 'hurricane-lantern': {
+          // A squat fixed post, oil reservoir, protected globe and baffled cap.
+          const iron='#383635', brass='#b58650';
+          oval(0,10,8,3,'#585149');
+          timber([0,9],[0,-11],5,'#74543d');
+          softRect(-5,3,10,3,iron,1);
+          softRect(-8,-16,16,6,iron,2);
+          softRect(-6,-15,12,3,brass,1);
+          for(const side of [-1,1]){
+            line([[side*5,-13],[side*9,-18],[side*9,-28],[side*4,-33]],iron,2.6);
+            line([[side*8,-19],[side*8,-27]],brass,1);
+          }
+          softPoly([[-4,-31],[4,-31],[7,-22],[5,-16],[-5,-16],[-7,-22]],'#edac50',2);
+          oval(0,-22,3.6,5.5,'#ffedaa');
+          line([[-4,-23],[-3,-28]],'#fff4cc',1.3);
+          for(const side of [-1,1])line([[side*6,-29],[-side*5,-17]],'#57412e',1);
+          softRect(-5,-37,10,6,iron,1);
+          softPoly([[-9,-30],[-4,-34],[4,-34],[9,-30]],iron,1);
+          line([[-7,-31],[7,-31]],brass,1.4);
+          line([[-5,-35],[-6,-40],[0,-44],[6,-40],[5,-35]],iron,1.6);
+          break;
+        }
         case 'roadside-lantern':
           roadsideLamp();
           break;
@@ -27296,6 +27372,9 @@
               [-4, 5],
             ])
               oval(x, y, 1.7, 1.2, '#697e50');
+            break;
+          case 'hatchling':
+            abyssHatchling();
             break;
           case 'ashbeast':
             scorpionBody();

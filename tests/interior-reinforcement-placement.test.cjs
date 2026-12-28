@@ -22,6 +22,13 @@ for (const [i, region] of C.data.regions.entries()) {
     completeFieldOpening(g);
     g.enter(region.id);
     g.enter(id);
+    // The lower aerie is a distinct walking surface reached by the hatchery passage.
+    const canyon = id === 'abyss' ? C.rules.dungeonArchitecture.abyss : null;
+    const from = (start, end) => canyon?.below(end) ? canyon.passages[1] : start;
+    if (canyon) {
+      assert(g.route(g.hero, canyon.passages[0], {reachabilityOnly: true}).length);
+      assert(!g.route(g.hero, canyon.passages[1], {reachabilityOnly: true}).length);
+    }
     const roster = g.zone().enemies.filter(e => e.type === 'mob' && !e.roomCaptain && !e.captain);
     let leader = g.zone().enemies.find(e => e.type === 'boss' || e.roomCaptain);
     const target = Math.ceil(roster.length / 2);
@@ -35,7 +42,7 @@ for (const [i, region] of C.data.regions.entries()) {
     g.updateGuardianReinforcements(17);
     assert.equal(g.zone().guardianReinforcementTimer, 17, id + ' combat advances clock');
     for (const e of roster) {
-      assert(g.route(g.hero, e.home, {reachabilityOnly: true}).length, id + ' isolated home');
+      assert(g.route(from(g.hero, e.home), e.home, {reachabilityOnly: true}).length, id + ' isolated home');
       e.hp = 0;
     }
     // Include every fallback cell before applying either exclusion circle.
@@ -48,7 +55,7 @@ for (const [i, region] of C.data.regions.entries()) {
     const reachable = grid.map(s => s.p).filter(p => {
       const home = anchors.reduce((a, b) => gap(p, a) <= gap(p, b) ? a : b);
       return !g.blocked(p.x, p.y, id, radius) && g.clearSegment(home, p, radius) &&
-        g.route(entry, p, {reachabilityOnly: true}).length;
+        g.route(from(entry, p), p, {reachabilityOnly: true}).length;
     });
     assert(!canCover(reachable, leader), id + ' needs a new coverage check after layout changes');
     const wave = () => g.zone().enemies.filter(e => e.reinforcement && e.hp > 0);
@@ -83,7 +90,7 @@ for (const [i, region] of C.data.regions.entries()) {
     for (const e of wave()) {
       assert(gap(e, g.hero) >= 320 && !g.blocked(e.x, e.y, id, g.actorRadius(e)), id);
       if (leader) assert(gap(e, leader) >= 180);
-      assert(g.route(g.hero, e, {reachabilityOnly: true}).length, id + ' unreachable');
+      assert(g.route(from(g.hero, e), e, {reachabilityOnly: true}).length, id + ' unreachable');
     }
     console.log('PASS', id, reachable.length, 'reachable cells,', calls, 'blocked terrain checks, then', wave().length, 'arrivals');
   }

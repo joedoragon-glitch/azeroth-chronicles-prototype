@@ -495,6 +495,7 @@
       if (!cfg || !e || e.neutral || e.hp <= 0) return null;
       if (e.type === 'boss') return cfg.bosses[e.family] || null;
       if (e.captain || e.roomCaptain) return cfg.captains[e.captainProfile] || null;
+      if (e.summon && e.species === 'hatchling') return cfg.hatchling.single;
       return e.ranged ? cfg.species[e.species] || null : null;
     }
     enemyHealMultiplier(e) {
@@ -634,15 +635,15 @@
     }
     enemySupportHeal(e) {
       const cfg = R.enemySupportHealing,
-        skill = this.enemyHealProfile(e),
-        captainHealer = !!(skill && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
+        profile = this.enemyHealProfile(e),
+        captainHealer = !!(profile && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
         ordinaryHealer = !this.enemyHealLeader(e),
         allyReady = (e?.supportHealCd || 0) <= 0,
         selfReady = !captainHealer || (captainSelfHealRecovery.get(e) || 0) <= 0,
         areaReady = ordinaryHealer && e?.form === 'ringleader' && !(e.areaHealCd > 0),
         leaderRecovery = captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
       if (
-        !skill ||
+        !profile ||
         !this.enemyHealingActor(e) ||
         this.mageSilenceActive(e) ||
         this.rogueEnemySilenced(e) ||
@@ -659,6 +660,7 @@
         ? this.enemyRangedPatients(e, allyReady, areaReady)
         : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
+      const skill = area && e.species === 'hatchling' ? cfg.hatchling.area : profile;
       const multiplier = this.enemyHealMultiplier(e), audio = { cast: {} };
       let healed = 0,
         criticalReceipt = null,
@@ -1274,6 +1276,7 @@
           // remain in the historical zone data without reappearing as loot.
           (n.kind !== 'critical-codex' || !this.s.criticalCodices?.[n.sideCodex]) &&
           (n.kind !== 'keeper' || this.keeperAvailable()) &&
+          (n.id !== 'cage-abyss' || (!this.s.rescued.abyss && this.zone().abyssStage !== 'carry')) &&
           (n.id !== 'cage-archive' || !this.s.rescued.archive) &&
           (n.id !== 'archive-restorer' || this.archiveRestorerAvailable()) &&
           (!n.thornFootprint || n.expires > this.s.time) &&
@@ -1297,6 +1300,7 @@
       }
       const stair = this.orchardStair();
       if (stair) visible.push(stair);
+      if (this.zoneId === 'abyss') visible.push(...R.dungeonArchitecture.abyss.passages);
       // Inspect existing furniture in place. No story pins or new physical obstacles.
       const records = R.orchardRecords[this.zoneId];
       if (records) for (const prop of this.zone().props) {
@@ -1489,6 +1493,18 @@
       if (q.kind === 'bundles')
         targetZone = R.supplyRooms.find((r) => r.region === q.region)?.id || targetZone;
       const currentRegion = this.definition().id;
+      if (this.zoneId === 'abyss') {
+        const {below, passages} = R.dungeonArchitecture.abyss;
+        const inAerie = below(this.hero);
+        if (targetZone !== 'abyss' && inAerie) return passages[1];
+        if (rescue === 'abyss' && !this.s.rescued.abyss) {
+          // Guide the first approach to the worker, then the descent.
+          const worker = z.npcs.find(n => n.id === 'cage-abyss');
+          const lowerGoal = z.abyssStage === 'carry' || (worker && below(worker));
+          if (inAerie !== !!lowerGoal) return passages[inAerie ? 1 : 0];
+          if (!z.abyssStage || z.abyssStage === 'intercept') return worker;
+        }
+      }
       if (this.isDungeon() && this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'exit') || null;
       if (currentRegion !== q.region) {
@@ -4160,6 +4176,21 @@
           return true;
         }
         case 'exit': {
+          if (this.zoneId === 'abyss' && npc.passage === 'abyss') {
+            const gate = R.dungeonArchitecture.abyss.passages.find(p => p.id === npc.id);
+            if (!gate || dist(this.hero, gate) > 115 || !this.clearSegment(this.hero, gate, 0)) return false;
+            // Intra-zone travel must not run enter(), which clears summons and combat.
+            const to = gate.landing;
+            Object.assign(this.hero, to, {order:null, path:[]});
+            let slot = 0;
+            for (const u of this.activeParty()) {
+              this.clearCompanionJudgment(u);
+              const dx = (slot++ % 3 - 1) * 25;
+              const p = this.safe(to.x+dx+22, to.y-dx+22);
+              Object.assign(u, p, {order:null, path:[]});
+            }
+            return true;
+          }
           if (npc.passage) {
             const stair = this.orchardStair();
             if (!stair || stair.id !== npc.id || dist(stair, this.hero) > 115) return false;
@@ -6513,6 +6544,7 @@
       if (
         e.type !== 'boss' ||
         this.roamingBoss(e) ||
+        (e.family === 'abyss' && e.form === 'normal' && !this.zone().abyssStage) ||
         this.s.keys[e.family] ||
         this.s.rescued[e.family]
       )
@@ -8594,6 +8626,52 @@
     updateEnemies(dt, beforeEscape = null) {
       return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt, beforeEscape));
     }
+    // Keep actors on legal ground in saves. The renderer interpolates the
+    // airborne pose for the two non-targetable crossings.
+    abyssSceneryOnly(e) {
+      // Keep ordered save slots. The painter owns the school gear, hearth,
+      // heraldry and launch. Omit loose camp props from the workshop road.
+      return this.abyssAirborne(e) || (e.decorative &&
+        ['decor-2','decor-7','decor-12','decor-22','decor-23','decor-25',
+          'decor-28','decor-37'].includes(e.id));
+    }
+    abyssAirborne(e) {
+      if (e?.family !== 'abyss' || e.type !== 'boss' || this.zoneId !== 'abyss') return false;
+      const stage = this.zone().abyssStage;
+      return stage === 'intercept' || stage === 'carry';
+    }
+    abyssInterception(z, e, dt) {
+      if (e.form !== 'normal' || this.peace || this.s.keys.abyss || this.s.rescued.abyss ||
+          e.hp <= 0 || e.neutral || z.abyssStage === 'final') return false;
+      const { interception: spec, space } = R.dungeonArchitecture.abyss;
+      const eren = z.npcs.find(n => n.id === 'cage-abyss');
+      if (!eren) return false;
+      if (!z.abyssStage) {
+        if (e.hpTarget == null && dist(this.hero, eren) > 360) return true;
+        z.abyssStage = 'intercept';
+      } else if (z.abyssStage === 'works') {
+        if (e.hp > Math.ceil(e.maxHp * spec.threshold)) return false;
+        z.abyssStage = 'carry';
+      }
+      if (!this.abyssAirborne(e)) return false;
+      if (!z.abyssElapsed) {
+        Object.assign(e, { aggro:false, returning:false, motion:null, telegraph:null,
+          rangedAim:null, sequence:[], noProgress:0 });
+        delete e.path;
+        this.tacticalDropDustTarget(e, true);
+      }
+      z.abyssElapsed = (z.abyssElapsed || 0) + dt;
+      if (z.abyssElapsed >= spec.duration) {
+        const returning = z.abyssStage === 'carry';
+        const point = returning ? space.boss : spec.landing;
+        Object.assign(e, point, { home:{ ...point } });
+        delete z.abyssElapsed;
+        z.abyssStage = returning ? 'final' : 'works';
+        if (returning) Object.assign(eren, spec.release);
+        else if (dist(this.hero, e) < 600) this.engage(e, true, false);
+      }
+      return true;
+    }
     updateEnemyFrame(dt, beforeEscape) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
@@ -8627,6 +8705,8 @@
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {
+        if (z.id === 'abyss' && e.type === 'boss' && e.family === 'abyss' &&
+            z.abyssStage !== 'works' && this.abyssInterception(z, e, dt)) continue;
         if (e.hpTarget != null && !e.neutral) {
           // Settle time away on the owning map so kills never pay in another region.
           const elapsed = e.hpRollLeftAt == null ? dt : Math.max(dt, this.s.time - e.hpRollLeftAt);
@@ -8635,6 +8715,10 @@
           if (this.zone() !== z || this.s.statistics.deaths !== deaths) return;
           if (e.hp <= 0) continue;
         }
+        // Check visible HP after damage settles and before a Raider's heal tick
+        // can lift Veyrith back above the extraction threshold.
+        if (z.abyssStage === 'works' && e.type === 'boss' && e.family === 'abyss' &&
+            this.abyssInterception(z, e, dt)) continue;
         const engaged = e.aggro;
         if (observe && e.hp > 0 && !e.neutral && !e.returning) {
           if (engaged) fighting = true;

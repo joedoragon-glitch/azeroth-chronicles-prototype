@@ -1718,6 +1718,8 @@
   });
   // New player mechanics copy; locked Chronicle passages remain unchanged.
   Object.assign(spanishText, {
+    'To the royal aerie': 'Al nido real',
+    'To the hatchery': 'Al criadero',
     'Radiant Strike': 'Golpe radiante',
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
@@ -2929,7 +2931,7 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
-    passageLabel: n => n.passage === 'crypt'
+    passageLabel: n => n.passage === 'abyss' ? tr(n.name) : n.passage === 'crypt'
       ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),
   };
@@ -9050,6 +9052,10 @@
       return;
     }
     if (n.kind === 'exit') {
+      if (n.passage === 'abyss') {
+        game.interact(n);
+        return;
+      }
       const destination =
         n.passage || game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
       sceneTransitionTo(destination, n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));

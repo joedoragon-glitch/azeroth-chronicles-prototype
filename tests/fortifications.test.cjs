@@ -451,8 +451,16 @@ for (const type of ['mob', 'boss']) {
 for (const id of ['abyss', 'citadel']) {
   const g = world(id);
   const a = C.rules.dungeonArchitecture[id];
-  const w = a.partitions[0];
   const area = g.fortAreas()[0];
+  if (id === 'abyss') {
+    // R2 has a natural drop and solid rock instead of low interior baffles.
+    assert(g.fortShotBlocked(a.world(0, 1650), area), 'no shooting across the basin');
+    assert(g.fortShotBlocked(a.world(530, 2540), area), 'royal cave wall');
+    assert(!g.fortShotBlocked(a.world(0, 2150), area), 'bridge deck is open');
+    assert(g.fortShotBlocked({ x: 20, y: 20 }, area), 'boundary remains solid');
+    continue;
+  }
+  const w = a.partitions[0];
   let found = false;
   for (let x = w.x1 + 1; x < w.x2; x += 8)
     for (let y = w.y1 + 1; y < w.y2; y += 8) {

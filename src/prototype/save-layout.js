@@ -138,7 +138,7 @@
       const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
-      if(id==='citadel'&&!z.dungeonSpaceVersion)continue;
+      if ((id === 'citadel' && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== C.rules.dungeonSpace.abyss.version)) continue;
       const { index, props, shapes } = def;
       const ids = z.props.map((p) => p.id),
         live = new Set(ids);
@@ -211,6 +211,38 @@
       const { index, props, shapes } = def;
       const remaining = id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
+      // v5 ordered deltas reference the two lights on the old 1650 floor.
+      // Restore those IDs before validating order. The world migration then
+      // moves the existing decor and regenerates practical lights on the rims.
+      if (id === 'abyss' && z.dungeonSpaceVersion === 2) {
+        // Rebuild the unscaled reference before applying ordered v5 deltas.
+        // Lighting IDs depend on spatial cells, so retain the former layout.
+        for (const [key,value] of remaining) {
+          if (key.startsWith('owner-occupied-light-abyss-')) remaining.delete(key);
+          else if (key.startsWith('decor-')) {
+            const p = JSON.parse(value);
+            const [u,v] = C.rules.dungeonArchitecture.abyss.fixtures[Number(key.slice(6))];
+            // The old floor nudged the aerie supply stack clear of the rim.
+            [p.x,p.y] = key === 'decor-35' ? [3700,2330.9807621135333] : [v+u,v-u];
+            remaining.set(key,json(p));
+          }
+        }
+        const lights = [
+          ['1:3',362,1369],['3:1',1269,452],['4:1',1454,421],['1:5',359,2076],['1:6',356,2259],
+          ['2:8',701,2784],['7:2',2446,849],['3:8',1161,2954],['4:9',1511,3244],['7:4',2486,1629],
+          ['8:6',2845,2190],['9:5',3362,1913],['10:6',3476,2239],['10:7',3536,2459],['9:6',3147,2408],
+        ];
+        for (const [suffix,x,y] of lights) {
+          const id = 'owner-occupied-light-abyss-'+suffix;
+          remaining.set(id,json({id,x,y,r:0,decorative:true,structure:'hurricane-lantern',ownerPracticalLight:true}));
+        }
+      } else if(id==='abyss' && z.dungeonSpaceVersion!==C.rules.dungeonSpace.abyss.version){
+        for(const key of remaining.keys())if(key.startsWith('owner-occupied-light-abyss-'))remaining.delete(key);
+        for(const [key,x,y] of [['1:2',590,715],['1:3',392,1221]]){
+          const id='owner-occupied-light-abyss-'+key;
+          remaining.set(id,json({id,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true}));
+        }
+      }
       for (const k of ref.removed) {
         check(typeof k === 'string' && !seen.has(k));
         seen.add(k);
