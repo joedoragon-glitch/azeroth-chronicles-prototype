@@ -9943,6 +9943,29 @@
       );
       return count - z.enemies.length;
     }
+    reinforcementSites(z, boss, guards, fallback = false) {
+      const cfg = R.dungeonReinforcement,
+        focus = (boss?.aggro && boss) || guards.find(e => e.aggro) || boss || this.hero,
+        size = this.zoneSize(z.id),
+        x = fallback ? 0 : this.random(), y = fallback ? 0 : this.random(),
+        grid = cfg.fallbackGrid,
+        count = fallback ? grid * grid : cfg.placementSamples,
+        sites = [];
+      // A random offset and two irrational strides spread a small batch across
+      // the room. Roster positions select profiles, never the search area.
+      // On a complete miss, check cell centers against the current layout.
+      for (let n = 0; n < count; n++) {
+        const p = fallback
+          ? { x: size * (n % grid + 0.5) / grid, y: size * (Math.floor(n / grid) + 0.5) / grid }
+          : { x: size * ((x + n * 0.754877666) % 1), y: size * ((y + n * 0.569840296) % 1) };
+        if (dist(p, this.hero) < cfg.spawnDistance ||
+            (boss && dist(p, boss) < cfg.leaderDistance) ||
+            this.blocked(p.x, p.y, z.id, R.actorContactRadii.normal)) continue;
+        sites.push({ p, distance: dist(p, focus) });
+      }
+      sites.sort((a, b) => a.distance - b.distance);
+      return { sites, focus };
+    }
     updateGuardianReinforcements(dt) {
       if (this.peace || !this.isDungeon()) return;
       const z = this.zone();
@@ -9963,17 +9986,15 @@
         original = main ? this.dungeonGuardCount(z.id) : native.length,
         target = Math.ceil(original * cfg.targetFraction),
         postCount = native?.length ?? R.dungeonGuardFormations?.[z.id]?.length ?? R.guardPosts.length,
-        aliveGuards = () => z.enemies.filter(e => e !== boss && e.hp > 0 && !e.neutral &&
+        aliveGuards = z.enemies.filter(e => e !== boss && e.hp > 0 && !e.neutral &&
           (e.guard || (side && (e.sideDungeon || e.form === 'ringleader'))));
-      let alive = aliveGuards().length;
+      const alive = aliveGuards.length;
       if (alive >= target) {
         z.guardianReinforcementTimer = 0;
         return;
       }
-      if (z.enemies.filter((e) => e.hp > 0 && !e.neutral && e.aggro).length >= cfg.engagedLimit)
-        return;
       z.guardianReinforcementTimer = (z.guardianReinforcementTimer || 0) + dt;
-      if (z.guardianReinforcementTimer < cfg.delay) return;
+      if (z.guardianReinforcementTimer + 1e-9 < cfg.delay) return;
       const min = boss?.aggro ? cfg.bossMinGroup : cfg.minGroup,
         max = boss?.aggro ? cfg.bossMaxGroup : cfg.maxGroup,
         wanted = Math.min(
@@ -9982,28 +10003,42 @@
           min + Math.floor(this.random() * (max - min + 1)),
         ),
         points = [],
-        targets = this.combatTargets(),
-        start = (z.guardianReinforcementWave || 0) * 4;
-      for (let j = 0; j < wanted; j++) {
-        let chosen = null;
-        for (let n = 0; n < postCount; n++) {
-          const index = (start + j + n) % postCount,
-            g = native ? native[index].home : this.dungeonGuardBlueprint(z.id, index),
-            p = this.safe(g.x, g.y, z.id);
-          if (
-            targets.some((u) => dist(p, u) < cfg.spawnDistance) ||
-            (boss && dist(p, boss) < 180) ||
-            aliveGuards().some((e) => dist(p, e) < 90) ||
-            points.some((q) => dist(p, q.p) < 100)
-          )
-            continue;
-          chosen = { p, index, g };
-          break;
+        start = (z.guardianReinforcementWave || 0) * 4,
+        profiles = Array.from({ length: wanted }, (_, j) => {
+          const index = (start + j) % postCount,
+            g = native ? native[index] : this.dungeonGuardBlueprint(z.id, index),
+            radius = this.actorRadius(native ? g : {
+              species: g.sp[0], mountedCrownRider: g.mountedCrownRider,
+            });
+          return { index, g, radius };
+        });
+      // Prefer a clear approach to the fight. A clear segment to a reachable
+      // native home also proves connectivity without a full path search.
+      const homes = z.enemies.filter(e => !e.reinforcement && !e.summon &&
+        e.form === 'normal' && (e.guard || e.sideDungeon || e.roomGuard) && e.home);
+      for (const fallback of [false, true]) {
+        const { sites, focus } = this.reinforcementSites(z, boss, aliveGuards, fallback);
+        for (const direct of [true, false]) {
+          for (const site of sites) {
+            if (points.length >= wanted) break;
+            if (site.used) continue;
+            const { index, g, radius } = profiles[points.length], p = site.p;
+            if (this.blocked(p.x, p.y, z.id, radius)) continue;
+            // Only try the nearest post on fallback, even in a packed room.
+            const anchor = direct ? focus : homes.reduce((best, e) =>
+              !best || dist(e.home, p) < dist(best, p) ? e.home : best, null);
+            if (!anchor || !this.clearSegment(anchor, p, radius)) continue;
+            site.used = true;
+            points.push({ p, index, g });
+          }
         }
-        if (!chosen) break;
-        points.push(chosen);
+        if (points.length) break;
       }
-      if (!points.length) return;
+      if (!points.length) {
+        // Reuse the saved wave clock. A full defense or encounter reset still cancels the retry.
+        z.guardianReinforcementTimer = cfg.delay - cfg.blockedRetry;
+        return;
+      }
       const i = this.regionIndex(),
         awakened = boss?.form === 'true' && this.s.phase === 'awakening' && this.s.awakeningLevel;
       for (const { p, index, g } of points) {
