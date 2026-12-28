@@ -9017,7 +9017,10 @@
       pauseMin: 7,
       pauseMax: 14,
       arrival: 22,
-      guardCap: 2,
+      escortPack: 'cindermaw-inspection',
+      // Cinder Spitter then melee, preserving Vera’s original formation offsets.
+      reservePack: 'crown-pack-2',
+      escortSlots: [4, 3],
       stops: [
         { name: 'Roost', x: 2200, y: 1750 },
         { name: 'Crownwatch inspection', x: 740, y: 760 },

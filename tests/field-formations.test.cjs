@@ -6,13 +6,13 @@ const game = new Campaign('normal', 'ranger', random);
 require('./helpers/field-opening.cjs').completeFieldOpening(game);
 game.xp(game.xpRequired());
 const original = { vale: 32, march: 40, highlands: 48, frontier: 56, crown: 64 };
-const slots = z => z.enemies.filter(e => e.pack && !e.captain && !e.nightOnly && e.form === 'normal');
+const slots = z => z.enemies.filter(e => e.type === 'mob' && e.pack && !e.captain && !e.nightOnly && e.form === 'normal');
 const roster = z => slots(z).map(e => [e.id, e.pack, e.species, e.name, e.crownAncestry,
   !!e.ranged, !!e.hybrid, !!e.mountedCrownRider, e.baseHp, e.baseDamage, e.xp, e.gold, e.home]);
 // Ordinary packs, ordinary ranged, field guardian ranged, all hybrids.
 const regions = {
   vale: [10, 9, 2, 0], march: [12, 15, 3, 18], highlands: [10, 8, 4, 10],
-  frontier: [12, 17, 5, 9], crown: [13, 18, 5, 11],
+  frontier: [12, 17, 5, 9], crown: [14, 18, 5, 11],
 };
 const packs = {};
 for (const [id, count] of Object.entries(original)) {
@@ -32,7 +32,7 @@ for (const [id, count] of Object.entries(original)) {
   }
 }
 const groups = Object.values(packs);
-assert.equal(groups.length, 77);
+assert.equal(groups.length, 78);
 assert(!groups.some(group => group.every(e => game.enemyRanged(e))));
 const forts = groups.filter(group => group.length === 4 && group[0].strongholdResident);
 assert.equal(forts.length, 8);
@@ -198,4 +198,4 @@ for (const id of Object.keys(original)) {
   }
   assert.deepEqual(roster(z), expected[id]);
 }
-console.log('PASS 77 packs, 240 slots, eight unified garrisons, alerts and independent returns');
+console.log('PASS 78 packs, 240 slots, eight unified garrisons, alerts and independent returns');
