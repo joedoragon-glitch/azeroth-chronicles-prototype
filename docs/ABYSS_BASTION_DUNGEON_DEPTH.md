@@ -4,6 +4,25 @@ Abyss Bastion is Ashen Frontier's main dungeon. It is the preparation center for
 
 This pass is fully procedural and uses the same data-driven irregular-dungeon architecture/guardian framework already used by the Citadel. It does not introduce sprites.
 
+## Deployment baseline
+
+28 December 2026 · #1060 · dev.395. #1068 changed outdoor Frontier only. The interior still has 13 melee/Raider pairs. At spawn the densest 400-unit circle centered on a guard contains 14 guards including the center. The maximum number of other healing-capable guards in that radius is six. The corresponding Citadel figures are six and three. Ten guards start within 500 of Veyrith.
+
+Fresh Normal and Nightmare runs returned identical counts below. Use the [Citadel fixture](../tests/citadel-deployment.test.cjs) with frontier → abyss, fresh Paladin and default party per row, RNG 0.73, hero HP and max HP one million, no input, 100 ticks of 50 ms. Count living original guards with aggro at each sample. These are snapshots of alerted guards, regardless of attack range.
+
+| Hero position | 0.5 s | 5 s | Ranged at 5 s | Veyrith alerted at 5 s |
+| --- | ---: | ---: | ---: | --- |
+| Entry (120, 140) | 0 | 0 | 0 | No |
+| Spine (740, 570) | 8 | 9 | 5 | No |
+| Hatchery (1122, 676.5) | 12 | 16 | 8 | No |
+| Service wing (748, 1188) | 8 | 14 | 7 | No |
+| Aerie (1146, 1221) | 10 | 20 | 10 | Yes |
+| Eren (1320, 1397) | 6 | 16 | 8 | Yes |
+
+No enemy healing events occurred in these baseline runs. No summons or reinforcements appeared at either sample. In separate stress runs set every guard’s hp and hpTarget to half maxHp before ticking. In both modes all 13 Raiders produced healing events. Veyrith also healed six guards at the hatchery and five at the aerie. Count distinct sources separately from targets of a single cast. This artificial injury pattern measures available support.
+
+The route test (`node tests/abyss-v09-routes.test.cjs`) passed both modes with all 18 hazards avoided. Next trace moving parties through each wing and identify which posts join the fight before testing relocation. Preserve Eren access and return paths. Ringleader waves, replenishment over time, Awakening, TRUE and earned campaign acceptance remain separate. No deployment changes approved.
+
 ## Dungeon purpose
 
 The Bastion remains a challenge space. Its pressure comes from staged guardian groups, sight lines, alternate movement lanes, traps that contest space, and the Abyss Dragon encounter. Geometry must never turn the dungeon into a narrow maze or force the player to deliberately walk through a trap.
