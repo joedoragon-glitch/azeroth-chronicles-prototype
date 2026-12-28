@@ -1412,6 +1412,33 @@
       clearFrontierCrossroads(z);
     if(z.id==='frontier' && z.regionalWorks===8 && (game.sceneryReferenceRevision ?? 9)>=9)
       finishFrontierSouth(z,game);
+    if(z.id==='frontier' && z.regionalWorks===9 && (game.sceneryReferenceRevision ?? 10)>=10){
+      // Move only loose, nonblocking equipment. Keep identities for old save deltas.
+      const plots={
+        'frontier-layout-burned-hamlet-recovery-10':[319,1130],
+        'frontier-layout-emberwatch-livelihood-2':[605,995],
+        'frontier-layout-emberwatch-livelihood-4':[520,1000],
+        'frontier-layout-roadworks-yard-17':[560,180],
+        'frontier-layout-route-north-ravine-works-51':[325,290],
+        'frontier-layout-roadworks-yard-18':[993,250],
+        'frontier-layout-roadworks-yard-20':[1055,265],
+        'aesthetic-hamlet-12':[967,1360],
+        'regional-handoff-1':[695,1560],
+        'aesthetic-nature-15':[350,1520],
+        'aesthetic-nature-24':[800,1705],
+        'aesthetic-nature-35':[870,1660],
+        'aesthetic-nature-43':[955,60],
+        'aesthetic-nature-45':[1265,470],
+        'aesthetic-nature-25':[345,1125],
+        'aesthetic-bank-109':[1595,1730],
+        'aesthetic-bank-104':[1600,387],
+        'aesthetic-bank-108':[1610,1514],
+        'aesthetic-bank-107':[1270,1473],
+        'aesthetic-bank-106':[1290,1259]
+      };
+      for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+      z.regionalWorks=10;
+    }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

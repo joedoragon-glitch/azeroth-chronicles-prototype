@@ -37,7 +37,7 @@ const [fighting,fallen]=escorts(resumed);
 assert.deepEqual([fighting.x,fighting.y,fighting.hp],[fighting.home.x,fighting.home.y,fighting.maxHp]);
 assert.deepEqual([fallen.hp,fallen.respawn,fallen.deathPaid],[0,17,true]);
 assert.equal(resumed.zone().nodes[0].amount,41);
-assert.equal(resumed.zone().regionalWorks, 9);
+assert.equal(resumed.zone().regionalWorks, 10);
 for(const game of [resumed,g]){
   const z=game.zone();
   const units=z.enemies.filter(e=>['frontier-pack-2','frontier-pack-4','frontier-pack-7','field-warlord-guard-pair-3'].includes(e.pack));
@@ -56,3 +56,9 @@ for (const tree of canopy) {
   assert(V.frontierGroundRecoveryAt(tree.x,tree.y) >= .14,
     tree.id + ' should stand on ground that supports grass');
 }
+
+const beds = g.zone().props.filter(V.frontierGroundDetail);
+assert(beds.some(p=>p.structure==='garden'));
+assert(beds.some(p=>p.structure==='battlefield-poppies'));
+assert(beds.every(p=>!p.r), 'only bake nonblocking details into the terrain');
+assert(g.zone().props.filter(p=>p.structure==='battlefield-poppies').every(V.frontierGroundDetail));

@@ -129,3 +129,11 @@ Remove the duplicate tan checkpoint flags, hanging chain, stray barricades, redu
 Keep the approved southwest river terrace. Extend recovering ground through the western woodland and along the supply road, with smaller surviving verges beside the roost and flight yard. The strip between the stone forts joins the two southeast rain pools. Each pool uses its own footprint for soil cover and irregular shoreline grasses. Retain the exposed ravine, scorched yards, deadwood and poppies.
 
 This changes procedural terrain only. The existing trees, collision shapes, encounters, saves and lights keep their positions and behavior. The ground and recovery art checks cover the pond margins, dry controls and living trees on the test map. All four quadrants were reviewed in Canvas by day and night. Owner device review remains open.
+
+### Emberwatch fields and river · draft #1068, seventh pass
+
+The [Tipton Place reference](https://www.nps.gov/places/tipton-place.htm) informs the porch proportions. The porch has its own shallow roof beneath the raised eaves. Both end posts clear the window openings. The smaller guardroom lookout stays decorative. The existing rest stop with the roof lantern remains near the caravan at (200,720).
+
+The terrain layer draws the fields, short rails, watering trough, soil grains and poppy drifts. Both renderers skip the corresponding loose details and keep the original poppy IDs. Keep the two wells and leave the roads open. Western redcedars, younger hardwoods and resprouting snags share the existing tree positions. Revision 10 relocates loose tools, carts and bank dressing. Older saved references retain their own layout through revision 9.
+
+The deep river still uses the original blocking geometry. The new shallow edges are walkable. Both decks span the wider banks. An experimental widening of the blocked area changed roads and enemy placement during world generation and was discarded. The hamlet regression covers revision 9 restoration and both crossings. Day and night northwest renders are Canvas reviews. Device acceptance is pending.

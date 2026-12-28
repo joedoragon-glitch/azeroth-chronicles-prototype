@@ -1528,7 +1528,7 @@
           : // Outside Greenwood, keep the historic dedicated entrance lantern.
             [{ x: -27, y: -9.5, role: 'refuge', radius: 76, alpha: 0.23 }];
     } else if (region === 3 && structure === 'frontier-patched-house') {
-      sites=[{ x:-1, y:-12, role:'home', radius:57, alpha:.22, lit:frontierSeed(e)%4!==0 }];
+      sites=[{ x:-6, y:-15, role:'home', radius:57, alpha:.22, lit:frontierSeed(e)%4!==0 }];
     } else if (structure === 'vale-cottage' || structure === 'vale-workshop') {
       visualScale = featureScale({ ...e, renderKind: 'prop' });
       if (structure === 'vale-cottage') {
@@ -5012,7 +5012,7 @@
     return seed;
   }
   const frontierPlants = new Set(['dead-tree','burned-log','ash-patch','wagon-wheel','patched-fence','barricade','frontier-palisade','regrowth-birch','regrowth-willow','pioneer-brush',
-    'pioneer-grasses','dry-scrub','battlefield-poppies']);
+    'pioneer-grasses','dry-scrub']);
   function frontierScene(ctx,e,p) {
     const shop=e.structure==='frontier-workshop', refuge=e.kind==='rest';
     const kind=e.structure, forest=!kind && e.icon==='🌳', home=kind==='frontier-patched-house';
@@ -5055,6 +5055,13 @@
           const y=side<0?-h*.48:-h*.71;
           stroke(ink,4,0,y,side*13,y-8,side*17,y-18);
           stroke('#8b6747',1.6,0,y-1,side*12,y-9,side*17,y-18);
+        }
+        if(seed%2 && frontierGroundRecoveryAt(e.x,e.y)>.18){
+          for(const [x,y] of [[-14,-h*.48-12],[12,-h*.71-10],[0,-h+5]]){
+            oval('#465e32',x,y,9,6);
+            oval('#778b42',x-2,y-3,7,4);
+            oval('#acb95d',x+1,y-5,4,2);
+          }
         }
       }else if(kind==='burned-log' && seed%3){
         for(let j=0;j<5;j++){
@@ -5104,6 +5111,12 @@
         stroke('#6b462b6e',.9,-40,-14-j*5,10,2-j*5);
         stroke('#47362a88',1,12,2-j*5,41,-8-j*5);
       }
+      // Raise the eaves and continue the siding behind the porch ledger.
+      poly(siding,[-41,-36,11,-19,11,-40,-41,-57],null);
+      poly('#927359',[11,-19,42,-29,42,-49,26,-64,11,-39],null);
+      stroke(ink,1.3,-41,-36,-41,-57,11,-40,11,-19);
+      stroke(ink,1.3,42,-29,42,-49);
+      ctx.save();ctx.translate(0,-12);
       // Chimney stands behind the ridge.
       poly('#96715b',[-26,-50,-26,-76,-16,-73,-16,-47]);
       poly('#715244',[-16,-73,-10,-76,-10,-49,-16,-47]);
@@ -5117,17 +5130,18 @@
       stroke(ink,4,-46,-43,10,-24,27,-52,46,-36);
       stroke('#edd3a1',1.7,-46,-44,10,-25,27,-53,46,-37);
       stroke('#c19366',2,-27,-70,27,-52);
-      for(const x of [-32,-1,26]){
-        const y=x===26?-17:-16+x*.33;
+      ctx.restore();
+      for(const x of [-32,-6,26]){
+        const y=x===26?-20:-14+x*.33;
         ctx.save();ctx.translate(x,y);ctx.transform(1,x===26?-.34:.33,0,1,0,0);
         ctx.fillStyle=timber;ctx.fillRect(-6,-8,12,16);
         ctx.fillStyle=choice===1?'#48635e':'#435451';ctx.fillRect(-4,-6,8,12);
         stroke('#e9d7ac',1,0,-6,0,6);stroke('#e9d7ac',1,-4,0,4,0);
         stroke('#ffe0ad',1.8,-6,7,6,7);ctx.restore();
       }
-      poly(['#734436','#3b5954','#733c30'][choice],[-22,-6,-22,-26,-10,-22,-10,-2]);
-      oval('#f7c477',-13,-12,1.2,1.2);
-      const end=home && choice===1 && seed%2===0 ? -5 : 10;
+      poly(['#734436','#3b5954','#733c30'][choice],[-24,-7,-24,-27,-13,-23,-13,-3]);
+      oval('#f7c477',-16,-12,1.2,1.2);
+      const end=11;
       poly('#b78f66',[-41,-10,end,end/3+3,end-11,end/3+8,-52,-5]);
       // Fascia and side return meet the footings under the porch.
       poly('#765639',[-52,-5,end-11,end/3+8,end-11,end/3+12,-52,-1]);
@@ -5143,22 +5157,25 @@
         stroke(timber,3,-25,2,-25,-18);
       }
       // Use the same slope for the deck, lintel and every post.
-      for(const x of [-50,-34,end-12]){
-        stroke(ink,4,x,11+x/3,x,-10+x/3);
-        stroke('#d7b787',2,x,11+x/3,x,-10+x/3);
+      for(const x of [-51,end-10]){
+        stroke(ink,4,x,11+x/3,x,-28+x/3);
+        stroke('#d7b787',2,x,11+x/3,x,-28+x/3);
       }
-      poly(roof,[-42,-34,end,-20+end/3,end-10,-10+(end-10)/3,-52,-10-52/3]);
-      stroke('#edcb90',2,-52,-10-52/3,end-10,-10+(end-10)/3);
+      poly(roof,[-42,-51,end,-37+end/3,end-10,-28+(end-10)/3,-52,-28-52/3]);
+      for(let x=-38;x<end;x+=8)stroke('#ede1bd52',1,x,-37+x/3,x-10,-28+(x-10)/3);
+      stroke('#edcb90',2,-52,-28-52/3,end-10,-28+(end-10)/3);
       if(home && choice===2){
         stroke(timber,3,-17,-1,-2,4);
         for(let i=-16;i<0;i+=4)stroke(timber,1.6,i,i/3+4,i,i/3+11);
       }
+      ctx.save();ctx.translate(0,-12);
       if(refuge){
         // A roof lantern and lit porch distinguish the two occupied refuges.
         poly('#dbb877',[-13,-53,0,-49,0,-64,-13,-68]);
         poly('#846447',[0,-49,10,-53,10,-68,0,-64]);
         poly('#475851',[-16,-68,-2,-81,13,-68,0,-62]);
         stroke('#614934',3,-9,-61,-9,-55,-4,-54,-4,-60);
+        ctx.translate(0,12);
         stroke(ink,2,-27,-22,-27,-16);
         poly('#ffd88d',[-30,-16,-24,-16,-25,-11,-29,-11]);
         stroke(ink,1.5,-31,-16,-27,-19,-23,-16);
@@ -5180,6 +5197,7 @@
         stroke(timber,3,-23,-57,-23,-40);
         stroke(timber,2,-29,-48,-17,-44);
       }
+      ctx.restore();
       if(hamlet)stroke('#ddb782',2.6,36,-6,36,-31);
     } else {
       // Preserve the old scene IDs. Dry sites use the oak/hickory crown
@@ -5187,7 +5205,7 @@
       const bank=Math.abs(e.x-1450)<225;
       const willow=bank && kind==='regrowth-willow', birch=bank && kind==='regrowth-birch';
       const green=forest ? frontierGroundRecoveryAt(e.x,e.y) : 0;
-      const cedar=forest && seed%9===0, raw=forest && green<.11;
+      const cedar=forest && e.x<325 && e.y>1850 && e.y<2370, raw=forest && green<.11;
       const tree=forest||kind==='regrowth-willow'||kind==='regrowth-birch';
       const colors=raw?['#3f4333','#62633d','#93824b']:willow?['#345244','#577653','#91a961']:
         birch?['#40593a','#76924a','#b8bd61']:cedar?['#243f35','#3b6150','#64825b']:
@@ -5207,7 +5225,8 @@
         }
       };
       if(tree){
-        const k=(1.2+(seed%7)*.04)*(raw ? .91 : 1);
+        const young=forest && seed%4===2;
+        const k=(1.2+(seed%7)*.04)*(young ? .66 : raw ? .91 : 1);
         ctx.scale(k,k);
         ctx.translate(0,8);
         const bark=birch?'#ab8058':raw?'#675041':'#856748';
@@ -5232,22 +5251,10 @@
           for(let i=0;i<7;i++){
             const x=[-16,14,1,-12,12,0,-2][i]+random()*10-5,
               y=[-34,-37,-39,-49,-52,-59,-65][i]+random()*9;
-            if(i===5 && seed%2)continue;
+            if((young && (i===1 || i===4)) || (i===5 && seed%2))continue;
             if(willow)for(let j=-2;j<=2;j++)oval(j%2?colors[1]:colors[2],x+j*5,y+7,2,11+(i+j+2)%6,.08*j);
             tuft(x,y,w-(i%3),w*.74);
           }
-        }
-      }else if(kind==='battlefield-poppies'){
-        for(let i=0;i<5;i++){
-          const x=i*9-18, y=(i*7+seed)%8, h=12+(seed+i*5)%11;
-          const a=x+(i%2?3:-3),b=y-h;
-          stroke('#455424',1.6,x,y,x-2,y-h*.55,a,b);
-          for(const d of [-1,1])oval(d>0?'#778d37':'#53682f',x+d*3,y-4,2,6,d*.94);
-          oval('#9b281f',a,b,6,4);
-          oval('#df4026',a-3,b-2,3.6,4,-.55);
-          oval('#ff6940',a+2,b-3,4,3.3,.3);
-          oval('#b9271c',a+1,b+1,4,2.8);
-          oval('#361f24',a,b-1,1.7,1.5);
         }
       }else{
         ctx.translate(0,5);
@@ -5299,7 +5306,7 @@
       ctx.save();
       ctx.translate(p.x, p.y);
       const guardroom = e.id==='frontier-layout-emberwatch-livelihood-5';
-      ctx.scale(guardroom?1.02:.75,guardroom?1.02:.75);
+      ctx.scale(.75,.75);
       art_timber(ctx, { x: 0, y: 0 }, region,false,guardroom);
       ctx.restore();
       return;
@@ -27392,7 +27399,7 @@
     if (e.structure === 'crown-orrery') return 165;
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
         crownUpperResidenceIds.has(e.id)) return 94;
-    if (e.structure === 'watchpost') return e.id === 'frontier-layout-emberwatch-livelihood-5' ? 130 : 95;
+    if (e.structure === 'watchpost') return 95;
     if (e.structure === 'frontier-grain-silo') return 116;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
@@ -28036,13 +28043,19 @@
   // The same moving highlights serve Canvas and the retained Pixi terrain.
   // All profiles use the collision banks as their zero. A positive offset
   // goes toward the channel centre on either side.
+  // The deep channel remains solid. Graded gravel and shallow water are walkable.
+  function frontierShore(y) {
+    const [a,b]=R.channelBanks(3,y);
+    const bend=12*Math.sin(y/111)+5*Math.cos(y/37);
+    return [a-30-bend,b+33+11*Math.sin(y/89)+6*Math.cos(y/43)];
+  }
   function rockyChannel(region, poly, line, visible) {
     const river = region === 2,
       b = R.barriers[region],
       end = b.bounds[3];
     const rows = [];
     for (let y = 0; ; y = Math.min(y + 12, end)) {
-      const [lo, hi] = R.channelBanks(region, y);
+      const [lo, hi] = river ? R.channelBanks(region,y) : frontierShore(y);
       rows.push({ lo, hi, y });
       if (y === end) break;
     }
@@ -28082,9 +28095,12 @@
           side < 0 ? '#487d79' : '#528782',
         );
       } else {
-        // Weathered shelves below the lip descend into a shaded cleft.
-        const toe = layer((n, p) => (side < 0 ? 31 : 17) + 9 * n + 4 * Math.sin(p.y / 74 + side));
-        const shelf = layer((n) => (side < 0 ? 15 : 8) + 5 * n);
+        const deep=rows.map(p=>({x:R.channelBanks(3,p.y)[side<0?0:1],y:p.y}));
+        ribbon(edge,deep,side<0?'#568b80':'#508179');
+        ribbon(edge,layer(n=>10+4*n),'#879574');
+        // Weathered shelves below the lip descend into the shallows.
+        const toe = layer((n, p) => 9 + 3 * n + 2 * Math.sin(p.y / 74 + side));
+        const shelf = layer((n) => 5 + 2 * n);
         ribbon(edge, toe, side < 0 ? '#50403a' : '#3a3130');
         ribbon(edge, shelf, side < 0 ? '#79604e' : '#584638');
         ribbon(
@@ -28101,7 +28117,7 @@
         if (b.gaps.some(([lo, hi]) => y >= lo - 24 && y <= hi + 24)) continue;
         const seed = Math.imul(j + side * 61, 2654435761) >>> 0;
         const at = (d, t) => {
-          const [lo, hi] = R.channelBanks(region, y + t);
+          const [lo, hi] = river ? R.channelBanks(region,y+t) : frontierShore(y+t);
           return { x: side < 0 ? lo + d : hi - d, y: y + t };
         };
         if (!visible(at(0, 0))) continue;
@@ -28151,11 +28167,127 @@
   const riverBands = [[0, 14, 1.04, '#7eb8bd'], [7, 12, 1.4, '#c1e7d9']];
   const riverWithWake = [...riverBands, [1, 7, .84, '#85bbb9', -6, 3.2]];
 
+  // Keep old scenery IDs in saves, but bake beds and flowers into the ground.
+  const fieldDetails=new Set(['aesthetic-hamlet-8','world-life-civilian-2','regional-handoff-0',
+    'aesthetic-town-115','frontier-layout-emberwatch-livelihood-6','frontier-layout-roadworks-yard-21',
+    'frontier-layout-emberwatch-livelihood-7','frontier-layout-route-north-ravine-works-53',
+    'aesthetic-nature-13','aesthetic-nature-14','aesthetic-nature-34','aesthetic-nature-46']);
+  function frontierGroundDetail(e){
+    return e.structure==='battlefield-poppies'||fieldDetails.has(e.id);
+  }
+  function emberwatchGround(ctx,screen,visible,rect,props){
+    ctx.save();
+    ctx.lineCap='round';
+    function dot(x,y,w,h,c,a=0){
+      ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,Math.PI*2);ctx.fill();
+    }
+    function stroke(x,y,u,v,c,w){
+      ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+    }
+    // Each plot or flower drift has an independent seed so clipping cannot alter its neighbours.
+    let seed=1;
+    const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let x=25;x<3400;x+=74)for(let y=27;y<3400;y+=71){
+      if(!visible({x,y}))continue;
+      seed=(Math.imul(x,73856093)^Math.imul(y,19349663))>>>0;
+      const p=screen({x:x+rand()*66-33,y:y+rand()*64-32});
+      const scorched=x>1540;
+      for(let j=0;j<6;j++){
+        const u=p.x+rand()*46-23,v=p.y+rand()*18-9;
+        dot(u,v,2+rand()*11,1+rand()*2.6,j%2?'#261d1817':scorched?'#ce9f7933':'#d8c87219',rand()*.6-.3);
+      }
+      if(rand()<(scorched ? .65 : .22))for(let j=0;j<4;j++){
+        const u=p.x+rand()*22,v=p.y+rand()*9,w=1+rand()*3.2;
+        dot(u,v,w,w*.56,'#352c2599');dot(u-.4,v-.9,w*.82,w*.4,'#ac947688');
+      }
+    }
+    // Rear crofts, then the west and market gardens. Leave working headlands.
+    const plots=[
+      [60,55,345,137,0],[305,165,489,245,1],[575,55,655,254,2],
+      [812,68,1040,199,0],[68,572,144,798,1],[259,583,364,763,2],
+      [235,855,382,972,1],[76,1105,193,1218,2],[218,1180,285,1358,0],[286,1180,365,1245,0],
+      [535,868,697,955,1],[537,1040,728,1187,2],[515,1208,725,1260,0],
+      [1095,1465,1210,1556,1]
+    ];
+    for(const [a,b,c,d,k] of plots){
+      if(!visible({x:(a+c)/2,y:(b+d)/2})&&!visible({x:a,y:b})&&!visible({x:c,y:d}))continue;
+      seed=a*433+b;
+      rect(a-4,c+4,b-4,d+4,'#99754d88');
+      rect(a,c,b,d,'#725137');
+      for(let y=b+8;y<d;y+=15){
+        rect(a+2,c-2,y-5,y+3,'#97673e');
+        rect(a+3,c-3,y+4,y+7,'#523f2f');
+        for(let x=a+7;x<c-4;x+=9){
+          const p=screen({x:x+rand()*3,y:y+rand()*3}),u=p.x,v=p.y;
+          dot(u,v,5,2.4,'#473827a6');
+          if(rand()<.055)continue;
+          if(k===0){
+            for(let i=-1;i<=1;i++){
+              const h=3+rand()*5;
+              stroke(u+i,v,u+i*2,v-h,'#b09742',1.3);
+              dot(u+i*2,v-h,1.2,2.5,i?'#c49c48':'#e6c368',i*.25);
+            }
+          }else{
+            dot(u,v-2,4,2.8,k===1?'#384f2d':'#58602c');
+            dot(u-2,v-4,3,1.7,k===1?'#779444':'#9ea342',.5);
+            dot(u+2,v-4,3,1.9,k===1?'#97b453':'#b6b550',-.65);
+            if(k===2&&rand()<.28)dot(u,v-1,2.4,1.8,'#d98932');
+          }
+        }
+      }
+    }
+    // A low plank trough beside the western well. The open end faces the beds.
+    rect(146,202,851,878,'#493928');
+    rect(147,201,851,873,'#b18b59');
+    rect(150,198,854,870,'#533e2b');
+    rect(152,196,856,868,'#548684');
+    rect(154,182,858,860,'#a4c1a1');
+    // Low split rails follow selected plot boundaries, with open access from the lanes.
+    function rails(x,y,u,v){
+      const n=Math.ceil(Math.hypot(u-x,v-y)/38);
+      let prev;
+      for(let i=0;i<=n;i++){
+        const p=screen({x:x+(u-x)*i/n,y:y+(v-y)*i/n});
+        if(prev)for(const h of [4,10]){
+          stroke(prev.x,prev.y-h,p.x,p.y-h,'#503824',3);
+          stroke(prev.x,prev.y-h-1,p.x,p.y-h-1,'#bd9664',1.4);
+        }
+        stroke(p.x,p.y,p.x,p.y-13,'#533722',3.8);
+        stroke(p.x-1,p.y-2,p.x-1,p.y-14,'#d0ad75',1.7);
+        prev=p;
+      }
+    }
+    for(const edge of [[60,55,60,209],[60,55,345,55],[493,165,493,248],[815,62,1045,62],
+      [1045,62,1045,199],[68,810,160,810],[68,810,68,575],[383,845,383,975],
+      [76,1230,128,1230],[195,1230,195,1100],[220,1370,290,1370],[375,1240,375,1180],
+      [510,1270,562,1270],[736,1270,736,1200],[532,860,708,860],[1090,1420,1133,1420]]){
+      if(visible({x:edge[0],y:edge[1]})||visible({x:edge[2],y:edge[3]}))rails(...edge);
+    }
+    for(const p of props){
+      if(p.structure!=='battlefield-poppies'||!visible(p))continue;
+      seed=frontierSeed(p);
+      const count=7+Math.floor(rand()*11),angle=rand()*Math.PI*2;
+      for(let j=0;j<count;j++){
+        const t=rand()*94-47;
+        const x=p.x+Math.cos(angle)*t+rand()*32-16,y=p.y+Math.sin(angle)*t+rand()*32-16;
+        const [l,r]=frontierShore(y);
+        const shoreX=x>l-6&&x<r+6 ? (p.x<1455 ? l-8-rand()*31 : r+8+rand()*31) : x;
+        const q=screen({x:shoreX,y}),u=q.x,v=q.y,h=3+rand()*6;
+        dot(u,v,4,1.8,'#526930',rand()-.5);
+        stroke(u,v,u+1,v-h,'#698035',1);
+        dot(u+1,v-h,2.8,2,'#a72619');
+        dot(u,v-h-1,1.9,1.7,j%3?'#e54629':'#f46439');
+        dot(u+2,v-h-1,1.6,1.5,'#ff6040');
+        dot(u+1,v-h,.8,.8,'#42251e');
+      }
+    }
+    ctx.restore();
+  }
   function frontierBanks(ctx, screen, bounds) {
     const gaps = R.barriers[3].gaps;
     const vis = (p) => p.x > -115 && p.x < bounds.width + 115 && p.y > -85 && p.y < bounds.height + 85;
     const pos = (y, f) => {
-      const [a, b] = R.channelBanks(3, y);
+      const [a, b] = frontierShore(y);
       return screen({ x: a + (b - a) * f, y });
     };
     const clear = (y, n) => gaps.every(([a, b]) => y + n < a - 12 || y > b + 12);
@@ -29113,6 +29245,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         }
     }
     ctx.restore();
+    if(region===3)emberwatchGround(ctx,screen,visible,rect,props);
     if (region === 0 && R.greenwoodLayout?.version === 2)
       GreenwoodLandscape.drawGround(ctx, screen, R.greenwoodLayout, bounds);
     if(region===0 && R.greenwoodLayout?.version===2)havenBanks(ctx,screen,poly,line,visible);
@@ -29779,6 +29912,11 @@ function havenBanks(ctx,screen,poly,line,visible){
       if (region === 0 && R.greenwoodLayout?.version === 2) {
         [x1, x2] = R.channelBanks(0, (lo + hi) / 2);
         stone = lo < R.greenwoodLayout.anchors.south.y - 100;
+      }
+      if (region === 3) {
+        const shores=[frontierShore(lo),frontierShore((lo+hi)/2),frontierShore(hi)];
+        x1=Math.min(...shores.map(s=>s[0]))-10;
+        x2=Math.max(...shores.map(s=>s[1]))+10;
       }
       if (region === 2) {
         [x1, x2] = R.channelBanks(2, (lo + hi) / 2);
@@ -31412,6 +31550,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     drawDarkLordProfile,
     frontierTreeShoots,
     frontierGroundRecoveryAt,
+    frontierGroundDetail,
     height,
     floor,
     dungeonFloorPath,

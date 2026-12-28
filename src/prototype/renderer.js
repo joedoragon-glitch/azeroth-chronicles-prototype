@@ -2661,6 +2661,7 @@
       function add(list, renderKind) {
         for (const e of list) {
           stats.entitiesConsidered++;
+          if(renderKind==='prop' && game.zoneId==='frontier' && PrototypeVisuals.frontierGroundDetail(e))continue;
           if (renderKind === 'enemy' && e.hp <= 0) continue;
           // Keep culling cheap; resolve and scale sprite artwork only for
           // visible entities, just as the original Canvas renderer did.

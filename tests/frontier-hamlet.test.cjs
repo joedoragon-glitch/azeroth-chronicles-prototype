@@ -15,7 +15,7 @@ g.enter('frontier');
 const z = g.zone();
 function inspect(game) {
   const zone = game.zone();
-  assert.equal(zone.regionalWorks, 9);
+  assert.equal(zone.regionalWorks, 10);
   assert(zone.footpaths.some(r => r.at(-1).x === 568 && r.at(-1).y === 2802));
   assert.deepEqual(xy(npc(zone, 'minor')), [528, 2762]);
   assert.deepEqual(xy(game.minorRefugePoint()), [425, 2760]);
@@ -86,22 +86,22 @@ prior.enter('frontier');
 const seven=prior.zone();
 assert.equal(seven.regionalWorks,7);
 const upgrade=C.restore(C.storageSnapshot(prior.snapshot()),random);
-const nine=upgrade.zone();
+const ten=upgrade.zone();
 inspect(upgrade);
 const wall=zone=>zone.props.filter(p=>p.belt==='stronghold-stalker-cinder-hold-wall-');
-assert.deepEqual(wall(nine),wall(seven));
+assert.deepEqual(wall(ten),wall(seven));
 assert(upgrade.clearSegment({x:1580,y:2160},{x:1720,y:2160},14));
 for(const id of ['overlook','minor']){
-  const site=npc(nine,id);
+  const site=npc(ten,id);
   assert.deepEqual(xy(site),xy(npc(seven,id)));
   assert(upgrade.route(upgrade.hero,site).length);
 }
 const flowers=zone=>zone.props.filter(p=>p.structure==='battlefield-poppies').map(p=>[p.id,p.x,p.y]);
-assert.deepEqual(flowers(nine),flowers(seven));
-assert(!nine.props.some(p=>p.structure?.startsWith('regrowth-') &&
+assert.deepEqual(flowers(ten),flowers(seven));
+assert(!ten.props.some(p=>p.structure?.startsWith('regrowth-') &&
   Math.hypot(p.x-425,p.y-3210)<105));
-assert.deepEqual(nine.enemies.map(e=>e.home),seven.enemies.map(e=>e.home));
-assert.deepEqual(C.restore(C.storageSnapshot(upgrade.snapshot()),random).zone().props,nine.props);
+assert.deepEqual(ten.enemies.map(e=>e.home),seven.enemies.map(e=>e.home));
+assert.deepEqual(C.restore(C.storageSnapshot(upgrade.snapshot()),random).zone().props,ten.props);
 console.log('PASS prior Southwest draft, Cinder Hold crossing, shrine clearance and poppy retention');
 
 // Resume a previous draft save inside the shrine and use its real exit.
@@ -124,3 +124,22 @@ assert.deepEqual(xy(resume.hero),[470,3245]);
 assert(resume.route(resume.hero,resume.minorRefugePoint()).length);
 assert(!resume.zone().props.some(p=>p.structure==='bone-pile'));
 console.log('PASS revision 8 shrine save, exit and return to Burned Hamlet');
+
+// Existing saves retain their roads, deep channel and defensive positions.
+const farm=new C('normal','ranger',random);
+farm.sceneryReferenceRevision=9;
+farm.enter('frontier');
+const original=farm.zone();
+const revised=C.restore(C.storageSnapshot(farm.snapshot()),random);
+const village=revised.zone();
+assert.equal(village.regionalWorks,10);
+assert.deepEqual(village.roads,original.roads);
+assert.deepEqual(village.enemies.map(e=>e.home),original.enemies.map(e=>e.home));
+assert.deepEqual(village.props.filter(p=>p.r),original.props.filter(p=>p.r));
+assert.deepEqual(flowers(village),flowers(original));
+assert.deepEqual(xy(village.props.find(p=>p.id==='frontier-layout-roadworks-yard-17')),[560,180]);
+for(const y of [750,2160]){
+  assert(revised.clearSegment({x:1340,y},{x:1570,y},14));
+}
+assert.deepEqual(C.restore(C.storageSnapshot(revised.snapshot()),random).zone().props,village.props);
+console.log('PASS Emberwatch revision 9 migration, both bridge decks and scenery round trip');
