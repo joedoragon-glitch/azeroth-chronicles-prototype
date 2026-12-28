@@ -2005,6 +2005,15 @@
     fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
     fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
 
+    // Foundry posts use the same Crown ranks as the capital. Keep native
+    // pack IDs and saved slot order, including fallen soldiers. The first
+    // four slots also seed a mixed relief wave.
+    fieldRanks.set('side-crown-foundry-pack-0', [shield, orc, archer]);
+    fieldRanks.set('side-crown-foundry-pack-1', [shieldMarksman, orc, ogre]);
+    fieldRanks.set('side-crown-foundry-pack-2', [shield, goblinMarksman, orcMarksman]);
+    fieldRanks.set('side-crown-foundry-pack-3', [ogre, shieldMarksman, archer]);
+    fieldRanks.set('side-crown-foundry-pack-4', [{ ancestry: 'goblin' }, orcMarksman]);
+
     function militaryLabel(e) {
       if (e.mountedCrownRider && e.ranged) return 'Crown direwolf mounted archer';
       return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
@@ -5713,6 +5722,7 @@
               Object.assign(e, this.sideResidentRewards(z.id, e));
               z.enemies.push(e);
             }
+            if (z.id === 'side-crown-foundry') fieldFormations(this, z);
             this.ordinaryMeleePopulation(z);
             this.ordinaryRangedPopulation(z);
           }
@@ -7289,6 +7299,7 @@
           return;
         }
         if (this.sideDungeon(z.id)) {
+          if (z.id === 'side-crown-foundry' && !z.sideCleared) fieldFormations(this, z);
           this.combatPopulation(z);
           this.ordinaryMeleePopulation(z);
           this.ordinaryRangedPopulation(z);

@@ -37,3 +37,18 @@ Phone startup, actual touch exit, Keeper’s two channels and Crag’s clear ski
 The dev.129 coordinates above describe that release. For the five main dungeons, four Treasuries and five occupied side interiors, the affected sentry homes now use `arrivalPosts` on entry. Allow 450 units of automatic reach, 150 of movement and room for idle wandering. Native guard order includes fallen residents and the original captain slot. The captain stays in place. Main dungeon reinforcements use the revised post coordinates too.
 
 This changes staging only. Manual attacks, perception, formation alerts, pursuit, forts and trap behavior remain active. There is no immunity or ceasefire. Loading an ongoing v5 encounter does not run entry staging. The next entrance applies the revised posts. The original v4 Mage save was used only to reproduce the report on the historical draft. Unsettled rolling HP is left alone. Keep `tests/arrival-posts.test.cjs` and `tests/defender-space.test.cjs` together when checking future layout edits. The first includes the app's automatic attack probe, which a bare engine tick omits.
+
+## Ruined Foundry · Crown deployment under #1060
+
+The 14 existing residents retain their IDs, positions, pack memberships and side-room rewards. Each of the four trios and the pair mixes melee and ranged soldiers. Seven serve in melee and seven are marksmen with Crown Triage. The same capital equipment, ancestral maneuvers and role scaling apply here. Melee soldiers have higher base HP and damage (1,067 and 70 versus 752 and 53). Earlier compressed saves expand the original ranged template before assigning roles. New relief waves borrow the assigned profiles. The refill target remains seven.
+
+Run `node scripts/foundry-pressure.cjs` on the candidate and copy that script to dev.396 for comparison. Start a level-14 Ranger with two or six companions at the exit. Use immunity, automatic attacks, fixed random 0.73 and 50 ms steps for ten seconds per walk. Each cell below compares the old and new peaks with six companions on Normal. Shooters count distinct soldiers releasing projectiles in a sliding one-second window. Close counts alerted soldiers within 120 units of the hero.
+
+| Destination | Alerted | Shooters | Close | Successful support casts over 10 s |
+| --- | ---: | ---: | ---: | ---: |
+| Exit | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Central gap | 14 → 13 | 12 → 4 | 0 → 6 | 1 → 3 |
+| Armorer's manual | 14 → 14 | 12 → 7 | 4 → 5 | 3 → 4 |
+| West | 12 → 12 | 9 → 4 | 3 → 5 | 2 → 2 |
+
+On Nightmare the manual peaked at six shooters after conversion. With two companions the manual still alerted all 14 in both modes, with 12 → 6 shooters and 4 → 7 close. No deaths or new waves occurred on these walks. Fewer simultaneous shots do not guarantee fewer heals or a clearer melee. Reassess the approach to the manual before changing population or geometry. The separate outdoor Cindermaw posts retain their current assignments.

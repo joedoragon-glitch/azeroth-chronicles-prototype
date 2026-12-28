@@ -114,6 +114,16 @@
           for (const k of fields) if (shared[k] !== e[k]) delete shared[k];
         }
       }
+      // Before the Foundry ranks, v5 shared one unassigned marksman
+      // template. Expand its old name and ranged stats before world.js
+      // converts native slots. Keep live troop identities on their own keys.
+      if (id === 'side-crown-foundry') {
+        const marksman = z.enemies.find(e => e.sideDungeon && e.forcedRole === 'ranged');
+        const legacy = { ...marksman, forcedRole: undefined };
+        index.set(archetype(legacy), {
+          ...index.get(archetype(marksman)), name: 'Crown soldier resident',
+        });
+      }
       // Earlier v5 exports omitted level for ordinary Vale skeletons (all
       // level 2). The new wagon packs are level 1. Keep the wire default
       // stable so their distinct level is written explicitly by pack().
