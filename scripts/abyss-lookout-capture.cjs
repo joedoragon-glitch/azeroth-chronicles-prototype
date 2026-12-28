@@ -83,7 +83,7 @@ async function capture() {
     for (const view of [...views, ['Intercept',1385,3215], ['Carry',1385,3215], ['Final',2960,2520]]) {
       if (!views.includes(view)) await page.evaluate(name => window.stageEncounter(name),view[0]);
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R6-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-R7-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

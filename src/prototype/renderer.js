@@ -602,11 +602,43 @@
         [['#9eb8b2','#809c9e','#67878a','#56767a','#466865','#284d48'][j],'#a3b5a0']));
     }
     // Vary the bedding planes across each face rather than stacking blocks.
-    function face(edge,height,shade=0){
+    function face(edge,height,shade=0,sideWalls){
       const bands=Math.ceil(height/30);
       let prev=edge;
       for(let i=1;i<=bands;i++){
         const next=edge.map(([x,y],k)=>[x+Math.sin(i*.8+k)*9,y+height*i/bands+rand()*8]);
+        bed(prev,next);
+        if(sideWalls)detail(()=>{
+          // Each stratum turns out from the jamb and dies into the shelf.
+          for(const [side,wing] of sideWalls.entries()){
+            if(!wing.length)continue;
+            const layer=(step,row)=>{
+              const points=wing.map(([x,y,depth],k)=>[x+4*Math.sin(k+step)*Math.sin(Math.PI*step/bands),y+depth*step/bands]);
+              return side?[row[row.length-1],...points]:[...points,row[0]];
+            };
+            bed(layer(i-1,prev),layer(i,next));
+          }
+        });
+        prev=next;
+      }
+      const outline=sideWalls?[
+        ...sideWalls[0],...edge,...sideWalls[1],
+        ...sideWalls[1].slice().reverse().map(([x,y,d])=>[x,y+d]),
+        ...prev.reverse(),...sideWalls[0].slice().reverse().map(([x,y,d])=>[x,y+d])
+      ]:[...edge,...prev.reverse()];
+      poly(outline,wash(edge[0][1],edge[0][1]+height,
+        [shade?'#362c3866':'#41323a14','#2c242e50','#152f36cd']));
+      if(sideWalls)detail(()=>{
+        for(const wing of sideWalls)for(const [x,y,d] of wing){
+          for(let j=0;j<6;j++){
+            const u=x+rand()*25-12,v=y+d+rand()*7-4,r=3+rand()*7;
+            dot(u,v,r+2,r*.45,'#302c2859');
+            dot(u,v-3,r,r*.53,pick(['#746249','#7a7950','#62633c','#655144']));
+            dot(u-1,v-5,r*.64,r*.26,'#d2b07777');
+          }
+        }
+      });
+      function bed(prev,next){
         poly([...prev,...next.slice().reverse()],pick(['#9a7559','#ba8963','#856049','#926e59','#ad805d']));
         for(let j=1;j<prev.length;j++){
           const [a,b]=prev[j-1],[d,e]=prev[j],n=Math.ceil(Math.abs(a-d)/65);
@@ -618,10 +650,7 @@
         }
         stroke(prev,'#4d3930',3);
         stroke(move(prev,0,3),'#e5b57a',2);
-        prev=next;
       }
-      poly([...edge,...prev.reverse()],wash(edge[0][1],edge[0][1]+height,
-        [shade?'#362c3866':'#41323a14','#2c242e50','#152f36cd']));
     }
     function forest(x,y,w,h,n,scale){
       for(let i=0;i<n;i++){
@@ -928,10 +957,10 @@
         poly([[x-13,y+42],[x+44,y+42],[x+34,y+55],[x+13,y+56],[x+7,y+71],[x-7,y+71]],'#424649',ink);
       }
     }
-    function hollow(x,y,w,h){
+    function hollow(x,y,w,h,sideWalls){
       const cap=[];
       for(let j=-7;j<=7;j++)cap.push([x+w*j/14,y-h-21*Math.cos(j*.29)-rand()*14]);
-      face(cap,h+40,true);
+      face(cap,h+40,true,sideWalls);
       const arc=[[x-w*.41,y],[x-w*.36,y-h*.55],[x-w*.23,y-h*.82],[x+w*.06,y-h*.87],[x+w*.29,y-h*.75],[x+w*.4,y-h*.38],[x+w*.41,y]];
       stroke(arc,'#cb9762',16);stroke(arc,'#4a322c',9);
       poly(arc,wash(y-h*.75,y,['#181a22','#33292b','#6b4936']));
@@ -951,33 +980,28 @@
     });
     hollow(0,208,326,152);
     detail(()=>{
-      const lip=[[192,-15],[184,4],[191,24],[183,48]];
-      stroke(lip,'#426e64',31);
-      stroke(lip,'#83b6a2',19);
-      for(const [x,y] of [[167,5],[211,9],[238,37],[273,60]])grove(x,y,23);
-      for(const [a,b,d,e,w] of [[183,43,201,125,37],[201,123,182,288,44]]){
-        dot(d,e,w,10,'#4c8881');
-        for(let j=0;j<32;j++){
-          const u=(rand()-.5)*w;
-          stroke([[a+u*.7,b],[a+u*.74,b+8],[d+u*.8,b+(e-b)*.36],[d+u,e]],
-            pick(['#6fa3a2','#98cbc7','#c2e6dc','#ecf3de']),2+rand()*2);
-          dot(d+u*1.32,e-rand()*7,3+rand()*8,2+rand()*5,'#e5ffed9f');
-        }
+      // A single drop from under the canopy to the head of the upper stream.
+      for(const [x,y] of [[168,43],[193,35],[220,45],[237,66]])grove(x,y,26);
+      stroke([[196,57],[195,70],[195,264],[186,285]],'#437d79',33);
+      for(let j=0;j<32;j++){
+        const u=(rand()-.5)*29;
+        stroke([[196+u*.7,57+rand()*12],[196+u*.83,77],[194+u,218],[190+u*1.22,283]],
+          pick(['#6fa3a2','#98cbc7','#c2e6dc','#ecf3de']),2+rand()*2);
+        dot(188+u*1.78,285-rand()*8,3+rand()*8,2+rand()*5,'#e5ffed9f');
       }
     });
     shed(-345,300,221,84,-1,'#974e36','harness');
     shed(354,289,204,81,1,'#525565','planning');
     shed(-1620,790,194,75,-1,'#8f5434','feed');
     shed(-1640,1136,198,96,-1,'#56636a','forge');
-    // Protected breeding chamber, open toward the observer.
+    // The hatchery's left wall projects toward the approach.
+    hollow(1812,904,367,211,[
+      [[1442,823,73],[1473,766,120],[1498,699,191],[1540,645,262],[1570,661,279],[1605,669,291]],[]
+    ]);
     detail(()=>{
-      // Forested rock beside 2 follows the inner edge of the hatchery.
-      face([[1460,696],[1530,647],[1602,670],[1704,706]],146,true);
-      forest(1455,789,180,64,33,.75);
-      forest(1473,610,169,82,40,.85);
-      for(const x of [1500,1538,1596])grove(x,714+rand()*55,24);
+      forest(1458,573,163,110,53,.87);
+      for(const [x,y] of [[1449,806],[1487,714],[1511,684],[1544,637]])grove(x,y,29);
     });
-    hollow(1812,904,367,211);
     dot(1826,906,128,39,'#b28658');
     for(let j=0;j<24;j++){
       const a=j*Math.PI/23,x=1826+129*Math.cos(a),y=898+42*Math.sin(a);
@@ -990,22 +1014,24 @@
     for(let i=0;i<9;i++)dot(-1543+rand()*25,1316-rand()*11,6,9,pick(['#e87331','#ffd571']));
     // The royal roost faces the unfinished cantilever, with enough
     // open rock in front for the dragon to unfold both wings.
+    // Continue both aerie walls around the apron beneath the bridge road.
+    hollow(865,1451,417,191,[
+      [[143,1353,73],[205,1322,98],[276,1283,102],[361,1230,106],
+        [410,1205,115],[501,1210,119],[568,1213,149],[614,1228,215]],
+      [[1112,1263,173],[1167,1296,121],[1221,1340,113],[1276,1385,126],[1333,1444,106]]
+    ]);
     detail(()=>{
-      // The mouth of 1 is recessed into the continuous cliff below 5.
-      face([[426,1236],[555,1218],[654,1211],[783,1219],[909,1205],[1058,1216],
-        [1128,1245],[1193,1287],[1240,1332],[1293,1378]],100,true);
-      face([[1048,1220],[1123,1240],[1177,1279],[1233,1328],[1299,1385]],88,true);
-      for(const [x,y] of [[482,1227],[596,1218],[1056,1226],[1147,1260],[1241,1340]]){
-        forest(x-49,y-21,78,28,11,.65);
+      for(const [x,y] of [[344,1242],[416,1207],[531,1216],[1106,1261],[1186,1316]]){
+        forest(x-33,y-18,65,25,9,.58);
         for(let j=0;j<6;j++)stroke([[x+j*4,y],[x-6+j*4,y+18+rand()*43]],'#465738',2.6);
       }
     });
-    hollow(865,1451,417,191);
     for(const x of [729,995]){
       poly([[x-17,1337],[x+17,1337],[x+17,1419],[x,1437],[x-17,1419]],'#65385f','#daa954');
       poly([[x,1350],[x+10,1378],[x,1396],[x-10,1378]],'#ebbb66');
     }
-    for(const [x,y,r] of [[1060,653,164],[625,1540,204]]){
+    {
+      const x=625,y=1540,r=204;
       dot(x,y,r,r*.34,'#9f754544');
       for(const k of [1,.89]){
         c.strokeStyle='#ebcb93ae';c.lineWidth=3;c.beginPath();c.ellipse(x,y,r*k,r*.34*k,0,0,Math.PI*2);c.stroke();
@@ -1039,16 +1065,12 @@
       timber([-130,1382],[-191,1323],8);
       stroke([[-130,1300],[-242,1323],[-242,1400],[-237,1405],[-230,1398]],ink,3);
       dot(-242,1323,9,9,ink);dot(-242,1323,5,5,'#d5a36a');
-    // Wind direction and aiming marks at the training ring.
-    timber([1030,592],[1030,482],6);
-    for(let j=0;j<6;j++){
-      const x=1030+j*14,y=482+j*3;
-      poly([[x,y],[x+14,y+3],[x+14,y+30-j*3],[x,y+30-j*3]],j%2?'#efcd91':'#aa4733',ink);
-    }
-    for(const x of [984,1060,1136]){
-      timber([x,666],[x,624],5);
-      for(const r of [20,14,8,4])dot(x,627,r,r,r===14||r===4?'#b24d35':'#e9ce91');
-    }
+      // A windsock marks the exposed ridge.
+      timber([1030,592],[1030,482],6);
+      for(let j=0;j<6;j++){
+        const x=1030+j*14,y=482+j*3;
+        poly([[x,y],[x+14,y+3],[x+14,y+30-j*3],[x,y+30-j*3]],j%2?'#efcd91':'#aa4733',ink);
+      }
     });
     // Irregular tree line follows the ridge rather than lining every road.
     for(const [j,p] of rim.entries()){
