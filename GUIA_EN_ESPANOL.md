@@ -33,6 +33,7 @@ Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedir
 - En **Aventura → Diario de misiones** puedes consultar qué estabas haciendo cuando dejaste la partida.
 - Los retratos del mapa te indican por dónde suelen andar los monstruos. El signo de interrogación aparece hasta que derrotes a uno de ese tipo. En el teléfono, toca el retrato para ver su nombre y nivel. En la computadora aparecen debajo del retrato.
 - En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti. Cuando llegues al tablón, abre **El códice de las bodegas**, pulsa **Ver en el mapa** y elige **Ir** o **Seguir misión**. Con mirar el marcador no basta.
+- Los relatos que descubres se guardan en **Aventura → Diario de misiones → Anuncios**. Puedes leerlos cuando quieras sin que interrumpan la partida.
 - Debajo del panel de vida verás el siguiente paso del recorrido o de la misión que sigues. El texto se atenúa durante el combate. Puedes consultar los detalles en el diario de misiones.
 - Para aceptar una misión secundaria, abre el aviso en el tablón de la región y pulsa **Aceptar misión**. Si ya hiciste el trabajo, cobras ahí mismo. De lo contrario, cobras en cuanto termines, sin tener que volver al pueblo.
 - Consulta el **Diario de habilidades** para ver qué hace cada una. Los ataques básicos son automáticos salvo en el modo de desarrollador. En ese modo, pulsa **Ataque básico** para atacar una vez. Después de usar una habilidad hay que esperar a que se recargue.

@@ -12473,7 +12473,9 @@
           state.waiting = state.waiting.filter((p) => p.kind !== 'feedback');
           state.active = state.active.filter((p) => p.kind !== 'feedback');
         }
-        if (!n.silentWhenInspectable) state.waiting.push({ ...n, receivedAt: now });
+        // Stories remain in storyReadings() and noticeHistory, never in the HUD queue.
+        if (n.kind !== 'narration' && !n.silentWhenInspectable)
+          state.waiting.push({ ...n, receivedAt: now });
         state.lastId = n.id;
       }
     state.active = state.active.filter((n) => now < n.until);
@@ -12533,16 +12535,6 @@
       state.active = state.active.filter(immediate);
       state.waiting.unshift(...interrupted);
     }
-    if (
-      state.active.some((n) => n.kind === 'narration') &&
-      (!canNarrate || state.waiting.some((n) => relevant(n) && n.kind !== 'narration'))
-    ) {
-      const interrupted = state.active
-        .filter((n) => n.kind === 'narration')
-        .map(({ until, ...notice }) => notice);
-      state.active = state.active.filter((n) => n.kind !== 'narration');
-      state.waiting.unshift(...interrupted);
-    }
     const slots = platform.mode === 'phone' ? 1 : 2;
     if (state.active.length > slots) {
       state.waiting.unshift(...state.active.splice(slots).map(({ until, ...n }) => n));
@@ -12565,8 +12557,7 @@
       state.active = [];
     }
     while (state.active.length < slots && state.waiting.length) {
-      // Existing milestones retain their full duration. New warnings lead the
-      // waiting queue, while a story is shown only when both slots are clear.
+      // Existing milestones retain their full duration. New warnings lead the queue.
       const warningIndex = state.waiting.findIndex((n) => relevant(n) && n.kind === 'warning');
       const feedbackIndex =
         !menu && !paused && focused && !document.hidden
@@ -12574,13 +12565,11 @@
           : -1;
       const milestoneIndex = canNarrate
         ? state.waiting.findIndex(
-            (n) => relevant(n) && n.kind !== 'narration' && n.kind !== 'feedback',
+            (n) => relevant(n) && n.kind !== 'feedback',
           )
         : -1;
-      let index =
+      const index =
         warningIndex >= 0 ? warningIndex : feedbackIndex >= 0 ? feedbackIndex : milestoneIndex;
-      if (index < 0 && canNarrate && !state.active.length)
-        index = state.waiting.findIndex((n) => relevant(n) && n.kind === 'narration');
       if (index < 0) break;
       const [notice] = state.waiting.splice(index, 1);
       if (notice.tutorialArrival) markNpe('arrival');
@@ -12666,7 +12655,7 @@
           const card = document.createElement(n.requiresTalentPoints ? 'button' : 'div');
           card.className =
             'notice-card notice-' +
-            (['narration', 'warning', 'feedback'].includes(n.kind) ? n.kind : 'milestone');
+            (['warning', 'feedback'].includes(n.kind) ? n.kind : 'milestone');
           if (n.requiresTalentPoints) {
             card.type = 'button';
             card.className += ' notice-action';
@@ -12717,7 +12706,7 @@
     host.classList.toggle(
       'wide-notice',
       state.active.some(
-        (n) => n.kind === 'narration' || n.text.length + (n.detail?.length || 0) > 90,
+        (n) => n.text.length + (n.detail?.length || 0) > 90,
       ),
     );
     // Routine receipts never stack beneath an important amber announcement;
