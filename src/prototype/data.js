@@ -90,7 +90,7 @@ const PrototypeData = {
       transport: 'Dragon rider',
       fare: 180,
       route:
-        "The caravan stops behind Emberwatch near (155, 615). The old damaged road has become a working occupation corridor: convoy and repair yards feed the guarded ravine crossing, inspection spurs and the Ashen Warlord's checkpoint near (2600, 1650), while a supply route supports the Dark Lord’s air-superiority project at Abyss Bastion (3000, 2700); the civilian outbound dragon roost remains at (3100, 500), distinct from the incoming caravan behind Emberwatch and Abyss Bastion's military dragon operation.",
+        "The caravan stops behind Emberwatch near (155, 615). The old damaged road has become a working occupation corridor: convoy and repair yards feed the guarded ravine crossing, inspection spurs and the Ashen Warlord's checkpoint near (2600, 1650), while a supply route supports the Dark Lord’s air-superiority project at Abyss Bastion (3000, 2700); the civilian outbound dragon roost stands at (3100, 360), distinct from the incoming caravan behind Emberwatch and Abyss Bastion's military dragon operation.",
       obstacle:
         'A ravine still splits the scarred region. The guarded northern crossing and longer burned-forest route remain the practical alternatives; charred trunks, fort walls, repairs and collapsed masonry leave visible gaps rather than a healed landscape.',
       exploration:
@@ -501,7 +501,7 @@ const PrototypeData = {
     [2450, 650],
     [1770, 2860],
     [3100, 500],
-    [3100, 500],
+    [3100, 360],
     [350, 600],
   ],
   entrances: [
