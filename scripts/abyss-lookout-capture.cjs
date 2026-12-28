@@ -38,6 +38,7 @@ async function capture() {
       g.enter('frontier');
       g.enter('abyss');
       g.s.clock = 150;
+      const scale = Campaign.rules.dungeonArchitecture.abyss.space.scale;
       const entry = { x: g.hero.x, y: g.hero.y };
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -62,6 +63,7 @@ async function capture() {
           getAtmosphericParticles: () => true, onFailure: error => { failure = error; },
         });
         window.detail = async ([mode, zoom, name, x, y, ax, ay]) => {
+          x *= scale; y *= scale;
           if (g.blocked(x,y,'abyss',15)) throw Error('Blocked camera point ' + name);
           Object.assign(g.hero,{x,y});
           const before = JSON.stringify(g.snapshot());
@@ -108,6 +110,7 @@ async function capture() {
         if(z.abyssStage !== name.toLowerCase()) throw Error('Missing stage '+name);
       };
       window.renderLookout = ([name, x, y], save) => {
+        x *= scale; y *= scale;
         const night = name === 'Night' || name === 'Lantern';
         g.s.clock = night ? Campaign.rules.dayCycle.nightAt+1 : 150;
         if (g.night() !== night) throw Error('Wrong time for '+name);
@@ -115,10 +118,10 @@ async function capture() {
         const wide = name === 'Overview';
         canvas.width = wide ? 5100 : airborne ? 3100 : 1950;
         canvas.height = wide ? 2460 : 1100;
-        platform.cameraZoom = wide ? 1.12 : name === 'Lantern' ? 3.4 : 1.34;
+        platform.cameraZoom = wide ? 1.12/scale : airborne ? 1.34/scale : name === 'Lantern' ? 3.4 : 1.34;
         platform.cameraAnchor = () => wide ? {
-          x: 2550 + 0.8512 * (entry.x - entry.y - x + y),
-          y: 1170 + 0.3024 * (entry.x + entry.y - x - y),
+          x: 2550 + 0.8512 / scale * (entry.x - entry.y - x + y),
+          y: 1170 + 0.3024 / scale * (entry.x + entry.y - x - y),
         } : airborne ? { x: 390, y: 600 } : { x: 975, y: 630 };
         if (!wide && g.blocked(x, y, 'abyss', 15)) throw Error('Blocked camera point ' + name);
         Object.assign(g.hero, wide ? entry : { x, y });
@@ -127,7 +130,7 @@ async function capture() {
         if (JSON.stringify(g.snapshot()) !== before) throw Error('Draw mutated ' + name);
         if (save === 'deployment') {
           // Use the overview projection for the authored positions, before any ticks.
-          const project = p => [2550+.8512*(p.x-p.y),1170+.3024*(p.x+p.y-3540)];
+          const project = p => [2550+.8512*(p.x-p.y)/scale,1170+.3024*((p.x+p.y)/scale-3540)];
           const badge = (text,x,y,color='#172733',size=54) => {
             ctx.font = 'bold '+size+'px sans-serif';
             ctx.textAlign = 'center';
@@ -204,10 +207,10 @@ async function capture() {
         ['Hatchery', 2810, 850, .36, .7],
         ['Aerie', 3120, 2440, .16, .68],
       ];
-      for (const mode of ['Pixi', 'Canvas']) for (const zoom of [1.25, 1.75]) {
+      for (const mode of process.argv.includes('--canvas-only') ? ['Canvas'] : ['Pixi', 'Canvas']) for (const zoom of [1.25, 1.75]) {
         for (const location of locations) {
           await page.evaluate(args => window.detail(args), [mode, zoom, ...location]);
-          const file = path.join(output, ['Abyss-R8', location[0], mode, zoom*100].join('-') + '.png');
+          const file = path.join(output, ['Abyss-120', location[0], mode, zoom*100].join('-') + '.png');
           await page.screenshot({ path: file });
           console.log(file);
         }
@@ -226,7 +229,7 @@ async function capture() {
     for (const view of [...views, ['Intercept',1385,3215], ['Carry',1385,3215], ['Final',2960,2520]]) {
       if (!views.includes(view)) await page.evaluate(name => window.stageEncounter(name),view[0]);
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R8-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-120-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

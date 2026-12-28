@@ -1459,7 +1459,8 @@
       }
       ctx.fillStyle = '#a5c2b6';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(lookout, origin.x - 2700, origin.y - 500, 5400, 2880);
+      const scale = Campaign.rules.dungeonArchitecture.abyss.space.scale;
+      ctx.drawImage(lookout, origin.x - 2700*scale, origin.y - 500*scale, 5400*scale, 2880*scale);
       return true;
     }
     function draw() {

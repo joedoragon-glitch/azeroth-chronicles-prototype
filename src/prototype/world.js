@@ -2210,6 +2210,32 @@
       }
       migrateLookout(z,space) {
         const plan=R.dungeonArchitecture.abyss;
+        // Draft floor v2 has the same landmarks. Preserve the interception
+        // stage, carried worker, living defenders and their distinct homes.
+        if (z.dungeonSpaceVersion === 2) {
+          const moved = new Set();
+          const resize = p => {
+            if (!p || moved.has(p)) return;
+            moved.add(p);
+            p.x *= space.scale;
+            p.y *= space.scale;
+            delete p.path;
+            delete p.pathTarget;
+            delete p.idleWanderTarget;
+            if (p.home) resize(p.home);
+          };
+          for (const list of [z.enemies,z.npcs,z.props,z.nodes,z.buildings])
+            for (const p of list) resize(p);
+          for (const p of this.s.loot || []) if (p.zone === z.id) resize(p);
+          for (const [id,w] of Object.entries(this.s.pending || {}))
+            if (id === z.id || w.zone === z.id) resize(w.base);
+          if (this.s.zone === z.id) {
+            resize(this.hero);
+            for (const u of this.activeParty()) resize(u);
+          }
+          z.dungeonSpaceVersion = space.version;
+          return;
+        }
         // Transfer progress by destination, never by a uniform scale across
         // the new gorge. Keep nearby party members on the same rim.
         const oldScale=z.dungeonSpaceVersion===1 ? 1 : 1.1;

@@ -5,6 +5,8 @@ const C = require('../src/prototype/engine');
 const plan = C.rules.dungeonArchitecture.abyss;
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 const point = (x,y) => ({x,y});
+const scale = plan.passages ? plan.space.scale || 1 : 1;
+const landmark = (x,y)=>point(x*scale,y*scale);
 const fresh = mode => {
   const g = new C(mode,'paladin',()=>.73);
   g.enter('frontier');
@@ -30,6 +32,14 @@ function pathTo(g, stops) {
 }
 function measure(mode,name,position,stops,stress=false) {
   const g = fresh(mode), z = g.zone();
+  const full = process.argv.includes('--full');
+  if (full) {
+    g.s.expeditionRank = 6;
+    g.hero.level = z.enemies.find(e=>e.type==='boss').level;
+    g.s.party = Array.from({length:g.expeditionPartyCap()},(_,i)=>
+      g.unit(i%2?'archer':'soldier',g.hero.x+25*(i%3-1),g.hero.y+25*(1+(i>>1))));
+    for (const u of g.s.party) u.immune = 1e5; // Isolate crowding from attrition.
+  }
   const guards = z.enemies.filter(e=>e.guard);
   assert.equal(guards.length,26);
   if (position) {
@@ -80,7 +90,7 @@ function measure(mode,name,position,stops,stress=false) {
       g.tick(.05);
     }
     assert.equal(z.abyssStage,'carry');
-    const path = pathTo(g,[point(2150,2150),down]);
+    const path = pathTo(g,[landmark(2150,2150),down]);
     let backPeak = 0;
     for (let i=0;path.length;i++) {
       assert(i<1200,'stalled returning '+[g.hero.x,g.hero.y,JSON.stringify(path[0])]);
@@ -92,11 +102,26 @@ function measure(mode,name,position,stops,stress=false) {
     assert.equal(z.abyssStage,'final');
     assert(g.interact(down));
     const sampled = [];
+    const local = ()=>active().filter(e=>plan.below(e));
+    const trace = [];
+    const record = () => trace.push([local().length,guards.filter(e=>e.hp>0 && distance(g.hero,e)<=400).length,
+      g.bossOwnedSummons(boss).length]);
     let bottomPeak=0;
     for(let i=1;i<=100;i++) {
       g.tick(.05);
+      if (full && i%5===0) record();
       bottomPeak=Math.max(bottomPeak,active().length);
       if (i===10 || i===100) sampled.push([active().length,...new Set(active().map(e=>e.pack))]);
+    }
+    if (full) {
+      assert.equal(g.activeLivingParty().length,6);
+      console.log('landing [alerted below, within 400, summons]',JSON.stringify(trace));
+      for (let i=0;i<100;i++) {
+        const d=distance(g.hero,plan.space.boss);
+        g.tick(.05,d>10?point((plan.space.boss.x-g.hero.x)/d,(plan.space.boss.y-g.hero.y)/d):point(0,0));
+        if (i%20===19) record();
+      }
+      console.log('advance to ring',JSON.stringify(trace.slice(-5)),[...new Set(local().map(e=>e.pack))]);
     }
     console.log(mode,name,'return peak',backPeak,'lower',sampled,bottomPeak,'boss',boss.hp,boss.maxHp,boss.aggro,'total casts',casts);
   }
@@ -107,16 +132,22 @@ for (const mode of ['normal','nightmare']) {
   const eren = z.npcs.find(n=>n.kind==='cage');
   const aerie = point(boss.x-130,boss.y);
   const upper = plan.passages;
-  const hatchery = upper ? point(2630,650) : point(1122,676.5);
-  const feeding = upper ? point(805,2695) : point(748,1188);
+  const hatchery = upper ? landmark(2630,650) : point(1122,676.5);
+  const feeding = upper ? landmark(805,2695) : point(748,1188);
   const overlap = predicate=>Math.max(...guards.map(a=>guards.filter(b=>distance(a,b)<=400 && predicate(a,b)).length));
   console.log('local, other healers, within 500 of boss',overlap(()=>true),overlap((a,b)=>a!==b && base.enemyHealProfile(b)),guards.filter(e=>distance(e,boss)<=500).length);
   console.log('mode post +0.5s +5s peak summons other injured casts healers stage peak-posts');
   const posts = {entry:base.hero,hatchery,feeding,eren,aerie};
-  if (upper) Object.assign(posts,{bridge:point(2150,2150),training:point(1970,510),descent:upper[0],ascent:upper[1]});
+  if (upper) Object.assign(posts,{bridge:landmark(2150,2150),training:landmark(1970,510),descent:upper[0],ascent:upper[1]});
+  if (process.argv.includes('--full')) {
+    assert(upper);
+    measure(mode,'rush-bridge',null,[landmark(2150,2150),eren]);
+    measure(mode,'rush-academy',null,[landmark(1970,510),landmark(730,730),feeding,eren]);
+    continue;
+  }
   for (const [name,p] of Object.entries(posts)) measure(mode,name,p,[]);
   for (const [name,p] of Object.entries({aerie,eren})) measure(mode,name+'-stress',p,[],true);
-  const routes = upper ? {bridge:[point(2150,2150),eren],academy:[point(1970,510),point(730,730),feeding,eren],hatchery:[upper[0]]}
+  const routes = upper ? {bridge:[landmark(2150,2150),eren],academy:[landmark(1970,510),landmark(730,730),feeding,eren],hatchery:[upper[0]]}
     : {direct:[boss],hatchery:[hatchery,boss],feeding:[feeding,boss]};
   for (const [name,stops] of Object.entries(routes)) measure(mode,'rush-'+name,null,stops);
 }

@@ -5,6 +5,22 @@ Abyss Bastion is Ashen Frontier's main dungeon. It is the preparation center for
 
 This pass is fully procedural and uses the same data-driven irregular-dungeon architecture/guardian framework already used by the Citadel. It does not introduce sprites.
 
+## Current deployment at 120%
+
+28 December 2026 · #1070 under #1060. Retain all 13 pairs at the same relative posts. The floor spans 6,480 units. The densest guard-centered group within 400 units remains three including the center, with up to two other potential healers. Four guards start within 500 of Veyrith, down from five. No reinforcement, perception, healing, summon, speed or attack-range changes.
+
+Run `node scripts/abyss-pressure.cjs` with the default party and repeat with `--full` to trace a level-matched Paladin and six companions (three soldiers and three archers). The latter keeps companions immune to isolate crowding. Both use fixed RNG 0.73, high hero health, 50 ms ticks and injected workshop damage to initiate extraction. Wait five seconds after descent, then advance to the ring in the full run. Count original living guards with aggro. Separate defenders still alerted upstairs from guards on the lower floor.
+
+| Approach | Peak to Eren | Local guards 5 s after descent | Local guards after advancing to ring |
+| --- | ---: | ---: | ---: |
+| Default party, bridge or academy | 6 | 0 | Not sampled |
+| Six companions, bridge | 6 | 4 | 4 |
+| Six companions, academy | 8 | 3 | 5 Normal, 3 Nightmare |
+
+Normal and Nightmare agreed except where indicated. Both full routes had three live boss summons five seconds after descent. In Normal after advancing, Veyrith had about 95% HP via the bridge versus 52% via the academy. Watch this variation in earned play before adjusting recovery. The earlier isolated full-party camera sample saw only one guard within 400 at the cave. Proximity in that staged scene cannot predict a full pursuit. Bodies and warnings can still overlap at the threshold.
+
+Veyrith is the only resident dragon. The three normal summons are Ash beasts named Abyss hatchlings. The egg clutches do not spawn a resident brood. No change to the roster or dragon art in the scale pass.
+
 ## Deployment baseline
 
 28 December 2026 · #1060 · dev.395. #1068 changed outdoor Frontier only. The interior still has 13 melee/Raider pairs. At spawn the densest 400-unit circle centered on a guard contains 14 guards including the center. The maximum number of other healing-capable guards in that radius is six. The corresponding Citadel figures are six and three. Ten guards start within 500 of Veyrith.
@@ -24,6 +40,8 @@ No enemy healing events occurred in these baseline runs. No summons or reinforce
 
 The original floor passed enlarged-hazard routing in both modes. The paired comparison below supersedes the earlier estimates for a grouped party. Ringleader waves, replenishment, Awakening, TRUE and earned campaign acceptance remain separate.
 ## Revised deployment
+
+Historical R8 measurements at 100% scale follow. See [current deployment](#current-deployment-at-120) above for the enlarged floor.
 
 28 December 2026 · #1070 under #1060. Keep the 13 pairs for playtesting. The densest guard-centered group within 400 units fell from 14 to 3 including the center. The maximum number of other potential healers fell from 6 to 2. Five guards start within 500 of Veyrith, down from 10.
 

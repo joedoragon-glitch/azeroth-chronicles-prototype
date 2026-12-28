@@ -34,14 +34,15 @@ for (const mode of ['normal', 'nightmare']) {
   // c.safe() to silently move an unsafe requested destination elsewhere.
   const plan=Campaign.rules.dungeonArchitecture.abyss;
   const [upper, lower]=plan.passages.map(({x,y})=>({x,y}));
+  const at=(x,y)=>({x:x*plan.space.scale,y:y*plan.space.scale});
   const destinations = [
     ["upper cave",upper],
     ["lower cave",lower],
-    ["hatchery", {x: 2630, y: 650}],
-    ["feeding terraces", {x: 805, y: 2695}],
-    ["training", {x: 1970, y: 510}],
-    ["bridge", {x: 2150, y: 2150}],
-    ["launch", {x: 2750, y: 2750}],
+    ["hatchery", at(2630,650)],
+    ["feeding terraces", at(805,2695)],
+    ["training", at(1970,510)],
+    ["bridge", at(2150,2150)],
+    ["launch", at(2750,2750)],
     ["aerie rescue", Campaign.rules.dungeonArchitecture.abyss.interception.release],
     ["workshop interception", Campaign.rules.dungeonArchitecture.abyss.interception.landing],
     ['Eren', { x: cage.x, y: cage.y }],

@@ -42,7 +42,7 @@ const z=g.zone();
 }
 const root=plan.world(0,480), mid=plan.world(0,2150);
 const west=plan.world(-700,2150), east=plan.world(480,2150);
-assert.equal(g.zoneSize(),5400);
+assert.equal(g.zoneSize(),6480);
 const trail=plan.trail.map(p=>plan.world(...p));
 assert.deepEqual(trail[1],plan.space.exit);
 for(let i=1;i<trail.length;i++)assert(g.clearSegment(trail[i-1],trail[i],24),"wooded descent "+i);
@@ -53,10 +53,10 @@ for(const p of [...z.enemies,...z.npcs,...z.props,...g.traps()]){
 }
 assert(g.clearSegment(west,east,15));
 assert(!g.clearSegment(root,mid,15));
-assert(g.blocked(2049,2049,'abyss',0));
-assert(g.blocked(2056,2056,'abyss',15));
-assert(!g.blocked(2070,2070,'abyss',15));
-assert(g.blocked(2251,2251,'abyss',0));
+assert(g.blocked(2049*plan.space.scale,2049*plan.space.scale,'abyss',0));
+assert(g.blocked(2056*plan.space.scale,2056*plan.space.scale,'abyss',15));
+assert(!g.blocked(2070*plan.space.scale,2070*plan.space.scale,'abyss',15));
+assert(g.blocked(2251*plan.space.scale,2251*plan.space.scale,'abyss',0));
 assert(g.route(root,mid).length);
 const [upper,lower]=plan.passages;
 for(const p of z.enemies)assert(g.route(plan.below(p)?lower:root,p).length,p.id);
@@ -94,11 +94,11 @@ room.enemies[1].hp=12;
 const ids=room.enemies.map(e=>e.id);
 Object.assign(snap.hero,{x:120,y:140});
 const r=C.restore(snap);
-assert.equal(r.zone().dungeonSpaceVersion,2);
+assert.equal(r.zone().dungeonSpaceVersion,3);
 assert.deepEqual(r.zone().enemies.map(e=>e.id),ids);
 assert.equal(r.zone().enemies[0].hp,0);
 assert.equal(r.zone().enemies[1].hp,12);
-assert.deepEqual([r.hero.x,r.hero.y],[4720,1800]);
+assert.deepEqual([r.hero.x,r.hero.y],[5664,2160]);
 for(const p of [...r.activeParty(),...r.zone().enemies,...r.zone().props,...r.zone().npcs])
   assert(!r.blocked(p.x,p.y,'abyss',0),p.id);
 Object.assign(r.hero,mid);
@@ -106,3 +106,39 @@ const loaded=C.restore(layout.pack(r.snapshot(),C));
 assert.deepEqual([loaded.hero.x,loaded.hero.y],[mid.x,mid.y]);
 assert.equal(loaded.zone().enemies[0].hp,0);
 console.log('PASS Abyss crossing, posts, old ordered delta and bridge save');
+
+// R8 packed v5 floor, before the uniform scale increase. Keep Veyrith
+// at the workshop through a reload and avoid applying scale twice.
+{
+  const draft=g.snapshot(), room=draft.zones.abyss;
+  room.dungeonSpaceVersion=2;
+  room.abyssStage='works';
+  room.props={layout:5,zone:'abyss',removed:[],changes:[],geometry:[]};
+  const boss=room.enemies.find(e=>e.type==='boss');
+  const before=p=>{
+    p.x/=plan.space.scale;
+    p.y/=plan.space.scale;
+  };
+  for(const p of [draft.hero,...draft.party,...room.npcs,...room.enemies]){
+    before(p);
+    if(p.home)before(p.home);
+  }
+  Object.assign(boss,{x:1465,y:3155,home:{x:1465,y:3155}});
+  Object.assign(draft.hero,{x:1385,y:3215});
+  room.enemies[0].hp=0;
+  const resized=C.restore(draft);
+  for(const state of [resized,C.restore(layout.pack(resized.snapshot(),C))]){
+    const floor=state.zone();
+    assert.equal(floor.abyssStage,'works');
+    assert.deepEqual(floor.enemies.find(e=>e.type==='boss').home,plan.interception.landing);
+    assert.equal(floor.enemies[0].hp,0);
+    assert.equal(floor.enemies.filter(e=>e.guard).length,26);
+    assert.deepEqual([state.hero.x,state.hero.y],[1662,3858]);
+    assert.equal(floor.props.find(p=>p.id==='decor-35').x,4440);
+    assert.equal(floor.props.find(p=>p.id==='owner-occupied-light-abyss-1:3').x,362*1.2);
+  }
+  const invalid=resized.snapshot();
+  invalid.zones.abyss.npcs.find(n=>n.kind==='exit').x=plan.space.size+1;
+  assert.throws(()=>C.restore(invalid),/Invalid save number/);
+}
+console.log('PASS scaled R8 workshop, legacy props and bounds');

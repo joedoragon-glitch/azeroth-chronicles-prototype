@@ -1596,8 +1596,9 @@
             );
           }
           for (const e of z.enemies) {
-            finite(e.home.x, 0, 5000);
-            finite(e.home.y, 0, 5000);
+            const homeLimit = id === 'abyss' ? R.dungeonSpace.abyss.size : 5000;
+            finite(e.home.x, 0, homeLimit);
+            finite(e.home.y, 0, homeLimit);
             for (const f of ['level', 'damage', 'respawn', 'cd', 'noProgress', 'attackIndex'])
               finite(e[f], 0, 1e9);
             if (
@@ -1671,8 +1672,9 @@
             for (const f of ['level', 'baseHp', 'baseDamage', 'gold', 'xp'])
               finite(p.base[f], 0, 1e9);
             if (!p.base.home) throw Error('Invalid elite home');
-            finite(p.base.home.x, 0, 5000);
-            finite(p.base.home.y, 0, 5000);
+            const homeLimit = p.zone === 'abyss' ? R.dungeonSpace.abyss.size : 5000;
+            finite(p.base.home.x, 0, homeLimit);
+            finite(p.base.home.y, 0, homeLimit);
             if (p.nightBonus !== undefined) {
               if (!p.base.nightOnly || !p.nightBonus || typeof p.nightBonus !== 'object')
                 throw Error('Invalid night elite');
@@ -1815,8 +1817,9 @@
             if (b.queue > 0) reservations++;
           }
           for (const n of z.npcs) {
-            finite(n.x, 0, 5000);
-            finite(n.y, 0, 5000);
+            const limit = z.id === 'abyss' ? R.dungeonSpace.abyss.size : 5000;
+            finite(n.x, 0, limit);
+            finite(n.y, 0, limit);
           }
           for (const v of Object.values(z.packTimers)) finite(v, 0, 1e9);
         }

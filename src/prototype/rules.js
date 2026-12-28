@@ -4654,7 +4654,14 @@
   // This is a rotated world grid, not screen pixels. Both contours enclose
   // the rock underfoot. Opposite winding cuts out the waterfall basin.
   const lookout = (() => {
-    const world = (u,v) => ({x:v+u,y:v-u});
+    // Keep the approved painting in its original coordinates. Only map
+    // distances grow. Actor radii, movement and attack ranges stay in world units.
+    const scale = 1.2;
+    const world = (u,v) => ({x:(v+u)*scale,y:(v-u)*scale});
+    const position = (u,v) => {
+      const {x,y} = world(u,v);
+      return [x,y];
+    };
     const crag = [
       [-1290,1660],[-1220,1440],[-1100,1350],[-1050,1220],[-885,1120],
       [-755,875],[-576,812],[-522,678],[-390,608],[-320,439],[-208,335],
@@ -4701,7 +4708,7 @@
       [-1177,-1030,1450,1585],[-1190,-1055,2070,2223]
     ];
     function contains(x,y,r=0){
-      const u=(x-y)/2,v=(x+y)/2, radius=r*Math.SQRT1_2;
+      const u=(x-y)/(2*scale),v=(x+y)/(2*scale),radius=r*Math.SQRT1_2/scale;
       let inside=false;
       for(const e of bands[Math.floor(v/100)] || []){
         if((v<e.b)!==(v<e.b+e.dy) && u<e.a+(v-e.b)*e.dx/e.dy) inside=!inside;
@@ -4740,7 +4747,7 @@
       [-670,2070],[-560,2240],[625,2800],[540,3160],[106,2910],[745,2850],
       [384,3050],[705,3010],[248,2940],[-35,2750]
     ];
-    const space = {version:2,size:5400,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
+    const space = {version:3,scale,size:5400*scale,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
     const interception = { landing:world(-845,2310), release:world(555,2740),
       threshold:.35, duration:2.8 };
     const upper=world(1125,1620), lower=world(470,2710);
@@ -4748,11 +4755,14 @@
       {id:'abyss-descent', ...upper, landing:lower, name:'To the royal aerie'},
       {id:'abyss-ascent', ...lower, landing:upper, name:'To the hatchery'}
     ].map(n=>({...n,kind:'exit',passage:'abyss',interactionOnly:true}));
-    const below=p=>(p.x+p.y)/2>shelf[3] && (p.x-p.y)/2>-150 && (p.x-p.y)/2<1100;
+    const below=p=>{
+      const u=(p.x-p.y)/(2*scale);
+      return (p.x+p.y)/(2*scale)>shelf[3] && u>-150 && u<1100;
+    };
     const trail=[[1500,3520],[1460,3260],[1420,3110],[1350,2990],[1280,2790],
       [1205,2570],[1170,2390],[1150,2210],[1050,2150],[960,2040],[838,1775]];
-    return {space,world,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
-      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40,5360,40,5360]}]};
+    return {space,world,position,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
+      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40*scale,5360*scale,40*scale,5360*scale]}]};
   })();
   const dungeonSpace = {
     citadel: {
@@ -4779,7 +4789,7 @@
     crypt: { 0: [360,810], 1: [1020,590], 2: [260,785], 3: [470,860], 4: [650,840] },
     archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
     mine: { 0: [710,440], 1: [660,520], 2: [750,540], 9: [290,780] },
-    abyss: Object.fromEntries(lookout.guards.slice(0,5).map(([u,v],i)=>[i,[v+u,v-u]])),
+    abyss: Object.fromEntries(lookout.guards.slice(0,5).map(([u,v],i)=>[i,lookout.position(u,v)])),
     // Citadel posts come directly from the formation below.
     'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
     'supply-march': { 0: [480,640], 1: [710,440], 4: [330,720], 5: [730,300] },
@@ -5647,7 +5657,7 @@
       ['jet'],
     ].map((details,i)=>{
       const [u,v] = lookout.hazards[i];
-      return [v+u,v-u,...details];
+      return [...lookout.position(u,v),...details];
     }),
     citadel: [
       [642, 702, 'spikes'],
@@ -5849,7 +5859,7 @@
       ['royal-launch-platform', 'royal-aerie'],
     ].map((details,i)=>{
       const [u,v] = lookout.fixtures[i];
-      return [v+u,v-u,...details];
+      return [...lookout.position(u,v),...details];
     }),
     citadel: citadelPlan.fixtures.map(p=>[p.x,p.y,p.structure]),
   };
