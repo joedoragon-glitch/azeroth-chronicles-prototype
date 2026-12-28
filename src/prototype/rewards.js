@@ -49,8 +49,69 @@
       resourceDepositReward(carry) {
         return Math.floor(carry + 1e-7);
       }
+      // Resolve drops after role assignment. New rooms and existing campaigns
+      // use the same lookup, including future species or role adjustments.
+      sideResidentRewards(zoneId, profile) {
+        return this.regionalEnemyRewards(this.regionIndex(zoneId), 'ordinary', profile);
+      }
+      sideRewardLimits(z) {
+        let xp = 0, gold = 0;
+        for (const e of z.enemies) {
+          if (!e.sideDungeon || e.reinforcement || e.summon ||
+              e.developerSummon || e.form !== 'normal') continue;
+          const full = this.enemyReward(e, e.level);
+          xp += full.xp;
+          gold += full.gold;
+        }
+        return { xp: Math.ceil(xp * 115 / 100), gold: Math.ceil(gold * 115 / 100) };
+      }
+      refreshSideRewards(z) {
+        if (z.sideCleared || this.peace || !this.sideDungeon(z.id)) return;
+        // Earlier candidates kept only the remaining amounts. Recover the
+        // prior spend from their saved roster before applying new drops.
+        if (z.sideXpLeft !== undefined && z.sideXpPaid === undefined) {
+          const old = this.sideRewardLimits(z);
+          z.sideXpPaid = Math.max(0, old.xp - z.sideXpLeft);
+          z.sideGoldPaid = Math.max(0, old.gold - z.sideGoldLeft);
+        }
+        const refresh = (e, species = e.species) => {
+          const base = this.sideResidentRewards(z.id, { ...e, species, form: 'normal' });
+          Object.assign(e, e.form === 'ringleader' ? this.ringleaderRewards(base) : base);
+        };
+        for (const e of z.enemies)
+          if (!e.summon && !e.developerSummon && (e.sideDungeon || e.form === 'ringleader'))
+            refresh(e);
+        // A mixed pair may already have banked its first combat profile.
+        for (const wave of Object.values(this.s.pending))
+          if (wave.kind === 'mob' && wave.zone === z.id) {
+            refresh(wave.base);
+            if (wave.first) refresh(wave.first, wave.base.species);
+          }
+        if (this.zoneId === z.id && this.s.streak.first && this.s.streak.key)
+          refresh(this.s.streak.first, this.s.streak.key.slice(z.id.length + 1));
+        if (z.sideXpPaid !== undefined) this.syncSideRewardBalance(z);
+      }
+      syncSideRewardBalance(z) {
+        const limit = this.sideRewardLimits(z);
+        z.sideXpPaid ??= 0;
+        z.sideGoldPaid ??= 0;
+        z.sideXpLeft = Math.max(0, limit.xp - z.sideXpPaid);
+        z.sideGoldLeft = Math.max(0, limit.gold - z.sideGoldPaid);
+      }
       awardEnemyReward(e) {
         const r = this.enemyReward(e);
+        if (this.sideDungeon() && !e.developerSummon) {
+          const z = this.zone();
+          if (z.sideXpLeft === undefined) this.syncSideRewardBalance(z);
+          // Reserve drops when created so uncollected bags cannot overdraw
+          // the pool. The normal pickup path never charges the room again.
+          r.xp = Math.min(r.xp, z.sideXpLeft);
+          r.gold = Math.min(r.gold, z.sideGoldLeft);
+          z.sideXpPaid += r.xp;
+          z.sideGoldPaid += r.gold;
+          z.sideXpLeft -= r.xp;
+          z.sideGoldLeft -= r.gold;
+        }
         // Keep the campaign within its save limit without discarding existing drops.
         if (r.gold > 0 && this.s.loot.length >= 5000) this.grant(r.gold, 0);
         else if (r.gold > 0)
@@ -164,19 +225,20 @@
         }
         return entries;
       }
-      reward(gold, xp, level) {
-        const gap = Math.max(0, this.hero.level - level),
+      reward(gold, xp, level, heroLevel = this.hero.level) {
+        const gap = Math.max(0, heroLevel - level),
           m =
             R.progression.levelGapRewards[Math.min(gap, R.progression.levelGapRewards.length - 1)];
         return { gold: Math.floor(gold * m), xp: Math.floor(xp * m) };
       }
-      enemyReward(e) {
+      enemyReward(e, heroLevel = this.hero.level) {
         const ordinary =
           e.type === 'mob' && !e.guard && !e.captain && !e.roomCaptain && e.form === 'normal';
         return this.reward(
           e.gold,
           e.xp * (ordinary ? R.progression.ordinaryXpMultiplier : 1),
           e.level,
+          heroLevel,
         );
       }
     }

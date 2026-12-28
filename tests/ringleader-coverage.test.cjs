@@ -35,13 +35,19 @@ for(const zone of zones){
    const c=new Campaign('normal','paladin',()=>roll);c.xp(c.xpRequired());c.enter(zone);
    if(['march','frontier'].includes(zone)){c.s.clock=500;c.updateNight();}
    const victims=c.zone().enemies.filter(e=>e.species===species&&e.form==='normal'&&String(!!e.guard)===guard).slice(0,2);
-   assert.equal(victims.length,2,zone+' '+profile+' has a matching pair');
-   for(const e of victims){e.hp=0;e.heroParticipated=true;c.kill(e);}
-   const pending=c.s.pending[species];assert(pending,zone+' '+profile+' schedules its own leader');assert.equal(pending.count,count);
+   // A singleton field post can supply both kills across its individual return.
+   if(victims.length===1&&!c.isDungeon()&&guard==='false'){
+     const first=victims[0];first.hp=0;first.heroParticipated=true;c.kill(first);
+     c.updatePacks(60);
+     assert(first.hp>0,zone+' '+profile+' returns');
+     victims.push(first);
+   }else assert.equal(victims.length,2,zone+' '+profile+' has a matching pair');
+   for(const e of new Set(victims)){e.hp=0;e.heroParticipated=true;c.kill(e);}
+   const pending=c.s.pending[c.isDungeon()?zone+':'+species:species];assert(pending,zone+' '+profile+' schedules its own leader');assert.equal(pending.count,count);
    const restored=Campaign.restore(c.snapshot(),()=>roll);restored.updateElites(3);
    const leaders=restored.zone().enemies.filter(e=>e.species===species&&e.form==='ringleader'&&e.hp>0);
    assert.equal(leaders.length,count,zone+' '+profile+' spawns the saved roll');
-   for(const e of leaders){assert.equal(!!e.guard,guard==='true');assert.equal(!!e.nightOnly,!!victims[1].nightOnly);assert.equal(e.baseHp,victims[1].baseHp*Campaign.rules.ringleaderScaling.hp);assert.equal(e.baseDamage,victims[1].baseDamage*Campaign.rules.ringleaderScaling.damage);assert.equal(e.gold,victims[1].gold*1.5);assert.equal(e.xp,victims[1].xp*1.5);assert.equal(!!e.ranged,!!victims[1].ranged);}
+   for(const [index,e] of leaders.entries()){const source=count===2&&index===0&&!!victims[0].ranged!==!!victims[1].ranged?victims[0]:victims[1];assert.equal(!!e.guard,guard==='true');assert.equal(!!e.nightOnly,!!victims[1].nightOnly);assert.equal(e.baseHp,source.baseHp*Campaign.rules.ringleaderScaling.hp);assert.equal(e.baseDamage,source.baseDamage*Campaign.rules.ringleaderScaling.damage);assert.equal(e.gold,source.gold*1.5);assert.equal(e.xp,source.xp*1.5);assert.equal(!!e.ranged,!!source.ranged);}
    cases++;
   }
  }
