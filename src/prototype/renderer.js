@@ -521,6 +521,389 @@
     };
   }
 
+  // Abyss Bastion, Lookout Mountain study. Coordinates in this painter use
+  // unzoomed projected pixels. The engine's floor and gaps own traversal.
+  function drawLookout(c, plan, iso, floorPath) {
+    let seed = 1060;
+    const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+    const pick = colors => colors[Math.floor(rand()*colors.length)];
+    const ink = '#392e30';
+    function path(points) {
+      c.beginPath();
+      for (const [i,[x,y]] of points.entries()) i ? c.lineTo(x,y) : c.moveTo(x,y);
+    }
+    function stroke(points,color,width=1) {
+      path(points); c.strokeStyle=color; c.lineWidth=width; c.stroke();
+    }
+    function poly(points,color,edge) {
+      path(points); c.closePath(); c.fillStyle=color; c.fill();
+      if(edge){ c.lineWidth=1; c.strokeStyle=edge; c.stroke(); }
+    }
+    function dot(x,y,w,h,color) {
+      c.fillStyle=color; c.beginPath(); c.ellipse(x,y,w,h,0,0,Math.PI*2); c.fill();
+    }
+    function wash(a,b,colors) {
+      const g=c.createLinearGradient(0,a,0,b);
+      colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
+      return g;
+    }
+    function at(x,y,h=0) {
+      const p=iso(x,y);
+      return [p.x,p.y-h];
+    }
+    function timber(a,b,w=6) {
+      stroke([a,b],ink,w+2);
+      stroke([a,b],'#926044',w);
+      stroke([a,b],'#dda66b',1);
+    }
+    function grove(x,y,r) {
+      const colors=pick([['#233f39','#406049','#64804b','#9ca857'],
+        ['#293f37','#586840','#879446','#b0b859'],
+        ['#3c4034','#735235','#b0753c','#d59849']]);
+      stroke([[x,y],[x-1,y-r*1.45]],'#46332b',Math.max(2,r*.24));
+      for(let i=0;i<9;i++){
+        const a=x+Math.sin(i*5)*r*.68,b=y-r*(.8+i/8)+rand()*5;
+        stroke([[x,y-r*.55],[a,b]],'#392e28',2);
+        dot(a,b,r*.62,r*.54,colors[0]);
+        for(let j=0;j<4;j++){
+          const u=a+(rand()-.5)*r*.88,v=b-rand()*r*.55;
+          dot(u,v,r*.29,r*.25,colors[1]);
+          dot(u,v-r*.13,r*.23,r*.16,colors[2]);
+          if(j%2)dot(u-2,v-r*.23,r*.11,r*.08,colors[3]);
+        }
+      }
+    }
+    // Successive ridges fade into the humid valley. The outer margins
+    // converge on the same mist color as the surrounding camera field.
+    c.fillStyle=wash(-275,960,['#b8d4ce','#ffe2ad','#afcbc1','#779f98','#476e70']);
+    c.fillRect(-1600,-480,3200,1900);
+    for(let i=0;i<6;i++){
+      const points=[];
+      for(let x=-1600;x<=1600;x+=8){
+        const y=-130+i*128+Math.sin(x/185+i*4)*60+Math.cos(x/67+i*2)*16+rand()*9;
+        points.push([x,y]);
+      }
+      poly([...points,[1600,1500],[-1600,1500]],wash(-145+i*128,100+i*128,
+        [ ['#96aead','#77989a','#66878a','#486d73','#355962','#2e5059'][i],'#a5c2b6']));
+      for(const [x,y] of points) dot(x,y+3,6+rand()*8,rand()*6+3,'#344f561f');
+    }
+    for(let i=0;i<95;i++){
+      const x=rand()*3000-1500,y=rand()*1000-170;
+      for(let j=0;j<8;j++) dot(x+rand()*170,y+rand()*14,22+rand()*75,2+rand()*8,'#fff5df14');
+    }
+    // Wooded slopes and two distant headlands frame the valley.
+    for(const side of [-1,1]){
+      for(let x=1450;x>840;x-=15){
+        const y=230+(1450-x)*.39+42*Math.sin(x*.013+side);
+        c.fillStyle='#325653';
+        c.fillRect(side*x-12,y,24,910);
+        for(let j=0;j<8;j++){
+          const v=y+j*62+rand()*28;
+          dot(side*x,v,23,38,pick(['#456754','#355959','#567455']));
+          dot(side*x,v-20,18,20,'#879a6e66');
+        }
+      }
+    }
+    c.fillStyle=wash(370,840,['#7ba19900','#aec6b8']);
+    c.fillRect(-1600,370,3200,1000);
+    // Broken sandstone courses. Longer courses at the cap, dark undercuts
+    // and a shale foot keep the sheer faces distinct from the walking plane.
+    function crag(x,y,w,h,grass=true) {
+      const t=y-h, lean=rand()*10-5;
+      poly([[x,t],[x+w,t],[x+w*.9,y],[x+w*.34,y+8],[x-2,y-6]],'#463a3b');
+      let z=t;
+      while(z<y-3){
+        const l=x+rand()*7-4+lean*(z-t)/h, r=x+w+rand()*6-3;
+        const d=Math.min(y-z,9+rand()*25), k=Math.min(d*.34,6), v=l+(r-l)*(.34+rand()*.36);
+        poly([[l,z],[r,z-3],[r-3,z+d-2],[v,z+d+2],[l,z+d-1]],pick(['#856453','#98755f','#70554d','#a27a5e']));
+        poly([[v,z+k],[r,z-3],[r-3,z+d-2],[v-4,z+d+1]],'#392d365e');
+        stroke([[l,z+1],[v,z+k],[r,z-2]],'#d4a67a',1.4);
+        stroke([[l+4,z+4],[v-5,z+k+3]],'#e9bc8c55');
+        if(rand()<.64) stroke([[v-9,z+k],[v-13,z+d*.54],[v-9,z+d]],'#503f3b88');
+        z+=d;
+      }
+      poly([[x-4,t],[x+w*.3,t-9],[x+w+4,t-4],[x+w-2,t+4],[x+w*.45,t+7],[x,t+5]],grass?'#697343':'#b18a68');
+      if(grass){
+        for(let i=0;i<10;i++) dot(x+rand()*w,t+rand()*9-6,rand()*9+2,2+rand()*3,pick(['#394f38','#859052','#adb068']));
+        if(rand()<.6)grove(x+w*.5,t,9+rand()*16);
+      }
+    }
+    function falls(x,y,h,w) {
+      dot(x,y,w*1.7,13,'#456e68');
+      for(let j=0;j<24;j++){
+        const u=x+(rand()-.5)*w;
+        stroke([[u,y-h],[u-2,y-h*.78],[u+3,y-h*.47],[u+rand()*9,y]],pick(['#88bdba','#b5dcd6','#689898','#d9eee0']),w/14);
+        dot(u+rand()*w-w/2,y-rand()*9,4+rand()*8,2+rand()*5,'#dcf5e9aa');
+      }
+    }
+    // Back rim. Leave the broad eastern sky open beyond the takeoff deck.
+    for(let x=-880;x<840;x+=34){
+      const y=x<-453 ? 491+(x+886)*-.355 : 60+Math.abs(x+17)*.355;
+      crag(x,y+46,54,100+rand()*72+45*Math.cos(x/51));
+      if(rand()<.72)grove(x,y+6,12+rand()*19);
+    }
+    crag(-756,419,84,155);
+    crag(-699,413,68,142);
+    crag(-674,413,59,161);
+    dot(-697,270,32,6,'#75a299');
+    falls(-694,439,169,36);
+    // A continuous cliff beneath each exposed edge, including the recess
+    // between the feed terrace and the lower end of the royal aerie.
+    // Recessed strata join the projecting buttresses into a single mass.
+    for(let x=-870;x<870;x+=23){
+      const y=455+Math.abs(x)*.12;
+      const foot=x+Math.sin(x/48)*46;
+      poly([[x,y],[x+34,y],[foot+42,1130],[foot-12,1130]],pick(['#584744','#715447','#594642','#765b4d']));
+    }
+    const faces=[];
+    for(const {bounds:[a,b,d,e]} of plan.walkable){
+      for(let i=a;i<b;i+=51)faces.push(at(i,e));
+      for(let i=d;i<e;i+=51)faces.push(at(b,i));
+    }
+    faces.sort((a,b)=>a[1]-b[1]);
+    for(const [x,y] of faces) {
+      const depth=255+Math.sin(x/80)*52+rand()*83;
+      crag(x-26,y+depth-5,67,depth,false);
+      if(rand()<.36)grove(x,y+75+rand()*80,9+rand()*14);
+    }
+    // Break the regular floor silhouette with narrower outcrops below
+    // the lip. Leave the cascade and the projected launch beams clear.
+    for (const [x,y,w,h] of [
+      [-903,502,66,148],[-947,548,71,189],[-870,535,75,166],[-833,527,63,209],
+      [-791,568,48,131],[-581,614,54,161],[-546,652,88,156],[-469,668,60,133],
+      [-397,674,52,195],[-352,721,89,186],[-168,791,76,125],[-108,814,50,121],
+      [70,811,54,207],[119,802,56,160],[184,772,66,165],
+      [690,604,74,155],[750,570,63,219],[797,528,104,203],[880,494,63,177],
+      [857,447,50,123],[885,423,35,132]
+    ]) crag(x,y+h,w,h);
+    for(let i=0;i<175;i++){
+      const x=rand()*1680-840,y=900-Math.abs(x)*.33+rand()*128;
+      grove(x,y,8+rand()*21);
+    }
+    falls(-672,1110,556,28);
+    c.fillStyle=wash(575,1030,['#91b8af00','#8cb1ab66','#a5c2b6']);
+    c.fillRect(-1600,575,3200,660);
+    // Terrain follows the exact navigation footprint.
+    c.save();
+    floorPath(c,({x,y})=>iso(x,y),'abyss',1650);
+    c.clip();
+    c.fillStyle='#8b8958';c.fillRect(-1000,0,2000,900);
+    for(let i=0;i<1600;i++){
+      const x=rand()*1900-950, y=rand()*870;
+      dot(x,y,rand()*64,rand()*19,pick(['#b9ad6730','#454e3433','#627d462e','#cf9a5720']));
+    }
+    for(const [x,y,w,h] of [[-500,484,310,110],[688,402,235,100],[10,115,150,78],[105,718,262,93]]){
+      c.save();c.translate(x,y);c.scale(w,h);
+      const halo=c.createRadialGradient(0,0,0,0,0,1);
+      halo.addColorStop(0,x<0?'#4b7639db':'#614738ce');halo.addColorStop(1,'#71543c00');
+      c.fillStyle=halo;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    function trail(points,width) {
+      c.lineJoin='round';c.lineCap='round';
+      stroke(points,'#70533544',width+10);
+      stroke(points,'#c2a47777',width+4);
+      stroke(points,'#aa8961',width);
+      stroke(points,'#cbab7677',width*.61);
+    }
+    trail([[-20,52],[-1,145],[18,226],[18,323],[33,384],[-165,453],[-261,555],[-175,625],[15,686],[167,662],[348,601],[474,651]],43);
+    trail([[114,339],[258,354],[389,437],[549,498],[487,588],[349,600]],32);
+    trail([[-170,457],[-359,432],[-468,497],[-600,514],[-526,564],[-273,581]],25);
+    trail([[507,482],[649,409],[713,414]],21);
+    for(let i=0;i<9500;i++){
+      const x=rand()*1880-940,y=rand()*830;
+      dot(x,y,rand()*4+.4,rand()*1.5+.2,pick(['#473c303b','#f6d79760','#fbdb913d','#4036342f']));
+      if(i%8===0)stroke([[x-2,y-3],[x,y],[x+2,y-5]],'#4a5b3999',1.4);
+    }
+    const creek=[[-694,417],[-669,448],[-715,470],[-729,505],[-669,528],[-673,580]];
+    stroke(creek,'#485f4b',36);stroke(creek,'#74aba0',29);stroke(creek,'#437b7a',21);
+    for(let i=0;i<60;i++)dot(-704+rand()*50,463+rand()*28,rand()*7,1,'#bddcc480');
+    function deck(x,y,w,d) {
+      const pts=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>at(a,b));
+      poly(pts,'#6b4535',ink);
+      for(let u=0;u<w;u+=12){
+        const v=Math.min(u+11,w);
+        poly([at(x+u,y),at(x+v,y),at(x+v,y+d),at(x+u,y+d)],pick(['#ae7952','#bd8b5d','#996544']));
+        stroke([at(x+u,y),at(x+u,y+d)],'#ebbe8177');
+      }
+      stroke([...pts,pts[0]],'#533b30',2);
+    }
+    for(let i=0;i<140;i++){
+      const x=-729+rand()*61,y=448+rand()*78;
+      if(x<-718||x>-684)dot(x,y,rand()*4+1,2,pick(['#858455','#88816a','#b5ad86']));
+    }
+    deck(255,313,240,212);
+    deck(671,600,206,157);
+    deck(470,1285,217,144);
+    // Concentric marks for rider exercises.
+    for(const r of [91,79,24]){
+      c.strokeStyle='#f6d89a99';c.lineWidth=2.4;c.beginPath();c.ellipse(285,399,r,r*.355,0,0,Math.PI*2);c.stroke();
+    }
+    c.restore();
+    function cave(x,y,w,h) {
+      for(let i=-3;i<=3;i++) crag(x+i*w*.19-w*.14,y-5,w*.31,h+rand()*23);
+      const mouth=[[x-w*.5,y],[x-w*.44,y-h*.5],[x-w*.27,y-h*.67],[x+w*.13,y-h*.76],[x+w*.39,y-h*.54],[x+w*.5,y]];
+      stroke(mouth,'#c1956b',10);
+      poly(mouth,wash(y-h*.6,y,['#241f28','#443335','#8b6945']));
+      stroke(mouth,'#453132',5);
+      for(const s of [-1,1]){
+        const a=x+s*w*.38;
+        timber([a,y],[a,y-h*.48],9);
+        timber([a,y-h*.24],[a-s*24,y-h*.49]);
+        dot(a,y-h*.32,9,12,'#ffab443d');dot(a,y-h*.32,3,6,'#ffdd85');
+      }
+      timber([x-w*.43,y-h*.48],[x+w*.43,y-h*.48],10);
+    }
+    cave(-19,65,155,145);
+    // A deeper asymmetric overhang sets the hatchery apart from the pass.
+    cave(718,411,241,174);
+    for(const [x,y,w,h] of [[559,408,58,102],[583,408,42,48],[817,423,60,137],[801,410,37,67],[782,328,48,28],[620,321,89,23]]){
+      crag(x,y,w,h);
+    }
+    for(let i=0;i<12;i++){
+      const x=619+i*16;
+      poly([[x,302],[x+16,301],[x+8,310+rand()*20]],'#725348');
+    }
+    // Sheltered stone lip and a warm sand bed for the two egg groups.
+    dot(643,440,108,35,'#54382255');
+    dot(643,437,104,32,'#c8986066');
+    for(let j=0;j<19;j++){
+      const a=Math.PI*j/18;
+      dot(643+Math.cos(a)*108,438+Math.sin(a)*33,8,5,'#574333');
+      dot(643+Math.cos(a)*108,436+Math.sin(a)*33,7,4,'#ae916e');
+    }
+    // Open-front mountain sheds sit behind the work floors.
+    function shed(x,y,w,h,side,roof,job) {
+      // Rear wall, exposed knee braces and a half-open gable.
+      const p=(u,v,z=0)=>[x+side*(u-v),y+.355*(u+v)-z];
+      poly([p(0,0),p(w,0),p(w,74),p(0,74)],'#694c36',ink);
+      poly([p(0,0),p(w,0),p(w,0,h),p(0,0,h)],'#4f372a',ink);
+      poly([p(0,0),p(0,74),p(0,74,h),p(0,0,h)],'#755138',ink);
+      for(let j=0;j<w;j+=10) stroke([p(j,0),p(j,0,h)],'#af764c',2);
+      for(let j=0;j<74;j+=9)stroke([p(0,j),p(0,j,h)],'#cb905e');
+      for(let j=0;j<74;j+=10) stroke([p(0,j),p(w,j)],'#af7b54');
+      for(const a of [24,w-38]){
+        poly([p(a,8,14),p(a+18,8,14),p(a+18,8,37),p(a,8,37)],'#ffc565','#34252b');
+        stroke([p(a+9,8,14),p(a+9,8,37)],ink,2);
+        stroke([p(a,8,26),p(a+18,8,26)],ink,2);
+      }
+      // Distinct silhouettes for the harness rack, chart desk and feed bay.
+      if (job==='planning') {
+        poly([p(49,18,22),p(w-26,18,22),p(w-26,51,22),p(49,51,22)],'#dac58f',ink);
+        for(const j of [49,w-26])timber(p(j,51),p(j,51,22),4);
+        stroke([p(57,36,22),p(70,30,22),p(82,41,22),p(124,26,22)],'#944838',2);
+      } else if(job==='harness'){
+        for(const j of [26,68,110]){
+          timber(p(j,41),p(j,41,31),4);
+          const [a,b]=p(j,41,31);
+          dot(a,b,14,6,'#462b26');dot(a,b-3,12,5,'#af6841');
+          stroke([[a-7,b],[a-4,b+16],[a+5,b+15],[a+7,b]],'#e2b16b',2);
+        }
+      } else {
+        for(const j of [25,63,96]){
+          const [a,b]=p(j,38);
+          dot(a,b,14,5,'#44382b');
+          dot(a,b-10,12,13,'#baa070');
+          dot(a,b-21,6,3,'#e1bf84');
+          stroke([[a-5,b-18],[a+5,b-18]],ink,2);
+        }
+      }
+      for(const u of [0,w*.5,w]){
+        timber(p(u,74),p(u,74,h),6);
+        timber(p(u,74,h-24),p(u===w?u-24:u+24,74,h),4);
+      }
+      timber(p(w,0),p(w,0,h));
+      for(const v of [-6,82]){
+        poly([p(-8,38,h+35),p(w+9,38,h+35),p(w+9,v,h),p(-8,v,h)],roof,ink);
+        for(let j=-8;j<w+9;j+=9)stroke([p(j,38,h+35),p(j,v,h)],'#efbc815e',2);
+        timber(p(-8,v,h),p(w+9,v,h),4);
+      }
+      poly([p(w,0,h),p(w,38,h+34),p(w,74,h)],'#714735',ink);
+      timber(p(-9,38,h+35),p(w+10,38,h+35),5);
+      timber(p(w,0,h),p(w,74,h),5);
+      poly([p(w,14,h),p(w,39,h),p(w,39,19),p(w,27,11),p(w,14,19)],'#654367','#e3b66b');
+      dot(...p(w,26,h-15),4,4,'#f6d27c');
+    }
+    const sheds = [
+      [-194,94,154,63,-1,'#a05336','harness'],
+      [219,113,169,74,1,'#675054','planning'],
+      [-494,329,140,61,-1,'#94543a','feed']
+    ];
+    // Low footings join shed thresholds to the sloping rear rim.
+    for(const site of sheds){
+      shed(...site);
+      const [x,y,w,,side]=site;
+      const a=[x-side*74,y+26],b=[x+side*(w-74),y+.355*(w+74)],d=[x+side*w,y+.355*w];
+      for(const [p,q] of [[a,b],[b,d]]){
+        poly([p,q,[q[0],q[1]+9],[p[0],p[1]+9]],'#786153',ink);
+        stroke([p,q],'#be9c72',2);
+      }
+    }
+    // Rock ribs occupy only the solid spans between authored openings.
+    for(const p of plan.partitions){
+      const along=p.axis==='x',end=along?p.x2:p.y2;
+      let start=along?p.x1:p.y1;
+      for(const [lo,hi] of [...p.gaps,[end,end]]){
+        const point=t=>along?at(t,p.y1):at(p.x1,t);
+        const hull=along?[point(start),point(lo),at(lo,p.y2),at(start,p.y2)]:
+          [point(start),point(lo),at(p.x2,lo),at(p.x2,start)];
+        poly(hull,'#574538',ink);
+        for(let t=start;t<lo;t+=26){
+          const [u,v]=along?at(t+10,p.y1+30):at(p.x1+30,t+10);
+          crag(u-18,v+8,35,22+rand()*25,false);
+        }
+        start=hi;
+      }
+    }
+    // Wind-scoured nesting ledge beneath Veyrith.
+    dot(42,677,127,48,'#5a3a3077');
+    dot(42,677,117,40,'#b1855d88');
+    for(let j=0;j<42;j++){
+      const a=j*Math.PI/21;
+      if(Math.abs(Math.sin(a))<.29)continue;
+      const x=42+Math.cos(a)*123,y=677+Math.sin(a)*44;
+      dot(x,y,10,5,'#574538'); dot(x,y-2,9,4,'#b19773');
+    }
+    // A strand of royal pennants leaves the launch approach clear.
+    const top=[-53,635], right=[65,604];
+    for(const [x,y] of [top,right]){
+      timber([x,y],[x,y-42],5);
+      dot(x,y-43,4,4,'#dec184');
+    }
+    for(let j=0;j<8;j++){
+      const x=top[0]+j*14.75,y=top[1]-40-j*3.875+Math.sin(j*Math.PI/8)*8;
+      poly([[x,y],[x+15,y-4],[x+10,y+5],[x+7,y+10]],j%2?'#643d62':'#865279','#d5ab60');
+    }
+    // The marshalling apron ends at the precipice. Project only open
+    // joists past the lip so the unfinished bay offers no false path.
+    for(const y of [867,925,983,1041]){
+      const a=at(1515,y), b=at(1658,y);
+      timber([a[0],a[1]+72],b,9);
+      timber(a,b,10);
+      timber([b[0],b[1]+9],[b[0],b[1]-15],6);
+    }
+    deck(1375,859,154,190);
+    for(const y of [862,1049]){
+      const a=at(1392,y),b=at(1520,y);
+      for(const p of [a,b])timber(p,[p[0],p[1]-45],7);
+      stroke([[a[0],a[1]-37],[(a[0]+b[0])/2,(a[1]+b[1])/2-7],[b[0],b[1]-37]],'#543c30',2);
+    }
+    // Wind pennant and lifting tackle.
+    const [u,v]=at(1510,865);
+    timber([u,v],[u,v-122],9);timber([u-20,v-97],[u+76,v-97]);
+    timber([u,v-62],[u+46,v-97]);
+    stroke([[u,v-116],[u+76,v-97],[u+76,v-49]],ink,2);
+    dot(u+76,v-49,5,5,ink);
+    poly([[u,v-122],[u+28,v-127],[u+66,v-118],[u+31,v-116],[u,v-108]],'#754878','#edc786');
+    // Blend the far edges into the surrounding haze at wide zoom.
+    for(const side of [-1,1]){
+      const fade=c.createLinearGradient(side*1130,0,side*1580,0);
+      fade.addColorStop(0,'#a5c2b600');fade.addColorStop(1,'#a5c2b6');
+      c.fillStyle=fade;c.fillRect(side*1130,-480,side*475,1850);
+    }
+    c.fillStyle=wash(-460,-240,['#a5c2b6','#a5c2b600']);
+    c.fillRect(-1600,-480,3200,240);
+  }
+
   function create({
     canvas: viewport,
     ctx,
@@ -717,8 +1100,26 @@
         y2: Math.min(size - 1, Math.floor(Math.max(...corners.map((p) => p.y)) / 80) * 80),
       };
     }
+    let lookout;
+    function canyonBackdrop() {
+      if (!lookout) {
+        const surface = document.createElement('canvas');
+        surface.width = 3200;
+        surface.height = 1800;
+        const c = surface.getContext('2d');
+        if (!c || typeof c.createLinearGradient !== 'function') return false;
+        c.translate(1600, 480);
+        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss, iso, PrototypeVisuals.dungeonFloorPath);
+        lookout = surface;
+      }
+      ctx.fillStyle = '#a5c2b6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(lookout, origin.x - 1600, origin.y - 480);
+      return true;
+    }
     function draw() {
       game = getGame();
+      if (game.zoneId !== 'abyss') lookout = null;
       if (effectRecorder && renderLayer !== 'background') effectRecorder.draw(game);
       phaseSample = ++drawCount % 12 === 0 ? {} : null;
       phaseAt = phaseSample ? now() : 0;
@@ -3080,112 +3481,116 @@
           Campaign.dungeonIds.includes(game.zoneId) ||
           !!Campaign.rules?.treasuryArchitecture?.[game.zoneId];
       if (game.s.mode !== 'arena') {
-        ctx.save();
-        if (authoredFloor) {
-          PrototypeVisuals.dungeonFloorPath(ctx, screen, game.zoneId, size);
-          ctx.clip();
-        } else if (!dungeon && !room && ['highlands', 'frontier', 'crown'].includes(game.zoneId)) {
-          // Edge tiles straddle their anchors. Clip them to the same map boundary
-          // as the channel, so a final half-tile cannot cap its open mouth.
-          ctx.beginPath();
-          for (const [j, q] of [
-            { x: 0, y: 0 },
-            { x: size, y: 0 },
-            { x: size, y: size },
-            { x: 0, y: size },
-          ].entries()) {
-            const p = screen(q);
-            if (j) ctx.lineTo(p.x, p.y);
-            else ctx.moveTo(p.x, p.y);
+        if (game.zoneId === 'abyss' && typeof document !== 'undefined' && canyonBackdrop()) {
+          finishPhase('floor');
+        } else {
+          ctx.save();
+          if (authoredFloor) {
+            PrototypeVisuals.dungeonFloorPath(ctx, screen, game.zoneId, size);
+            ctx.clip();
+          } else if (!dungeon && !room && ['highlands', 'frontier', 'crown'].includes(game.zoneId)) {
+            // Edge tiles straddle their anchors. Clip them to the same map boundary
+            // as the channel, so a final half-tile cannot cap its open mouth.
+            ctx.beginPath();
+            for (const [j, q] of [
+              { x: 0, y: 0 },
+              { x: size, y: 0 },
+              { x: size, y: size },
+              { x: 0, y: size },
+            ].entries()) {
+              const p = screen(q);
+              if (j) ctx.lineTo(p.x, p.y);
+              else ctx.moveTo(p.x, p.y);
+            }
+            ctx.closePath();
+            ctx.clip();
           }
-          ctx.closePath();
-          ctx.clip();
-        }
-        const bounds = tileBounds(size);
-        const paintFloor = (target, o, width, height) => {
-          const b = tileBounds(size, width, height, o);
-          for (let x = b.x1; x <= b.x2; x += 80)
-            for (let y = b.y1; y <= b.y2; y += 80) {
-              const p = iso(x, y);
-              p.x += o.x;
-              p.y += o.y;
-              if (p.x < -160 || p.x > width + 160 || p.y < -100 || p.y > height + 100) continue;
+          const bounds = tileBounds(size);
+          const paintFloor = (target, o, width, height) => {
+            const b = tileBounds(size, width, height, o);
+            for (let x = b.x1; x <= b.x2; x += 80)
+              for (let y = b.y1; y <= b.y2; y += 80) {
+                const p = iso(x, y);
+                p.x += o.x;
+                p.y += o.y;
+                if (p.x < -160 || p.x > width + 160 || p.y < -100 || p.y > height + 100) continue;
+                PrototypeVisuals.floor(
+                  target,
+                  p,
+                  x,
+                  y,
+                  i,
+                  false,
+                  '',
+                  false,
+                  optimized ? null : PrototypeMaterials,
+                );
+                stats.floorTilesPainted++;
+              }
+          };
+          let reused = false;
+          const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
+          if (interior) {
+            // Keep the authored clip on the destination. The cached surface and
+            // direct fallback share world coordinates and exclude actors and walls.
+            const paint = (target, anchor) => {
+              PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
+              stats.floorTilesPainted++;
+            };
+            const cached = cacheGround && groundCache?.draw(ctx, {
+              width: canvas.width,
+              height: canvas.height,
+              origin,
+              scene: z,
+              revision: 'furnished-' + game.zoneId,
+              paint,
+            });
+            if (!cached) paint(ctx, origin);
+          } else if (cacheGround && !dungeon && !room && groundCache) {
+            const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
+            reused = groundCache.draw(ctx, {
+              width: canvas.width,
+              height: canvas.height,
+              origin,
+              scene: z,
+              revision: i === 4 && root.PrototypeDarkCrownLandscape
+                ? 'crown-landscape-' + root.PrototypeDarkCrownLandscape.PAINT_REVISION
+                : optimized
+                  ? 'optimization-procedural-v1'
+                  : PrototypeMaterials?.surfaceRevision?.(key) || 'procedural',
+              paint: paintFloor,
+            });
+          } else groundCache?.clear();
+          if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
+            for (let y = bounds.y1; y <= bounds.y2; y += 80) {
+              stats.tileCandidates++;
+              const p = screen({ x, y });
+              if (p.x < -160 || p.x > canvas.width + 160 || p.y < -100 || p.y > canvas.height + 100)
+                continue;
+              const blocked =
+                dungeon &&
+                !authoredFloor &&
+                game.blocked(x + 40, y + 40, game.zoneId, 0) &&
+                !z.props.some((q) => Math.hypot(x + 40 - q.x, y + 40 - q.y) < q.r);
+              stats.tilesDrawn++;
+              if (reused) continue;
+              stats.floorTilesPainted++;
               PrototypeVisuals.floor(
-                target,
+                ctx,
                 p,
                 x,
                 y,
                 i,
-                false,
-                '',
-                false,
+                room,
+                room ? game.zoneId : dungeon ? game.zoneId : '',
+                blocked,
                 optimized ? null : PrototypeMaterials,
               );
-              stats.floorTilesPainted++;
             }
-        };
-        let reused = false;
-        const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
-        if (interior) {
-          // Keep the authored clip on the destination. The cached surface and
-          // direct fallback share world coordinates and exclude actors and walls.
-          const paint = (target, anchor) => {
-            PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
-            stats.floorTilesPainted++;
-          };
-          const cached = cacheGround && groundCache?.draw(ctx, {
-            width: canvas.width,
-            height: canvas.height,
-            origin,
-            scene: z,
-            revision: 'furnished-' + game.zoneId,
-            paint,
-          });
-          if (!cached) paint(ctx, origin);
-        } else if (cacheGround && !dungeon && !room && groundCache) {
-          const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
-          reused = groundCache.draw(ctx, {
-            width: canvas.width,
-            height: canvas.height,
-            origin,
-            scene: z,
-            revision: i === 4 && root.PrototypeDarkCrownLandscape
-              ? 'crown-landscape-' + root.PrototypeDarkCrownLandscape.PAINT_REVISION
-              : optimized
-                ? 'optimization-procedural-v1'
-                : PrototypeMaterials?.surfaceRevision?.(key) || 'procedural',
-            paint: paintFloor,
-          });
-        } else groundCache?.clear();
-        if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
-          for (let y = bounds.y1; y <= bounds.y2; y += 80) {
-            stats.tileCandidates++;
-            const p = screen({ x, y });
-            if (p.x < -160 || p.x > canvas.width + 160 || p.y < -100 || p.y > canvas.height + 100)
-              continue;
-            const blocked =
-              dungeon &&
-              !authoredFloor &&
-              game.blocked(x + 40, y + 40, game.zoneId, 0) &&
-              !z.props.some((q) => Math.hypot(x + 40 - q.x, y + 40 - q.y) < q.r);
-            stats.tilesDrawn++;
-            if (reused) continue;
-            stats.floorTilesPainted++;
-            PrototypeVisuals.floor(
-              ctx,
-              p,
-              x,
-              y,
-              i,
-              room,
-              room ? game.zoneId : dungeon ? game.zoneId : '',
-              blocked,
-              optimized ? null : PrototypeMaterials,
-            );
-          }
-        ctx.restore();
-        finishPhase('floor');
-        if (authoredFloor) PrototypeVisuals.dungeonArchitecture(ctx, screen, game.zoneId, size);
+          ctx.restore();
+          finishPhase('floor');
+          if (authoredFloor) PrototypeVisuals.dungeonArchitecture(ctx, screen, game.zoneId, size);
+        }
         // Optional #294 viewport integration is disabled: exact art parity was
         // restored, but paired controls did not establish a reliable speed gain.
         if (!game.isDungeon())
