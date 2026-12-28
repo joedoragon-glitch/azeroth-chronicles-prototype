@@ -117,3 +117,9 @@ Frontier map revision 7 preserves the earlier layout references for v5 delta dec
 This interpretation of the numbered image awaits owner review. Keep the Burned Hamlet refuge, loading apron and grain-store footprint. A lower timber granary replaces the painted cylinder and English label. Complete the porch edges and remove detached shadow ovals under buildings, flags and laundry. Move the repair materials to the hamlet and stack spare stakes for transport. Clear the Ruined Shrine entrance and separate the southern inspection tent, stove and standard.
 
 At Cinder Hold, end the wall art at its gate piers and tower faces. Retain the physical perimeter, night residents, tribute and overlook. Remove the loose skull and move the exterior embers into the yard. Frontier scenery revision 8 retains the prior references for older v5 saves. Check the revision 7 round trip, gate, poppies and site access in tests/frontier-hamlet.test.cjs.
+
+### Southern quadrants · draft #1068, fifth pass
+
+The southwest building is interpreted as the Ruined Shrine, pending owner review. Extend the hamlet road to its entrance at (425,3210), 450 units from the existing defeat return. Keep the refuge, encounter roster and flight requirements unchanged. Revision 9 preserves the old shrine site when saved construction obstructs the new entrance or exit. The hamlet test resumes a revision 8 save inside the shrine, checks the 12 enemies and returns through the exit at (470,3245).
+
+Remove the duplicate tan checkpoint flags, hanging chain, stray barricades, redundant fire and outdoor bone piles. Keep the poppies visible and group the enlarged flight harness and anchor by the landing area. Suppress the extra watchpost ground shadow. Canvas day and night captures are available for review. Physical iPad acceptance remains open.

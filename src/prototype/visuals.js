@@ -5430,7 +5430,7 @@
         ? e.visualScale
         : 1;
     if (scale !== 1) ctx.scale(scale, scale);
-    if(region===3 && (e.id?.startsWith('frontier-landing-') || e.id==='world-life-habitat-13'))
+    if(region===3 && (e.id?.startsWith('frontier-landing-') || e.id==='world-life-habitat-13' || e.id==='frontier-layout-bastion-cordon-39'))
       ctx.scale(e.structure==='roost'?1.4:1.22,e.structure==='roost'?1.4:1.22);
     if (e.mountedCrownRider) ctx.scale(mountedPatrolScale, mountedPatrolScale);
     ctx.lineJoin = 'round';
@@ -24364,7 +24364,7 @@
             oval(x, y, 1, 1, '#505a49');
           break;
         case 'checkpoint-standard':
-          flag(region === 4);
+          flag(region === 4 || region === 3);
           softRect(-22, 11, 10, 5, '#727b6a', 1);
           break;
         case 'chain-anchor':

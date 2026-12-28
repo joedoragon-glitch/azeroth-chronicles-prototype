@@ -1236,6 +1236,41 @@
     }
     z.regionalWorks=8;
   }
+  function finishFrontierSouth(z,game) {
+    // Keep the refuge and its defeat return stable. Use the empty southern
+    // spur for the shrine, retaining the old door on occupied saved plots.
+    const shrine=z.npcs.find(n=>n.id==='shrine' && n.family==='side-frontier-shrine');
+    const clear=(x,y)=>!game.blocked(x,y,z.id,26) &&
+      !z.buildings.some(b=>Math.hypot(b.x-x,b.y-y)<(b.r||32)+65);
+    const move=shrine && clear(425,3210) && clear(470,3245);
+    if(move){
+      Object.assign(shrine,{x:425,y:3210});
+      const spur=z.roads.find(r=>r.at(-1)?.x===425 && r.at(-1).y===3025);
+      if(spur)spur.push({x:425,y:3170});
+    }
+    const plots={
+      'frontier-layout-checkpoint-support-38':[2240,2680],
+      'frontier-layout-checkpoint-support-37':[2140,2875],
+      'frontier-layout-bastion-cordon-39':[2980,3140],
+      'frontier-layout-bastion-cordon-41':[3110,3030],
+      'frontier-layout-bastion-cordon-46':[2810,2800],
+      'frontier-layout-route-bastion-cordon-65':[2960,3260],
+      'recovery-heat-frontier-35':[2700,3280],
+    };
+    if(move){
+      plots['side-entrance-side-frontier-shrine-0']=[365,3260];
+      plots['side-entrance-side-frontier-shrine-2']=[535,3200];
+    }
+    const retired=new Set([
+      'frontier-layout-route-checkpoint-logistics-61','frontier-layout-route-checkpoint-logistics-62',
+      'frontier-layout-route-bastion-cordon-63','frontier-layout-route-bastion-cordon-64',
+      'frontier-layout-route-bastion-cordon-66','frontier-layout-bastion-cordon-44',
+      'regime-banner-frontier-3','recovery-heat-frontier-34',
+    ]);
+    z.props=z.props.filter(p=>p.structure!=='bone-pile' && !retired.has(p.id));
+    for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+    z.regionalWorks=9;
+  }
   function placeExteriorPosts(z, game) {
     const posts = exteriorPosts[z.id];
     if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
@@ -1375,6 +1410,8 @@
       arrangeFrontierRoost(z,game);
     if(z.id==='frontier' && z.regionalWorks===7 && (game.sceneryReferenceRevision ?? 8)>=8)
       clearFrontierCrossroads(z);
+    if(z.id==='frontier' && z.regionalWorks===8 && (game.sceneryReferenceRevision ?? 9)>=9)
+      finishFrontierSouth(z,game);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

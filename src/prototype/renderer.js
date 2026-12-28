@@ -1172,7 +1172,7 @@
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
       const frontierFixture = e.renderKind==='prop' && game.regionIndex()===3 &&
-        /^(laundry|replacement-stakes|crown-banner|banner|frontier-grain-silo|frontier-patched-house|frontier-workshop|frontier-civic-fountain)$/.test(structure);
+        /^(watchpost|checkpoint-standard|royal-flight-standard|laundry|replacement-stakes|crown-banner|banner|frontier-grain-silo|frontier-patched-house|frontier-workshop|frontier-civic-fountain)$/.test(structure);
       const selfGrounded = frontierFixture || e.works?.gate || e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));

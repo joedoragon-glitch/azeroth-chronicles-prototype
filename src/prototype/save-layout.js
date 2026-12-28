@@ -64,7 +64,9 @@
     // Reconstruct older ordered deltas before applying those edits.
     // Revision 7 expands the redoubt and clears the checkpoint approaches.
     // Revision 8 clears the shrine, Cinder Hold and the southwest crossroads.
-    const reference = id === 'frontier' && revision >= 8 ? 8 :
+    // Revision 9 extends the hamlet road and consolidates the Bastion yard.
+    const reference = id === 'frontier' && revision >= 9 ? 9 :
+      id === 'frontier' && revision >= 8 ? 8 :
       id === 'frontier' && revision >= 7 ? 7 :
       id === 'frontier' && revision >= 6 ? 6 :
       id === 'frontier' && revision >= 5 ? 5 :
