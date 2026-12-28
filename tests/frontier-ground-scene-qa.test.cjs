@@ -39,7 +39,7 @@ const width = 660;
 const height = 440;
 const scenes = [
   ['Emberwatch', 650, 730, 120],
-  ['Burned Hamlet', 1240, 1080, 120],
+  ['Burned Hamlet', 528, 2762, 120],
   ['West regrowth', 770, 2210, 120],
   ['North ravine', 1450, 1100, 120],
   ['Checkpoint', 2600, 1650, 120],

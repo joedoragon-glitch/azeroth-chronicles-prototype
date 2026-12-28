@@ -193,7 +193,7 @@
           ["enemy-97",{"x":785,"y":3050,"home":{"x":785,"y":3050}},"ogre",{"x":845,"y":2990},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-98",{"x":912,"y":2985,"home":{"x":912,"y":2985}},"ogre",{"x":915,"y":2915},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-99",{"x":987,"y":3070,"home":{"x":987,"y":3070}},"ogre",{"x":1020,"y":2945},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
-          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-1","ogre-hearth-fort"],
+          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-117",{"x":2815,"y":2410,"home":{"x":2815,"y":2410}},"wolf",{"x":2850,"y":2580},"highlands-pack-10",null],
           ["enemy-118",{"x":2630,"y":2480,"home":{"x":2630,"y":2480}},"wolf",{"x":2733.8076988438497,"y":2567.1933942673036},"highlands-pack-10",null],
           ["enemy-119",{"x":2750,"y":2540,"home":{"x":2750,"y":2540}},"wolf",{"x":2794.5251836948037,"y":2605.189869886345},"highlands-pack-10",null],
@@ -454,7 +454,7 @@
           ["enemy-36",{"x":1770,"y":414,"home":{"x":1770,"y":414}},"orc",{"x":1745,"y":400},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-37",{"x":1800,"y":336,"home":{"x":1800,"y":336}},"orc",{"x":1815,"y":325},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-38",{"x":1930,"y":348,"home":{"x":1930,"y":348}},"orc",{"x":1920,"y":355},"stronghold-orc-road-fort-0","orc-road-fort"],
-          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-1","orc-road-fort"],
+          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-40",{"x":2290,"y":1520,"home":{"x":2290,"y":1520}},"archer",{"x":2350,"y":1550},"field-warlord-guard-pair-0",null],
           ["enemy-41",{"x":2360,"y":1680,"home":{"x":2360,"y":1680}},"archer",{"x":2350,"y":1625},"field-warlord-guard-pair-0",null],
           ["enemy-42",{"x":2575,"y":1510,"home":{"x":2575,"y":1510}},"archer",{"x":2670,"y":1650},"field-warlord-guard-pair-1",null],
@@ -679,8 +679,8 @@
           ["enemy-66",{"x":1820,"y":3350,"home":{"x":1820,"y":3350}},"ashbeast",{"x":1485,"y":3240},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-67",{"x":2020,"y":3290,"home":{"x":2020,"y":3290}},"ashbeast",{"x":1555,"y":3165},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-68",{"x":2110,"y":3435,"home":{"x":2110,"y":3435}},"ashbeast",{"x":1660,"y":3195},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
-          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-1","ashbeast-roost-hold"],
-          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-1","crown-field-barracks-hold"],
+          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
           ["enemy-72",{"x":3332,"y":1815,"home":{"x":3332,"y":1815}},"crownguard",{"x":3275,"y":1800},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-73",{"x":3340,"y":1715,"home":{"x":3340,"y":1715}},"crownguard",{"x":3345,"y":1725},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-74",{"x":3410,"y":1850,"home":{"x":3410,"y":1850}},"crownguard",{"x":3450,"y":1755},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
@@ -1029,9 +1029,108 @@
       path[1].x === 3015 && path[1].y === 2780));
     z.regionalWorks = 3;
   }
+  // Exterior posts are independent of room clearance. Keep the existing pack
+  // ID (including any individual return clocks) and the guardian reward class.
+  const exteriorPosts = {
+    march: [
+      ['field-mire-guard-pair-0', 'entrance', [[359,2491],[302,2548]]],
+      ['field-mire-guard-pair-1', 'supply-entrance', [[2589,661],[2471,627]]],
+      ['march-pack-9', 'supply-entrance', [[2871,379],[2837,261],[2928,322]]],
+    ],
+    highlands: [
+      ['field-ridge-guard-pair-1', 'entrance', [[3102,3085],[3223,3098]]],
+      ['highlands-pack-6', 'supply-entrance', [[1985,407],[1911,437],[1890,330],[1985,253]]],
+    ],
+    frontier: [
+      ['field-warlord-guard-pair-3', null, [[1385,1027],[1341,1091]]],
+      ['frontier-pack-13', 'entrance', [[2672,3033],[2593,2915],[2619,3086],[2523,2943]]],
+    ],
+    crown: [
+      ['field-cindermaw-guard-pair-1', 'entrance', [[2400,820],[2507,841]]],
+      ['field-cindermaw-guard-pair-2', 'entrance', [[1993,932],[2142,842]]],
+      ['field-cindermaw-guard-pair-3', 'entrance', [[2840,1100],[2807,932]]],
+    ],
+  };
+  function placeExteriorPosts(z, game) {
+    const posts = exteriorPosts[z.id];
+    if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
+    // Resolve the final pre-transfer roster once. New gate distances must
+    // never reassign an archer or retrain a neighboring soldier on reload.
+    if (z.id === 'crown' || z.id === 'frontier') game.crownMilitaryRoster(z);
+    for (const [pack, site, positions] of posts) {
+      const anchor = site ? z.npcs.find(n => n.id === site) :
+        z.enemies.find(e => e.fieldCaptain)?.home;
+      if (!anchor) continue;
+      const members = z.enemies.filter(e => e.pack === pack && e.type === 'mob' &&
+        e.form === 'normal' && !e.summon && !e.stronghold && !e.nightOnly && e.home)
+        .sort((a,b) => game.idOrder(a,b));
+      if (members.length !== positions.length) continue;
+      // Resolve the entire formation before changing duties. Leave it at its
+      // original post if player construction prevents a safe placement.
+      const homes = [];
+      for (const [x,y] of positions) {
+        const point = [[0,0],[70,0],[-70,0],[0,70],[0,-70],[70,70],[-70,-70],[70,-70],[-70,70]]
+          .map(([dx,dy]) => ({x:x+dx,y:y+dy}))
+          .find(p => Math.hypot(p.x-anchor.x, p.y-anchor.y) <= 500 &&
+            !game.blocked(p.x,p.y,z.id,24) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x,p.y-b.y) < (b.r || 32) + 28) &&
+            !z.npcs.some(n => Math.hypot(p.x-n.x,p.y-n.y) < 75) &&
+            !homes.some(h => Math.hypot(p.x-h.x,p.y-h.y) < 55) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x,p.y-e.home.y) < 55));
+        if (!point) break;
+        homes.push(point);
+      }
+      if (homes.length !== members.length) continue;
+      members.forEach((e,i) => {
+        const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y) < 1;
+        e.home = homes[i];
+        delete e.mini;
+        // Ordinary patrols keep their surrender and reinforcement eligibility.
+        if (e.guard) {
+          if (site) e.site = site;
+          else delete e.site;
+        }
+        if (idle) {
+          Object.assign(e, e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    z.exteriorPostsVersion = 1;
+  }
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
+    if (z.id === 'march' && z.watchhousePondVersion === 2 && z.regionalWorks) {
+      // The pond pass moved the door but left its two residents at the old shore.
+      const watch = z.npcs.find(n => n.id === 'watch');
+      if (watch && watch.x === 1450 && watch.y === 878) {
+        const posts = [[-100,122],[100,122],[-150,72],[150,72],[-100,-78],[-150,-78]]
+          .map(([dx,dy]) => ({ x: watch.x + dx, y: watch.y + dy }))
+          .filter(p => !game.blocked(p.x, p.y, z.id, 22) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x, p.y-b.y) < (b.r || 32) + 22) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x, p.y-e.home.y) < 45));
+        for (const e of z.enemies) {
+          if (e.site !== 'watch' || e.pack !== 'march-pack-2' || e.guard || e.mini ||
+              e.summon || e.form !== 'normal' || !e.home ||
+              Math.hypot(e.home.x-2600, e.home.y-1720) > 180) continue;
+          const post = posts.shift();
+          if (!post) break;
+          const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro &&
+            !e.motion && !e.telegraph && !e.returning && Math.hypot(e.x-e.home.x, e.y-e.home.y) < 1;
+          e.home = post;
+          if (idle) {
+            Object.assign(e, post);
+            delete e.path;
+            delete e.idleWanderTarget;
+          }
+        }
+        z.watchhousePondVersion = 3;
+      }
+    }
     openCrownSites(z, game);
+    placeExteriorPosts(z, game);
     // The shared bunk artwork is a furnished bed. Leave field bedrolls,
     // shelters, den bedding and every interior furnishing alone.
     if ((z.id === 'frontier' || z.id === 'crown') && z.regionalWorks &&
@@ -1044,6 +1143,37 @@
       z.props = z.props.filter(p => !p.decorative || p.r ||
         (p.structure !== 'bunk' && !(p.id === spareTable && p.structure === 'war-table')));
       z.regionalWorks = 4;
+    }
+    if (z.id === 'frontier' && z.regionalWorks === 4 && (game.sceneryReferenceRevision ?? 5) >= 5) {
+      const hamlet = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+      const rider = z.npcs.find(n => n.id === 'outbound' && n.kind === 'transport');
+      const post = z.props.find(p => p.id === 'frontier-layout-emberwatch-livelihood-5');
+      if (hamlet && rider && post) {
+        Object.assign(hamlet, { x: 528, y: 2762, servicePoint: { x: 425, y: 2760 } });
+        // NPC refresh reapplies the saved town plan after load and specialist rescues.
+        z.frontierTownPlacements ||= { ...game.constructor.rules.frontierSceneLayout.npcs };
+        z.frontierTownPlacements.minor = [hamlet.x, hamlet.y];
+        if (game.s.refugeSite?.zone === 'frontier' && game.s.refugeSite.id === 'minor')
+          Object.assign(game.s.refugeSite, hamlet.servicePoint);
+        Object.assign(post, { x: 1060, y: 1090 });
+        z.props = z.props.filter(p => p.id !== 'frontier-layout-route-convoy-service-50');
+        // Reuse the two old doorstep paths, preserving other authored approaches.
+        for (const path of z.footpaths || []) {
+          if (path.length !== 2) continue;
+          const [start, end] = path;
+          if (start.x === 1170 && start.y === 1140 && end.x === 1140 && end.y === 1140)
+            Object.assign(end, { x: 1100, y: 1130 });
+          if (start.x === 1300 && start.y === 1000 && end.x === 1145 && end.y === 1145) {
+            Object.assign(start, { x: 568, y: 2825 });
+            Object.assign(end, { x: 568, y: 2802 });
+          }
+        }
+        const [x, y] = game.constructor.data.ports[game.regionIndex('frontier')];
+        const spur = z.roads.find(path => path.at(-1)?.x === 3100 && path.at(-1).y === 500);
+        if (spur) spur.push({ x, y });
+        Object.assign(rider, { x, y });
+        z.regionalWorks = 5;
+      }
     }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
@@ -1067,7 +1197,7 @@
   }
   function finishRegionalWorks(z, game) {
     finishWatchhouse(z, game);
-    if (z.id === 'march' && z.watchhousePondVersion !== 2) {
+    if (z.id === 'march' && (z.watchhousePondVersion ?? 0) < 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
       if (watch) {
         Object.assign(watch, { x: 1450, y: 878 });
@@ -1094,7 +1224,10 @@
     const assignments = [];
     const actors = new Set(z.enemies);
     for (const [, change, species, home, pack, hold] of plan.enemies.edit) {
-      const actor = [...actors].find(e => e.species === species &&
+      // Frontier posts originally authored for bowmen can now hold infantry.
+      const actor = [...actors].find(e => (e.species === species ||
+        (z.id === 'frontier' && species === 'archer' && e.forcedRole === 'melee' &&
+          ['orc', 'ogre'].includes(e.species))) &&
         (e.pack || null) === pack && (e.stronghold || null) === hold &&
         e.home && home && Math.hypot(e.home.x-home.x,e.home.y-home.y)<1);
       if (!actor) continue;
@@ -1397,10 +1530,122 @@
     [1040, 380, 840, 380, 5, 231.62],
   ];
   function install(Campaign, { D, R, dungeonIds, classes }) {
+    // Preserve historical scenery, road and enemy generation before the final move.
+    const generationPorts = D.ports.map((p, i) => D.regions[i].id === 'frontier' ? [3100, 500] : p);
     // Roster lookups are frequent during AI/render observation. Homes are
     // normally fixed; reuse their geometric distance, never the mutable roster
     // eligibility/order/roles. Reassignment of a home invalidates immediately.
     const crownPostDistances = new WeakMap();
+    // Native enemy order is saved, including dead slots. Never regroup the
+    // survivors or use absolute enemy IDs (which depend on discovery order).
+    const mixedFields = new WeakSet();
+    const fieldRanks = new Map();
+    const nativeTypes = new Map(D.species.flat().map(row => [row[0], row]));
+    for (const [family, pairs] of Object.entries({
+      thorn: [1], mire: [0, 1, 2], ridge: [1, 3], warlord: [0, 1, 2, 3, 4],
+    })) {
+      for (const pair of pairs) fieldRanks.set('field-' + family + '-guard-pair-' + pair,
+        [family === 'warlord' ? 'orc' : 'melee', null]);
+    }
+    // null preserves the original local marksman, including hybrid profiles.
+    fieldRanks.set('stronghold-raider-drill-redoubt-0', ['orc', null, null, null]);
+    fieldRanks.set('frontier-pack-7', ['orc', null]);
+    fieldRanks.set('frontier-pack-9', ['orc', 'orc', 'orc', null]);
+    const shield = { ancestry: 'crownguard' }, orc = { ancestry: 'orc' },
+      ogre = { ancestry: 'ogre' }, archer = { ancestry: 'archer', ranged: true };
+    const mounted = { ancestry: 'wolf', ranged: true };
+    const orcMarksman = { ancestry: 'orc', ranged: true };
+    const goblinMarksman = { ancestry: 'goblin', ranged: true };
+    fieldRanks.set('frontier-pack-11', [orc, orc, mounted, mounted]);
+    fieldRanks.set('frontier-pack-13', [orc, orc, ogre, archer]);
+    for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, orcMarksman]);
+    const shieldMarksman = { ancestry: 'crownguard', ranged: true };
+    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, shieldMarksman, shieldMarksman]);
+    fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, goblinMarksman]);
+    fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
+    fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
+
+    function militaryLabel(e) {
+      if (e.mountedCrownRider && e.ranged) return 'Crown direwolf mounted archer';
+      return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
+        (e.ranged ? ' marksman' : ' guard');
+    }
+    function fieldFormations(game, z) {
+      if (mixedFields.has(z) || game.peace) return;
+      mixedFields.add(z);
+      const slots = new Map();
+      for (const e of z.enemies) {
+        const ranks = fieldRanks.get(e.pack);
+        if (!ranks) {
+          // Restored riders keep their posts even when roster selection is
+          // skipped after the Ironroot relocation.
+          if (e.crownTroop && e.forcedRole) reconcileFieldScaling(game, z, e);
+          continue;
+        }
+        if (e.form !== 'normal' || e.summon || e.type !== 'mob') continue;
+        const i = slots.get(e.pack) || 0;
+        slots.set(e.pack, i + 1);
+        const rank = ranks[i];
+        if (!rank || (e.neutral && !e.surrendered)) continue;
+        if (typeof rank === 'string') {
+          const species = rank === 'melee' ? e.species : rank;
+          [e.species, e.name, e.icon] = nativeTypes.get(species);
+          if (e.guard) e.name += ' guardian';
+        } else {
+          // Frontier troops use their real species. Capital troops retain
+          // the regional Crown soldier type with its established ancestry.
+          if (z.id === 'frontier') [e.species, , e.icon] = nativeTypes.get(rank.ancestry);
+          e.crownTroop = true;
+          e.crownAncestry = rank.ancestry;
+          if (rank === mounted) e.mountedCrownRider = true;
+        }
+        e.forcedRole = rank.ranged ? 'ranged' : 'melee';
+        // A surrendered slot stays neutral until its own return timer expires.
+        const neutral = e.neutral;
+        try {
+          e.neutral = false;
+          reconcileMilitaryRole(game, z, e, i);
+        } finally {
+          e.neutral = neutral;
+        }
+        if (e.crownTroop) e.name = militaryLabel(e);
+        if (!e.ranged) {
+          e.rangedAim = null;
+          delete e.projectileSlow;
+          delete e.hybridSelfHeal;
+          delete e.hybridSelfHealCd;
+        }
+        reconcileFieldScaling(game, z, e);
+      }
+    }
+    // Older saves may already have one or both ordinary multipliers. Undo
+    // them in reverse assignment order before applying the final role once.
+    function reconcileFieldScaling(game, z, e) {
+      if (e.guard || e.hybrid || e.summon || e.form !== 'normal' || e.type !== 'mob') return;
+      if (!(e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) return;
+      const region = game.regionIndex(z.id);
+      const hp = e.baseHp, damage = e.baseDamage;
+      const scales = [
+        ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
+        ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
+      ];
+      const [role, scale] = scales[e.ranged ? 1 : 0];
+      // Ironroot wolves started as melee. Crown soldiers started as ranged.
+      if (e.mountedCrownRider && z.id === 'highlands') scales.reverse();
+      for (const [key, previous] of scales) {
+        if (!e[key]) continue;
+        e.baseHp = Math.round(e.baseHp / previous.hp);
+        e.baseDamage = Math.round(e.baseDamage / previous.damage);
+        delete e[key];
+      }
+      e.baseHp = Math.round(e.baseHp * scale.hp);
+      e.baseDamage = Math.round(e.baseDamage * scale.damage);
+      e[role] = 1;
+      if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
+      e.maxHp = (e.maxHp / hp) * e.baseHp;
+      e.hp = (e.hp / hp) * e.baseHp;
+      e.damage = (e.damage / damage) * e.baseDamage;
+    }
     const crownLineages = ['crownguard', 'goblin', 'orc', 'archer', 'ogre'];
     const crownAnchors = {
       highlands: [
@@ -1421,7 +1666,7 @@
         [3200, 2860],
       ],
     };
-    function reconcileMilitaryRole(game, e, index) {
+    function reconcileMilitaryRole(game, z, e, index) {
       // Reapply only when configureEnemy's exact forced-role outputs differ.
       if (e.type !== 'mob' || e.summon || e.neutral) return;
       if (
@@ -1444,6 +1689,8 @@
       )
         return;
       game.configureEnemy(e, index);
+      // Later layout changes can also switch a distance-selected post.
+      reconcileFieldScaling(game, z, e);
     }
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
@@ -2743,7 +2990,7 @@
           destinations = [
             D.minors[i],
             [field.x, field.y],
-            D.ports[i],
+            generationPorts[i],
             ...(R.travelArrivalStands?.[z.id]
               ? z.id === 'march' ? [[priorMarchStand.x, priorMarchStand.y]] : [[R.travelArrivalStands[z.id].x, R.travelArrivalStands[z.id].y]]
               : []),
@@ -4968,7 +5215,7 @@
             { id: 'rest', name: r.town + ' Refuge', kind: 'rest', x, y, icon: '🏠' },
             { id: 'minor', name: r.minor, kind: 'rest', x: minor[0], y: minor[1], icon: '🏡' },
           );
-          const [px, py] = D.ports[i],
+          const [px, py] = generationPorts[i],
             outboundIcon = ['🐎', '⛵', '🐫', '🐉'][i] || '🛣️',
             returnIcon = ['', '🐎', '⛵', '🐫', '🐉'][i] || '🛣️';
           if (i < D.regions.length - 1)
@@ -5023,7 +5270,7 @@
               icon: '📦',
             });
           }
-          const landmarks = [...D.entrances[i], ...D.ports[i]];
+          const landmarks = [...D.entrances[i], ...generationPorts[i]];
           for (let j = 0; j < 3; j++) {
             const p = this.safe(
               j === 0 ? minor[0] + 150 : j === 1 ? fx - 150 : ex - 180,
@@ -5193,7 +5440,7 @@
           };
           move('entrance', D.entrances[i]);
           // Highlands retains its inbound ferry and original distant outbound caravan.
-          if (z.id !== 'march') move('outbound', D.ports[i]);
+          if (z.id !== 'march') move('outbound', z.regionalWorks >= 5 ? D.ports[i] : generationPorts[i]);
           const rearStand = z.id === 'march' ? priorMarchStand : R.travelArrivalStands?.[z.id];
           if (rearStand) move('return', [rearStand.x, rearStand.y]);
           if (z.id === 'crown') {
@@ -6271,15 +6518,11 @@
       // Only visual/doctrine metadata and readable names change: never HP,
       // damage, level, rewards, spawn count, home or saved enemy identity.
       crownMilitaryRoster(z) {
-        if (this.peace) return;
+        if (this.peace || z.exteriorPostsVersion) return;
         // Ironroot's relocation preserves the already assigned soldiery. New
         // distances must not recruit another native Wolf into a mounted slot.
         if (z.id === 'highlands' && z.appalachianVersion) return;
         const lineages = crownLineages;
-        const label = (e) =>
-          'Crown ' +
-          (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
-          (e.ranged ? ' marksman' : ' guard');
         if (z.id === 'citadel') {
           const native = z.enemies
             .filter((e) => e.guard && e.form === 'normal' && !e.reinforcement)
@@ -6288,7 +6531,7 @@
             if (e.species !== 'crownguard') continue;
             e.crownTroop = true;
             e.crownAncestry = lineages[j % lineages.length];
-            e.name = label(e);
+            e.name = militaryLabel(e);
           }
           return;
         }
@@ -6331,7 +6574,7 @@
             e.crownAncestry = 'wolf';
             e.name = j % 2 ? 'Crown direwolf mounted archer' : 'Crown direwolf lance patrol';
             e.forcedRole = j % 2 ? 'ranged' : 'melee';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
             // Military posts use the no-farm contract while retaining the
             // original Wolf HP, damage, level and patrol/quest identity.
             e.gold = 0;
@@ -6357,21 +6600,25 @@
                 : !e.guard &&
                   !e.mini &&
                   !e.strongholdResident &&
-                  ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species)) &&
+                  // A mounted Frontier post still consumes its existing roster slot.
+                  ((z.id === 'frontier' && e.mountedCrownRider) ||
+                    ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species))) &&
               distance(e) < (z.id === 'crown' ? 1550 : 880),
           )
           .sort((a, b) => distance(a) - distance(b) || this.idOrder(a, b))
           .slice(0, quota);
         for (const [j, e] of soldiers.entries()) {
+          // Keep the same distance slots for neighboring posts.
+          if (fieldRanks.has(e.pack)) continue;
           e.crownTroop = true;
           e.crownAncestry = e.species === 'crownguard' ? lineages[j % lineages.length] : e.species;
           if (z.id === 'crown') {
             // Existing open-capital troops had all defaulted to archery;
             // half now screen the rest with shields without stat inflation.
             e.forcedRole = j % 2 === 0 ? 'melee' : 'ranged';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
           }
-          e.name = label(e);
+          e.name = militaryLabel(e);
         }
       }
       // Sparse state heraldry is decorative and avoids road obstructions.
@@ -6548,6 +6795,9 @@
         this.creatureStrongholds(z);
         this.frontierOccupationLayout(z);
         this.darkCrownLayout(z);
+        // Determine both distance-selected and authored posts before scaling.
+        this.crownMilitaryRoster(z);
+        fieldFormations(this, z);
         this.ordinaryMeleePopulation(z);
         this.ordinaryRangedPopulation(z);
         this.guardianPopulation(z);
@@ -6559,7 +6809,6 @@
         this.regionalHandoffLife(z);
         this.greenwoodCountryLife(z);
         this.ironrootLivelihood(z);
-        this.crownMilitaryRoster(z);
         this.regimeHeraldry(z);
         this.recoveryAndThermalLife(z);
         this.roadsideLanternLife(z);
@@ -7738,7 +7987,11 @@
                   !e.captain &&
                   !e.roomCaptain &&
                   !e.sideDungeon &&
-                  e.species === cfg.species &&
+                  // Rebuilding the Redoubt must keep its infantry slot and
+                  // must not enlist an extra archer from another patrol.
+                  (e.stronghold === 'raider-drill-redoubt'
+                    ? cfg.id === e.stronghold
+                    : e.species === cfg.species) &&
                   !occupied.has(e.id),
               )
               .sort(
@@ -7762,7 +8015,7 @@
               if (e.hp > 0 && !e.aggro) Object.assign(e, p);
               e.stronghold = cfg.id;
               e.strongholdResident = true;
-              e.pack = 'stronghold-' + cfg.id + '-' + Math.floor(j / 3);
+              e.pack = 'stronghold-' + cfg.id + '-0';
               if (cfg.site) e.site = cfg.site;
               occupied.add(e.id);
             }
