@@ -8627,9 +8627,11 @@
     // Keep actors on legal ground in saves. The renderer interpolates the
     // airborne pose for the two non-targetable crossings.
     abyssSceneryOnly(e) {
-      // The saddle, practice roost and second harness are painted as
-      // flight-school equipment. Preserve their ordered legacy prop slots.
-      return e.id === 'decor-2' || e.id === 'decor-7' || e.id === 'decor-12' || this.abyssAirborne(e);
+      // Keep ordered save slots. The painter owns the school gear, hearth,
+      // heraldry and launch. Omit loose camp props from the workshop road.
+      return this.abyssAirborne(e) || (e.decorative &&
+        ['decor-2','decor-7','decor-12','decor-22','decor-23','decor-25',
+          'decor-28','decor-37'].includes(e.id));
     }
     abyssAirborne(e) {
       if (e?.family !== 'abyss' || e.type !== 'boss' || this.zoneId !== 'abyss') return false;

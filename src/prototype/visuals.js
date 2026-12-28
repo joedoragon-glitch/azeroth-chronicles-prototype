@@ -1535,6 +1535,8 @@
       sites = [{ x: -8, y: -48, role: 'mill', radius: 60, alpha: 0.19 }];
     else if (structure === 'crown-bathhouse')
       sites = [{ x: 0, y: -20, role: 'public-bath', radius: 68, alpha: 0.18 }];
+    else if (structure === 'hurricane-lantern')
+      sites = [{ x: 0, y: -23, role: 'street', radius: 67, alpha: 0.23 }];
     else if (structure === 'roadside-lantern')
       sites = [{ x: 0, y: -42, role: 'street', radius: 80, alpha: 0.25 }];
     else if (structure === 'grave-lamp')
@@ -23047,6 +23049,28 @@
           lantern(0, -25);
           rockPiece(0, 12, 11, 9);
           break;
+        case 'hurricane-lantern': {
+          // A squat fixed post, oil reservoir, protected globe and baffled cap.
+          const iron='#383635', brass='#b58650';
+          oval(0,10,8,3,'#585149');
+          timber([0,9],[0,-11],5,'#74543d');
+          softRect(-5,3,10,3,iron,1);
+          softRect(-8,-16,16,6,iron,2);
+          softRect(-6,-15,12,3,brass,1);
+          for(const side of [-1,1]){
+            line([[side*5,-13],[side*9,-18],[side*9,-28],[side*4,-33]],iron,2.6);
+            line([[side*8,-19],[side*8,-27]],brass,1);
+          }
+          softPoly([[-4,-31],[4,-31],[7,-22],[5,-16],[-5,-16],[-7,-22]],'#edac50',2);
+          oval(0,-22,3.6,5.5,'#ffedaa');
+          line([[-4,-23],[-3,-28]],'#fff4cc',1.3);
+          for(const side of [-1,1])line([[side*6,-29],[-side*5,-17]],'#57412e',1);
+          softRect(-5,-37,10,6,iron,1);
+          softPoly([[-9,-30],[-4,-34],[4,-34],[9,-30]],iron,1);
+          line([[-7,-31],[7,-31]],brass,1.4);
+          line([[-5,-35],[-6,-40],[0,-44],[6,-40],[5,-35]],iron,1.6);
+          break;
+        }
         case 'roadside-lantern':
           roadsideLamp();
           break;

@@ -4655,16 +4655,12 @@
   // the rock underfoot. Opposite winding cuts out the waterfall basin.
   const lookout = (() => {
     const world = (u,v) => ({x:v+u,y:v-u});
-    const rim = [
+    const crag = [
       [-1290,1660],[-1220,1440],[-1100,1350],[-1050,1220],[-885,1120],
       [-755,875],[-576,812],[-522,678],[-390,608],[-320,439],[-208,335],
       [-80,302],[80,317],[165,398],[266,462],[320,622],[510,720],
       [592,842],[830,970],[901,1110],[1070,1234],[1120,1350],
-      [1280,1435],[1355,1665],[1320,1820],[1220,1915],
-      // Forest approach to the upper rim, independent of the lower aerie.
-      [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
-      [1430,3580],[1300,3350],[1250,2980],[1300,2730],[1190,2440],
-      [1200,2140],[1170,2140],
+      [1280,1435],[1355,1665],[1320,1820],[1220,1915],[1170,2140],
       [1040,2270],[1010,2430],[877,2590],[898,2760],[817,2920],
       [736,2960],[580,3205],[383,3300],[257,3266],[160,3180],
       [37,3150],[-30,3030],[12,2910],[-118,2860],[-118,2630],
@@ -4673,6 +4669,13 @@
       [-1112,2600],[-1190,2420],[-1160,2210],[-1230,2120],
       [-1310,1900]
     ];
+    // The wooded descent joins the east shoulder without changing the
+    // underlying exposed-rock profile used by the cliff painter.
+    const approach = [
+      [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
+      [1430,3580],[1250,3330],[1190,2980],[1140,2720],[1115,2430],[1115,2240]
+    ];
+    const rim=[...crag.slice(0,26),...approach,...crag.slice(27)];
     const gorge = [
       [-493,2050],[304,2050],[400,1890],[564,1786],[571,1575],
       [470,1495],[385,1336],[196,1270],[94,1155],[-92,1155],
@@ -4746,7 +4749,9 @@
       {id:'abyss-ascent', ...lower, landing:upper, name:'To the hatchery'}
     ].map(n=>({...n,kind:'exit',passage:'abyss',interactionOnly:true}));
     const below=p=>(p.x+p.y)/2>shelf[3] && (p.x-p.y)/2>-150 && (p.x-p.y)/2<1100;
-    return {space,world,guards,hazards,fixtures,contours,contains,interception,passages,below,
+    const trail=[[1500,3520],[1460,3260],[1420,3110],[1350,2990],[1280,2790],
+      [1205,2570],[1170,2390],[1150,2210],[1050,2150],[960,2040],[838,1775]];
+    return {space,world,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
       version:3,partitions:[],walkable:[{id:'lookout',bounds:[40,5360,40,5360]}]};
   })();
   const dungeonSpace = {
@@ -5804,8 +5809,8 @@
       [320, 1100, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
     ],
     abyss: [
-      ['torch', 'rider-preparation'],
-      ['torch', 'rider-preparation'],
+      ['hurricane-lantern', 'rider-preparation'],
+      ['hurricane-lantern', 'rider-preparation'],
       ['flight-harness-station', 'rider-preparation'],
       ['chain', 'rider-preparation'],
       ['flight-planning-table', 'rider-preparation'],
@@ -5833,12 +5838,12 @@
       ['feeding-trough', 'feeding-service'],
       ['carcass-rack', 'feeding-service'],
       ['banner', 'feeding-service'],
-      ['torch', 'feeding-service'],
+      ['hurricane-lantern', 'feeding-service'],
       ['treasure-hoard', 'royal-aerie'],
       ['royal-flight-standard', 'royal-aerie'],
       ['ember-pit', 'royal-aerie'],
       ['roost', 'royal-aerie'],
-      ['torch', 'royal-aerie'],
+      ['hurricane-lantern', 'royal-aerie'],
       ['supply-stack', 'royal-aerie'],
       ['claw-scrape', 'royal-aerie'],
       ['royal-launch-platform', 'royal-aerie'],

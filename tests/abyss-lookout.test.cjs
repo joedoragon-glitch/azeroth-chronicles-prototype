@@ -7,9 +7,36 @@ const g = new C('normal', 'paladin', () => .73);
 g.enter('frontier');
 g.enter('abyss');
 const z=g.zone();
+{
+  const V=require('../src/prototype/visuals');
+  const lamps=zone=>zone.props.filter(p=>p.structure==='hurricane-lantern');
+  const positions=zone=>lamps(zone).map(({id,x,y})=>[id,x,y]);
+  assert.equal(lamps(z).filter(p=>!p.ownerPracticalLight).length,4);
+  assert(lamps(z).some(p=>p.ownerPracticalLight));
+  assert(!z.props.some(p=>p.structure==='torch'));
+  for(const lamp of lamps(z)){
+    assert(!g.abyssSceneryOnly(lamp));
+    const [f]=V.lightingFixtures(lamp,{x:10,y:100},2,3);
+    assert.equal(f.fixture,'glass');
+    assert.equal(f.y,54);
+  }
+  const old=g.snapshot();
+  old.zones.abyss.ownerOccupiedEnvironmentVersion=2;
+  for(const p of lamps(old.zones.abyss)){
+    p.structure='torch';
+    if(p.ownerPracticalLight){p.x+=34;p.y-=34;}
+  }
+  const updated=C.restore(old);
+  assert.deepEqual(positions(updated.zone()),positions(z));
+  const roundTrip=C.restore(layout.pack(updated.snapshot(),C));
+  assert.deepEqual(positions(roundTrip.zone()),positions(z));
+}
 const root=plan.world(0,480), mid=plan.world(0,2150);
 const west=plan.world(-700,2150), east=plan.world(480,2150);
 assert.equal(g.zoneSize(),5400);
+const trail=plan.trail.map(p=>plan.world(...p));
+assert.deepEqual(trail[1],plan.space.exit);
+for(let i=1;i<trail.length;i++)assert(g.clearSegment(trail[i-1],trail[i],24),"wooded descent "+i);
 assert.equal(z.enemies.filter(e=>e.guard).length,26);
 assert.equal(g.traps().length,18);
 for(const p of [...z.enemies,...z.npcs,...z.props,...g.traps()]){

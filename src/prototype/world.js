@@ -3858,7 +3858,27 @@
         return best;
       }
       ownerOccupiedEnvironment(z) {
-        if (z.ownerOccupiedEnvironmentVersion === 2) return;
+        const version = z.id === 'abyss' ? 3 : 2;
+        if (z.ownerOccupiedEnvironmentVersion === version) return;
+        // Offset across the isometric view so the guard doesn't hide the post.
+        const placeLantern = (p) => {
+          if (p.ownerPracticalLight && !this.blocked(p.x - 34, p.y + 34, z.id, 12, true)) {
+            p.x -= 34;
+            p.y += 34;
+          }
+        };
+        if (z.id === 'abyss') {
+          // Preserve ordered prop identities and guard post locations on old saves.
+          for (const p of z.props)
+            if (p.structure === 'torch') {
+              p.structure = 'hurricane-lantern';
+              placeLantern(p);
+            }
+          if (z.ownerOccupiedEnvironmentVersion === 2) {
+            z.ownerOccupiedEnvironmentVersion = version;
+            return;
+          }
+        }
         const interior =
           dungeonIds.includes(z.id) || this.supplyRoom(z.id) || this.sideDungeon(z.id);
         const fire =
@@ -3900,6 +3920,7 @@
               structure,
               ownerPracticalLight: true,
             });
+            if (structure === 'hurricane-lantern') placeLantern(z.props[z.props.length - 1]);
             audit.push({ id, status: 'placed' });
             return;
           }
@@ -3916,7 +3937,7 @@
             putLight(
               'owner-occupied-light-' + z.id + '-' + key,
               home,
-              /crypt|cellar/.test(z.id) ? 'warm-brazier' : 'torch',
+              z.id === 'abyss' ? 'hurricane-lantern' : /crypt|cellar/.test(z.id) ? 'warm-brazier' : 'torch',
             );
         } else {
           for (const plan of R.creatureStrongholds.filter((p) => p.region === z.id)) {
@@ -3988,7 +4009,7 @@
           }
         }
         z.ownerOccupiedLightingAudit = audit;
-        z.ownerOccupiedEnvironmentVersion = 2;
+        z.ownerOccupiedEnvironmentVersion = version;
       }
       environmentCoherence(z) {
         if (
