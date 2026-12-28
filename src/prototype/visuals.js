@@ -5129,7 +5129,11 @@
       oval('#f7c477',-13,-12,1.2,1.2);
       const end=home && choice===1 && seed%2===0 ? -5 : 10;
       poly('#b78f66',[-41,-10,end,end/3+3,end-11,end/3+8,-52,-5]);
+      // Fascia and side return meet the footings under the porch.
+      poly('#765639',[-52,-5,end-11,end/3+8,end-11,end/3+12,-52,-1]);
+      poly('#654a34',[end-11,end/3+8,end,end/3+3,end,end/3+7,end-11,end/3+12]);
       poly('#887463',[-32,0,-19,4,-25,8,-38,4]);
+      poly('#645447',[-38,4,-25,8,-25,11,-38,7]);
 
       if(shop){
         poly('#352c29',[-39,-10,7,5,7,-9,-39,-24]);
@@ -5273,10 +5277,15 @@
     if(e.works){
       // Wall collision runs to the pier axis. Stop the painted course at
       // the masonry face, shifting the midpoint to keep the far joint fixed.
-      if(region===3 && e.belt==='mini-wall-field-warlord-' && e.works.length){
+      const hold=e.belt==='stronghold-stalker-cinder-hold-wall-';
+      if(region===3 && (hold || e.belt==='mini-wall-field-warlord-') && e.works.length){
         const alongY=e.works.flip, u=alongY?e.y:e.x;
-        const inset=alongY ? (u<1400?23:u>1800?-23:Math.abs(u-1590)<110?Math.sign(u-1590)*20:0)
-          : u<2300?23:u>2800?-23:0;
+        const [lo,hi,gate]=hold ? (alongY?[1950,2430,2160]:[1650,2160])
+          : (alongY?[1340,1845,1590]:[2240,2850]);
+        const end=e.works.length/2+1;
+        const inset=u-lo<end?23:hi-u<end?-23:
+          gate && (hold?e.x===1650:true) && Math.abs(u-gate)<end+(hold?60:72.5)
+          ? Math.sign(u-gate)*20 : 0;
         if(inset){
           art_cast(ctx,{x:p.x+(alongY?-.38:.38)*inset,y:p.y+.135*inset},
             region,{...e.works,length:e.works.length-Math.abs(inset)});
@@ -20539,133 +20548,28 @@
           blockwork(-25, 9, 50, 18, '#93957f', 10);
           break;
         case 'frontier-grain-silo': {
-          // A working provincial granary: curved masonry, weathered tin roof,
-          // iron hoops, a loading hatch, access ladder and filled grain sacks.
-          oval(0, 20, 80, 27, '#242a2755');
-          oval(0, 10, 77, 27, '#777c6a');
-          oval(0, 5, 74, 26, '#b0ad91');
-          const body = ctx.createLinearGradient(-58, 0, 58, 0);
-          body.addColorStop(0, '#8b8a70');
-          body.addColorStop(0.35, '#d0c4a0');
-          body.addColorStop(0.7, '#b9ae8a');
-          body.addColorStop(1, '#777b68');
-          shaped(body, () => {
-            ctx.moveTo(-58, 4);
-            ctx.lineTo(-58, -98);
-            ctx.bezierCurveTo(-35, -116, 35, -116, 58, -98);
-            ctx.lineTo(58, 4);
-            ctx.bezierCurveTo(34, 24, -34, 24, -58, 4);
-            ctx.closePath();
-          });
-          for (const y of [-76, -43, -9]) {
-            ctx.strokeStyle = '#667368';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(-57, y);
-            ctx.bezierCurveTo(-32, y + 15, 32, y + 15, 57, y);
-            ctx.stroke();
-            for (const x of [-43, 43]) oval(x, y + 5, 1.3, 1.3, '#c2c1a4');
+          // Raised dry store. Its loading doors face the walkable apron.
+          const face=(points,fill)=>poly(points,fill);
+          face([[-69,-4],[8,22],[68,2],[68,-12],[-69,-19]],'#746559');
+          face([[8,14],[68,-6],[68,-60],[39,-86],[8,-43]],'#755538');
+          face([[-69,-12],[8,14],[8,-43],[-69,-69]],'#ab7950');
+          for(let i=0;i<9;i++){
+            const x=-65+8*i;
+            timber([x,x/3+10],[x,x/3-45],5,i%3?'#bd9160':'#cca06b');
           }
-          for (const x of [-36, -13, 14, 37])
-            line(
-              [
-                [x, -88],
-                [x, 4],
-              ],
-              '#8d937755',
-              1,
-            );
-          shaped('#576b6a', () => {
-            ctx.moveTo(-66, -98);
-            ctx.quadraticCurveTo(-44, -117, 0, -133);
-            ctx.quadraticCurveTo(43, -117, 66, -98);
-            ctx.quadraticCurveTo(0, -74, -66, -98);
-          });
-          for (const x of [-48, -24, 0, 24, 48])
-            line(
-              [
-                [0, -132],
-                [x, -94 - Math.abs(x) * 0.08],
-              ],
-              '#89968a',
-              1.3,
-            );
-          oval(0, -132, 7, 3, '#aeb19a');
-          line(
-            [
-              [-65, -98],
-              [-42, -88],
-              [0, -84],
-              [42, -88],
-              [65, -98],
-            ],
-            '#b6bba4',
-            2,
-          );
-          softRect(-15, -24, 30, 42, '#72715b', 3);
-          softRect(-11, -20, 22, 35, '#343f36', 2);
-          boards(-9, -17, 18, 30, '#8d7957', true);
-          line(
-            [
-              [-9, -3],
-              [10, -3],
-            ],
-            '#bca878',
-            2,
-          );
-          oval(6, -4, 1.6, 1.6, '#363c32');
-          for (const x of [43, 54])
-            line(
-              [
-                [x, -91],
-                [x, 8],
-              ],
-              '#53645d',
-              2.7,
-            );
-          for (let y = -85; y < 5; y += 10)
-            line(
-              [
-                [43, y],
-                [54, y],
-              ],
-              '#a3aa91',
-              1.5,
-            );
-          for (const [x, y] of [
-            [-44, 12],
-            [-60, 10],
-            [49, 19],
-          ]) {
-            shaped('#b4a071', () => {
-              ctx.moveTo(x - 9, y + 1);
-              ctx.quadraticCurveTo(x - 12, y - 10, x - 5, y - 15);
-              ctx.lineTo(x + 4, y - 15);
-              ctx.quadraticCurveTo(x + 12, y - 7, x + 9, y + 3);
-              ctx.quadraticCurveTo(x, y + 8, x - 9, y + 1);
-            });
-            line(
-              [
-                [x - 4, y - 14],
-                [x + 4, y - 14],
-              ],
-              '#756e50',
-              1.5,
-            );
-            line(
-              [
-                [x, y - 9],
-                [x - 2, y - 2],
-                [x + 2, y + 2],
-              ],
-              '#d6c28c',
-              0.8,
-            );
+          for(let i=0;i<6;i++)line([[10,6-i*8],[66,-13-i*8]],'#4f3f32',1);
+          face([[-52,-7],[-10,7],[-10,-36],[-52,-50]],'#59422e');
+          for(const x of [-50,-30]){
+            face([[x,x/3+8],[x+18,x/3+14],[x+18,x/3-24],[x,x/3-30]],'#875530');
+            timber([x,x/3+7],[x+17,x/3-23],3,'#c69961');
           }
-          ctx.fillStyle = '#5b614d';
-          ctx.font = 'bold 9px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('GRAIN', 0, -48);
+          face([[-76,-68],[-40,-113],[39,-86],[6,-40]],'#7c4634');
+          for(let i=1;i<6;i++)line([[-76+6*i,-68-7.5*i],[6+5.5*i,-40-7.7*i]],'#583e35',1.5);
+          line([[-76,-68],[6,-40],[39,-86],[74,-57]],'#edd09b',3);
+          line([[-40,-113],[39,-86]],'#c69469',3);
+          for(const x of [27,34,41,48])timber([x,-43],[x,-57],3,'#413a2c');
+          line([[-69,-11],[8,15],[68,-5]],'#543c2a',3);
+          for(const x of [-66,21,34])sack(x,x<0?-2:21-x/3,.92);
           break;
         }
         case 'frontier-civic-fountain':
@@ -24200,6 +24104,16 @@
           break;
         case 'barricade':
         case 'replacement-stakes':
+          if(region===3 && kind==='replacement-stakes'){
+            // Spare posts are tied flat for transport, not planted as a wall.
+            for(let i=0;i<4;i++){
+              const x=i*4-8, y=i*2;
+              timber([x-22,y+5],[x+20,y-9],4,'#b29466');
+              poly([[x+18,y-11],[x+26,y-11],[x+20,y-7]],'#e0c395');
+            }
+            for(const x of [-12,8])line([[x-7,-x/3-3],[x+6,-x/3+7]],'#574533',3);
+            break;
+          }
           for (const [x, h] of [
             [-26, 28],
             [-13, 34],
@@ -27479,7 +27393,7 @@
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
         crownUpperResidenceIds.has(e.id)) return 94;
     if (e.structure === 'watchpost') return e.id === 'frontier-layout-emberwatch-livelihood-5' ? 130 : 95;
-    if (e.structure === 'frontier-grain-silo') return 165;
+    if (e.structure === 'frontier-grain-silo') return 116;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
     if (e.mountedCrownRider) return 118 * mountedPatrolScale;

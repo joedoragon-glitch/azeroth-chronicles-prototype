@@ -15,7 +15,7 @@ g.enter('frontier');
 const z = g.zone();
 function inspect(game) {
   const zone = game.zone();
-  assert.equal(zone.regionalWorks, 7);
+  assert.equal(zone.regionalWorks, 8);
   assert(zone.footpaths.some(r => r.at(-1).x === 568 && r.at(-1).y === 2802));
   assert.deepEqual(xy(npc(zone, 'minor')), [528, 2762]);
   assert.deepEqual(xy(game.minorRefugePoint()), [425, 2760]);
@@ -78,3 +78,28 @@ assert.deepEqual(restored.zone().props.map(p=>p.id), [
 const migrated = restored.snapshot();
 assert.deepEqual(C.restore(C.storageSnapshot(structuredClone(migrated)), random).snapshot(), migrated);
 console.log('PASS Frontier roads, refuge, both Crown returns and ordered v5 migration');
+
+// Compare the previous draft layout with the new Southwest pass.
+const prior = new C('normal','ranger',random);
+prior.sceneryReferenceRevision=7;
+prior.enter('frontier');
+const seven=prior.zone();
+assert.equal(seven.regionalWorks,7);
+const upgrade=C.restore(C.storageSnapshot(prior.snapshot()),random);
+const eight=upgrade.zone();
+inspect(upgrade);
+const wall=zone=>zone.props.filter(p=>p.belt==='stronghold-stalker-cinder-hold-wall-');
+assert.deepEqual(wall(eight),wall(seven));
+assert(upgrade.clearSegment({x:1580,y:2160},{x:1720,y:2160},14));
+for(const id of ['overlook','shrine','minor']){
+  const site=npc(eight,id);
+  assert.deepEqual(xy(site),xy(npc(seven,id)));
+  assert(upgrade.route(upgrade.hero,site).length);
+}
+const flowers=zone=>zone.props.filter(p=>p.structure==='battlefield-poppies').map(p=>[p.id,p.x,p.y]);
+assert.deepEqual(flowers(eight),flowers(seven));
+assert(!eight.props.some(p=>p.structure?.startsWith('regrowth-') &&
+  Math.hypot(p.x-1050,p.y-1850)<180));
+assert.deepEqual(eight.enemies.map(e=>e.home),seven.enemies.map(e=>e.home));
+assert.deepEqual(C.restore(C.storageSnapshot(upgrade.snapshot()),random).zone().props,eight.props);
+console.log('PASS prior Southwest draft, Cinder Hold crossing, shrine clearance and poppy retention');

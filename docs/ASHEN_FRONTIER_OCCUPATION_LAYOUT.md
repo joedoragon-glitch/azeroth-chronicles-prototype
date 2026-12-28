@@ -111,3 +111,9 @@ Blue 1 concerns the Raider drill redoubt. The east wall moves from x=3200 to x=3
 The tent, kitchen and inspection table belonged to separate camp and road layouts. Separate the inspection station from the redoubt repair supplies. The former riverbank fountain was solid scenery with no healing action. Its circular obstacle and water supply now sit together at (2660,300) as a pumped cistern for the roost. The apron uses existing flight equipment, a warming station and a nest. No new dragon actors, travel destinations or Bastion interior edits. Keep the poppies and soften plant shadows in the shared ground presentation.
 
 Frontier map revision 7 preserves the earlier layout references for v5 delta decoding. Check tests/frontier-roost.test.cjs for occupied expansion, transport and rescue access and tests/regional-fort-art.test.cjs for the gate and wall chain. Owner review and real GPU/device acceptance are pending.
+
+### Southwest markup · draft #1068, fourth pass
+
+This interpretation of the numbered image awaits owner review. Keep the Burned Hamlet refuge, loading apron and grain-store footprint. A lower timber granary replaces the painted cylinder and English label. Complete the porch edges and remove detached shadow ovals under buildings, flags and laundry. Move the repair materials to the hamlet and stack spare stakes for transport. Clear the Ruined Shrine entrance and separate the southern inspection tent, stove and standard.
+
+At Cinder Hold, end the wall art at its gate piers and tower faces. Retain the physical perimeter, night residents, tribute and overlook. Remove the loose skull and move the exterior embers into the yard. Frontier scenery revision 8 retains the prior references for older v5 saves. Check the revision 7 round trip, gate, poppies and site access in tests/frontier-hamlet.test.cjs.

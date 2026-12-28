@@ -236,7 +236,7 @@
   function definitionFor(e, region = 0, rescued = false) {
     if (frontierRefuge(e, region)) return null;
     if (region===3 && e?.renderKind==='prop' && (e.id?.startsWith('frontier-landing-') ||
-        e.id==='world-life-habitat-13' || e.structure==='frontier-civic-fountain')) return null;
+        e.id==='world-life-habitat-13' || e.structure==='frontier-civic-fountain' || e.structure==='frontier-grain-silo')) return null;
     if (e?.renderKind === 'prop' && e.structure === 'garden' && !e.furnishingZone) return null;
     if (region === 3 && e?.renderKind === 'prop' &&
         (frontierScenery.has(e.structure) || (!e.structure && e.icon === '🌳'))) return null;

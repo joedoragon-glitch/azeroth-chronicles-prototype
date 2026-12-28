@@ -37,7 +37,7 @@ const [fighting,fallen]=escorts(resumed);
 assert.deepEqual([fighting.x,fighting.y,fighting.hp],[fighting.home.x,fighting.home.y,fighting.maxHp]);
 assert.deepEqual([fallen.hp,fallen.respawn,fallen.deathPaid],[0,17,true]);
 assert.equal(resumed.zone().nodes[0].amount,41);
-assert.equal(resumed.zone().regionalWorks, 7);
+assert.equal(resumed.zone().regionalWorks, 8);
 for(const game of [resumed,g]){
   const z=game.zone();
   const units=z.enemies.filter(e=>['frontier-pack-2','frontier-pack-4','frontier-pack-7','field-warlord-guard-pair-3'].includes(e.pack));

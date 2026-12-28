@@ -63,7 +63,9 @@
     // Frontier revision 5 retired the convoy post and extended the roost road.
     // Reconstruct older ordered deltas before applying those edits.
     // Revision 7 expands the redoubt and clears the checkpoint approaches.
-    const reference = id === 'frontier' && revision >= 7 ? 7 :
+    // Revision 8 clears the shrine, Cinder Hold and the southwest crossroads.
+    const reference = id === 'frontier' && revision >= 8 ? 8 :
+      id === 'frontier' && revision >= 7 ? 7 :
       id === 'frontier' && revision >= 6 ? 6 :
       id === 'frontier' && revision >= 5 ? 5 :
       (id === 'crown' || id === 'frontier') && !(revision >= 4)

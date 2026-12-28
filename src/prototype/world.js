@@ -1196,6 +1196,46 @@
     }
     z.regionalWorks=7;
   }
+  function clearFrontierCrossroads(z) {
+    // Move the rebuilding tools to the actual Burned Hamlet. Keep poppies
+    // and all interactive sites, including the shrine and the night hold.
+    const plots = {
+      'frontier-layout-burned-hamlet-recovery-8':[235,2820],
+      'frontier-layout-burned-hamlet-recovery-11':[245,2980],
+      'frontier-layout-burned-hamlet-recovery-12':[325,2100],
+      'frontier-layout-burned-hamlet-recovery-14':[580,2550],
+      'frontier-layout-burned-hamlet-recovery-15':[290,2870],
+      'frontier-layout-burned-hamlet-recovery-16':[340,3030],
+      'frontier-layout-route-convoy-service-47':[565,3070],
+      'recovery-heat-frontier-13':[170,2240],
+      'recovery-heat-frontier-17':[180,3040],
+      'recovery-heat-frontier-24':[285,3170],
+      'recovery-heat-frontier-27':[1170,3040],
+      'recovery-heat-frontier-28':[1750,3110],
+      'frontier-layout-checkpoint-support-32':[2140,2740],
+      'frontier-layout-checkpoint-support-33':[2180,3020],
+      'frontier-layout-route-checkpoint-logistics-61':[2290,2760],
+      'recovery-heat-frontier-32':[1920,3140],
+      'recovery-heat-frontier-33':[2120,3180],
+      'stronghold-stalker-cinder-hold-prop-3':[2000,2210],
+      'stronghold-stalker-cinder-hold-prop-4':[2050,2300],
+    };
+    const retired = new Set([
+      'frontier-layout-route-checkpoint-logistics-59','frontier-layout-burned-hamlet-recovery-13',
+      'stronghold-stalker-cinder-hold-prop-1','recovery-heat-frontier-25',
+      'aesthetic-nature-40','aesthetic-nature-52','aesthetic-nature-59','aesthetic-nature-91',
+      'aesthetic-bank-114','aesthetic-bank-113','aesthetic-nature-55',
+      'aesthetic-bank-112','aesthetic-nature-70','aesthetic-nature-78',
+      'aesthetic-nature-56','aesthetic-nature-36','recovery-heat-frontier-16',
+      'forest-0-40',
+    ]);
+    z.props=z.props.filter(p=>!retired.has(p.id));
+    for(const p of z.props){
+      const pos=plots[p.id];
+      if(pos && !p.r)[p.x,p.y]=pos;
+    }
+    z.regionalWorks=8;
+  }
   function placeExteriorPosts(z, game) {
     const posts = exteriorPosts[z.id];
     if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
@@ -1333,6 +1373,8 @@
     }
     if(z.id==='frontier' && z.regionalWorks===6 && (game.sceneryReferenceRevision ?? 7)>=7)
       arrangeFrontierRoost(z,game);
+    if(z.id==='frontier' && z.regionalWorks===7 && (game.sceneryReferenceRevision ?? 8)>=8)
+      clearFrontierCrossroads(z);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;
