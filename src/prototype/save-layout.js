@@ -46,7 +46,10 @@
     // before World can retire them. Never relax order or identity validation.
     // Revision 3 opened the Crown sites. Revision 4 retired outdoor bunks
     // in Crown and Frontier. Only cache the layouts each region actually had.
-    const reference = (id === 'crown' || id === 'frontier') && !(revision >= 4)
+    // Frontier revision 5 retired the convoy post and extended the roost road.
+    // Reconstruct older ordered deltas before applying those edits.
+    const reference = id === 'frontier' && revision >= 5 ? 5 :
+      (id === 'crown' || id === 'frontier') && !(revision >= 4)
       ? (id === 'crown' && revision === 3 ? 3 : 2)
       : 4;
     const keyForMap = reference === 4 ? id : id + ':works-' + reference;

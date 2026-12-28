@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const original = { vale: [2450, 650], highlands: [3100, 500], frontier: [3100, 500] };
+const original = { vale: [2880, 280], highlands: [3100, 500], frontier: [3100, 360] };
 const oldTownStands = { vale: [135, 540], highlands: [590, 1420], frontier: [145, 260] };
 const expectedRoad = { vale: 17, highlands: 17, frontier: 17 };
 for (const [region, coords] of Object.entries(original)) {
@@ -11,7 +11,7 @@ for (const [region, coords] of Object.entries(original)) {
   const z = c.zone();
   const outgoing = z.npcs.find((n) => n.id === 'outbound' && n.kind === 'transport');
   assert(outgoing, region + ' outbound transport exists');
-  assert(distance(outgoing, { x: coords[0], y: coords[1] }) < 75, region + ' retains original departure');
+  assert(distance(outgoing, { x: coords[0], y: coords[1] }) < 75, region + ' uses current departure');
   assert(distance(outgoing, { x: oldTownStands[region][0], y: oldTownStands[region][1] }) > 500,
     region + ' must not be moved to the settlement approach');
   const i = c.regionIndex();
@@ -28,6 +28,7 @@ for (const [region, coords] of Object.entries(original)) {
   const priorEnemies = old.zones[region].enemies.length;
   const priorProps = z.props.length;
   const historical = old.zones[region];
+  if (region === 'vale') delete historical.greenwoodRedesignScene;
   const prior = oldTownStands[region];
   Object.assign(historical.npcs.find((n) => n.id === 'outbound'), { x: prior[0], y: prior[1] });
   historical.destinationLayoutVersion = 3;
@@ -36,7 +37,11 @@ for (const [region, coords] of Object.entries(original)) {
   historical.worldLifeVersion = 1;
   historical.travelSafetyVersion = 1;
   if (region === 'highlands') historical.ironrootLifeVersion = 1;
-  if (region === 'frontier') historical.frontierLayoutVersion = 3;
+  if (region === 'frontier') {
+    historical.frontierLayoutVersion = 3;
+    historical.regionalWorks = 4;
+    historical.roads.find(r => r.at(-1).x === 3100 && r.at(-1).y === 360).pop();
+  }
   // Old saves keep quest and permanent defeat facts; this is geometry/presentation only.
   old.hero.gold = 832;
   const dead = historical.enemies.find((e) => e.type !== 'boss' && e.hp > 0);
@@ -64,7 +69,7 @@ for (const [region, coords] of Object.entries(original)) {
   if (region === 'frontier') {
     assert.equal(migrated.frontierLayoutVersion, 4);
     const inbound = migrated.npcs.find((n) => n.id === 'return');
-    assert(distance(inbound, C.rules.travelArrivalStands.frontier) < 75,
+    assert(distance(inbound, { x: 190, y: 460 }) < 1,
       'incoming civilian caravan remains on Emberwatch rear approach');
   }
   const after = JSON.stringify(restored.snapshot());
@@ -75,4 +80,4 @@ const march = new C();
 march.enter('march');
 assert(distance(march.zone().npcs.find((n) => n.id === 'outbound'),
   C.rules.harbors.march.boat) < 10, 'Marches outbound ferry remains at its pier');
-console.log('PASS original distant outbound stands, road scenery, inbound harbors and v4 save migration');
+console.log('PASS original distant outbound stands, road scenery, inbound harbors and prior layout migration');
