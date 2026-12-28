@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.401 -->
-**Current code/build version:** `0.9.1+snapshot.dev.401` — [Crag’s Wealth Tax](HIGHLANDS_TREASURY_DEV138.md). Captain HP, armor and healing unchanged.
+**Current code/build version:** `0.9.1+snapshot.dev.401` — [Crag’s Disgorgement](HIGHLANDS_TREASURY_DEV138.md). Captain HP, armor and healing unchanged.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,7 +119,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.401** | Crag’s Wealth Tax applies only to his own attacks. |
+| Source | **dev.401** | Crag’s Disgorgement applies only to his own attacks. |
 | Build/cache version | **`0.9.1+snapshot.dev.401`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Focused automation | **dev.401** | Normal and Nightmare thresholds, melee release, save reset, rematch, captain healing and Treasury recovery. Two unrelated Archive assertions reproduce on dev.400. |

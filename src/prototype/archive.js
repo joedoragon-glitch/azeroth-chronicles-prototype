@@ -365,7 +365,7 @@
           pc(p.captains['supply-highlands'].selfReduction) +
           ' with living nearby Treasury guards; guards deal +' +
           pc(p.captains['supply-highlands'].guardDamage) +
-          '. Wealth Tax gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
+          '. Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
         'frontier-overseer':
           'Escalating Enforcement: ' +
           pc(p.captains['frontier-overseer'].perHitReduction) +
@@ -2137,8 +2137,8 @@
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
     [', refreshed for ', ', renovada durante '],
     [
-      'Wealth Tax gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
-      'Impuesto a la riqueza otorga a Crag +1 de daño por cada 50 coronas que lleves cuando entre en combate. La bonificación se mantiene durante la pelea. Conservas tus coronas.',
+      'Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
+      '«Devolución de ganancias ilícitas» otorga a Crag +1 de daño por cada 50 coronas que lleves cuando entre en combate. La bonificación se mantiene durante la pelea. Conservas tus coronas.',
     ],
     ['Hazard Pay: ', 'Pago por Riesgo: '],
     [' base protection plus ', ' de protección básica más '],

@@ -3169,8 +3169,8 @@
       "supply-entrance": {
         "quest": "quest-15",
         "body": [
-          "Crag Tyrant commands the guard here. His Wealth Tax gives him +1 damage per 50 crowns you carry when he enters combat. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
-          "Crag Tyrant está al mando de la guardia. Su Impuesto a la riqueza le da +1 de daño por cada 50 coronas que lleves cuando entre en combate. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
+          "Crag Tyrant commands the guard here. Disgorgement gives him +1 damage per 50 crowns you carry when he enters combat. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
+          "Crag Tyrant está al mando de la guardia. Su habilidad «Devolución de ganancias ilícitas» le da +1 de daño por cada 50 coronas que lleves cuando entre en combate. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
         ]
       },
       "ogre-hearth": {

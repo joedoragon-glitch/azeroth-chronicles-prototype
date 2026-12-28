@@ -43,10 +43,10 @@ for (const mode of ['normal', 'nightmare']) {
   const archive = require('../src/prototype/archive');
   const context = { D: Campaign.data, R: Campaign.rules };
   const entry = archive.sections(g, context).flatMap(s => s.topics.flat())
-    .find(text => text.includes('Wealth Tax'));
+    .find(text => text.includes('Disgorgement'));
   assert(entry.includes('damage ' + Math.round(g.enemyAttackDamage(crag))));
   const es = archive.translateArchive(entry, archive.translationNames(g, context));
-  assert(es.includes('Impuesto a la riqueza') && !es.includes('Wealth Tax'));
+  assert(es.includes('Devolución de ganancias ilícitas') && !es.includes('Disgorgement'));
   g.hero.gold = 149;
   const saved = g.snapshot();
   for (const data of [saved, Campaign.storageSnapshot(saved)]) {
@@ -71,5 +71,5 @@ for (const mode of ['normal', 'nightmare']) {
   const other = captain(g);
   g.engage(other);
   assert.equal(bonus(g, other), 0);
-  console.log('PASS', mode, 'Wealth Tax thresholds, damage, reset, restore and rematch');
+  console.log('PASS', mode, 'Disgorgement thresholds, damage, reset, restore and rematch');
 }
