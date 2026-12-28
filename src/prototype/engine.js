@@ -1254,6 +1254,46 @@
         { ...hit, type:'projectileImpact', x:door.x, y:door.y, landed:true });
       return true;
     }
+    ironrootPosts() {
+      const field=this.s.zones.highlands, cfg=R.ironrootDispatch;
+      if(!field)return [];
+      const cached=this._ironrootSites;
+      if(cached?.props===field.props && cached.npcs===field.npcs)return cached.posts;
+      const sites=[...field.props,...field.npcs];
+      const posts=Object.entries(cfg.posts).flatMap(([id,[name,es]])=>{
+        const site=id==='dispatch-portal'?cfg.gate:sites.find(p=>p.id===id);
+        return site?[{id,x:site.x,y:site.y,name,es}]:[];
+      });
+      this._ironrootSites={props:field.props,npcs:field.npcs,posts};
+      return posts;
+    }
+    dispatchDoors() {
+      if(this.zoneId==='mine')return [{
+        id:'dispatch-ramp',kind:'exit',passage:'highlands',x:1415,y:2410,
+        name:'Dispatch gate',es:'Portón de la caballería',
+      }];
+      if(this.zoneId!=='highlands')return [];
+      // The main portal retains its normal entrance and freight landing.
+      return this.ironrootPosts().filter(p=>p.id!=='entrance').map(p=>({
+        ...p,id:'wing-'+p.id,kind:'exit',passage:'mine',
+        name:p.name+' · Cavalry wing',es:p.es+' · Cuartel de caballería',
+        landing:{x:1415,y:2260,dispatch:true},
+      }));
+    }
+    ironrootPassage() {
+      // Two coordinate frames meet at the same field threshold. Use the
+      // normal scene loader and campaign zones for the underground crossing.
+      if (this.zoneId === 'mine') return {
+        id:'ironroot-north', kind:'exit', passage:'supply-highlands',
+        name:R.supplyRooms.find(r=>r.id==='supply-highlands').name,es:'Tesorería de Ridge Tyrant',
+        x:450, y:1810, landing:{x:585,y:869},
+      };
+      if (this.zoneId === 'supply-highlands') return {
+        id:'ironroot-south', kind:'exit', passage:'mine', name:'Colossus Mine',es:'Mina del Coloso',
+        x:585, y:903, landing:{x:450,y:1730},
+      };
+      return null;
+    }
     orchardStair() {
       const cellar = this.zoneId === 'side-vale-cellars';
       if (!cellar && this.zoneId !== 'crypt') return null;
@@ -1298,8 +1338,9 @@
           visible.push({id:'mason-guide',kind:'mason',name:'Lifebuilder',
             captainProfile:'vale-mason',x:2090,y:2530});
       }
-      const stair = this.orchardStair();
+      const stair = this.ironrootPassage() || this.orchardStair();
       if (stair) visible.push(stair);
+      visible.push(...this.dispatchDoors());
       if (this.zoneId === 'abyss') visible.push(...R.dungeonArchitecture.abyss.passages);
       // Inspect existing furniture in place. No story pins or new physical obstacles.
       const records = R.orchardRecords[this.zoneId];
@@ -3647,10 +3688,30 @@
       for (const [key, pending] of Object.entries(this.s.pending))
         if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
     }
+    cragDefeated() {
+      const state=this.s.treasuryRecovery?.highlands;
+      return !!state && (state.captainVictories > 0 ||
+        (state.captainVictories == null && (state.unlocked || state.respawnAt > 0)));
+    }
+    standDownRiders() {
+      if (!this.cragDefeated()) return;
+      const mine=this.s.zones.mine;
+      for(const e of mine?.enemies || []){
+        if (!e.guard || e.species!=='wolf' || e.neutral) continue;
+        e.hp=0;
+        e.deathPaid=true;
+        e.aggro=false;
+        e.telegraph=e.motion=e.rangedAim=null;
+        e.sequence=[];
+        delete e.hpTarget;
+      }
+      delete this.s.pending['mine:wolf'];
+    }
     emptyDungeonDefenders(leader) {
       const z = this.zone();
       for (const e of z.enemies)
-        if (e !== leader && !e.neutral && e.hp > 0) {
+        if (e !== leader && !e.neutral && e.hp > 0 &&
+            !(z.id==='mine' && e.mountedCrownRider && !e.reinforcement && !this.cragDefeated())) {
           this.cancelEncounter(e);
           this.clearEncounterState(e);
           delete e.hpTarget;
@@ -3756,8 +3817,10 @@
       this._tacticalPartyTargets?.clear();
       this.clearEncounterUnits();
       // The field keeps its partial pair while a separate encounter owns streak.
+      this._dispatchCall=null;
       const leavingDungeon = this.isDungeon();
-      if (zone !== this.zoneId) this.resetDungeonDefenders();
+      const linked = this.ironrootPassage()?.passage === zone;
+      if (zone !== this.zoneId && !linked) this.resetDungeonDefenders();
       for (const oldZone of Object.values(this.s.zones))
         oldZone.props = oldZone.props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.s.zone = zone;
@@ -3767,7 +3830,8 @@
       if (zone !== previousZone) {
         if (this.isDungeon()) {
           if (!leavingDungeon) this.s.fieldStreak = this.s.streak;
-          this.resetDungeonDefenders();
+          if (!linked) this.resetDungeonDefenders();
+          else this.s.streak = {key:null,count:0};
         } else if (leavingDungeon) {
           this.s.streak = this.s.fieldStreak || { key: null, count: 0 };
           delete this.s.fieldStreak;
@@ -3803,9 +3867,12 @@
         this.clearCompanionJudgment(u);
         const staging =
           this.supplyRoom(zone) && !arrival
-            ? R.treasuryEntry.party[arrivalSlot++ % R.treasuryEntry.party.length]
+            ? R.treasuryEntry.party[arrivalSlot % R.treasuryEntry.party.length]
             : null;
-        Object.assign(u, this.safe(staging?.x ?? q.x + 40, staging?.y ?? q.y + 30));
+        const slot=arrivalSlot++;
+        const wing=linked || arrival?.dispatch;
+        Object.assign(u, this.safe(staging?.x ?? q.x + (wing ? (slot%3-1)*46 : 40),
+          staging?.y ?? q.y + (wing ? (zone==='supply-highlands'?-1:1)*(46+44*Math.floor(slot/3)) : 30)));
         u.order = null;
         u.path = [];
       }
@@ -3833,6 +3900,8 @@
           e.rangedAim = null;
           e.frozen = false;
           delete e.rogueDustCoverUntil;
+          // Keep both sides wounded across the underground link.
+          if (linked && (z.id === "mine" || z.id === "supply-highlands")) continue;
           if (e.hp > 0 && !e.surrendered && e.hpTarget == null) {
             if (!((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort))
               Object.assign(e, e.home);
@@ -3843,8 +3912,9 @@
         }
       }
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
-      this.stageArrivalPosts(this.zone());
+      if (!linked) this.stageArrivalPosts(this.zone());
       this.activatePending();
+      if (zone==='mine') this.standDownRiders();
       this.discover('arrival');
       const dungeonLore = R.dungeonLore?.[zone],
         loreKey = this.definition().id + ':dungeon-lore:' + zone;
@@ -4192,8 +4262,16 @@
             return true;
           }
           if (npc.passage) {
-            const stair = this.orchardStair();
+            const door=this.dispatchDoors().find(n=>n.id===npc.id);
+            if(door){
+              if(dist(door,this.hero)>115 || !this.clearSegment(this.hero,door,12))return false;
+              if(door.landing)return this.enter('mine',door.landing);
+              const site=this.ironrootPosts().find(p=>p.id===npc.destination);
+              return !!site && this.enter('highlands',{x:site.x+40,y:site.y+55,dispatch:true});
+            }
+            const stair = this.ironrootPassage() || this.orchardStair();
             if (!stair || stair.id !== npc.id || dist(stair, this.hero) > 115) return false;
+            if (this.ironrootPassage() && !this.clearSegment(this.hero,stair,12)) return false;
             return this.enter(stair.passage, stair.landing);
           }
           const room = this.supplyRoom(),
@@ -5097,6 +5175,8 @@
           );
         e.guard = true;
         e.awakenedGuard = true;
+        if(id==='mine' && g.mountedCrownRider)
+          Object.assign(e,{mountedCrownRider:true,crownTroop:true,crownAncestry:'wolf'});
         e.pack = id + '-awakened-' + g.pack;
         if (g.role) e.forcedRole = g.role;
         this.configureEnemy(e, j);
@@ -5106,6 +5186,7 @@
       this.guardianPopulation(z);
       z.guardRewardsVersion = 0;
       this.guardianRewards(z);
+      if(id==='mine') this.standDownRiders();
       this.say('The guardians have returned at level ' + this.s.awakeningLevel + '.');
     }
     activatePending() {
@@ -5602,6 +5683,7 @@
       this.updatePacks(dt);
       enemyMark?.('packsEnd');
       enemyMark?.('reinforcementsStart');
+      this.updateIronrootDispatch(z);
       this.updateGuardianReinforcements(dt);
       enemyMark?.('reinforcementsEnd');
       performanceMark?.('enemyExtraEnd');
@@ -9042,6 +9124,7 @@
         if (this.s.statistics.deaths !== deaths) return;
         if (cinderAdvanced) continue;
         if (this.updateCinderResponse(e, dt)) continue;
+        if (e.dispatchOrder && this.rideToFight(e,dt)) continue;
         const partyTargets = this.combatTargets(true),
           candidates = partyTargets.filter(u => u.hpTarget !== 0);
         // Keeper focuses available archers, the healers, within normal combat reach.
@@ -10037,6 +10120,102 @@
       sites.sort((a, b) => a.distance - b.distance);
       return { sites, focus };
     }
+    // Dispatches are transient like summoned help. Only post readiness and
+    // the existing captain victory survive an exit, save or recovery.
+    updateIronrootDispatch(z) {
+      if (z.id !== 'highlands') return;
+      const cfg=R.ironrootDispatch, now=this.s.time;
+      if (now < (this._dispatchCheck || 0)) return;
+      this._dispatchCheck=now+.5;
+      const squads=new Set();
+      const closed=this.peace || this.cragDefeated();
+      if(z.enemies.some(e=>e.dispatchOrder)){
+        z.enemies=z.enemies.filter(e=>{
+          if(!e.dispatchOrder)return true;
+          if(closed || e.hp<=0 || e.returning || e.neutral || !e.aggro)return false;
+          squads.add(e.pack);
+          return true;
+        });
+      }
+      const combat=e=>e.hp>0 && e.hpTarget!==0 && !e.summon && !e.neutral &&
+        !e.returning && e.aggro && !this.inTownProtection(e);
+      if(closed || this.hero.hp<=0 || this.inTownProtection() ||
+          squads.size>=cfg.maxSquads || !z.enemies.some(combat)){
+        this._dispatchCall=null;
+        return;
+      }
+      if(this._dispatchCall){
+        const {source,post,release}=this._dispatchCall;
+        if(!z.enemies.includes(source) || !combat(source) || dist(source,post)>cfg.radius){
+          this._dispatchCall=null;
+          return;
+        }
+        if(now<release)return;
+        this._dispatchCall=null;
+        if(this.sendIronrootSquad(z,post,source))
+          z.packTimers['dispatch:'+post.id]=now+cfg.cooldown;
+        return;
+      }
+      const posts=this.ironrootPosts();
+      let nearest=cfg.radius;
+      for(const source of z.enemies){
+        if(!combat(source))continue;
+        for(const post of posts){
+          const d=dist(source,post);
+          if(d>nearest || (z.packTimers['dispatch:'+post.id]||0)>now)continue;
+          nearest=d;
+          this._dispatchCall={source,post,release:now+cfg.delay};
+        }
+      }
+    }
+    sendIronrootSquad(z,post,source) {
+      const targets=[this.hero,...this.activeLivingParty()];
+      const points=[],bearing=Math.atan2(source.y-post.y,source.x-post.x);
+      for(const radius of [105,165,215]){
+        for(let i=0;i<12 && points.length<3;i++){
+          const a=bearing+Math.ceil(i/2)*(i%2?-1:1)*Math.PI/6;
+          const p={x:post.x+radius*Math.cos(a),y:post.y+radius*Math.sin(a)};
+          if(this.blocked(p.x,p.y,z.id,25) || this.inTownProtection(p) ||
+            targets.some(u=>dist(p,u)<210) || points.some(q=>dist(p,q)<60) ||
+            z.enemies.some(e=>e.hp>0 && dist(e,p)<55))continue;
+          points.push(p);
+        }
+        if(points.length===3)break;
+      }
+      if(points.length!==3)return false;
+      const pack='ironroot-response-'+this.s.nextId;
+      for(const [i,p] of points.entries()){
+        const spec=this.dungeonGuardBlueprint('mine',i===2?1:0);
+        const rider=this.makeEnemy({species:spec.sp[0],icon:spec.sp[2],name:spec.name,
+          level:7,hp:275,damage:23,gold:0,xp:0},p);
+        Object.assign(rider,{pack,forcedRole:spec.role,mountedCrownRider:true,
+          crownTroop:true,crownAncestry:'wolf'});
+        this.configureEnemy(rider,i);
+        rider.summon=true;
+        rider.dispatchOrder={x:source.x,y:source.y,expires:this.s.time+16,joined:false};
+        z.enemies.push(rider);
+        this.engage(rider,true,false);
+      }
+      return true;
+    }
+    rideToFight(e,dt) {
+      const call=e.dispatchOrder;
+      if(!call || call.joined || e.returning)return false;
+      const contact=this.combatTargets(true).some(u=>u.hp>0 && !this.inTownProtection(u) &&
+        dist(u,e)<this.enemyAcquisitionRange(e) && this.enemyRangedLine(e,u));
+      if(contact){
+        call.joined=true;
+        e.home={x:e.x,y:e.y};
+        delete e.path;
+        return false;
+      }
+      if(this.s.time>=call.expires || dist(e,call)<35){
+        e.returning=true;
+        return true;
+      }
+      this.follow(e,call,158*this.mountedMovementFactor(e),dt,24);
+      return true;
+    }
     updateGuardianReinforcements(dt) {
       if (this.peace || !this.isDungeon()) return;
       const z = this.zone();
@@ -10054,7 +10233,9 @@
       const native = main ? null : z.enemies.filter(e =>
           (side ? e.sideDungeon : e.roomGuard) && !e.roomCaptain && !e.summon &&
           !e.reinforcement && e.form === 'normal' && !e.neutral),
-        original = main ? this.dungeonGuardCount(z.id) : native.length,
+        remaining = z.id==='mine' && this.cragDefeated()
+          ? R.dungeonGuardFormations.mine.flatMap((p,i)=>p.mountedCrownRider?[]:[i]) : null,
+        original = remaining?.length ?? (main ? this.dungeonGuardCount(z.id) : native.length),
         target = Math.ceil(original * cfg.targetFraction),
         postCount = native?.length ?? R.dungeonGuardFormations?.[z.id]?.length ?? R.guardPosts.length,
         aliveGuards = z.enemies.filter(e => e !== boss && e.hp > 0 && !e.neutral &&
@@ -10076,7 +10257,7 @@
         points = [],
         start = (z.guardianReinforcementWave || 0) * 4,
         profiles = Array.from({ length: wanted }, (_, j) => {
-          const index = (start + j) % postCount,
+          const index = remaining ? remaining[(start+j)%remaining.length] : (start + j) % postCount,
             g = native ? native[index] : this.dungeonGuardBlueprint(z.id, index),
             radius = this.actorRadius(native ? g : {
               species: g.sp[0], mountedCrownRider: g.mountedCrownRider,
@@ -10144,6 +10325,8 @@
           );
         e.guard = true;
         e.reinforcement = true;
+        if(z.id==='mine' && g.mountedCrownRider)
+          Object.assign(e,{mountedCrownRider:true,crownTroop:true,crownAncestry:'wolf'});
         e.pack = z.id + '-reinforcement-' + (z.guardianReinforcementWave || 0);
         if (g.role) e.forcedRole = g.role;
         if (awakened) e.awakenedGuard = true;

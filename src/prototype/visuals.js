@@ -1458,10 +1458,21 @@
   // fallbacks and registered sprites. Never change gameplay/interaction reach here.
   const mountedPatrolScale = 0.8;
   // Presentation only. Keep the outbound NPC as the sole travel and arrival anchor.
+  // Derived on both renderers, never part of ordered v5 scenery references.
+  const riderScenery = [
+    [1415,2440,'dispatch-gate'],[1160,1790,'wing-tack'],
+    [1160,2120,'wing-bunks'],[1160,2050,'wing-bunks'],[1160,1970,'wing-bunks'],
+    [1160,1900,'wing-bunks'],[1160,2190,'wing-bunks'],
+    [1170,1530,'wing-dispatch'],[1725,1535,'supply-stack'],[1630,1540,'supply-stack'],
+    ...[1636,1772].flatMap(x=>[1820,1900,1980,2060,2140].map(y=>[x,y,'wing-stall'])),
+    [640,1750,'mine-supports'],[950,1750,'mine-supports'],
+  ].map(([x,y,structure],i)=>({x,y,structure,id:'rider-wing-'+i,r:0,decorative:true}));
   const caravanScenery = [
     { id: 'ironroot-pack-1', x: 3100, y: 347 },
     { id: 'ironroot-pack-2', x: 3140, y: 210 },
   ].map(p => ({ ...p, structure: 'pack-camel', decorative: true, r: 0 }));
+
+  caravanScenery.push({id:'dispatch-portal',structure:'dispatch-gate',x:1730,y:580,r:0,decorative:true});
 
   function featureScale(e) {
     if (!e || e.interactionOnly) return 1;
@@ -1678,7 +1689,7 @@
   // These room-specific variants are presentation data only. The worker bedding
   // beyond the guest wing and all unlisted uses retain their original drawings.
   const furnishedProps = {
-    mine: ['mine-winch','mine-supports','ore-cart','game-table','forge','mine-old-markings'],
+    mine: ['dispatch-gate','wing-stall','wing-bunks','wing-tack','wing-dispatch','mine-winch','mine-supports','ore-cart','game-table','forge','mine-old-markings'],
     crypt: ['estate-hearth', 'estate-rug', 'estate-lounge', 'sleep-roll', 'game-table'],
     'supply-vale': ['reclamation-cradles', 'reclamation-bench', 'reclamation-ledger', 'goblin-cot'],
     'side-vale-cellars': ['goblin-cot', 'tool-basket', 'preserve-rack'],
@@ -1692,7 +1703,7 @@
     ],
     'side-march-watchhouse': ['shell-hoard', 'reed-nest'],
     frontier: ['training-dummy', 'field-kitchen'],
-    highlands: ['ore-cart', 'bone-pile'],
+    highlands: ['ore-cart', 'bone-pile','dispatch-gate'],
   };
   const marches = (() => {
     // Use native Canvas commands so Pixi's tracked painter sees exact bounds.
@@ -3781,6 +3792,83 @@
         b(-22, -6, 15, 8, paper);
         for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
         for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
+        break;
+      case 'dispatch-gate': {
+        const outside=id==='highlands';
+        if(!outside){
+          c.transform(1,.27,0,1,0,0);
+          for(const d of [-1,1]){
+            b(d*78-14,-99,28,108,slate);
+            for(let j=0;j<6;j++)b(d*78-15,-95+j*17,30,15,j%2?iron:slate);
+            b(d*78-18,-104,36,12,silver);
+          }
+          b(-98,-111,196,12,iron);
+          beam(-96,-100,192,11,dark);
+        }
+        if(outside){
+          for(const s of [-1,1]){
+            poly([0,-107,s*52,-99,s*90,-62,s*104,-15,s*70,6,0,-8],'#514f50');
+            poly([s*50,-98,s*90,-62,s*73,-45,s*42,-57],'#787367');
+            poly([s*75,-57,s*98,-23,s*69,-4,s*54,-26],'#615e55');
+          }
+        }
+        b(-64,-83,128,88,ink);
+        for(const s of [-1,1]){
+          for(let i=0;i<6;i++)beam(s*(i*8+5)-4,-71,8,72,i%2?wood:dark);
+          for(const y of [-61,-18]) {
+            b(s===1?2:-51,y,49,7,iron);
+            for(let x=7;x<50;x+=12)o(x*s,y+3,1.4,1.4,silver,null);
+          }
+          bar([s*45,-54,s*6,-20],oak,5);
+          beam(s*57-7,-88,14,91,dark);
+          for(const y of [-74,-13])b(s*57-9,y,18,13,iron);
+          b(s*57-6,-54,12,21,ink);
+          b(s*57-4,-51,8,15,gold);
+          o(s*57,-43,3,6,paper,null);
+          o(s*9,-33,4,5,null,gold,2);
+        }
+        beam(-72,-90,144,13);
+        b(-72,-91,144,4,iron);
+        poly([-20,-92,20,-92,16,-67,0,-55,-16,-67],wine,gold,2);
+        poly([-11,-84,-5,-78,0,-87,5,-78,11,-84,8,-72,-8,-72],gold);
+        break;
+      }
+      case 'wing-bunks':
+        for(const h of [-17,-46]){
+          beam(-30,h,60,7);
+          b(-27,h-8,54,8,'#8b9a96');
+          b(-25,h-10,15,8,paper,3);
+          b(1,h-9,21,14,wine);
+          l([4,h-7,4,h+4],gold,2);
+        }
+        for(const x of [-30,26])beam(x,-60,5,66);
+        for(const y of [-31,-19,-7])beam(16,y,12,3);
+        break;
+      case 'wing-stall':
+        for(const x of [-26,21])beam(x,-30,5,35);
+        for(const y of [-27,-17])beam(-27,y,54,6);
+        o(0,-3,27,12,'#b78c58');
+        o(0,-4,22,9,'#77533b',oak);
+        for(let i=0;i<9;i++)l([-17+i*4,0,-11+i*4,-6-(i%3)*2],'#dfb675',1.5);
+        b(12,1,21,9,iron);
+        o(22,1,10,3,'#82afb4');
+        break;
+      case 'wing-tack':
+        for(const x of [-29,24])beam(x,-53,6,57);
+        beam(-35,-51,70,8);
+        for(const x of [-18,0,18]){
+          o(x,-27,7,17,null,gold,2);
+          b(x-7,-43,14,16,dark,4);
+          b(x-5,-28,10,6,oak);
+          o(x,-11,4,5,null,silver,2);
+        }
+        break;
+      case 'wing-dispatch':
+        table(36,20);
+        poly([-22,-31,14,-31,23,-21,-27,-21],paper);
+        l([-18,-25,-7,-28,5,-24,15,-28],red,2);
+        seal(12,-24);
+        b(23,-49,10,18,iron);b(25,-46,6,12,gold);
         break;
       case 'mine-old-markings':
         poly([-21,2,-18,-42,0,-58,18,-42,21,2],iron);
@@ -30691,7 +30779,23 @@ function havenBanks(ctx,screen,poly,line,visible){
     const origin=screen({x:0,y:0});
     ctx.transform(.76,.27,-.76,.27,origin.x,origin.y);
     function slab(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-    slab(0,0,1500,1500,'rgba(60,47,36,.34)');
+    slab(0,0,size,size,'rgba(60,47,36,.34)');
+    for(let x=350;x<1850;x+=52)for(let y=1470;y<2220;y+=52)
+      slab(x,y,50,50,(x+y)%104?'#514942':'#585047');
+    for(const x of [1085,1598])for(let y=1776;y<2200;y+=18)
+      slab(x,y,x===1085?147:217,17,y%36?'#674536':'#74533d');
+    for(let y=2210;y<2460;y+=26){
+      slab(1315,y,200,26,'#645e55');
+      slab(1315,y,200,5,'#93836a');
+    }
+    for(let y=1500;y<2410;y+=38){
+      const x=1415+Math.sin(y/67)*14;
+      for(const side of [-1,1]){
+        const v=y+side*7;
+        slab(x+side*17,v,9,8,'#38312b');
+        for(let i=-1;i<=1;i++)slab(x+side*17+i*5+3,v+10,3,4,'#38312b');
+      }
+    }
     for(const [x,y,w,h] of [[95,955,275,425],[80,105,525,133],[335,1175,335,193]]){
       for(let i=0;i<h;i+=16)slab(x,y+i,w,15,i%32?'#644c39':'#574130');
       for(let i=12;i<w;i+=120)slab(x+i,y,5,h,'#372e28');
@@ -32140,7 +32244,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   }
   let citadelPainter;
   root.PrototypeVisuals = {
-    caravanScenery,
+    caravanScenery, riderScenery,
     archiveArt,
     furnishProp,
     hasInteriorFloor,

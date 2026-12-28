@@ -2197,6 +2197,7 @@
           if (c.blocked(u.x, u.y)) Object.assign(u, c.safe(u.x, u.y));
         if (c.s.phase === 'awakening') c.activatePending();
         c.syncTreasuryRecovery(c.zone());
+        c.standDownRiders();
         c.advanceResourceExpeditions();
         c.settleRangerRefund();
         return c;
