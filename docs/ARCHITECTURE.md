@@ -126,6 +126,14 @@ The [visual-parity ledger](PIXI_VISUAL_PARITY_20261031.md) maps original Canvas 
 
 ## World, navigation and authored geography
 
+[Dungeon lifecycle](DECISIONS.md#unified-dungeon-lifecycle) spans 14 interiors. In `engine.js`, `updateGuardianReinforcements` handles all three types. Retreat resets unfinished encounters. Loading a saved fight preserves it. Keep outdoor forts and the roaming Cinder Warlord on field rules.
+
+| Interior | What clears it | What persists |
+| --- | --- | --- |
+| Five main dungeons | Boss defeat | Campaign progress and separate boss-form rules |
+| Four secondary dungeons (Treasuries) | Captain defeat | `treasury.js` restores the captain and garrison together after the return checks. Quests, collected items and crown accounts survive the rematch. |
+| Five mini dungeons | Resolve a local Ringleader wave with no hostile or pending Ringleaders left, or trigger group surrender after either reward pool runs out | Both clears are permanent. `rewards.js` and `save.js` track separate EXP and crown allowances across visits. Codex study stays independent. |
+
 `world.js` and the authored content tables own zones, settlements, dungeon layouts, transport sites and safe migration of saved positions. `fortifications.js` resolves defenses using their actual footprints. `navigation.js` provides shared collision, line of sight, route planning, movement/following and optional bounded crowd measurements. `app.js` can draw a map or accept a destination, but does not create a second saved regional model.
 
 `greenwood.js` owns Vale's authored parcels, final working scenes and spatial reconciliation through the shared world/save lifecycle. Other regional compositions finish through `world.js::clearStreetCorridors`, whose idempotent receipt protects connected roads, roof setbacks and service frontages. Existing IDs and service interaction points remain stable; native NPC refresh retains migrated placements.
