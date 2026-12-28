@@ -6087,12 +6087,15 @@
   const dungeonReinforcement = {
     delay: 18,
     targetFraction: 0.5,
-    engagedLimit: 3,
     minGroup: 2,
     maxGroup: 4,
     bossMinGroup: 1,
     bossMaxGroup: 2,
     spawnDistance: 320,
+    leaderDistance: 180,
+    placementSamples: 12,
+    fallbackGrid: 4,
+    blockedRetry: 0.25,
   };
   const outdoorMiniTrapTuning = {
     vale: dungeonTrapTuning.crypt,
