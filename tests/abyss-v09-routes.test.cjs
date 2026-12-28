@@ -38,6 +38,8 @@ for (const mode of ['normal', 'nightmare']) {
     ["training", {x: 1970, y: 510}],
     ["bridge", {x: 2150, y: 2150}],
     ["launch", {x: 2750, y: 2750}],
+    ["aerie rescue", Campaign.rules.dungeonArchitecture.abyss.interception.release],
+    ["workshop interception", Campaign.rules.dungeonArchitecture.abyss.interception.landing],
     ['Eren', { x: cage.x, y: cage.y }],
     ['Abyss Dragon', { x: dragon.x, y: dragon.y }],
   ];

@@ -9,7 +9,7 @@ g.enter('abyss');
 const z=g.zone();
 const root=plan.world(0,480), mid=plan.world(0,2150);
 const west=plan.world(-700,2150), east=plan.world(480,2150);
-assert.equal(g.zoneSize(),4400);
+assert.equal(g.zoneSize(),5400);
 assert.equal(z.enemies.filter(e=>e.guard).length,26);
 assert.equal(g.traps().length,18);
 for(const p of [...z.enemies,...z.npcs,...z.props,...g.traps()]){
@@ -42,7 +42,7 @@ assert.equal(r.zone().dungeonSpaceVersion,2);
 assert.deepEqual(r.zone().enemies.map(e=>e.id),ids);
 assert.equal(r.zone().enemies[0].hp,0);
 assert.equal(r.zone().enemies[1].hp,12);
-assert.deepEqual([r.hero.x,r.hero.y],[480,480]);
+assert.deepEqual([r.hero.x,r.hero.y],[4720,1800]);
 for(const p of [...r.activeParty(),...r.zone().enemies,...r.zone().props,...r.zone().npcs])
   assert(!r.blocked(p.x,p.y,'abyss',0),p.id);
 Object.assign(r.hero,mid);

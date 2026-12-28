@@ -1,5 +1,7 @@
 # Abyss Bastion · two canyon rims · R2
 
+> Historical R2. The [R3 floor and encounter](ABYSS_LOOKOUT_R3.md) supersede the arrival, academy, rescue location and capture procedure below.
+
 Draft #1070 under #1060. This supersedes the R1 study on the draft branch only. The approved direction draws on [Cloudland Canyon](https://gastateparks.org/CloudlandCanyon) and the ridge launch at [Lookout Mountain Flight Park](https://flylookout.com/). See [air project canon](ABYSS_AIR_SUPERIORITY_CANON.md).
 
 ## Read the floor

@@ -4660,7 +4660,11 @@
       [-755,875],[-576,812],[-522,678],[-390,608],[-320,439],[-208,335],
       [-80,302],[80,317],[165,398],[266,462],[320,622],[510,720],
       [592,842],[830,970],[901,1110],[1070,1234],[1120,1350],
-      [1280,1435],[1355,1665],[1320,1820],[1220,1915],[1170,2140],
+      [1280,1435],[1355,1665],[1320,1820],[1220,1915],
+      // The descending Frontier spur joins only through the sandstone throat.
+      [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
+      [1430,3580],[1300,3350],[1250,2980],[1300,2730],[1190,2440],
+      [1200,2140],[1170,2140],
       [1040,2270],[1010,2430],[877,2590],[898,2760],[817,2920],
       [736,2960],[580,3205],[383,3300],[257,3266],[160,3180],
       [37,3150],[-30,3030],[12,2910],[-118,2860],[-118,2630],
@@ -4731,9 +4735,11 @@
       [-670,2070],[-560,2240],[625,2800],[540,3160],[106,2910],[745,2850],
       [384,3050],[851,2270],[248,2940],[-35,2750]
     ];
-    const space = {version:2,size:4400,exit:world(0,480),boss:world(411,2840),captive:world(-915,2300)};
-    return {space,world,guards,hazards,fixtures,contours,contains,
-      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40,4360,40,4360]}]};
+    const space = {version:2,size:5400,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
+    const interception = { landing:world(-845,2310), release:world(555,2740),
+      threshold:.35, duration:2.8 };
+    return {space,world,guards,hazards,fixtures,contours,contains,interception,
+      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40,5360,40,5360]}]};
   })();
   const dungeonSpace = {
     citadel: {
@@ -4749,7 +4755,7 @@
     crypt: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1180, y: 1210 } },
     archive: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1175, y: 1230 } },
     mine: { version: 1, entry: { x: 120, y: 140 } },
-    abyss: { version: 2, entry: lookout.space.exit, boss: lookout.space.boss },
+    abyss: { version: 3, entry: lookout.space.exit, boss: lookout.space.boss },
     citadel: { version: 2, entry: dungeonSpace.citadel.exit, boss: dungeonSpace.citadel.boss },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
   };

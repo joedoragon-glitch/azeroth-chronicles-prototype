@@ -1274,6 +1274,7 @@
           // remain in the historical zone data without reappearing as loot.
           (n.kind !== 'critical-codex' || !this.s.criticalCodices?.[n.sideCodex]) &&
           (n.kind !== 'keeper' || this.keeperAvailable()) &&
+          (n.id !== 'cage-abyss' || (!this.s.rescued.abyss && this.zone().abyssStage !== 'carry')) &&
           (n.id !== 'cage-archive' || !this.s.rescued.archive) &&
           (n.id !== 'archive-restorer' || this.archiveRestorerAvailable()) &&
           (!n.thornFootprint || n.expires > this.s.time) &&
@@ -6513,6 +6514,7 @@
       if (
         e.type !== 'boss' ||
         this.roamingBoss(e) ||
+        (e.family === 'abyss' && e.form === 'normal' && !this.zone().abyssStage) ||
         this.s.keys[e.family] ||
         this.s.rescued[e.family]
       )
@@ -8594,6 +8596,50 @@
     updateEnemies(dt, beforeEscape = null) {
       return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt, beforeEscape));
     }
+    // Keep actors on legal ground in saves. The renderer interpolates the
+    // airborne pose for the two non-targetable crossings.
+    abyssSceneryOnly(e) {
+      // The saddle, practice roost and second harness are painted as
+      // flight-school equipment. Preserve their ordered legacy prop slots.
+      return e.id === 'decor-2' || e.id === 'decor-7' || e.id === 'decor-12' || this.abyssAirborne(e);
+    }
+    abyssAirborne(e) {
+      if (e?.family !== 'abyss' || e.type !== 'boss' || this.zoneId !== 'abyss') return false;
+      const stage = this.zone().abyssStage;
+      return stage === 'intercept' || stage === 'carry';
+    }
+    abyssInterception(z, e, dt) {
+      if (e.form !== 'normal' || this.peace || this.s.keys.abyss || this.s.rescued.abyss ||
+          e.hp <= 0 || e.neutral || z.abyssStage === 'final') return false;
+      const { interception: spec, space } = R.dungeonArchitecture.abyss;
+      const eren = z.npcs.find(n => n.id === 'cage-abyss');
+      if (!eren) return false;
+      if (!z.abyssStage) {
+        if (e.hpTarget == null && dist(this.hero, eren) > 360) return true;
+        z.abyssStage = 'intercept';
+      } else if (z.abyssStage === 'works') {
+        if (e.hp > Math.ceil(e.maxHp * spec.threshold)) return false;
+        z.abyssStage = 'carry';
+      }
+      if (!this.abyssAirborne(e)) return false;
+      if (!z.abyssElapsed) {
+        Object.assign(e, { aggro:false, returning:false, motion:null, telegraph:null,
+          rangedAim:null, sequence:[], noProgress:0 });
+        delete e.path;
+        this.tacticalDropDustTarget(e, true);
+      }
+      z.abyssElapsed = (z.abyssElapsed || 0) + dt;
+      if (z.abyssElapsed >= spec.duration) {
+        const returning = z.abyssStage === 'carry';
+        const point = returning ? space.boss : spec.landing;
+        Object.assign(e, point, { home:{ ...point } });
+        delete z.abyssElapsed;
+        z.abyssStage = returning ? 'final' : 'works';
+        if (returning) Object.assign(eren, spec.release);
+        else if (dist(this.hero, e) < 600) this.engage(e, true, false);
+      }
+      return true;
+    }
     updateEnemyFrame(dt, beforeEscape) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
@@ -8627,6 +8673,8 @@
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {
+        if (z.id === 'abyss' && e.type === 'boss' && e.family === 'abyss' &&
+            this.abyssInterception(z, e, dt)) continue;
         if (e.hpTarget != null && !e.neutral) {
           // Settle time away on the owning map so kills never pay in another region.
           const elapsed = e.hpRollLeftAt == null ? dt : Math.max(dt, this.s.time - e.hpRollLeftAt);
