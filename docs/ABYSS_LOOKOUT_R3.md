@@ -2,7 +2,7 @@
 
 > [R4](ABYSS_LOOKOUT_R4.md) supersedes the rock cut, northern opening and direct approach to the aerie described below.
 
-Architecture review for draft #1070 under #1060. Supersedes [R2](ABYSS_LOOKOUT_R2.md) on this branch. Pending director review. No publication.
+Architecture review for draft #1070 under #1060. Supersedes [R2](ABYSS_LOOKOUT_R2.md) on this branch. For the accepted layout and deployment see [R4](ABYSS_LOOKOUT_R4.md).
 
 ## Following the sketch
 

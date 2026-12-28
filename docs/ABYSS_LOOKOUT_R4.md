@@ -1,6 +1,6 @@
 # Abyss Bastion · three caves and two elevations
 
-Draft #1070 under #1060. R4 corrects the interpretation of the director's sketch in [R3](ABYSS_LOOKOUT_R3.md). The brown strokes depict rock faces. The green strokes mark forest. Keep all three R2 openings in place.
+#1070 under #1060. R4 corrects the interpretation of the director's sketch in [R3](ABYSS_LOOKOUT_R3.md). The brown strokes depict rock faces. The green strokes mark forest. Keep all three R2 openings in place.
 
 * **0** is the arrival from Ashen Frontier and the only way back outdoors. Follow the wooded slope to the upper road.
 * **2** is the eastern hatchery. Interact at the mouth to descend to **1**, the royal aerie. Interact at 1 to return to 2. These are two ends of the same passage. The game moves the active party within the existing dungeon, preserving summons and combat state. The transition is immediate.
@@ -49,6 +49,6 @@ Serve the checkout on loopback port 8194. Run the [capture script](../scripts/ab
 
 The R8 drawing stays in its original coordinate system. The floor, collision edges, posts, trap centers, decor, passage and rescue points share a 1.2 world scale. The same cached backdrop stretches to match. The square spans 6,480 units and the exit is (5664, 2160). The overview camera compensates for scale only when exporting the survey. Gameplay zoom, character sizes, attack ranges and movement speeds stay fixed.
 
-Dungeon space version 3 preserves both earlier layouts. The published floor still migrates by landmark. Draft version 2 scales the existing positions once, including the workshop boss home and Eren's current position. Restore the old ordered light and decor reference before applying packed changes. Raw and packed R8 samples at entry, workshop and final stage matched after migration and a further reload. The save format remains v5.
+Dungeon space version 3 preserves both earlier layouts. The dev.395 floor migrates by landmark. Draft version 2 scales the existing positions once, including the workshop boss home and Eren's current position. Restore the old ordered light and decor reference before applying packed changes. Raw and packed R8 samples at entry, workshop and final stage matched after migration and a further reload. The save format remains v5.
 
 See [current deployment](ABYSS_BASTION_DUNGEON_DEPTH.md#current-deployment-at-120) for both party sizes and the remaining playtest questions.

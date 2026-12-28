@@ -1,6 +1,6 @@
 # Abyss Bastion dungeon-depth pass
 
-> Draft #1070 replaces the historical six-room floor on this branch. Use the [R4 plan and validation](ABYSS_LOOKOUT_R4.md) for the new layout. The dev.395 baseline below remains the published comparison.
+> #1070 replaces the historical six-room floor. Use the [R4 plan and validation](ABYSS_LOOKOUT_R4.md) for the new layout. The dev.395 baseline below remains the published comparison.
 Abyss Bastion is Ashen Frontier's main dungeon. It is the preparation center for the Dark Lord’s air-superiority project, housing his own purple dragon and personal flying mount. Joel’s 8 October decision supersedes the earlier generic containment interpretation; see `ABYSS_AIR_SUPERIORITY_CANON.md`.
 
 This pass is fully procedural and uses the same data-driven irregular-dungeon architecture/guardian framework already used by the Citadel. It does not introduce sprites.
@@ -19,7 +19,7 @@ Run `node scripts/abyss-pressure.cjs` with the default party and repeat with `--
 
 Normal and Nightmare agreed except where indicated. Both full routes had three live boss summons five seconds after descent. In Normal after advancing, Veyrith had about 95% HP via the bridge versus 52% via the academy. Watch this variation in earned play before adjusting recovery. The earlier isolated full-party camera sample saw only one guard within 400 at the cave. Proximity in that staged scene cannot predict a full pursuit. Bodies and warnings can still overlap at the threshold.
 
-### Dragon hatchlings in draft #1070
+### Dragon hatchlings in #1070
 
 Veyrith remains the only resident dragon. Scramble Order summons three Abyss hatchlings. Early TRUE and Awakened TRUE use the same four TRUE-bound hatchlings and two hatchling Ringleaders. Awakening upgrades an undefeated TRUE encounter after the Dark Lord falls and returns the guardians. An earlier TRUE victory stands. Eggs do not spawn independent monsters. All 26 defender posts stay in place.
 
@@ -36,7 +36,9 @@ Run `node scripts/abyss-summon-pressure.cjs` here and with the same script on 00
 | Nightmare | Early TRUE | 27.95 s | 28.0% HP at 45 s | 132.3% |
 | Nightmare | Awakened TRUE | 25.65 s | 20.9% HP at 45 s | 105.7% |
 
-Targeting all summons first or continually prioritizing Ringleaders left both TRUE encounters above 98% HP at cutoff with the dragons. In an isolated comparison with three minions and one Ringleader at unchanged strength, early TRUE ended at 10.5% / 5.9% and Awakened TRUE fell at 38.30 / 36.75 s (Normal / Nightmare). The smaller group is experimental only. Keep six and standard healing pending earned play. These samples cannot predict survival, burst damage or the effect of player control skills.
+Targeting all summons first or continually prioritizing Ringleaders left both TRUE encounters above 98% HP at cutoff with the dragons. In an isolated comparison with three minions and one Ringleader at unchanged strength, early TRUE ended at 10.5% / 5.9% and Awakened TRUE fell at 38.30 / 36.75 s (Normal / Nightmare). The smaller group is experimental only. On 28 December Joel chose to keep all six and standard hybrid healing for both TRUE encounters. Keep three for Normal. The smaller formation is outside the approved implementation.
+
+Veyrith can receive one single-target support treatment and one area treatment concurrently. Another healer can take over when a treatment ends. Wingman uses the boss budget of 5% maximum HP over five seconds before scaling, with a seven-second cooldown per caster. At standard daytime scaling early TRUE minions provide about 9.7% each and Ringleaders about 11.6%. Formation Recovery supplies 10% over five seconds on a separate eight-second caster cooldown. Hybrid Recovery heals only its caster. The 143.7% figure sums successive treatments across 45 seconds. It does not measure simultaneous stacking. These samples cannot predict survival, burst damage or the effect of player control skills.
 
 ## Deployment baseline
 

@@ -1,7 +1,7 @@
 # Abyss Bastion · Lookout Mountain · architecture study 1
 
 > The [R2 canyon study](ABYSS_LOOKOUT_R2.md) supersedes this prototype. These coordinates and measurements describe the original review only.
-Draft under #1060, based on main 80061678. The owner approved prototyping the concept. Visual acceptance, deployment changes, merge and publication remain open. The [air-superiority canon](ABYSS_AIR_SUPERIORITY_CANON.md) and [combat baseline](ABYSS_BASTION_DUNGEON_DEPTH.md#deployment-baseline) still apply.
+Draft under #1060, based on main 80061678. The owner approved prototyping the concept. The later [accepted layout](ABYSS_LOOKOUT_R4.md) supersedes this review. The [air-superiority canon](ABYSS_AIR_SUPERIORITY_CANON.md) and [combat baseline](ABYSS_BASTION_DUNGEON_DEPTH.md#deployment-baseline) still apply.
 
 [Cloudland Canyon](https://gastateparks.org/CloudlandCanyon) informs the escarpment, sandstone shelters and cascade. [Lookout Mountain Flight Park](https://flylookout.com/) informs the relationship between training space, the valley and a ridge launch. This is a fictional site. The outdoor garrison and civilian landing stay separate.
 
