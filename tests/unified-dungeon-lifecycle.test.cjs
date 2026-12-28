@@ -59,7 +59,11 @@ for (const [i, region] of C.data.regions.entries()) {
     g.updateGuardianReinforcements(1);
     const wave = regular(g);
     assert(wave.length > 0 && wave.length <= Math.min(4, Math.ceil(count / 2)), id);
-    assert(wave.every(e => e.reinforcement && !e.xp && !e.gold));
+    assert(wave.every(e => e.reinforcement));
+    if (g.sideDungeon()) {
+      assert(wave.every(e => e.xp > 0 && e.gold > 0));
+      assert(wave.every(e => g.enemyReward(e).xp === 0 && g.enemyReward(e).gold === 0));
+    } else assert(wave.every(e => !e.xp && !e.gold));
     assert(wave.every(e => roster.some(r => r[1] === e.species)));
     g.enter(region.id);
     g.enter(id);
@@ -236,6 +240,7 @@ for (const [i, room] of C.rules.sideDungeons.entries()) {
   pair(g).forEach(e => kill(g,e));
   g.updateElites(3);
   assert.equal(leaders(g).length, 1);
+  g.zone()[pool.replace('Left', 'Paid')] += g.zone()[pool] - 1;
   g.zone()[pool] = 1;
   const oldGold = g.s.loot.reduce((n,l) => n + l.gold, 0), oldXp = g.hero.xp;
   kill(g, regular(g)[0]);
@@ -296,4 +301,87 @@ for (const [i, room] of C.rules.sideDungeons.entries()) {
   assert.equal(g.s.loot.slice(baseline).reduce((n,l) => n + l.gold, 0), gold - g.zone().sideGoldLeft);
   assert.equal(g.hero.xp - initialXp, xp - g.zone().sideXpLeft);
   console.log('PASS actual repeated entrance payouts stop at first exhausted pool');
+}
+
+// Real replacement pair, then a save with its Ringleader still pending.
+{
+  let g = setup();
+  g.enter('side-vale-cellars');
+  g.hero.level = 3;
+  for (const e of regular(g).slice(0, 5)) kill(g, e, false);
+  g.updateGuardianReinforcements(18);
+  const wave = regular(g).filter(e => e.reinforcement);
+  assert.equal(wave.length, 2);
+  function paidKill(e) {
+    const z = g.zone(), xp = z.sideXpLeft, gold = z.sideGoldLeft;
+    const before = g.hero.xp, bags = g.s.loot.length;
+    const prize = g.enemyReward(e);
+    assert(prize.xp > 0 && prize.gold > 0);
+    kill(g, e);
+    assert.equal(g.hero.xp - before, Math.min(xp, prize.xp));
+    assert.equal(g.s.loot.length, bags + 1);
+    assert.equal(g.s.loot.at(-1).gold, Math.min(gold, prize.gold));
+    assert.equal(z.sideXpLeft, Math.max(0, xp - prize.xp));
+    assert.equal(z.sideGoldLeft, Math.max(0, gold - prize.gold));
+  }
+  wave.forEach(paidKill);
+  const saved = g.snapshot();
+  const id = g.zoneId, z = saved.zones[id];
+  const key = id + ':goblin';
+  const spentXp = z.sideXpPaid, spentGold = z.sideGoldPaid;
+  assert.equal(z.sideXpLeft + spentXp, 63);
+  assert.equal(z.sideGoldLeft + spentGold, 42);
+  // Simulate the earlier PR save with balances only and an unpaid pending wave.
+  delete z.sideXpPaid;
+  delete z.sideGoldPaid;
+  saved.pending[key].base.gold = saved.pending[key].base.xp = 0;
+  const old = C.storageSnapshot(saved);
+  g = C.restore(old, roll);
+  assert.equal(g.zone().sideXpPaid, spentXp);
+  assert.equal(g.zone().sideGoldPaid, spentGold);
+  g.updateElites(3);
+  const elite = leaders(g)[0];
+  assert(elite.reinforcement);
+  assert.equal(elite.xp, g.ringleaderRewards(wave[1]).xp);
+  assert.equal(elite.gold, g.ringleaderRewards(wave[1]).gold);
+  const active = C.storageSnapshot(g.snapshot());
+  paidKill(elite);
+  assert(g.zone().sideCleared);
+  const cleared = C.storageSnapshot(g.snapshot());
+
+  // Simulate an update to each Goblin role without touching pool code.
+  const original = C.prototype.sideResidentRewards;
+  try {
+    C.prototype.sideResidentRewards = function(zoneId, e) {
+      if (e.species !== 'goblin') return original.call(this, zoneId, e);
+      return e.ranged ? { xp: 39, gold: 17 } : { xp: 25, gold: 10 };
+    };
+    for (const snapshot of [old, active]) {
+      let updated = C.restore(snapshot, roll);
+      // Four melee and two ranged. Round each ordinary EXP award down first.
+      const xp = Math.ceil((4 * 12 + 2 * 19) * 1.15) - spentXp;
+      const gold = Math.ceil((4 * 10 + 2 * 17) * 1.15) - spentGold;
+      assert.equal(updated.zone().sideXpLeft, xp);
+      assert.equal(updated.zone().sideGoldLeft, gold);
+      updated.updateElites(3);
+      assert.equal(leaders(updated).length, 1);
+      assert.equal(leaders(updated)[0].gold, (wave[1].ranged ? 17 : 10) * C.rules.balance.rewards.ringleaderMultiplier);
+      updated.enter('vale');
+      updated = reload(updated);
+      updated.enter(id);
+      assert.equal(updated.zone().sideXpLeft, xp);
+      assert.equal(updated.zone().sideGoldLeft, gold);
+      assert(regular(updated).every(e => e.xp === (e.ranged ? 39 : 25)));
+    }
+    assert(C.restore(cleared, roll).zone().sideCleared);
+    C.prototype.sideResidentRewards = () => ({ xp: 2, gold: 1 });
+    const reduced = C.restore(active, roll);
+    assert.equal(reduced.zone().sideXpLeft, 0);
+    assert.equal(reduced.zone().sideGoldLeft, 0);
+    kill(reduced, leaders(reduced)[0]);
+    assert(reduced.zone().sideSpeaker);
+  } finally {
+    C.prototype.sideResidentRewards = original;
+  }
+  console.log('PASS shared wave payouts and repricing pending and active v5 encounters');
 }

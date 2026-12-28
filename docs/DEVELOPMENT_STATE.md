@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.391 -->
-**Current code/build version:** `0.9.1+snapshot.dev.391` — [Unified dungeon lifecycle](DECISIONS.md#unified-dungeon-lifecycle) candidate for #1060. All 14 interiors share reinforcement and retreat rules. Population and blocked-placement tuning remain deferred.
+**Current code/build version:** `0.9.1+snapshot.dev.391` — [Unified dungeon lifecycle](DECISIONS.md#unified-dungeon-lifecycle) candidate for #1060. All 14 interiors share reinforcement and retreat rules. Mini dungeon waves and their Ringleaders draw from the same 115% allowances as residents. Unfinished rooms preserve prior payouts across drop changes. Population and blocked-placement tuning remain deferred.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -117,7 +117,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Source | **dev.391** candidate | #1060 lifecycle pass based on main after #1061. Awaiting owner review. |
 | Build/cache version | **`0.9.1+snapshot.dev.391`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.391** | `tests/unified-dungeon-lifecycle.test.cjs` checks 14 interiors, saved combat, role retention, rematches and isolated Ringleaders. Player acceptance pending. |
+| Candidate automation | **dev.391** | `tests/unified-dungeon-lifecycle.test.cjs` checks 14 interiors, saved combat, role retention, rematches, isolated Ringleaders and saved balances after changing Goblin rewards. Player acceptance pending. |
 | Focused automation | **dev.390** | Twelve integration checks passed on the merged tree, covering respawn, Treasury recovery, surrender, formations, patrols, Hamlet migration, Ringleaders, narration, transport, saves and release guards. Offline site and documentation checks passed. |
 | Last independently read live build marker | **dev.390** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) and the served build information matched `009d632297db5caa13207625910fb3ffa97cfdc7` on 27 December. |
 | GitHub Pages publication | **dev.390** | [Pages run 52194327840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52194327840) completed the offline build and deployment. |

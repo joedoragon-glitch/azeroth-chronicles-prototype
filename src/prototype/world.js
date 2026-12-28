@@ -5131,14 +5131,13 @@
                     level: Math.max(1, i * 3 + (pack % 2) + 1),
                     hp: 65 + i * 105,
                     damage: 7 + i * 8,
-                    gold: this.regionalEnemyRewards(i).gold,
-                    xp: this.regionalEnemyRewards(i).xp,
                   },
                   p,
                 );
               e.pack = side.id + '-pack-' + pack;
               e.sideDungeon = true;
               this.configureEnemy(e, j);
+              Object.assign(e, this.sideResidentRewards(z.id, e));
               z.enemies.push(e);
             }
             this.ordinaryMeleePopulation(z);

@@ -3583,7 +3583,7 @@
     }
 
     freshDungeonDefender(old, home, replacement = false) {
-      const unpaid = replacement || (!old.sideDungeon && (old.deathPaid || old.hp <= 0));
+      const unpaid = !old.sideDungeon && (replacement || old.deathPaid || old.hp <= 0);
       const fresh =
         old.type === 'boss'
           ? this.bossEnemy(this.boss(old.family), old.form, home)

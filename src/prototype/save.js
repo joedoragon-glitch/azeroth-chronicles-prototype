@@ -162,7 +162,7 @@
   reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
   lateTributeVersion marchTributeVersion regionalStreetRollbackVersion regionalWorks exteriorPostsVersion resourceDepositsVersion resourceMiniRetiredVersion
   roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
-  settlementLayoutVersion sideCleared sideGoldLeft sideXpLeft sideSpeaker sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
+  settlementLayoutVersion sideCleared sideGoldLeft sideXpLeft sideGoldPaid sideXpPaid sideSpeaker sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
   strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
   townVisualClearanceVersion travelSafetyVersion treasury treasuryEntryVersion treasuryVersion
   tributeFortPlacementVersion watchhouseInteriorVersion watchhousePondVersion worldLifeVersion`,
@@ -1160,10 +1160,14 @@
             z.npcs.length > 100
           )
             throw Error('Invalid population');
-          if (z.sideGoldLeft !== undefined || z.sideXpLeft !== undefined || z.sideSpeaker !== undefined) {
+          if (z.sideGoldLeft !== undefined || z.sideXpLeft !== undefined || z.sideSpeaker !== undefined ||
+              z.sideXpPaid !== undefined || z.sideGoldPaid !== undefined) {
             if (!R.sideDungeons.some(d => d.id === id) ||
                 !Number.isSafeInteger(z.sideGoldLeft) || z.sideGoldLeft < 0 ||
                 !Number.isSafeInteger(z.sideXpLeft) || z.sideXpLeft < 0 ||
+                ((z.sideXpPaid !== undefined || z.sideGoldPaid !== undefined) &&
+                  (!Number.isSafeInteger(z.sideXpPaid) || z.sideXpPaid < 0 ||
+                   !Number.isSafeInteger(z.sideGoldPaid) || z.sideGoldPaid < 0)) ||
                 (z.sideSpeaker !== undefined && (!z.sideCleared ||
                   (z.sideGoldLeft && z.sideXpLeft) ||
                   !z.enemies.some(e => e.id === z.sideSpeaker && e.surrendered))))
@@ -2155,6 +2159,7 @@
             delete z.sideEntranceVersion;
           c.authoredPlaces(z);
           c.ensureCriticalCodex(z);
+          c.refreshSideRewards(z);
           c.migrateThornPatrol(z);
           c.migrateCinderInspection(z);
           c.clearVeraRepairs(z);
