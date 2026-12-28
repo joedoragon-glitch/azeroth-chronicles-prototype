@@ -1008,7 +1008,7 @@
   }
   const tributeTargets = {
     march: { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] },
-    frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
+    frontier: { 'convoy-tribute': [1880, 2140], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
     crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
   };
   // These four Crown sites are open. The separate fortress-gate quest
@@ -1051,6 +1051,71 @@
       ['field-cindermaw-guard-pair-3', 'entrance', [[2840,1100],[2807,932]]],
     ],
   };
+  // Keep old v5 scenery references reproducible. Move complete formations once,
+  // preserving active fights and each soldier's independent return clock.
+  function arrangeEmberwatch(z, game) {
+    const convoy = z.npcs.find(n => n.id === 'convoy');
+    const stations = [
+      ['frontier-pack-2', [[1680,840],[1740,870],[1810,930],[1750,1000]]],
+      ['frontier-pack-4', [[1870,1370],[1940,1390],[1960,1460],[1880,1490]]],
+      ['frontier-pack-7', [[1710,1740],[1810,1780]]],
+      ['field-warlord-guard-pair-3', [[1590,1060],[1640,1130]]],
+    ];
+    const free = (x,y) => !game.blocked(x,y,z.id,24) &&
+      !z.buildings.some(b => Math.hypot(x-b.x,y-b.y)<(b.r||32)+30);
+    const plots = {
+      'aesthetic-town-115':[145,810],
+      'frontier-layout-roadworks-yard-21':[230,1150],
+      'frontier-layout-emberwatch-livelihood-6':[560,1340],
+      'frontier-layout-roadworks-yard-23':[969,738],
+      'aesthetic-hamlet-8':[150,282],
+      'frontier-poppy-2':[112,630],
+      'aesthetic-nature-45':[950,290],
+      'aesthetic-nature-44':[1110,258],
+      'world-life-civilian-2':[287,938],
+      'aesthetic-town-1':[990,840],
+      'aesthetic-town-5':[923,716],
+      'aesthetic-town-6':[933,1110],
+      'aesthetic-town-4':[750,940],
+      'world-life-civilian-0':[762,700],
+      'world-life-civilian-1':[588,810],
+    };
+    for(const p of z.props){
+      const xy=plots[p.id];
+      if(xy && !p.r && free(...xy)) [p.x,p.y]=xy;
+    }
+    for(const [pack,points] of stations){
+      const group=z.enemies.filter(e=>e.pack===pack && e.type==='mob' && e.form==='normal' &&
+        !e.summon && e.home).sort((a,b)=>game.idOrder(a,b));
+      if(group.length!==points.length || !points.every(pt=>free(...pt)))continue;
+      if(pack==='frontier-pack-2'){
+        if(!convoy || !free(1710,930))continue;
+        Object.assign(convoy,{x:1710,y:930});
+        const cart=z.props.find(p=>p.id==='frontier-layout-roadworks-yard-17');
+        if(cart && !cart.r)Object.assign(cart,{x:1660,y:960});
+      }
+      group.forEach((e,i)=>{
+        const idle=e.hp>0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y)<1;
+        const [x,y]=points[i];
+        e.home={x,y};
+        if(idle){
+          Object.assign(e,e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    const bend=z.roads.find(r=>r[0]?.x===1170 && r[0].y===350 && r.at(-1).y===1625);
+    if(bend)bend.splice(1,bend.length-2,{x:1170,y:1270},{x:1050,y:1390},{x:1050,y:1625});
+    for(const path of z.footpaths || []){
+      const start=path[0];
+      if(start?.x===1170 && start.y===350 && path.at(-1).x===1200)start.x=1200;
+    }
+    const north=z.roads.find(r=>r[0]?.x===155 && r[0].y===350 && r.at(-1).x===1170);
+    if(north)north.push({x:1200,y:350});
+    z.regionalWorks=6;
+  }
   function placeExteriorPosts(z, game) {
     const posts = exteriorPosts[z.id];
     if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
@@ -1175,6 +1240,17 @@
         z.regionalWorks = 5;
       }
     }
+    if(z.id==='frontier' && z.regionalWorks===5 && (game.sceneryReferenceRevision ?? 6)>=6){
+      arrangeEmberwatch(z,game);
+      const tribute=z.nodes.find(n=>n.tributeId==='convoy-tribute');
+      if(tribute && z.lateTributeVersion===1){
+        Object.assign(tribute,game.safe(...tributeTargets.frontier[tribute.tributeId],z.id));
+        for(const u of game.s.party)if(u.order?.id===tribute.id){
+          delete u.order.journey;
+          game.clearGatheringIntent(u);
+        }
+      }
+    }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;
@@ -1184,7 +1260,8 @@
       if (!n.tribute) continue;
       if (n.hidden) n.concealedTribute = true;
       if (!z.regionalWorks || !Object.hasOwn(targets, n.tributeId)) continue;
-      const [x, y] = targets[n.tributeId];
+      const [x, y] = z.id==='frontier' && z.regionalWorks<6 && n.tributeId==='convoy-tribute'
+        ? [1010,650] : targets[n.tributeId];
       Object.assign(n, game.safe(x, y, z.id));
       for (const u of game.s.party) {
         if (u.order?.id !== n.id) continue;

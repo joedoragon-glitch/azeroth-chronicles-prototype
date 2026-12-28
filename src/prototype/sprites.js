@@ -227,6 +227,7 @@
     return true;
   }
   const frontierScenery = new Set(['frontier-patched-house','frontier-workshop','regrowth-birch','regrowth-willow',
+    'dead-tree','burned-log','ash-patch','wagon-wheel','frontier-palisade','patched-fence','barricade','command-tent',
     'pioneer-brush','pioneer-grasses','dry-scrub','battlefield-poppies']);
   function frontierRefuge(e, region) {
     return region === 3 && e?.renderKind === 'npc' && e.kind === 'rest' &&
@@ -234,6 +235,7 @@
   }
   function definitionFor(e, region = 0, rescued = false) {
     if (frontierRefuge(e, region)) return null;
+    if (e?.renderKind === 'prop' && e.structure === 'garden' && !e.furnishingZone) return null;
     if (region === 3 && e?.renderKind === 'prop' &&
         (frontierScenery.has(e.structure) || (!e.structure && e.icon === '🌳'))) return null;
     if (

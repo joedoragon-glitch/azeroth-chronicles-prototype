@@ -22,3 +22,29 @@ for (const id of ['rest','minor']) {
 }
 assert(V.frontierGroundRecoveryAt(528,2762) > .7);
 console.log('PASS Frontier home lights, refuge labels and southwest regrowth');
+
+// Upgrade an actual revision-5 delta while one escort fights and another is down.
+const old = new Campaign('normal','paladin',()=>.73);
+old.sceneryReferenceRevision=5;
+old.enter('frontier');
+const escorts = game => game.zone().enemies.filter(e=>e.pack==='frontier-pack-2');
+const [active,down]=escorts(old);
+Object.assign(active,{aggro:true,hp:30});
+Object.assign(down,{hp:0,respawn:17,deathPaid:true});
+old.zone().nodes[0].amount=41;
+const resumed=Campaign.restore(Campaign.storageSnapshot(old.snapshot()));
+const [fighting,fallen]=escorts(resumed);
+assert.deepEqual([fighting.x,fighting.y,fighting.hp],[fighting.home.x,fighting.home.y,fighting.maxHp]);
+assert.deepEqual([fallen.hp,fallen.respawn,fallen.deathPaid],[0,17,true]);
+assert.equal(resumed.zone().nodes[0].amount,41);
+assert.equal(resumed.zone().regionalWorks,6);
+for(const game of [resumed,g]){
+  const z=game.zone();
+  const units=z.enemies.filter(e=>['frontier-pack-2','frontier-pack-4','frontier-pack-7','field-warlord-guard-pair-3'].includes(e.pack));
+  assert.equal(units.length,12);
+  assert(units.every(e=>e.home.x>1550 && !game.blocked(e.home.x,e.home.y,z.id,24)));
+  const convoy=z.npcs.find(n=>n.id==='convoy');
+  assert.equal(convoy.x,1710);
+  assert(game.route({x:450,y:500},convoy).length);
+}
+console.log('PASS Emberwatch escort, east bank stations, prior save and ordinary encounter reset');

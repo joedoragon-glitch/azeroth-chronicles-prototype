@@ -5011,7 +5011,7 @@
     for (const c of String(e.id || e.structure)) seed = (Math.imul(seed,31)+c.charCodeAt(0))>>>0;
     return seed;
   }
-  const frontierPlants = new Set(['regrowth-birch','regrowth-willow','pioneer-brush',
+  const frontierPlants = new Set(['dead-tree','burned-log','ash-patch','wagon-wheel','patched-fence','barricade','frontier-palisade','regrowth-birch','regrowth-willow','pioneer-brush',
     'pioneer-grasses','dry-scrub','battlefield-poppies']);
   function frontierScene(ctx,e,p) {
     const shop=e.structure==='frontier-workshop', refuge=e.kind==='rest';
@@ -5044,11 +5044,57 @@
       ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);
       ctx.fill();
     }
-    if (home || shop || refuge) {
+    if (kind==='dead-tree' || kind==='burned-log' || kind==='ash-patch') {
+      // Fire scars range from standing snags to coppice and crumbling charcoal.
+      oval('#493e3255',0,1,22,6);
+      if(kind==='dead-tree' && seed%3){
+        const h=38+seed%22;
+        poly('#574437',[-12,3,-5,-7,-3,-h,0,-h+6,4,-h+2,3,-9,10,2,1,0,-3,4]);
+        stroke('#927254',2,-5,-5,-1,-h+9);
+        for(const side of [-1,1]){
+          const y=side<0?-h*.48:-h*.71;
+          stroke(ink,4,0,y,side*13,y-8,side*17,y-18);
+          stroke('#8b6747',1.6,0,y-1,side*12,y-9,side*17,y-18);
+        }
+      }else if(kind==='burned-log' && seed%3){
+        for(let j=0;j<5;j++){
+          const h=5+(seed+j*7)%11;
+          oval(j%2?'#526334':'#687942',j*8-16,-h/2,7,h/2,.13*j);
+          oval('#95a45a',j*8-17,-h+2,5,2,-.15);
+        }
+      }else if(kind==='burned-log'){
+        poly('#513b2c',[-19,-2,13,-13,19,-5,-15,6]);
+        stroke('#292621',3,-12,-1,13,-10);
+        oval('#ad8154',-16,2,5,6,-.6);
+        oval('#654933',-16,2,3,4,-.6);
+      }else {
+        for(let j=0;j<8;j++)oval(j%2?'#66574b':'#433931',j*5-17,(seed+j*7)%9-5,2+j%4,1+j%3,.4*j);
+      }
+      if(kind!=='ash-patch'||seed%2)for(let j=0;j<9;j++){
+        const x=j*4-17;
+        oval(j%2?'#617439':'#91a456',x,-3-(seed+j*5)%6,2,5,(j%3-1)*.75);
+      }
+    }else if(kind==='wagon-wheel'){
+      // Spare leaning against the repair cart.
+      stroke('#533c28',5,-17,2,14,-8);
+      oval(ink,0,-9,11,13);oval('#c09861',0,-9,9,11);oval('#564430',0,-9,7,9);
+      for(let i=0;i<4;i++){
+        const u=8*Math.cos(i*.785),v=10*Math.sin(i*.785);
+        stroke('#d0a16a',1.7,-u,-9-v,u,-9+v);
+      }
+      oval('#aeb1a2',0,-9,3,3);
+    }else if(kind==='patched-fence'||kind==='barricade'||kind==='frontier-palisade'){
+      for(const y of [-4,-11])stroke('#92693e',3,-24,y-8,24,y+8);
+      for(const x of [-23,0,23]){
+        stroke(ink,5,x,x/3,x,x/3-15);
+        stroke('#c49b67',3,x-1,x/3,x-1,x/3-15);
+      }
+    }else if (home || shop || refuge) {
       const hamlet=e.id==='minor'||e.id?.startsWith('settlement-minor'), choice=refuge?2:shop?1:seed%3;
       const siding=(hamlet?['#ae865d','#bb905e','#caab81']:['#e0c699','#bdcfba','#cfab77'])[choice];
       const roof=['#586671','#93513d','#626862'][choice], timber='#664732';
       if (refuge) { const scale=featureScale(e); ctx.scale(scale,scale); }
+      else ctx.scale(home && choice===2 ? 1.34 : 1.2,1.2);
       ctx.translate(0,4);
       // Stone footings, side gable, shaded end wall and a boarded porch.
       poly('#766859',[-41,-6,11,11,42,0,42,-9,-41,-14]);
@@ -5061,7 +5107,9 @@
       // Chimney stands behind the ridge.
       poly('#96715b',[-26,-50,-26,-76,-16,-73,-16,-47]);
       poly('#715244',[-16,-73,-10,-76,-10,-49,-16,-47]);
-      stroke('#473531',4,-27,-76,-16,-73,-9,-76);
+      poly('#815d46',[-28,-75,-16,-71,-8,-75,-8,-80,-28,-80]);
+      poly('#d3ad85',[-28,-80,-20,-84,-8,-80,-16,-76]);
+      poly('#352921',[-24,-80,-20,-82,-12,-80,-16,-78],null);
       for(let i=0;i<3;i++)stroke('#d5af87',1,-24,-71+i*5,-18,-69+i*5);
       poly(roof,[-46,-43,-27,-70,27,-52,10,-24]);
       for(let j=1;j<=5;j++)stroke('#29272977',1,-46+j*3.2,-43-j*4.5,10+j*2.9,-24-j*4.6);
@@ -5079,17 +5127,27 @@
       }
       poly(['#734436','#3b5954','#733c30'][choice],[-22,-6,-22,-26,-10,-22,-10,-2]);
       oval('#f7c477',-13,-12,1.2,1.2);
-      poly('#b78f66',[-41,-10,10,6,-1,11,-52,-6]);
-      poly('#887463',[-31,1,-18,5,-24,9,-37,5]);
-      for(const x of [-48,-25,0])stroke(timber,2.6,x,10+x*.32,x,-17+x*.32);
-      poly(roof,[-42,-34,10,-17,1,-10,-52,-27]);
-      stroke('#d7b787',2,-52,-27,1,-10);
+      const end=home && choice===1 && seed%2===0 ? -5 : 10;
+      poly('#b78f66',[-41,-10,end,end/3+3,end-11,end/3+8,-52,-5]);
+      poly('#887463',[-32,0,-19,4,-25,8,-38,4]);
+
       if(shop){
         poly('#352c29',[-39,-10,7,5,7,-9,-39,-24]);
         for(let j=0;j<3;j++)stroke('#b38456',3,-37,-9-j*3,-10,-1-j*3);
         stroke('#838882',3,-5,-6,3,-4);
         stroke('#c28e56',2,-2,-1,0,-9);
         stroke(timber,3,-25,2,-25,-18);
+      }
+      // Use the same slope for the deck, lintel and every post.
+      for(const x of [-50,-34,end-12]){
+        stroke(ink,4,x,11+x/3,x,-10+x/3);
+        stroke('#d7b787',2,x,11+x/3,x,-10+x/3);
+      }
+      poly(roof,[-42,-34,end,-20+end/3,end-10,-10+(end-10)/3,-52,-10-52/3]);
+      stroke('#edcb90',2,-52,-10-52/3,end-10,-10+(end-10)/3);
+      if(home && choice===2){
+        stroke(timber,3,-17,-1,-2,4);
+        for(let i=-16;i<0;i+=4)stroke(timber,1.6,i,i/3+4,i,i/3+11);
       }
       if(refuge){
         // A roof lantern and lit porch distinguish the two occupied refuges.
@@ -5101,7 +5159,7 @@
         poly('#ffd88d',[-30,-16,-24,-16,-25,-11,-29,-11]);
         stroke(ink,1.5,-31,-16,-27,-19,-23,-16);
         stroke(timber,2,-48,-1,-48,-15);
-      }else if(!hamlet && !shop){
+      }else if(!hamlet && !shop && choice===0){
         // A small attic dormer on the finished town homes.
         poly(siding,[-23,-43,-8,-38,-8,-50,-15,-59,-23,-54]);
         poly('#524c43',[-8,-38,-1,-48,-1,-51,-8,-50]);
@@ -5109,12 +5167,24 @@
         stroke('#ddc599',1.2,-25,-55,-15,-61,-6,-50);
         stroke('#385258',5,-16,-51,-16,-45);
       }
+      if(home && choice===1 && (hamlet || seed%2===0)){
+        // Projecting cross gable over the entry of the narrow porch plan.
+        poly('#81402e',[-38,-42,-23,-65,-9,-70,5,-47,-10,-32]);
+        poly(siding,[-38,-42,-23,-65,-10,-32]);
+        stroke(ink,4,-40,-42,-23,-66,-8,-31);
+        stroke('#f2ce9a',2,-40,-43,-23,-67,-8,-32);
+        stroke(timber,3,-23,-57,-23,-40);
+        stroke(timber,2,-29,-48,-17,-44);
+      }
       if(hamlet)stroke('#ddb782',2.6,36,-6,36,-31);
     } else {
-      const willow=kind==='regrowth-willow', birch=kind==='regrowth-birch';
+      // Preserve the old scene IDs. Dry sites use the oak/hickory crown
+      // even when a previous pass assigned a waterside tree there.
+      const bank=Math.abs(e.x-1450)<225;
+      const willow=bank && kind==='regrowth-willow', birch=bank && kind==='regrowth-birch';
       const green=forest ? frontierGroundRecoveryAt(e.x,e.y) : 0;
-      const cedar=forest && seed%4===0, raw=forest && green<.11;
-      const tree=forest||willow||birch;
+      const cedar=forest && seed%9===0, raw=forest && green<.11;
+      const tree=forest||kind==='regrowth-willow'||kind==='regrowth-birch';
       const colors=raw?['#3f4333','#62633d','#93824b']:willow?['#345244','#577653','#91a961']:
         birch?['#40593a','#76924a','#b8bd61']:cedar?['#243f35','#3b6150','#64825b']:
         seed%2?['#334633','#57743d','#92a751']:['#3b4934','#6b7c40','#a8ab58'];
@@ -5133,10 +5203,10 @@
         }
       };
       if(tree){
-        const k=(.84+(seed%7)*.043)*(raw ? .78 : 1);
+        const k=(1.2+(seed%7)*.04)*(raw ? .91 : 1);
         ctx.scale(k,k);
         ctx.translate(0,8);
-        const bark=birch?'#d6cfac':raw?'#675041':'#856748';
+        const bark=birch?'#ab8058':raw?'#675041':'#856748';
         poly(bark,[-10,3,-4,-5,-3,-49,2,-52,4,-6,10,3,1,0,-2,4,-4,0]);
         stroke('#41382d',1,2,-3,0,-33);
         for(let i=0;!cedar && i<4;i++){
@@ -5146,14 +5216,15 @@
           if(birch)stroke('#605643',1.5,-3,y+7,0,y+7);
         }
         if(cedar){
-          for(let i=0;i<5;i++){
-            const w=22-i*3,y=-20-10*i;
-            poly(colors[0],[-w,y,0,y-26,w,y,5,y-2,0,y+3,-9,y],null);
-            poly(colors[1],[-w,y-1,0,y-26,6,y-6,-5,y-9,-9,y-4],null);
-            stroke(colors[2],1.6,-w+6,y-6,-5,y-15);
+          // Close, tapered sprays distinguish redcedar from the broad hardwood crowns.
+          for(let i=0;i<6;i++){
+            const w=18-i*2.4,y=-20-9*i;
+            tuft((random()-.5)*6,y,w,10);
+            oval(colors[1],-w*.4,y-7,3,9,-.36);
+            oval(colors[1],w*.55,y-5,3,10,.31);
           }
         }else{
-          const w=birch?11:raw?9:16;
+          const w=birch?13:raw?14:18;
           for(let i=0;i<7;i++){
             const x=[-16,14,1,-12,12,0,-2][i]+random()*10-5,
               y=[-34,-37,-39,-49,-52,-59,-65][i]+random()*9;
@@ -5162,16 +5233,24 @@
             tuft(x,y,w-(i%3),w*.74);
           }
         }
+      }else if(kind==='battlefield-poppies'){
+        for(let i=0;i<5;i++){
+          const x=i*9-18, y=(i*7+seed)%8, h=12+(seed+i*5)%11;
+          const a=x+(i%2?3:-3),b=y-h;
+          stroke('#455424',1.6,x,y,x-2,y-h*.55,a,b);
+          for(const d of [-1,1])oval(d>0?'#778d37':'#53682f',x+d*3,y-4,2,6,d*.94);
+          oval('#9b281f',a,b,6,4);
+          oval('#df4026',a-3,b-2,3.6,4,-.55);
+          oval('#ff6940',a+2,b-3,4,3.3,.3);
+          oval('#b9271c',a+1,b+1,4,2.8);
+          oval('#361f24',a,b-1,1.7,1.5);
+        }
       }else{
         ctx.translate(0,5);
         if(kind==='pioneer-brush')for(let j=-1;j<=1;j++)tuft(j*9,-6-(1-Math.abs(j))*5,8,6);
         for(let j=0;j<12;j++){
           const x=j*3-17,h=4+(seed+j*13)%10,y=j%4-2;
           stroke(kind==='dry-scrub'?'#b29761':j%2?'#96a557':'#566735',1.5,x,y,x+(j%5-2)*2,y-h);
-          if(kind==='battlefield-poppies'&&j%3!==1){
-            const a=x+(j%5-2)*2,b=y-h;
-            oval('#862f28',a,b,2.8,2.2);oval('#f75a38',a-1,b-1,2.1,1.6);oval(ink,a,b,.8,.8);
-          }
         }
       }
     }
@@ -22896,6 +22975,7 @@
           );
           break;
         case 'command-tent':
+          if(region===3)ctx.scale(1.2,1.2);
           tent(true);
           craftAt(20, -29, 0.45, () => flag(true));
           break;
@@ -23807,9 +23887,9 @@
           break;
         case 'furrow-plot':
         case 'garden':
-          if ((region === 1||region===2) && kind === 'garden' && !e.furnishingZone) {
+          if (kind === 'garden' && !e.furnishingZone && !e.greenwoodField) {
             ctx.save();
-            const kitchen = e.id === 'aesthetic-hamlet-8';
+            const kitchen = region !== 1 && region !== 2 || e.id === 'aesthetic-hamlet-8';
             const scale = kitchen ? .83 : .86;
             ctx.scale(scale, scale);
             valeCrops(kitchen);
@@ -27421,7 +27501,7 @@
     if (e.greenwoodFacility === 'thorn-rest-bay') return 105;
     if (e.greenwoodFacility?.startsWith('thorn-')) return 80;
     if (e.miningFacility) return 90;
-    if (e.structure === 'frontier-patched-house' || e.structure === 'frontier-workshop') return 80;
+    if (e.structure === 'frontier-patched-house' || e.structure === 'frontier-workshop') return 100;
     if (e.highlandsNature === 'tree') return 110;
     if (e.structure === 'crown-orrery') return 165;
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
