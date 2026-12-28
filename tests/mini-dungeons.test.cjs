@@ -12,14 +12,18 @@ for(const [i,r]of C.data.regions.entries())test(r.id+' keeps one field-boss comp
  assert(z.nodes.length===4&&z.nodes.every(n=>n.tribute&&!n.mini),'tribute is outdoor labor, not mini-dungeon loot');
  const walls=z.props.filter(p=>p.mini===m.id);assert(walls.length>=3,r.id+' field compound has cover');
  const wall=walls[0];assert(c.blocked(wall.x,wall.y));assert(!c.line({x:wall.x-60,y:wall.y},{x:wall.x+60,y:wall.y}));
- const guards=z.enemies.filter(e=>e.mini===m.id);assert(guards.length>=3,r.id+' field compound has guardians');
+ const guards=z.enemies.filter(e=>e.mini===m.id);assert.equal(guards.length,[4,2,6,8,6][i],r.id+' guardians still assigned to the compound');
  guards.forEach(e=>{assert(e.guard);assert.equal(e.gold,Math.max(1,Math.floor((r.gold_range[0]+r.gold_range[1])/2*.35)));assert.equal(e.xp,r.guard_xp);assert(c.route(c.hero,e.home).length,r.id+' guardian route '+e.id);});
  const marker=z.npcs.find(n=>n.mini===m.id&&n.kind==='mini');assert(marker&&c.route(c.hero,marker).length);assert(c.miniStatus(m.id).includes('guardians'));
  const strongholds=(C.rules.creatureStrongholds||[]).filter(s=>s.region===r.id);assert(strongholds.length>=1,r.id+' has ordinary-monster territorial strongholds');
 });
 
 test('Outside Greenwood, field compound guardians and the captive remain part of the regional specialist quest',()=>{
- for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
+ for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;
+ const detached=z.enemies.filter(e=>e.guard&&!e.mini&&e.pack);
+ assert(detached.length && detached.every(e=>e.hp>0));
+ for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);
+ assert(m.cleared && detached.every(e=>e.hp>0),'exterior duty does not block the compound');assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Pending field-compound ringleaders prevent clear and retain mini identity with reduced rewards',()=>{

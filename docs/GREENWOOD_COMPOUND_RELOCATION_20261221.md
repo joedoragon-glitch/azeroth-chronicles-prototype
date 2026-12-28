@@ -2,6 +2,8 @@
 
 Published through #978 in dev.335 after #968. The owner approved the fourth native renderer garden pass and both exchanged compounds, then explicitly united the old Orchard Den Stockade encounter with Scornfang's Treasury.
 
+In #1055 the four exterior skeletons use two melee and two ranged posts. The original distribution below records dev.335. The interior encounter is unchanged.
+
 * West stockade: original perimeter/gate, moved Treasury and yard props, four skeleton guardians (one melee, three ranged) from the obsolete encounter. The gate identifies the courtyard; the separate Treasury door leads to the unchanged existing interior. One-time exterior guard clearance (including pending guardians) is required before the first raid. Historic `field-thorn` identity is retained solely for v4 compatibility; its new type and name identify the Treasury, independent of Thornfang. Already earned Treasury progress is grandfathered; already cleared defenders are not revived.
 * East: expanded former Treasury perimeter, camp gate, tents, props, four Goblins, tribute source (180 crowns at relocation, 200 in #1014) and defensive traps. Outside camping gear stays west. No new tribute or monster slots.
 * Winter estate: former watch wall and its old decoration replaced by a walled garden with four formal rooms, a continuous winding native plant border, secondary walks, two ornamental open gates, carriage approach and a loop around the existing Forest Crypt residence. Supply depot and work yard remain; the six former watch defenders and two existing depot defenders remain. Native procedural assets use seeded details and the shared Canvas/Pixi art path. Both defensive traps follow the perimeter. Scene-5 identity retained.

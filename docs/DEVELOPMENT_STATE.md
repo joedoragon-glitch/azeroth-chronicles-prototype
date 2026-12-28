@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.386 -->
-**Current code/build version:** `0.9.1+snapshot.dev.386` — Discreet quest step and journal-only stories (candidate).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.390 -->
+**Current code/build version:** `0.9.1+snapshot.dev.390` — [Frontier relocation](ASHEN_FRONTIER_OCCUPATION_LAYOUT.md#burned-hamlet) moves Burned Hamlet southwest, consolidates two posts into the river watchtower and moves the dragon stop and Crown return 140 units north. [Exterior defenses](MONSTER_FORTS_TERRITORIAL_AUDIT.md#exterior-defenses--dev389-candidate) redistribute 25 residents across ten intact groups on top of dev.388 patrol homes, dev.387 formations and dev.386 respawns. The two Watchhouse Mirelings follow the relocated door. Landmark counts exclude compound guards and the northern Ash Beast patrol. [Field formations](DECISIONS.md#field-formations--december-27-2026) mix 22 groups and unite eight four-defender garrisons. All 240 field slots remain across 77 packs. Military assignments precede ordinary scaling, with a correction for saved troops that received both role multipliers. [Ordinary returns](DECISIONS.md#ordinary-monster-returns--december-27-2026) use independent 60-second timers, randomized positions and 350-unit hero clearance. The Cinder Warlord now uses only Treasury recovery. All five captains require 120 simulation seconds and at least 500 units of hero clearance.
+
+**Field release · 27 December 2026.** The owner authorized one combined publication of #1053, #1055, #1056, #1058 and #1059. The original #1053 version label overlapped #1057. Use dev.390 for the integrated build. Track field density and encounter feel in #1054. Dungeon population, reinforcement timing and other interior changes remain separate. The legacy world-aesthetic suite has 15 failing cases on both #1058 and #1059.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -111,11 +113,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.386** | One current step below the hero panel. Stories stay in the journal. |
-| Build/cache version | **`0.9.1+snapshot.dev.386`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.386** | Local Chromium checks of EN/ES tutorial prompts and tracked progress on phone and desktop layouts. Device acceptance pending. |
+| Source | **dev.390** | Combined field update on top of #1057. Quest guidance and journal-only stories retained. |
+| Build/cache version | **`0.9.1+snapshot.dev.390`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.390** | Focused respawn, field roster, migration, transport and recovery checks. Physical-device acceptance remains open. |
 | Last independently read live build marker | **dev.385** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) returned `ce8ba2c59360e957f9123500301a7129987173fe` on 27 December. |
-| GitHub Pages publication | **dev.385** | [Pages run 52148955682](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52148955682) completed the offline build and deployment. |
+| GitHub Pages publication | **dev.386** | [Pages run 52192323632](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52192323632) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

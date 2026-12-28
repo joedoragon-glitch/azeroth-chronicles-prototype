@@ -36,7 +36,11 @@ Emberwatch remains the main surviving settlement. Its new livelihood layer mixes
 
 ### Burned Hamlet
 
-Burned Hamlet is explicitly neither healthy nor abandoned. Its procedural layer mixes ash and burned remains with tools, wood, carts, food preparation and stored supplies. Existing patched Frontier houses remain the main architecture, while the new props make the history legible: people are living and rebuilding inside the damage rather than after it has disappeared.
+**Frontier revision 5, December 27.** Burned Hamlet now serves the southwest convoy crossroads. The doorway at (528, 2762) joins the patched houses and grain silo. Recovery and defeat return use the road at (425, 2760). The eastern approach remains contested by four orcs. Earlier district names on the recovery props describe their authoring history. They do not locate the active refuge.
+
+The convoy watchpost is retired. The river watchpost at (1060, 1090) has a stone guardroom and a timber lookout in the nearby workshops’ palette. It stays decorative and leaves the Cinder Warlord, his guards and the road accessible. The rider stands at (3100, 360). Both returns from Dark Crown land at (3195, 385). The incoming Ironroot caravan, Greenwood and the Marches ferry retain their positions.
+
+Older v5 exports expand against the original ordered props and roads. The final layout updates the town placement used on NPC refresh and the saved minor refuge without teleporting the hero. Keep the original generation coordinates separate from the active port used for map guidance and discovery. See `tests/frontier-hamlet.test.cjs`.
 
 ## Occupation corridor
 
@@ -48,7 +52,7 @@ The Frontier road network now has its own version and reaches five dedicated fun
 4. checkpoint logistics supporting the Ashen Warlord;
 5. the controlled approach to Abyss Bastion.
 
-Existing routes to Burned Hamlet, the field-boss checkpoint, Abyss Bastion and the dragon roost remain intact. The Ruined Shrine, convoy and Orc bivouac are also connected into the practical road network instead of reading as isolated map decorations.
+Burned Hamlet uses the existing southwest road. The roost spur extends north from its old endpoint. The field-boss checkpoint and Abyss Bastion routes remain intact. The Ruined Shrine, convoy and Orc bivouac are also connected into the practical road network instead of reading as isolated map decorations.
 
 ## Hierarchy
 

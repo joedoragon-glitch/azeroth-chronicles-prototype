@@ -18,6 +18,7 @@ function defeat(g, e) {
   e.hp = 1;
   g.s.mercyTime = 0;
   assert(g.damage(e, 10000, 'hero', { piercing: true }));
+  g.rollHp(e, 5.1, true);
   assert.equal(e.hp, 0);
   assert(e.deathPaid);
   g.syncTreasuryRecovery(g.zone());
@@ -54,7 +55,6 @@ for (const mode of ['normal', 'nightmare'])
       assert.match(g.messages.at(-1), /Defeat/);
     }
     const deathPoint = { x: captain.x, y: captain.y };
-    const originalSupplies = JSON.stringify(g.s.discovered);
     assert.equal(g.treasuryLostCrowns(site.region), 60);
     defeat(g, captain);
     if (site.region === 'frontier') {
@@ -69,7 +69,19 @@ for (const mode of ['normal', 'nightmare'])
     assert(g.notices.some((n) => n.text === captain.name + ' defeated · 60 crowns recoverable'));
     assert.equal(g.treasuryLostCrowns(site.region), 60, 'victory alone never resets balance');
     // Leaving and reloading after victory must preserve collection permission and money.
-    g = C.restore(g.snapshot(), () => 0.73);
+    const saved = g.snapshot();
+    if (site.region === 'frontier') {
+      const field = saved.zones.frontier;
+      field.enemies.find(e => e.fieldCaptain).pack = 'frontier-overseer';
+      field.packTimers['frontier-overseer'] = 59;
+    }
+    g = C.restore(saved, () => 0.73);
+    if (site.region === 'frontier') {
+      Object.assign(g.hero, g.safe(100, 100));
+      g.updatePacks(61);
+      assert.equal(g.treasuryCaptain(g.zone(), site).hp, 0);
+      assert.equal(g.zone().packTimers['frontier-overseer'], undefined);
+    }
     g.enter(site.region);
     g.enter(site.zone);
     const cache2 = g.zone().npcs.find((n) => n.treasuryRecovery);
@@ -80,6 +92,7 @@ for (const mode of ['normal', 'nightmare'])
         'dropped position survives reload and reentry',
       );
     Object.assign(g.hero, cache2);
+    const originalSupplies = JSON.stringify(g.s.discovered);
     const purse = g.hero.gold;
     assert(g.interact(cache2));
     assert.equal(g.hero.gold, purse + 60);
@@ -99,14 +112,31 @@ for (const mode of ['normal', 'nightmare'])
     assert(state.respawnAt > 0);
     // The new garrison does not appear on top of the recovering player.
     const cap = g.treasuryCaptain(g.zone(), site);
-    Object.assign(g.hero, cap.home);
-    g.s.time = state.respawnAt + 1;
-    g.syncTreasuryRecovery(g.zone());
-    assert.equal(g.treasuryCaptain(g.zone(), site).hp, 0);
-    for (const e of g.zone().enemies) e.aggro = false;
-    Object.assign(g.hero, g.safe(100, 100));
-    g.s.time += 1;
-    g.syncTreasuryRecovery(g.zone());
+    const room = g.zone();
+    const attempt = g.respawnTreasuryDefenders;
+    let attempts = 0;
+    g.respawnTreasuryDefenders = function (...args) {
+      attempts++;
+      return attempt.apply(this, args);
+    };
+    assert.equal(state.respawnAt - g.s.time, 120);
+    Object.assign(g.hero, { x: cap.home.x + 499, y: cap.home.y });
+    for (let frame = 0; frame < 120 * 60; frame++) {
+      g.s.time = state.respawnAt - 120 + frame / 60;
+      g.syncTreasuryRecovery(room);
+    }
+    assert.equal(attempts, 0);
+    for (let frame = 0; frame < 3 * 60; frame++) {
+      g.s.time = state.respawnAt + frame / 60;
+      g.syncTreasuryRecovery(room);
+    }
+    assert.equal(attempts, 3);
+    assert.equal(g.treasuryCaptain(room, site).hp, 0);
+    for (const e of room.enemies) e.aggro = false;
+    g.hero.x = cap.home.x + 500;
+    g.s.time = state.respawnAt + 3;
+    g.syncTreasuryRecovery(room);
+    assert.equal(attempts, 4);
     const returned = g.treasuryCaptain(g.zone(), site);
     assert(returned.hp > 0, 'captain returns for another recovery cycle');
     assert.equal(returned.id, cap.id);
@@ -251,6 +281,7 @@ for (const context of require('./helpers/specialist-night-context.cjs').contexts
   Object.assign(g.hero, g.safe(captain.x + 40, captain.y), { hp: 1e6, maxHp: 1e6, immune: 1e6 });
   g.hero.cd.fill(60);
   assert(g.damage(captain, 1e8, 'hero', { piercing: true }));
+  g.rollHp(captain, 5.1, true);
   const savedAfterKill = g.snapshot();
   const assertPopulation = (game) => {
     const roster = game.zone().enemies;

@@ -222,6 +222,7 @@
         if (
           cached &&
           cached.until > this.s.time &&
+          cached.peace === this.peace &&
           cached.crowns === state.crowns &&
           cached.unlocked === state.unlocked &&
           cached.respawnAt === state.respawnAt &&
@@ -243,7 +244,8 @@
             state.unlocked = true;
             state.respawnAt = this.s.time + R.treasuryRecovery.respawnSeconds;
           }
-          this.respawnTreasuryDefenders(z, site, captain, state);
+          if (state.respawnAt && this.s.time >= state.respawnAt)
+            this.respawnTreasuryDefenders(z, site, captain, state);
         }
         const id = 'seized-crowns-' + site.region;
         let cache = z.npcs.find((n) => n.id === id);
@@ -267,8 +269,16 @@
           };
           z.npcs.push(cache);
         }
+        // NPC snapshots omit the region. Recover it from this site before collection.
+        if (cache) cache.region = site.region;
         if (cache) cache.name = 'Seized crowns · ' + state.crowns + ' to recover';
-        frames.set(z, { until: this.s.time + 0.25, ...state, enemies: z.enemies });
+        // Sleep until the saved deadline. Blocked returns retry once per
+        // simulation second. Changes to the cache or roster still invalidate.
+        const waiting = !this.peace && captain?.hp <= 0 && state.respawnAt;
+        const until = waiting
+          ? (state.respawnAt > this.s.time ? state.respawnAt : this.s.time + 1)
+          : this.s.time + 0.25;
+        frames.set(z, { until, peace: this.peace, ...state, enemies: z.enemies });
       }
       collectTreasuryRecovery(npc) {
         const site = this.treasuryRecoverySite(),

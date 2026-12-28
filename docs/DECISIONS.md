@@ -1,5 +1,27 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Field formations · December 27, 2026
+
+[Field population #1054](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1054) keeps 240 ordinary and guardian slots. The original 22 multi-member ranged groups receive melee support. Eight four-defender strongholds now each share one pack, bringing the field total from 85 to 77. All four defenders respond to a pack alert. The former lone posts keep their assigned roles and locations. On load, legacy timers stay with the original defenders and individual clocks take priority. Returns remain independent. Ringleader rules and dungeon defenders stay unchanged.
+
+Keep the exterior skeletons at Scornfang’s Treasury, the reed beasts in the Marches and the ogres in Ironroot. Each affected beast or ogre pair retains one hybrid. Raiders always use bows. Orcs screen the Warlord's archers and the Drill Redoubt. Crown patrols repeat practical formations with specialist assignments such as an ogre near overlapping Frontier bow fire and a goblin on the Dark Crown front line. Named formations take precedence over distance-based military assignments.
+
+Seven standard Crown marksmen rotate out one for one. Two mounted archers join Frontier patrol 11. Orc marksmen support Cindermaw, a shield marksman joins the barracks, and Ogre and Goblin marksmen join capital patrols 9 and 11 respectively. Keep each field post's reward and role. The existing Ironroot riders remain in place.
+
+Assign military roles before ordinary stat scaling. Each ordinary soldier receives one regional multiplier for its current role. Existing saves reverse obsolete multipliers in the opposite order to their original application, preserving relative wounds, rolling HP targets and pending returns. Ironroot mounted archers have 330 base HP and 25 damage. Dark Crown ordinary shield guards have 1,067 base HP and 70 damage. Hybrid stance switching and guardian scaling remain independent.
+
+## Ordinary monster returns · December 27, 2026
+
+Each defeated native ordinary pack member gets its own 60 seconds of active zone simulation. Survivors can keep fighting while defeated packmates return. Returning monsters use normal targeting and detection. A blocked monster retries every 0.25 simulation seconds without resetting its full cooldown.
+
+Each return samples up to 12 positions within 150 units of the original home, on clear ground reachable from that home. The hero must be at least 350 units from the chosen position. Companions and pets do not count toward that distance. The separate white-flag protection still keeps surrendered actors neutral within 750 units of the hero or active living party. They display a filled white flag in both renderers.
+
+The existing save timer dictionary now tracks individual enemy IDs. A pending legacy pack timer transfers its elapsed time to each defeated member. Home, identity, population, EXP and crown rules stay intact. This applies to ordinary packs in fields, forts and side interiors. Main dungeon reinforcements, captains, bosses, generated Ringleaders and summons retain separate rules.
+
+## Treasury captain returns · December 27, 2026
+
+Joel reduced the hero exclusion radius from 700 to 500 units for all five Treasury captains to discourage camping without blocking returns from farther away. The Cinder Warlord follows the same 120-second Treasury rule, with no independent pack return. The Lifebuilder still surrenders permanently. See [Treasury recovery](TREASURY_DEATH_RECOVERY_DEV128.md).
+
 ## Find a design decision
 
 [Current Ranger playtest](#ranger-playtest) · [December combat amendments](#december-amendments) · [Onboarding corrections](NPE_ONBOARDING_20261214.md)
@@ -636,6 +658,8 @@ Spatial arrangement must be audited before major asset finalization. Prefer movi
 These historical criteria apply when evaluating a separately scoped layout change. They do not reopen the completed oversized review or authorize a map expansion.
 
 #### Territorial Monster Forts · 9 October 2026
+
+For current pack membership and independent returns see [Field formations](#field-formations--december-27-2026) and [Ordinary monster returns](#ordinary-monster-returns--december-27-2026). The placement work below records the October decision.
 
 Joel confirms Monster Forts are defended **ordinary-monster territorial homes**, not capturable forts, additional bosses, tribute strongholds, or player Barracks. Preserve native garrison populations, ordinary rewards and respawns, road/transport access and v4 saves; audit existing strongholds instead of introducing conquest systems. The Wolf hunting ground and Ash-beast roost require local placement correction to keep their established residents and navigable defenses together. See [MONSTER_FORTS_TERRITORIAL_AUDIT.md](MONSTER_FORTS_TERRITORIAL_AUDIT.md).
 

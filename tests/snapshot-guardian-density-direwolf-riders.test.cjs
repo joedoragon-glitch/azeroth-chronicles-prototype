@@ -50,7 +50,7 @@ for (const [id, expected, riders] of targets) {
     assert(game.route(game.hero, point).length > 0,
       id + ' old Treasury cache is still reachable');
 
-  // Emulate an older v4 room with only four guard IDs and one killed sentry.
+  // Emulate an older room layout with only four guard IDs and one killed sentry.
   const original = posts.slice(0, 4),
     dead = original[0],
     save = game.snapshot();
@@ -63,7 +63,7 @@ for (const [id, expected, riders] of targets) {
   const reloaded = Campaign.restore(save);
   reloaded.enter(id);
   const after = reloaded.zone().enemies.filter((e) => e.roomGuard);
-  assert.equal(after.length, expected, id + ' adds missing slots to existing v4 room');
+  assert.equal(after.length, expected, id + ' adds missing slots to existing room');
   assert(after.some((e) => e.id === dead.id && e.hp === 0),
     id + ' never revives a previously defeated guardian');
   assert(original.every((e) => after.some((f) => f.id === e.id)),
@@ -135,6 +135,7 @@ for (const ranged of [false, true]) {
   { x: 80, y: 100 }, 2);
   assert(fills >= 18 && strokes >= 18, 'armored ' + (ranged ? 'archer' : 'lancer') +
     ' has actual detailed human/direwolf drawing');
-  assert(Visuals.height({ mountedCrownRider: true, type: 'mob' }) === 99);
+  assert.equal(Visuals.height({ mountedCrownRider: true, type: 'mob', ranged }), 118 * 0.8,
+    'mounted health plate follows the approved 80% rider scale');
 }
 console.log('PASS four proportionate Treasuries, legacy no-revive, main Mine riders, roles, dash, mixed camps and art');
