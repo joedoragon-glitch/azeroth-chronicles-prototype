@@ -49,7 +49,7 @@ test('Outdoor mini traps belong only to the field compound and stop after it is 
 });
 
 test('Side interiors replace failed resource-mini locations without becoming boss or gathering dungeons',()=>{
- const expected={vale:'Old Orchard Cellars',march:'Drowned Watchhouse',highlands:'Old Signal Keep',frontier:'Ruined Shrine',crown:'Ruined Foundry'};
+ const expected={vale:'Old Orchard Cellars',march:'Drowned Watchhouse',highlands:'Old Signal Keep',frontier:'Ruined Shrine',crown:'The Crown Foundry'};
  for(const [region,name]of Object.entries(expected)){const c=fresh();c.enter(region);const cfg=C.rules.sideDungeons.find(s=>s.region===region),entrance=c.zone().npcs.find(n=>n.family===cfg.id);assert(cfg&&entrance&&entrance.name===name);Object.assign(c.hero,entrance);assert(c.interact(entrance));assert.equal(c.zoneId,cfg.id);assert.equal(c.zone().nodes.length,0);assert(!c.zone().enemies.some(e=>e.type==='boss'));assert(!c.zone().npcs.some(n=>n.kind==='cage'));assert(c.zone().enemies.every(e=>e.species===cfg.species));assert(c.traps().length>=3);}
 });
 

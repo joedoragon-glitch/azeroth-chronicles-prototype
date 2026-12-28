@@ -1372,6 +1372,11 @@
               return true;
           }
         } else if (side) {
+          if (side.masonry) {
+            const d = 15 + radius;
+            for (const [a,b,u,v] of side.masonry)
+              if (x > a-d && x < u+d && y > b-d && y < v+d) return true;
+          }
         } else {
           const {
             bounds: [, , c, e],

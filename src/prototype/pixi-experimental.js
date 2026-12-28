@@ -990,7 +990,9 @@
       const minX = -size * 0.76 * zoom - gutter,
         minY = -gutter,
         columns = Math.ceil((size * 1.52 * zoom + 2 * gutter) / REGION_TILE),
-        rows = Math.ceil((size * 0.54 * zoom + 2 * gutter) / REGION_TILE);
+        // The cutaway ends at the near parapet. Do not cache an empty
+        // bottom row that can echo the preceding tile on WebGL.
+        rows = Math.ceil((size * 0.54 * zoom + (zoneId === "side-crown-foundry" ? 1 : 2) * gutter) / REGION_TILE);
       progress?.('started', { completed: 0, total: columns * rows });
       const tiles = new Map(),
         viewportTile = { width: REGION_TILE, height: REGION_TILE };

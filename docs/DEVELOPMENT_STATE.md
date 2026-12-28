@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.396 -->
-**Current code/build version:** `0.9.1+snapshot.dev.396` — [Abyss Bastion #1070](ABYSS_BASTION_DUNGEON_DEPTH.md#current-deployment-at-120) adds two elevations, the interception and dragon hatchlings.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.398 -->
+**Current code/build version:** `0.9.1+snapshot.dev.398` — [The Crown Foundry](DEFENDER_SPACE_DEV129.md#the-crown-foundry) · #1071. The expanded works keep one freight gate, 14 guards and the original save identity.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -15,7 +15,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.396` — [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.397` — [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0`. Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -119,12 +119,12 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.396** | #1070 implements the Abyss Bastion deployment under #1060. |
-| Build/cache version | **`0.9.1+snapshot.dev.396`** | Dungeon space revision 3 migrates earlier layouts without a reset. |
+| Source | **dev.398** | #1071 rebuilds the Crown Foundry on top of the dev.397 inspection escort. |
+| Build/cache version | **`0.9.1+snapshot.dev.398`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.396** | Lookout, routing, interception, summons, hybrid support, healing art and enemy audio passed. The separate aviation suite still expects immediate death on a rolling hit on both the baseline and candidate. |
-| Last independently read live build marker | **dev.396** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=124689f3) returned `124689f39f94ea4b910705a745da25024b080d0d` on 28 December. |
-| GitHub Pages publication | **dev.396** | [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) completed the offline build and deployment. |
+| Focused automation | **dev.398** | Foundry routes, collision, save migration, mixed posts, reinforcement and re-entry checks. Earned progression and device acceptance remain open. |
+| Last independently read live build marker | **dev.397** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=4bcf58d0) returned `4bcf58d0245ad55819571a858fd1e4e10131a2fd` on 28 December. |
+| GitHub Pages publication | **dev.397** | [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -233,4 +233,5 @@ For each newly published build, add one chronological line with all material cha
 - **27 December 2026 · dev.392** — #1062 unified the 14 interior encounters and added persistent mini dungeon reward pools. #1063 added direct quest acceptance and inline feedback. [Pages run 52209481506](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52209481506) deployed `87cc2f9e`. Live metadata, service worker, engine, menus, rewards and save scripts matched the release package.
 - **28 December 2026 · dev.394** — #1066 reorganized Citadel of Ashes defenses while retaining 32 guards. [Pages run 52231042471](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52231042471) deployed `8a0ecb1d`.
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
+- **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. Pages run 52340878558 deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.

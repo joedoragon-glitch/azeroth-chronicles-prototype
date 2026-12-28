@@ -1409,6 +1409,7 @@
         : '';
     }
     function labelHeight(e) {
+      if (e.family === 'side-crown-foundry' && e.kind === 'dungeon') return 170;
       // This long, pitched granary fills the upper native phone viewport.
       // Place its name *on* the roof instead of pushing the label offscreen
       // above the building. Canvas and Pixi use the same projected anchor.

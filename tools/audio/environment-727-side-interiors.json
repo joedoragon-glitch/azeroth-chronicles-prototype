@@ -195,7 +195,7 @@
     },
     {
       "id": "studio-ruined-foundry-727",
-      "zone": "Ruined Foundry — active Crown repair forge, repair benches, kitchen and bunks",
+      "zone": "The Crown Foundry — active Crown repair forge, repair benches, kitchen and bunks",
       "sceneId": "side-crown-foundry",
       "referenceBed": "env-mine",
       "mainSource": "interior-open-field-wind",

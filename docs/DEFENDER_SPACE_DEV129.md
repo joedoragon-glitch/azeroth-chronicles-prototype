@@ -38,17 +38,18 @@ The dev.129 coordinates above describe that release. For the five main dungeons,
 
 This changes staging only. Manual attacks, perception, formation alerts, pursuit, forts and trap behavior remain active. There is no immunity or ceasefire. Loading an ongoing v5 encounter does not run entry staging. The next entrance applies the revised posts. The original v4 Mage save was used only to reproduce the report on the historical draft. Unsettled rolling HP is left alone. Keep `tests/arrival-posts.test.cjs` and `tests/defender-space.test.cjs` together when checking future layout edits. The first includes the app's automatic attack probe, which a bare engine tick omits.
 
-## Ruined Foundry · Crown deployment under #1060
+## The Crown Foundry
 
-The 14 existing residents retain their IDs, positions, pack memberships and side-room rewards. Each of the four trios and the pair mixes melee and ranged soldiers. Seven serve in melee and seven are marksmen with Crown Triage. The same capital equipment, ancestral maneuvers and role scaling apply here. Melee soldiers have higher base HP and damage (1,067 and 70 versus 752 and 53). Earlier compressed saves expand the original ranged template before assigning roles. New relief waves borrow the assigned profiles. The refill target remains seven.
+28 December 2026 · #1071 · #1060 · dev.398 on dev.397. The Crown Foundry / La Fundición de la Corona supersedes the November title and the 1,100-unit envelope. Keep the original side-crown-foundry ID. The regional reference is the volcanic terrain of Craters of the Moon and Newberry. The [casting shed at Saugus Iron Works](https://www.nps.gov/places/casting-shed.htm) informed the furnace mouth and paired runners. No new workers, resource, water supply or crafting system.
 
-Run `node scripts/foundry-pressure.cjs` on the candidate and copy that script to dev.396 for comparison. Start a level-14 Ranger with two or six companions at the exit. Use immunity, automatic attacks, fixed random 0.73 and 50 ms steps for ten seconds per walk. Each cell below compares the old and new peaks with six companions on Normal. Shooters count distinct soldiers releasing projectiles in a sliding one-second window. Close counts alerted soldiers within 120 units of the hero.
+1. Architecture. The four-stack gate remains at (1850,2700). The adjacent orrery moves clear of the facade. At 1,600 units the divided floor has distinct receiving, hot work, finishing, guard, armory and living areas. The two freight lanes return to one door. The floor artist and movement and projectile checks share masonry spans.
+2. Essential fittings. Five stationary machines have physical footprints. Seven historical pillar IDs support the floor. The three bunks and mess occupy separate chambers. Four trap indices retain their kinds. The armorer's manual is beside the bench at (835,1230). Earlier ordered v5 references expand before migration. Version 2 restores authored positions once and keeps combat, reward, surrender and Codex state.
+3. Deployment. Four trios and a pair cover intake, heat, stock, guard duty and inspection. Seven melee and seven ranged residents retain Crown Triage coverage, role scaling and the original relief rules. Keep #1072's inspection escort separate.
 
-| Destination | Alerted | Shooters | Close | Successful support casts over 10 s |
-| --- | ---: | ---: | ---: | ---: |
-| Exit | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
-| Central gap | 14 → 13 | 12 → 4 | 0 → 6 | 1 → 3 |
-| Armorer's manual | 14 → 14 | 12 → 7 | 4 → 5 | 3 → 4 |
-| West | 12 → 12 | 9 → 4 | 3 → 5 | 2 → 2 |
+### Second pass
 
-On Nightmare the manual peaked at six shooters after conversion. With two companions the manual still alerted all 14 in both modes, with 12 → 6 shooters and 4 → 7 close. No deaths or new waves occurred on these walks. Fewer simultaneous shots do not guarantee fewer heals or a clearer melee. Reassess the approach to the manual before changing population or geometry. The separate outdoor Cindermaw posts retain their current assignments.
+Both modes passed crown-foundry and foundry-formation. Check all doors, fixtures, trap sites, posts, book, exit, repeat saves and relief. The first working layout left a near-tangent route past a stock bay. Moving the bay freed the last 637 units to the manual. Restoring old layouts now produces the same four practical lights as new visits. The 125% Pixi overview exposed repeated slivers below the parapet. Omitting the empty bottom atlas row removed them. Also reviewed Canvas and Pixi at 175% on a 932 × 430 browser viewport. Physical devices and earned campaign play remain open.
+
+Run node scripts/foundry-pressure.cjs. A level-14 Ranger follows route waypoints for ten seconds with immunity, fixed random 0.73 and 50 ms steps. With six companions in both modes, the gate drew zero guards. The manual drew eight at peak, three distinct shooters in a one-second window and two successful support casts. The original 1,100-unit formation-only draft drew all 14 there and peaked at seven shooters on Normal and six on Nightmare. Different paths and geometry make these pressure probes, not direct difficulty ratings.
+
+Historical failures also present before this change include Crystal Deposit storage, habitat fixture ordering, Frontier cover and banners, and Abyss watch and trap assumptions. The Foundry-specific route and field crossing checks run before the habitat comparison in dark-crown-routes.

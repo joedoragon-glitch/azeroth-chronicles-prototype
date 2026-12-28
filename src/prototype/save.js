@@ -85,7 +85,7 @@
   secondWindUsed shotRange shotSpeed sideDungeon site slow slowStacks specialCd species stronghold
   strongholdResident summon summonBalanceVersion summonCd surrendered thornGuideStep thornIntroRetreat
   thornLeg thornPause thornReturn treasurySummon trueEntourageSpawned trueHalfSummonWave trueSummon
-  trueSummonRole type variant veraEquipment veraEscort visualScale x xp y basicDue pursuitBurst dizzy dizzyStacks`,
+  trueSummonRole type variant veraEquipment veraEscort veraHomePack visualScale x xp y basicDue pursuitBurst dizzy dizzyStacks`,
     {
       ...control,
       home: point,
@@ -2071,6 +2071,8 @@
           c.greenwoodMigrate?.(z);
           // Expand before old coordinates are filtered against the new floor.
           c.dungeonSpaceLayout(z);
+          c.foundryFloor(z);
+          c.crownFoundryExterior(z);
           z.enemies = z.enemies.filter((e) => !e.summon && !e.arenaFixture);
           c.crownSceneComposition(z);
           // Relocate complete Ironroot sites before the new shore/ravine can prune old records.

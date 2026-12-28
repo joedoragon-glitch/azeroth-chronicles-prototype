@@ -120,7 +120,7 @@ const PrototypeData = {
       obstacle:
         'Lava channels, sheer ravines and fortress walls are impassable. Bridges, controlled roads and distributed border gates make access legible. Hazard patches sit beside viable safe routes; narrow combat spaces still permit retreat.',
       exploration:
-        'Dark Crown is the lived-in machinery of an authoritarian kingdom that actually functions: Crownwatch houses workers and maintains roads, services and guarded transport while the Citadel, Cindermaw’s administration and Crown barracks enforce the hierarchy. Live lava channels remain impassable and dangerous, but secure exchangers and insulated flues use nearby volcanic heat for glass and ceramic kilns, drying rooms, public washing and warmth during colder months. The ruined foundry, crystal shelf and fortress service roads show useful logistics and paid labor alongside compulsory work, levies, captive specialists and military rule. Winning the war helped the realm recover; it did not make its government benevolent to everyone.',
+        'Dark Crown is the lived-in machinery of an authoritarian kingdom that actually functions: Crownwatch houses workers and maintains roads, services and guarded transport while the Citadel, Cindermaw’s administration and Crown barracks enforce the hierarchy. Live lava channels remain impassable and dangerous, but secure exchangers and insulated flues use nearby volcanic heat for glass and ceramic kilns, drying rooms, public washing and warmth during colder months. The Crown Foundry, crystal shelf and fortress service roads show useful logistics and paid labor alongside compulsory work, levies, captive specialists and military rule. Winning the war helped the realm recover; it did not make its government benevolent to everyone.',
       resource: 640,
       questgold: 1900,
       questxp: 3000,
@@ -358,7 +358,7 @@ const PrototypeData = {
       name: 'Cindermaw',
       role: 'Minister of the Interior and Welfare',
       history:
-        'The Dark Lord personally elevated Cindermaw for his aptitude in organizing Ash beasts and administering territory. Crownwatch, Ash Refuge, the Ruined Foundry and the road and supply network fall under his ministry. The Crown provides real food, shelter and safer travel while making residents dependent on its services. Cindermaw and Dreadmaw co-manage the whole Treasury; Dreadmaw still guards the Inner Vault. Vera is a paid but captive Master Smith whose liberation returns her independent services.',
+        'The Dark Lord personally elevated Cindermaw for his aptitude in organizing Ash beasts and administering territory. Crownwatch, Ash Refuge, the Crown Foundry and the road and supply network fall under his ministry. The Crown provides real food, shelter and safer travel while making residents dependent on its services. Cindermaw and Dreadmaw co-manage the whole Treasury; Dreadmaw still guards the Inner Vault. Vera is a paid but captive Master Smith whose liberation returns her independent services.',
       level: 14,
       captive: 'Vera the Master Smith',
       service: 'Final equipment improvements and Shared Strength training before the Dark Lord',

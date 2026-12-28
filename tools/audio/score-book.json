@@ -1714,7 +1714,7 @@
       "bars": 8
     },
     "interior-side-crown-foundry": {
-      "title": "Ruined Foundry",
+      "title": "The Crown Foundry",
       "bpm": 84,
       "root": 55,
       "mode": "minor",
@@ -2485,7 +2485,7 @@
       "bars": 8
     },
     "peace-interior-side-crown-foundry": {
-      "title": "Ruined Foundry \u2014 after liberation",
+      "title": "The Crown Foundry \u2014 after liberation",
       "bpm": 84,
       "root": 55,
       "mode": "major",

@@ -4937,6 +4937,8 @@
           this.s.time - (e.fightStart || this.s.time),
         );
         if (e.form === 'normal') this.s.keys[e.family] = true;
+        if (e.family === 'cindermaw' && e.pack === R.cinderInspection.escortPack)
+          this.releaseCinderPack(this.liveZone());
         if (b.kind === 'dungeon') {
           if (e.form === 'normal' && !(e.family in this.s.earlyRoll)) {
             this.s.earlyRoll[e.family] = this.random() < 1 / 3;
