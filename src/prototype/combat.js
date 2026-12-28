@@ -672,7 +672,7 @@
         this.s.projectiles.push(projectile);
       }
       weakenedEnemyDamage(e, aura = this.enemyLeaderAuraBonuses(e)) {
-        return this.effectiveDamage(e, e.damage * (100 + aura.powerPercent) / 100);
+        return this.effectiveDamage(e, this.enemyAttackDamage(e) * (100 + aura.powerPercent) / 100);
       }
       enemyBaseArmor(e) {
         if (!e || this.s.mode === 'arena' || e.neutral) return 0;

@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.400 -->
-**Current code/build version:** `0.9.1+snapshot.dev.400` — [Ironroot shortcuts and cavalry](IRONROOT_HIGHLANDS_LAYOUT.md#colossus-mine) · #1060. Crag controls the riders. Garun retains the Mine rescue.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.401 -->
+**Current code/build version:** `0.9.1+snapshot.dev.401` — [Crag’s Disgorgement](HIGHLANDS_TREASURY_DEV138.md). Captain HP, armor and healing unchanged.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,10 +119,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.400** | #1060 connects the Mine, Treasury and six surface destinations. |
-| Build/cache version | **`0.9.1+snapshot.dev.400`** | No save reset. |
+| Source | **dev.401** | Crag’s Disgorgement applies only to his own attacks. |
+| Build/cache version | **`0.9.1+snapshot.dev.401`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.400** | Underground travel, dispatch, both victory orders, v5 restore, interior resets and Treasury recovery. Earned progression and device acceptance remain open. |
+| Focused automation | **dev.401** | Normal and Nightmare thresholds, melee release, save reset, rematch, captain healing and Treasury recovery. Two unrelated Archive assertions reproduce on dev.400. |
 | Last independently read live build marker | **dev.400** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=dfc5f97d) returned `dfc5f97d72f129d57aef9da7447c66b0032e0b27` on 28 December. |
 | GitHub Pages publication | **dev.400** | [Pages run 52406281787](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52406281787) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

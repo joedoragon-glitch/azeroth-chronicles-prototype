@@ -89,6 +89,8 @@
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
   const captainSelfHealRecovery = new WeakMap();
+  // Like aggro, this assessment is transient. A restored game starts a new fight.
+  const disgorgement = new WeakMap();
   const archiveRepairSites = [
     { x: 1130, y: 560 },
     { x: 790, y: 430 },
@@ -4609,6 +4611,12 @@
       return this.payQuest(q, p);
     }
 
+    enemyAttackDamage(e) {
+      // Keep the additive attack bonus out of healing and inherited summon scaling.
+      return e.aggro && e.captainProfile === 'supply-highlands'
+        ? e.damage + (disgorgement.get(e) || 0)
+        : e.damage;
+    }
     engage(e, forced = true, spreadPack = true) {
       if (this.awaitsHeroAttack(e)) return false;
       if (e.aggro || e.neutral || e.returning || e.thornReturn || e.cinderReturn) return false;
@@ -4619,6 +4627,9 @@
         e.routeAge = 0;
       }
       e.aggro = true;
+      if (e.roomCaptain && e.captainProfile === 'supply-highlands' &&
+          !e.summon && !e.developerSummon && this.zoneId === 'supply-highlands')
+        disgorgement.set(e, Math.floor(this.hero.gold / 50));
       if (this.thornPatroller(e)) e.thornFightAnchor = { x: e.x, y: e.y };
       if (this.cinderPatroller(e)) e.cinderFightAnchor = { x: e.x, y: e.y };
       if (e.veraEscort) e.veraFightAnchor = { x: e.x, y: e.y };
