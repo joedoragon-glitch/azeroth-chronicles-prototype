@@ -8,10 +8,10 @@
     PrototypeCombatVisuals,PrototypeSprites,PrototypeMaterials});
   let path=[],overview=false;
   function draw(){
-    const zoom=overview?Math.min(canvas.width/3510,canvas.height/1530):1.25;
+    const zoom=overview?Math.min(canvas.width/3510,canvas.height/1530)/study.scale:1.25;
     platform.cameraZoom=zoom;
     platform.cameraAnchor=()=>{
-      const dx=g.hero.x-g.hero.y,dy=g.hero.x+g.hero.y-2400;
+      const dx=g.hero.x-g.hero.y,dy=g.hero.x+g.hero.y-study.size;
       return overview?{x:canvas.width/2+dx*.76*zoom,y:canvas.height*.54+dy*.27*zoom}:
         {x:canvas.width/2,y:canvas.height*.54};
     };
