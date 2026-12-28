@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const views = [
-  ['Overview', 1910, 1570],
+  ['Overview', 1840, 1700],
   ['Pass', 4120, 1340],
   ['Academy', 730, 730],
   ['Falls', 1010, 1170],
@@ -60,10 +60,10 @@ async function capture() {
         const wide = name === 'Overview';
         canvas.width = wide ? 5100 : airborne ? 3100 : 1950;
         canvas.height = wide ? 2460 : 1100;
-        platform.cameraZoom = wide ? 1.02 : 1.34;
+        platform.cameraZoom = wide ? 1.10 : 1.34;
         platform.cameraAnchor = () => wide ? {
-          x: 2550 + 0.7752 * (entry.x - entry.y - x + y),
-          y: 1200 + 0.2754 * (entry.x + entry.y - x - y),
+          x: 2550 + 0.836 * (entry.x - entry.y - x + y),
+          y: 1210 + 0.297 * (entry.x + entry.y - x - y),
         } : airborne ? { x: 390, y: 600 } : { x: 975, y: 630 };
         if (!wide && g.blocked(x, y, 'abyss', 15)) throw Error('Blocked camera point ' + name);
         Object.assign(g.hero, wide ? entry : { x, y });
@@ -78,7 +78,7 @@ async function capture() {
     for (const view of [...views, ['Intercept',1385,3215], ['Carry',1385,3215], ['Final',2960,2520]]) {
       if (!views.includes(view)) await page.evaluate(name => window.stageEncounter(name),view[0]);
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R4-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-R5-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

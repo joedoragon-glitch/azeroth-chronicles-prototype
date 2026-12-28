@@ -14,3 +14,9 @@ The two upper approaches to the workshop remain open. Rescue guidance follows Er
 The lookout test checks obstruction, remote interaction rejection, travel with a companion, return, and legacy save migration. The route test checks the upper approach, both thresholds and walking legs on each side against all 18 enlarged active hazards. The interception test uses injected damage in Normal and Nightmare and verifies the rescue quest targets, flight reloads, passage in both directions and release. The broader dungeon pressure suite passes the Bastion checks before the existing field rangedAim failure.
 
 Reproduce the twelve Canvas views with the [capture script](../scripts/abyss-lookout-capture.cjs) and a loopback server on port 8194. Physical-device input, live Pixi rendering, encounter balance and an earned campaign run remain open.
+
+## R5 visual review
+
+The current draft uses the unmarked R2 composition as its visual reference. The rounded crest, wooded eastern shoulder, foreground canopy, gorge and open view of the bridge frame the original three cave locations. The southeastern path runs through irregular woodland. The creek emerges from trees and spills over offset ledges beside the academy. The upper shelter retains timber bracing, the hatchery has a natural overhang, and the lower landing retains the two royal standards.
+
+R5 changes the background painter and capture framing only. Keep the R4 movement, cave links, collision, rescue and quest behavior above. The script now emits Abyss-R5 images. The lookout, interception, inflated-hazard route and mocked Pixi fidelity checks passed. The twelve Canvas captures checked for state changes during drawing. Director and device review remain open.
