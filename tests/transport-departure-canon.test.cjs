@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const original = { vale: [2880, 280], highlands: [3100, 500], frontier: [3100, 360] };
+const original = { vale: [2880, 280], highlands: [3100, 500], frontier: [2010, 2240] };
 const oldTownStands = { vale: [135, 540], highlands: [590, 1420], frontier: [145, 260] };
 const expectedRoad = { vale: 17, highlands: 17, frontier: 17 };
 for (const [region, coords] of Object.entries(original)) {

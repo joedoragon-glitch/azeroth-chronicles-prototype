@@ -71,7 +71,7 @@ function checkRestoredRegionalBaseline(id) {
   // #968 introduces defended gates beside roads. Count their shoulders
   // separately from the walkable centerline. Keep the historical migration
   // fixture below intact and enforce the approved service clearances.
-  assert.equal(zone.regionalWorks, id==='frontier' ? 12 : 1);
+  assert.equal(zone.regionalWorks, id==='frontier' ? 13 : 1);
   assert.deepEqual(unsafeSegments, [], id + ' road crosses a blocker');
   assert.deepEqual(playerBuildings, original.playerBuildings);
   const services968 = {
@@ -83,7 +83,7 @@ function checkRestoredRegionalBaseline(id) {
   };
   assert.deepEqual(services, services968[id], id + ' service setbacks');
   assert(actual.marginCount <= {march:12, highlands:74, frontier:101, crown:137}[id]);
-  assert.equal(actual.roads, {march:13, highlands:14, frontier:30, crown:25}[id]);
+  assert.equal(actual.roads, {march:13, highlands:14, frontier:31, crown:25}[id]);
   if (id !== 'crown') assert.equal(connected.size, zone.roads.length);
   for (const [name, , , clearance] of blocked) {
     const wall = id === 'crown' && name === 'settlement-minor-5';

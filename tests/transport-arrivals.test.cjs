@@ -63,5 +63,5 @@ delete snapshot.zones.frontier.travelSafetyVersion;
 const loaded = C.restore(snapshot);
 assert.equal(loaded.zone().enemies.length, beforeCount, 'travel migrations preserve population');
 assert.equal(loaded.zone().travelSafetyVersion, 2);
-assert.equal(loaded.zone().npcs.find(n => n.id === 'outbound').y, 360);
+assert.equal(loaded.zone().npcs.find(n => n.id === 'outbound').y, 2240);
 console.log('PASS all regional directions, Crown transit, safe landings and save migration');

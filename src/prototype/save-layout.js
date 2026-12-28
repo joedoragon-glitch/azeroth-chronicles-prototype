@@ -68,7 +68,8 @@
     // Revision 10 moves loose farm equipment away from the roads and banks.
     // Revision 11 clears the hamlet fields and rehomes the washing lines.
     // Revision 12 connects the Frontier freight and service roads.
-    const reference = id === 'frontier' && revision >= 12 ? 12 :
+    const reference = id === 'frontier' && revision >= 13 ? 13 :
+      id === 'frontier' && revision >= 12 ? 12 :
       id === 'frontier' && revision >= 11 ? 11 :
       id === 'frontier' && revision >= 10 ? 10 :
       id === 'frontier' && revision >= 9 ? 9 :

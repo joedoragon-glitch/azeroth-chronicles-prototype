@@ -1265,6 +1265,7 @@
   // Route order can change during a save upgrade. A carriage road keeps its
   // width through both gates, at the bridge and on the final Bastion approach.
   const frontierCarriageRoads=new Set([
+    '1595,2160:2010,2240','1595,2160:2665,2275','2975,2275:2665,2275','2225,1590:1875,1590',
     '155,500:1170,500','1170,350:1125,1625',
     '1170,750:2575,725','2575,725:3100,360',
     '1125,1625:1595,2160','2225,1590:1595,2160',
@@ -12582,10 +12583,10 @@
       );
     }
 
-    function dragon(c = '#765080') {
+    function dragon(c = '#765080', carrier=false) {
       // Shoulder, elbow and finger rays support curved, tensioned membranes.
       for (const side of [-1, 1]) {
-        shaped(c, () => {
+        shaped(carrier ? "#a74e34" : c, () => {
           ctx.moveTo(side * 10, -15);
           ctx.quadraticCurveTo(side * 15, -34, side * 29, -47);
           ctx.quadraticCurveTo(side * 47, -43, side * 55, -24);
@@ -12599,11 +12600,11 @@
             [side * 18, -31],
             [side * 29, -46],
           ],
-          '#b28a9d',
+          carrier?'#9d633d':'#b28a9d',
           3,
         );
-        oval(side * 18, -31, 3, 3, '#a57c91');
-        oval(side * 29, -45, 3, 3, '#b995a1');
+        oval(side * 18, -31, 3, 3, carrier?'#ad7444':'#a57c91');
+        oval(side * 29, -45, 3, 3, carrier?'#ebbf77':'#b995a1');
         for (const [x, y] of [
           [53, -25],
           [39, -10],
@@ -12614,7 +12615,7 @@
               [side * 29, -44],
               [side * x, y],
             ],
-            '#c19aaa',
+            carrier?'#e2b376':'#c19aaa',
             1.3,
           );
         shaped(bone, () => {
@@ -12652,7 +12653,7 @@
           );
       }
       oval(0, -8, 16, 24, c);
-      oval(1, -2, 10, 18, '#af94a3');
+      oval(1, -2, 10, 18, carrier?'#deaf71':'#af94a3');
       for (const y of [-15, -8, 0, 8])
         line(
           [
@@ -12660,7 +12661,7 @@
             [0, y + 2],
             [7, y],
           ],
-          '#806f86',
+          carrier?'#87542f':'#806f86',
           1,
         );
       shaped(c, () => {
@@ -12671,7 +12672,7 @@
         ctx.quadraticCurveTo(32, -26, 19, -25);
         ctx.lineTo(5, -25);
       });
-      shaped('#a17d9a', () => {
+      shaped(carrier?'#c18b51':'#a17d9a', () => {
         ctx.moveTo(12, -34);
         ctx.quadraticCurveTo(28, -39, 30, -31);
         ctx.quadraticCurveTo(26, -26, 14, -28);
@@ -12685,6 +12686,19 @@
           ctx.quadraticCurveTo(x - 6, y - 14, x - 1, y - 11);
           ctx.lineTo(x + 4, y + 1);
         });
+      if(carrier){
+        for(let j=0;j<5;j++){
+          const x=-4-j*.7,y=-44+4*j;
+          softPoly([[x,y],[x-7,y-5],[x-2,y+5]],j%2?'#b47939':'#e7af5c',.9);
+        }
+        for(const side of [-1,1]){
+          for(let j=0;j<5;j++)line([[side*(25+j*3),-35+j],[side*(27+j*3),-32+j]],'#d99350',1.2);
+          for(let j=0;j<3;j++)fillOval(side*(12+j*2),6+j*3,2.3,1.3,'#bca25f',.85);
+        }
+        line([[6,-46],[12,-31],[21,-26]],'#513526',2.8);
+        line([[20,-35],[21,-26],[10,-18]],'#493524',2);
+        oval(12,-31,2.5,2.5,'#e7bb66');
+      }
       oval(15, -39, 3, 2.6, '#dbb27c');
       oval(16, -39, 1.2, 2, '#354239');
       line(
@@ -12692,16 +12706,16 @@
           [11, -42],
           [18, -43],
         ],
-        '#4c3f60',
+        carrier?'#533822':'#4c3f60',
         2,
       );
-      oval(27, -33, 1.1, 1, '#493d57');
+      oval(27, -33, 1.1, 1, carrier?'#352e1e':'#493d57');
       line(
         [
           [15, -28],
           [26, -29],
         ],
-        '#4a4058',
+        carrier?'#553821':'#4a4058',
         1,
       );
       for (const x of [18, 24])
@@ -20642,6 +20656,7 @@
           break;
         }
         case 'frontier-civic-fountain':
+          ctx.save();ctx.scale(1.52,1.47);
           // Low stave cistern, iron hoops and a hand pump for the flight yard.
           oval(0,8,49,14,'#33291e55');
           softRect(-43,-18,86,21,'#684834',1);
@@ -20662,7 +20677,7 @@
           timber([-29,-47],[-13,-47],5,'#687975');
           timber([-13,-47],[-13,-41],4,'#485657');
           timber([-30,-56],[-49,-44],4,'#805638');
-          oval(-29,-55,5,4,'#bda069');
+          oval(-29,-55,5,4,'#bda069');ctx.restore();
           break;
         case 'direwolf-kennel':
           nest(0, 3, 1.25);
@@ -22930,6 +22945,12 @@
           break;
         case 'hatchery':
         case 'egg-cradle':
+          if(region===3 && e.id==='frontier-landing-egg-cradle'){
+            softRect(-37,-39,74,48,'#58402c',2);
+            for(let x=-34;x<=34;x+=8)timber([x,6],[x,-40],5,'#805836');
+            softPoly([[-48,-36],[-24,-59],[22,-53],[47,-34],[0,-26]],'#8d4836',2);
+            for(const x of [-36,36])timber([x,10],[x,-36],5,'#c49960');
+          }
           nest(0, 6, 1.2);
           for (const [x, y, r] of [
             [-12, 0, 8],
@@ -22939,6 +22960,10 @@
             oval(x, y, r, r * 1.3, '#d4c9a2');
             fillOval(x - 2, y - 3, r * 0.35, r * 0.6, '#f0dec1', 0.5);
             for (const dx of [-2, 2]) fillOval(x + dx, y + dx, 1, 1.5, '#9d9d7e', 0.5);
+          }
+          if(region===3 && e.id==='frontier-landing-egg-cradle'){
+            for(let x=-32;x<=32;x+=8)timber([x,12],[x,3],5,'#ac7749');
+            timber([-37,2],[37,2],3,'#dbad6b');
           }
           if (kind === 'egg-cradle') for (const x of [-23, 23]) timber([x, 6], [x * 0.8, -8], 3);
           break;
@@ -26068,7 +26093,9 @@
     }
     function craftedTransport() {
       if (e.icon === '🐉' || /Dragon/.test(e.name || '')) {
-        dragon('#8b9980');
+        const carrier=region===3 && e.id==='outbound';
+        if(carrier){ctx.save();ctx.translate(0,12);ctx.scale(1.12,1.12);}
+        dragon(carrier?'#657348':'#8b9980',carrier);
         shaped('#795a42', () => {
           ctx.moveTo(-17, -23);
           ctx.quadraticCurveTo(-9, -39, 1, -29);
@@ -26106,6 +26133,13 @@
           '#c4ac7e',
           2,
         );
+        if(carrier){
+          for(const x of [-18,18]){
+            softRect(x-6,-13,12,8,'#935333',1);
+            softRect(x-2,-11,4,4,'#edbd63',1);
+          }
+          ctx.restore();
+        }
         return;
       }
       if (e.icon === '⛵') {
@@ -26454,7 +26488,7 @@
     if (craftedDispatch()) {
       // Explicit furniture and interaction artwork owns this body.
     } else if (type === 'prop') {
-      if (['vale-working-mill', 'fruit-cellar'].includes(e.structure)) decoration(e.structure);
+      if (['vale-working-mill', 'fruit-cellar', 'frontier-civic-fountain'].includes(e.structure)) decoration(e.structure);
       else if (e.treasuryBoss) decoration(e.structure);
       else if (e.decorative || e.crownPublicMinistry || e.crownUtility) decoration(e.structure);
       else if (/^(vale-|march-|highland-|frontier-|crown-)/.test(e.structure || '')) {
@@ -28275,6 +28309,13 @@
       seed=(Math.imul(x,73856093)^Math.imul(y,19349663))>>>0;
       const p=screen({x:x+rand()*66-33,y:y+rand()*64-32});
       const scorched=x>1540;
+      if(scorched){
+        for(let k=0;k<12;k++){
+          const u=p.x+rand()*66-33,v=p.y+rand()*30-15;
+          dot(u,v,1+rand()*5,.6+rand()*1.3,k%3?'#2e241e38':'#efbc7955',rand()*.8-.4);
+          if(k%4===0)stroke(u,v,u+rand()*8,v+rand()*4,'#ba885444',1.3);
+        }
+      }
       for(let j=0;j<6;j++){
         const u=p.x+rand()*46-23,v=p.y+rand()*18-9;
         dot(u,v,2+rand()*11,1+rand()*2.6,j%2?'#261d1817':scorched?'#ce9f7933':'#d8c87219',rand()*.6-.3);

@@ -2,6 +2,24 @@
 
 > **Reference boundary — 19 October 2026:** Design/ownership rules below remain reference material where consistent with current source and later director decisions. Version numbers, asset counts, historical verification and next-stage instructions describe their own checkpoints. Development is paused; use [current state](DEVELOPMENT_STATE.md) and [the documentation index](DOCUMENTATION_INDEX.md) before any new work.
 
+## Current draft #1068 · Frontier revision 13
+
+This section supersedes earlier placement notes for the northeastern forts, Cinder Hold, the overlook and civilian dragon transport. The earlier compound image was a rendering study. Revision 13 implements the layout in the world generator, renderer and save migration.
+
+The Ashen Warlord commands one walled base. The north bridge leads to the checkpoint gate at (1620, 750). The second gate at (2975, 1810) faces the pond road. The south curtain sits 40 units farther inland than the study so save restoration preserves every section. The game treats the perimeter as one defended area with the existing ranged rules. The orc camp, drill yard, command post, sheltered eggs and military launch equipment occupy its interior. The overlook, cache and night stalker spawn move north together.
+
+The south bridge serves civilian travel at (2010, 2240) without requiring passage through the garrison. The carrier uses rust and olive colors, a harness and panniers. A large water tank serves the landing. The military hatchery keeps its own water supply. The through road bends between the two ponds before joining the Bastion approach.
+
+The save decoder retains revision 12. A conflicting saved actor or building on the new wall line, or an incompatible previous road alignment, preserves the earlier perimeter on that save. The civilian stop still moves. Verify both travel directions, checkpoint discovery, Lyss's cage, blocked curtains, both open gates, night spawns and compact reload. Physical-device and earned campaign acceptance remain open.
+
+### Siege direction from Joel · proposed gameplay
+
+A defended stronghold should resist entry. Start with the two Frontier gates closed. Let the hero and companions target a gate with attacks and applicable skills while the garrison fires back. Give each gate its own visible HP bar. A breach opens that entrance to the party. The aim is a short assault using existing combat, with no separate siege mode required.
+
+The current gates are open. Before enabling damage, settle durability, repair and persistence rules. Check companion targeting, projectiles, pathfinding after a breach, retreat, saves on either side, access to Lyss and campaign progression. Preserve the civilian transport route. Wider adoption at other fortresses remains undecided.
+
+## Historical work log
+
 # Ashen Frontier occupation/recovery layout pass
 
 This pass keeps Ashen Frontier fully procedural and turns its existing ingredients into a clearer occupied-frontier identity. It introduces no sprites, no new rewards, no combat rebalance and no progression changes.
@@ -38,7 +56,7 @@ Emberwatch remains the main surviving settlement. Its new livelihood layer mixes
 
 **Frontier revision 5, December 27.** Burned Hamlet now serves the southwest convoy crossroads. The doorway at (528, 2762) joins the patched houses and grain silo. Recovery and defeat return use the road at (425, 2760). The eastern approach remains contested by four orcs. Earlier district names on the recovery props describe their authoring history. They do not locate the active refuge.
 
-The convoy watchpost is retired. The river watchpost at (1060, 1090) has a stone guardroom and a timber lookout in the nearby workshops’ palette. It stays decorative and leaves the Cinder Warlord, his guards and the road accessible. The rider stands at (3100, 360). Both returns from Dark Crown land at (3195, 385). The incoming Ironroot caravan, Greenwood and the Marches ferry retain their positions.
+The convoy watchpost is retired. The river watchpost at (1060, 1090) has a stone guardroom and a timber lookout in the nearby workshops’ palette. It stays decorative and leaves the Cinder Warlord, his guards and the road accessible. Revision 13 moves the civilian rider to (2010, 2240). Both returns from Dark Crown land at (2105, 2265). The incoming Ironroot caravan, Greenwood and the Marches ferry retain their positions.
 
 Older v5 exports expand against the original ordered props and roads. The final layout updates the town placement used on NPC refresh and the saved minor refuge without teleporting the hero. Keep the original generation coordinates separate from the active port used for map guidance and discovery. See `tests/frontier-hamlet.test.cjs`.
 
@@ -144,7 +162,7 @@ The red-roofed cottage loses its cross-braced gable. The green markup identified
 
 The overlapping repair brace and foundation are retired from the outdoor drawing. The [Cable Mill corn crib at Cades Cove](https://irma.nps.gov/DataStore/FileSource/Get/2196011?filename=GRSM_Cable_Mill_20130628.PDF) informs the raised log store on piers with its pitched shingle roof. Short rows fit behind the cottages and larger plots follow the cart apron. Revision 11 moves only loose yard details, including both clotheslines. Revision 10 remains available to decode the preceding draft.
 
-A variable band of soil and grass follows both shores. The western shelf widens downstream of the southern bridge. Its pebbles and lighter water mark walkable shallows. The deep collision line, road crossings and Cinder Hold remain unchanged. The northeast military compound study is separate from this draft.
+A variable band of soil and grass follows both shores. The western shelf widens downstream of the southern bridge. Its pebbles and lighter water mark walkable shallows. The deep collision line, road crossings and Cinder Hold remain unchanged. Revision 13 below implements the subsequent compound study.
 
 ### Frontier roads · draft #1068, southeast follow-up
 

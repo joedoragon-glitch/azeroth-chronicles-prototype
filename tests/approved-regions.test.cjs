@@ -2,11 +2,11 @@
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const g = new Campaign('normal', 'mage', () => 0.73);
-const expected = { march: 4, highlands: 4, frontier: 4, crown: 7 };
+const expected = { march: 4, highlands: 4, frontier: 1, crown: 7 };
 for (const [id, count] of Object.entries({ vale: null, ...expected })) {
   g.enter(id);
   const z = g.zone();
-  assert.equal(z.regionalWorks, id === 'frontier' ? 5 : id === 'crown' ? 4 : 1, id);
+  assert.equal(z.regionalWorks, id === 'frontier' ? 13 : id === 'crown' ? 4 : 1, id);
   if (count !== null) assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
   assert.equal(new Set(z.props.map(p => p.id)).size, z.props.length);
   if (id === 'frontier') {
