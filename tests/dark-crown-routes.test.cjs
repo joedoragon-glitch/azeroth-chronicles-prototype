@@ -21,8 +21,9 @@ for (const mode of ['normal', 'nightmare']) {
     mode + ' must actually place all five identifiable production stages');
   for (const station of stations) {
     assert(!game.blocked(station.x, station.y, zone.id, 15, true),
-      mode + ' ' + station.id + ' work center must be walkable');
-    const destination = game.safe(station.x + 36, station.y + 28, zone.id);
+      mode + ' ' + station.id + ' footprint must clear bare walls');
+    assert(game.blocked(station.x, station.y, zone.id, 0), 'Machine must block projectiles');
+    const destination = game.safe(station.x, station.y + station.r + 24, zone.id);
     assert(Math.hypot(destination.x - station.x, destination.y - station.y) <= 110,
       mode + ' ' + station.id + ' reachable floor must be adjacent to the task');
     for (const [from, to, direction] of [

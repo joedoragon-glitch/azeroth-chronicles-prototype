@@ -2071,6 +2071,8 @@
           c.greenwoodMigrate?.(z);
           // Expand before old coordinates are filtered against the new floor.
           c.dungeonSpaceLayout(z);
+          c.foundryFloor(z);
+          c.crownFoundryExterior(z);
           z.enemies = z.enemies.filter((e) => !e.summon && !e.arenaFixture);
           c.crownSceneComposition(z);
           // Relocate complete Ironroot sites before the new shore/ravine can prune old records.

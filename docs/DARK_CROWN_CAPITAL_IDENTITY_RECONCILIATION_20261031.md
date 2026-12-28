@@ -1,5 +1,7 @@
 # Dark Crown — capital identity, lore and environmental-design reconciliation
 
+> 28 December 2026 · [The Crown Foundry](DEFENDER_SPACE_DEV129.md#the-crown-foundry) supersedes earlier naming, room dimensions, machine collision, station and post coordinates below. #1071 preserves the single door, original internal ID, 14 occupants, seven columns and four traps. The November survey is historical.
+
 > **8 November execution checkpoint.** The owner has authorized execution through draft #769. The earlier pre-commissioning scope and approval notes below record their original checkpoint. The selected design and both written solutions remain binding.
 
 

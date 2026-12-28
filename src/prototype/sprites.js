@@ -234,6 +234,8 @@
       (e.id === 'rest' || e.id === 'minor');
   }
   function definitionFor(e, region = 0, rescued = false) {
+    if (e?.furnishingZone==='side-crown-foundry') return null;
+    if (e?.kind==='dungeon' && e.family==='side-crown-foundry') return null;
     if (region===3 && e?.kind==='dungeon' && e.family==='side-frontier-shrine') return null;
     if (frontierRefuge(e, region)) return null;
     if (region===3 && e?.renderKind==='prop' && (e.id?.startsWith('frontier-landing-') ||

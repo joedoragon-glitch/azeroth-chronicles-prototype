@@ -45,7 +45,7 @@ assert(crownSites.some(s => s[0] === 'foundry' && s[2] === 1850 && s[3] === 2700
   'Original Foundry arrival site is a protected baseline, not a new entrance');
 const foundry = rules.sideDungeons.find(s => s.id === 'side-crown-foundry');
 assert(foundry && foundry.region === 'crown' && foundry.site === 'foundry');
-assert.equal(foundry.size, 1100, 'Foundry original internal floor envelope');
+assert.equal(foundry.size, 1600, 'Expanded Foundry floor envelope');
 assert.equal(foundry.enemyCount, 14, 'Record current combat configuration; not station population');
 assert.equal(rules.crownThermalWorksScenes.length, 15,
   'Existing heatworks are fifteen authored objects, not a proved pipe network');
@@ -217,11 +217,11 @@ const factory = workRoom.zone();
 const stations = factory.props.filter(p => p.crownFoundryEquipment);
 assert.equal(factory.crownFoundryProductionVersion, 2,
   'Foundry workstations have their own once-only migration');
-assert(stations.length >= 3 && stations.length <= rules.crownFoundryStations.length,
+assert(stations.length === rules.crownFoundryStations.length,
   'A productive floor needs multiple actually generated safe work stations');
-assert(stations.every(p => p.decorative && p.r === 0 &&
+assert(stations.every(p => !p.decorative && p.r > 0 &&
   p.id.startsWith('crown-foundry-work-')),
-  'Equipment scenes cannot become new collision obstacles or enemy actors');
+  'All five machines have physical footprints');
 const trapLocations = foundry.traps.map(([x, y]) => ({ x, y }));
 assert(stations.every(p => trapLocations.every(t => Math.hypot(p.x - t.x, p.y - t.y) >= 105)),
   'Equipments cannot stand inside preserved trap clearance');
@@ -232,7 +232,7 @@ const guardSnapshot = factory.enemies.map(e => [e.id, e.x, e.y, e.hp]).sort();
 const columnSnapshot = factory.props.filter(p => p.id.startsWith('side-wall-'))
   .map(p => [p.id, p.x, p.y, p.r]).sort();
 const originalTraps = JSON.stringify(foundry.traps);
-workRoom.crownFoundryProduction(factory);
+workRoom.foundryFloor(factory);
 assert.deepEqual(foundryPositions(), firstShift,
   'Repeated Foundry work migration cannot move or duplicate stations');
 assert.deepEqual(factory.enemies.map(e => [e.id, e.x, e.y, e.hp]).sort(), guardSnapshot,
@@ -303,10 +303,10 @@ const candidates = [
   // Interior production and circulation are not yet aesthetically accepted.
   ['foundry-entry', 'side-crown-foundry', 330, 260, 245],
   ['foundry-workfloor', 'side-crown-foundry', 745, 755, 245],
-  ['foundry-receiving', 'side-crown-foundry', 285, 200, 245],
-  ['foundry-forming', 'side-crown-foundry', 595, 260, 245],
-  ['foundry-finishing', 'side-crown-foundry', 915, 515, 245],
-  ['foundry-dispatch', 'side-crown-foundry', 895, 875, 245],
+  ['foundry-receiving', 'side-crown-foundry', 325, 145, 245],
+  ['foundry-forming', 'side-crown-foundry', 1180, 685, 245],
+  ['foundry-finishing', 'side-crown-foundry', 1430, 1120, 245],
+  ['foundry-dispatch', 'side-crown-foundry', 135, 420, 245],
   ['citadel-exterior-muster', 'crown', 2520, 1110, 245],
   ['citadel-exterior-night', 'crown', 2520, 1110, 480],
   ['citadel-academy', 'citadel', 630, 955, 245],

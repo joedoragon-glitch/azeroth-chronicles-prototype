@@ -43,6 +43,39 @@
 
   // Pre-enclosure v5 files reference these exact fixture IDs and order.
   // Reconstruct them only for decoding legacy deltas, before world migration.
+  // Ordered references captured before the Foundry's 1600-unit rebuild.
+  function legacyFoundryProps(){
+    const props = [
+      {"id":"side-decor-0","x":180,"y":215,"r":0,"decorative":true,"structure":"forge"},
+      {"id":"side-decor-1","x":315,"y":210,"r":0,"decorative":true,"structure":"supply-stack"},
+      {"id":"side-decor-2","x":455,"y":220,"r":0,"decorative":true,"structure":"weapon-rack"},
+      {"id":"side-decor-3","x":690,"y":210,"r":0,"decorative":true,"structure":"war-table"},
+      {"id":"side-decor-4","x":835,"y":235,"r":0,"decorative":true,"structure":"bunk"},
+      {"id":"side-decor-5","x":210,"y":550,"r":0,"decorative":true,"structure":"ember-pit"},
+      {"id":"side-decor-6","x":390,"y":555,"r":0,"decorative":true,"structure":"field-kitchen"},
+      {"id":"side-decor-7","x":640,"y":535,"r":0,"decorative":true,"structure":"crown-foundry-cooling-rack"},
+      {"id":"side-decor-8","x":825,"y":565,"r":0,"decorative":true,"structure":"crown-foundry-stock-bay"},
+      {"id":"side-decor-9","x":335,"y":835,"r":0,"decorative":true,"structure":"training-dummy"},
+      {"id":"side-decor-10","x":720,"y":825,"r":0,"decorative":true,"structure":"crown-banner"},
+      {"id":"side-decor-11","x":170,"y":745,"r":0,"decorative":true,"structure":"bunk"},
+      {"id":"side-decor-12","x":835,"y":765,"r":0,"decorative":true,"structure":"bunk"},
+      {"id":"side-wall-0","x":415,"y":180,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-1","x":450,"y":260,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-2","x":450,"y":340,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-3","x":450,"y":760,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-4","x":450,"y":840,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-5","x":740,"y":455,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"side-wall-6","x":820,"y":455,"r":30,"structure":"pillar","sideDungeon":"side-crown-foundry","householdPartition":"foundry","sceneRole":"occupied-wall-alcove"},
+      {"id":"crown-foundry-work-receiving","x":285,"y":200,"r":0,"decorative":true,"structure":"crown-foundry-receiving","crownFoundryEquipment":true,"crownFoundryRole":"stock-in"},
+      {"id":"crown-foundry-work-furnace","x":175,"y":375,"r":0,"decorative":true,"structure":"crown-foundry-furnace","crownFoundryEquipment":true,"crownFoundryRole":"heat-tending"},
+      {"id":"crown-foundry-work-forming","x":595,"y":260,"r":0,"decorative":true,"structure":"crown-foundry-forming","crownFoundryEquipment":true,"crownFoundryRole":"hot-forming"},
+      {"id":"crown-foundry-work-finishing","x":915,"y":515,"r":0,"decorative":true,"structure":"crown-foundry-finishing","crownFoundryEquipment":true,"crownFoundryRole":"cool-and-inspect"},
+      {"id":"crown-foundry-work-dispatch","x":895,"y":875,"r":0,"decorative":true,"structure":"crown-foundry-dispatch","crownFoundryEquipment":true,"crownFoundryRole":"stock-out"},
+      {"id":"owner-occupied-light-side-crown-foundry-2:0","x":665,"y":265,"r":0,"decorative":true,"structure":"torch","ownerPracticalLight":true},
+      {"id":"owner-occupied-light-side-crown-foundry-2:2","x":760,"y":705,"r":0,"decorative":true,"structure":"torch","ownerPracticalLight":true},
+    ];
+    return new Map(props.map(p=>[p.id,json(p)]));
+  }
   function legacyCitadelProps(){
     const props=[
       [400,345,'citadel-muster'], [760,395,'citadel-command'],
@@ -114,6 +147,16 @@
           for (const k of fields) if (shared[k] !== e[k]) delete shared[k];
         }
       }
+      // Before the Foundry ranks, v5 shared one unassigned marksman
+      // template. Expand its old name and ranged stats before world.js
+      // converts native slots. Keep live troop identities on their own keys.
+      if (id === 'side-crown-foundry') {
+        const marksman = z.enemies.find(e => e.sideDungeon && e.forcedRole === 'ranged');
+        const legacy = { ...marksman, forcedRole: undefined };
+        index.set(archetype(legacy), {
+          ...index.get(archetype(marksman)), name: 'Crown soldier resident',
+        });
+      }
       // Earlier v5 exports omitted level for ordinary Vale skeletons (all
       // level 2). The new wagon packs are level 1. Keep the wire default
       // stable so their distinct level is written explicitly by pack().
@@ -138,7 +181,7 @@
       const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
-      if ((id === 'citadel' && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== C.rules.dungeonSpace.abyss.version)) continue;
+      if ((id === 'side-crown-foundry' && z.sideDungeonVersion!==2) || (id === 'citadel' && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== C.rules.dungeonSpace.abyss.version)) continue;
       const { index, props, shapes } = def;
       const ids = z.props.map((p) => p.id),
         live = new Set(ids);
@@ -209,7 +252,8 @@
       const def = layout(C, id, z.regionalWorks);
       check(def);
       const { index, props, shapes } = def;
-      const remaining = id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
+      const remaining = id==='side-crown-foundry' && z.sideDungeonVersion!==2
+        ? legacyFoundryProps() : id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
       // v5 ordered deltas reference the two lights on the old 1650 floor.
       // Restore those IDs before validating order. The world migration then

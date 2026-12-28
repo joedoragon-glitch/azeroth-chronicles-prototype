@@ -278,7 +278,7 @@
     [
       ['bridge-north', 'Lava ridge bridge', 1350, 1000],
       ['bridge-south', 'Southern stone crossing', 1350, 2400],
-      ['foundry', 'Ruined Foundry', 1850, 2700],
+      ['foundry', 'The Crown Foundry', 1850, 2700],
       ['shelf', 'Crystal Deposit', 1250, 2350],
       ['siege', 'Siege camp', 2700, 2250],
       ['fortress-gate', 'Dark fortress gate', 3060, 3040],
@@ -2393,7 +2393,7 @@
     'side-frontier-shrine': Object.freeze({ name: "The Feigned Opening", nameEs: "La apertura fingida",
       x: 680, y: 640, description: "A field-training folio kept among garrison drills.", descriptionEs: "Un folio de adiestramiento guardado entre los ejercicios de la guarnición." }),
     'side-crown-foundry': Object.freeze({ name: "The Final Adjustment", nameEs: "El último ajuste",
-      x: 680, y: 650, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
+      x: 835, y: 1230, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
   });
   // Provisional tuning, dormant until player-critical sessions are enabled.
   const criticalCodexBalance = Object.freeze({ perBook: 0.02, rogueExtra: 0.01, volumes: 5 });
@@ -2567,41 +2567,38 @@
       id: 'side-crown-foundry',
       region: 'crown',
       site: 'foundry',
-      name: 'Ruined Foundry',
-      size: 1100,
+      name: 'The Crown Foundry',
+      size: 1600,
+      // Axial masonry spans, shared by the isometric artist and collision.
+      // A broad eastbound freight lane returns via the central inspection bay.
+      masonry: [
+        [520,40,520,205], [520,395,520,520],
+        [980,40,980,205], [980,395,980,520],
+        [40,520,190,520], [380,520,700,520], [890,520,1110,520],
+        [40,985,205,985], [390,985,710,985], [895,985,1190,985], [1380,985,1560,985],
+        [520,520,520,670], [520,850,520,1150], [520,1330,520,1560],
+        [1010,520,1010,670], [1010,850,1010,1150], [1010,1330,1010,1560],
+        [40,1250,200,1250], [360,1250,520,1250],
+      ],
       enemyCount: 14,
       theme: 'foundry',
       species: 'crownguard',
-      lore: "The foundry's walls are damaged, but the forge is working. Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties.",
+      lore: "Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.",
       decor: [
-        [180, 215, 'forge'],
-        [315, 210, 'supply-stack'],
-        [455, 220, 'weapon-rack'],
-        [690, 210, 'war-table'],
-        [835, 235, 'bunk'],
-        [210, 550, 'ember-pit'],
-        [390, 555, 'field-kitchen'],
-        [640, 535, 'crown-foundry-cooling-rack'],
-        [825, 565, 'crown-foundry-stock-bay'],
-        [335, 835, 'training-dummy'],
-        [720, 825, 'crown-banner'],
-        [170, 745, 'bunk'],
-        [835, 765, 'bunk'],
+        [1100,155,'forge'], [655,130,'supply-stack'], [605,1120,'weapon-rack'],
+        [155,655,'war-table'], [130,1350,'bunk'], [1425,425,'ember-pit'],
+        [125,1080,'field-kitchen'], [1120,1100,'crown-foundry-cooling-rack'],
+        [630,895,'crown-foundry-stock-bay'], [360,890,'training-dummy'],
+        [430,620,'crown-banner'], [260,1350,'bunk'], [390,1350,'bunk'],
       ],
-      walls: [
-        [450, 180, 30],
-        [450, 260, 30],
-        [450, 340, 30],
-        [450, 760, 30],
-        [450, 840, 30],
-        [740, 455, 30],
-        [820, 455, 30],
-      ],
-      traps: [
-        [315, 420, 'jet'],
-        [600, 420, 'seal'],
-        [710, 715, 'jet'],
-        [540, 805, 'seal'],
+      walls: [[440,155,30],[620,435,30],[905,435,30],[1100,425,30],
+        [1100,905,30],[915,1380,30],[425,1150,30]],
+      traps: [[790,300,'jet'],[1260,590,'seal'],[1280,1235,'jet'],[795,940,'seal']],
+      fittings: [
+        [860,135,'supply-stack'], [770,440,'supply-stack'], [330,1100,'war-table'],
+        [630,1365,'weapon-rack'], [700,1170,'war-table'], [935,605,'crown-foundry-stock-bay'],
+        [1130,1420,'crown-foundry-cooling-rack'], [1440,1420,'weapon-rack'],
+        [1425,815,'forge'], [1450,600,'crown-foundry-yard-flue'],
       ],
     },
   ];
@@ -2610,11 +2607,11 @@
   // Generic input/output is intentional: no unapproved product, recipes,
   // crafting economy, renamed site, added enemy or worker dialogue.
   const crownFoundryStations = [
-    ['receiving', 285, 200, 'crown-foundry-receiving', 'stock-in'],
-    ['furnace', 175, 375, 'crown-foundry-furnace', 'heat-tending'],
-    ['forming', 595, 260, 'crown-foundry-forming', 'hot-forming'],
-    ['finishing', 915, 515, 'crown-foundry-finishing', 'cool-and-inspect'],
-    ['dispatch', 895, 875, 'crown-foundry-dispatch', 'stock-out'],
+    ['receiving', 325, 145, 'crown-foundry-receiving', 'stock-in'],
+    ['furnace', 1320, 175, 'crown-foundry-furnace', 'heat-tending'],
+    ['forming', 1180, 685, 'crown-foundry-forming', 'hot-forming'],
+    ['finishing', 1430, 1120, 'crown-foundry-finishing', 'cool-and-inspect'],
+    ['dispatch', 135, 420, 'crown-foundry-dispatch', 'stock-out'],
   ];
   // Both courts use their REAL placed heatwork props for pedestrian/freight
   // circulation, never nominal static coordinates or new lava crossings.
@@ -2694,7 +2691,7 @@
     { field: 'Warlord checkpoint', resource: 'Ruined shrine courtyard', theme: 'stonewall' },
     {
       field: "Cindermaw's roosting compound",
-      resource: 'Ruined foundry works',
+      resource: 'Crown Foundry works',
       theme: 'stonewall',
     },
   ];
@@ -3120,12 +3117,12 @@
         "La maquinaria del poder"
       ],
       "story": [
-        "The Ruined Foundry is an odd name for a place where people still go to work. The walls have certainly seen better days. The forge works.",
-        "Lo de Fundición en Ruinas se entiende en cuanto uno ve las paredes. Lo curioso es que la gente sigue viniendo a trabajar aquí. La fragua funciona."
+        "Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.",
+        "De los respiraderos de la fundición sale aire caliente. Dentro, los guardias de la Corona defienden los hornos y las mercancías terminadas."
       ],
       "goal": [
-        "Find the Ruined Foundry and two other marked sites in Dark Crown.",
-        "Localiza la Fundición en Ruinas y otros dos lugares señalados de Dark Crown."
+        "Find the Crown Foundry and two other marked sites in Dark Crown.",
+        "Localiza la Fundición de la Corona y otros dos lugares señalados de Dark Crown."
       ]
     },
     "quest-29": {
@@ -3239,8 +3236,8 @@
       "foundry": {
         "quest": "quest-28",
         "body": [
-          "Crown soldiers sleep and eat beside the repair benches. They leave their weapons on racks between shifts.",
-          "Los soldados de la Corona comen y duermen al lado de los bancos de trabajo. Hasta puedes ver dónde dejan las armas entre un turno y otro."
+          "Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties.",
+          "Los soldados de la Corona comen y duermen junto a los bancos de reparación. Entre sus tareas, dejan armas y equipo en los armeros."
         ]
       },
       "fortress-gate": {
@@ -3309,7 +3306,7 @@
       "port": "Embarcadero de pasajeros"
     },
     "crown": {
-      "foundry": "Fundición en Ruinas",
+      "foundry": "Fundición de la Corona",
       "shelf": "Yacimiento de Cristales",
       "crown-barracks": "Cuartel de campaña de la Corona",
       "siege": "Campamento de asedio",
@@ -3554,7 +3551,7 @@
         y2: 1500,
         gaps: [[980, 1160]],
       },
-      { kind: 'orrery', x: 1930, y: 2930, r: 70 },
+      { kind: 'orrery', x: 1900, y: 3080, r: 70 },
     ],
   ];
   const landforms = [
@@ -4800,7 +4797,13 @@
     'side-march-watchhouse': { 0: [470,710], 1: [590,620], 2: [760,320], 4: [290,790], 5: [380,760] },
     'side-highlands-signal': { 0: [500,690], 1: [660,530], 2: [790,260], 4: [290,790], 5: [380,760], 8: [780,160], 9: [740,580] },
     'side-frontier-shrine': { 0: [470,710], 1: [590,620], 2: [760,340], 4: [290,790], 5: [380,760], 8: [780,250], 9: [650,550], 11: [200,810] },
-    'side-crown-foundry': { 0: [500,690], 1: [630,570], 2: [760,320], 4: [290,790], 5: [380,760], 8: [690,490], 9: [590,670], 11: [200,810] },
+    'side-crown-foundry': [
+      [775,335], [880,270], [685,215],    // incoming stock
+      [1410,500], [1135,315], [1210,455], // heat and forming
+      [675,805], [805,685], [925,835],    // secure return
+      [305,765], [165,860], [415,705],    // guard station
+      [1080,1260], [1300,1375],           // inspection and armory
+    ],
   };
   const dungeonArchitecture = {
     mine: {
@@ -9025,7 +9028,7 @@
         { name: 'Roost', x: 2200, y: 1750 },
         { name: 'Crownwatch inspection', x: 740, y: 760 },
         { name: 'Ash Refuge inspection', x: 1540, y: 1840 },
-        { name: 'Ruined Foundry inspection', x: 1935, y: 2700 },
+        { name: 'Crown Foundry inspection', x: 1935, y: 2700 },
         { name: 'Crown barracks inspection', x: 2900, y: 1300 },
       ],
       repairs: {

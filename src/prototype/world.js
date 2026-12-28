@@ -2005,6 +2005,15 @@
     fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
     fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
 
+    // Foundry posts use the same Crown ranks as the capital. Keep native
+    // pack IDs and saved slot order, including fallen soldiers. The first
+    // four slots also seed a mixed relief wave.
+    fieldRanks.set('side-crown-foundry-pack-0', [shield, orc, archer]);
+    fieldRanks.set('side-crown-foundry-pack-1', [shieldMarksman, orc, ogre]);
+    fieldRanks.set('side-crown-foundry-pack-2', [shield, goblinMarksman, orcMarksman]);
+    fieldRanks.set('side-crown-foundry-pack-3', [ogre, shieldMarksman, archer]);
+    fieldRanks.set('side-crown-foundry-pack-4', [{ ancestry: 'goblin' }, orcMarksman]);
+
     function militaryLabel(e) {
       if (e.mountedCrownRider && e.ranged) return 'Crown direwolf mounted archer';
       return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
@@ -2828,68 +2837,48 @@
       // crownSceneLayout version or displace roads, services or old scenery.
       // Local industrial footpaths join the REAL heatwork placements,
       // not nominal coordinates. No original roads or lava gaps change.
-      // Environmental civilian work scenes, never replacement enemies.
+      // Restore the working floor once, before pruning legacy scenery.
       // New sites have their own versioned IDs; old side-decor, loot, traps,
       // guards and entry/exit keep their exact historical identities.
-      crownFoundryProduction(z) {
-        if (z.id !== 'side-crown-foundry' || z.crownFoundryProductionVersion === 2) return;
-        // Upgrade saved draft fixtures in place, preserving their positions and IDs.
-        for (const prop of z.props) {
-          if (!prop.crownFoundryWorker) continue;
-          delete prop.crownFoundryWorker;
-          prop.crownFoundryEquipment = true;
+      foundryFloor(z) {
+        if (z.id !== 'side-crown-foundry' || z.sideDungeonVersion === 2) return;
+        const plan=this.sideDungeon(z.id);
+        const exit=z.npcs.find(n=>n.sideExit);
+        if(exit) exit.name='Leave the Crown Foundry';
+        const book=z.npcs.find(n=>n.sideCodex===z.id);
+        if(book) {
+          const {x,y}=R.criticalCodices[z.id];
+          Object.assign(book,{x,y});
         }
-        const cfg = R.sideDungeons.find((s) => s.id === z.id);
-        if (!cfg) return;
-        const before = this.s.zone;
-        this.s.zone = z.id;
-        try {
-          for (const [role, x, y, structure, action] of R.crownFoundryStations || []) {
-            const id = 'crown-foundry-work-' + role;
-            if (z.props.some((p) => p.id === id)) continue;
-            let chosen = null;
-            for (const radius of [0, 32, 64, 90]) {
-              for (let j = 0; j < (radius ? 12 : 1); j++) {
-                const angle = (j * Math.PI) / 6,
-                  p = { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
-                if (
-                  p.x < 95 ||
-                  p.y < 100 ||
-                  p.x > cfg.size - 90 ||
-                  p.y > cfg.size - 90 ||
-                  this.blocked(p.x, p.y, z.id, 16, true) ||
-                  cfg.traps.some(([tx, ty]) => dist(p, { x: tx, y: ty }) < 105) ||
-                  z.npcs.some((n) => dist(n, p) < 95) ||
-                  z.props.some((q) => q.r > 0 && dist(q, p) < q.r + 45) ||
-                  z.props.some((q) => q.crownFoundryEquipment && dist(q, p) < 110) ||
-                  z.enemies.some((e) => e.hp > 0 && dist(e.home || e, p) < 46)
-                )
-                  continue;
-                chosen = p;
-                break;
-              }
-              if (chosen) break;
-            }
-            if (!chosen) continue;
-            z.props.push({
-              id,
-              ...chosen,
-              r: 0,
-              decorative: true,
-              structure,
-              crownFoundryEquipment: true,
-              crownFoundryRole: action,
-            });
-          }
-          z.crownFoundryProductionVersion = 2;
-        } finally {
-          this.s.zone = before;
+        // Preserve saved loot and encounter state. Replace only authored fixtures.
+        z.props=z.props.filter(p=>!(/^(side-decor-|side-wall-|crown-foundry-work-|owner-occupied-light-side-crown-foundry-)/.test(p.id)));
+        for(const [i,[x,y,r]] of plan.walls.entries())
+          z.props.push({id:'side-wall-'+i,x,y,r,structure:'pillar',sideDungeon:z.id,householdPartition:'foundry'});
+        for(const [i,[x,y,structure]] of [...plan.decor,...plan.fittings].entries()){
+          const r=structure==='crown-banner'?0:structure==='bunk'?30:35;
+          z.props.push({id:'side-decor-'+i,x,y,structure,r,decorative:!r});
         }
+        for(const [role,x,y,structure,action] of R.crownFoundryStations){
+          const r=role==='furnace'?76:role==='forming'?56:42;
+          z.props.push({id:'crown-foundry-work-'+role,x,y,r,structure,
+            crownFoundryEquipment:true,crownFoundryRole:action});
+        }
+        for(const [i,[x,y]] of [[455,450],[900,1090],[1470,910],[105,1210]].entries())
+          z.props.push({id:'owner-occupied-light-side-crown-foundry-'+i,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+        z.crownFoundryProductionVersion=2;
+        // Authored sconces replace older generated cell lamps, on both save paths.
+        z.ownerOccupiedEnvironmentVersion=2;
+        z.ownerOccupiedLightingAudit=z.props.filter(p=>p.ownerPracticalLight).map(p=>({id:p.id,status:"placed"}));
+        z.sideDungeonVersion=2;
+        // Only the first migration stages incumbents. Later reloads retain
+        // their encounter state and use the normal arrival path on re-entry.
+        this.stageArrivalPosts(z);
       }
-      // Re-purpose only this side dungeon's original exterior decorations.
-      // Same IDs and world coordinates, including old v4 campaign saves.
+      // Keep the single entrance, its identity and the adjacent service road.
       crownFoundryExterior(z) {
-        if (z.id !== 'crown' || z.crownFoundryExteriorVersion === 1) return;
+        if (z.id !== 'crown' || z.crownFoundryExteriorVersion === 2) return;
+        const gate=z.npcs.find(n=>n.id==='foundry');
+        if(gate) Object.assign(gate,{name:this.sideDungeon('side-crown-foundry').name,icon:'⚒️'});
         const themes = [
           'crown-foundry-yard-loading',
           'crown-foundry-yard-flue',
@@ -2900,9 +2889,10 @@
           if (!p) continue;
           p.structure = structure;
           p.crownFoundryExterior = true;
+          [p.x,p.y] = [[2050,2745],[1630,2835],[1740,2780]][i];
           p.decorative = true;
         }
-        z.crownFoundryExteriorVersion = 1;
+        z.crownFoundryExteriorVersion = 2;
       }
       crownIndustrialCirculation(z) {
         if (z.id !== 'crown' || z.crownIndustrialVersion === 1) return;
@@ -5509,7 +5499,7 @@
           this.millhavenOnboardingLayout(z);
           this.greenwoodOnboardingClearance(z);
           this.interiorCoherence(z);
-          this.crownFoundryProduction(z);
+          this.foundryFloor(z);
           this.defenderEncounterLayout(z);
           this.frontierEdgeRedistribution(z);
           this.frontierSceneComposition(z);
@@ -5713,12 +5703,13 @@
               Object.assign(e, this.sideResidentRewards(z.id, e));
               z.enemies.push(e);
             }
+            if (z.id === 'side-crown-foundry') fieldFormations(this, z);
             this.ordinaryMeleePopulation(z);
             this.ordinaryRangedPopulation(z);
           }
           z.sideDungeonVersion = 1;
           this.interiorCoherence(z);
-          this.crownFoundryProduction(z);
+          this.foundryFloor(z);
           this.defenderEncounterLayout(z);
           this.ownerOccupiedEnvironment(z);
           finishWatchhouse(z, this);
@@ -7289,6 +7280,7 @@
           return;
         }
         if (this.sideDungeon(z.id)) {
+          if (z.id === 'side-crown-foundry' && !z.sideCleared) fieldFormations(this, z);
           this.combatPopulation(z);
           this.ordinaryMeleePopulation(z);
           this.ordinaryRangedPopulation(z);
@@ -8637,7 +8629,7 @@
                 family: cfg.id,
                 sideDungeon: true,
                 ...p,
-                icon: '🏚️',
+                icon: cfg.site==='foundry'?'⚒️':'🏚️',
               };
             if (n) Object.assign(n, data);
             else {

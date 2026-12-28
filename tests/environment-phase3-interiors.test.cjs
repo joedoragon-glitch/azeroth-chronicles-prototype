@@ -24,7 +24,7 @@ const specs=[
   ['side-march-watchhouse','side','Drowned Watchhouse',[[330,275],[740,780]]],
   ['side-highlands-signal','side','Old Signal Keep',[[330,250],[780,765]]],
   ['side-frontier-shrine','side','Ruined Shrine',[[330,265],[740,755]]],
-  ['side-crown-foundry','side','Ruined Foundry',[[330,260],[745,755]]],
+  ['side-crown-foundry','side','The Crown Foundry',[[330,260],[745,755]]],
   ['supply-vale','treasury',"Scornfang's Treasury",[[400,255],[700,775]]],
   ['supply-march','treasury',"Mirejaw's Treasury",[[365,280],[705,755]]],
   ['supply-highlands','treasury',"Ridge Tyrant's Treasury",[[360,225],[740,760]]],

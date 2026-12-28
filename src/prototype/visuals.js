@@ -1684,6 +1684,7 @@
     'side-highlands-signal': ['active-signal-beacon', 'ore-cart'],
     'side-frontier-shrine': ['scornfang-memoranda', 'training-dummy', 'field-kitchen'],
     'side-crown-foundry': [
+      'pillar', 'crown-foundry-furnace',
       'crown-foundry-forming',
       'crown-foundry-finishing',
       'crown-foundry-cooling-rack',
@@ -3272,6 +3273,7 @@
   // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if (id==='side-crown-foundry' && visual.structure!=='pillar') visual.decorative=true;
     if(id==='citadel' && /^decor-/.test(visual.id))
       visual.decorative=visual.structure!=='crown-ash-house';
     // Keep these details local to the readable furniture on both renderers.
@@ -3768,7 +3770,49 @@
         for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
         for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
         break;
+      case 'crown-foundry-furnace': {
+        // Tapered basalt stack, iron binding, a tapping arch and paired runners.
+        o(0,0,77,23,'#261d25aa',null);
+        for(const x of [-55,55]){
+          b(x-9,-90,18,89,iron);
+          for(let y=-86;y<-8;y+=18)b(x-12,y,24,6,slate);
+          b(x-13,-95,26,9,slate);
+          o(x,-95,12,3,'#241e27');
+          bar([x,-63,x*.47,-63],wood,9);
+        }
+        poly([-53,2,-24,-116,24,-116,53,2,0,16],'#716572');
+        poly([0,16,0,-109,24,-116,53,2],'#534b5a');
+        for(let j=0;j<10;j++){
+          const y=-107+j*11,w=25+j*2.75;
+          l([-w,y,0,y+8,w,y],ink,1.4);
+          for(const side of [-1,1]){
+            const a=side*w*(j%2?.35:.67);
+            l([a,y+(j%2?5:3),a*1.1,y+11+(j%2?5:3)],ink,1);
+          }
+          if(j%3===0)bar([-w,y,0,y+8,w,y],iron,5);
+        }
+        poly([-27,-116,0,-124,27,-116,0,-108],slate);
+        o(0,-116,19,5,'#3a2531');
+        o(0,-116,14,3,'#ec8844');
+        for(const [w,h,color] of [[34,59,iron],[28,50,wood],[23,44,'#361e27'],[18,36,'#da5727'],[14,23,'#ffbd42']])
+          poly([-w,5,-w,7-h*.6,-w*.55,7-h,w*.55,7-h,w,7-h*.6,w,5],color);
+        for(const x of [-1,1]){
+          bar([0,2,x*51,20],iron,9);
+          l([0,2,x*51,20],'#f78b38',4);
+          l([0,2,x*51,20],'#ffe490',1.2);
+        }
+        break;
+      }
+      case 'pillar':
+        b(-17,-7,34,14,iron);
+        b(-12,-61,24,56,slate);
+        b(-6,-57,12,48,iron);
+        for(const y of [-58,-18])b(-14,y,28,5,wood);
+        b(-19,-66,38,10,slate);
+        poly([-19,-66,0,-73,19,-66,0,-60],'#ada1a0');
+        break;
       case 'crown-foundry-forming':
+        c.scale(1.65,1.65);
         b(-29, -6, 58, 11, slate);
         for (let x of [-24, 15]) {
           b(x, -52, 9, 48, iron);
@@ -3783,6 +3827,7 @@
         o(24, -32, 4, 4, gold);
         break;
       case 'crown-foundry-finishing':
+        c.scale(1.45,1.45);
         table(29, 12);
         o(-4, -28, 19, 19, '#8c8981');
         o(-4, -28, 15, 15, '#b6ad9d');
@@ -3807,7 +3852,84 @@
 
   // Project the entire room from one origin. Fixed-seed grain and mortar stay
   // registered when the camera moves or the backing store is rebuilt.
+  function castingHall(c,origin,size) {
+    const plan=R.sideDungeons.find(d=>d.site==='foundry');
+    c.save();
+    c.translate(origin.x,origin.y);
+    c.save();
+    c.transform(.76,.27,-.76,.27,0,0);
+    const slab=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+    slab(15,15,size-30,size-30,'#282731');
+    // Continuous basalt courses, refractory brick at heat, timber in quarters.
+    for(let y=40;y<1560;y+=40) for(let x=40;x<1560;x+=80){
+      const hot=x>=1000&&y<960, living=x<520&&y>=1000;
+      const tint=living?'#6b5347':hot?'#644643':x<520&&y<520?'#615c62':
+        y>=1000?'#484a57':'#514f59';
+      slab(x,y,79,39,tint);
+      if((x/40+y/20*3)%7<3) slab(x,y,79,39,'#13132412');
+      slab(x,y,79,1.8,'#fff2cf24');
+      if(living)slab(x,y+20,79,1,'#322631');
+    }
+    // Inbound track and separate stock return through the same gate.
+    for(const y of [300,760]){
+      for(let x=245;x<1270;x+=28)slab(x,y-30,9,60,'#39303a');
+      for(const k of [-21,21]){
+        slab(230,y+k,1040,7,'#292631');
+        slab(230,y+k,1040,2,'#aaa2a0');
+      }
+    }
+    for(const x of [650,1060])for(const y of [1020,1490]){
+      slab(x,y,310,18,'#252532');
+      for(let j=0;j<310;j+=12)slab(x+j,y,4,18,'#827775');
+    }
+    for(const [x,y,w,h] of [[110,1070,320,103],[610,1090,310,320],[120,640,310,230]]){
+      slab(x,y,w,h,'#34313e');slab(x+5,y+5,w-10,h-10,'#967557');
+      slab(x+9,y+9,w-18,h-18,'#503748');
+    }
+    c.restore();
+    const point=(x,y,h)=>[(x-y)*.76,(x+y)*.27-h];
+    function face(points,color){
+      c.beginPath();
+      for(const [i,q] of points.entries())i?c.lineTo(...q):c.moveTo(...q);
+      c.closePath();c.fillStyle=color;c.fill();
+      c.strokeStyle='#272431';c.lineWidth=1;c.stroke();
+    }
+    function wall([x,y,u,v],height,depth,windows){
+      const horizontal=y===v, len=horizontal?u-x:v-y;
+      const at=(i,j,h)=>horizontal?point(x+i,y+j,h):point(x+j,y+i,h);
+      const front=(i,k,a,b,color,d=depth)=>face([at(i,d,a),at(k,d,a),at(k,d,b),at(i,d,b)],color);
+      const top=(i,k,d,h,color)=>face([at(i,-d,h),at(k,-d,h),at(k,d,h),at(i,d,h)],color);
+      const end=(i,d,h,color)=>face([at(i,-d,0),at(i,d,0),at(i,d,h),at(i,-d,h)],color);
+      end(len,depth,height,'#3d394a');
+      const n=Math.ceil(len/65),step=len/n;
+      for(let j=0;j<n;j++){
+        const i=j*step,k=i+step;
+        front(i,k,0,height,horizontal?'#554f61':'#454355');
+        front(i,k,0,6,'#363340');
+        if(windows && j%3===1 && i>60 && k<len-60 &&
+          !plan.masonry.some(([a,b])=>Math.abs((horizontal?a:b)-(i+k)/2-40)<58)){
+          front(i+9,k-9,12,height-9,'#211f29');
+          for(let b=0;b<3;b++)front(i+14+b*11,i+21+b*11,15,height-13,
+            (horizontal?i>970:i<520)?'#ee9c55':'#899aa6');
+        }
+        top(i,k,depth,height,j%2?'#918693':'#867d88');
+      }
+      front(0,len,height-5,height,'#b29877');
+      for(let j=0;j<=n;j+=3){
+        const i=j*step;
+        front(i-8,i+8,0,height+4,'#605c6a',depth+3);
+        top(i-8,i+8,depth+3,height+4,'#a39b97');
+      }
+    }
+    wall([40,40,1560,40],58,20,true);
+    wall([40,40,40,1560],58,20,true);
+    for(const span of plan.masonry)wall(span,31,15,false);
+    wall([1560,40,1560,1560],21,20,false);
+    wall([40,1560,1560,1560],21,20,false);
+    c.restore();
+  }
   function drawInteriorFloor(c, p, id, size) {
+    if (id === 'side-crown-foundry') return castingHall(c,p,size);
     if (id === 'archive') return archiveFloor(c, p, size);
     if (!hasInteriorFloor(id)) return;
     c.save();
@@ -17651,6 +17773,61 @@
     }
 
     function gate(family) {
+      if (family === 'side-crown-foundry' && e.kind === 'dungeon') {
+        // The furnace towers rise behind a broad casting shed. The cut stone
+        // piers frame the single freight door at the original interaction point.
+        const iron='#302d3a', brass='#bc9667', ash='#8e8790';
+        const beam=(x,y,w,h,c=iron)=>softRect(x,y,w,h,c,.6);
+        const arch=(x,y,w,h,c)=>{
+          softPoly([[x-w,y],[x-w,y-h+6],[x-w*.6,y-h],[x+w*.6,y-h],[x+w,y-h+6],[x+w,y]],c,1);
+        };
+        fillOval(0,5,101,18,'#1e1924',.45);
+        for(const [x,h,w] of [[-61,96,15],[-39,116,18],[55,103,19],[76,85,13]]){
+          blockwork(x-w/2,-h,w,h-29,'#635a63',6);
+          beam(x+w/2-4,-h,4,h-29,'#423945');
+          for(const y of [-h,-h+10,-h+31]){
+            beam(x-w/2-2,y,w+4,4);
+            beam(x-w/2-2,y,w+4,1,brass);
+          }
+          oval(x,-h,w*.58,3,iron);
+          oval(x,-h,w*.4,1.4,'#df763d');
+        }
+        for(const x of [-55,55]){
+          blockwork(x-34,-32,68,36,'#706879',7);
+          softPoly([[x-40,-31],[x-26,-54],[x+23,-54],[x+39,-31]],'#394151',1);
+          for(let j=-3;j<=3;j++)line([[x+j*7,-53],[x+j*10,-32]],'#62687b',1.5);
+          beam(x-27,-55,54,3,ash);
+          beam(x-40,-33,80,4);
+          for(const j of [-18,0,18]){
+            arch(x+j,-3,8,23,iron);
+            arch(x+j,-6,5,17,'#c15433');
+            beam(x+j-5,-14,10,8,'#ffac46');
+            beam(x+j-1,-23,2,18);
+            beam(x+j-6,-15,12,2);
+          }
+          for(const k of [-1,1])blockwork(x+k*30-4,-31,8,39,ash,8);
+        }
+        blockwork(-31,-51,62,61,'#625e70',8);
+        softPoly([[-38,-48],[0,-77],[38,-48]],'#414657',1);
+        line([[-38,-48],[0,-77],[38,-48]],'#ab976f',3);
+        for(let j=-2;j<=2;j++)beam(j*5-1,-62+Math.abs(j)*3,3,12-Math.abs(j)*3,'#df8447');
+        beam(-35,-50,70,5);
+        for(const j of [-1,1]){
+          blockwork(j*27-5,-46,10,56,ash,7);
+          beam(j*27-7,5,14,7);
+          beam(j*27-7,-45,14,4,brass);
+          beam(j*27-5,-38,10,22,'#503b5e');
+          softPoly([[j*27,-34],[j*27+4,-28],[j*27,-22],[j*27-4,-28]],'#d6b374',.5);
+        }
+        arch(0,10,21,49,'#bcac91');
+        arch(0,10,18,46,iron);
+        arch(0,9,14,37,'#191820');
+        for(let j=0;j<4;j++)beam(-14,-27+j*3,28,2,'#736264');
+        softPoly([[-15,4],[15,4],[24,16],[-24,16]],'#837a75',1);
+        for(const j of [-1,1])line([[j*8,1],[j*14,16]],'#332f39',2);
+        return;
+      }
+
       if (region===3 && family==='side-frontier-shrine' && e.kind==='dungeon') {
         // Open court and broken lintel. The old ritual basin is still tended.
         const slab=(x,y,w,h)=>{

@@ -617,13 +617,13 @@ Keep three bundles. Captain profile and Keeper’s Cindermaw account. No inferen
 
 ### quest-28 · The Machinery of Rule
 
-**EN** The Ruined Foundry is an odd name for a place where people still go to work. The walls have certainly seen better days. The forge works.
+**EN** Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.
 
-**ES** Lo de Fundición en Ruinas se entiende en cuanto uno ve las paredes. Lo curioso es que la gente sigue viniendo a trabajar aquí. La fragua funciona.
+**ES** De los respiraderos de la fundición sale aire caliente. Dentro, los guardias de la Corona defienden los hornos y las mercancías terminadas.
 
-**Goal** Find the Ruined Foundry and two other marked sites in Dark Crown. / Localiza la Fundición en Ruinas y otros dos lugares señalados de Dark Crown.
+**Goal** Find the Crown Foundry and two other marked sites in Dark Crown. / Localiza la Fundición de la Corona y otros dos lugares señalados de Dark Crown.
 
-**Interact · Foundry entrance** Crown soldiers sleep and eat beside the repair benches. They leave their weapons on racks between shifts. / Los soldados de la Corona comen y duermen al lado de los bancos de trabajo. Hasta puedes ver dónde dejan las armas entre un turno y otro.
+**Interact · Foundry entrance** Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties. / Los soldados de la Corona comen y duermen junto a los bancos de reparación. Entre sus tareas, dejan armas y equipo en los armeros.
 
 Survey foundry + any two of shelf, crown-barracks, siege, bridge-north. Exterior discovery suffices. Use the existing foundry interior reading for the physical detail when inside. At the entrance present the account as information about the interior, never as a visible prop outside. C29’s second subject belongs at the Treasury under a separate optional **Accounts / Cuentas** action. **EN** Vera’s wages as Master Smith are in the accounts. So are the restrictions on where she could go while she was held here in Dark Crown. **ES** En las cuentas figura el sueldo de Vera como maestra herrera. También las restricciones que le impusieron para desplazarse mientras estuvo cautiva en Dark Crown. Offer after Vera’s rescue using the existing rescue fact. Preserve the existing Keeper account and avoid a duplicate on the same screen.
 

@@ -1989,6 +1989,8 @@
       (pair) => pair.en.slice(0, 64) === piece,
     );
     if (approvedPreview) return approvedPreview.es.slice(0, 64);
+    if (piece === 'The Crown Foundry') return 'La Fundición de la Corona';
+    if (piece === 'Leave the Crown Foundry') return 'Salir de la Fundición de la Corona';
     const ferryPassage = Campaign.rules.tidalFerryPassage;
     if (ferryPassage && piece.startsWith(ferryPassage))
       return spanishText[ferryPassage] + piece.slice(ferryPassage.length);

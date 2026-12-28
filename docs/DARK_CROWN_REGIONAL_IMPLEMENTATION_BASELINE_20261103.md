@@ -1,5 +1,7 @@
 # Dark Crown regional overhaul — engineering baseline and phase ownership
 
+> 28 December 2026 · [The Crown Foundry](DEFENDER_SPACE_DEV129.md#the-crown-foundry) supersedes earlier naming, room dimensions, machine collision, station and post coordinates below. #1071 preserves the single door, original internal ID, 14 occupants, seven columns and four traps. The November survey is historical.
+
 > **8 November execution checkpoint.** The reconciled draft replaces the animated Foundry people described below with stationary equipment. Normal and Nightmare route checks cover the five stations, both original crossings, the municipal sites and three habitats. Canvas camera reconnaissance is at 150% on desktop and both current phone landscape sizes. It does not certify approach-to-exit traversal or final art.
 
 

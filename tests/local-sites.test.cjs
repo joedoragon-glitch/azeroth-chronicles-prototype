@@ -149,7 +149,7 @@ test('Quest titles express motivations while objectives stay short, explicit and
   ["Hostile Ground", "Visit the lava ridge bridge and defeat 8 enemies outdoors in Dark Crown."],
   ["A Smith in Chains", "Defeat Cindermaw; free Vera"],
   ["Dreadmaw's Duty", "Clear the guards and recover 3 caches from Cindermaw’s Treasury."],
-  ["The Machinery of Rule", "Find the Ruined Foundry and two other marked sites in Dark Crown."],
+  ["The Machinery of Rule", "Find the Crown Foundry and two other marked sites in Dark Crown."],
   ["Ready for the Dark Lord", "Free Tovan and Vera and reach the fortress gate."]
  ];
  assert.equal(quests.length,31);

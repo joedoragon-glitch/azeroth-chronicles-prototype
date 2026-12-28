@@ -780,10 +780,10 @@
         "author": "Azeroth Chronicles original score, composed and rendered for Joel",
         "license": "CC0-1.0"
       },
-      "title": "Ruined Foundry",
+      "title": "The Crown Foundry",
       "bpm": 84,
       "managedBy": "score-book",
-      "generationGuide": "Create an original instrumental fantasy RPG cue titled \"Ruined Foundry\". Intimate interior music with restrained dynamics. Use cello lead, piano arpeggios, soft bowed strings and cello bass. 84 BPM, 4/4, G tonal center with minor harmony. Make a seamless 8-bar musical loop, with a developed phrase, a reply and a returning cadence. Keep dynamics controlled and the mix clear; no vocals. For an exact adjustment, use the melody and harmony recipe in score-book.json for interior-side-crown-foundry."
+      "generationGuide": "Create an original instrumental fantasy RPG cue titled \"The Crown Foundry\". Intimate interior music with restrained dynamics. Use cello lead, piano arpeggios, soft bowed strings and cello bass. 84 BPM, 4/4, G tonal center with minor harmony. Make a seamless 8-bar musical loop, with a developed phrase, a reply and a returning cadence. Keep dynamics controlled and the mix clear; no vocals. For an exact adjustment, use the melody and harmony recipe in score-book.json for interior-side-crown-foundry."
     },
     "boss-thorn": {
       "kind": "music",
@@ -1444,10 +1444,10 @@
         "author": "Azeroth Chronicles original score, composed and rendered for Joel",
         "license": "CC0-1.0"
       },
-      "title": "Ruined Foundry — after liberation",
+      "title": "The Crown Foundry — after liberation",
       "bpm": 84,
       "managedBy": "score-book",
-      "generationGuide": "Create an original instrumental fantasy RPG cue titled \"Ruined Foundry — after liberation\". A gentler peaceful arrangement with less tension. Use piano lead, harp arpeggios, soft bowed strings and cello bass. 84 BPM, 4/4, G tonal center with major harmony. Make a seamless 8-bar musical loop, with a developed phrase, a reply and a returning cadence. Keep dynamics controlled and the mix clear; no vocals. For an exact adjustment, use the melody and harmony recipe in score-book.json for peace-interior-side-crown-foundry."
+      "generationGuide": "Create an original instrumental fantasy RPG cue titled \"The Crown Foundry — after liberation\". A gentler peaceful arrangement with less tension. Use piano lead, harp arpeggios, soft bowed strings and cello bass. 84 BPM, 4/4, G tonal center with major harmony. Make a seamless 8-bar musical loop, with a developed phrase, a reply and a returning cadence. Keep dynamics controlled and the mix clear; no vocals. For an exact adjustment, use the melody and harmony recipe in score-book.json for peace-interior-side-crown-foundry."
     },
     "settlement-vale": {
       "kind": "music",
@@ -2769,7 +2769,7 @@
         "license": "CC0-1.0 / public domain source recordings"
       },
       "creationMethod": "imported-recording",
-      "title": "Ruined Foundry — occupied Crown repair shop",
+      "title": "The Crown Foundry — occupied Crown repair shop",
       "loop": {
         "start": 0.15,
         "end": 72.15
