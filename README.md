@@ -15,7 +15,7 @@ Choose English or Spanish on your first visit. Some text is still in English.
 1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. Once you’ve brought peace to the world, rest at a refuge, a fountain or a finished Barracks. That’s how you see the ending and unlock **Nightmare**, which has its own save.
 2. Talk to the Captain in Millhaven. You can **Skip tutorial** when choosing your hero or ask the Captain to skip what’s left. If you skip before building your first Barracks, you pay the usual **20 crowns** for it. Follow the lesson and the first one costs you nothing. Cross the creek and stop at the bend before North Bridge. That’s where you can build it during the tutorial.
 3. Open **Adventure → Quest journal** to see where you left off. In **Map and travel routes**, select a marker to preview the route. **Navigate** shows you the way. You do the walking. For the Board lesson, open the notice for **The Cellar Codex**, choose **Show on map**, then **Navigate** or **Track quest**. Looking at the marker alone won’t count.
-4. For a side quest, open the notice at the local Quest Board and choose **Accept quest**. If you’ve already done the work, you’ll get paid right there. Otherwise you’ll get paid as soon as you finish. No need to walk back to town.
+4. At the local Quest Board, open **Side Quests**. Read the notices and select one to accept it. A check mark appears on the notice. If you’ve already done the work, you’ll get paid right there. Otherwise you’ll get paid as soon as you finish. No need to walk back to town.
 
 ## The game
 

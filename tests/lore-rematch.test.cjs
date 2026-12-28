@@ -37,13 +37,14 @@ function harness(g) {
       const item = entries.find(a => a.label === card.title[0]);
       assert(item, 'local side quest remains visible: ' + q.id);
       assert(item.description.startsWith('Available · '), q.id + ' waits for local acceptance');
+      assert(item.description.includes(card.story[0]), q.id);
+      assert(item.description.includes(q.gold + ' crowns · ' + q.xp + ' XP'), q.id);
+      assert(!g.s.quests[q.id].active);
       item.fn();
-      const detail = last();
-      assert(detail.actions.some(a => a.label === 'Accept quest'), q.id);
-      assert(card.story[0] && detail.description.startsWith(card.story[0] + '\n\n'),
-        'lore appears before objective: ' + q.id);
-      assert(detail.description.includes(q.gold + ' crowns · ' + q.xp + ' XP'),
-        'current reward remains visible: ' + q.id);
+      assert(g.s.quests[q.id].active || g.s.quests[q.id].paid);
+      assert.equal(last().name, 'Side Quests');
+      assert(last().actions.find(a => a.label === item.label).description.startsWith('✓ '));
+      assert(!last().actions.some(a => a.label === 'Accept quest'));
     }
   }
   for (const place of ['crypt','archive','mine','abyss','citadel',

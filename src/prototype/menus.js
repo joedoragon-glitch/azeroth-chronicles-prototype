@@ -3750,33 +3750,40 @@
       const siteChecklist = q.id === 'quest-5' && !q.minSites;
       const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
       const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
-      const offered = !completed && q.secondary && !game.s.quests[q.id]?.active;
-      const canAccept = atBoard === true && game.zoneId === q.region;
-      const state = offered ? localPair(['Available', 'Disponible']) : localPair(['Active', 'Activa']);
+      const receipt = game.s.quests[q.id];
+      const local = !completed && atBoard === true && game.zoneId === q.region;
+      const offered = !completed && q.secondary && !receipt?.active && !receipt?.paid && !resolved;
+      const state = offered ? localPair(['Available', 'Disponible'])
+        : receipt?.paid ? localPair(['Reward received', 'Recompensa recibida'])
+        : localPair(['Active', 'Activa']);
+      const notice = [(offered ? '' : '✓ ') + state + ' · ' + summary, questStory(q),
+        [instruction, receipt?.paid ? '' : progress].filter(Boolean).join('\n')].join('\n\n');
       const row = action(title, () => {
+        if (local && offered) {
+          if (game.accept(q.id)) onQuestAccepted();
+          return back();
+        }
         const target = !completed && !offered && game.questDestination(q.id);
-        const actions = completed ? [] : offered ? (canAccept ? [
-          action(localPair(['Accept quest', 'Aceptar misión']), () => {
-            if (!game.accept(q.id)) return back();
-            onQuestAccepted();
-            if (game.s.quests[q.id].paid) return back();
-            regionalCard(q, false, back, atBoard).action();
-          }),
-        ] : []) : [
+        const actions = completed || offered ? [] : [
           action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
           action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
         ];
-        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary,
-          ...(offered && !canAccept ? [localPair(['Accept this quest at the local quest board.', 'Acepta esta misión en el tablón de la región.'])] : [])].join('\n\n'),
-          actions, back, { view:'quest-detail', layout:'choices', handwritten });
-      }, completed ? summary : state + ' · ' + goal + '\n' + summary);
+        const detail = local ? [instruction, progress] : [
+          questStory(q), ...(completed ? [] : [instruction, progress]), summary,
+          ...(offered ? [localPair(['Accept this quest at the local quest board.', 'Acepta esta misión en el tablón de la región.'])] : []),
+        ];
+        openMenu(title, detail.join('\n\n'), actions, back, { view:'quest-detail', layout:'choices', handwritten });
+      }, completed ? summary : local ? notice : state + ' · ' + goal + '\n' + summary,
+      local && !!receipt?.paid);
+      row.uiWide = local;
+      if (local && offered) row.saveCampaign = false; // onQuestAccepted saves before redraw.
       row.handwritten = handwritten;
       return row;
     }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
-        const returnHere = () => quests(atBoard, back, false, false, browse);
+        const returnHere = () => quests(atBoard, back, false, false, browse, introduction);
         storyJournal(back, (summary, objectives) => {
           const g = getGame(),
             tutorials = g.activeTutorialQuests(),
@@ -3796,7 +3803,9 @@
             : 'Main Story · Mira and Borin' + (observer ? '\nThe Western road observer keeps track of Thornfang. Ask him about Mira.' : '')) : '';
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            intro || (guided || atBoard ? '' : summary),
+            featureStores && atBoard && !stores.active && !guided
+              ? intro + '\n' + localPair(['Select First in Line to accept it.', 'Elige Los primeros de la cola para aceptar la misión.'])
+              : intro || (guided || atBoard ? '' : summary),
             [
               ...tutorials.filter(q => !cellar || q.kind === 'tutorial-board').map((tutorial) =>
                 action(
@@ -3843,7 +3852,6 @@
         return;
       }
       const game = getGame(),
-        returnHere = () => quests(atBoard, back, completed, sideQuests),
         // Paid teaching chapters belong in Completed quests just like the
         // original Barracks tutorial. Keep active side-quest lists unchanged.
         local = (completed
@@ -3857,12 +3865,14 @@
                 ? game.s.quests[q.id]?.paid || game.s.quests[q.id]?.closedByPeace
                 : !game.s.quests[q.id]?.paid && !game.s.quests[q.id]?.closedByPeace),
           );
-      openMenu(
+      // Keep this visit's rows stable, including immediate payouts. A fresh
+      // visit moves those receipts to Completed quests as usual.
+      const returnHere = () => openMenu(
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
           : atBoard === true
-            ? localPair(['You can accept a quest here. What you’ve already done counts, and rewards are automatic.', 'Puedes aceptar la misión aquí. Lo que ya hiciste cuenta y la recompensa se entrega automáticamente.'])
+            ? localPair(['Select an available notice to accept it. What you’ve already done counts.', 'Elige un aviso disponible para aceptar la misión. Lo que ya hiciste cuenta.'])
             : localPair(['Accept quests at the local quest board. Rewards arrive automatically.', 'Acepta las misiones en el tablón de cada región. Recibirás las recompensas automáticamente.']),
         [
           ...local.map((q) => Campaign.rules.questCards[q.id]
@@ -3901,8 +3911,9 @@
             : []),
         ],
         back,
-        { view: 'quest-list', layout: 'choices' },
+        { view: atBoard && !completed ? 'quest-notices' : 'quest-list', layout: 'choices' },
       );
+      returnHere();
     }
     return {
       refugeIntro,

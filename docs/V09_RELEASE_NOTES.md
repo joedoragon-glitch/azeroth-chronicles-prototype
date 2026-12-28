@@ -8,7 +8,7 @@ I’ve also been changing things along the way, sometimes simply because I wante
 
 ## 26 December 2026 · Changes since dev.355
 
-If you’ve already cleared a stretch of road by the time you find out somebody was willing to pay you for it, go to the local Quest Board anyway. Open the notice and choose **Accept quest**. If you’ve met all the requirements, you’ll get paid on the spot. Otherwise, finish what’s left and you’ll get paid wherever you happen to be.
+If you’ve already cleared a stretch of road by the time you find out somebody was willing to pay you for it, go to the local Quest Board anyway. Open **Side Quests** and select the notice to accept it. If you’ve met all the requirements, you’ll get paid on the spot. Otherwise, finish what’s left and you’ll get paid wherever you happen to be.
 
 You’ll meet the Lifebuilder at the merchant wagon in Greenwood. Watch the ground when he raises his hammer. Once he’s picked the spot, you can get out of the way. His teacher, the Lifebinder, is still in the Forest Crypt.
 

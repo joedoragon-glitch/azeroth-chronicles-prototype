@@ -25,10 +25,12 @@ for(const lang of ['en','es']){
  for(const id of ['quest-7','quest-10']){
    visit('board');click(i?'Misiones secundarias':'Side Quests');
    assert.equal(choices().filter(b=>b.classList.contains('handwritten')).length,2);
-   const card=C.rules.questCards[id];click(card.title[i]);
-   assert(body().includes(card.goal[i])&&body().includes(card.story[i]),body());
-   assert(e.get('modal').classList.contains('handwritten'));
-   click(i?'Aceptar misión':'Accept quest');assert(g.s.quests[id].active);
+   const card=C.rules.questCards[id];
+   const notice=()=>choices().find(b=>b.textContent===card.title[i]);
+   const text=notice().children[0].textContent;
+   assert(text.includes(card.goal[i])&&text.includes(card.story[i]),text);
+   click(card.title[i]);assert(g.s.quests[id].active);
+   assert(notice().classList.contains('handwritten'));
  }
  for(const [key,note] of Object.entries(C.rules.marchReadings)){
    visit(key);

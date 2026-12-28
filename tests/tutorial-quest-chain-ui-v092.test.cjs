@@ -103,9 +103,9 @@ for (const language of ['en', 'es']) {
   const saved = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   assert(!saved.s.discovered['npe:v1:cellarReturn']);
   assert(saved.s.discovered['npe:v1:observerIntro']);
-  click(stores);
   assert(!g.s.quests['quest-2'].active);
-  click(tr('Accept quest', 'Aceptar misión'));
+  click(stores);
+  assert(g.s.quests['quest-2'].active);
   assert(Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal'))).s.quests['quest-2'].active);
   interactAt(g.zone().npcs.find(n => n.id === 'board'));
   click(teacher);
