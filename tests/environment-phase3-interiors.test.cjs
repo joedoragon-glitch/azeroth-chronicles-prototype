@@ -19,7 +19,7 @@ const specs=[
   ['archive','main','Sunken Archive',[[790,540],[490,1120]]],
   ['mine','main','Colossus Mine',[[500,535],[490,1140]]],
   ['abyss','main','Abyss Bastion',[[715,690],[1320,1250]]],
-  ['citadel','main','Dark Citadel',[[630,955],[1120,1170]]],
+  ['citadel','main','Dark Citadel',[[1356,1536],[2172,2172]]],
   ['side-vale-cellars','side','Old Orchard Cellars',[[330,225],[680,810]]],
   ['side-march-watchhouse','side','Drowned Watchhouse',[[330,275],[740,780]]],
   ['side-highlands-signal','side','Old Signal Keep',[[330,250],[780,765]]],

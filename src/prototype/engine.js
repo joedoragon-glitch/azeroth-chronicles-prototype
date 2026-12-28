@@ -2392,30 +2392,15 @@
           });
         }
       }
-      // Append Veyra's eighth dressing station to legacy v3 Citadel saves.
-      // Do not reset the dungeon, traps, guards or active encounter.
-      if (z.id === 'citadel' && z.dungeonVersion === targetVersion) {
-        const j = R.dungeonDecor.citadel.findIndex((row) => row[2] === 'citadel-vanity-quarters');
-        if (j !== -1 && !z.props.some((p) => p.id === 'decor-' + j)) {
-          const [x, y, structure, district, sceneRole] = R.dungeonDecor.citadel[j];
-          z.props.push({
-            id: 'decor-' + j,
-            ...this.safe(x, y, z.id),
-            r: 0,
-            decorative: true,
-            structure,
-            ...(district ? { dungeonDistrict: district } : {}),
-            ...(sceneRole ? { sceneRole } : {}),
-            icon: '🕯️',
-          });
-        }
-      }
+      if(z.id==='citadel' && z.dungeonVersion===targetVersion &&
+          !z.props.some(p=>p.structure==='citadel-vanity-quarters'))this.citadelFixtures(z);
       if (z.dungeonVersion === targetVersion) return;
       z.props = z.props.filter((p) => !p.decorative || !String(p.id).startsWith('decor-'));
       z.dungeonVersion = targetVersion;
       const i = this.regionIndex(z.id),
         region = D.regions[i];
-      for (const [j, [x, y, kind, district, sceneRole]] of R.dungeonDecor[z.id].entries()) {
+      if(z.id==='citadel')this.citadelFixtures(z);
+      else for (const [j, [x, y, kind, district, sceneRole]] of R.dungeonDecor[z.id].entries()) {
         const p = this.safe(x, y, z.id);
         z.props.push({
           id: 'decor-' + j,
@@ -2431,7 +2416,7 @@
       const architecture = R.dungeonArchitecture?.[z.id],
         formation = R.dungeonGuardFormations?.[z.id];
       if (architecture) {
-        const fallback = this.safe(180, 240, z.id),
+        const fallback = R.dungeonSpace[z.id]?.exit || this.safe(180, 240, z.id),
           nearest = (p, alt = fallback) => {
             if (!p || !this.blocked(p.x, p.y, z.id, 12)) return p;
             try {

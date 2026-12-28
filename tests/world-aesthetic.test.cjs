@@ -124,9 +124,9 @@ test('Citadel composition continues into an irregular military fortress',()=>{
  assert.equal(R.dungeonTraps.citadel.length,28,'Citadel trap systems expand with the fortress while retaining safe alternatives');
  assert(architecture.walkable.length>=6&&architecture.partitions.length>=4,'Citadel uses multiple overlapping wings and internal gates instead of the legacy single divider');
  const bounds=architecture.walkable.map(a=>a.bounds.join(','));assert(new Set(bounds).size===architecture.walkable.length,'Citadel wings have distinct footprints');
- assert(c.blocked(700,180,'citadel',12)&&!c.blocked(300,300,'citadel',12)&&!c.blocked(1180,1200,'citadel',12),'Citadel footprint is visibly irregular rather than one full rectangular floor');
+ assert(c.blocked(700,180,'citadel',12)&&!c.blocked(425,520,'citadel',12)&&!c.blocked(1520,1530,'citadel',12),'Citadel footprint is visibly irregular rather than one full rectangular floor');
  for(const structure of required)assert(decor.some(p=>p.structure===structure),structure+' is present');
- assert(decor.length<=8,'Citadel uses composed stations instead of dozens of loose decorations');
+ assert.equal(decor.length,R.citadelPlan.fixtures.length,'one copy of each authored fixture');
 });
 test('named town utilities use distinct purpose-specific silhouettes while retaining each regional palette',()=>{
  const roles=[

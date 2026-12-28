@@ -1717,9 +1717,61 @@
         });
         return true;
       }
+      citadelFixtures(z) {
+        z.props = z.props.filter(p=>!/^decor-\d+$|^owner-occupied-light-citadel-/.test(p.id));
+        for(const p of R.citadelPlan.fixtures) z.props.push({...p});
+      }
+      migrateCitadel(z,space) {
+        // Move existing records once, before restore validates their positions.
+        // Never rebuild the roster here. A cleared floor stays cleared.
+        this.citadelFixtures(z);
+        delete z.ownerOccupiedEnvironmentVersion;
+        const move = (p,target) => {
+          if(!p)return;
+          if(!target){
+            try { target=this.safe(p.x*space.scale,p.y*space.scale,z.id); }
+            catch { target=space.exit; }
+          }
+          p.x=target.x;p.y=target.y;
+          delete p.path;delete p.pathTarget;delete p.idleWanderTarget;
+        };
+        const native=z.enemies.filter(e=>e.guard&&e.form==='normal'&&!e.summon&&
+          !e.reinforcement&&!e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+        for(const e of z.enemies){
+          const boss=e.family==='citadel'&&e.type==='boss';
+          const post=boss?space.boss:R.dungeonGuardFormations.citadel[native.indexOf(e)];
+          move(e,post);
+          e.home={x:e.x,y:e.y};
+          if(boss&&e.board){
+            // Preserve the saved beat on the largest legal court at command.
+            for(const size of [112,96,80,64]){
+              const board={...e.board,...space.boss,size};
+              if(this.sentinelValidBoard(e,board,z.id)){e.board=board;break}
+            }
+          }
+        }
+        for(const n of z.npcs)move(n,n.kind==='cage'?space.captive:
+          n.id==='veyra-private-quarters'?{x:2028,y:2580}:space[n.kind]);
+        for(const p of [...z.nodes,...z.buildings])move(p);
+        for(const p of this.s.loot||[])if(p.zone===z.id)move(p);
+        for(const [id,w] of Object.entries(this.s.pending||{})){
+          if((id===z.id||w.zone===z.id)&&w.base){
+            move(w.base,w.base.type==='boss'?space.boss:null);
+            w.base.home={x:w.base.x,y:w.base.y};
+          }
+        }
+        if(this.s.zone===z.id){
+          const entry=Math.hypot(this.hero.x-120,this.hero.y-140)<140;
+          move(this.hero,entry?space.exit:null);
+          for(const [i,u] of this.activeParty().entries())
+            move(u,this.safe(this.hero.x+35*(i%3-1),this.hero.y+40+35*Math.floor(i/3),z.id));
+        }
+        z.dungeonSpaceVersion=space.version;
+      }
       dungeonSpaceLayout(z) {
         const space = R.dungeonSpace?.[z.id];
         if (!space || z.dungeonSpaceVersion === space.version) return;
+        if(z.id==='citadel')return this.migrateCitadel(z,space);
         // Existing objects keep their IDs, wounds, deaths and progression. Only
         // spatial coordinates change; attack radii and encounter tuning do not.
         const moved = new Set(),
@@ -5179,8 +5231,7 @@
               id: 'fountain',
               name: 'Preparation fountain',
               kind: 'fountain',
-              x: 430,
-              y: 370,
+              ...R.dungeonSpace.citadel.fountain,
               icon: '⛲',
             });
         } else {
