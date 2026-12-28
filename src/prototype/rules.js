@@ -2647,8 +2647,8 @@
       {
         id: 'veyra-private-quarters',
         name: 'Veyra’s private quarters',
-        x: 1060,
-        y: 1225,
+        x: 2028,
+        y: 2580,
         icon: '🪞',
         narrativeId: 'D04',
       },
@@ -4566,7 +4566,96 @@
       [440, 3050],
     ],
   };
+  // One floor definition for the campaign, save migration and review camera.
+  const citadelPlan = (() => {
+    const scale = 1.2, size = 2400 * scale, walkable = [], partitions = [];
+    const rooms = {
+      gate:[275,570,275,570], muster:[400,932,400,935],
+      west:[190,865,1050,1740], east:[1060,1700,185,855],
+      command:[1000,1510,995,1510], prison:[955,1460,1690,2200],
+      forge:[1680,2200,940,1470], court:[1570,2070,1570,2070],
+      quarters:[1500,1795,2020,2250],
+    };
+    function room(id,bounds) {walkable.push({id,bounds});}
+    for (const [id,bounds] of Object.entries(rooms)) room(id,bounds);
+    // Each neck overlaps its two rooms by more than the largest body diameter.
+    const corridors = [
+      [475,695,825,1150],[830,1160,475,695],
+      [775,1130,765,1130],[805,1110,1260,1440],[1250,1430,790,1110],
+      [600,790,1640,1945],[670,1050,1760,1945],
+      [1640,1940,565,755],[1770,1940,690,1070],
+      [1130,1310,1440,1790],[1440,1800,1130,1310],
+      [1395,1680,1395,1680],[1400,1660,1800,1970],[1800,1970,1400,1660],
+    ];
+    corridors.forEach((bounds,i)=>room('passage-'+i,bounds));
+    const wall = (id,x1,x2,y1,y2,gaps=[],height=34) =>
+      partitions.push({id,x1,x2,y1,y2,axis:x2-x1>y2-y1?'x':'y',gaps,height});
+    // Fifteen drafting units give an 18-unit wall in the engine. The
+    // fortified gate cheeks are 24. Join returns flush at the new faces.
+    wall('watch-west',275,402,470,490,[],45);
+    wall('watch-east',470,490,275,402,[],45);
+    wall('drill',410,761,808,823,[[500,661]]);
+    wall('arms',810,825,410,761,[[515,650]]);
+    wall('west-hall',190,852,1350,1365,[[357,525],[663,803]]);
+    wall('west-armory',584,599,1365,1730,[[1475,1610]]);
+    wall('east-hall',1350,1365,185,844,[[310,470],[635,795]]);
+    wall('sanctuary',1365,1690,574,589,[[1460,1590]]);
+    wall('headquarters-west',985,1000,1090,1510,[[1270,1420]],40);
+    wall('headquarters-east',1090,1510,980,995,[[1270,1420]],40);
+    wall('headquarters-south',985,1395,1510,1525,[[1150,1290]]);
+    wall('headquarters-north',1510,1525,980,1395,[[1150,1290]]);
+    wall('gaol',955,1460,1981,1996,[[1100,1225],[1310,1410]],16);
+    wall('cells',1255,1270,1996,2200);
+    wall('kiln',1965,1980,940,1470,[[1110,1260]]);
+    wall('court-west',1590,1605,1670,2025,[[1815,1950]],40);
+    wall('court-east',1670,2060,1590,1605,[[1815,1950]],40);
+    wall('private',1500,1795,2025,2040,[[1640,1750]],36);
+    wall('private-side',1780,1795,2040,2070);
+    // Keep a clear reveal where a partition meets a perimeter window.
+    function windowClear(axis,row,m){
+      return !partitions.some(w=>{
+        const [l,r,t,b]=axis?[w.y1,w.y2,w.x1,w.x2]:[w.x1,w.x2,w.y1,w.y2];
+        return row>=l-12 && row<=r+12 && m>=t-22 && m<=b+22;
+      });
+    }
+    // The painter uses the original drafting grid. Expand positions in the
+    // engine while keeping the hero, furnishings and their radii at game scale.
+    const units = n => Math.round(n*scale);
+    const walls = partitions.map(w=>({...w,x1:units(w.x1),x2:units(w.x2),
+      y1:units(w.y1),y2:units(w.y2),gaps:w.gaps.map(pair=>pair.map(units))}));
+    const fixtures=[];
+    const prop=(structure,x,y,r=0,visualScale=1)=>fixtures.push({
+      id:'decor-'+fixtures.length,x:units(x),y:units(y),r,structure,decorative:!r,visualScale,
+    });
+    prop('citadel-muster',490,686,32);
+    prop('citadel-muster',686,490,32);
+    prop('crown-ash-house',310,1170,61,1.15);
+    prop('crown-logistics-bay',735,1160,47);
+    prop('citadel-barracks-bay',277,1465,44);
+    prop('citadel-barracks-bay',310,1645,44);
+    prop('armor',749,1640,35);
+    prop('crown-orrery',1190,410,44);
+    prop('citadel-ritual-array',1530,365,52,1.34);
+    prop('citadel-command',1060,1440,40,1.18);
+    prop('crown-foundry-yard-flue',2100,1030,44);
+    prop('crown-glass-kiln',2100,1350,48);
+    prop('citadel-forge-bay',1810,1040,38);
+    prop('crown-foundry-stock-bay',1810,1370,40);
+    prop('citadel-boss-approach',1940,1950,40);
+    prop('citadel-vanity-quarters',1585,2135,44);
+    for(const a of [[440,550],[550,440],
+      [1470,1535],[1535,1470],[640,1870],[1870,640],
+      [1055,1840]])prop('torch',...a);
+    const architecture={walkable:walkable.map(w=>({...w,bounds:w.bounds.map(units)})),
+      partitions:walls,version:3};
+    return {windowClear,rooms,walkable,partitions,walls,scale,size,architecture,fixtures};
+  })();
   const dungeonSpace = {
+    citadel: {
+      version:1, size:citadelPlan.size, scale:1.92,
+      exit:{x:425,y:520}, captive:{x:1350,y:2510},
+      boss:{x:1520,y:1530}, fountain:{x:522,y:775},
+    },
     abyss: {
       version: 1,
       size: 1650,
@@ -4583,7 +4672,7 @@
     archive: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1175, y: 1230 } },
     mine: { version: 1, entry: { x: 120, y: 140 } },
     abyss: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1] },
-    citadel: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1, 3] },
+    citadel: { version: 2, entry: dungeonSpace.citadel.exit, boss: dungeonSpace.citadel.boss },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
   };
   // Native post indices include dead residents and the Treasury captain slot.
@@ -4594,7 +4683,7 @@
     archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
     mine: { 0: [710,440], 1: [660,520], 2: [750,540], 9: [290,780] },
     abyss: { 0: [500,680], 1: [630,560], 2: [690,490], 3: [520,770], 4: [730,400] },
-    citadel: { 0: [660,520], 1: [710,440], 2: [750,340], 3: [290,780], 4: [560,690], 5: [760,520] },
+    // Citadel posts come directly from the formation below.
     'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
     'supply-march': { 0: [480,640], 1: [710,440], 4: [330,720], 5: [730,300] },
     'supply-highlands': { 0: [400,690], 1: [720,330], 5: [310,730] },
@@ -4762,83 +4851,7 @@
         },
       ],
     },
-    citadel: {
-      version: 2,
-      walkable: [
-        {
-          id: 'outer-muster',
-          bounds: [80, 650, 100, 590],
-        },
-        {
-          id: 'command-spine',
-          bounds: [430, 970, 300, 1040],
-        },
-        {
-          id: 'barracks-wing',
-          bounds: [100, 700, 720, 1330],
-        },
-        {
-          id: 'ritual-wing',
-          bounds: [740, 1360, 160, 770],
-        },
-        {
-          id: 'forge-logistics',
-          bounds: [720, 1220, 700, 1210],
-        },
-        {
-          id: 'inner-court',
-          bounds: [900, 1430, 820, 1410],
-        },
-        {
-          id: 'service-loop',
-          bounds: [600, 830, 1010, 1180],
-        },
-      ],
-      partitions: [
-        {
-          id: 'muster-gate',
-          x1: 420,
-          x2: 670,
-          y1: 560,
-          y2: 610,
-          axis: 'x',
-          gaps: [[470, 610]],
-        },
-        {
-          id: 'command-crosswall',
-          x1: 650,
-          x2: 980,
-          y1: 690,
-          y2: 745,
-          axis: 'x',
-          gaps: [
-            [675, 795],
-            [835, 965],
-          ],
-        },
-        {
-          id: 'ritual-baffle',
-          x1: 1010,
-          x2: 1065,
-          y1: 180,
-          y2: 760,
-          axis: 'y',
-          gaps: [
-            [280, 430],
-            [550, 710],
-          ],
-        },
-        {
-          id: 'inner-gate',
-          x1: 940,
-          x2: 1220,
-          y1: 810,
-          y2: 855,
-          axis: 'x',
-          gaps: [[990, 1200]],
-        },
-      ],
-    },
+    citadel: citadelPlan.architecture,
     crypt: {
       version: 4,
       surfaces: [
@@ -5398,194 +5411,194 @@
     ],
     citadel: [
       {
-        x: 330,
-        y: 470,
+        x: 1080,
+        y: 640,
         role: 'melee',
         group: 'entry-watch',
       },
       {
-        x: 530,
-        y: 450,
+        x: 646,
+        y: 1155,
         role: 'ranged',
         group: 'entry-watch',
       },
       {
-        x: 540,
-        y: 300,
+        x: 938,
+        y: 964,
         role: 'melee',
         group: 'muster',
       },
       {
-        x: 300,
-        y: 560,
+        x: 1190,
+        y: 740,
         role: 'ranged',
         group: 'muster',
       },
       {
-        x: 450,
-        y: 540,
+        x: 803,
+        y: 1110,
         role: 'melee',
         group: 'muster',
       },
       {
-        x: 590,
-        y: 450,
+        x: 1070,
+        y: 1015,
         role: 'ranged',
         group: 'muster',
       },
       {
-        x: 500,
-        y: 760,
+        x: 1308,
+        y: 1332,
         role: 'melee',
         group: 'command',
       },
       {
-        x: 520,
-        y: 850,
+        x: 1680,
+        y: 1308,
         role: 'ranged',
         group: 'command',
       },
       {
-        x: 700,
-        y: 900,
+        x: 1308,
+        y: 1584,
         role: 'melee',
         group: 'command',
       },
       {
-        x: 940,
-        y: 820,
+        x: 1692,
+        y: 1644,
         role: 'ranged',
         group: 'command',
       },
       {
-        x: 520,
-        y: 940,
+        x: 1566,
+        y: 1356,
         role: 'melee',
         group: 'command',
       },
       {
-        x: 900,
-        y: 980,
+        x: 1500,
+        y: 1692,
         role: 'ranged',
         group: 'command',
       },
       {
-        x: 820,
-        y: 260,
+        x: 1356,
+        y: 714,
         role: 'melee',
         group: 'ritual',
       },
       {
-        x: 980,
-        y: 260,
+        x: 1494,
+        y: 348,
         role: 'ranged',
         group: 'ritual',
       },
       {
-        x: 1080,
-        y: 260,
+        x: 1722,
+        y: 552,
         role: 'melee',
         group: 'ritual',
       },
       {
-        x: 1300,
-        y: 560,
+        x: 1932,
+        y: 324,
         role: 'ranged',
         group: 'ritual',
       },
       {
-        x: 820,
-        y: 630,
+        x: 1788,
+        y: 846,
         role: 'melee',
         group: 'ritual',
       },
       {
-        x: 1180,
-        y: 700,
+        x: 2172,
+        y: 786,
         role: 'ranged',
         group: 'ritual',
       },
       {
-        x: 180,
-        y: 820,
+        x: 660,
+        y: 1416,
         role: 'melee',
         group: 'barracks',
       },
       {
-        x: 620,
-        y: 1080,
+        x: 456,
+        y: 1344,
         role: 'ranged',
         group: 'barracks',
       },
       {
-        x: 180,
-        y: 1020,
+        x: 552,
+        y: 1788,
         role: 'melee',
         group: 'barracks',
       },
       {
-        x: 600,
-        y: 1020,
+        x: 846,
+        y: 1836,
         role: 'ranged',
         group: 'barracks',
       },
       {
-        x: 350,
-        y: 1240,
+        x: 870,
+        y: 2196,
         role: 'melee',
         group: 'barracks',
       },
       {
-        x: 720,
-        y: 940,
+        x: 2172,
+        y: 1428,
         role: 'melee',
         group: 'forge',
       },
       {
-        x: 1080,
-        y: 900,
+        x: 2508,
+        y: 1380,
         role: 'ranged',
         group: 'forge',
       },
       {
-        x: 700,
-        y: 1120,
+        x: 2262,
+        y: 1608,
         role: 'melee',
         group: 'forge',
       },
       {
-        x: 1080,
-        y: 1120,
+        x: 2484,
+        y: 1692,
         role: 'ranged',
         group: 'forge',
       },
       {
-        x: 1000,
-        y: 1020,
+        x: 1392,
+        y: 2208,
         role: 'melee',
         group: 'inner',
       },
       {
-        x: 1160,
-        y: 1010,
+        x: 1584,
+        y: 2268,
         role: 'ranged',
         group: 'inner',
       },
       {
-        x: 1320,
-        y: 920,
+        x: 2016,
+        y: 2100,
         role: 'ranged',
         group: 'inner',
       },
       {
-        x: 1040,
-        y: 1200,
+        x: 2268,
+        y: 2028,
         role: 'melee',
         group: 'inner',
       },
       {
-        x: 1240,
-        y: 1240,
+        x: 2364,
+        y: 2220,
         role: 'ranged',
         group: 'inner',
       },
@@ -5739,6 +5752,8 @@
       },
     ],
   };
+  arrivalPosts.citadel = Object.fromEntries(dungeonGuardFormations.citadel
+    .slice(0,6).map(({x,y},j)=>[j,[x,y]]));
   const dungeonTraps = {
     crypt: [
       [220, 350, 'spikes'],
@@ -5813,34 +5828,34 @@
       [1045.0, 1452.0000000000002, 'jet'],
     ],
     citadel: [
-      [300, 430, 'spikes'],
-      [470, 470, 'spikes'],
-      [330, 520, 'seal'],
-      [560, 650, 'jet'],
-      [720, 590, 'seal'],
-      [620, 820, 'spikes'],
-      [780, 850, 'seal'],
-      [880, 900, 'spikes'],
-      [850, 500, 'seal'],
-      [1180, 500, 'seal'],
-      [1260, 650, 'spikes'],
-      [1230, 300, 'jet'],
-      [900, 650, 'spikes'],
-      [250, 860, 'spikes'],
-      [430, 920, 'seal'],
-      [250, 1120, 'jet'],
-      [500, 1160, 'spikes'],
-      [620, 1240, 'seal'],
-      [820, 780, 'seal'],
-      [840, 980, 'spikes'],
-      [970, 760, 'jet'],
-      [1260, 1030, 'seal'],
-      [1320, 1180, 'spikes'],
-      [1320, 1300, 'seal'],
-      [360, 780, 'seal'],
-      [550, 1280, 'spikes'],
-      [1290, 240, 'seal'],
-      [780, 1180, 'spikes'],
+      [642, 702, 'spikes'],
+      [876, 756, 'spikes'],
+      [780, 912, 'seal'],
+      [1032, 666, 'jet'],
+      [1116, 996, 'seal'],
+      [1284, 1440, 'spikes'],
+      [1680, 1452, 'seal'],
+      [1404, 1662, 'spikes'],
+      [1440, 792, 'seal'],
+      [1812, 318, 'seal'],
+      [1956, 582, 'spikes'],
+      [1416, 360, 'jet'],
+      [1842, 948, 'spikes'],
+      [468, 1512, 'spikes'],
+      [852, 1500, 'seal'],
+      [462, 1812, 'jet'],
+      [612, 1992, 'spikes'],
+      [846, 1758, 'seal'],
+      [2076, 1344, 'seal'],
+      [2244, 1680, 'spikes'],
+      [2460, 1428, 'jet'],
+      [2040, 2040, 'seal'],
+      [2364, 2160, 'spikes'],
+      [2208, 2388, 'seal'],
+      [816, 2184, 'seal'],
+      [1632, 2172, 'spikes'],
+      [2148, 828, 'seal'],
+      [1272, 2256, 'spikes'],
     ],
   }; // Curated occupied spaces: each dungeon has an entrance, work/ritual zone, command markers and a boss approach.
   // D04 private-quarter sentence is withheld until a verified quarters-inspection route exists.
@@ -6011,16 +6026,7 @@
       [1199, 1309, 'claw-scrape', 'royal-aerie'],
       [1440, 925, 'royal-launch-platform', 'royal-aerie'],
     ],
-    citadel: [
-      [400, 345, 'citadel-muster'],
-      [760, 395, 'citadel-command'],
-      [1010, 610, 'citadel-ritual-array'],
-      [650, 1050, 'citadel-barracks-bay'],
-      [1000, 1070, 'citadel-forge-bay'],
-      [1180, 1190, 'citadel-boss-approach'],
-      [1320, 520, 'tax-post'],
-      [1080, 1280, 'citadel-vanity-quarters'],
-    ],
+    citadel: citadelPlan.fixtures.map(p=>[p.x,p.y,p.structure]),
   };
   const dungeonTrapTuning = {
     crypt: {
@@ -9301,6 +9307,7 @@
     dungeonArchitecture,
     frontierEdgeLayout,
     dungeonSpace,
+    citadelPlan,
     interiorEncounterLayout,
     arrivalPosts,
     orchardRecords: {

@@ -41,6 +41,20 @@
       !!e.mountedCrownRider,
     ]);
 
+  // Pre-enclosure v5 files reference these exact fixture IDs and order.
+  // Reconstruct them only for decoding legacy deltas, before world migration.
+  function legacyCitadelProps(){
+    const props=[
+      [400,345,'citadel-muster'], [760,395,'citadel-command'],
+      [1010,610,'citadel-ritual-array'], [650,1050,'citadel-barracks-bay'],
+      [1000,1070,'citadel-forge-bay'], [1180,1190,'citadel-boss-approach'],
+      [1320,520,'tax-post'], [1080,1280,'citadel-vanity-quarters'],
+    ].map(([x,y,structure],i)=>({id:'decor-'+i,x,y,r:0,decorative:true,structure,icon:'🕯️'}));
+    for(const [key,x,y] of [['0:1',260,415],['1:1',600,395],['1:2',570,705],
+      ['2:2',630,845],['3:0',1150,205],['3:1',1230,505],['0:2',250,765],['1:3',550,1025]])
+      props.push({id:'owner-occupied-light-citadel-'+key,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+    return new Map(props.map(p=>[p.id,json(p)]));
+  }
   function layout(C, id, revision) {
     // A v5 ordered delta must expand against the exact pre-trim prop IDs
     // before World can retire them. Never relax order or identity validation.
@@ -110,6 +124,7 @@
       const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
+      if(id==='citadel'&&!z.dungeonSpaceVersion)continue;
       const { index, props, shapes } = def;
       const ids = z.props.map((p) => p.id),
         live = new Set(ids);
@@ -180,7 +195,7 @@
       const def = layout(C, id, z.regionalWorks);
       check(def);
       const { index, props, shapes } = def;
-      const remaining = new Map(props),
+      const remaining = id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
       for (const k of ref.removed) {
         check(typeof k === 'string' && !seen.has(k));

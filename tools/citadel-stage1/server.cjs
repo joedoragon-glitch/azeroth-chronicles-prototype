@@ -6,7 +6,7 @@ function start() {
     .matchAll(/<script src="\.\/(src\/prototype\/[\w-]+\.js)"/g),m=>m[1])
     .filter(src=>!/(startup-diagnostics|app|pixi-experimental)\.js/.test(src));
   const html = '<!DOCTYPE html><title>Citadel of Ashes · Stage 1</title><style>body{margin:0;overflow:hidden;background:#16131b}canvas{width:100vw;height:100vh;touch-action:none}</style><canvas id="world"></canvas>'+
-    scripts.concat(['plan','architecture','study'].map(n=>'tools/citadel-stage1/'+n+'.js'))
+    scripts.concat(['plan','study'].map(n=>'tools/citadel-stage1/'+n+'.js'))
       .map(src=>'<script src="/'+src+'"></script>').join('');
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost').pathname;

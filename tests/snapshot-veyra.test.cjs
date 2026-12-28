@@ -63,7 +63,7 @@ for (const malformed of [{size:63},{size:113},{beat:8},{timer:0},{x:-1000},{y:In
 }
 boss.board=validBoard;
 copy.enter('crown');
-assert(!restored.board,'travel cancels court effect');
+assert(!copy.s.zones.citadel.enemies.find(e=>e.id===restored.id).board,'travel cancels court effect on the reset roster');
 const reset=Campaign.restore(saved);
 reset.zone().enemies.find(e=>e.family==='citadel').board.timer=Infinity;
 const invalid=reset.snapshot();

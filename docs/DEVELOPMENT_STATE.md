@@ -1,11 +1,11 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.393 -->
-**Current code/build version:** `0.9.1+snapshot.dev.393` — Candidate for [interior reinforcements](DECISIONS.md#unified-dungeon-lifecycle). Combat no longer pauses the 18-second clock. All 14 interiors use room-wide placement and retry a fully blocked wave after 0.25 simulation seconds. Boss and captain fights keep their smaller waves.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.394 -->
+**Current code/build version:** `0.9.1+snapshot.dev.394` — [Citadel candidate](../tools/citadel-stage1/README.md) for #1066. Marshal Veyra commands the existing 32 guards in the expanded fortress. The reinforcement rules shipped in #1065 carry forward.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
-**Open work.** [#1054](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1054) tracks field playtesting, including the Frontier hotspot where the first response fell from twelve enemies to eight. [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) covers the 14 interiors and blocked reinforcement retries. [#638](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/638) records the 15 pre-existing scenery failures reproduced on dev.390. Placement and retry changes await review. Population balancing remains deferred.
+**Open work.** [#1054](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1054) tracks field playtesting, including the Frontier hotspot where the first response fell from twelve enemies to eight. [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) tracks population and formation review across 14 interiors. [#638](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/638) records the 15 pre-existing scenery failures reproduced on dev.390. Citadel deployment comes first. Environmental storytelling and final room assignments are deferred.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -115,8 +115,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.393** | [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) covers the candidate. Initial rosters, the half-strength target, rewards and captain returns are unchanged. |
-| Build/cache version | **`0.9.1+snapshot.dev.393`** candidate | Existing v5 campaigns continue. No new reset. |
+| Source | **dev.394** | [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) tracks the deployment review. Initial counts, reinforcement timing and rewards are unchanged. |
+| Build/cache version | **`0.9.1+snapshot.dev.394`** candidate | Existing v5 campaigns continue. No new reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Focused automation | **dev.390** | Twelve integration checks passed on the merged tree, covering respawn, Treasury recovery, surrender, formations, patrols, Hamlet migration, Ringleaders, narration, transport, saves and release guards. Offline site and documentation checks passed. |
 | Last independently read live build marker | **dev.392** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt) and the served build information matched `87cc2f9e6ba22b80852ee7ff2ab5f00bf260687e` on 27 December. |
