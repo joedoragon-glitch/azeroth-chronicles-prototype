@@ -18,13 +18,21 @@ const views = [
 ];
 
 async function capture() {
-  const output = process.argv[2] || 'artifacts/abyss';
+  const review = process.argv.includes('--review');
+  const output = process.argv.slice(2).find(s => !s.startsWith('--')) || 'artifacts/abyss';
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH,
+    args: process.env.ABYSS_SWIFTSHADER === '1'
+      ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+  });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({
+      viewport: { width: 1760, height: 990 }, deviceScaleFactor: 1, serviceWorkers: 'block',
+    });
+    // Run the production painters with a fixed camera and no menu or auto-resolution loop.
+    await page.route('**/src/prototype/app.js*', r => r.fulfill({ contentType: 'text/javascript', body: '' }));
     await page.goto('http://127.0.0.1:8194/');
-    await page.evaluate(async () => {
+    await page.evaluate(async review => {
       await PrototypeSprites.preload();
       const g = new Campaign('normal', 'paladin', () => 0.73);
       g.enter('frontier');
@@ -34,12 +42,54 @@ async function capture() {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const platform = { cameraZoom: 2, cameraAnchor: () => ({ x: 975, y: 630 }) };
-      const renderer = PrototypeRenderer.create({
+      const setup = {
         getGame: () => g, platform, canvas, ctx,
         chargePresentation: () => null, isPaused: () => false, getGuideRoute: () => null,
         Campaign, PrototypeVisuals, PrototypeCombatVisuals, PrototypeSprites, PrototypeMaterials,
         now: () => 1000,
-      });
+      };
+      PrototypeMaterials.setOptimizationMode(false);
+      const renderer = PrototypeRenderer.create(setup);
+      renderer.setOptimizationMode(false);
+      if (review) {
+        document.body.replaceChildren(canvas);
+        canvas.style.cssText = 'position:fixed;inset:0;display:block;z-index:1;background:transparent';
+        const width = canvas.width = innerWidth, height = canvas.height = innerHeight;
+        let failure;
+        const pixi = PrototypePixiExperimental.create({
+          worldCanvas: canvas, viewport: { width, height }, platform, getGame: () => g,
+          canvasRenderer: renderer, getRendererOptions: () => setup, getOptimizationMode: () => false,
+          getAtmosphericParticles: () => true, onFailure: error => { failure = error; },
+        });
+        window.detail = async ([mode, zoom, name, x, y, ax, ay]) => {
+          if (g.blocked(x,y,'abyss',15)) throw Error('Blocked camera point ' + name);
+          Object.assign(g.hero,{x,y});
+          const before = JSON.stringify(g.snapshot());
+          platform.cameraAnchor = () => ({ x: width*ax, y: height*ay });
+          const gpu = mode === 'Pixi';
+          if (pixi.status().active && (!gpu || platform.cameraZoom !== zoom)) pixi.release();
+          platform.cameraZoom = zoom;
+          if (gpu && !pixi.status().active) {
+            if (!await pixi.prepare()) throw Error(JSON.stringify(pixi.failureDetails()));
+            pixi.activate();
+          }
+          renderer.setRenderLayer(gpu ? 'overlay' : 'full');
+          for (let i=0; i<2; i++) {
+            if (i) await new Promise(resolve => setTimeout(resolve,220));
+            if (gpu) pixi.draw();
+            renderer.draw();
+          }
+          const status = pixi.status(), metrics = renderer.metrics();
+          const live = gpu ? document.getElementById('world-pixi-experimental') : canvas;
+          if (failure || status.active !== gpu || metrics.cameraZoom !== zoom ||
+              status.pixelRatio !== 1 || metrics.optimizationMode !== 'off' ||
+              (gpu && (status.backgroundOptimized !== false || live.getContext('webgl2').isContextLost())) ||
+              live.clientWidth !== width || live.clientHeight !== height ||
+              live.width !== width || live.height !== height || JSON.stringify(g.snapshot()) !== before)
+            throw Error('Unverified ' + name + ' ' + mode + ' ' + zoom + ' ' + JSON.stringify(failure));
+        };
+        return;
+      }
       window.stageEncounter = name => {
         const z = g.zone(), boss = z.enemies.find(e => e.type === 'boss');
         const {space} = Campaign.rules.dungeonArchitecture.abyss;
@@ -77,13 +127,29 @@ async function capture() {
         if (JSON.stringify(g.snapshot()) !== before) throw Error('Draw mutated ' + name);
         if (save) return canvas.toDataURL('image/png');
       };
-    });
+    }, review);
+    if (review) {
+      const locations = [
+        ['Ascension', 3775, 1365, .52, .58],
+        ['Hatchery', 2810, 850, .36, .7],
+        ['Aerie', 3120, 2440, .16, .68],
+      ];
+      for (const mode of ['Pixi', 'Canvas']) for (const zoom of [1.25, 1.75]) {
+        for (const location of locations) {
+          await page.evaluate(args => window.detail(args), [mode, zoom, ...location]);
+          const file = path.join(output, ['Abyss-R8', location[0], mode, zoom*100].join('-') + '.png');
+          await page.screenshot({ path: file });
+          console.log(file);
+        }
+      }
+      return;
+    }
     for (const view of views) await page.evaluate(v => window.renderLookout(v, false), view);
     await page.waitForTimeout(800);
     for (const view of [...views, ['Intercept',1385,3215], ['Carry',1385,3215], ['Final',2960,2520]]) {
       if (!views.includes(view)) await page.evaluate(name => window.stageEncounter(name),view[0]);
       const png = await page.evaluate(v => window.renderLookout(v, true), view);
-      const file = path.join(output, 'Abyss-R7-' + view[0] + '.png');
+      const file = path.join(output, 'Abyss-R8-' + view[0] + '.png');
       fs.writeFileSync(file, Buffer.from(png.split(',')[1], 'base64'));
       console.log(file);
     }

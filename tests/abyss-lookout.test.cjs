@@ -9,6 +9,15 @@ g.enter('abyss');
 const z=g.zone();
 {
   const V=require('../src/prototype/visuals');
+  const painter=require('../src/prototype/renderer').create({
+    getGame:()=>g, Campaign:C, PrototypeVisuals:V,
+  });
+  const banners=z.props.filter(p=>p.structure==='banner' && !g.abyssSceneryOnly(p));
+  assert.deepEqual(banners.map(p=>p.dungeonDistrict),['flight-training','hatchery']);
+  for(const p of banners){
+    assert.equal(painter.presentEntity(p,'prop').structure,'crown-banner');
+    assert.equal(p.structure,'banner','retain the ordered save identity');
+  }
   const lamps=zone=>zone.props.filter(p=>p.structure==='hurricane-lantern');
   const positions=zone=>lamps(zone).map(({id,x,y})=>[id,x,y]);
   assert.equal(lamps(z).filter(p=>!p.ownerPracticalLight).length,4);

@@ -523,7 +523,7 @@
 
   // Abyss Bastion, Lookout Mountain study. Coordinates in this painter use
   // unzoomed projected pixels. The engine's floor and gaps own traversal.
-  function drawLookout(c, plan) {
+  function drawLookout(c, plan, visuals) {
     let seed = 1060;
     const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
     const pick = colors => colors[Math.floor(rand()*colors.length)];
@@ -569,6 +569,27 @@
         }
       }
     }
+    // Small shelves of broken stone, with a shadow where the rock meets turf.
+    function outcrop(x,y,r){
+      dot(x+2,y+1,r*1.34,r*.36,'#30292261');
+      const left=[x-r,y-r*.27],top=[x-r*.49,y-r*.84],tip=[x+r*.56,y-r*.66];
+      const edge=[x+r,y-r*.28],lip=[x+r*.18,y-r*.38];
+      poly([left,top,tip,edge,[x+r*.68,y],[x-r*.42,y+r*.07]],'#584739');
+      poly([left,top,tip,lip],'#a78560');
+      poly([left,lip,[x+r*.12,y],[x-r*.42,y+r*.07]],'#836449');
+      stroke([left,top,tip],'#d5b17599',1.8);
+    }
+    function scree(x,y,size){
+      for(let j=0;j<13;j++){
+        const a=x+(rand()-.5)*size*2.5,b=y+(rand()-.5)*size*.57;
+        const r=size*(.09+rand()*.22);
+        if(j%3===0)outcrop(a,b,r);
+        else {
+          dot(a,b,r,r*.54,pick(['#606137','#727544','#4b5b36']));
+          dot(a-1,b-r*.33,r*.73,r*.32,'#cfba667a');
+        }
+      }
+    }
     function falls(x,y,h,w) {
       dot(x,y,w*1.7,13,'#456e68');
       for(let j=0;j<24;j++){
@@ -578,7 +599,7 @@
       }
     }
     const xy=([u,v])=>[u*1.52,v*.54];
-    const rim=plan.crag.map(xy), basin=plan.contours[1].map(xy);
+    const rim=plan.crag.map(xy), [floor,basin]=plan.contours.map(loop=>loop.map(xy));
     // Painting a local change must not re-seed the rest of the mountain.
     function detail(draw){
       const saved=seed;
@@ -613,10 +634,23 @@
           for(const [side,wing] of sideWalls.entries()){
             if(!wing.length)continue;
             const layer=(step,row)=>{
-              const points=wing.map(([x,y,depth],k)=>[x+4*Math.sin(k+step)*Math.sin(Math.PI*step/bands),y+depth*step/bands]);
+              // Stop each bed at the foot of the slope. Compressing every
+              // layer into the narrow end made the rock look pleated.
+              const points=wing.map(([x,y,depth],k)=>{
+                const drop=Math.min(depth,step*height/bands);
+                return [x+5*Math.sin(k+step)*Math.sin(Math.PI*drop/depth),y+drop];
+              });
               return side?[row[row.length-1],...points]:[...points,row[0]];
             };
-            bed(layer(i-1,prev),layer(i,next));
+            const top=layer(i-1,prev),base=layer(i,next);
+            // Omit any fully buried segments, including their ink outlines.
+            const buried=k=>top[k][1]===base[k][1];
+            if(side){
+              while(top.length>2 && buried(top.length-2)){top.pop();base.pop();}
+            }else{
+              while(top.length>2 && buried(1)){top.shift();base.shift();}
+            }
+            bed(top,base);
           }
         });
         prev=next;
@@ -629,13 +663,10 @@
       poly(outline,wash(edge[0][1],edge[0][1]+height,
         [shade?'#362c3866':'#41323a14','#2c242e50','#152f36cd']));
       if(sideWalls)detail(()=>{
-        for(const wing of sideWalls)for(const [x,y,d] of wing){
-          for(let j=0;j<6;j++){
-            const u=x+rand()*25-12,v=y+d+rand()*7-4,r=3+rand()*7;
-            dot(u,v,r+2,r*.45,'#302c2859');
-            dot(u,v-3,r,r*.53,pick(['#746249','#7a7950','#62633c','#655144']));
-            dot(u-1,v-5,r*.64,r*.26,'#d2b07777');
-          }
+        for(const wing of sideWalls){
+          if(!wing.length)continue;
+          stroke(wing.map(([x,y,d])=>[x,y+d]),'#3f342a45',13);
+          for(const [x,y,d] of wing)scree(x,y+d,28+rand()*18);
         }
       });
       function bed(prev,next){
@@ -756,17 +787,27 @@
     dot(0,959,110,34,'#387d7d');
     // Continuous grass, scree, and worn trails clipped to the collision rings.
     c.save();c.beginPath();
-    for(const loop of [rim,basin]){
+    for(const loop of [floor,basin]){
       loop.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
     }
     c.clip('evenodd');
     c.fillStyle=wash(165,1750,['#839153','#a7995c','#839053','#a17e56']);
-    c.fillRect(-2200,0,4400,2000);
+    c.fillRect(-2200,0,4800,2000);
     for(let i=0;i<5800;i++){
       dot(rand()*4200-2100,rand()*1800,12+rand()*88,4+rand()*26,
         pick(['#4e613638','#72753f47','#f1c97933','#694e3825','#43603940']));
     }
-    for(const loop of [rim,basin]){
+    // The hill and plateau share a surface and a single outer lip.
+    detail(()=>{
+      for(let i=0;i<880;i++){
+        dot(2100+rand()*460,900+rand()*1100,12+rand()*88,4+rand()*26,
+          pick(['#4e613638','#72753f47','#f1c97933','#694e3825','#43603940']));
+      }
+      const slope=c.createRadialGradient(2310,1870,95,2310,1870,1040);
+      slope.addColorStop(0,'#2e4a36a1');slope.addColorStop(1,'#384f3400');
+      c.fillStyle=slope;c.fillRect(1250,800,1360,1200);
+    });
+    for(const loop of [floor,basin]){
       stroke([...loop,loop[0]],'#575b342d',62);
       stroke([...loop,loop[0]],'#ae99592a',35);
       stroke([...loop,loop[0]],'#edd09865',5);
@@ -776,12 +817,45 @@
       [[12,800],[389,929],[706,1160],[833,1250],[883,1350],[907,1480],[894,1610],[838,1775],[711,1964],[533,2150]],
       [[-856,2110],[-487,2150],[321,2150],[533,2150]],
       [[414,2790],[196,2780],[0,2740]],
-      [[901,1560],[1026,1615],[1125,1620]],
       [[-920,1647],[-1117,1770],[-1170,1790]]
     ];
-    for(const road of roads)route(road,'#64463766',78);
-    for(const road of roads)route(road,'#bb935e',66);
-    for(const road of roads)route(road,'#d3b47b88',40);
+    // Round the trail at the survey points and paint the junction in
+    // the same passes as the ridge road, so neither has a cap at the fork.
+    function bend(points){
+      const guide=points.map(xy),curve=[guide[0]];
+      for(let i=1;i<guide.length-1;i++){
+        const a=guide[i-1],b=guide[i],d=guide[i+1];
+        for(let j=0;j<12;j++){
+          const t=j/12;
+          curve.push(b.map((p,k)=>p+((a[k]-p)*(1-t)**2+(d[k]-p)*t*t)/2));
+        }
+      }
+      curve.push(guide[guide.length-1]);
+      return curve;
+    }
+    const trail=bend(plan.trail);
+    const spur=bend([[894,1610],[929,1682],[997,1734],[1050,1728],[1125,1650]]);
+    for(const [color,width] of [['#64463766',78],['#bb935e',66],['#d3b47b88',40]]){
+      for(const road of roads)route(road,color,width);
+      stroke(trail,color,width*.78);
+      stroke(spur,color,width*.82);
+    }
+    detail(()=>{
+      for(const road of [trail,spur])for(let i=1;i<road.length;i++){
+        const [x,y]=road[i-1],[a,b]=road[i],len=Math.hypot(a-x,b-y);
+        if(len<.01)continue;
+        for(let j=0;j<len*.64;j++){
+          const t=rand(),offset=(j%2?1:-1)*(21+rand()*15);
+          const u=x+(a-x)*t-(b-y)*offset/len,v=y+(b-y)*t+(a-x)*offset/len;
+          dot(u,v,2+rand()*8,1+rand()*3,pick(['#92723d70','#c4a06a99','#7e803f75']));
+          if(j%6===0)dot(u,v-2,2+rand()*2,1.5,'#ead29799');
+        }
+      }
+      for(let i=0;i<1400;i++){
+        const x=2100+rand()*420,y=1000+rand()*942;
+        dot(x,y,rand()*6+.5,rand()*2+.4,pick(['#523a323b','#f8d58c55','#3739274d']));
+      }
+    });
     for(let i=0;i<23000;i++){
       const x=rand()*4200-2100,y=rand()*1840;
       dot(x,y,rand()*6+.5,rand()*2+.4,pick(['#523a323b','#f8d58c55','#3739274d']));
@@ -792,10 +866,13 @@
       for(let k=0;k<ring.length;k++){
         const [a,b]=ring[k],[x,y]=ring[(k+1)%ring.length];
         if(Math.abs(x-a)>900)continue;
+        // Retain the R2 seed sequence but omit the obsolete edge across the hill.
+        const joined=ring===rim && (k===25 || k===26);
         for(let j=0;j<72;j++){
           const t=rand(),u=a+(x-a)*t+rand()*56-28,v=b+(y-b)*t+rand()*29-14;
-          dot(u,v,rand()*7+1,rand()*3+1,pick(['#56443588','#ceae77','#7c7243','#606938']));
-          if(rand()<.36)stroke([[u-4,v-7],[u,v],[u+3,v-6]],'#526034',2);
+          const r=rand()*7+1,h=rand()*3+1,color=pick(['#56443588','#ceae77','#7c7243','#606938']);
+          if(!joined)dot(u,v,r,h,color);
+          if(rand()<.36&&!joined)stroke([[u-4,v-7],[u,v],[u+3,v-6]],'#526034',2);
         }
       }
     }
@@ -869,6 +946,14 @@
       }
     }
     bridge(-774,480,1107,108);
+    // The same right-facing insignia as the free-standing Crown standards.
+    function standard(x,y,w,h){
+      const l=x-w/2,r=x+w/2;
+      poly([[l,y],[r,y],[r,y+h-w*.4],[x,y+h],[l,y+h-w*.4]],'#62506f','#dfb664');
+      stroke([[l+3,y+3],[l+3,y+h-w*.47],[x,y+h-4],[r-3,y+h-w*.47],[r-3,y+3]],'#c4ad7d',1.4);
+      c.save();c.translate(x,y+h*.42);c.scale(w/22,w/22);
+      visuals.drawDarkLordProfile(c,true);c.restore();
+    }
     function shed(x,y,w,h,side,roof,job) {
       // Stone piers support a boarded workshop and an open loading bay.
       const p=(u,v,z=0)=>[x+side*(u-v),y+.355*(u+v)-z];
@@ -940,9 +1025,8 @@
       timber(p(w,0,h),p(w,74,h),5);
       // One small house standard attached to the lintel, clear of the stairs.
       const [a,b]=p(w*.5,78,h-6);
-      timber([a-13,b],[a+13,b],4);
-      poly([[a-10,b],[a+10,b],[a+10,b+34],[a,b+44],[a-10,b+34]],'#633659','#dfb664');
-      poly([[a,b+7],[a+6,b+18],[a,b+30],[a-6,b+18]],'#e7bd68');
+      timber([a-16,b],[a+16,b],4);
+      standard(a,b,27,46);
       if(job==='planning'){
         const [u,v]=p(w*.25,86,30);
         poly([[u-20,v],[u+12,v-9],[u+25,v],[u-9,v+11]],'#dbc381',ink);
@@ -960,10 +1044,38 @@
     function hollow(x,y,w,h,sideWalls){
       const cap=[];
       for(let j=-7;j<=7;j++)cap.push([x+w*j/14,y-h-21*Math.cos(j*.29)-rand()*14]);
+      // Seat the two passage mouths on the walking surface. Preserve the
+      // rock flanks, but cut away the bed that would cross the doorway.
+      if(sideWalls){
+        dot(x,y+4,w*.54,31,'#33252738');
+        c.save();
+        const [end,lip,depth]=sideWalls[0].at(-1);
+        c.beginPath();c.rect(x-w*2,y-h-120,w*4,h+320);
+        c.moveTo(end-14,y+180);
+        c.lineTo(end-14,lip+depth);
+        c.lineTo(x-w*.42,y+2);
+        c.lineTo(x-w*.34,y-2);
+        c.lineTo(x+w*.34,y-2);
+        c.lineTo(x+w*.42,y+5);
+        c.lineTo(x+w*.51,y+24);
+        c.lineTo(x+w*.51,y+180);
+        c.closePath();c.clip('evenodd');
+      }
       face(cap,h+40,true,sideWalls);
+      if(sideWalls)c.restore();
       const arc=[[x-w*.41,y],[x-w*.36,y-h*.55],[x-w*.23,y-h*.82],[x+w*.06,y-h*.87],[x+w*.29,y-h*.75],[x+w*.4,y-h*.38],[x+w*.41,y]];
       stroke(arc,'#cb9762',16);stroke(arc,'#4a322c',9);
       poly(arc,wash(y-h*.75,y,['#181a22','#33292b','#6b4936']));
+      if(sideWalls){
+        const light=wash(y-20,y+33,['#ad815100','#b88f576e','#c3995900']);
+        dot(x,y+4,w*.39,29,light);
+        detail(()=>{
+          for(let i=0;i<85;i++){
+            const u=x+(rand()-.5)*w*.78,v=y-3+rand()*20;
+            dot(u,v,1+rand()*5,1+rand()*1.5,pick(['#d1a47061','#513c364b']));
+          }
+        });
+      }
       forest(x-w/2,y-h-84,w,47,32,.81);
       for(const sign of [-1,1]){
         const u=x+sign*w*.3;
@@ -994,13 +1106,22 @@
     shed(354,289,204,81,1,'#525565','planning');
     shed(-1620,790,194,75,-1,'#8f5434','feed');
     shed(-1640,1136,198,96,-1,'#56636a','forge');
-    // The hatchery's left wall projects toward the approach.
+    // The hatchery wall recesses into the wooded shoulder. The spur
+    // bends around its foot to reach the open threshold.
     hollow(1812,904,367,211,[
-      [[1442,823,73],[1473,766,120],[1498,699,191],[1540,645,262],[1570,661,279],[1605,669,291]],[]
+      [[1454,813,20],[1465,773,65],[1483,759,90],[1489,721,131],
+        [1516,701,158],[1542,665,196],[1581,669,204],[1605,691,191]],
+      [[2016,692,195],[2048,721,146],[2081,751,66],[2096,790,18]]
     ]);
     detail(()=>{
-      forest(1458,573,163,110,53,.87);
-      for(const [x,y] of [[1449,806],[1487,714],[1511,684],[1544,637]])grove(x,y,29);
+      forest(1462,580,175,113,54,.87);
+      for(const [x,y,r] of [[1453,824,17],[1471,799,23],[1496,756,24],[1518,733,34],
+        [1542,689,30],[1606,700,29],[2011,769,41],[2041,850,37],[2016,919,38]])
+        grove(x,y,r);
+      for(const [x,y,r] of [[1461,832,23],[1493,848,19],[1524,862,14],[1597,878,17],
+        [1621,883,14],[1644,887,10],[1991,932,21]]){
+        outcrop(x,y,r);scree(x,y,r);
+      }
     });
     dot(1826,906,128,39,'#b28658');
     for(let j=0;j<24;j++){
@@ -1014,22 +1135,25 @@
     for(let i=0;i<9;i++)dot(-1543+rand()*25,1316-rand()*11,6,9,pick(['#e87331','#ffd571']));
     // The royal roost faces the unfinished cantilever, with enough
     // open rock in front for the dragon to unfold both wings.
-    // Continue both aerie walls around the apron beneath the bridge road.
+    // The high bridge lands at x=480. Only wrap its abutment. Keep
+    // the ravine between that footing and the lower launch exposed.
     hollow(865,1451,417,191,[
-      [[143,1353,73],[205,1322,98],[276,1283,102],[361,1230,106],
-        [410,1205,115],[501,1210,119],[568,1213,149],[614,1228,215]],
-      [[1112,1263,173],[1167,1296,121],[1221,1340,113],[1276,1385,126],[1333,1444,106]]
+      [[423,1274,22],[440,1235,67],[454,1218,102],[495,1220,104],[525,1210,127],
+        [571,1219,136],[591,1216,166],[626,1243,200]],
+      [[1112,1263,173],[1143,1278,138],[1170,1308,121],[1221,1340,113],
+        [1253,1355,131],[1287,1404,115],[1327,1444,66],[1341,1474,24]]
     ]);
     detail(()=>{
-      for(const [x,y] of [[344,1242],[416,1207],[531,1216],[1106,1261],[1186,1316]]){
-        forest(x-33,y-18,65,25,9,.58);
-        for(let j=0;j<6;j++)stroke([[x+j*4,y],[x-6+j*4,y+18+rand()*43]],'#465738',2.6);
+      for(const [x,y] of [[468,1223],[539,1219],[611,1240],[1106,1261],[1186,1316],[1308,1422]]){
+        forest(x-31,y-16,62,22,8,.54);
+        for(let j=0;j<6;j++)stroke([[x+j*4,y],[x-6+j*4,y+18+rand()*38]],'#465738',2.6);
+      }
+      for(const [x,y,r] of [[431,1297,17],[452,1309,20],[465,1325,18],[489,1327,12],[635,1444,22],
+        [666,1480,16],[1087,1484,23],[1291,1521,20],[1334,1513,25]]){
+        outcrop(x,y,r);scree(x,y,r);
       }
     });
-    for(const x of [729,995]){
-      poly([[x-17,1337],[x+17,1337],[x+17,1419],[x,1437],[x-17,1419]],'#65385f','#daa954');
-      poly([[x,1350],[x+10,1378],[x,1396],[x-10,1378]],'#ebbb66');
-    }
+    for(const x of [729,995])standard(x,1337,38,94);
     {
       const x=625,y=1540,r=204;
       dot(x,y,r,r*.34,'#9f754544');
@@ -1078,49 +1202,40 @@
       for(let i=0;i<6;i++)grove(p[0]+rand()*100-50,p[1]-rand()*34,16+rand()*28);
     }
     for(const [x,y] of [[-1220,819],[-1050,752],[-920,984],[-1910,980],[-1640,1410],
-      [1270,1060],[1500,952],[1232,1300],[634,207],[1718,690],[295,1614],[-954,1263]]){
+      [1245,1085],[1488,846],[1232,1300],[634,207],[1718,690],[295,1614],[-954,1263]]){
       for(let i=0;i<5;i++)grove(x+rand()*90,y+rand()*36,14+rand()*19);
     }
     // Shade the bases of the near cliffs with receding forest.
     forest(-1970,1580,810,320,220,1.18);
     forest(-150,1870,1220,260,220,1.06);
-    c.fillStyle=wash(1750,2110,['#9db5b000','#a5c2b6cb']);
-    c.fillRect(-2700,1750,5400,640);
-    // Approach 0 follows the diagonal descent through two stands of trees.
-    // The remote cliff is still visible above and below the crossing.
-    c.save();
-    c.beginPath();
-    plan.contours[0].map(xy).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
-    c.closePath();c.clip();
-    // Blend a broad earth slope into the shoulder. Limit new ground to
-    // the extension so the R2 plateau keeps the same seeded wash.
-    c.save();
-    c.beginPath();c.rect(-2700,-500,5400,3000);
-    rim.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip('evenodd');
-    c.fillStyle=wash(1040,1900,['#91884d','#83874a','#707a42','#686d3c']);
-    c.fillRect(1460,940,1250,1090);
-    for(let i=0;i<1400;i++){
-      const x=1520+rand()*1030,y=950+rand()*1010;
-      dot(x,y,rand()*48,rand()*17,pick(['#515f3330','#b5995955','#d0b46525','#344f3836']));
-    }
-    c.restore();
-    route(plan.trail,'#71503082',61);route(plan.trail,'#bc9661',51);route(plan.trail,'#d6b87f80',31);
-    for(let i=1;i<plan.trail.length;i++){
-      const [x,y]=xy(plan.trail[i-1]),[a,b]=xy(plan.trail[i]);
-      for(let k=0;k<100;k++){
-        const f=rand();
-        dot(x+(a-x)*f+rand()*60-30,y+(b-y)*f+rand()*45-22,rand()*5,rand()*2,'#62452840');
+    // Outcrops turn the two cliff ends into the shoulders of Ascension Hill.
+    detail(()=>{
+      // The mature canopy wraps the end of the exposed ledge above the
+      // track. Below it, short stone shelves descend into the treetops.
+      forest(2060,864,112,155,52,1.1);
+      forest(2027,1010,134,122,61,1.06);
+      forest(1940,1081,127,87,32,.91);
+      forest(2080,1110,155,127,46,1.12);
+      forest(1566,1380,108,95,34,.79);
+      forest(1607,1260,67,91,19,.61);
+      for(const [x,y,r] of [[1836,1054,35],[1816,1093,23],[1794,1115,16],
+        [1668,1224,31],[1693,1270,23],[1704,1339,19],[1736,1440,34],[1867,1598,23]]){
+        outcrop(x,y,r);scree(x,y+3,r);
       }
-    }
-    c.restore();
+      for(const [x,y,r] of [[1845,1057,34],[1873,1091,29],[1816,1087,19],
+        [1618,1257,20],[1641,1305,29],[1688,1321,20],[1693,1402,41],[1735,1458,30],
+        [1906,1258,26],[1990,1388,28],[1800,1538,36],[1931,1680,34]])
+        grove(x,y,r);
+    });
     for(const [x,y,w,h,n] of [[1848,1103,166,73,39],[1953,1165,376,350,151],
       [2160,1450,347,160,80],[2284,1601,258,313,115],[1360,1650,364,255,121],[1125,1910,457,235,119],[1702,1930,415,241,112],
       [1586,1476,190,236,83],[1744,1628,178,194,80],[1886,1782,180,181,81]])
       forest(x,y,w,h,n,1.04);
     for(const [x,y] of [[1537,1541],[1631,1451],[1827,1630],[1999,1875],
       [1950,1197],[2053,1320],[2151,1487],[2336,1718]])grove(x,y,28+rand()*14);
-    c.fillStyle=wash(1760,2100,['#a5c2b600','#a5c2b6d9']);
-    c.fillRect(1110,1760,1600,390);
+    forest(1500,1900,365,158,104,1.15);
+    c.fillStyle=wash(1750,2110,['#9db5b000','#a5c2b6cb']);
+    c.fillRect(-2700,1750,5400,640);
     for(const side of [-1,1]){
       const fade=c.createLinearGradient(side*2450,0,side*2690,0);
       fade.addColorStop(0,'#a5c2b600');fade.addColorStop(1,'#a5c2b6');
@@ -1338,7 +1453,7 @@
         if (!c || typeof c.createLinearGradient !== 'function') return false;
         c.scale(.75,.75);
         c.translate(2700, 500);
-        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss);
+        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss, PrototypeVisuals);
         lookout = surface;
       }
       ctx.fillStyle = '#a5c2b6';
@@ -3242,6 +3357,8 @@
         else Object.assign(visual, { presentation:'workstation', workKind:'smith' });
       }
       if (renderKind === 'npc' && e.passage) visual.name = passageLabel(e);
+      if (renderKind === 'prop' && game.zoneId === 'abyss' && e.structure === 'banner')
+        visual.structure = 'crown-banner';
       if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
       if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(
