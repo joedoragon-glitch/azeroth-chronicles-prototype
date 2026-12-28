@@ -4094,6 +4094,74 @@
       return tr('Open your hero panel and choose Establish Basic Barracks.');
     return null;
   }
+  // Presentation only. The existing guide owns selection, routing and cancellation.
+  const stepText = document.createElement('div');
+  stepText.id = 'quest-step';
+  stepText.setAttribute('role', 'status');
+  stepText.hidden = true;
+  $('hud').append(stepText);
+  const stepAccent = /Quest Board|tablón de misiones|Millhaven Supplies|puesto de suministros|Western road observer|observador del camino occidental|Refuge|refugio|Captain|capitán|Barracks|cuartel|the bend|la curva|Old Orchard Cellars|Antiguas bodegas del huerto|\d+\/\d+/i;
+  function compactQuestStep(q, progress, targetId) {
+    const es = language === 'es';
+    if (q.kind === 'tutorial-gather')
+      return progress.gatherStarted
+        ? es ? 'Escolta la carga al puesto de suministros.' : 'Escort the cargo to Town Supplies.'
+        : es ? 'Cuartel → Operaciones → Recoger recursos' : 'Barracks → Operations → Gather resources';
+    if (q.kind === 'rescue' && q.clear) {
+      const name = game.boss(q.target).captive.split(' the ')[0];
+      const rescue = es ? 'Rescata a ' + name : 'Rescue ' + name;
+      const guards = es ? 'Derrota a los guardianes' : 'Defeat the guardians';
+      if (!game.s.rescued[q.target])
+        return game.miniCleared(q.clear, q.region) ? rescue : rescue + ' · ' + guards;
+      if (!game.miniCleared(q.clear, q.region)) return guards;
+    }
+    const detail = game.questProgress(q, undefined, language);
+    if (q.kind === 'sites' && !q.minSites && !q.requiresRescues && q.sites.length > 2) {
+      // Reuse the journal's localized labels and the route's current destination.
+      // A compound entrance can stand in for the checkpoint, so don't guess a site.
+      const labels = detail.split(' · ');
+      const done = q.sites.filter(id => game.s.discovered[q.region + ':' + id]).length;
+      const count = (es ? 'Lugares visitados ' : 'Sites visited ') + done + '/' + q.sites.length;
+      const next = labels[q.sites.indexOf(targetId)];
+      return next?.startsWith('○ ') ? next.slice(2) + ' · ' + count : count;
+    }
+    // Regional surveys start with the required landmark and the other-sites tally.
+    if (q.anchor) return detail.split(' · ')[0];
+    return tr(detail);
+  }
+  function trackedStep() {
+    const guide = questGuide;
+    if (!guide?.id || guide.companyTrail || guide.campaign !== game) return '';
+    const progress = game.s.quests[guide.id];
+    if (!progress || progress.done || progress.paid || progress.closedByPeace) return '';
+    if (!guide.definition)
+      guide.definition = game.questDefs().find(q => q.id === guide.id) ||
+        game.additionalTutorialDefs().find(q => q.id === guide.id);
+    if (!guide.definition) return '';
+    // Keep journal formatting out of the frame loop. The guide is transient.
+    if (guide.stepLanguage !== language || game.s.time >= guide.stepRefresh) {
+      guide.stepLanguage = language;
+      guide.stepRefresh = game.s.time + 0.5;
+      guide.step = compactQuestStep(guide.definition, progress, guide.target?.id);
+    }
+    return guide.step;
+  }
+  function renderQuestStep(text) {
+    const hide = !text || !!criticalNotices.active.length;
+    if (stepText.hidden !== hide) stepText.hidden = hide;
+    if (hide) return;
+    stepText.classList.toggle('quiet', performance.now() < criticalNotices.quietAfter);
+    if (stepText.textContent === text) return;
+    const match = stepAccent.exec(text);
+    if (!match) {
+      stepText.textContent = text;
+      return;
+    }
+    const accent = document.createElement('span');
+    accent.textContent = match[0];
+    stepText.replaceChildren(text.slice(0, match.index), accent,
+      text.slice(match.index + match[0].length));
+  }
   function renderNpeHint(lesson, currentNpc) {
     const say = (en, es) => language === 'es' ? es : en;
     const host = $('status');
@@ -4107,7 +4175,7 @@
     const siteLesson = activePlay() && game.zoneId === 'vale' && game.guidedBarracksSite();
     const board = game.s.quests['quest-tutorial-board'];
     if (siteLesson && !game.atBarracksBend() && !combatLesson && !lesson?.charmLesson)
-      lesson = { sequenceLesson: true, text: tr(game.barracksDirections()) };
+      lesson = { sequenceLesson: true, objective: true, text: tr(game.barracksDirections()) };
     else if (!lesson && activePlay() && game.zoneId === 'vale' && npeDone('guidedSequence') &&
         board?.active && !board.paid && !board.boardOpened && !game.tutorialSkipped())
       lesson = game.firstBarracksVisit()
@@ -4147,7 +4215,12 @@
     const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
     host.classList.toggle('charm-lesson', showCharmLesson);
     host.classList.toggle('wide-charm-lesson', wideCharmLesson);
-    const wideTownTutorial = visible && !!hint && !panelHint && activePlay() &&
+    const objectiveHint = !!hint && (hint === tourHint || hint.objective || hint.targetKind);
+    // Keep the native Interact highlight below, even when the instruction moves.
+    renderQuestStep(visible && activePlay() && game.hero.hp > 0
+      ? objectiveHint ? hint.text : !hint ? trackedStep() : ''
+      : '');
+    const wideTownTutorial = !objectiveHint && visible && !!hint && !panelHint && activePlay() &&
       game.inTownProtection() &&
       !game.refugeThreat() && platform.mode === 'phone';
     host.classList.toggle('wide-town-tutorial', wideTownTutorial);
@@ -4167,7 +4240,7 @@
       button?.classList.toggle('npe-highlight', !!hint && visible && (hint.control === control || (!!hint.bothForms && control === 'charged-skill-1')));
     }
     if (!visible) return;
-    if (hint) {
+    if (hint && !objectiveHint) {
       host.dataset.noticeTier = 'tutorial';
       host.setAttribute('role', 'status');
       if (host.textContent !== hint.text) host.textContent = hint.text;
@@ -9562,11 +9635,7 @@
         next: 0,
       };
       updateQuestGuide(true);
-      status(
-        language === 'es'
-          ? 'Objetivo: ' + tr(label) + '. Sigue la ruta.'
-          : 'Tracking ' + label + '. Follow the waypoint.',
-      );
+      updateHUD();
       return;
     }
     if (!destination || !Number.isFinite(destination.x) || !Number.isFinite(destination.y)) {
@@ -12404,7 +12473,9 @@
           state.waiting = state.waiting.filter((p) => p.kind !== 'feedback');
           state.active = state.active.filter((p) => p.kind !== 'feedback');
         }
-        if (!n.silentWhenInspectable) state.waiting.push({ ...n, receivedAt: now });
+        // Stories remain in storyReadings() and noticeHistory, never in the HUD queue.
+        if (n.kind !== 'narration' && !n.silentWhenInspectable)
+          state.waiting.push({ ...n, receivedAt: now });
         state.lastId = n.id;
       }
     state.active = state.active.filter((n) => now < n.until);
@@ -12464,16 +12535,6 @@
       state.active = state.active.filter(immediate);
       state.waiting.unshift(...interrupted);
     }
-    if (
-      state.active.some((n) => n.kind === 'narration') &&
-      (!canNarrate || state.waiting.some((n) => relevant(n) && n.kind !== 'narration'))
-    ) {
-      const interrupted = state.active
-        .filter((n) => n.kind === 'narration')
-        .map(({ until, ...notice }) => notice);
-      state.active = state.active.filter((n) => n.kind !== 'narration');
-      state.waiting.unshift(...interrupted);
-    }
     const slots = platform.mode === 'phone' ? 1 : 2;
     if (state.active.length > slots) {
       state.waiting.unshift(...state.active.splice(slots).map(({ until, ...n }) => n));
@@ -12496,8 +12557,7 @@
       state.active = [];
     }
     while (state.active.length < slots && state.waiting.length) {
-      // Existing milestones retain their full duration. New warnings lead the
-      // waiting queue, while a story is shown only when both slots are clear.
+      // Existing milestones retain their full duration. New warnings lead the queue.
       const warningIndex = state.waiting.findIndex((n) => relevant(n) && n.kind === 'warning');
       const feedbackIndex =
         !menu && !paused && focused && !document.hidden
@@ -12505,13 +12565,11 @@
           : -1;
       const milestoneIndex = canNarrate
         ? state.waiting.findIndex(
-            (n) => relevant(n) && n.kind !== 'narration' && n.kind !== 'feedback',
+            (n) => relevant(n) && n.kind !== 'feedback',
           )
         : -1;
-      let index =
+      const index =
         warningIndex >= 0 ? warningIndex : feedbackIndex >= 0 ? feedbackIndex : milestoneIndex;
-      if (index < 0 && canNarrate && !state.active.length)
-        index = state.waiting.findIndex((n) => relevant(n) && n.kind === 'narration');
       if (index < 0) break;
       const [notice] = state.waiting.splice(index, 1);
       if (notice.tutorialArrival) markNpe('arrival');
@@ -12597,7 +12655,7 @@
           const card = document.createElement(n.requiresTalentPoints ? 'button' : 'div');
           card.className =
             'notice-card notice-' +
-            (['narration', 'warning', 'feedback'].includes(n.kind) ? n.kind : 'milestone');
+            (['warning', 'feedback'].includes(n.kind) ? n.kind : 'milestone');
           if (n.requiresTalentPoints) {
             card.type = 'button';
             card.className += ' notice-action';
@@ -12648,7 +12706,7 @@
     host.classList.toggle(
       'wide-notice',
       state.active.some(
-        (n) => n.kind === 'narration' || n.text.length + (n.detail?.length || 0) > 90,
+        (n) => n.text.length + (n.detail?.length || 0) > 90,
       ),
     );
     // Routine receipts never stack beneath an important amber announcement;

@@ -411,3 +411,8 @@ body[data-experience='desktop'] #phone-skill-description {
 @media (max-width: 740px) {
   body[data-experience='desktop'] #skills > button[data-skill-form] { font-size: 9px; }
 }
+
+/* Let the passive step extend below the panel without adding a scrollbar. */
+body[data-experience='desktop'] #hud:has(> #quest-step:not([hidden])) {
+  overflow: visible;
+}

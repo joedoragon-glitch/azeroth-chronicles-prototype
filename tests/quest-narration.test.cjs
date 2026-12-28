@@ -115,12 +115,30 @@ for (let i = 0; i < quests.length; i++) {
   assert.equal(c.notices.filter((n) => n.text === expected).length, prose[i] && !quiet ? 1 : 0);
   const restored = Campaign.restore(c.snapshot(), () => 0.9);
   restored.checkQuests();
+  if (quiet) assert(restored.storyReadings().some(entry => entry.text === expected));
   assert.equal(restored.s.quests[q.id].paid, true, 'Paid flag persists');
   assert.equal(
     restored.notices.filter((n) => n.kind === 'narration' || n.text === expected).length,
     0,
     'Saved quest announcement never replays for ' + q.id,
   );
+}
+// First visits and the ledger unlock journal entries even without a HUD card.
+const reader = new Campaign('normal', 'ranger');
+const rules = Campaign.rules;
+const passages = [...Object.values(rules.dungeonLore), ...rules.sideDungeons.map(d => d.lore)];
+for (const zone of [...Object.keys(rules.dungeonLore), ...rules.sideDungeons.map(d => d.id)])
+  reader.enter(zone);
+reader.enter('archive');
+assert(reader.keeperReadLedger());
+const ledger = reader.notices.find(n => n.text.includes('Keeper’s seal'));
+assert(ledger);
+passages.push(ledger.text);
+const restoredReader = Campaign.restore(reader.snapshot());
+for (const campaign of [reader, restoredReader]) {
+  const journal = campaign.storyReadings();
+  for (const text of passages)
+    assert.equal(journal.filter(n => n.text === text).length, 1, text);
 }
 const b = new Campaign('normal', 'paladin', () => 0.9);
 const tutorial = b.questDefs()[0];
@@ -135,12 +153,12 @@ assert.equal(
 const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
 assert(app.includes('chronicleTranslations.has(value)'), 'Exact EN/ES Chronicle lookup is wired');
 assert(app.includes("n.kind === 'warning' ? n.text : tr(n.text)"),
-  "Active Chronicle notice uses the player’s language");
+  "HUD notices retain localization");
 assert(app.includes('chroniclePreview.es.slice(0, 64)'),
   'Announcement index preview can use approved Spanish copy');
 
 const css = fs.readFileSync(path.join(__dirname, '../styles/prototype.css'), 'utf8');
-assert(css.includes('.notice-card.notice-narration'), 'Narration retains subdued styling');
+
 assert(css.includes('.notice-card.notice-warning'), 'Warnings retain an urgent treatment');
 const audition = fs.readFileSync(path.join(__dirname, '../tools/audio/index.html'), 'utf8');
 assert(
