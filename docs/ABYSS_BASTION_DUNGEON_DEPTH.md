@@ -14,12 +14,29 @@ Run `node scripts/abyss-pressure.cjs` with the default party and repeat with `--
 | Approach | Peak to Eren | Local guards 5 s after descent | Local guards after advancing to ring |
 | --- | ---: | ---: | ---: |
 | Default party, bridge or academy | 6 | 0 | Not sampled |
-| Six companions, bridge | 6 | 4 | 4 |
-| Six companions, academy | 8 | 3 | 5 Normal, 3 Nightmare |
+| Six companions, bridge | 6 | 4 | 4 Normal, 6 Nightmare |
+| Six companions, academy | 8 | 3 | 3 |
 
 Normal and Nightmare agreed except where indicated. Both full routes had three live boss summons five seconds after descent. In Normal after advancing, Veyrith had about 95% HP via the bridge versus 52% via the academy. Watch this variation in earned play before adjusting recovery. The earlier isolated full-party camera sample saw only one guard within 400 at the cave. Proximity in that staged scene cannot predict a full pursuit. Bodies and warnings can still overlap at the threshold.
 
-Veyrith is the only resident dragon. The three normal summons are Ash beasts named Abyss hatchlings. The egg clutches do not spawn a resident brood. No change to the roster or dragon art in the scale pass.
+### Dragon hatchlings in draft #1070
+
+Veyrith remains the only resident dragon. Scramble Order summons three Abyss hatchlings. Early TRUE and Awakened TRUE use the same four TRUE-bound hatchlings and two hatchling Ringleaders. Awakening upgrades an undefeated TRUE encounter after the Dark Lord falls and returns the guardians. An earlier TRUE victory stands. Eggs do not spawn independent monsters. All 26 defender posts stay in place.
+
+The young dragons use Talon Strike in melee, Strafing Fire at range and Break Turn to withdraw. They retain standard Hybrid Recovery and Wingman ally healing. Only the Ringleaders add Crosswind and Formation Recovery. Use the normal summon rules for ownership, armor, replenishment, cleanup and zero rewards. Cindermaw and Dreadmaw keep their Ash beasts.
+
+Run `node scripts/abyss-summon-pressure.cjs` here and with the same script on 0050b5e1 for the old summons. One fixed seed, a level-matched immune Paladin with six immune companions, automatic attacks, a full opening wave at the lower landing and an extra 5% of boss max HP per second after mitigation isolate sustained healing pressure. Awakening uses victory level 20. The table gives boss-focus results. Healing counts actual HP restored to Veyrith by owned summons over the whole sample, as a percentage of his maximum. Repeated treatments can exceed 100%.
+
+| Difficulty | Encounter | Previous defeat time | Dragon result | Healing |
+| --- | --- | ---: | ---: | ---: |
+| Normal | Normal | 26.60 s | 24.80 s | 22.4% |
+| Normal | Early TRUE | 27.95 s | 35.1% HP at 45 s | 143.7% |
+| Normal | Awakened TRUE | 25.70 s | 13.3% HP at 45 s | 102.6% |
+| Nightmare | Normal | 26.05 s | 24.75 s | 22.4% |
+| Nightmare | Early TRUE | 27.95 s | 28.0% HP at 45 s | 132.3% |
+| Nightmare | Awakened TRUE | 25.65 s | 20.9% HP at 45 s | 105.7% |
+
+Targeting all summons first or continually prioritizing Ringleaders left both TRUE encounters above 98% HP at cutoff with the dragons. In an isolated comparison with three minions and one Ringleader at unchanged strength, early TRUE ended at 10.5% / 5.9% and Awakened TRUE fell at 38.30 / 36.75 s (Normal / Nightmare). The smaller group is experimental only. Keep six and standard healing pending earned play. These samples cannot predict survival, burst damage or the effect of player control skills.
 
 ## Deployment baseline
 

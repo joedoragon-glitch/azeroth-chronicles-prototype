@@ -324,7 +324,7 @@ const PrototypeData = {
         'Compressor Surge: 1.25 second warning with a safe flank.',
         'Wake Vortex: an expanding ring follows a 1.25 second warning.',
         'Lazy Eight: two marked landing circles resolve sequentially after 1.25 second warnings.',
-        'Scramble Order: summons three Ash-beast defenders after 1.25 seconds; TRUE form replenishes its six-unit warband.',
+        'Scramble Order: after 1.25 seconds, calls up to three dragon hatchlings. TRUE Veyrith commands four hatchlings and two Ringleaders.',
       ],
     },
     {

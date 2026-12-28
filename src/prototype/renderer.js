@@ -1716,6 +1716,7 @@
             'orc',
             'ogre',
             'ashbeast',
+            'hatchling',
             'mireling',
             'wolf',
             'kobold',

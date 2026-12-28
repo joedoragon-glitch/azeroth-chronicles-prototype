@@ -1,6 +1,6 @@
 # Abyss Bastion: the Dark Lord's air-superiority project
 
-> Draft #1070 adds [the R3 interception](ABYSS_LOOKOUT_R3.md). Eren now works under guard and Veyrith carries him to the aerie. The October limits on flight, geometry and forced work below describe the earlier implementation. The dragon remains the Dark Lord’s purple personal mount.
+> Draft #1070 adds [the R3 interception](ABYSS_LOOKOUT_R3.md). Eren now works under guard and Veyrith carries him to the aerie. The October limits on flight, geometry and forced work below describe the earlier implementation. Veyrith remains the Dark Lord’s purple personal mount. His [dragon hatchlings](ABYSS_BASTION_DUNGEON_DEPTH.md#dragon-hatchlings-in-draft-1070) join combat as temporary summons. The resident roster is unchanged.
 
 > **Current-use boundary — 19 October 2026:** Apply this contract with [current development state](DEVELOPMENT_STATE.md). Dated verification/rollout sections retain their historical scope; they do not authorize work during the break.
 

@@ -20,9 +20,9 @@ function frame(reduced = false) {
 }
 const images = new Set();
 for (const [id, skill] of Object.entries({
-  ...cfg.species, ...cfg.captains, ...cfg.bosses, hybrid: 'Hybrid Recovery',
+  ...cfg.species, ...cfg.captains, ...cfg.bosses, ...cfg.hatchling, hybrid: 'Hybrid Recovery',
 })) {
-  const key = id === 'hybrid' ? 'hybridSelfHeal' : 'supportHeal';
+  const key = id === 'hybrid' ? 'hybridSelfHeal' : id === 'area' ? 'areaHeal' : 'supportHeal';
   const duration = id === 'hybrid' || cfg.captains[id] ? 3 : 5;
   const h = patient[key] = { skill, remaining: 12, seconds: duration };
   const still = frame(true);
@@ -46,11 +46,11 @@ for (const [id, skill] of Object.entries({
   hero.supportEffects = [];
   assert.equal(frame(), blank);
 }
-assert.equal(images.size, 21);
+assert.equal(images.size, 23);
 patient.areaHeal = { skill: cfg.species.mireling, seconds: 4, remaining: 5 };
 assert.notEqual(frame(), blank);
 patient.neutral = true;
 assert.equal(frame(), blank);
 delete patient.areaHeal;
 assert.equal(FX.queue([{ type: 'heal', target: 'hero' }], game).at(-1).max, .55);
-console.log('PASS 21 treatments, 12 Charmed equivalents, active timers and reduced motion');
+console.log('PASS 23 treatments, 12 Charmed equivalents, active timers and reduced motion');

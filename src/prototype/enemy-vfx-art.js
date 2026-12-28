@@ -143,6 +143,7 @@
     archer: 'sweep',
     crownguard: 'cleave',
     ashbeast: 'claw',
+    hatchling: 'claw',
     wraith: 'claw',
     stalker: 'claw',
   });
@@ -157,6 +158,7 @@
     archer: 'steel',
     crownguard: 'steel',
     ashbeast: 'ember',
+    hatchling: 'ember',
     wraith: 'spectral',
     stalker: 'shadow',
   });
@@ -1359,6 +1361,7 @@
     mireling: [44, -2],
     reedbeast: [18, -6],
     ashbeast: [16, 0],
+    hatchling: [16, -4],
     wolf: [34, -4],
     stalker: [16, 4],
     wraith: [26, -5],
@@ -2053,6 +2056,21 @@
     ctx.fillStyle = rec.colors[1];
     if (rec.material === 'bone' && m?.a.kind === 'volley') {
       thrownBone(ctx, Math.max(0, (m.initialLife ?? p.life) - p.life));
+      ctx.restore();
+      return true;
+    }
+    if (p.species === 'hatchling' && p.style === 'cinder') {
+      // A short violet wake leaves the point of contact visible.
+      facet(ctx, [[2,-3],[-10,-5],[-23,-2],[-16,-1],[-27,2],[-8,4],[2,3]], '#9962cd');
+      facet(ctx, [[1,-3],[-7,-3],[-17,1],[-6,3],[1,3]], '#f69a43');
+      ctx.fillStyle = '#ff7927';
+      ctx.beginPath();
+      ctx.arc(0,0,5,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#ffe487';
+      ctx.beginPath();
+      ctx.arc(1,-1,3,0,Math.PI*2);
+      ctx.fill();
       ctx.restore();
       return true;
     }

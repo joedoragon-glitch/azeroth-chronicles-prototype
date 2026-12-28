@@ -495,6 +495,7 @@
       if (!cfg || !e || e.neutral || e.hp <= 0) return null;
       if (e.type === 'boss') return cfg.bosses[e.family] || null;
       if (e.captain || e.roomCaptain) return cfg.captains[e.captainProfile] || null;
+      if (e.summon && e.species === 'hatchling') return cfg.hatchling.single;
       return e.ranged ? cfg.species[e.species] || null : null;
     }
     enemyHealMultiplier(e) {
@@ -634,15 +635,15 @@
     }
     enemySupportHeal(e) {
       const cfg = R.enemySupportHealing,
-        skill = this.enemyHealProfile(e),
-        captainHealer = !!(skill && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
+        profile = this.enemyHealProfile(e),
+        captainHealer = !!(profile && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
         ordinaryHealer = !this.enemyHealLeader(e),
         allyReady = (e?.supportHealCd || 0) <= 0,
         selfReady = !captainHealer || (captainSelfHealRecovery.get(e) || 0) <= 0,
         areaReady = ordinaryHealer && e?.form === 'ringleader' && !(e.areaHealCd > 0),
         leaderRecovery = captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
       if (
-        !skill ||
+        !profile ||
         !this.enemyHealingActor(e) ||
         this.mageSilenceActive(e) ||
         this.rogueEnemySilenced(e) ||
@@ -659,6 +660,7 @@
         ? this.enemyRangedPatients(e, allyReady, areaReady)
         : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
+      const skill = area && e.species === 'hatchling' ? cfg.hatchling.area : profile;
       const multiplier = this.enemyHealMultiplier(e), audio = { cast: {} };
       let healed = 0,
         criticalReceipt = null,

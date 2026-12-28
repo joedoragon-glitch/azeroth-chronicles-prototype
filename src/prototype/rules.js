@@ -49,6 +49,7 @@
       reedbeast: ['claws', 'wet'],
       stalker: ['claws', 'claw'],
       ashbeast: ['claws', 'ash'],
+      hatchling: ['talons', 'ash'],
       wraith: ['spectral touch', 'spectral'],
     },
     bosses: {
@@ -153,7 +154,7 @@
       attack('cone', 1.5, 1.5, { manaDrain: 0.08 }),
       attack('ring', 1.7, 1.6, { manaDrain: 0.1 }),
       attack('circle', 1.8, 2, { count: 2, sequential: true, landing: true, coefficient: 1.4 }),
-      attack('summon', 2, 1.6, { species: 'ashbeast', ranged: false }),
+      attack('summon', 2, 1.6, { species: 'hatchling', ranged: true }),
     ],
     citadel: [
       attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
@@ -5988,6 +5989,13 @@
       shotSpeed: 630,
       projectileStyle: 'axe',
     },
+    // Only Scramble Order creates these. No regional spawn or charm entry.
+    hatchling: {
+      hybrid: true,
+      shotRange: 320,
+      shotSpeed: 680,
+      projectileStyle: 'cinder',
+    },
     ashbeast: {
       variant: 'cinder spitter',
       hybrid: true,
@@ -6007,7 +6015,7 @@
     ordinaryDefault: { arrow: 850, spectral: 700 },
     ordinaryDistance: {
       goblin: 600, skeleton: 700, reedbeast: 550, mireling: 575,
-      ogre: 550, orc: 625, ashbeast: 600,
+      ogre: 550, orc: 625, ashbeast: 600, hatchling: 600,
       archer: 650, crownguard: 650, wraith: 650,
     },
     charmedDistance: {
@@ -6519,7 +6527,7 @@
       ridge: { species: 'archer', ranged: true },
       mine: { species: 'ogre', ranged: false },
       warlord: { species: 'orc', ranged: false },
-      abyss: { species: 'ashbeast', ranged: false },
+      abyss: { species: 'hatchling', ranged: true },
       cindermaw: { species: 'ashbeast', ranged: false },
       citadel: { species: 'crownguard', ranged: true },
       darklord: { species: 'crownguard', ranged: true },
@@ -7131,6 +7139,7 @@
     area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
+    hatchling: Object.freeze({ single: 'Wingman', area: 'Formation Recovery' }),
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
     // Captain casters retain their own eligibility and leader timer.
@@ -8281,6 +8290,7 @@
       reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: 0.14 },
       archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: 0.14, retreat: 120 },
       crownguard: { name: 'Shielded Backstep', style: 'withdraw', coefficient: 0.18, retreat: 105 },
+      hatchling: { name: 'Break Turn', style: 'withdraw', coefficient: 0.16, retreat: 110 },
       ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: 0.16 },
       orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: 0.18, retreat: 110 },
       ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: 0.18, retreat: 95 },
@@ -8515,6 +8525,10 @@
         radius: 186,
         slowSeconds: 2.7,
         coefficient: 0.1,
+      },
+      hatchling: {
+        name: 'Crosswind', effect: 'pivot', warning: 1.25, radius: 186,
+        slowSeconds: 2.7, sidestep: 125, coefficient: 0.09,
       },
       ashbeast: {
         name: 'Cinder Spitter Smokecloud',

@@ -15,6 +15,7 @@
     archer: ['arrow', 'military'],
     crownguard: ['steel', 'military'],
     ashbeast: ['ash', 'dragon'],
+    hatchling: ['ash', 'dragon'],
   });
   const families = Object.freeze({
     thorn: ['root', 'wolf'],
