@@ -1446,7 +1446,7 @@
         'aesthetic-hamlet-12':[866,1293],
         'aesthetic-nature-39':[1100,2870],
         'frontier-layout-burned-hamlet-recovery-14':[804,2570],
-        'frontier-layout-burned-hamlet-recovery-11':[612,2820],
+        'frontier-layout-burned-hamlet-recovery-11':[655,2930],
         'recovery-heat-frontier-23':[533,2515]
       };
       for(const p of z.props)if(!p.r && yards[p.id])[p.x,p.y]=yards[p.id];
