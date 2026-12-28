@@ -145,3 +145,11 @@ The red-roofed cottage loses its cross-braced gable. The green markup identified
 The overlapping repair brace and foundation are retired from the outdoor drawing. The [Cable Mill corn crib at Cades Cove](https://irma.nps.gov/DataStore/FileSource/Get/2196011?filename=GRSM_Cable_Mill_20130628.PDF) informs the raised log store on piers with its pitched shingle roof. Short rows fit behind the cottages and larger plots follow the cart apron. Revision 11 moves only loose yard details, including both clotheslines. Revision 10 remains available to decode the preceding draft.
 
 A variable band of soil and grass follows both shores. The western shelf widens downstream of the southern bridge. Its pebbles and lighter water mark walkable shallows. The deep collision line, road crossings and Cinder Hold remain unchanged. The northeast military compound study is separate from this draft.
+
+### Frontier roads · draft #1068, southeast follow-up
+
+Revision 12 assigns 84-unit carriage roads and 54-unit service lanes by endpoint pair in either direction. Reordering the saved roads no longer changes their width. Keep the carriage road continuous from Emberwatch across both bridge decks, through the Warlord checkpoint and to the Abyss Bastion approach. Cinder Hold has a separate court entrance off the southern junction. Both forts retain their walls and gates. The pond camp, inspection post, drill yards and flight yard have their own branches.
+
+The Frontier street audit checks 30 connected routes and zero blocked segments. The hamlet test covers width continuity, revision 11 migration and compact save restoration. A saved building in the realigned corridor keeps the previous network together so a partial reroute cannot strand a branch. The historical street fixture stays unchanged.
+
+The wider road and lantern suites still expect a blocked Dark Crown road and three legacy Greenwood lanterns. The preceding draft also has zero of each. These checks remain open outside Frontier.

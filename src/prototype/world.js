@@ -1236,6 +1236,63 @@
     }
     z.regionalWorks=8;
   }
+  function connectFrontierRoads(z,game){
+    const points=(...pairs)=>pairs.map(([x,y])=>({x,y}));
+    // Match the authored approaches by both endpoints. Retain the saved network
+    // when a player building occupies its proposed replacement.
+    const routes=z.roads.slice();
+    let conflict=false;
+    const change=(key,...lines)=>{
+      const i=routes.findIndex(r=>r.length &&
+        [r[0].x,r[0].y,r.at(-1).x,r.at(-1).y].join(',')===key);
+      if(i<0){conflict=true;return;}
+      if(lines.some(r=>r.some((p,j)=>j && z.buildings.some(b=>
+        game.distanceToSegment(b,r[j-1],p)<(b.r||32)+42)))){conflict=true;return;}
+      routes.splice(i,1,...lines);
+    };
+    // The main road alongside Cinder Hold meets the deck at right angles.
+    // The short road beyond the junction serves the interior court.
+    change('2225,1590,1580,2160',points([2225,1590],[1830,1590],[1595,1825],[1595,2160]));
+    change('1125,1625,1770,2160',
+      points([1125,1625],[1275,1625],[1275,2160],[1595,2160]),
+      points([1595,2160],[1815,2160]));
+    // The Bastion approach continues to the entrance. Fork only for a destination.
+    change('2975,2475,3000,2480');
+    change('2975,2625,3250,3195',
+      points([2975,2625],[2975,2710],[2930,2740]),
+      points([2975,2625],[3135,2690],[3230,2830],[3230,3040],[3035,3140]));
+    change('2975,2575,2375,3175',
+      points([2975,2575],[2975,2625]),
+      points([2975,2625],[2375,2625],[2375,3095]));
+    change('2975,2275,2717,2334',points([2975,2275],[2665,2275]));
+    change('2975,1590,2975,1350',points([2975,1590],[2975,1395],[3100,1395]));
+    change('2975,1590,3080,1625',points([2975,1590],[3205,1590]));
+    // Keep the roost road straight through the junction. Serve the two drill
+    // yards from separate lanes and bring the convoy lane back to the checkpoint.
+    change('1170,750,2130,1590',
+      points([1170,750],[1875,750],[2575,725]),
+      points([2575,725],[2575,1180],[2450,1250],[2230,1250],[2130,1340],[2130,1590]),
+      points([3075,635],[3075,900]));
+    change('1875,502,1875,1250',points([1875,502],[1875,1590]));
+    // Eliminate the tiny L-shaped jog on the hamlet road and tie the market
+    // lanes to the carriage stop instead of leaving two unconnected stubs.
+    change('1075,1725,475,1925',points([1075,1725],[450,1725],[450,1925]));
+    change('475,1925,425,2825',points([450,1925],[425,2100],[425,2825]));
+    change('450,1450,260,1690',points([450,1450],[450,1725],[260,1725]));
+    change('155,350,1200,350',points([155,500],[155,350],[1170,350],[1200,350]));
+    z.regionalWorks=12;
+    if(conflict)return;
+    const shoulders={
+      'aesthetic-bank-110':[1670,1860], 'aesthetic-nature-24':[790,1820],
+      'aesthetic-nature-28':[555,1995], 'aesthetic-nature-31':[250,2760],
+      'recovery-heat-frontier-36':[3140,3210], 'regional-handoff-1':[260,2625]
+    };
+    for(const p of z.props)if(!p.r && shoulders[p.id])[p.x,p.y]=shoulders[p.id];
+    z.roads=routes;
+    for(const path of z.footpaths||[]){
+      if(path[0]?.y===1690 && path[0].x<400)path[0].y=1725;
+    }
+  }
   function finishFrontierSouth(z,game) {
     // Keep the refuge and its defeat return stable. Use the empty southern
     // spur for the shrine, retaining the old door on occupied saved plots.
@@ -1452,6 +1509,8 @@
       for(const p of z.props)if(!p.r && yards[p.id])[p.x,p.y]=yards[p.id];
       z.regionalWorks=11;
     }
+    if(z.id==='frontier' && z.regionalWorks===11 && (game.sceneryReferenceRevision ?? 12)>=12)
+      connectFrontierRoads(z,game);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

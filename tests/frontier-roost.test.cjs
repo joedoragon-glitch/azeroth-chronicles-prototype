@@ -17,7 +17,7 @@ const before = z.npcs.filter(n=>['cage-warlord','outbound','mini-field-warlord']
 assert.equal(before.length,3);
 const g = load(old);
 const next = g.zone();
-assert.equal(next.regionalWorks, 11);
+assert.equal(next.regionalWorks, 12);
 assert.deepEqual(next.enemies.map(e=>e.id),roster);
 assert.equal(ring(next).length,26);
 assert.equal(Math.max(...ring(next).map(p=>p.x)),3300);

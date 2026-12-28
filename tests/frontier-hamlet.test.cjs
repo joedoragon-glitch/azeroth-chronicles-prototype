@@ -15,7 +15,7 @@ g.enter('frontier');
 const z = g.zone();
 function inspect(game) {
   const zone = game.zone();
-  assert.equal(zone.regionalWorks, 11);
+  assert.equal(zone.regionalWorks, 12);
   assert(zone.footpaths.some(r => r.at(-1).x === 568 && r.at(-1).y === 2802));
   assert.deepEqual(xy(npc(zone, 'minor')), [528, 2762]);
   assert.deepEqual(xy(game.minorRefugePoint()), [425, 2760]);
@@ -125,15 +125,15 @@ assert(resume.route(resume.hero,resume.minorRefugePoint()).length);
 assert(!resume.zone().props.some(p=>p.structure==='bone-pile'));
 console.log('PASS revision 8 shrine save, exit and return to Burned Hamlet');
 
-// Existing saves retain their roads, deep channel and defensive positions.
+// Existing saves retain the bridge approaches, deep channel and defensive positions.
 const farm=new C('normal','ranger',random);
 farm.sceneryReferenceRevision=9;
 farm.enter('frontier');
 const original=farm.zone();
 const revised=C.restore(C.storageSnapshot(farm.snapshot()),random);
 const village=revised.zone();
-assert.equal(village.regionalWorks,11);
-assert.deepEqual(village.roads,original.roads);
+assert.equal(village.regionalWorks,12);
+assert.deepEqual(village.bridgeApproaches,original.bridgeApproaches);
 assert.deepEqual(village.enemies.map(e=>e.home),original.enemies.map(e=>e.home));
 assert.deepEqual(village.props.filter(p=>p.r),original.props.filter(p=>p.r));
 assert.deepEqual(flowers(village),flowers(original));
@@ -150,11 +150,37 @@ hamlet.enter('frontier');
 const priorHamlet=hamlet.zone();
 const active=C.restore(C.storageSnapshot(hamlet.snapshot()),random);
 const revisedHamlet=active.zone();
-assert.equal(revisedHamlet.regionalWorks,11);
+assert.equal(revisedHamlet.regionalWorks,12);
 assert.deepEqual(revisedHamlet.props.filter(p=>p.r),priorHamlet.props.filter(p=>p.r));
-assert.deepEqual(xy(revisedHamlet.props.find(p=>p.id==='regional-handoff-1')),[277,2625]);
+assert.deepEqual(xy(revisedHamlet.props.find(p=>p.id==='regional-handoff-1')),[260,2625]);
 const shrine=npc(revisedHamlet,'shrine');
 assert(active.route(active.minorRefugePoint(),shrine).length);
 assert.equal(require('../src/prototype/sprites').definitionFor({...shrine,renderKind:'npc'},3),null);
 assert.deepEqual(C.restore(C.storageSnapshot(active.snapshot()),random).zone().props,revisedHamlet.props);
 console.log('PASS previous Emberwatch draft, hamlet yard relocation and procedural shrine access');
+
+const V=require('../src/prototype/visuals');
+const last=new C('normal','ranger',random);
+last.sceneryReferenceRevision=11;
+last.enter('frontier');
+const network=C.restore(C.storageSnapshot(last.snapshot()),random);
+const roads=network.zone().roads;
+assert.deepEqual(roads,z.roads);
+assert.deepEqual(C.restore(C.storageSnapshot(network.snapshot()),random).zone().roads,roads);
+network.zone().enemies=[];
+network.s.party=[];
+for(const r of roads){
+  assert.equal(V.frontierCarriageRoad(r),V.frontierCarriageRoad([...r].reverse()));
+  for(let j=1;j<r.length;j++)assert(network.clearSegment(r[j-1],r[j],15),JSON.stringify(r));
+}
+const mainAt=(x,y)=>roads.some(r=>V.frontierCarriageRoad(r) &&
+  network.distanceToRoad({roads:[r]},{x,y})<0.1);
+for(const [x,y] of [[1455,750],[1455,2160],[1595,2000],[2240,1590],
+  [2850,1590],[2975,2450],[2975,2680]])assert(mainAt(x,y),[x,y].join(','));
+assert(!mainAt(2700,2275));
+assert(!mainAt(1750,2160));
+last.zone().buildings.push({id:'saved-road-camp',x:2375,y:2800,r:45,kind:'barracks',progress:4,queue:0,full:false});
+const fallback=C.restore(last.snapshot(),random);
+assert.deepEqual(fallback.zone().roads,last.zone().roads);
+assert.deepEqual(C.restore(C.storageSnapshot(fallback.snapshot()),random).zone().roads,last.zone().roads);
+console.log('PASS both bridge widths, gates, Bastion, saved road network and occupied plot');

@@ -1262,9 +1262,26 @@
      c.restore()
     }
   })();
+  // Route order can change during a save upgrade. A carriage road keeps its
+  // width through both gates, at the bridge and on the final Bastion approach.
+  const frontierCarriageRoads=new Set([
+    '155,500:1170,500','1170,350:1125,1625',
+    '1170,750:2575,725','2575,725:3100,360',
+    '1125,1625:1595,2160','2225,1590:1595,2160',
+    '2575,1590:2225,1590','2575,1590:2975,2375',
+    '2975,2375:2975,2575','2975,2575:2975,2625','2975,2625:2930,2740',
+    // A saved building can require the preceding alignment.
+    '1125,1625:1770,2160','2225,1590:1580,2160','1170,750:2130,1590'
+  ]);
+  function frontierCarriageRoad(r){
+    if(r.length<2)return false;
+    const a=r[0],b=r.at(-1);
+    return frontierCarriageRoads.has([a.x,a.y]+':'+[b.x,b.y]) ||
+      frontierCarriageRoads.has([b.x,b.y]+':'+[a.x,a.y]);
+  }
   const art_lanes = (() => {
     return (c,paths,screen,k,G,foot,kinds)=>{
-    let main=[[0],[1,2,6,10],[0,1,3,7,8,9,11],[0,2,12,16,18,20],[0,1,6,10,15,16,17]][k]
+    let main=[[0],[1,2,6,10],[0,1,3,7,8,9,11],[],[0,1,6,10,15,16,17]][k]
     let [edge,kerb,face,minor]=[
     ['#644b36','#ba9970','#b89873','#ad865d'],
     ['#46493d','#a89e7e','#958b6d','#847a5f'],
@@ -1272,6 +1289,7 @@
     ['#443833','#ae8d72','#927c68','#826b5b'],
     ['#393741','#aaa2ab','#847f8d','#716d79']][k]
     let routes=k===0?G.prepareRoadPaint(paths,foot,kinds).wide.map(p=>p.points):paths.map((r,i)=>k===1&&i===10?r.slice(0,4):r)
+    if(k===3)main=routes.flatMap((r,i)=>frontierCarriageRoad(r)?[i]:[])
     if(!k)G.drawRoads(c,paths,screen,foot,kinds)
     const o=screen({x:0,y:0}),x=screen({x:1,y:0}),y=screen({x:0,y:1})
     c.save();c.transform(x.x-o.x,x.y-o.y,y.x-o.x,y.y-o.y,o.x,o.y)
@@ -31645,6 +31663,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     frontierTreeShoots,
     frontierGroundRecoveryAt,
     frontierGroundDetail,
+    frontierCarriageRoad,
     height,
     floor,
     dungeonFloorPath,
