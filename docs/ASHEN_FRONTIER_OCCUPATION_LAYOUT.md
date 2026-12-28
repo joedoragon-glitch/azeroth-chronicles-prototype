@@ -123,3 +123,9 @@ At Cinder Hold, end the wall art at its gate piers and tower faces. Retain the p
 The southwest building is interpreted as the Ruined Shrine, pending owner review. Extend the hamlet road to its entrance at (425,3210), 450 units from the existing defeat return. Keep the refuge, encounter roster and flight requirements unchanged. Revision 9 preserves the old shrine site when saved construction obstructs the new entrance or exit. The hamlet test resumes a revision 8 save inside the shrine, checks the 12 enemies and returns through the exit at (470,3245).
 
 Remove the duplicate tan checkpoint flags, hanging chain, stray barricades, redundant fire and outdoor bone piles. Keep the poppies visible and group the enlarged flight harness and anchor by the landing area. Suppress the extra watchpost ground shadow. Canvas day and night captures are available for review. Physical iPad acceptance remains open.
+
+### Connected tree habitats · draft #1068, sixth pass
+
+Keep the approved southwest river terrace. Extend recovering ground through the western woodland and along the supply road, with smaller surviving verges beside the roost and flight yard. The strip between the stone forts joins the two southeast rain pools. Each pool uses its own footprint for soil cover and irregular shoreline grasses. Retain the exposed ravine, scorched yards, deadwood and poppies.
+
+This changes procedural terrain only. The existing trees, collision shapes, encounters, saves and lights keep their positions and behavior. The ground and recovery art checks cover the pond margins, dry controls and living trees on the test map. All four quadrants were reviewed in Canvas by day and night. Owner device review remains open.

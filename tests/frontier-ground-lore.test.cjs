@@ -27,3 +27,14 @@ assert.deepEqual(painted, [], 'Frontier never paints its retired raster');
 V.floor(ctx, { x: 200, y: 200 }, 480, 960, 4, false, '', false, materials);
 assert.deepEqual(painted, [], 'Crown uses the shared procedural floor painter');
 console.log('PASS Frontier recovery, ravine, scorched control and raster bypass');
+
+for (const pool of R.frontierRainPools) {
+  for (const side of [-1, 1]) {
+    assert(V.frontierGroundRecoveryAt(pool.x + side * (pool.rx + 18), pool.y) > .25,
+      'both banks of each rain pool support rooted grass');
+  }
+}
+for (const [x,y] of [[1670,3070],[1920,3140],[2280,2100],[2520,2230],[2790,2220]]) {
+  assert(V.frontierGroundRecoveryAt(x,y) > .35, 'connected terrace and pond approach');
+}
+assert(V.frontierGroundRecoveryAt(1900,2180) < .05, 'Cinder Hold yard stays bare');

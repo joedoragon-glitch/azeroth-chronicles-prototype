@@ -27460,6 +27460,36 @@
     .filter(Boolean);
   // Retain the old field succession and add the inhabited southwest crossroads.
   frontierGroundZones.push({x:528,y:2762,rx:540,ry:450,strength:.86,rgb:'121,146,73'});
+  // South of Cinder Hold, a recovering river terrace reaches inland along a shallow swale.
+  frontierGroundZones.push(
+    {x:1555,y:2800,rx:205,ry:464,strength:.78,rgb:"102,126,63"},
+    {x:1640,y:3160,rx:276,ry:360,strength:.90,rgb:"114,140,72"},
+    {x:1870,y:3115,rx:340,ry:195,strength:.80,rgb:"123,132,68"},
+    {x:1790,y:2910,rx:236,ry:275,strength:.54,rgb:"128,126,67"}
+  );
+  // Extend the western woodland to the bank, leaving the channel floor bare.
+  frontierGroundZones.push(
+    {x:1120,y:2290,rx:325,ry:488,strength:.79,rgb:'93,122,64'},
+    {x:1200,y:1780,rx:242,ry:550,strength:.55,rgb:'107,131,74'},
+    {x:414,y:1610,rx:540,ry:482,strength:.51,rgb:'111,132,72'},
+    {x:210,y:2180,rx:360,ry:748,strength:.62,rgb:'94,122,69'},
+    {x:224,y:2980,rx:311,ry:545,strength:.61,rgb:'119,139,73'},
+    // The supply road verge and cistern side of the roost retain scattered cover.
+    {x:2415,y:172,rx:370,ry:225,strength:.65,rgb:'128,134,70'},
+    {x:2050,y:1090,rx:548,ry:220,strength:.63,rgb:'119,132,69'},
+    // Narrow strip between the two stone yards, draining toward the rain pools.
+    {x:2280,y:2160,rx:180,ry:486,strength:.82,rgb:'107,133,68'},
+    {x:2520,y:2230,rx:405,ry:210,strength:.72,rgb:'111,134,71'},
+    {x:2980,y:1900,rx:374,ry:193,strength:.54,rgb:'119,136,73'},
+    // A surviving verge along the southern edge of the flight yard.
+    {x:2645,y:3340,rx:404,ry:184,strength:.68,rgb:'125,130,66'}
+  );
+  for (const pool of R.frontierRainPools) {
+    frontierGroundZones.push({
+      x:pool.x-42, y:pool.y, rx:pool.rx+164, ry:pool.ry+172,
+      strength:.93, rgb:'96,132,71'
+    });
+  }
   function frontierGroundRecoveryAt(x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return 0;
     // Slowly warped ellipse edges avoid stamped circles and tile boundaries.
@@ -29437,12 +29467,12 @@ function havenBanks(ctx,screen,poly,line,visible){
             );
             line({ x: x - 5, y: y - 3 }, { x: x + 2, y: y - 5 }, '#b1b09a', 1);
           }
-          for (const j of [
-            Math.floor(pool.points.length * 0.16),
-            Math.floor(pool.points.length * 0.66),
-          ]) {
+          const tufts = region === 3
+            ? (pool.phase < 1 ? [4,5,12,16,19,21,26] : [1,5,11,13,17,21,22,28])
+            : [Math.floor(pool.points.length * .16), Math.floor(pool.points.length * .66)];
+          for (const j of tufts) {
             const q = pool.points[j],
-              foot = screen({ x: q.x + (j === 5 ? 10 : -12), y: q.y });
+              foot = screen({ x: q.x + ((region === 3 ? q.x > pool.x : j === 5) ? 10 : -12), y: q.y });
             for (let n = 0; n < 4; n++) {
               ctx.strokeStyle = n % 2 ? '#7e9470' : '#657f5b';
               ctx.lineWidth = 1.1;

@@ -48,3 +48,11 @@ for(const game of [resumed,g]){
   assert(game.route({x:450,y:500},convoy).length);
 }
 console.log('PASS Emberwatch escort, east bank stations, prior save and ordinary encounter reset');
+
+const canopy = g.zone().props.filter(p => (!p.structure && p.icon === '🌳') ||
+  ['regrowth-birch','regrowth-willow'].includes(p.structure));
+assert(canopy.length > 0);
+for (const tree of canopy) {
+  assert(V.frontierGroundRecoveryAt(tree.x,tree.y) >= .14,
+    tree.id + ' should stand on ground that supports grass');
+}
