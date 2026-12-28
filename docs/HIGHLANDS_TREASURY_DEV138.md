@@ -1,5 +1,7 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
+**dev.401 · Wealth Tax.** When Crag engages, add 1 attack damage per full 50 crowns carried, without a ceiling or deduction. Count neither seized funds nor later changes in the wallet. Apply after encounter scaling and before aura, Weaken, skill coefficients and target mitigation. The bonus belongs to Crag alone. Healing and summons retain their existing scaling. Disengagement, departure and restore end the encounter. Sample again on the next engagement, including rematches. See `tests/crag-wealth-tax.test.cjs`.
+
 **dev.400.** The rider quarters connect to the [Mine and surface shortcuts](IRONROOT_HIGHLANDS_LAYOUT.md#colossus-mine). Crag controls the loaned cavalry and field response. His first defeat ends both even when his own household returns. Ridge retains the accounts and Garun retains the Ogre watch. The original layout below describes the earlier Treasury.
 
 Joel requested a complete procedural interior rework on 21 October 2026, in the same Highlands update/PR #374. He identified arbitrary scattering and assets extending beyond usable space, and required obstacles that shape combat while supporting the defenders. He suggested this might become a standard for the other Treasuries. This change implements only the Highlands Treasury; future regional adaptations should be judged against the pilot after owner play.
