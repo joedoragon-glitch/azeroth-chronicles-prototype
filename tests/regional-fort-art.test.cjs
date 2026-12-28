@@ -24,7 +24,7 @@ for (const [i, { id }] of C.data.regions.entries()) {
   const walls = z.props.filter(p => i === 3
     ? p.stronghold === 'raider-drill-redoubt' && p.structure === 'stockade'
     : p.roostWall);
-  assert.equal(walls.length, i === 3 ? 22 : 50);
+  assert.equal(walls.length, i === 3 ? 26 : 50);
   const north = i === 3 ? 800 : 1350;
   const x = i === 3 ? 3075 : 2175;
   const ends = [];

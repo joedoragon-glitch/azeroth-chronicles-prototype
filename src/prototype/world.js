@@ -1008,7 +1008,7 @@
   }
   const tributeTargets = {
     march: { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] },
-    frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
+    frontier: { 'convoy-tribute': [1880, 2140], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
     crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
   };
   // These four Crown sites are open. The separate fortress-gate quest
@@ -1051,6 +1051,383 @@
       ['field-cindermaw-guard-pair-3', 'entrance', [[2840,1100],[2807,932]]],
     ],
   };
+  // Keep old v5 scenery references reproducible. Move complete formations once,
+  // preserving active fights and each soldier's independent return clock.
+  function arrangeEmberwatch(z, game) {
+    const convoy = z.npcs.find(n => n.id === 'convoy');
+    const stations = [
+      ['frontier-pack-2', [[1680,840],[1740,870],[1810,930],[1750,1000]]],
+      ['frontier-pack-4', [[1870,1370],[1940,1390],[1960,1460],[1880,1490]]],
+      ['frontier-pack-7', [[1710,1740],[1810,1780]]],
+      ['field-warlord-guard-pair-3', [[1590,1060],[1640,1130]]],
+    ];
+    const free = (x,y) => !game.blocked(x,y,z.id,24) &&
+      !z.buildings.some(b => Math.hypot(x-b.x,y-b.y)<(b.r||32)+30);
+    const plots = {
+      'aesthetic-town-115':[145,810],
+      'frontier-layout-roadworks-yard-21':[230,1150],
+      'frontier-layout-emberwatch-livelihood-6':[560,1340],
+      'frontier-layout-roadworks-yard-23':[969,738],
+      'aesthetic-hamlet-8':[150,282],
+      'frontier-poppy-2':[112,630],
+      'aesthetic-nature-45':[950,290],
+      'aesthetic-nature-44':[1110,258],
+      'world-life-civilian-2':[287,938],
+      'aesthetic-town-1':[990,840],
+      'aesthetic-town-5':[923,716],
+      'aesthetic-town-6':[933,1110],
+      'aesthetic-town-4':[750,940],
+      'world-life-civilian-0':[762,700],
+      'world-life-civilian-1':[588,810],
+    };
+    for(const p of z.props){
+      const xy=plots[p.id];
+      if(xy && !p.r && free(...xy)) [p.x,p.y]=xy;
+    }
+    for(const [pack,points] of stations){
+      const group=z.enemies.filter(e=>e.pack===pack && e.type==='mob' && e.form==='normal' &&
+        !e.summon && e.home).sort((a,b)=>game.idOrder(a,b));
+      if(group.length!==points.length || !points.every(pt=>free(...pt)))continue;
+      if(pack==='frontier-pack-2'){
+        if(!convoy || !free(1710,930))continue;
+        Object.assign(convoy,{x:1710,y:930});
+        const cart=z.props.find(p=>p.id==='frontier-layout-roadworks-yard-17');
+        if(cart && !cart.r)Object.assign(cart,{x:1660,y:960});
+      }
+      group.forEach((e,i)=>{
+        const idle=e.hp>0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y)<1;
+        const [x,y]=points[i];
+        e.home={x,y};
+        if(idle){
+          Object.assign(e,e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    const bend=z.roads.find(r=>r[0]?.x===1170 && r[0].y===350 && r.at(-1).y===1625);
+    if(bend)bend.splice(1,bend.length-2,{x:1170,y:1270},{x:1050,y:1390},{x:1050,y:1625});
+    for(const path of z.footpaths || []){
+      const start=path[0];
+      if(start?.x===1170 && start.y===350 && path.at(-1).x===1200)start.x=1200;
+    }
+    const north=z.roads.find(r=>r[0]?.x===155 && r[0].y===350 && r.at(-1).x===1170);
+    if(north)north.push({x:1200,y:350});
+    z.regionalWorks=6;
+  }
+  function arrangeFrontierRoost(z,game) {
+    const fort='raider-drill-redoubt', prefix='stronghold-'+fort+'-wall-';
+    const ring=z.props.filter(p=>p.id.startsWith(prefix));
+    const occupied=[...z.buildings,...z.enemies.filter(e=>e.hp>0)];
+    if(game.s.zone===z.id)occupied.push(game.hero,...game.s.party);
+    // The two gate towers stay on the approach. Move the entire eastern
+    // return together or keep the original enclosure if a save occupies it.
+    const east=ring.filter(p=>p.x===3200);
+    const posts=[[3200,800],[3250,800],[3200,1100],[3250,1100]];
+    const targets=[...posts,...east.map(p=>[3300,p.y])];
+    if(ring.length===22 && east.length===7 &&
+       targets.every(([x,y])=>!occupied.some(u=>Math.hypot(u.x-x,u.y-y)<(u.r||24)+30))){
+      for(const p of east)p.x=3300;
+      posts.forEach(([x,y],i)=>z.props.push({id:prefix+(22+i),x,y,r:26,
+        structure:'stockade',stronghold:fort,strongholdDefenseStyle:'fort',fortCorner:false}));
+    }
+
+    // The old forest fringe grew through the two adjacent stone corners.
+    // Retire only those stems and the spare detached road barriers.
+    const retired=new Set(['frontier-layout-route-north-ravine-works-54',
+      'frontier-layout-inspection-yard-30','recovery-heat-frontier-41',
+      'world-life-habitat-14','world-life-habitat-15','world-life-habitat-17',
+      'aesthetic-nature-87','aesthetic-nature-98','recovery-heat-frontier-48']);
+    z.props=z.props.filter(p=>!retired.has(p.id) &&
+      !(p.id.startsWith('forest-1-') && p.x>2030 && p.x<2280 && p.y>1720 && p.y<1950));
+    const plots={
+      'world-life-habitat-13':[2460,390,'roost'],
+      'regime-banner-frontier-4':[2980,180,'royal-flight-standard'],
+      'frontier-layout-route-inspection-spur-55':[2450,990],
+      'frontier-layout-route-inspection-spur-56':[3060,1520],
+      'frontier-layout-inspection-yard-31':[3190,1510],
+      'frontier-layout-inspection-yard-27':[3270,1650],
+      'frontier-layout-inspection-yard-29':[3110,1720],
+      'recovery-heat-frontier-39':[2240,1080],
+      'recovery-heat-frontier-42':[2350,245],
+      'recovery-heat-frontier-43':[3290,1820],
+      'stronghold-raider-drill-redoubt-prop-0':[2930,1180,'stacked-lumber'],
+      'stronghold-raider-drill-redoubt-prop-1':[3180,1180,'repair-brace'],
+      'stronghold-raider-drill-redoubt-prop-2':[3190,870],
+      'stronghold-raider-drill-redoubt-prop-3':[2985,1010],
+      'stronghold-raider-drill-redoubt-prop-4':[3200,1015],
+      'world-life-field-18':[2320,1430],
+      'world-life-field-20':[2480,1730],
+      'world-life-field-22':[2760,1410],
+      'frontier-poppy-16':[2770,1190],
+      'aesthetic-nature-93':[2540,120],
+      'aesthetic-nature-94':[2360,560],
+    };
+    for(const p of z.props){
+      const plot=plots[p.id];
+      if(!plot || p.r)continue;
+      [p.x,p.y]=plot;
+      if(plot[2])p.structure=plot[2];
+    }
+    // Use existing flight equipment at the transport stop, with an open
+    // landing lane. These are scenery only, never a second transport NPC.
+    for(const [structure,x,y] of [
+      ['egg-cradle',2630,470],['warm-brazier',2540,535],
+      ['flight-harness-station',2850,410],['supply-stack',2790,285],
+      ['royal-launch-platform',2840,160],['stacked-lumber',2680,125],
+    ]){
+      const id='frontier-landing-'+structure;
+      if(!z.props.some(p=>p.id===id))z.props.push({id,x,y,r:0,structure,decorative:true});
+    }
+    // Step the sentry back from the arch without changing the rescue or gate.
+    const sentry=z.enemies.find(e=>e.pack==='field-warlord-guard-pair-0' &&
+      e.home?.x===2290 && e.home.y===1520);
+    if(sentry && !game.blocked(2360,1560,z.id,24) &&
+        !z.buildings.some(b=>Math.hypot(b.x-2360,b.y-1560)<(b.r||32)+28)){
+      const idle=sentry.hp>0 && !sentry.neutral && !sentry.aggro && !sentry.returning &&
+        !sentry.motion && !sentry.telegraph && Math.hypot(sentry.x-2290,sentry.y-1520)<1;
+      sentry.home={x:2360,y:1560};
+      if(idle){
+        Object.assign(sentry,sentry.home);
+        delete sentry.path;
+        delete sentry.idleWanderTarget;
+      }
+    }
+    z.regionalWorks=7;
+  }
+  function clearFrontierCrossroads(z) {
+    // Move the rebuilding tools to the actual Burned Hamlet. Keep poppies
+    // and all interactive sites, including the shrine and the night hold.
+    const plots = {
+      'frontier-layout-burned-hamlet-recovery-8':[235,2820],
+      'frontier-layout-burned-hamlet-recovery-11':[245,2980],
+      'frontier-layout-burned-hamlet-recovery-12':[325,2100],
+      'frontier-layout-burned-hamlet-recovery-14':[580,2550],
+      'frontier-layout-burned-hamlet-recovery-15':[290,2870],
+      'frontier-layout-burned-hamlet-recovery-16':[340,3030],
+      'frontier-layout-route-convoy-service-47':[565,3070],
+      'recovery-heat-frontier-13':[170,2240],
+      'recovery-heat-frontier-17':[180,3040],
+      'recovery-heat-frontier-24':[285,3170],
+      'recovery-heat-frontier-27':[1170,3040],
+      'recovery-heat-frontier-28':[1750,3110],
+      'frontier-layout-checkpoint-support-32':[2140,2740],
+      'frontier-layout-checkpoint-support-33':[2180,3020],
+      'frontier-layout-route-checkpoint-logistics-61':[2290,2760],
+      'recovery-heat-frontier-32':[1920,3140],
+      'recovery-heat-frontier-33':[2120,3180],
+      'stronghold-stalker-cinder-hold-prop-3':[2000,2210],
+      'stronghold-stalker-cinder-hold-prop-4':[2050,2300],
+    };
+    const retired = new Set([
+      'frontier-layout-route-checkpoint-logistics-59','frontier-layout-burned-hamlet-recovery-13',
+      'stronghold-stalker-cinder-hold-prop-1','recovery-heat-frontier-25',
+      'aesthetic-nature-40','aesthetic-nature-52','aesthetic-nature-59','aesthetic-nature-91',
+      'aesthetic-bank-114','aesthetic-bank-113','aesthetic-nature-55',
+      'aesthetic-bank-112','aesthetic-nature-70','aesthetic-nature-78',
+      'aesthetic-nature-56','aesthetic-nature-36','recovery-heat-frontier-16',
+      'forest-0-40',
+    ]);
+    z.props=z.props.filter(p=>!retired.has(p.id));
+    for(const p of z.props){
+      const pos=plots[p.id];
+      if(pos && !p.r)[p.x,p.y]=pos;
+    }
+    z.regionalWorks=8;
+  }
+  function uniteFrontierGarrison(z,game){
+    const belt='mini-occupation-wall-', walls=[];
+    const add=(x,y,works,r=26)=>walls.push({id:belt+walls.length,belt,structure:'stonewall',
+      x,y,r,works,...(!r?{decorative:true}:{})});
+    function course(x,y,X,Y){
+      const length=Math.hypot(X-x,Y-y),count=Math.ceil(length/50);
+      for(let i=0;i<count;i++){
+        const t=(i+.5)/count;
+        add(x+t*(X-x),y+t*(Y-y),{length:length/count+1,flip:x===X,h:38,d:11});
+      }
+    }
+    course(1620,80,3310,80);
+    course(3310,80,3310,1810);
+    course(1620,80,1620,675);
+    course(1620,825,1620,1810);
+    course(1620,1810,2900,1810);
+    course(3050,1810,3310,1810);
+    for(const x of [1620,2170,2740,3310])for(const y of [80,1810])
+      add(x,y,{tower:true,roof:true,scale:.91});
+    for(const x of [1620,3310])for(const y of [510,1180,1540])
+      add(x,y,{tower:true,roof:true,scale:.85});
+    add(2975,1810,{gate:true,flip:true,piers:true,half:75},0);
+    const moves={
+      'field-warlord-guard-pair-3':[85,-10],'frontier-pack-7':[0,-75],
+      'frontier-pack-9':[225,-220],'frontier-pack-6':[-260,-1370]
+    };
+    const occupied=[...z.buildings];
+    if(game.s.zone===z.id)occupied.push(game.hero,...game.s.party);
+    const changes=[];
+    for(const e of z.enemies){
+      const offset=moves[e.pack],h=e.home;
+      if(!offset||!h){if(e.hp>0)occupied.push(e);continue;}
+      const idle=!e.aggro&&!e.returning&&!e.motion&&!e.telegraph&&Math.hypot(e.x-h.x,e.y-h.y)<1;
+      if(!idle && e.hp>0)occupied.push(e);
+      const home=e.pack==='field-warlord-guard-pair-3' && h.x===1640
+        ? {x:1680,y:1080} : {x:h.x+offset[0],y:h.y+offset[1]};
+      changes.push([e,home,idle]);
+    }
+    const clear=(x,y,r)=>!occupied.some(u=>u&&Math.hypot(u.x-x,u.y-y)<r+(u.r||24));
+    // Never insert masonry over a saved party, active encounter or paid camp.
+    // The landing remains reachable on either layout.
+    const port=z.npcs.find(p=>p.id==='outbound');
+    const [x,y]=game.constructor.data.ports[3];
+    Object.assign(port,{x,y});
+    const cross=z.roads.find(r=>r[0]?.x===2225&&r[0].y===1590);
+    const landing=z.roads.find(r=>r.at(-1)?.x===1815 && r.at(-1).y===2160);
+    if(landing)landing.splice(1,1,{x,y:2160},{x,y});
+    else z.roads.push([{x:1770,y:2160},{x,y:2160},{x,y}]);
+    z.regionalWorks=13;
+    if(!landing || !cross || walls.some(p=>p.r&&!clear(p.x,p.y,p.r))){
+      z.props=z.props.filter(p=>!p.id.startsWith('stronghold-stalker-cinder-hold-prop-'));
+      return;
+    }
+    z.perimeters=[{id:belt,x:1620,y:80,X:3310,Y:1810}];
+    const retired=new Set(['aesthetic-nature-69','aesthetic-nature-77','world-life-habitat-13',
+      'owner-occupied-light-stalker-cinder-hold','recovery-heat-frontier-18','aesthetic-bank-110']);
+    z.props=z.props.filter(p=>!p.belt && p.structure!=='stockade' &&
+      !p.id.startsWith('stronghold-stalker-cinder-hold-')&&!retired.has(p.id));
+    z.props.push(...walls);
+    const plots={
+      'frontier-landing-flight-harness-station':[2070,2450],
+      'frontier-landing-supply-stack':[1700,1990],
+      'frontier-landing-egg-cradle':[2850,335],
+      'frontier-landing-warm-brazier':[2780,455],
+      'frontier-landing-royal-launch-platform':[3050,260],
+      'regime-banner-frontier-4':[2940,185],
+      'settlement-minor-3':[2110,2050],'settlement-minor-1':[1670,2490],
+      'stronghold-orc-road-fort-prop-0':[1750,290],
+      'stronghold-orc-road-fort-prop-6':[1700,635],
+      'recovery-heat-frontier-43':[3180,1750]
+    };
+    for(const p of z.props){
+      const pt=plots[p.id];
+      if(pt&&(!p.r||clear(...pt,p.r)))[p.x,p.y]=pt;
+    }
+    for(const [structure,u,v] of [
+      ['royal-flight-standard',2140,1140],['command-tent',2230,560],
+      ['command-tent',2250,330],['supply-stack',2080,500],['weapon-rack',2360,420],
+      ['training-dummy',2890,1020],['training-dummy',2790,1020],['training-dummy',2690,1020],
+      ['frontier-civic-fountain',1780,2330]
+    ]){
+      const r=structure==='frontier-civic-fountain'?45:0;
+      if(!r||clear(u,v,r))z.props.push({id:'frontier-yard-'+u+'-'+v,structure,x:u,y:v,r,decorative:!r});
+    }
+    const npc=id=>z.npcs.find(p=>p.id===id);
+    Object.assign(npc('mini-field-warlord'),{x:1620,y:750,works:{gate:true,flip:false,piers:true,half:75}});
+    Object.assign(npc('checkpoint'),{x:1650,y:750});
+    Object.assign(npc('overlook'),{x:2470,y:290});
+    for(const n of z.nodes){
+      if(n.tributeId==='overlook-cache')Object.assign(n,{x:2380,y:250});
+      if(n.tributeId==='convoy-tribute')Object.assign(n,{x:2040,y:1070});
+    }
+    for(const [e,home,idle] of changes){
+      if(z.buildings.some(b=>Math.hypot(b.x-home.x,b.y-home.y)<(b.r||32)+25))continue;
+      e.home=home;
+      if(idle){Object.assign(e,home);delete e.path;delete e.idleWanderTarget;}
+    }
+    cross.splice(1,cross.length-1,{x:1875,y:1590});
+    z.roads.push([{x:1595,y:2160},{x:1595,y:1925},{x:2570,y:1925},{x:2665,y:2020},{x:2665,y:2275}]);
+  }
+  function connectFrontierRoads(z,game){
+    const points=(...pairs)=>pairs.map(([x,y])=>({x,y}));
+    // Match the authored approaches by both endpoints. Retain the saved network
+    // when a player building occupies its proposed replacement.
+    const routes=z.roads.slice();
+    let conflict=false;
+    const change=(key,...lines)=>{
+      const i=routes.findIndex(r=>r.length &&
+        [r[0].x,r[0].y,r.at(-1).x,r.at(-1).y].join(',')===key);
+      if(i<0){conflict=true;return;}
+      if(lines.some(r=>r.some((p,j)=>j && z.buildings.some(b=>
+        game.distanceToSegment(b,r[j-1],p)<(b.r||32)+42)))){conflict=true;return;}
+      routes.splice(i,1,...lines);
+    };
+    // The main road alongside Cinder Hold meets the deck at right angles.
+    // The short road beyond the junction serves the interior court.
+    change('2225,1590,1580,2160',points([2225,1590],[1830,1590],[1595,1825],[1595,2160]));
+    change('1125,1625,1770,2160',
+      points([1125,1625],[1275,1625],[1275,2160],[1595,2160]),
+      points([1595,2160],[1815,2160]));
+    // The Bastion approach continues to the entrance. Fork only for a destination.
+    change('2975,2475,3000,2480');
+    change('2975,2625,3250,3195',
+      points([2975,2625],[2975,2710],[2930,2740]),
+      points([2975,2625],[3135,2690],[3230,2830],[3230,3040],[3035,3140]));
+    change('2975,2575,2375,3175',
+      points([2975,2575],[2975,2625]),
+      points([2975,2625],[2375,2625],[2375,3095]));
+    change('2975,2275,2717,2334',points([2975,2275],[2665,2275]));
+    change('2975,1590,2975,1350',points([2975,1590],[2975,1395],[3100,1395]));
+    change('2975,1590,3080,1625',points([2975,1590],[3205,1590]));
+    // Keep the roost road straight through the junction. Serve the two drill
+    // yards from separate lanes and bring the convoy lane back to the checkpoint.
+    change('1170,750,2130,1590',
+      points([1170,750],[1875,750],[2575,725]),
+      points([2575,725],[2575,1180],[2450,1250],[2230,1250],[2130,1340],[2130,1590]),
+      points([3075,635],[3075,900]));
+    change('1875,502,1875,1250',points([1875,502],[1875,1590]));
+    // Eliminate the tiny L-shaped jog on the hamlet road and tie the market
+    // lanes to the carriage stop instead of leaving two unconnected stubs.
+    change('1075,1725,475,1925',points([1075,1725],[450,1725],[450,1925]));
+    change('475,1925,425,2825',points([450,1925],[425,2100],[425,2825]));
+    change('450,1450,260,1690',points([450,1450],[450,1725],[260,1725]));
+    change('155,350,1200,350',points([155,500],[155,350],[1170,350],[1200,350]));
+    z.regionalWorks=12;
+    if(conflict)return;
+    const shoulders={
+      'aesthetic-bank-110':[1670,1860], 'aesthetic-nature-24':[790,1820],
+      'aesthetic-nature-28':[555,1995], 'aesthetic-nature-31':[250,2760],
+      'recovery-heat-frontier-36':[3140,3210], 'regional-handoff-1':[260,2625]
+    };
+    for(const p of z.props)if(!p.r && shoulders[p.id])[p.x,p.y]=shoulders[p.id];
+    z.roads=routes;
+    for(const path of z.footpaths||[]){
+      if(path[0]?.y===1690 && path[0].x<400)path[0].y=1725;
+    }
+  }
+  function finishFrontierSouth(z,game) {
+    // Keep the refuge and its defeat return stable. Use the empty southern
+    // spur for the shrine, retaining the old door on occupied saved plots.
+    const shrine=z.npcs.find(n=>n.id==='shrine' && n.family==='side-frontier-shrine');
+    const clear=(x,y)=>!game.blocked(x,y,z.id,26) &&
+      !z.buildings.some(b=>Math.hypot(b.x-x,b.y-y)<(b.r||32)+65);
+    const move=shrine && clear(425,3210) && clear(470,3245);
+    if(move){
+      Object.assign(shrine,{x:425,y:3210});
+      const spur=z.roads.find(r=>r.at(-1)?.x===425 && r.at(-1).y===3025);
+      if(spur)spur.push({x:425,y:3170});
+    }
+    const plots={
+      'frontier-layout-checkpoint-support-38':[2240,2680],
+      'frontier-layout-checkpoint-support-37':[2140,2875],
+      'frontier-layout-bastion-cordon-39':[2980,3140],
+      'frontier-layout-bastion-cordon-41':[3110,3030],
+      'frontier-layout-bastion-cordon-46':[2810,2800],
+      'frontier-layout-route-bastion-cordon-65':[2960,3260],
+      'recovery-heat-frontier-35':[2700,3280],
+    };
+    if(move){
+      plots['side-entrance-side-frontier-shrine-0']=[365,3260];
+      plots['side-entrance-side-frontier-shrine-2']=[535,3200];
+    }
+    const retired=new Set([
+      'frontier-layout-route-checkpoint-logistics-61','frontier-layout-route-checkpoint-logistics-62',
+      'frontier-layout-route-bastion-cordon-63','frontier-layout-route-bastion-cordon-64',
+      'frontier-layout-route-bastion-cordon-66','frontier-layout-bastion-cordon-44',
+      'regime-banner-frontier-3','recovery-heat-frontier-34',
+    ]);
+    z.props=z.props.filter(p=>p.structure!=='bone-pile' && !retired.has(p.id));
+    for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+    z.regionalWorks=9;
+  }
   function placeExteriorPosts(z, game) {
     const posts = exteriorPosts[z.id];
     if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
@@ -1168,13 +1545,74 @@
             Object.assign(end, { x: 568, y: 2802 });
           }
         }
-        const [x, y] = game.constructor.data.ports[game.regionIndex('frontier')];
+        const [x, y] = [3100,360]; // Historical revision 5 landing.
         const spur = z.roads.find(path => path.at(-1)?.x === 3100 && path.at(-1).y === 500);
         if (spur) spur.push({ x, y });
         Object.assign(rider, { x, y });
         z.regionalWorks = 5;
       }
     }
+    if(z.id==='frontier' && z.regionalWorks===5 && (game.sceneryReferenceRevision ?? 6)>=6){
+      arrangeEmberwatch(z,game);
+      const tribute=z.nodes.find(n=>n.tributeId==='convoy-tribute');
+      if(tribute && z.lateTributeVersion===1){
+        Object.assign(tribute,game.safe(...tributeTargets.frontier[tribute.tributeId],z.id));
+        for(const u of game.s.party)if(u.order?.id===tribute.id){
+          delete u.order.journey;
+          game.clearGatheringIntent(u);
+        }
+      }
+    }
+    if(z.id==='frontier' && z.regionalWorks===6 && (game.sceneryReferenceRevision ?? 7)>=7)
+      arrangeFrontierRoost(z,game);
+    if(z.id==='frontier' && z.regionalWorks===7 && (game.sceneryReferenceRevision ?? 8)>=8)
+      clearFrontierCrossroads(z);
+    if(z.id==='frontier' && z.regionalWorks===8 && (game.sceneryReferenceRevision ?? 9)>=9)
+      finishFrontierSouth(z,game);
+    if(z.id==='frontier' && z.regionalWorks===9 && (game.sceneryReferenceRevision ?? 10)>=10){
+      // Move only loose, nonblocking equipment. Keep identities for old save deltas.
+      const plots={
+        'frontier-layout-burned-hamlet-recovery-10':[319,1130],
+        'frontier-layout-emberwatch-livelihood-2':[605,995],
+        'frontier-layout-emberwatch-livelihood-4':[520,1000],
+        'frontier-layout-roadworks-yard-17':[560,180],
+        'frontier-layout-route-north-ravine-works-51':[325,290],
+        'frontier-layout-roadworks-yard-18':[993,250],
+        'frontier-layout-roadworks-yard-20':[1055,265],
+        'aesthetic-hamlet-12':[967,1360],
+        'regional-handoff-1':[695,1560],
+        'aesthetic-nature-15':[350,1520],
+        'aesthetic-nature-24':[800,1705],
+        'aesthetic-nature-35':[870,1660],
+        'aesthetic-nature-43':[955,60],
+        'aesthetic-nature-45':[1265,470],
+        'aesthetic-nature-25':[345,1125],
+        'aesthetic-bank-109':[1595,1730],
+        'aesthetic-bank-104':[1600,387],
+        'aesthetic-bank-108':[1610,1514],
+        'aesthetic-bank-107':[1270,1473],
+        'aesthetic-bank-106':[1290,1259]
+      };
+      for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+      z.regionalWorks=10;
+    }
+    if(z.id==='frontier' && z.regionalWorks===10 && (game.sceneryReferenceRevision ?? 11)>=11){
+      // Clear the new beds and keep household washing beside the cottages.
+      const yards={
+        'regional-handoff-1':[277,2625],
+        'aesthetic-hamlet-12':[866,1293],
+        'aesthetic-nature-39':[1100,2870],
+        'frontier-layout-burned-hamlet-recovery-14':[804,2570],
+        'frontier-layout-burned-hamlet-recovery-11':[655,2930],
+        'recovery-heat-frontier-23':[533,2515]
+      };
+      for(const p of z.props)if(!p.r && yards[p.id])[p.x,p.y]=yards[p.id];
+      z.regionalWorks=11;
+    }
+    if(z.id==='frontier' && z.regionalWorks===11 && (game.sceneryReferenceRevision ?? 12)>=12)
+      connectFrontierRoads(z,game);
+    if(z.id==='frontier' && z.regionalWorks===12 && (game.sceneryReferenceRevision ?? 13)>=13)
+      uniteFrontierGarrison(z,game);
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;
@@ -1184,7 +1622,9 @@
       if (!n.tribute) continue;
       if (n.hidden) n.concealedTribute = true;
       if (!z.regionalWorks || !Object.hasOwn(targets, n.tributeId)) continue;
-      const [x, y] = targets[n.tributeId];
+      const [x, y] = z.id==='frontier' && z.perimeters?.[0]?.id==='mini-occupation-wall-' && n.tributeId==='convoy-tribute'
+        ? [2040,1070] : z.id==='frontier' && z.regionalWorks<6 && n.tributeId==='convoy-tribute'
+        ? [1010,650] : targets[n.tributeId];
       Object.assign(n, game.safe(x, y, z.id));
       for (const u of game.s.party) {
         if (u.order?.id !== n.id) continue;
@@ -7187,6 +7627,7 @@
         if (z.id === 'crown') this.arrangeRoost(z);
         this.repairRegionalJunctions(z);
         if (z.id === 'frontier') {
+          if(z.regionalWorks>=7)return;
           // The generic 85-unit road buffer can omit the three NW posts.
           // The road at y=725 leaves room for its half-width and the posts.
           const stronghold = 'raider-drill-redoubt';
@@ -7780,6 +8221,10 @@
         }
       }
       creatureStrongholdCenter(z, cfg) {
+        if(z.id==='frontier' && z.regionalWorks>=13 && cfg.id==='stalker-cinder-hold'){
+          const site=z.npcs.find(n=>n.id==='overlook');
+          if(site)return {x:site.x,y:site.y};
+        }
         if (z.id === "vale" && z.greenwoodCompoundRevision === 1) {
           if(cfg.id === "goblin-road-fort") return {x:2150,y:1335};
           if(cfg.id === "skeleton-watch") return {x:2715,y:2620};

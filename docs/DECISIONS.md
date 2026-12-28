@@ -689,7 +689,7 @@ Joel confirms Monster Forts are defended **ordinary-monster territorial homes**,
 
 #### Departure sites and arrival points
 
-Keep outward transport separate from town services and inbound landings. Greenwood’s merchant wagon stands at (2880, 280) in the generated Vale. The older (2450, 650) port table predates the rebuild. Inspect the assembled Campaign zone before relocating anything. The Highland pack caravan and Frontier civilian roost each use (3100, 500) in their own region.
+Keep outward transport separate from town services and inbound landings. Greenwood’s merchant wagon stands at (2880, 280) in the generated Vale. The older (2450, 650) port table predates the rebuild. Inspect the assembled Campaign zone before relocating anything. The Highland pack caravan remains at (3100, 500). In Frontier the civilian rider waits beyond the southern bridge at (2010, 2240). The inbound caravan remains behind Emberwatch.
 
 Incoming caravan/wagon landings behind Reedport and Emberwatch, the Stonecross and Reedport ferry piers, Crown route travel hubs and safety clearance all stay in place. Existing saves migrate transport positions, roads and authored environment without undoing defeated monsters, rescues, money, quest state or the v4 schema. This overrides only the mistaken departure move, not the safe-arrival or burst-compression features.
 

@@ -18,11 +18,12 @@ for (const [lo, hi] of R.barriers[3].gaps) {
   const y = (lo + hi) / 2;
   assert(g.clearSegment({ x: 1350, y }, { x: 1560, y }, 14), 'existing crossing remains open');
 }
-assert(g.blocked(1775, 1120, 'frontier', 14), 'visible basin has a matching circular obstacle');
+assert(!g.blocked(1775,1120,'frontier',14), 'retired riverbank basin has no invisible collision');
+assert(g.blocked(2660, 300, 'frontier', 14), 'visible basin has a matching circular obstacle');
 for (const y of [1030, 1210])
   assert(!g.blocked(1775, y, 'frontier', 14), 'old detached strip is dry usable ground');
 assert(
-  g.route({ x: 1695, y: 1120 }, { x: 1855, y: 1120 }).length,
+  g.route({ x: 2580, y: 300 }, { x: 2740, y: 300 }).length,
   'can walk around the round basin',
 );
 // A save whose actor stood in the newly extended channel receives the existing safe-position repair.

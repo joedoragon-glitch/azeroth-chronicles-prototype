@@ -62,7 +62,21 @@
     // in Crown and Frontier. Only cache the layouts each region actually had.
     // Frontier revision 5 retired the convoy post and extended the roost road.
     // Reconstruct older ordered deltas before applying those edits.
-    const reference = id === 'frontier' && revision >= 5 ? 5 :
+    // Revision 7 expands the redoubt and clears the checkpoint approaches.
+    // Revision 8 clears the shrine, Cinder Hold and the southwest crossroads.
+    // Revision 9 extends the hamlet road and consolidates the Bastion yard.
+    // Revision 10 moves loose farm equipment away from the roads and banks.
+    // Revision 11 clears the hamlet fields and rehomes the washing lines.
+    // Revision 12 connects the Frontier freight and service roads.
+    const reference = id === 'frontier' && revision >= 13 ? 13 :
+      id === 'frontier' && revision >= 12 ? 12 :
+      id === 'frontier' && revision >= 11 ? 11 :
+      id === 'frontier' && revision >= 10 ? 10 :
+      id === 'frontier' && revision >= 9 ? 9 :
+      id === 'frontier' && revision >= 8 ? 8 :
+      id === 'frontier' && revision >= 7 ? 7 :
+      id === 'frontier' && revision >= 6 ? 6 :
+      id === 'frontier' && revision >= 5 ? 5 :
       (id === 'crown' || id === 'frontier') && !(revision >= 4)
       ? (id === 'crown' && revision === 3 ? 3 : 2)
       : 4;

@@ -114,6 +114,7 @@
     function add(entities, kind) {
       for (const entity of entities || []) {
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        if(kind==='prop' && game.zoneId==='frontier' && root.PrototypeVisuals?.frontierGroundDetail?.(entity))continue;
         // drawEstateGround paints these once. They intentionally have no actor bitmap.
         if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
           continue;

@@ -15,19 +15,19 @@ function open(g, x, y, X, Y) {
 function inspect(g) {
   g.enter('frontier');
   const f = g.zone();
-  assert.equal(belt(f, orc).length, 23);
-  assert.equal(f.regionalWorks, 5);
+  assert.equal(belt(f, orc).length, 0);
+  assert.equal(f.regionalWorks, 13);
   assert(!f.props.some(p => p.structure === 'bunk'));
   assert(f.props.some(p => p.structure === 'sleep-roll'));
   assert(!f.props.some(p => p.id === 'frontier-layout-inspection-yard-26'));
   assert(f.props.some(p => p.id === 'frontier-layout-route-inspection-spur-56' && p.structure === 'war-table'));
-  assert.deepEqual(f.perimeters.find(p => p.id === orc),
-    { id: orc, x: 1580, y: 145, X: 2110, Y: 620 });
-  assert.equal(belt(f, overlook).length, 30);
-  assert(belt(f, overlook).some(p => p.works?.gate));
-  open(g, 1870, 655, 1870, 552);
-  open(g, 1590, 2160, 1730, 2160);
-  assert(g.blocked(2160, 2150, f.id, 15));
+  assert.deepEqual(f.perimeters,[{id:'mini-occupation-wall-',x:1620,y:80,X:3310,Y:1810}]);
+  assert.equal(belt(f, overlook).length,0);
+  assert(belt(f,'mini-occupation-wall-').some(p=>p.works?.gate));
+  open(g,1550,750,1710,750);
+  open(g,2975,1750,2975,1950);
+  open(g,1590,2160,1730,2160);
+  assert(g.blocked(2160,1810,f.id,15));
   g.enter('crown');
   const z = g.zone();
   assert.equal(z.regionalWorks, 4);

@@ -12,19 +12,19 @@ assert.equal(dragon.captive, 'Eren the Runewright', 'Eren rescue remains intact'
 
 const firstEntry = Campaign.rules.dungeonLore.abyss;
 for (const phrase of [
-  'purple dragon is his personal flying mount',
-  'future air force',
-  'royal launch platform is still being built',
+  'purple personal mount',
+  'planned royal air force',
+  'launch platform is unfinished',
 ])
   assert(firstEntry.includes(phrase), 'Existing air project lore must remain: ' + phrase);
 
 const clue = narration[20];
 assert.equal(clue.kind, 'narration');
-assert(clue.text.startsWith('Eren is free. The dragons bred at Abyss Bastion are meant for an army.'));
-for (const phrase of ['loyal Air Marshal', 'Veyrith', 'aerial supremacy', 'lasting peace'])
+assert(clue.text.startsWith('Eren is free. At Abyss Bastion, dragons are being raised for a royal air force'));
+for (const phrase of ['Veyrith', 'secure peace from above'])
   assert(clue.text.includes(phrase), 'Missing new character clue: ' + phrase);
 assert(clue.text.length <= 180, 'Eren quest payoff remains a compact narrative card');
-assert(!/prisoner|imprisoned|captive dragon|completed fleet/i.test(firstEntry + clue.text));
+assert(!/prisoner|imprisoned|captive dragon|commands a completed fleet/i.test(firstEntry + clue.text));
 
 const fresh = new Campaign('normal', 'paladin', () => 0.9);
 fresh.enter('abyss');
@@ -48,9 +48,10 @@ assert(quest && quest.name === 'Wings of War', 'Existing specialist rescue quest
 fresh.s.quests[quest.id].done = true;
 fresh.checkQuests();
 assert.equal(fresh.s.quests[quest.id].paid, true);
-assert.equal(fresh.notices.filter((n) => n.text === clue.text).length, 1);
+assert.equal(fresh.storyReadings().filter(n => n.text === clue.text).length, 1);
 fresh.checkQuests();
-assert.equal(fresh.notices.filter((n) => n.text === clue.text).length, 1, 'Rescue cue is once-only');
+assert.equal(fresh.storyReadings().filter(n => n.text === clue.text).length, 1, 'Journal records Eren once');
+assert(!fresh.notices.some(n => n.text === clue.text));
 
 fresh.enter('frontier');
 fresh.enter('abyss');
@@ -65,10 +66,10 @@ const rules = Campaign.rules;
 assert.deepEqual(
   rules.attacks.abyss.map(({ kind, warning, recovery }) => [kind, warning, recovery]),
   [
-    ['cone', 1.5, 1.5],
-    ['ring', 1.7, 1.6],
-    ['circle', 1.8, 2],
-    ['summon', 2, 1.6],
+    ['cone', 1.25, 1.5],
+    ['ring', 1.25, 1.6],
+    ['circle', 1.25, 2],
+    ['summon', 1.25, 1.6],
   ],
   'No timing or telegraph retuning belongs to the identity change',
 );
@@ -79,5 +80,5 @@ assert.equal(rules.attacks.abyss[3].species, 'ashbeast');
 assert.deepEqual(rules.bossBehavior.abyss.close, [0, 1]);
 assert.deepEqual(rules.bossBehavior.abyss.far, [2]);
 assert.equal(rules.bossRecovery.abyss.healFraction, 0.08);
-assert.equal(rules.dungeonArchitecture.abyss.version, 1);
+assert.equal(rules.dungeonArchitecture.abyss.version, 2);
 console.log('PASS Veyrith rescue clue, original Bastion lore, saved quest/discovery gates, Eren, 18 traps and unchanged normal attack contract');

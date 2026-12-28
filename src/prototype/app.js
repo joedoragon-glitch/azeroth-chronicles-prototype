@@ -645,8 +645,8 @@
     [
       'A Different Kind of Flight',
       'Otra clase de vuelo',
-      'Visit civilian dragon landing behind Emberwatch',
-      'Visita el embarcadero civil de dragones detrás de Emberwatch.',
+      'Visit the passenger landing across the southern bridge',
+      'Visita el embarcadero de pasajeros al otro lado del puente sur.',
     ],
     [
       'The Last Lesson',

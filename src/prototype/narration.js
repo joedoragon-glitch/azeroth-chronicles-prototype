@@ -80,8 +80,8 @@
     {
       kind: 'narration',
       id: 'C24',
-      text: "Behind Emberwatch, the civilian dragon landing offers passage to Dark Crown. Abyss Bastion's dragons belong to the military project, not the passenger route.",
-      es: "Detrás de Emberwatch está el embarcadero de dragones civiles con servicio a Dark Crown. Los dragones de Abyss Bastion pertenecen al proyecto militar, no a esa ruta de pasajeros.",
+      text: "If you’re flying to Dark Crown, cross the southern bridge. You’ll find the dragon rider just beyond it. The army keeps its own dragons at Abyss Bastion.",
+      es: "Si vas a volar a Dark Crown, cruza el puente sur. Del otro lado te espera el jinete. El ejército tiene sus propios dragones en Abyss Bastion.",
     }, // 24
     null, // 25
     null, // 26
@@ -145,8 +145,8 @@
       "es": "En Ashen Frontier, las familias reconstruyen casas junto a caminos reparados por el ejército ocupante. Por allí circulan mercancías bajo control del Ashen Warlord y su inspector."
     },
     "C24": {
-      "en": "Behind Emberwatch, the civilian dragon landing offers passage to Dark Crown. Abyss Bastion's dragons belong to the military project, not the passenger route.",
-      "es": "Detrás de Emberwatch está el embarcadero de dragones civiles con servicio a Dark Crown. Los dragones de Abyss Bastion pertenecen al proyecto militar, no a esa ruta de pasajeros."
+      "en": "If you’re flying to Dark Crown, cross the southern bridge. You’ll find the dragon rider just beyond it. The army keeps its own dragons at Abyss Bastion.",
+      "es": "Si vas a volar a Dark Crown, cruza el puente sur. Del otro lado te espera el jinete. El ejército tiene sus propios dragones en Abyss Bastion."
     },
     "C29": {
       "en": "Rations enter Crownwatch under Cindermaw’s seal. The Crown also pays specialists drafted into service. The wages are real; refusing the assignment is another matter.",

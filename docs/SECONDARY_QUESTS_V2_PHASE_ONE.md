@@ -543,13 +543,13 @@ Keep ore + port. C18 and canon lock 16A. No claim about alloy, reverse, or which
 
 ### quest-19 · An Army Needs Supplies
 
-**EN** You can follow the army’s supply line without asking a single soldier for directions. Start with the convoy. Find the crossing they guard and see where the road takes you.
+**EN** You can follow the army’s supply line without asking a single soldier for directions. Find the wagons in the repair yard. Follow the road across the guarded bridge to the convoy.
 
-**ES** Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Empieza por el convoy, busca el paso que custodian y fíjate adónde lleva el camino.
+**ES** Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Busca las carretas en el taller. Sigue el camino que cruza el puente vigilado y llegarás al convoy.
 
 **Goal** Visit the convoy, guarded ravine bridge and occupied checkpoint in any order. / Visita el convoy, el puente vigilado del barranco y el puesto de control ocupado en cualquier orden.
 
-**Interact · convoy** While the crews repair the wagons, Cinder Warlord makes his rounds. He inspects the work on behalf of the Ashen Warlord. / Mientras las cuadrillas reparan las carretas, Cinder Warlord hace su ronda. Es el encargado de inspeccionar el trabajo por orden del Ashen Warlord.
+**Interact · convoy** The Ashen Warlord expects his supplies on time. On his rounds, the Cinder Warlord checks the wagon repairs, inspects both crossings and counts the loads at the gate. / El Ashen Warlord quiere sus suministros a tiempo. En su ronda, el Cinder Warlord revisa las carretas reparadas, inspecciona ambos puentes y cuenta las cargas en la entrada.
 
 Keep convoy + bridge-north + checkpoint. C20 and inspector profile. Advice about direction is optional. No live inspector requirement, escort, invented Treasury or new convoy movement.
 
@@ -583,7 +583,7 @@ Survey minor + any two of shrine, bridge-south, orc-bivouac, overlook. Use exist
 
 **ES** Ya puedes ir volando a Dark Crown. Te lo aclaro porque, si te han contado todo lo que falta por hacer en Abyss Bastion, a lo mejor piensas que la espera va para largo.
 
-**Goal** Visit the passenger landing behind Emberwatch. / Visita el embarcadero de dragones para pasajeros detrás de Emberwatch.
+**Goal** Visit the passenger landing across the southern bridge. / Visita el embarcadero de pasajeros al otro lado del puente sur.
 
 **Interact · landing** Veyrith used to carry the Dark Lord himself. What he wants now is a royal air force. The dragons carrying passengers from here have another job. / Veyrith llevaba al mismísimo Dark Lord. Ahora quiere organizar una fuerza aérea real. Los dragones que llevan pasajeros desde aquí se dedican a otra cosa.
 
