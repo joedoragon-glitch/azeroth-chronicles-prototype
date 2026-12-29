@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.407 -->
-**Current code/build version:** `0.9.1+snapshot.dev.407` — [Basic attacks during preparation](COMBAT_CONDITIONS_V09.md#basic-attacks-during-skill-preparation) for enemies and charging allies.
+**Current code/build version:** `0.9.1+snapshot.dev.407` — [Basic attacks during preparation](COMBAT_CONDITIONS_V09.md#basic-attacks-during-skill-preparation) for enemies and charging allies. Hostile ranged basics now fire every 1.15 s before modifiers.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -236,7 +236,7 @@ For each newly published build, add one chronological line with all material cha
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.
 - **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
-- **29 December 2026 · dev.407** — [#1085](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1085) keeps basics available during preparation. Integrated checks cover simultaneous guardian and captain actions, interruption, charge completion and independent night skills. Campaign and device checks remain open.
+- **29 December 2026 · dev.407** — [#1085](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1085) keeps basics available during preparation and removes the former 0.35 s ranged recovery extension. Integrated checks cover simultaneous guardian and captain actions, interruption, charge completion and independent night skills. Campaign and device checks remain open.
 
 - **29 December 2026 · dev.406** — Setting Out stops direct friendly projectiles in flight for the lifetime of each standing row. Target selection and ordinary walls are unchanged. The interception test covers cooldowns, expiry, hostile fire, Piercing Arrow, Hawk Interception and Arrow Rain.
 

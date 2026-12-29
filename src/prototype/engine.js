@@ -8780,13 +8780,10 @@
           y: e.y,
         });
       }
-      // Keep the old shot-to-shot interval, with all time paid after launch.
+      // Immediate shots pay only the basic cooldown. Only legacy aims have elapsed time.
       const recovery = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
-      const extra = pace.recoveryExtension *
-        (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
-        (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
       const tempo = nightTempo * (1 + aura.basicFrequencyPercent);
-      e[this.enemyBasicClock(e)] = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
+      e[this.enemyBasicClock(e)] = Math.max(0, (recovery + elapsed) / tempo - elapsed);
       e.noProgress = 0;
     }
 
@@ -9141,7 +9138,7 @@
           e.frenzy = true;
           e.cd = Math.min(e.cd, 0.2);
           e.specialCd *= 0.65;
-          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyRecoveryExtension;
+          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.legacyAimFrenzyMultiplier;
           this.event('eliteFrenzy', { species: e.species });
         }
         if (
@@ -9549,7 +9546,7 @@
             const pending = e.rangedAim;
             e.rangedAim = null;
             this.releaseEnemyRangedBasic(e, pending, nightTempo,
-              pending.total ?? R.rangedEnemyCombat.recoveryExtension);
+              pending.total ?? R.rangedEnemyCombat.legacyAimSeconds);
           }
           e.noProgress = 0;
           continue;

@@ -51,6 +51,8 @@ The hold ends at release or interruption. It never extends through projectile tr
 
 For regular monsters, guardians and Ringleaders, completing a maneuver leaves the remaining basic cooldown intact. The old 0.80 s or 1.05 s recovery no longer replaces it. Tactical starts remain at least two seconds apart per actor. That limit applies only to tactical maneuvers. Night skills and heals use their own timers. Wraith withdrawal still checks basic readiness before starting Soul Drain (tracked separately in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982#issuecomment-8175677779)). Explicit control effects can still delay actions.
 
+Hostile ranged basics fire immediately and use a 1.15 s base interval from dev.407. A frenzied Ringleader uses 0.69 s before night and leadership bonuses. Projectile flight, friendly ranged timing and melee intervals are unchanged.
+
 ## Boss and captain special selection
 
 The [encounter tables and review procedure](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) cover standard, TRUE and Awakened fights. An eligible special can repeat. Each candidate uses the class of its intended target after redirection, with melee and ranged party roles mapped to Paladin and Ranger. Only legal choices enter the draw. A repeated move must still pass its cooldown, range, phase, suppression and encounter checks. Scripted openers, combos, summons outside the draw and independent basic attacks keep their own rules.
