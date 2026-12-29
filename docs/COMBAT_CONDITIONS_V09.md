@@ -1,5 +1,11 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Shared direct damage
+
+dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.
+
+Damage criticals multiply the new impact by 1.08, 1.20 or 1.40. Charmed heritage retains its existing control critical where applicable. Dust Entrainment and Mud Pumping add 0.20, 0.50 or 1.00 seconds of Slow. Disarticulation and Reversal multiply push distance by 1.08, 1.18 or 1.30. Terrain damage still depends only on blocked displacement. Mud Pumping changes only its initial contact, leaving the hazard at 25% per tick. Repeated strikes and zero-damage utility retain their existing rules.
+
 ## Tactical maneuvers
 
 Published in dev.404 on 28 December 2026 via [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero direct damage. These rules supersede legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.

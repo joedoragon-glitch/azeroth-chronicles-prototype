@@ -7610,7 +7610,7 @@
             ? {
                 ...basic,
                 name: e.ranged ? 'Crown Direwolf Archer Dash' : 'Crown Direwolf Lance Dash',
-                coefficient: e.ranged ? 0.16 : 0.18,
+                coefficient: R.maneuverDamage[e.ranged ? 'Crown Direwolf Archer Dash' : 'Crown Direwolf Lance Dash'],
                 style: 'dash',
                 radius: R.enemyRogueGeometry.mountedCrownRiderDashRadius,
               }
