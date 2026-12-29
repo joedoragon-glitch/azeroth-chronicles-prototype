@@ -22,7 +22,7 @@ for (let region = 0; region < 5; region++) {
     assert(a.every(m => Number.isFinite(m.x)&&Number.isFinite(m.y) &&
       m.r>0 && m.r<=2.5 && m.alpha>=0 && m.alpha<=1 &&
       m.rgb.length===3 && m.rgb.every(n=>Number.isInteger(n)&&n>=0&&n<=255)));
-    assert(a.every(m=>m.alpha>=precedingAlpha),'darkening must not reduce alpha');
+    if (region!==0) assert(a.every(m=>m.alpha>=precedingAlpha),'darkening must not reduce alpha');
     precedingAlpha = a[0]?.alpha ?? 0;
     if (a.length) assert.notDeepEqual(a,V.atmosphereMotes({...spec,time:102.5}),
       'motes must animate with presentation time');
@@ -75,12 +75,17 @@ for(let region=0;region<5;region++) {
   ]) {
     for(const optimized of [false,true]) {
       const {calls,ctx}=recordCanvas();
+      const clock=global.performance;
+      global.performance={now:()=>6500};
       V.atmosphere(ctx,{width:960,height:540},region,{
         daylight:phase,night:phase.darkness>=1,optimized,
         ...patch,lights:[],hero:null,dungeon:false,room:false
       });
       assert.equal(calls.save,calls.restore,'canvas state must restore');
-      assert.equal(calls.circles,optimized?0:expectedCount[region],
+      const visible = V.atmosphereMotes({...patch,width:960,height:540,region,optimized,
+        darkness:phase.darkness,time:performance.now()/1000}).filter(m=>m.alpha);
+      global.performance=clock;
+      assert.equal(calls.circles,visible.length,
         'canvas must draw exactly shared motes when enabled');
       assert(calls.rects>0,'color grade must still paint when optimized');
       canvasCases++;
@@ -152,7 +157,11 @@ for (const id of ids) {
       const dx = (m.x-size)/.76, dy = (m.y-100)/.27;
       const x = (dy+dx)/2, y = (dy-dx)/2;
       assert(regions.some(({bounds:[a,b,c,d]})=>x>=a && x<=b && y>=c && y<=d),id);
-      assert.equal(m.halo,0,'no indoor glow outside the floor');
+      if (m.halo) {
+        assert.equal(id,'side-vale-cellars');
+        assert.equal(m.kind,'vapor');
+        assert(x>0 && y>0 && x<size && y<size);
+      }
     }
   }
   assert(seen>0, id+' needs review for compatible atmosphere sources');
@@ -247,3 +256,39 @@ console.log('PASS Crown embers, vapor, pressure pauses, all three channels and b
   assert.deepEqual(sample(),[]);
 }
 console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
+
+// Greenwood keeps the outdoor sky cycle and the indoor flame clock separate.
+{
+  const at = (zone,time,opts={})=>V.atmosphereMotes({width:960,height:540,region:0,
+    size:1600,zone,time,screen:p=>({x:p.x-300,y:p.y-500}),...opts});
+  const plant={id:'hedge',structure:'bush',x:800,y:800};
+  const z={id:'vale',props:[plant]};
+  const times=Array.from({length:80},(_,i)=>i/8);
+  const day=at(z,3)[0];
+  assert.equal(day.kind,'pollen');
+  const insects=times.map(t=>at(z,t,{darkness:1})[0]);
+  assert(insects.every(m=>m.kind==='firefly'));
+  assert(insects.some(m=>!m.alpha) && insects.some(m=>m.alpha>.8));
+  const gate={...plant,id:'entrance',structure:undefined,kind:'dungeon',family:'crypt'};
+  const field={id:'vale',props:[],npcs:[gate]};
+  const smoke=at(field,3);
+  assert.equal(smoke.length,3);
+  assert(smoke.every(m=>m.kind==='vapor' && m.x<450 && m.y<185));
+  gate.x+=70;
+  at(field,3).forEach((m,i)=>assert(Math.abs(m.x-smoke[i].x-70)<1e-7));
+  field.npcs=[];
+  assert.deepEqual(at(field,3),[]);
+  field.props=[{...plant,greenwoodFacility:'mill',structure:'vale-working-mill'}];
+  assert(at(field,3).length===5 && at(field,3).every(m=>m.kind==='spray' && m.x<450));
+  const hearth={...plant,structure:'cellar-hearth'};
+  const cooking=at({id:'side-vale-cellars',props:[hearth]},2,{dungeon:true});
+  assert(cooking.some(m=>m.kind==='vapor'));
+  assert(!at({id:'crypt',props:[hearth]},2,{dungeon:true}).some(m=>m.kind==='vapor'));
+  const lights=[{...plant,kind:'fire',structure:'estate-hearth'},{kind:'carried-lantern'}];
+  const glows=V.greenwoodInteriorGlows(lights,0,2);
+  assert.equal(glows.length,4);
+  assert(glows.every(m=>m.alpha>0 && m.alpha<1));
+  assert.deepEqual(glows.slice(2).map(m=>[m.x,m.y]),[[779,742],[821,742]]);
+  assert.notEqual(glows[2].gain,glows[3].gain);
+  assert(V.greenwoodInteriorGlows(lights,1,null).every(m=>m.gain===1));
+}

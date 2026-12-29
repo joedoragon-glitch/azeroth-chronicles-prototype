@@ -1526,7 +1526,8 @@
   // Some interiors reposition furnishings on a private render copy. A fixture
   // must follow the painted location without moving the saved interaction.
   function atmosphereProp(prop, zoneId) {
-    if (zoneId !== 'archive' && zoneId !== 'supply-march' && zoneId !== 'side-march-watchhouse')
+    if (!(zoneId==='supply-vale' && prop.structure==='reclamation-ledger') &&
+        zoneId !== 'archive' && zoneId !== 'supply-march' && zoneId !== 'side-march-watchhouse')
       return prop;
     const visual = { ...prop };
     furnishProp(visual, zoneId);
@@ -17186,6 +17187,13 @@
       // twisted projected planes reaching into the adjacent wings.
       poly([[-101, -43], [-82, -69], [-59, -69], [-40, -43]], '#707361');
       line([[-99, -43], [-82, -67], [-59, -67]], '#b3a487', 1.3);
+      // Only the finished household wing is heated.
+      const {x:cx,y:cy} = estateFlue;
+      blockwork(cx-6,cy+2,12,25,'#918677',6);
+      poly([[cx+3,cy+2],[cx+6,cy+2],[cx+6,cy+27],[cx+3,cy+26]],'#605d55');
+      softRect(cx-8,cy,16,4,'#b6ac94',1);
+      line([[cx-5,cy],[cx+5,cy]],'#403c37',2);
+      line([[cx-8,cy+27],[cx+8,cy+27]],'#474b44',2);
       const roofHalfEave = 54,
         roofHalfRidge = 23,
         roofEaveY = -64,
@@ -31500,6 +31508,9 @@ function havenBanks(ctx,screen,poly,line,visible){
   // One presentation contract for Canvas and the optional Pixi world.
   // Source materials, never site coordinates. Read the live prop list so replaced
   // or moved scenery cannot leave a cached emitter behind. No campaign RNG.
+  const estateFlue = {x:-76,y:-88};
+  const workshopDust = new Set(['tool-rack','woodpile','supply-stack','estate-plan-board',
+    'reclamation-ledger','inventory-cabinet','scroll-stack','binding-desk']);
   const pollenSources = new Set(['wildflowers','fruit-tree','garden','bush','sapling']);
   const wetSources = new Set(['cattails','reeds','wet-grass','mangrove','marsh-bush']);
   const ridgeSources = new Set(['appalachian-tree','appalachian-fern','appalachian-laurel']);
@@ -31639,25 +31650,109 @@ function havenBanks(ctx,screen,poly,line,visible){
     const bounds = layout?.walkable;
     const out = [];
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
-    for (const prop of atmosphereScenery(zone)) {
+    const field = !indoor && region===0;
+    const gate = field && zone.npcs?.find(n=>n.kind==='dungeon' && n.family==='crypt' && !n.interactionOnly);
+    const scenery = atmosphereScenery(zone);
+    for (const prop of gate ? scenery.concat(gate) : scenery) {
+      const chimney = prop===gate;
+      const wheel = field && prop.greenwoodFacility==='mill';
+      const sluice = field && prop.structure==='mill-sluice';
+      const work = indoor && region===0 && workshopDust.has(prop.structure);
       const k = prop.structure;
       const hot = (indoor || region === 2) && heat.has(k);
       const ore = region === 2 && oreWork.has(k);
       const damp = indoor && region === 1 && wetWork.has(k);
       const draft = indoor && highWind.has(k);
       const stable = zone.id === 'mine' && (k === 'wing-stall' || k === 'mine-supports');
-      if (!hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
+      if (!chimney && !wheel && !sluice && !work && !hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
           sources?.has(k) || (region === 0 && prop.greenwoodNature))) continue;
       const p = indoor ? atmosphereProp(prop, zone.id) : prop;
       const anchor = screen(p);
       const ax = anchor.x / scale, ay = anchor.y / scale;
-      if (ax < -100 || ax > width+100 || ay < -30 || ay > height+110) continue;
+      if (ax < -100 || ax > width+(chimney?160:110) || ay < -30 || ay > height+(chimney?200:110)) continue;
       // Seed from the stable prop identity, independent of camera, zoom and list order.
       const id = String(p.id || p.structure || p.greenwoodNature);
       let seed = 0;
       for (let i=0; i<id.length; i++) seed = (Math.imul(seed,31)+id.charCodeAt(i)) >>> 0;
       const phase = (seed * .61803398875 % 1) * Math.PI * 2;
       const t = time * (.8 + seed%11 * .035) + phase;
+      function emit(dx,dy,r,stretch,halo,style,rank=1) {
+        // Invert only the local displacement. Camera translation and zoom cancel.
+        // The inset includes the entire ellipse, even on a diagonal floor edge.
+        if (indoor || size > 0) {
+          const wx = p.x + (dx/.76 + dy/.27)/2;
+          const wy = p.y + (dy/.27 - dx/.76)/2;
+          // Include the soft six-pixel halo at the edge of a field.
+          const pad = style?.ry ? (Math.max(style.rx,style.ry)+6)*Math.hypot(1/.76,1/.27)/2+1 :
+            halo ? Math.hypot(6/.76,6/.27)/2 + 1 :
+            Math.hypot(r*stretch/.76,r/.27)/2 + 1;
+          // The Lookout's bounding rectangle includes the void. Use its
+          // native contour and keep air on the source side of the cliff lip.
+          if (layout?.contains) {
+            if (!layout.contains(wx, wy, pad * Math.SQRT2)) return;
+            if (layout.below && layout.below(p) !== layout.below({x:wx,y:wy})) return;
+          } else if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
+            wx>=left+pad && wx<=right-pad && wy>=top+pad && wy<=bottom-pad) :
+            wx<pad || wy<pad || wx>size-pad || wy>size-pad) return;
+        }
+        const x = ax + dx, y = ay + dy;
+        if (x < -8 || x > width+8 || y < -8 || y > height+8) return;
+        const mote = { x,y,r,stretch,rgb,alpha,halo,haloRgb, ...style };
+        // Use the fixed anchor so motion cannot change a source's priority.
+        // Outdoors allow for the wide viewport so both riverbanks stay active.
+        const dxCenter = ax-width/2, dyCenter = ay-height/2;
+        const distance = indoor ? dxCenter**2 + dyCenter**2 :
+          (dxCenter / width)**2 + (dyCenter / height)**2;
+        out.push({distance,id,mote,rank});
+      }
+      if (chimney || (indoor && region===0 && k==='cellar-hearth' && zone.id==='side-vale-cellars')) {
+        // The pot and the finished wing have different art scales and outlets.
+        const scale = chimney ? p.visualScale || featureScale(p) : 1;
+        const mouth = chimney ? estateFlue : {x:-8,y:-29};
+        for (let j=0;j<3;j++) {
+          const u = (t/(chimney?5.6:3.6)+j*.22)%1;
+          const drift = (chimney?24:4)*u + (2+4*u)*Math.sin(t*1.8-u*6);
+          emit(mouth.x*scale+drift,mouth.y*scale-u*(chimney?54:32),1,1,
+            .32*Math.sin(Math.PI*u),{kind:'vapor',alpha:0,
+              rx:4+u*(chimney?13:6),ry:7+u*(chimney?12:5),angle:.23+.23*Math.sin(t-u*5),
+              haloRgb:chimney?[213,211,196]:[255,239,208]},0);
+        }
+        if (chimney) continue;
+      }
+      if (wheel || sluice) {
+        // Bottom of the oval wheel in greenwood-landscape, or the sill of the weir.
+        for (let j=0;j<(wheel?5:2);j++) {
+          const u=(time*(1.2+j*.13)+phase+j*.38)%1;
+          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?-15:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
+            1+j*.1,.78,0,{kind:'spray',rgb:[207,241,247],alpha:.83*Math.sin(Math.PI*u)},0);
+        }
+        continue;
+      }
+      if (indoor && region===0 && (k==='estate-hearth' || k==='cellar-hearth')) {
+        const pot=k==='cellar-hearth';
+        const u=(t%3)/3;
+        if (u<.56) {
+          const lift=u/.56;
+          emit((pot?7:0)+5*Math.sin(t*3), (pot?-23:-11)-lift*(pot?23:18),1,.78,0,
+            {kind:'ember',rgb:[255,196,83],alpha:.91*Math.sin(Math.PI*lift)});
+        }
+        continue;
+      }
+      if (work) {
+        // The ledger has four coins on the desk. Catch an occasional edge
+        // without suggesting a pickup or adding a lamp to the accounts.
+        if (p.greenwoodInteriorAsset==='reclamation-ledger') {
+          const u=(t%7)/7;
+          if (u<.12) emit(-36+100*u,-11+25*u,.78,1.9,0,
+            {kind:'glint',rgb:[255,235,168],alpha:.75*Math.sin(Math.PI*u/.12)});
+        }
+        for (let j=0;j<2;j++) {
+          const u=(t/8+j*.5)%1;
+          emit(17*Math.sin(.7*t+3*j),-46+u*33,.85+j*.21,1.2,0,
+            {kind:'dust',rgb:[248,220,161],alpha:.42*Math.sin(Math.PI*u)});
+        }
+        continue;
+      }
       let dx, dy, r, halo = 0, stretch = 1;
       if (stable) {
         // A little loose straw at the stalls and settling dust under haulage
@@ -31703,11 +31798,26 @@ function havenBanks(ctx,screen,poly,line,visible){
         dy = -33 + 16*Math.cos(.49*t);
         r = 1.05;
       } else if (region === 0) {
-        // Pollen turns in a loose eddy above foliage.
-        dx = 43*Math.sin(.27*t) + 12*Math.sin(.74*t);
-        dy = -32 + 17*Math.cos(.32*t+phase) + 5*Math.cos(.63*t);
-        r = 1.15;
-        halo = (.46 + .31*Math.sin(1.4*t)) * .48;
+        // Warm, slow solitary flashes low in sheltered growth. Leave open
+        // flower beds quiet overnight. Daylight gusts share a wind clock.
+        const turn = .32 + (seed%35)/100;
+        if (fade>turn && k!=='wildflowers' && (k!=='tree' || seed%3===0)) {
+          const flash=Math.max(0,Math.sin(t*1.23+phase))**2;
+          const strength=flash*(fade-turn)/(1-turn);
+          emit(24*Math.sin(.47*t)+6*Math.sin(1.08*t),-16+10*Math.cos(.73*t+phase),
+            1.48,1,.81*strength,{kind:'firefly',rgb:[247,255,152],haloRgb:[206,240,82],alpha:.96*strength});
+        }
+        if (fade<turn) {
+          const daylight=1-fade/turn;
+          const gust=Math.max(0,Math.sin(time*.66+Math.sin(phase)*.35))**3;
+          const x=43*Math.sin(.27*t)+12*Math.sin(.74*t)+gust*16;
+          const y=-32+17*Math.cos(.32*t+phase)+5*Math.cos(.63*t)-gust*8;
+          emit(x,y,.9+seed%5*.13,1,(.21+.14*Math.sin(1.4*t))*daylight,
+            {kind:'pollen',alpha:.28*daylight});
+          if (seed%4===0 && gust>0)
+            emit(x-10,y+5*Math.cos(t),.9,1.65,0,{kind:'pollen',alpha:.42*gust*daylight},2);
+        }
+        continue;
       } else if (region === 1) {
         // Low reed-bed insects. Short, staggered pulses brighten after dusk.
         dx = 24*Math.sin(.72*t) + 9*Math.cos(1.3*t);
@@ -31728,34 +31838,9 @@ function havenBanks(ctx,screen,poly,line,visible){
         r = .95;
         stretch = 1.45 + .55*Math.cos(2*t);
       }
-      // Invert only the local displacement. Camera translation and zoom cancel.
-      // The inset includes the entire ellipse, even on a diagonal floor edge.
-      if (indoor || size > 0) {
-        const wx = p.x + (dx/.76 + dy/.27)/2;
-        const wy = p.y + (dy/.27 - dx/.76)/2;
-        // Include the soft six-pixel halo at the edge of a field.
-        const pad = halo ? Math.hypot(6/.76,6/.27)/2 + 1 :
-          Math.hypot(r*stretch/.76,r/.27)/2 + 1;
-        // The Lookout's bounding rectangle includes the void. Use its
-        // native contour and keep air on the source side of the cliff lip.
-        if (layout?.contains) {
-          if (!layout.contains(wx, wy, pad * Math.SQRT2)) continue;
-          if (layout.below && layout.below(p) !== layout.below({x:wx,y:wy})) continue;
-        } else if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
-          wx>=left+pad && wx<=right-pad && wy>=top+pad && wy<=bottom-pad) :
-          wx<pad || wy<pad || wx>size-pad || wy>size-pad) continue;
-      }
-      const x = ax + dx, y = ay + dy;
-      if (x < -8 || x > width+8 || y < -8 || y > height+8) continue;
-      const mote = { x,y,r,stretch,rgb,alpha,halo,haloRgb };
-      // Use the fixed anchor so motion cannot change a source's priority.
-      // Outdoors allow for the wide viewport so both riverbanks stay active.
-      const dxCenter = ax-width/2, dyCenter = ay-height/2;
-      const distance = indoor ? dxCenter**2 + dyCenter**2 :
-        (dxCenter / width)**2 + (dyCenter / height)**2;
-      out.push({distance,id,mote});
+      emit(dx,dy,r,stretch,halo,region===0 ? {kind:'dust'} : undefined);
     }
-    return out.sort((a,b)=>a.distance-b.distance || a.id.localeCompare(b.id))
+    return out.sort((a,b)=>a.rank-b.rank || a.distance-b.distance || a.id.localeCompare(b.id))
       .slice(0,limit).map(entry=>entry.mote);
   }
 
@@ -31890,6 +31975,30 @@ function havenBanks(ctx,screen,poly,line,visible){
       } else if (p.kind === 'carried-lantern') {
         add(p.x, y, 10, [255, 221, 150], .5);
       }
+    }
+    return commands;
+  }
+
+  // Keep local firelight independent of the room grade and hero visibility.
+  // Fixed gradient shapes let Pixi reuse textures through the flicker cycle.
+  function greenwoodInteriorGlows(lights, darkness, seconds) {
+    const commands = [];
+    const strength = .61 + .39*darkness;
+    for (const p of lights.slice(0,36)) {
+      if (p.kind==='carried-lantern') continue;
+      const gain=lightGain(p,seconds);
+      const glow=(x,y,radius,radiusY,rgb,alpha,pulse=gain)=>commands.push({
+        kind:'screenGlow',profile:'greenwood',x:p.x+x,y:p.y+y,radius,radiusY,
+        rgb,alpha:alpha*strength,gain:pulse,
+      });
+      const pot=p.structure==='cellar-hearth', mantel=p.structure==='estate-hearth';
+      const glass=p.fixture==='glass';
+      const x=pot ? -6 : 0, y=pot ? -24 : glass ? 0 : -13;
+      const r=glass ? p.radius||66 : mantel || pot || p.kind==='work-fire' ? 99 : 78;
+      glow(x,y,r,r*.86,[255,197,110],glass ? .24 : .37);
+      glow(x,y,glass ? 13 : 21,19,[255,151,47],.43);
+      if (mantel) for (const side of [-1,1])
+        glow(21*side,-58,16,19,[255,187,77],.56,lightGain({kind:'candle',id:p.id+':'+side},seconds));
     }
     return commands;
   }
@@ -32074,6 +32183,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         // Keep the soft lit ground distinct from the lamp itself. Only a small
         // radius for each source, with a larger effect at working kitchens/forges.
         for (const p of renderedLights) {
+          if (region===0 && p.kind!=='carried-lantern') continue;
           const carried = p.kind === 'carried-lantern',
             window = p.kind === 'window',
             fire = p.kind === 'fire' || p.kind === 'work-fire',
@@ -32160,6 +32270,12 @@ function havenBanks(ctx,screen,poly,line,visible){
       );
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (region===0 && (room || dungeon)) {
+      ctx.globalCompositeOperation = 'screen';
+      for (const light of greenwoodInteriorGlows(lights,darkness,opts.lightTime))
+        paintGreenwoodGlow(ctx, light);
+      ctx.globalCompositeOperation = 'source-over';
     }
     // Keep the night safety grade and useful light pools, but omit purely
     // decorative pollen/mist/sparks and vignette in Optimization Mode.
@@ -33267,7 +33383,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     atmosphere,
     drawLightFixtures,
     atmosphereProp,
-    lightingFixtures, homeWindow, lightGain,
+    lightingFixtures, homeWindow, lightGain, greenwoodInteriorGlows,
     atmosphereScenery,
     atmosphereMotes,
     greenwoodGlows,

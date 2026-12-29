@@ -4,7 +4,7 @@ module.exports = {
   screen: p => ({ x: p.x - 300, y: p.y - 420 }),
   zone: {
     id: 'fixture',
-    props: ['wildflowers','cattails','appalachian-tree','pioneer-grasses','torch'].flatMap(
+    props: ['bush','cattails','appalachian-tree','pioneer-grasses','torch'].flatMap(
       structure => Array.from({ length: 40 }, (_, i) => ({
         id: structure + i, structure, x: 450 + 9*i, y: 540 + 12*(i%5),
       })),
