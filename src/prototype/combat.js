@@ -226,7 +226,8 @@
         if (u.hpTarget == null) return;
         if (u.hp <= 0) {
           delete u.hpTarget;
-          delete u.oathHeals;
+          this._utilityEffects?.delete(u);
+        delete u.oathHeals;
           return;
         }
         const next = u.hp - u.maxHp * R.balance.hpLossPerSecond * dt;
@@ -330,10 +331,13 @@
           if (!cast || cast.interrupted) continue;
           if (this.mageSilenceActive(unit)) {
             cast.pausedAt ??= this.partyChargeNow();
+            cast.utilitySilenceUntil = this.tacticalStatus(unit, 'silence')?.until || cast.utilitySilenceUntil;
           } else if (cast.pausedAt != null) {
             const elapsed = this.partyChargeNow() - cast.pausedAt;
             const field = this.hero.silenceField;
-            const overrun = Math.max(0, this.s.time - (field?.casterUntil ?? this.s.time));
+            const until = Math.max(field?.casterUntil || 0, cast.utilitySilenceUntil || 0);
+            const overrun = Math.max(0, this.s.time - (until || this.s.time));
+            delete cast.utilitySilenceUntil;
             const held = Math.max(0, elapsed - overrun);
             cast.started += held;
             cast.readyAt += held;
@@ -381,11 +385,11 @@
         this._companionCharges?.clear();
         this._partyChargeRecovery?.clear();
       }
-      recoverPartyCharge(unit) {
+      recoverPartyCharge(unit, retry = R.chargedSkills.interrupt.recoverySeconds) {
         if (!this._partyChargeRecovery) this._partyChargeRecovery = new Map();
         this._partyChargeRecovery.set(
           unit,
-          this.partyChargeNow() + R.chargedSkills.interrupt.recoverySeconds,
+          this.partyChargeNow() + retry,
         );
         // This marks the next legal first-special opportunity; it never
         // changes the 8/12-second clocks or the interruption recovery.
@@ -739,7 +743,7 @@
               : R.enemyRogueGeometry.acquisition.other,
           candidates = this.combatTargets(true).filter(
             (u) =>
-              u.hp > 0 &&
+              u.hp > 0 && !this.tacticalHidden(u) &&
               dist(e, u) <=
                 (e.aggro && recentAttackers.has(u === this.hero ? 'hero' : u.id)
                   ? Math.max(baseRange, moveRange)
@@ -1159,6 +1163,115 @@
         return true;
       }
 
+      // Combat-only deadlines. Never attach new fields to serialized actors.
+      tacticalCritical(spec, receipt) {
+        if (!spec || !receipt?.critical) return spec;
+        const session = receipt.group === 'world' ? this._criticalWorldNative : this._criticalPartyNative;
+        const key = spec.enhanced;
+        return { ...spec, [key]: session.enhance(receipt, spec[key], spec.lever) };
+      }
+      tacticalStatus(unit, key) {
+        const value = this._utilityEffects?.get(unit)?.[key];
+        return value && value.zone === this.zoneId && value.until > this.s.time &&
+          unit.hp > 0 && !unit.returning && !unit.neutral && !this.peace ? value : null;
+      }
+      tacticalGrant(unit, key, seconds, power = 1) {
+        this._utilityEffects ??= new WeakMap();
+        let effects = this._utilityEffects.get(unit);
+        if (!effects) this._utilityEffects.set(unit, effects = {});
+        effects[key] = { zone: this.zoneId, power,
+          until: Math.max(this.s.time + seconds, this.tacticalStatus(unit, key)?.until || 0) };
+      }
+      tacticalHaste(unit) {
+        return 1 + (this.tacticalStatus(unit, 'haste')?.power || 0);
+      }
+      tacticalHidden(unit) {
+        return (unit?.rogueDustCoverUntil || 0) > this.s.time || !!this.tacticalStatus(unit, 'cover');
+      }
+      tacticalRallyRecipient(unit, move) {
+        unit.pursuitBurst = Math.max(unit.pursuitBurst || 0, move.rallySeconds);
+        const guard = R.tacticalUtility[move.name]?.guard;
+        if (guard) this.applyWard(unit, 'rearguard', guard, this.s.time + move.rallySeconds);
+        this.tacticalGrant(unit, 'rally', move.rallySeconds);
+      }
+      tacticalSelf(actor, spec, friendly) {
+        if (!actor || actor.hp <= 0 || actor.returning || actor.neutral) return;
+        if (spec.haste) this.tacticalGrant(actor, 'haste', spec.seconds, spec.haste);
+        if (spec.ward) this.applyWard(actor, 'maneuver', spec.ward, this.s.time + (spec.wardSeconds || spec.seconds));
+        if (spec.cover) {
+          if (friendly) this.tacticalGrant(actor, 'cover', spec.cover);
+          else {
+            actor.rogueDustCoverUntil = Math.max(actor.rogueDustCoverUntil || 0, this.s.time + spec.cover);
+            this.tacticalDropDustTarget(actor);
+          }
+        }
+        if (friendly && spec.rally) {
+          for (const ally of this.activeLivingParty()) {
+            if (ally !== actor && dist(actor, ally) <= R.tacticalFoundation.supportRadius && this.line(actor, ally))
+              this.tacticalGrant(ally, 'rally', spec.rally);
+          }
+        }
+      }
+      tacticalEffect(actor, unit, spec, friendly, push) {
+        if (spec.weaken) this.applyWeaken(unit, spec.weaken, spec.seconds);
+        if (spec.wither) this.applyWither(unit, spec.seconds, spec.wither);
+        if (spec.slow) this.applySlow(unit, spec.slow);
+        if (spec.dizzy) this.applyDizzy(unit, spec.dizzy);
+        if (spec.root) this.tacticalGrant(unit, 'root', spec.root);
+        if (spec.silence) {
+          this.tacticalGrant(unit, 'silence', spec.silence);
+          this.syncSilencedCompanionCharges();
+        }
+        if (friendly && (unit.type !== 'mob' || unit.form !== 'normal' ||
+            unit.captain || unit.roomCaptain || unit.fieldCaptain)) return;
+        if (spec.scatter) this.tacticalBeginScatter(actor, unit, push, spec.scatter);
+        if (spec.push) {
+          const origin = spec.lateral
+            ? { x: unit.x + unit.y - actor.y, y: unit.y - (unit.x - actor.x) } : actor;
+          this.ordinaryKnockback(origin, unit, spec.push, friendly);
+        }
+      }
+      // Only the closest eligible preparation is challenged. Block does not
+      // redirect the interrupt. Completed casts and later stages survive.
+      tacticalInterrupt(actor, center, spec, friendly, receipt) {
+        const candidates = friendly ? this.zone().enemies : this.combatTargets(true);
+        let target, action, nearest = spec.interrupt;
+        for (const unit of candidates) {
+          if (unit.hp <= 0 || unit.immune > 0 || unit.neutral || unit.returning) continue;
+          const gap = dist(center, unit);
+          if (gap > nearest || !this.line(actor, unit)) continue;
+          let cast;
+          if (friendly) {
+            if (!unit.aggro || !this.tacticalDirectTargetable(unit, true) || this.attackResetProtected(unit)) continue;
+            cast = this.mageInterruptAction(unit);
+            if (!cast) continue;
+          } else {
+            cast = this.partyChargeState(unit);
+            if (!cast || cast.interrupted || cast.zone !== this.zoneId ||
+                (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 >= cast.readyAt ||
+                (unit === this.hero && this.activeWaterball()) ||
+                this.rogueSongBoon(unit, 'steadyBeat')?.protection) continue;
+          }
+          target = unit;
+          action = cast;
+          nearest = gap;
+        }
+        if (!target) return false;
+        if (friendly) {
+          return this.damage(target, 0, actor.id, { utility: true, control: true, skillShape: 'single',
+            criticalExecution: receipt }) && this.interruptEnemyAction(target, action, null, spec.retry);
+        }
+        if (!this.hitParty(target, 0, 0, actor.id, false,
+            { utility: true, control: true, shape: 'single', criticalExecution: receipt })) return false;
+        action.interrupted = true;
+        this.recoverPartyCharge(target, spec.retry);
+        if (target !== this.hero)
+          target.skillGlobalCd = Math.max(target.skillGlobalCd || 0, spec.retry);
+        this.event('chargeInterrupted', { zone: this.zoneId, actor: target === this.hero ? 'hero' : 'companion',
+          target: target === this.hero ? 'hero' : target.id, slot: action.slot,
+          reason: 'feint', x: target.x, y: target.y });
+        return true;
+      }
       applyRogueSlow(unit, seconds, sourceId = null, moveName = null) {
         // Wait until rogueSlow is updated so the reported post-hit state is exact.
         const diagnostic = { deferPartyDiagnostic: true };
@@ -1354,7 +1467,7 @@
           (options?.automaticBasic && !this.automaticHeroTargetAllowed(e)) ||
           this.attackResetProtected(e) ||
           !Number.isFinite(amount) ||
-          amount <= 0
+          (amount <= 0 && !(options?.utility && amount === 0 && !e.immune))
         )
           return false;
         const origin =
@@ -1418,7 +1531,7 @@
         if (blocked && options?.chainContact) options.chainContact.blocked = true;
         if (blocked && options?.lineContact) options.lineContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
-        if (e.hpTarget === 0) return !blocked;
+        if (options?.utility || e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
@@ -1706,6 +1819,7 @@
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
+        if ((skillBlock?.basicAttack || skillBlock?.shape === 'single') && this.tacticalHidden(u)) return false;
         // Jaw Snap decides its grab before entering this shared damage path.
         // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
         const blocked = skillBlock?.basicAttack
@@ -1719,6 +1833,7 @@
           return false;
         // Preserve immunity and block above, but never overwrite a fatal hit,
         // trigger lifesteal or interrupt a charge through additional damage.
+        if (skillBlock?.utility) return !blocked;
         if (u.hpTarget === 0) return !blocked && !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
@@ -1990,6 +2105,7 @@
               let firstContact = terrainFraction;
               const targets = control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets());
               for (const u of targets) {
+                if (p.skillShape !== 'area' && this.tacticalHidden(u)) continue;
                 if (this.distanceToSegment(u, before, p) >= radius) continue;
                 const entry = sweptCircleEntry(u, before, p, radius);
                 if (entry < firstContact) {
@@ -2064,7 +2180,7 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.utility || p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
@@ -2276,7 +2392,7 @@
                     control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
-                          rangedImpact: true, knockbackReceipt, control,
+                          rangedImpact: true, knockbackReceipt, control, utility: !!p.utility,
                           ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
@@ -2297,6 +2413,10 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.utility) {
+              const actor = this.s.party.find(u => u.id === p.source);
+              if (actor) this.tacticalEffect(actor, victim, p.utility, true);
+            }
             if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
             if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
             if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);

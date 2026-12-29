@@ -11642,6 +11642,17 @@
     ['taunt', /\b(?:taunt(?:s|ed|ing)?|provocaci[oó]n)\b/giu],
     ['haste', /\b(?:haste|celeridad)\b/giu],
     ['ward', /\b(?:wards?|barreras?)\b/giu],
+    ['root', /\b(?:root(?:s|ed|ing)?|inmoviliza(?:ción|dos?|das?|r|n)?)\b/giu],
+    ['cover', /\b(?:dust cover|cobertura de polvo)\b/giu],
+    ['scatter', /\b(?:forced scatter|dispersión forzada)\b/giu],
+    ['rally', /\b(?:rally|arenga)\b/giu],
+    ['interrupt', /\b(?:interrupt(?:s|ed|ion)?|interrupción)\b/giu],
+    ['push', /\b(?:knockback|empujón)\b/giu],
+    ['bind', /\b(?:abduction|secuestro)\b/giu],
+    ['armorbreak', /\b(?:armorbreaker|rompearmaduras)\b/giu],
+    ['immunity', /\b(?:immunity|inmunidad)\b/giu],
+    ['block', /\b(?:skill block|bloqueo de habilidades)\b/giu],
+    ['decoy', /\b(?:decoy|señuelo)\b/giu],
     ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
   function conditionCanvas(condition) {

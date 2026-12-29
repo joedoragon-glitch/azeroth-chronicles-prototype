@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Non-damaging tactical maneuvers
+
+28 December 2026 · [Candidate rules and playtest notes](COMBAT_CONDITIONS_V09.md#tactical-maneuvers). The owner approved shared effects for equivalent allied and hostile actions, including combinations of protection and enemy control. Choose Slow or Dizzy by the action. Allow repeated Root and Silence during playtesting. Only interrupt a preparation already underway. The damaging portion of the low-damage review remains separate.
+
 ## Unified dungeon lifecycle
 
 December 27, 2026 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) · Published in dev.392. Five main dungeons, four Treasuries and five occupied mini dungeons reset their native roster on retreat while uncleared. Continuing a save preserves the fight. Outdoor compounds remain field encounters.

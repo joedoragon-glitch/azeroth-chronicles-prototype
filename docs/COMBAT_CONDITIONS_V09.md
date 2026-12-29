@@ -1,5 +1,26 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Tactical maneuvers
+
+Dev.403 candidate, 28 December 2026. The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero damage. This table supersedes legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.
+
+- Match the action on both sides. Five moves retain Slow, including Reedbank Mudscreen. Crosswind and Floodgate Turn cause Dizzy even against ordinary targets. Rank alone does not decide the condition.
+- Blinding Dust excludes the caster from direct targeting for 2 seconds. Area attacks still connect. Smokecloud also applies Weaken for 4 seconds. Skill Block can stop the hostile effect independently of the caster benefit. Allied Rally gives other nearby companions +15% movement and +8% basic attack speed without spawning reinforcements.
+- Interrupts search 80 units around the aim point for one eligible unfinished preparation. Only cancellation incurs 0.5 seconds of recovery. Idle targets, completed casts and blocked attempts incur none.
+- Root and Silence may refresh without a new lockout or diminishing returns. Watch consecutive applications in mixed groups during playtesting. Also check the readability of simultaneous badges on phones.
+
+Each critical extends one primary duration. Values below are added seconds. A composite uses the first applicable effect in the order interrupt, Silence, Root, Rally, cover, Wither, Weaken, Dizzy, Slow, Haste, ward. A guard attached to Rally follows its window.
+
+| Effect | I | II | III |
+|---|---:|---:|---:|
+| Successful interrupt recovery | 0.10 | 0.20 | 0.30 |
+| Root or Silence | 0.15 | 0.35 | 0.65 |
+| Dust cover | 0.15 | 0.30 | 0.50 |
+| Slow, Dizzy, Weaken or Wither | 0.20 | 0.50 | 1.00 |
+| Rally, Haste or ward | 0.30 | 0.75 | 1.40 |
+
+Run `node tests/tactical-utility.test.cjs` for the release matrix, paired critical calculations, block, targeting, refresh, guide and icon checks. `node tests/rogue-charm-heritage-night.test.cjs` exercises Charmed casts. These are synthetic checks. Encounter balance and device acceptance remain open.
+
 ## Combat warning ceiling
 
 From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.

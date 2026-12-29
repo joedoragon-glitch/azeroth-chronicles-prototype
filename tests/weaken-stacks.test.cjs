@@ -2,7 +2,11 @@
 // Actual native rules and methods; controlled actors and clock.
 const assert = require('node:assert/strict');
 const R = require('../src/prototype/rules.js');
-class Fixture {}
+class Fixture {
+  skillFormRank() { return 1; }
+  enemyLeaderAuraBonuses() { return { powerPercent: 0 }; }
+  enemyAttackDamage(e) { return e.damage; }
+}
 require('../src/prototype/combat.js').install(Fixture, { R });
 require('../src/prototype/hero-combat.js').install(Fixture, { R });
 const g = new Fixture();
@@ -90,7 +94,7 @@ function releasedDamage(before, after) {
   f.clearWeaken(f.hero);
   if (after) f.applyWeaken(f.hero, after, 10);
   finish(f);
-  return 1000 - enemy.hp;
+  return 1000 - f.targetHp(enemy);
 }
 near(releasedDamage(0, 0), 100);
 near(releasedDamage(0, 3), 100);
@@ -103,7 +107,7 @@ near(releasedDamage(7, 0), 30);
   f.launchHuntArrow(enemy, 100);
   f.s.time += .2;
   finish(f);
-  near(enemy.hp, 930);
+  near(f.targetHp(enemy), 930);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -119,19 +123,19 @@ near(releasedDamage(7, 0), 30);
   f.snapshotProjectileWeaken(shot, f.hero);
   near(shot.weakenAtRelease, .6);
   finish(f);
-  near(enemy.hp, 940);
+  near(f.targetHp(enemy), 940);
 }
 {
   const { f, enemy } = projectileFixture();
   f.applyWeaken(f.hero, 3, 10);
   assert(f.damage(enemy, 100));
-  near(enemy.hp, 930);
+  near(f.targetHp(enemy), 930);
   f.hero.class = 'mage';
   f.launchTargetedHeroSkill(enemy, 2, 100, 'magic', {});
   near(f.s.projectiles[0].weakenAtRelease, .7);
   f.clearWeaken(f.hero);
   finish(f);
-  near(enemy.hp, 860);
+  near(f.targetHp(enemy), 860);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -144,8 +148,8 @@ near(releasedDamage(7, 0), 30);
     finisherFromX: 0, finisherFromY: 0, comboClass: 'ranger' });
   f.clearWeaken(f.hero);
   finish(f);
-  near(enemy.hp, 930);
-  near(second.hp, 1000 - 100 * (R.basicAttackCombo.finisher.secondaryMultiplier || .55) * .7);
+  near(f.targetHp(enemy), 930);
+  near(f.targetHp(second), 1000 - 100 * (R.basicAttackCombo.finisher.secondaryMultiplier || .55) * .7);
 }
 console.log('PASS Ranger release-time Weaken: real launch, flight, HP loss, stagger, expiry, cleanse, cap, combo and Mage release');
 
@@ -181,7 +185,7 @@ for (const klass of ['paladin', 'mage', 'ranger', 'rogue']) {
     f.clearWeaken(f.hero);
     if (after) f.applyWeaken(f.hero, after, 10);
     finish(f);
-    near(1000 - enemy.hp, expected);
+    near(1000 - f.targetHp(enemy), expected);
   }
 }
 function allyShot(f, enemy, owner, extra = {}) {
@@ -204,7 +208,7 @@ for (const type of ['archer', 'pet']) {
     f.clearWeaken(owner);
     if (after) f.applyWeaken(owner, after, 10);
     finish(f);
-    near(1000 - enemy.hp, expected);
+    near(1000 - f.targetHp(enemy), expected);
   }
 }
 {
@@ -220,7 +224,7 @@ for (const type of ['archer', 'pet']) {
   near(shot.weakenAtRelease, .6);
   f.clearWeaken(owner);
   finish(f);
-  near(enemy.hp, 940);
+  near(f.targetHp(enemy), 940);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -230,7 +234,7 @@ for (const type of ['archer', 'pet']) {
   owner.hp = 0;
   finish(f);
   assert.equal(shot.weakenAtRelease, undefined);
-  near(enemy.hp, 1000);
+  near(f.targetHp(enemy), 1000);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -241,7 +245,7 @@ for (const type of ['archer', 'pet']) {
   f.s.party = [];
   f.applyWeaken(f.hero, 7, 10);
   finish(f);
-  near(enemy.hp, 930);
+  near(f.targetHp(enemy), 930);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -250,9 +254,9 @@ for (const type of ['archer', 'pet']) {
   f.applyWeaken(f.hero, 7, 10);
   f.applyWeaken(owner, 2, 10);
   assert(f.damage(enemy, 100, owner.id));
-  near(enemy.hp, 920);
+  near(f.targetHp(enemy), 920);
   f.clearWeaken(owner);
   assert(f.damage(enemy, 100, owner.id));
-  near(enemy.hp, 820);
+  near(f.targetHp(enemy), 820);
 }
 console.log('PASS universal derived damage, four hero classes, ally/pet ownership, stagger, cancellation, direct damage');

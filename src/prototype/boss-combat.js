@@ -1464,7 +1464,7 @@
         this.enemyStartBasic(e, target, ranged);
       }
       enemyStartBasic(e, target, ranged) {
-        if (target.hpTarget === 0) return false;
+        if (target.hpTarget === 0 || this.tacticalHidden(target)) return false;
         const nightTempo = this.nightTempo();
         if (ranged) {
           this.releaseEnemyRangedBasic(e, target, nightTempo);

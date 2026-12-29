@@ -1004,6 +1004,103 @@
         back,
       );
     }
+    const maneuverNamesEs = {
+      "Desperate Feint": "Finta desesperada",
+      "Flanking Snap": "Dentellada de flanco",
+      "Blinding Dust": "Polvo cegador",
+      "Fading Grasp": "Presa espectral",
+      "Shadow Sidestep": "Paso lateral sombrío",
+      "Bog Tangle": "Enredo del pantano",
+      "Shield Reposition": "Recolocación del escudo",
+      "Cinder Feint": "Finta de ceniza",
+      "Covering Howl": "Aullido de cobertura",
+      "Bowguard Withdrawal": "Retirada del arquero",
+      "Spectral Backstep": "Paso atrás espectral",
+      "Shadow Screen": "Cortina de sombras",
+      "Shielded Backstep": "Retroceso con escudo",
+      "Break Turn": "Viraje evasivo",
+      "Guardian Covering Withdrawal": "Retirada cubierta del guardián",
+      "Covering Withdrawal": "Retirada cubierta",
+      "Gang Boss Smoke Trick": "Truco de humo del cabecilla",
+      "Graveveil Retreat": "Retirada bajo el velo sepulcral",
+      "Broodbank Coil": "Espiral de la ribera",
+      "Alpha Covering Howl": "Aullido de cobertura del alfa",
+      "Slingmaster Split Screen": "Cortina dividida del hondero",
+      "Spectral Withdrawal": "Retirada espectral",
+      "Dusktrail Screen": "Cortina del ocaso",
+      "Reedbank Mudscreen": "Cortina de barro del juncal",
+      "Crosswind": "Viento cruzado",
+      "Cinder Spitter Smokecloud": "Nube de humo del escupidor de ceniza",
+      "Repointing": "Rejuntado",
+      "Impoundment": "Incautación",
+      "Emergency Egress": "Salida de emergencia",
+      "Pullout Resistance": "Resistencia al arranque",
+      "Grout Curtain": "Cortina de inyección",
+      "Crag Tyrant’s Shoulder Feint": "Finta de hombro de Crag Tyrant",
+      "Crag Tyrant’s Paid Screen": "Cobertura a sueldo de Crag Tyrant",
+      "Dreadmaw’s Ash Snare": "Trampa de ceniza de Dreadmaw",
+      "Dreadmaw’s Idol Defiance": "Desafío del ídolo de Dreadmaw",
+      "Cinder Warlord’s Flank Order": "Orden de flanqueo de Cinder Warlord",
+      "Cinder Warlord’s Rearguard Order": "Orden de retaguardia de Cinder Warlord",
+      "Break Contact": "Romper el contacto",
+      "Crowd Dispersal": "Dispersión de la multitud",
+      "Pressure Grouting": "Inyección a presión",
+      "Matric Suction": "Succión matricial",
+      "Drowned Keeper’s Floodgate Turn": "Giro de compuerta del Guardián Ahogado",
+      "Ridge Tyrant’s Stone Feint": "Finta de piedra de Ridge Tyrant",
+      "Ridge Tyrant’s Payroll Screen": "Cobertura de nómina de Ridge Tyrant",
+      "Ashen Warlord’s Flank Command": "Orden de flanqueo del Señor de la Guerra de Ceniza",
+      "Ashen Warlord’s Shielded Withdrawal": "Retirada protegida del Señor de la Guerra de Ceniza",
+      "Ash Sentinel’s Guard Pivot": "Giro defensivo de Veyra",
+      "Cindermaw’s Broodscreen Roar": "Rugido protector de Cindermaw",
+      "Writ of Restraint": "Mandato de restricción",
+      "Dark Lord’s Crown Decree": "Decreto de la Corona del Señor Oscuro",
+      "Broodscreen Roar": "Rugido protector",
+      "Flank Command": "Orden de flanqueo"
+    };
+    // Both the field guide and individual Charmed ability pages read live rules.
+    function maneuverText(spec, friendly, es) {
+      const t = (en, spanish) => es ? spanish : en;
+      const sec = n => (es ? String(n).replace('.', ',') : n) + ' s';
+      const pct = n => Math.round(n * 100) + (es ? ' %' : '%');
+      const effects = [];
+      const add = (en, spanish, seconds) => effects.push(t(en, spanish) + (seconds ? ' · ' + sec(seconds) : ''));
+      if (spec.root) add('Root', 'Inmovilización', spec.root);
+      if (spec.silence) add('Silence', 'Silencio', spec.silence);
+      if (spec.slow) add('Slow', 'Ralentización', spec.slow);
+      if (spec.dizzy) add('Dizzy', 'Mareo', spec.dizzy + Campaign.rules.cooldownBalance.slowDurationBonusSeconds);
+      if (spec.weaken) add('Weaken ×' + spec.weaken, 'Debilitamiento ×' + spec.weaken, spec.seconds);
+      if (spec.wither) add('Wither reduces healing received by ' + pct(spec.wither),
+        'Marchitamiento reduce la curación recibida un ' + pct(spec.wither), spec.seconds);
+      if (spec.cover) add('Dust cover hides the caster from direct attacks', 'La cobertura de polvo impide apuntar al lanzador', spec.cover);
+      if (spec.haste) add('Haste +' + pct(spec.haste), 'Celeridad +' + pct(spec.haste), spec.seconds);
+      if (spec.ward) add('Ward absorbs ' + pct(spec.ward), 'Barrera del ' + pct(spec.ward), spec.wardSeconds || spec.seconds);
+      if (spec.push) add(spec.lateral ? 'Sideways push' : 'Push', spec.lateral ? 'Empujón lateral' : 'Empujón');
+      if (spec.scatter) add('Forced scatter', 'Dispersión forzada', spec.scatter);
+      if (spec.interrupt) add('Interrupts one unfinished preparation within ' + spec.interrupt + ' units of the target',
+        'Interrumpe una sola preparación en un radio de ' + spec.interrupt + ' unidades alrededor del objetivo');
+      if (spec.rally) {
+        const r = Campaign.rules.tacticalUtilityRally;
+        if (friendly) add('Nearby companions gain ' + pct(r.move) + ' movement speed and ' + pct(r.attack) + ' basic attack speed',
+          'Los compañeros cercanos ganan un ' + pct(r.move) + ' de velocidad de movimiento y un ' + pct(r.attack) + ' de velocidad de ataque básico', spec.rally);
+        else add('Rallies supporting troops', 'Arenga a las tropas de apoyo', spec.rally);
+      }
+      if (spec.guard) add('Ward for responding troops ' + pct(spec.guard), 'Barrera del ' + pct(spec.guard) + ' para las tropas que acudan', spec.rally);
+      const bonus = {
+        retry: ['recovery after a successful interrupt', 'la recuperación tras una interrupción efectiva'],
+        root: ['Root', 'la inmovilización'], silence: ['Silence', 'el silencio'],
+        cover: ['Dust cover', 'la cobertura de polvo'], rally: ['Rally', 'la arenga'],
+        dizzy: ['Dizzy', 'el mareo'], slow: ['Slow', 'la ralentización'],
+        seconds: spec.weaken ? ['Weaken', 'el debilitamiento'] : spec.wither ? ['Wither', 'el marchitamiento']
+          : spec.haste ? ['Haste', 'la celeridad'] : ['Ward', 'la barrera'],
+      }[spec.enhanced];
+      if (bonus) add('A critical extends ' + bonus[0], 'Un crítico prolonga ' + bonus[1]);
+      return effects.join(' · ');
+    }
+    function maneuverIcon(spec) {
+      for (const key of ['interrupt','root','silence','scatter','cover','ward','haste','dizzy','slow','weaken','wither','rally'])
+        if (spec[key]) return key;
+    }
     function combatConditions(back = closeMenu) {
       const es = getLanguage() === 'es';
       const Archive = typeof PrototypeArchive !== 'undefined' ? PrototypeArchive : require('./archive.js');
@@ -1018,8 +1115,12 @@
         ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
         entry('', 'Silence'),
         entry('◌', 'Wither'),
-        ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
-        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
+        ['', 'Root', 'Inmovilización', 'You cannot move. You can still attack, heal and use skills.', 'No puedes moverte. Puedes atacar, curar y usar habilidades.'],
+        entry('', 'Concussion'),
+        entry('', 'Armorbreaker'),
+        ['', 'Forced scatter', 'Dispersión forzada', 'You move away from the caster briefly.', 'Te alejas brevemente de quien usó la habilidad.'],
+        ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Damage or a feint can interrupt an unfinished charge. You can retry shortly.', 'El daño o una finta pueden interrumpir una carga en curso. Podrás intentarlo de nuevo en breve.'],
+        ['↓', 'Weaken', 'Debilitamiento', 'Each stack reduces damage dealt and healing given by 10%.', 'Cada acumulación reduce un 10 % el daño que infliges y la curación que proporcionas.'],
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
         ['◈', 'Skill Block', 'Bloqueo de habilidades', 'Blocking reduces damage by 75% and stops linked effects. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. Critical hits bypass the block.', 'Bloquear reduce el daño un 75 % e impide los efectos del golpe. Un bloqueo detiene un ataque en línea recta o una embestida. En un cono o círculo, solo protege a quien bloquea. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
@@ -1029,7 +1130,7 @@
         ['⬡', 'Shields and wards', 'Escudos y protecciones', 'Reduce incoming damage. You can still get hurt.', 'Reducen el daño que recibes. Aún pueden herirte.'],
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],
-        ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
+        ['≋', 'Dust cover', 'Cobertura de polvo', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
         ['↧', 'Shadow Pin', 'Sombra clavada', 'A pinned enemy cannot move or be selected by Silver Thread. It can still attack, cast, heal and grant auras.', 'Un enemigo inmovilizado no puede moverse ni ser elegido por Hilo de plata. Puede atacar, usar habilidades, curar y otorgar auras.'],
         ['⌁', 'Abduction', 'Secuestro', 'Bound enemies can fight but lose leader auras and cannot grant them. Allies cannot start healing them, even in an area. Self-healing, ongoing treatments, regeneration and life steal continue.', 'Los enemigos atados pueden luchar, pero no reciben ni otorgan auras de liderazgo. Sus aliados no pueden iniciar curaciones sobre ellos, ni siquiera en área. Se conservan la autocuración, los tratamientos en curso, la regeneración y el robo de vida.'],
         ['Ⅱ', 'Tired', 'Cansancio', 'Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both. Damage stays the same.', 'Cada vez que atas a uno o varios enemigos, sumas un nivel de Cansancio, hasta dos. Con un nivel, el siguiente vínculo dura el 75% de lo habitual. Con dos, dura el 50%. Cada nivel dura 10 s. Al salir del combate, desaparecen ambos. El daño se mantiene.'],
@@ -1038,11 +1139,23 @@
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
+      const icons = { Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
+        Concussion:'concussion', Armorbreaker:'armorbreak', 'Forced scatter':'scatter',
+        'Interrupted charges':'interrupt', Weaken:'weaken', Fracture:'fracture', 'Skill Block':'block',
+        Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',
+        'Shields and wards':'ward', Immunity:'immunity', 'Dust cover':'cover', 'Shadow Pin':'root',
+        Abduction:'bind', Tired:'tired', Displacement:'push' };
+      const guide = es ? 'Maniobras sin daño' : 'Non-damaging maneuvers';
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
-          ({ title: (icon ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
-            condition: en === 'Silence' ? 'silence' : undefined })),
-      }, [], back, { view: 'field-reference' });
+          ({ title: (icon && !icons[en] ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
+            condition: icons[en] })),
+      }, [action(guide, () => openMenu(guide, {
+        sections: Object.entries(Campaign.rules.tacticalUtility).map(([name, spec]) => ({
+          title: es ? maneuverNamesEs[name] : name, condition: maneuverIcon(spec),
+          text: maneuverText(spec, ['Broodscreen Roar','Flank Command'].includes(name), es),
+        })),
+      }, [], () => combatConditions(back), { view: 'field-reference' }))], back, { view: 'field-reference' });
     }
     function skillBook(back = closeMenu) {
       const game = getGame(),
@@ -2436,12 +2549,27 @@
           nativeLock = allowed ? '' : 'Only Rogue companions or Orin-trained companions can execute Charmed skills',
           eliteLock = elite ? '' : combatGate +
             (!allowed ? ' Orin training is required after non-Rogue Succession.' : '');
-        if (native)
+        const utilityEntry = (def, label, cooldown, lock) => {
+          const spec = R.tacticalUtility[def?.name];
+          if (!spec) return false;
+          const es = getLanguage() === 'es';
+          const movement = def.style === 'withdraw' || def.effect === 'pivot'
+            ? (es ? 'Retrocede. ' : 'Steps back. ') : def.style === 'dash' || def.dash
+              ? (es ? 'Se desplaza. ' : 'Repositions. ') : '';
+          const count = def.cap || 1;
+          entry(label + ' · ' + (es ? maneuverNamesEs[def.name] : def.name),
+            (es ? 'Sin daño. ' : 'No damage. ') + movement + maneuverText(spec, true, es) +
+            (count > 1 ? (es ? ' · Hasta ' + count + ' objetivos' : ' · Up to ' + count + ' targets') : '') +
+            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown).toFixed(2)) + ' s', lock);
+          return true;
+        };
+        const spanish = getLanguage() === 'es';
+        if (native && !utilityEntry(native, spanish ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
           entry('Native · ' + native.name,
             friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
               potency(cfg.basicDamageMultiplier, mastery.nativeDamagePerTier),
             nativeLock);
-        if (signature)
+        if (signature && !utilityEntry(signature, spanish ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
           entry('Ringleader signature · ' + signature.name,
             friendlyMove(signature) +
               ' · up to ' + (['scatter','sweep'].includes(signature.effect)
@@ -2451,7 +2579,7 @@
               Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
               potency(cfg.signatureDamageMultiplier, mastery.nativeDamagePerTier),
             eliteLock);
-        if (heritage)
+        if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
           entry('Third heritage · ' + heritage.name,
             detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
               potency(heritage.multiplier,

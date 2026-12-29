@@ -514,6 +514,7 @@
           : original;
       }
       mageSilenceActive(unit) {
+        if (this.tacticalStatus(unit, 'silence')) return true;
         const field = this.hero.silenceField;
         return (
           !!field &&

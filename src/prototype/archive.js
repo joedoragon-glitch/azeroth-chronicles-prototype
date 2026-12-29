@@ -120,7 +120,7 @@
       ],
       [
         "Dizzy",
-        "You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.",
+        "You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.",
         "The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.",
       ],
       [
@@ -130,7 +130,7 @@
       ],
       [
         'Silence',
-        'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.',
+        'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.',
         'The Mage’s Silence Field stays where cast for ' +
           R.heroTactics.mage.silence.duration +
           '–' +
@@ -157,8 +157,8 @@
       ],
       [
         'Wither',
-        'Wither deals damage over time based on enemy maximum HP and reduces healing received.',
-        'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.',
+        'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.',
+        'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.',
       ],
       [
         'Concussion',
@@ -1311,14 +1311,14 @@
       'Golpear todos a la vez puede causar menos daño del esperado. Los impactos de tu compañía se acumulan por enemigo, así que otro atacante no evita esa reducción. Reserva la descarga más fuerte para una oportunidad clara.',
     'Move and recover skill cooldowns more slowly, including skills used while already slowed.':
       'El movimiento y la recuperación de las habilidades se ralentizan, incluso si la habilidad se utiliza bajo ese efecto.',
-    'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.':
-      'Los enemigos dentro del campo no pueden iniciar habilidades especiales. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Quienes estén libres para actuar pueden moverse y usar ataques normales.',
+    'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.':
+      'El silencio impide iniciar habilidades especiales y curas. Puedes moverte y usar ataques normales. Cada maniobra indica su duración. En el Campo de silencio, la maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
-    'Wither deals damage over time based on enemy maximum HP and reduces healing received.':
-      'El marchitamiento causa daño con el tiempo según los PV máximos del enemigo y reduce la curación recibida.',
-    'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.':
-      'Cada aplicación inflige su propio daño durante toda su duración. La reducción de la curación se suma hasta un máximo del 100 %.',
+    'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.':
+      'Marchitamiento reduce la curación recibida. Presa espectral y Trampa de ceniza lo causan sin infligir daño.',
+    'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.':
+      'Las variantes que infligen daño lo aplican por separado a lo largo del tiempo. La reducción de la curación se suma hasta un máximo del 100 %.',
     'During Concussion, cooldowns pause. You can still use a critical action if it is already ready. Bosses are immune. Waterball protects preparation.':
       'La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla. Los jefes son inmunes. Bola de Agua protege la preparación.',
     'Concussion cannot be reapplied during its effect or for 1.5 seconds after recovery.':
@@ -2316,7 +2316,7 @@
       ["You move more slowly and deal 10% less damage per stack. Your cooldowns run normally.", "Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Tus habilidades se recuperan a la velocidad habitual."],
       ["There is no stack limit. At ten stacks you deal no ordinary damage, but you can still heal, defend and inflict conditions. Critical attacks ignore the damage penalty. Each hit keeps the longer remaining duration.", "No hay límite de acumulaciones. Con diez, tus ataques normales dejan de hacer daño. Aún puedes curar, defenderte y causar efectos. Los críticos ignoran la reducción de daño. Cada golpe conserva la mayor duración restante."],
       ["Dizzy", "Mareo"],
-      ["You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Los cabecillas, capitanes y jefes causan Mareo en lugar de Ralentización."],
+      ["You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Fíjate en la maniobra. Viento cruzado causa Mareo y Cortina de barro del juncal causa Ralentización, incluso si la usa un cabecilla."],
       ["The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.", "La primera acumulación reduce la velocidad de recuperación al 65 % en tu grupo y al 85 % en los enemigos. Cada impacto suma 0,25 s a la duración base. Cada acumulación nueva añade el 35 % de esa duración a las acciones que se recuperan en tu grupo y el 15 % en los enemigos. Ese tiempo adicional se mantiene al terminar el Mareo. A partir de cuatro acumulaciones en tu grupo o seis en los enemigos, los impactos solo renuevan la duración. El Mareo no retrasa las llamadas de auxilio ni las invocaciones."],
       ["Critical actions and control", "Críticos y control"],
       ["A critical skill or basic attack can be ready at its usual time despite Dizzy. During Concussion, cooldowns pause. You can still use a critical action if it is already ready.", "Un ataque básico o una habilidad crítica puede estar disponible a la hora habitual incluso con Mareo. La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla."],

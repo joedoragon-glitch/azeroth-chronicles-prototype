@@ -1725,13 +1725,16 @@
         // 175-unit baseline. Explicit short defensive moves keep their pace.
         const nativeFloor = profile && base >= 230
           ? R.balance.enemyOrdinaryMeleePursuitSpeed : 0;
-        return Math.max(speed, nativeFloor) * (1 + rally + quickstep);
+        return Math.max(speed, nativeFloor) *
+          (1 + Math.max(rally, this.tacticalStatus(u, 'rally') ? R.tacticalUtilityRally.move : 0) + quickstep) *
+          this.tacticalHaste(u);
       }
       companionRallyAttackSpeed(u) {
         const rally = this.rangerRallyActive(u)
           ? 1 + Math.min(0.2, u.rangerRallyAttack || 0) : 1;
         // One passive applies to ordinary pet and Charmed basic attack cycles.
-        return rally * this.monsterNightBonuses(u).tempo;
+        return Math.max(rally, this.tacticalStatus(u, 'rally') ? 1 + R.tacticalUtilityRally.attack : 1) *
+          this.monsterNightBonuses(u).tempo;
       }
       rogueCompanionSpecialDamage(u, amount) {
         // All ordinary Soldier/Ranger active specials grow gently with
@@ -2264,6 +2267,7 @@
       charmedSpeciesSpecial(u, target, def, kind = 'heritage') {
         if (this.townBlocksOffense(u)) return false;
         const species = u.charmOrigin?.species,
+          spec = R.tacticalUtility[def?.name],
           native = kind === 'native',
           cooldown = native ? 'skillNightCd' : 'skill3Cd',
           cfg = R.balance.companions.charmedSkills,
@@ -2272,7 +2276,7 @@
         if (!this.isCharmedCompanion(u) || u.active === false ||
             u.hp <= 0 ||
             (this.hero.class !== 'rogue' && !u.charmRingleaderTrained) ||
-            !def || (target.hpTarget === 0 && !def.slow && !def.push) || (u[cooldown] || 0) > 0 ||
+            !def || (target.hpTarget === 0 && !spec && !def.slow && !def.push) || (u[cooldown] || 0) > 0 ||
             this.s.time < (team[native ? 'basic' : 'heritage'] || 0) ||
             dist(u, target) > def.range) return false;
         const from = { x: u.x, y: u.y },
@@ -2291,7 +2295,7 @@
           end = { x: from.x + Math.cos(facing) * def.range,
             y: from.y + Math.sin(facing) * def.range };
         const lawful = (e) => e.hp > 0 && !e.neutral && !e.returning &&
-          this.tacticalDirectTargetable(e, !!(def.slow || def.push)) && this.line(u, e);
+          this.tacticalDirectTargetable(e, !!(spec || def.slow || def.push)) && this.line(u, e);
         // Only the chosen geometry touches a hostile. Never a circular
         // distance-only shortcut for a cone or charge line.
         const within = (e) => {
@@ -2317,6 +2321,7 @@
             : 'charm/heritage/' + species,
           receipt = this._criticalPartyNative?.enabled
             ? this._criticalPartyNative.release(this, key, u.id) : null,
+          utility = this.tacticalCritical(spec, receipt),
           criticalLever = receipt?.effect?.lever,
           enhance = (value, lever) => criticalLever === lever
             ? this._criticalPartyNative.enhance(receipt, value, lever)
@@ -2333,10 +2338,15 @@
         const visualCenter = { x: center.x, y: center.y },
           release = { x: u.x, y: u.y };
         let landed = 0, actualDamage = 0;
+        if (utility) this.tacticalSelf(u, utility, true);
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
           const hp = this.targetHp(e), knockbackReceipt = {};
-          if (!this.damage(e, damage, u.id, { area: def.shape !== 'single', control: !!(def.slow || def.push),
+          if (utility?.rally && !utility.scatter) {
+            landed++;
+            continue;
+          }
+          if (!this.damage(e, damage, u.id, { utility: !!utility, area: def.shape !== 'single', control: !!(utility || def.slow || def.push),
             skillShape: def.shape === 'single' ? 'single' : 'area',
             criticalExecution: receipt, knockbackReceipt, lineContact })) {
             if (lineContact?.blocked) break;
@@ -2345,6 +2355,10 @@
           landed++;
           actualDamage += Math.max(0, hp - this.targetHp(e));
           if (e.hp <= 0) continue;
+          if (utility) {
+            this.tacticalEffect(u, e, utility, true, def.push);
+            continue;
+          }
           if (def.slow) this.applySlow(e, Math.min(2.5,
             enhance(def.slow + tier * mastery.slowSecondsPerTier, 'slowDuration')));
           if (def.push && e.type === 'mob' && e.form === 'normal' &&
@@ -2466,6 +2480,7 @@
             this.charmedSpeciesSpecial(u, target, heritage);
         }
         const profile = elite ? signature : ordinary;
+        const spec = R.tacticalUtility[profile.name];
         const slot = elite ? 2 : 1;
         // Native Ringleaders have both a species basic and a separate
         // signature. Slot 2 never replaces, disables or consumes Slot 1.
@@ -2475,14 +2490,15 @@
           ? nearby.slice(0, cfg.signatureTargetCap) : [target];
         if (!victims.length) return false;
         // Hostile Rogue basics and signatures have one native critical
-        // DAMAGE decision per actual cast. Keep the same authored damage
+        // decision per actual cast. Keep the same authored outcome
         // lever, but use the allied critical stream and companion bonuses;
         // do not re-roll per target, projectile impact or status application.
         const criticalReceipt = this._criticalPartyNative?.enabled
           ? this._criticalPartyNative.release(
-              this, elite ? 'charm/rogue/signature' : 'charm/rogue/basic', u.id)
+              this, 'charm/rogue/' + (spec ? spec.lever + '/' : '') + (elite ? 'signature' : 'basic'), u.id)
           : null;
-        const base = this.troopCriticalDamage(
+        const utility = this.tacticalCritical(spec, criticalReceipt);
+        const base = utility ? 0 : this.troopCriticalDamage(
           criticalReceipt,
           this.rogueCompanionSpecialDamage(
             u, this.companionAttackDamage(u) *
@@ -2494,8 +2510,15 @@
         // not only on HP damage. Only the ordinary ranged branch needs to
         // create its projectile before it can count as committed.
         let committed = !(ranged && !elite);
-        if (ranged && !elite) {
+        if (utility?.interrupt) {
+          this.tacticalInterrupt(u, target, utility, true, criticalReceipt);
+        } else if (utility && !utility.weaken && !utility.root && !utility.slow &&
+            !utility.wither && !utility.push && !utility.dizzy) {
+          this.tacticalSelf(u, utility, true);
+          committed = true;
+        } else if (ranged && !elite) {
           // Physical creature projectile: status applies only on contact.
+          if (utility) this.tacticalSelf(u, utility, true);
           const shot = Math.max(1, distance);
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
@@ -2505,7 +2528,7 @@
             skillShape: 'single',
             ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
             ...this.charmedProjectileFlight(u),
-            slow: cfg.basicSlowSeconds + this.companionMasteryTier(u) *
+            utility, slow: utility ? 0 : cfg.basicSlowSeconds + this.companionMasteryTier(u) *
               R.balance.companions.mastery.slowSecondsPerTier,
           });
           if (this.s.mode === 'developer')
@@ -2517,13 +2540,18 @@
           });
           committed = true;
         } else {
+          if (utility) this.tacticalSelf(u, utility, true);
           const previousDirect = this.developerCompanionBeginDirect(
             u, profile.name || 'Native maneuver');
           for (const enemy of victims) {
             const knockbackReceipt = {};
-            if (!this.damage(enemy, base, u.id, { area: elite, control: true, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt, knockbackReceipt })) continue;
+            if (!this.damage(enemy, base, u.id, { utility: !!utility, area: elite, control: true, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt, knockbackReceipt })) continue;
             committed = true;
             if (enemy.hp <= 0) continue;
+            if (utility) {
+              this.tacticalEffect(u, enemy, utility, true, profile.push);
+              continue;
+            }
             if (elite && ['scatter', 'sweep'].includes(profile.effect)) {
               if (enemy.type !== 'boss' && !enemy.captain &&
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
@@ -2556,12 +2584,6 @@
           };
           if (this.clearSegment(u, point, 12)) this.move(u, point, 300, 0.22);
         }
-        // Hostile Goblin Dust grants temporary untargetability. An ally-sized
-        // interpretation is a short defensive ward, not an AI-breaking vanish.
-        if (!elite && profile.blinds > 0) {
-          this.applyWard(u, 'dust', cfg.dustWardReduction + this.companionMasteryTier(u) *
-            R.balance.companions.mastery.dustWardReductionPerTier, this.s.time + cfg.dustWardSeconds);
-        }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
           this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
         u.skillGlobalCd = cfg.globalCooldown;
@@ -2583,7 +2605,7 @@
           if (u.type !== 'archer') reach = Math.min(cfg.charmedSkills.meleeManeuverReach, reach + 25);
           for (const def of [cfg.charmNightNative[species],
             this.charmedEliteTrained(u) && cfg.charmHeritage[species]]) {
-            if (def?.slow || def?.push) reach = Math.max(reach, def.range);
+            if (def?.slow || def?.push || R.tacticalUtility[def?.name]?.root) reach = Math.max(reach, def.range);
           }
           return reach;
         }
