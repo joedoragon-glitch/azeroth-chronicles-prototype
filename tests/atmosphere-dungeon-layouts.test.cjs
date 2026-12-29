@@ -44,7 +44,7 @@ for (const id of ['citadel','abyss','mine']) {
         if(!dust) continue;
         active++;
         const full=V.atmosphereMotes(view);
-        assert(full.length<=8);
+        assert(full.length<=16);
         assert(full.some(m=>m.x===dust.x&&m.y===dust.y),'centered support lost to distant props');
         assert.deepEqual(full,V.atmosphereMotes({...view,zone:{...zone,props:[...zone.props].reverse()}}));
       }

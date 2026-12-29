@@ -1068,7 +1068,7 @@
     }
     function syncMotes(list, zoom = 1) {
       assert(
-        Array.isArray(list) && list.length <= 18 && Number.isFinite(zoom) && zoom > 0,
+        Array.isArray(list) && list.length <= 28 && Number.isFinite(zoom) && zoom > 0,
         'Bounded Canvas atmosphere motes and camera zoom required',
       );
       for (const mote of list)

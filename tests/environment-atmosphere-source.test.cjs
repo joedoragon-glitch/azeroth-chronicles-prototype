@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const V = require('../src/prototype/visuals.js');
 const patch = require('./atmosphere-fixture.cjs');
-const expectedCount = [14,14,14,18,0];
+const expectedCount = [28,28,28,28,0];
 const phaseValues = [0,0.001,0.5,0.999,1];
 let moteCases = 0, canvasCases = 0;
 for (let region = 0; region < 5; region++) {
@@ -18,7 +18,7 @@ for (let region = 0; region < 5; region++) {
     const interiors = [
       {...spec,dungeon:true}, {...spec,room:true}
     ];
-    for(const indoors of interiors) assert.equal(V.atmosphereMotes(indoors).length,8);
+    for(const indoors of interiors) assert.equal(V.atmosphereMotes(indoors).length,16);
     assert(a.every(m => Number.isFinite(m.x)&&Number.isFinite(m.y) &&
       m.r>0 && m.r<=2.5 && m.alpha>=0 && m.alpha<=1 &&
       m.rgb.length===3 && m.rgb.every(n=>Number.isInteger(n)&&n>=0&&n<=255)));
@@ -146,7 +146,7 @@ for (const id of ids) {
   for (const time of [0,1.25,3,7.5,16]) {
     const list = V.atmosphereMotes({zone,size,screen,time,region:campaign.regionIndex(),
       width:2*size,height:size+100,dungeon:true});
-    assert(list.length <= 8);
+    assert(list.length <= 16);
     for (const m of list) {
       seen++;
       const dx = (m.x-size)/.76, dy = (m.y-100)/.27;
@@ -158,3 +158,53 @@ for (const id of ids) {
   assert(seen>0, id+' needs review for compatible atmosphere sources');
 }
 console.log('PASS interior sources and containment across '+ids.length+' live layouts');
+
+// A crowded canopy must not exhaust the budget before the nearest plant.
+const close={id:'last-plant',structure:'wildflowers',x:780,y:690};
+const plants=[...patch.zone.props,close];
+const field=props=>V.atmosphereMotes({...patch,zone:{id:'vale',props},region:0,width:960,height:540,time:4});
+const crowded=field(plants);
+assert.equal(crowded.length,28);
+assert.deepEqual(crowded[0],field([close])[0]);
+assert.deepEqual(crowded,field([...plants].reverse()));
+
+assert(campaign.enter('crown'));
+const capital=campaign.zone(), beforeHeat=JSON.stringify(campaign.snapshot());
+const heatView=(props,time=2)=>V.atmosphereMotes({zone:{id:'crown',props},region:4,
+  width:960,height:540,screen:p=>({x:p.x-100,y:p.y-200}),time});
+for(const structure of ['crown-foundry-yard-flue','thermal-flue','forge','crown-glass-kiln',
+  'crown-ceramic-kiln','dark-brazier','warm-brazier','cookfire','field-kitchen']){
+  const source=capital.props.find(p=>p.structure===structure);
+  assert(source,structure);
+  const prop={...source,x:580,y:470};
+  let seen=false;
+  for(let i=0;i<20;i++){
+    const [trace]=heatView([prop],i/4);
+    if(!trace)continue;
+    seen=true;
+    assert.equal(trace.halo,0);
+    assert(Math.abs(trace.x-(structure==='crown-foundry-yard-flue'?473:480))<=4);
+    if(structure==='thermal-flue')assert(trace.y<270-42);
+    const [moved]=heatView([{...prop,x:prop.x+90}],i/4);
+    assert(Math.abs(moved.x-trace.x-90)<1e-8);
+  }
+  assert(seen,structure);
+}
+assert.equal(heatView(Array.from({length:50},(_,i)=>({structure:'forge',id:'hot-'+i,x:410+i*6,y:470}))).length,28);
+assert.deepEqual(heatView(['ash-patch','crown-ash-house','roost','geothermal-heat-intake','heat-distribution-post']
+  .map(structure=>({structure,x:580,y:470}))),[]);
+assert.equal(JSON.stringify(campaign.snapshot()),beforeHeat);
+console.log('PASS nearby outdoor sources, nine Crown heat types, clear streets and separate terrain effects');
+
+// Place the same anchored pollen just inside the field, with only its halo
+// extending into the void. A larger map should admit it again.
+{
+  const plant={id:'edge-test',structure:'wildflowers',x:450,y:450};
+  const view={width:960,height:540,region:0,time:3,screen:()=>({x:480,y:270}),
+    zone:{id:'vale',props:[plant]}};
+  const [m]=V.atmosphereMotes({...view,size:960});
+  const dx=(m.x-480)/.76,dy=(m.y-270)/.27;
+  plant.x=955-(dx+dy)/2;
+  assert.equal(V.atmosphereMotes({...view,size:960}).length,0);
+  assert.deepEqual(V.atmosphereMotes({...view,size:1200}),[m]);
+}

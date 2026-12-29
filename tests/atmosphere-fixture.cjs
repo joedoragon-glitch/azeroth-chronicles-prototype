@@ -5,8 +5,8 @@ module.exports = {
   zone: {
     id: 'fixture',
     props: ['wildflowers','cattails','appalachian-tree','pioneer-grasses','torch'].flatMap(
-      structure => Array.from({ length: 20 }, (_, i) => ({
-        id: structure + i, structure, x: 450 + 16*i, y: 540 + 12*(i%5),
+      structure => Array.from({ length: 40 }, (_, i) => ({
+        id: structure + i, structure, x: 450 + 9*i, y: 540 + 12*(i%5),
       })),
     ),
   },

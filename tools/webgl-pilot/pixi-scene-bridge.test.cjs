@@ -631,13 +631,13 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
     darkness: 0,
     time: 10,
   });
-  assert.equal(daylight.length, 14);
+  assert.equal(daylight.length, 28);
   scene.setAtmosphere({ region: 0, darkness: 0 });
   scene.syncMotes(daylight, 1.5);
   scene.setVignette({ darkness: 0, optimized: false });
   const effects = app.stage.children[0].children[2];
   const moteGraphic = effects.children.at(-2);
-  assert.equal(moteGraphic.circles.length, 14, 'one reused GPU batch represents all Canvas motes');
+  assert.equal(moteGraphic.circles.length, 28, 'one reused GPU batch represents all Canvas motes');
   assert.deepEqual(
     moteGraphic.circles[0],
     [daylight[0].x * 1.5, daylight[0].y * 1.5, daylight[0].r * 1.5],
@@ -645,7 +645,8 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   );
   assert.equal(moteGraphic.fillStyle.color, 0xeadf9e, 'Vale daylight palette preserved');
   assert.equal(moteGraphic.fillStyle.alpha, 0.18, 'Canvas daylight opacity preserved');
-  assert.equal(scene.metrics().atmosphereMotes, 14);
+  assert.equal(scene.metrics().atmosphereMotes, 28);
+  assert.throws(()=>scene.syncMotes([...daylight,daylight[0]]),/Bounded Canvas/);
   assert.equal(
     effects.children.at(-1).fillStyle.options.type,
     'radial',
@@ -679,12 +680,12 @@ test('Canvas atmosphere mote contract preserves regional counts, deterministic m
   assert.deepEqual(first, same, 'no randomized particle emitter or game state mutation');
   const moved = Visuals.atmosphereMotes({ ...options, time: 12 });
   assert.notEqual(moved[0].x, first[0].x, 'Canvas drift animates without player movement');
-  assert.equal(Visuals.atmosphereMotes({ ...options, region: 3 }).length, 18);
+  assert.equal(Visuals.atmosphereMotes({ ...options, region: 3 }).length, 28);
   assert.deepEqual(Visuals.atmosphereMotes({ ...options, region: 4 }), [],
-    'outdoor Crown uses localized ash in the shared terrain-motion layer');
-  assert.equal(Visuals.atmosphereMotes({ ...options, region: 4, dungeon: true }).length, 8);
-  assert.equal(Visuals.atmosphereMotes({ ...options, dungeon: true }).length, 8);
-  assert.equal(Visuals.atmosphereMotes({ ...options, room: true }).length, 8);
+    'ordinary plants and torches do not produce Crown industrial heat');
+  assert.equal(Visuals.atmosphereMotes({ ...options, region: 4, dungeon: true }).length, 16);
+  assert.equal(Visuals.atmosphereMotes({ ...options, dungeon: true }).length, 16);
+  assert.equal(Visuals.atmosphereMotes({ ...options, room: true }).length, 16);
   assert.deepEqual(Visuals.atmosphereMotes({ ...options, optimized: true }), []);
   const march = Visuals.atmosphereMotes({ ...options, region: 1 });
   assert.equal(march[0].r, 1, 'daytime insects stay small');

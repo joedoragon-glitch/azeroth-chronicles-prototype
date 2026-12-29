@@ -5,7 +5,7 @@
 - Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
 - Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.
 - Colossus Mine (#1077, #1078) keeps receiving grit and Dara’s forge heat separate from Garun’s collection. Use the shared rider scenery for intermittent straw and settling dust in Crag’s wing and the timber passage. Keep bunks and the ramp free of a blanket effect. The connected Treasury remains a separate zone.
-- Use the live layout containment function first, then the authored rectangle union or square footprint. When a room exceeds eight active sources, prefer nearby scenery by projected anchor with stable identity as the tie breaker. The main entrance alone does not exercise the dispatch wing.
+- Use the live layout containment function first, then the authored rectangle union or square footprint. When a room exceeds 16 active sources, prefer nearby scenery by projected anchor with stable identity as the tie breaker. The main entrance alone does not exercise the dispatch wing.
 
 ## 28 December 2026 · World-space atmosphere · #708
 
@@ -17,9 +17,9 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 | Flooded Marches | Small insects pulse at dusk among wet plants, with no Wraith-sized glow. Damp nets, drying racks and water in the Archive, Treasury and Watchhouse support occasional drops. |
 | Ironroot | Flecks follow the canopy wind. Settling grit follows the ore trade at carts and sorting areas, including the Mine. Occupied homes and the Keep stay quiet around their hearths. |
 | Ashen Frontier | Pale seeds tumble through regrowth on an old battlefield. Preserve the contrast between recovering countryside, an occupied shrine and the wind at Veyrith’s unfinished air project. |
-| Dark Crown | The working capital stays clear. Warm air rises at Foundry flues. The live geothermal intakes and communal roost define shimmer and occasional ash. At the Citadel, brief draughts at muster and heat at the forge leave command rooms quiet. |
+| Dark Crown | The working capital stays clear. Warm air rises from the Foundry yard and thermal flues, forges, glass and ceramic kilns, braziers, cookfires and field kitchens. Leave houses and cold ash patches clear. The live geothermal intakes and communal roost define shimmer and occasional ash. At the Citadel, brief draughts at muster and heat at the forge leave command rooms quiet. |
 
-**Map maintenance.** Canvas and Pixi project the same current props. Keep stable IDs when moving them. The structure or natural material selects motion, the ID varies its phase. New material names need review in `atmosphereMotes`. Keep the communal roost stronghold tag. Reuse the authored floor union or the current square footprint for side rooms. If future floors use a new shape, update the containment check alongside the drawing path. The selected counts are ceilings of 14, 14, 14, 18 and 4 from Greenwood through Crown, and 8 indoors. The Crown allowance is for local flues only. Empty views may have zero. Terrain and lava strokes have their own limits. No emitter state is saved.
+**Map maintenance.** Canvas and Pixi project the same current props. Keep stable IDs when moving them. The structure or natural material selects motion, the ID varies its phase. New material names need review in `atmosphereMotes`. Keep the communal roost stronghold tag. Reuse the authored floor union or the current square footprint for side rooms. If future floors use a new shape, update the containment check alongside the drawing path. All five regions allow up to 28 outdoor particles per view. Dungeons, side sites and treasuries allow 16. When crowded, prefer nearby scenery using fixed projected anchors and stable IDs. Outdoor distance accounts for viewport proportions. Keep the whole mote and its halo inside the field boundary. Empty views may have zero. Terrain and lava strokes have their own limits. No emitter state is saved.
 
 **Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
 
@@ -60,7 +60,7 @@ Both renderers use `outdoorNight` for regional moonlight and `outdoorGlows` for 
 - Multiply the outdoor scene by `#a6b0dc` before the vertical gradient from `#273462` to `#131c3e` at 49% opacity. Fade the edge vignette out as darkness rises.
 - Keep the hero glow at radius 122 with 0.13 opacity. The shared `greenwoodGlows` function defines both renderers’ light positions, falloff profile and source hierarchy. Warm pools use `#ffb151`, 1.18 times the base radius and 1.45 times the source opacity.
 - Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Only street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
-- Up to 14 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. All transitions use the existing darkness signal.
+- Up to 28 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. All transitions use the existing darkness signal.
 
 ### Review and release
 
