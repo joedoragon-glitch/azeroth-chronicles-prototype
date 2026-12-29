@@ -346,3 +346,26 @@ console.log('PASS rider dispatch lamps, both gate projections and unlit quarters
   }
 }
 console.log('PASS Marches glow sizing and Citadel hearth alignment across zoom levels');
+
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  assert(game.enter('crown'));
+  const before = JSON.stringify(game.snapshot());
+  const canopies = game.zone().props.filter(p=>p.structure==='market');
+  const stalls = game.zone().npcs.filter(p=>['supplier','recruiter','quests'].includes(p.kind));
+  assert.equal(canopies.length,2);
+  assert.equal(stalls.length,3);
+  for (const p of [...canopies,...stalls]) {
+    const fixtures = region=>Visuals.lightingFixtures(p,{x:300,y:200},1.75,region);
+    if (p.structure==='market') assert.equal(fixtures(1).length,0);
+    const lamps = fixtures(4);
+    assert.deepEqual(lamps.map(l=>[l.role,l.x,l.y]),p.structure==='market'
+      ? [['market',349,175.5]] : [['market',350.75,167.975]]);
+    const night = Visuals.outdoorGlows(lamps,null,1,0,4);
+    assert(night.some(c=>c.y>lamps[0].y && c.radius===53));
+    assert.deepEqual(Core.lampGlowCommands(lamps,4,{}),night);
+    assert(Visuals.outdoorGlows(lamps,null,0,0,4).every(c=>c.alpha===0));
+  }
+  assert.equal(JSON.stringify(game.snapshot()),before);
+}
+console.log('PASS Crown market canopy lamps and service stalls');

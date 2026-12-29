@@ -173,28 +173,48 @@ const capital=campaign.zone(), beforeHeat=JSON.stringify(campaign.snapshot());
 const heatView=(props,time=2)=>V.atmosphereMotes({zone:{id:'crown',props},region:4,
   width:960,height:540,screen:p=>({x:p.x-100,y:p.y-200}),time});
 for(const structure of ['crown-foundry-yard-flue','thermal-flue','forge','crown-glass-kiln',
-  'crown-ceramic-kiln','dark-brazier','warm-brazier','cookfire','field-kitchen']){
+  'crown-ceramic-kiln','dark-brazier','warm-brazier','cookfire','field-kitchen','geothermal-heat-intake']){
   const source=capital.props.find(p=>p.structure===structure);
   assert(source,structure);
   const prop={...source,x:580,y:470};
-  let seen=false;
-  for(let i=0;i<20;i++){
-    const [trace]=heatView([prop],i/4);
-    if(!trace)continue;
-    seen=true;
-    assert.equal(trace.halo,0);
-    assert(Math.abs(trace.x-(structure==='crown-foundry-yard-flue'?473:480))<=4);
-    if(structure==='thermal-flue')assert(trace.y<270-42);
-    const [moved]=heatView([{...prop,x:prop.x+90}],i/4);
-    assert(Math.abs(moved.x-trace.x-90)<1e-8);
+  const types=new Set();
+  let quiet=false;
+  for(let i=0;i<40;i++){
+    const traces=heatView([prop],i/4);
+    if(!traces.length)quiet=true;
+    const moved=heatView([{...prop,x:prop.x+90}],i/4);
+    traces.forEach((m,j)=>{
+      types.add(m.kind);
+      assert(m.halo>=0 && m.halo<=1 && m.alpha>=0 && m.alpha<=1);
+      assert(Math.abs(m.x-480)<55 && m.y<270);
+      assert(Math.abs(moved[j].x-m.x-90)<1e-8);
+      if(structure==='thermal-flue')assert(m.y<=270-28);
+    });
   }
-  assert(seen,structure);
+  if(structure==='geothermal-heat-intake')assert(quiet && types.has('vapor'));
+  else if(structure.endsWith('flue'))assert.deepEqual([...types],['vapor']);
+  else assert(types.has('ember'),structure);
+  if(structure.endsWith('kiln')||structure==='forge')
+    assert(types.has('vapor') && types.has('shimmer'));
 }
 assert.equal(heatView(Array.from({length:50},(_,i)=>({structure:'forge',id:'hot-'+i,x:410+i*6,y:470}))).length,28);
-assert.deepEqual(heatView(['ash-patch','crown-ash-house','roost','geothermal-heat-intake','heat-distribution-post']
+assert.deepEqual(heatView(['ash-patch','crown-ash-house','roost','heat-distribution-post']
   .map(structure=>({structure,x:580,y:470}))),[]);
 assert.equal(JSON.stringify(campaign.snapshot()),beforeHeat);
-console.log('PASS nearby outdoor sources, nine Crown heat types, clear streets and separate terrain effects');
+// Isolate terrain so no props can hide a missing channel or fill a bridge.
+for(const channel of [Rules.barriers[4],...Rules.terrain[4].filter(p=>p.kind==='lava')]){
+  const [l,r,t,b]=channel.bounds||[channel.x1,channel.x2,channel.y1,channel.y2];
+  const screen=p=>({x:p.x-(l+r)/2+160,y:p.y-t+100});
+  for(const time of [0,1,5,13]){
+    const opts={zone:{id:'crown',props:[]},region:4,size:3800,width:320,height:b-t+200,time,screen};
+    const list=V.atmosphereMotes(opts);
+    assert(list.length<=28 && list.some(m=>m.kind==='ember'));
+    for(const m of list)for(const [a,z] of channel.gaps)
+      assert(m.y+t-100<a-8 || m.y+t-100>z+8);
+    assert.deepEqual(V.atmosphereMotes({...opts,optimized:true}),[]);
+  }
+}
+console.log('PASS Crown embers, vapor, pressure pauses, all three channels and bridge clearance');
 
 // Place the same anchored pollen just inside the field, with only its halo
 // extending into the void. A larger map should admit it again.
