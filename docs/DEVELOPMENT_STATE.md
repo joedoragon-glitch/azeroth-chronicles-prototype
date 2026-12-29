@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
-**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) on dev.408. Candidate pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles (28 outdoors, 16 indoors), Dark Crown heat and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) on dev.408. Candidate pending publication.
 
 **dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 
@@ -123,7 +123,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.409** | World-relative atmosphere and Watchhouse Pixi correction. |
+| Source | **dev.409** | Scenery-based atmosphere (28 outdoors and 16 indoors), local Crown heat and Watchhouse Pixi correction. |
 | Previous combat changes | **dev.408** | Shared direct damage for 41 named moves and four fallbacks. Enemies and charging allies keep their basic attack timing. Tactical maneuvers retain the two-second minimum. |
 | Build/cache version | **`0.9.1+snapshot.dev.409`** | Candidate. No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |

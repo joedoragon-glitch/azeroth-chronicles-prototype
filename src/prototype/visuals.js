@@ -31430,6 +31430,10 @@ function havenBanks(ctx,screen,poly,line,visible){
   const highWind = new Set(['royal-launch-platform','royal-flight-standard','citadel-muster']);
   const heat = new Set(['crown-foundry-yard-flue','crown-foundry-furnace','silver-refining-hearth',
     'forge','ember-pit','citadel-forge-bay','crown-glass-kiln']);
+  // Only working heat sources. Intake shimmer, lava and roost gusts have
+  // their own terrain painters. Neither houses nor ash patches vent smoke.
+  const crownHeat = new Set(['crown-foundry-yard-flue','thermal-flue','forge',
+    'crown-glass-kiln','crown-ceramic-kiln','warm-brazier','dark-brazier','cookfire','field-kitchen']);
   const indoorLights = new Set(['torch','warm-brazier','grave-lamp','estate-hearth',
     'hurricane-lantern','ridge-hearth','cellar-hearth','cookfire','worker-tool-stand','reclamation-bench']);
 
@@ -31448,7 +31452,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   } = {}) {
     const indoor = dungeon || room;
     if (optimized || !zone || !screen) return [];
-    const limit = indoor ? 8 : region === 4 ? 4 : region === 3 ? 18 : 14;
+    const limit = indoor ? 16 : 28;
     const fade = Math.max(0, Math.min(1, darkness));
     const day = ['#eadf9e','#b8d8ca','#dedcc7',indoor ? '#b98569' : '#d5c39d',indoor ? '#aa8ec0' : '#edd6af'][region];
     const night = [indoor ? '#c5cbda' : '#ddd8bb','#ceeec3','#ebede0',
@@ -31463,7 +31467,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
     for (const p of atmosphereScenery(zone)) {
       const k = p.structure;
-      const hot = heat.has(k) && (indoor || region === 2 || k === 'crown-foundry-yard-flue');
+      const hot = !indoor && region === 4 ? crownHeat.has(k) : (indoor || region === 2) && heat.has(k);
       const ore = region === 2 && oreWork.has(k);
       const damp = indoor && region === 1 && wetWork.has(k);
       const draft = indoor && highWind.has(k);
@@ -31497,7 +31501,11 @@ function havenBanks(ctx,screen,poly,line,visible){
         const flue = k === 'crown-foundry-yard-flue';
         // Veyra's forge has a hearth on the left and a cold bench on the right.
         dx = (flue ? -7 : k === 'citadel-forge-bay' ? -20 : 0) + 4*Math.sin(2*t);
-        dy = (flue ? -47 : -24) - 30*lift;
+        // The tallest thermal outlet is the center pipe. Open fires sit
+        // lower than the kiln, and the field kitchen has a suspended pot.
+        const outlet = flue ? -47 : k === 'thermal-flue' ? -42 :
+          k === 'cookfire' ? -12 : k.endsWith('-brazier') ? -18 : -24;
+        dy = outlet - 30*lift;
         r = .8*Math.sin(Math.PI*lift);
         if (r < .12) continue;
         stretch = 5;
@@ -31551,10 +31559,12 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
       // Invert only the local displacement. Camera translation and zoom cancel.
       // The inset includes the entire ellipse, even on a diagonal floor edge.
-      if (indoor) {
+      if (indoor || size > 0) {
         const wx = p.x + (dx/.76 + dy/.27)/2;
         const wy = p.y + (dy/.27 - dx/.76)/2;
-        const pad = Math.hypot(r*stretch/.76,r/.27)/2 + 1;
+        // Include the soft six-pixel halo at the edge of a field.
+        const pad = halo ? Math.hypot(6/.76,6/.27)/2 + 1 :
+          Math.hypot(r*stretch/.76,r/.27)/2 + 1;
         // The Lookout's bounding rectangle includes the void. Use its
         // native contour and keep air on the source side of the cliff lip.
         if (layout?.contains) {
@@ -31567,19 +31577,15 @@ function havenBanks(ctx,screen,poly,line,visible){
       const x = ax + dx, y = ay + dy;
       if (x < -8 || x > width+8 || y < -8 || y > height+8) continue;
       const mote = { x,y,r,stretch,rgb,alpha,halo,haloRgb };
-      if (indoor) {
-        // Rank the fixed scenery anchor, never the animated position. A distant
-        // room listed first must not exhaust the budget for a nearby support.
-        const distance = (ax-width/2)**2 + (ay-height/2)**2;
-        out.push({distance,id,mote});
-      } else {
-        out.push(mote);
-        if (out.length === limit) break;
-      }
+      // Use the fixed anchor so motion cannot change a source's priority.
+      // Outdoors allow for the wide viewport so both riverbanks stay active.
+      const dxCenter = ax-width/2, dyCenter = ay-height/2;
+      const distance = indoor ? dxCenter**2 + dyCenter**2 :
+        (dxCenter / width)**2 + (dyCenter / height)**2;
+      out.push({distance,id,mote});
     }
-    if (indoor) return out.sort((a,b)=>a.distance-b.distance || a.id.localeCompare(b.id))
+    return out.sort((a,b)=>a.distance-b.distance || a.id.localeCompare(b.id))
       .slice(0,limit).map(entry=>entry.mote);
-    return out;
   }
 
   function drawLightFixtures(ctx, renderedLights) {
