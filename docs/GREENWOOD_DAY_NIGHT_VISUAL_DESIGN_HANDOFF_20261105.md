@@ -1,8 +1,8 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
-## Greenwood visual follow-up · dev.412 candidate · #708
+## Greenwood visual follow-up · dev.412 published · #708
 
-The approved scope covers implementation. Merge and publication remain pending. The [development record](DEVELOPMENT_STATE.md) tracks the live build. Preserve the audio work in its own branches.
+Joel accepted the stationary waterwheel and light spray for v0.9.2. Defer further mill polish. #1097 merged and shipped at 3fc63e1b. #1098 tracks twilight audio and the Cellars mix separately. The [development record](DEVELOPMENT_STATE.md) tracks the live build. Preserve the audio work in its own branches.
 
 - Keep the existing sky, river and pond. Daytime gusts lift clusters of pollen. Different plants quiet down at different points in twilight. Fireflies blink independently in sheltered growth and rest between flashes. Open wildflowers go quiet. Spray stays at the wheel and sluice.
 - The Forest Crypt is becoming a winter residence. The finished left wing has a masonry chimney. The eastern framing stays open. Move the smoke with the current entrance NPC and use the same flue coordinates as the roof painter.
