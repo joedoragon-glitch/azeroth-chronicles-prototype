@@ -2852,6 +2852,8 @@
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
+        const crag = a.captainSkill && a.captainProfile === 'supply-highlands';
+        let marginHits = 0;
         const control = this.hostileControlPlan(e, a, a.index),
           party = this.combatTargets(control),
           patches = this.attackPatches(a),
@@ -2925,6 +2927,25 @@
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (landed && crag && u.hp > 0 && u.hpTarget !== 0) {
+              if (a.witherSeconds) {
+                // The area loop visits each victim once, even on multi-patch casts.
+                marginHits++;
+                this.applyWither(u, this.worldSecondary(a.criticalExecution, a.witherSeconds,
+                  'witherDuration') * this.ordinaryStatusResidual(u), a.antiHeal);
+              } else if (a.dizzySeconds) {
+                // Bad Deal specifies total duration. Do not add the global bonus twice.
+                this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, a.dizzySeconds)
+                  - R.cooldownBalance.slowDurationBonusSeconds);
+                // Takeover can end exactly on its target. Use the warned bearing at zero distance.
+                const origin = dist(e, u) < 1e-6
+                  ? {x:e.x - Math.cos(a.angle), y:e.y - Math.sin(a.angle)} : e;
+                this.ordinaryKnockback(e, u, this.worldSecondary(a.criticalExecution, a.push, 'pushDistance'),
+                  false, { terrainImpact: true, pushFrom: origin });
+                if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                    this.s.challenge.pending || this.s.challenge.gameOver) return;
+              }
+            }
             if (landed && u.hp > 0 && a.captainProfile === 'vale-mason') {
               if (a.knockback) this.ordinaryKnockback(e, u, a.knockback, false, { terrainImpact: true });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
@@ -3012,6 +3033,8 @@
             if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
+        if (marginHits) this.grantCragWard(e, 'margin', marginHits,
+          this.worldSecondary(a.criticalExecution, a.wardSeconds, 'wardDuration'));
         // The strike and construction are independent. Check occupancy at release.
         if (a.captainProfile === 'vale-mason' && a.index === 0 && a.arenaLines?.length &&
             !e.returning && !e.neutral && e.hp > 0 && !this.peace) {
@@ -3077,6 +3100,15 @@
               if (lineContact.blocked) {
                 this.stopLineCharge(e, before, u, R.combatGeometry.chargeHalfWidth);
                 break;
+              }
+              if (landed && a.captainProfile === 'supply-highlands' && a.weakenSeconds) {
+                this.applyWeaken(u, 1, this.worldSecondary(a.criticalExecution, a.weakenSeconds,
+                  'weakenDuration') * this.ordinaryStatusResidual(u));
+                if (!a.takeoverPaid) {
+                  a.takeoverPaid = true;
+                  this.grantCragHaste(e, this.worldSecondary(a.criticalExecution, a.hasteSeconds,
+                    'hasteDuration'));
+                }
               }
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 this.ordinaryKnockback(e, u, this.worldBossEffect(a, 85, 'pushDistance'), false,

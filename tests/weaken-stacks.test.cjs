@@ -3,8 +3,8 @@
 const assert = require('node:assert/strict');
 const R = require('../src/prototype/rules.js');
 class Fixture {
-  skillFormRank() { return 1; }
-  enemyLeaderAuraBonuses() { return { powerPercent: 0 }; }
+  skillFormRank(slot) { return this.hero.skills[slot - 1] || 1; }
+  enemyLeaderAuraBonuses() { return {powerPercent:0}; }
   enemyAttackDamage(e) { return e.damage; }
 }
 require('../src/prototype/combat.js').install(Fixture, { R });

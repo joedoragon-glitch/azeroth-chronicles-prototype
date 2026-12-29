@@ -1,5 +1,55 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
+In the [dev.404 terrain candidate](COMBAT_CONDITIONS_V09.md#terrain-impact), Bad Deal adds one basic attack per 50 units of travel blocked by solid terrain. The dev.403 results below predate that rule.
+
+## Hostile Liquidation review · dev.403 candidate
+
+**Hold for Joel.** Compare against published dev.402 (`c38678e2`). This candidate keeps Crag at 1,650 base HP, 37 armor, the live 2.50s shared special cooldown and the existing 55% phase acceleration. No extra defense on Bad Deal, no change to Disgorgement. The separate cooldown draft #1082 is excluded.
+
+- Hostile Takeover keeps its 125% charge and line blocking. One stack of Weaken per landed target lasts 4s. First contact grants Crag 25% movement Haste for 3s.
+- Margin Call keeps five circles but moves from 115% to 100%. Wither suppresses healing by 30% for 5s. Each distinct surviving target hit earns 3% max HP absorption up to 15% for 6s. New successful casts replace that layer.
+- Bad Deal keeps 85% and the full circle. Dizzy lasts 3s before resistance. Terrain limits the 100-unit push. A shared position after a charge uses the attack bearing.
+- At 55% HP, Emergency Liquidation counts living Treasury guards once, including existing reinforcement waves and previously recalled guards. Exclude pending deaths, surrendered units and summons. Each grants 3% max HP absorption, up to 15% for 10s. Compulsory Overtime engages that cohort with 6s of movement Haste and a golden pulse. No new spawn. Later returns grant nothing and inherit no Haste.
+- The two ward sources are independent. At most 30% can overlap. Spend the earlier expiry first. Piercing bypasses absorption. The two timers and Haste are encounter-only. World critical levels 1–3 use the original single damage decision plus existing duration and distance curves. Neither ward cap increases. The phase itself cannot crit.
+
+### Paired engine fights
+
+Values are hero wins / hero deaths / unfinished at 60 seconds. All four classes and both modes. Reported arrival at the phase counts any tick with the phase flag active. These are scripted fights, without immunity or altered HP. An earned campaign, human dodging and device play remain untested.
+
+| Setup | Mode | dev.402 | Candidate | Phase reached before → after |
+| --- | --- | --- | --- | --- |
+| Isolated Crag | Normal | 7 / 41 / 0 | 2 / 46 / 0 | 24 → 18 |
+| Isolated Crag | Nightmare | 0 / 48 / 0 | 1 / 47 / 0 | 26 → 17 |
+| Full household, stationary | Normal | 0 / 24 / 0 | 0 / 24 / 0 | 0 → 0 |
+| Full household, stationary | Nightmare | 0 / 24 / 0 | 0 / 24 / 0 | 0 → 0 |
+| Full household, moving | Normal | 0 / 24 / 0 | 0 / 24 / 0 | 0 → 0 |
+| Full household, moving | Nightmare | 0 / 24 / 0 | 0 / 24 / 0 | 0 → 0 |
+| Six companions, rotating skills | Normal | 1 / 13 / 2 | 0 / 16 / 0 | 8 → 3 |
+| Six companions, rotating skills | Nightmare | 0 / 12 / 4 | 0 / 16 / 0 | 10 → 6 |
+
+The first three setups use level 8, tier 2 gear, three companions (Rogue four) and repeated slot 1 attempts. Isolation uses 30 crowns and suppresses the original guards and roster repair. Household runs carry 500 crowns. Mobile inputs strafe during warnings and close or retreat toward class range. The final setup stages ranks, talents and six allies, rotating slots 1–5. Every setup focuses Crag at close range. Clearing archers first, consumables and manual defensive play could substantially change these results. Guarded losses predate this change.
+
+**Bad Deal accounts for the clearest difference.** In the same 12 isolated Normal Paladin seeds, restoring just Takeover or just Margin Call left wins at 2. Restoring just Bad Deal reproduced the original 7 wins on the same seeds. Removing only its push gave 3 wins, removing only Dizzy gave 6, shortening Dizzy to 1.5s gave 5. These diagnostic overrides are absent from the game. Recommend reviewing 1.5s first. Applying the gameplay edits separately to #1082 at `9acb523d` yielded zero player wins in 96 isolated fights. Do not combine without review.
+
+### Reproduction
+
+Run the candidate script against each checkout. Pair on mode, class, seed and setup. Each line records the outcome, time, phase and special starts. The script uses separate Node processes for diagnostic overrides.
+
+```sh
+for root in ../dev402 .; do
+  node scripts/crag-comparison.cjs "$root" isolated 12
+  node scripts/crag-comparison.cjs "$root" household 6
+  node scripts/crag-comparison.cjs "$root" mobile 6
+  node scripts/crag-comparison.cjs "$root" trained 4
+done
+for setting in 0 1 2 no-dizzy no-push short; do
+  node scripts/crag-comparison.cjs . isolated 12 "$setting" ../dev402
+done
+node tests/crag-liquidation.test.cjs
+```
+
+The isolated captain critical tests now read rolling target HP and use traversable charge terrain. The Weaken fixture supplies the current damage and rank dependencies and checks the current bilingual label. All four outdated test failures were reproduced on dev.402 before maintenance.
+
 **dev.401 · Disgorgement.** When Crag engages, add 1 attack damage per full 50 crowns carried, without a ceiling or deduction. Count neither seized funds nor later changes in the wallet. Apply after encounter scaling and before aura, Weaken, skill coefficients and target mitigation. The bonus belongs to Crag alone. Healing and summons retain their existing scaling. Disengagement, departure and restore end the encounter. Sample again on the next engagement, including rematches. See `tests/crag-disgorgement.test.cjs`.
 
 **dev.400.** The rider quarters connect to the [Mine and surface shortcuts](IRONROOT_HIGHLANDS_LAYOUT.md#colossus-mine). Crag controls the loaned cavalry and field response. His first defeat ends both even when his own household returns. Ridge retains the accounts and Garun retains the Ogre watch. The original layout below describes the earlier Treasury.

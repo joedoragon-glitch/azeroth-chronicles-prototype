@@ -1692,6 +1692,8 @@
         if (source === 'hero' && this.hero.class === 'rogue' && !options?.automaticBasic)
           amount *= 1 + (this.rogueSongBoon(this.hero, 'finale')?.specialDamage || 0);
         if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + this.fractureState(e).fraction;
+        if (!piercing && amount > 0 && e.captainProfile === 'supply-highlands')
+          amount = this.absorbCragWard(e, amount);
         const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         // Resolve the Rogue's primary Charm after native hit/mitigation
         // gates but before HP loss, damage accounting and kill rewards.
