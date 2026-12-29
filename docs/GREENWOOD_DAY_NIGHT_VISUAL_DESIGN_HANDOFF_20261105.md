@@ -1,8 +1,17 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
-## Environment integration · 29 December 2026
+## Greenwood visual follow-up · dev.412 candidate · #708
 
-#708 tracks scenery-based atmosphere. #486 retains physical Pixi parity and long-session checks. The owner authorized both PRs as one player update. #1075 supplies particles and the Watchhouse fix, followed by #1076 for lighting. Preserve the dev.409 entrance changes and dev.410 Greenwood audio. Use the development record for publication status.
+The approved scope covers implementation. Merge and publication remain pending. The [development record](DEVELOPMENT_STATE.md) tracks the live build. Preserve the audio work in its own branches.
+
+- Keep the existing sky, river and pond. Daytime gusts lift clusters of pollen. Different plants quiet down at different points in twilight. Fireflies blink independently in sheltered growth and rest between flashes. Open wildflowers go quiet. Spray stays at the wheel and sluice.
+- The Forest Crypt is becoming a winter residence. The finished left wing has a masonry chimney. The eastern framing stays open. Move the smoke with the current entrance NPC and use the same flue coordinates as the roof painter.
+- In the Crypt, keep the mantel candles separate from the open fire. Let dust settle around tools and supplies. Cooking steam belongs to the hanging pot in Old Orchard Cellars. In Scornfang’s Treasury, follow the rendered ledger and its coins. Keep the papers still and the desk unlit.
+- The three interiors keep gentle local light by day. Preserve the existing night grade, hero and carried lanterns. Optimization Mode retains light and suppresses motes. The limits remain 28 outdoors, 16 indoors and 36 light sources. Both renderers share the projected effects. Physical device and player acceptance remain open.
+
+## Published environment integration · dev.411 · 29 December 2026
+
+#708 tracks scenery-based atmosphere. #486 retains physical Pixi parity and long-session checks. These two PRs shipped together. #1075 supplies particles and the Watchhouse fix, followed by #1076 for lighting. Preserve the dev.409 entrance changes and dev.410 Greenwood audio. Use the development record for publication status.
 
 Follow the live entrance NPC, including saved layouts that retain an older site. The Foundry’s four painted flues share their coordinates with the exhaust and draw from the same 28 outdoor slots. Keep the court, freight road and nearby lava crossings clear. Run the entrance relocation tests in Normal and Nightmare with the dev.408 save fixture. Check the Watchhouse exit in both directions.
 
@@ -21,7 +30,7 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 
 | Place | Motion and reason |
 | --- | --- |
-| Greenwood | Pollen turns above planted and wild foliage. Preserve the warm ivory night palette. The Crypt is a winter estate under construction, with reclamation work and household hearths in related sites. |
+| Greenwood | Daytime pollen gives way to sparse yellow-green fireflies. The Crypt is a winter estate under construction, with reclamation work and household hearths in related sites. |
 | Flooded Marches | Small insects pulse at dusk among wet plants, with no Wraith-sized glow. Damp nets, drying racks and water in the Archive, Treasury and Watchhouse support occasional drops. |
 | Ironroot | Flecks follow the canopy wind. Settling grit follows the ore trade at carts and sorting areas, including the Mine. Occupied homes and the Keep stay quiet around their hearths. |
 | Ashen Frontier | Pale seeds tumble through regrowth on an old battlefield. Preserve the contrast between recovering countryside, an occupied shrine and the wind at Veyrith’s unfinished air project. |
@@ -78,7 +87,7 @@ Both renderers use `outdoorNight` for regional moonlight and `outdoorGlows` for 
 - Multiply the outdoor scene by `#a6b0dc` before the vertical gradient from `#273462` to `#131c3e` at 49% opacity. Fade the edge vignette out as darkness rises.
 - Keep the hero glow at radius 122 with 0.13 opacity. The shared `greenwoodGlows` function defines both renderers’ light positions, falloff profile and source hierarchy. Warm pools use `#ffb151`, 1.18 times the base radius and 1.45 times the source opacity.
 - Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Greenwood street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
-- Up to 28 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. Dusk and dawn follow the existing darkness signal.
+- Pollen and fireflies share the 28 outdoor slots with mill spray and chimney wisps. Optimization Mode still omits decorative particles. Dusk and dawn follow the existing darkness signal.
 
 ### Review and release
 
