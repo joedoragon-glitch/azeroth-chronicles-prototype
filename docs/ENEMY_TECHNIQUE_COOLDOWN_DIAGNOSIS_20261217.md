@@ -1,5 +1,7 @@
 # Enemy technique cooldown diagnosis — 17 December 2026
 
+**28 December · dev.402.** All six captains use Lifebuilder’s 2.5-second base cooldown between special commitments. Phase modifiers and skill recovery still apply, so actual spacing can vary. Boss timing is unchanged. The counts and timings below describe the earlier build.
+
 **Historical diagnosis.** [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. [Part Two](HERO_SKILLS_PART_TWO_20261219.md) supersedes the nearest-only Spell Interrupt fallback. Preserve eligible explicit selection and use the threat-based fallback. Recheck per-skill boss cooldown work in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982) before applying any trial below.
 
 ## Original December trial

@@ -6649,7 +6649,7 @@
       enduranceHp: 390,
       visualScale: 1.16,
       specialRange: 672,
-      specialCooldown: 3.25,
+      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Corrective Action', kind: 'scramble' },
       attacks: [
         {
@@ -6719,7 +6719,7 @@
       enduranceHp: 680,
       visualScale: 1.18,
       specialRange: 588,
-      specialCooldown: 3.35,
+      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Elastic Rebound', kind: 'molt' },
       attacks: [
         {
@@ -6770,7 +6770,7 @@
       enduranceHp: 1650,
       visualScale: 1.2,
       specialRange: 642,
-      specialCooldown: 3.25,
+      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
       attacks: [
         {
@@ -6818,7 +6818,7 @@
       enduranceHp: 5000,
       visualScale: 1.19,
       specialRange: 654,
-      specialCooldown: 3.25,
+      specialCooldown: 2.5,
       phase: { threshold: 0.45, name: 'Ash Carapace', kind: 'carapace' },
       summon: {
         name: 'Brood Call',
@@ -6959,7 +6959,7 @@
       enduranceHp: 3000,
       visualScale: 1.18,
       specialRange: 654,
-      specialCooldown: 3.25,
+      specialCooldown: 2.5,
       patrolSpeed: 82,
       inspectionPause: 2.4,
       patrol: [
