@@ -6771,10 +6771,15 @@
       visualScale: 1.2,
       specialRange: 642,
       specialCooldown: 2.5,
-      phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
+      phase: {
+        threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl',
+        overtimeSeconds: 6, wardSeconds: 10,
+      },
+      wardPerUnit: 0.03, wardCap: 0.15, hasteMovement: 1.25,
       attacks: [
         {
           name: 'Hostile Takeover',
+          weakenSeconds: 4, hasteSeconds: 3,
           kind: 'line',
           warning: 0.95,
           recovery: 1.25,
@@ -6788,11 +6793,13 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.05,
-          coefficient: 1.15,
+          coefficient: 1,
+          witherSeconds: 5, antiHeal: 0.30, wardSeconds: 6,
           radius: 118.68,
         },
         {
           name: 'Bad Deal',
+          dizzySeconds: 3, push: 100,
           angleDegrees: 360,
           kind: 'cone',
           warning: 0.8,

@@ -3,6 +3,12 @@
   'use strict';
   // Archive prose belongs to the Keeper; shared encounter briefs are not dialogue.
   // Keeper history: verbatim EN manuscript passages; ES is paired in Narration.approved.
+  const cragTechniques = [
+    ["Hostile Takeover charges for 125% damage. A hit applies Weaken for 4s and gives Crag 25% movement Haste for 3s. Block the charge to stop him.", "Adquisición hostil carga e inflige un 125% de daño. Si acierta, aplica Debilitar durante 4s y otorga a Crag un 25% de Celeridad durante 3s. Bloquea la carga para detenerlo."],
+    ["Margin Call marks 5 circles for 100% damage. Wither cuts healing by 30% for 5s. Each target hit shields Crag for 3% of his maximum HP, up to 15% for 6s.", "Llamada de margen marca 5 círculos e inflige un 100% de daño. Marchitamiento reduce la curación un 30% durante 5s. Por cada objetivo alcanzado, Crag obtiene un escudo del 3% de sus PV máximos, hasta un 15% durante 6s."],
+    ["Bad Deal hits all around Crag for 85% damage, inflicts Dizzy for 3s and pushes you back up to 100 units.", "Mal negocio inflige un 85% de daño a todos a su alrededor, provoca Mareo durante 3s y te empuja hasta 100 unidades."],
+    ["At 55% HP, Hostile Liquidation speeds Crag up. Emergency Liquidation grants a separate 10s shield worth 3% of his maximum HP per surviving guard, up to 15%. Compulsory Overtime sends those guards into battle with 6s of Haste. Later arrivals grant no extra shielding.", "Al llegar al 55% de PV, Liquidación hostil acelera a Crag. Liquidación de emergencia le da un escudo independiente de 10s que absorbe un 3% de sus PV máximos por guardia vivo, hasta un 15%. Horas extra obligatorias envía a esos guardias al combate con 6s de Celeridad. Los refuerzos posteriores no aumentan el escudo."],
+  ];
   const keeperHistories = {
     thorn:
       "Thornfang trained as a Crown wilderness scout in professional canine handling, recall, scent work and pack welfare. He patrols the approaches to the Dark Lord's winter estate. Mira has accompanied these patrols as a paid instructor, though her service came without the freedom to leave. When a fight breaks off, he leads his pack toward the den. His tracks remain visible along the woodland paths.",
@@ -365,7 +371,8 @@
           pc(p.captains['supply-highlands'].selfReduction) +
           ' with living nearby Treasury guards; guards deal +' +
           pc(p.captains['supply-highlands'].guardDamage) +
-          '. Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
+          '. Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.' +
+          '\n' + cragTechniques.map(pair => pair[0]).join('\n'),
         'frontier-overseer':
           'Escalating Enforcement: ' +
           pc(p.captains['frontier-overseer'].perHitReduction) +
@@ -2140,6 +2147,7 @@
       'Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
       '«Devolución de ganancias ilícitas» otorga a Crag +1 de daño por cada 50 coronas que lleves cuando entre en combate. La bonificación se mantiene durante la pelea. Conservas tus coronas.',
     ],
+    ...cragTechniques,
     ['Hazard Pay: ', 'Pago por Riesgo: '],
     [' base protection plus ', ' de protección básica más '],
     [

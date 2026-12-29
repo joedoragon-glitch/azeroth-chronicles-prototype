@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.402 -->
-**Current code/build version:** `0.9.1+snapshot.dev.402` — [All six captains share a 2.5-second base special cooldown](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.403 -->
+**Current code/build version:** `0.9.1+snapshot.dev.403` — [Crag combat candidate and paired results](HIGHLANDS_TREASURY_DEV138.md). Hold for balance review. The separate #1082 cooldown draft is excluded.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,10 +119,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.402** | Five captain profiles now match Lifebuilder. |
-| Build/cache version | **`0.9.1+snapshot.dev.402`** | No save reset. |
+| Source | **dev.403** | Crag’s three main skills and Hostile Liquidation. No base HP or armor increase. |
+| Build/cache version | **`0.9.1+snapshot.dev.403`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.402** | Checked all six shared cooldowns and compared the remaining captain settings with dev.401. |
+| Focused automation | **dev.403** | 224 paired fights, three critical levels, guard returns, save and scene resets. Review Bad Deal before merging. |
 | Last independently read live build marker | **dev.402** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=31dd318b) returned `31dd318be4c842d29cf970ecfd6b628722c075ed` on 28 December. |
 | GitHub Pages publication | **dev.402** | [Pages run 52422397858](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52422397858) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
