@@ -51,7 +51,7 @@ function resolveBeat(base,candidate,receipt=null){
   const firstA=a.arenaPatches?.[0]||a,firstB=b.arenaPatches?.[0]||b;
   Object.assign(base.g.hero,{x:firstA.x,y:firstA.y});
   Object.assign(candidate.g.hero,{x:firstB.x,y:firstB.y});
-  const oldHp=base.g.hero.hp,newHp=candidate.g.hero.hp;
+  const oldHp=base.g.targetHp(base.g.hero),newHp=candidate.g.targetHp(candidate.g.hero);
   const timer=b.timer,recovery=b.recovery,patches=JSON.stringify(b.arenaPatches);
   const oldProjectiles=base.g.s.projectiles.length,newProjectiles=candidate.g.s.projectiles.length;
   base.g.resolveAttack(base.e);
@@ -60,7 +60,7 @@ function resolveBeat(base,candidate,receipt=null){
   assert.equal(b.recovery,recovery,'native recovery/cooldown');
   assert.equal(JSON.stringify(b.arenaPatches),patches,'same original ground geometry');
   if(receipt)assert.strictEqual(b.criticalExecution,receipt,'original follow-up uses first receipt');
-  const hitA=oldHp-base.g.hero.hp,hitB=newHp-candidate.g.hero.hp;
+  const hitA=oldHp-base.g.targetHp(base.g.hero),hitB=newHp-candidate.g.targetHp(candidate.g.hero);
   assert(hitA>0,'original legal area contacts hero');
   assert(hitB>0,'critical candidate retains contact');
   assert.equal(base.g.s.projectiles.length-oldProjectiles,
@@ -114,7 +114,7 @@ for(const [profile,index,flag] of plans){
       Object.assign(y.g.hero,{x:posB.x,y:posB.y});
       x.g.resolveAttack(x.e);
       y.g.resolveAttack(y.e);
-      near(x.g.hero.hp,y.g.hero.hp,'noncritical native parity');
+      near(x.g.targetHp(x.g.hero),y.g.targetHp(y.g.hero),'noncritical native parity');
       x.e.telegraph=x.g.advanceQueuedAttack(x.e);
       y.e.telegraph=y.g.advanceQueuedAttack(y.e);
       assert(++stages<10);
@@ -129,13 +129,13 @@ for(const [profile,index,flag] of plans){
 }
 {
   const x=scene('frontier-overseer',1),t=attach(x.g,2);
-  x.g.hero.immune=3;const hp=x.g.hero.hp;
+  x.g.hero.immune=3;const hp=x.g.targetHp(x.g.hero);
   while(x.e.telegraph){
     x.g.resolveAttack(x.e);
     x.e.telegraph=x.g.advanceQueuedAttack(x.e);
   }
   assert.equal(t.count(),1,'immune multi-stage warnings never re-roll');
-  assert.equal(x.g.hero.hp,hp,'native immunity remains absolute');
+  assert.equal(x.g.targetHp(x.g.hero),hp,'native immunity remains absolute');
 }
 {
   const x=scene('supply-march',2),t=attach(x.g);

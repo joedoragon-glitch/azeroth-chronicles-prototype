@@ -3473,6 +3473,7 @@
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'mine') add(PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
       if (game.zoneId === 'highlands') add(PrototypeVisuals.caravanScenery || [], 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.
@@ -4240,7 +4241,7 @@
       const nightSources = !(daylight ? daylight.darkness > 0 : nightNow)
         ? []
         : [
-            ...z.props.flatMap((source) => {
+            ...(PrototypeVisuals.atmosphereScenery?.(z) || z.props).flatMap((source) => {
               const prop = PrototypeVisuals.atmosphereProp?.(source, game.zoneId) || source;
               const projected = screen(prop);
               const fixtures = PrototypeVisuals.lightingFixtures?.(prop, projected, 1, game.regionIndex()) || [];

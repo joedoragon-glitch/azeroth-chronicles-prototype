@@ -125,7 +125,7 @@ slabGame.tacticalResolveRogueMove(engineer, {
   radius: 105,
   coefficient: 0.6,
 });
-assert(slabGame.hero.hp < beforeHp, 'lateral slab deals real damage');
+assert((slabGame.hero.hpTarget ?? beforeHp) < beforeHp, 'lateral slab deals real damage');
 assert(slabGame.hero.x > beforeX + 70, 'slab displaces sideways, not radially from the boss');
 console.log('PASS Lateral Load Transfer damages and physically pushes across a warned lane');
 
@@ -141,6 +141,7 @@ soldier.immune = 0;
 const soldierBefore = { hp: soldier.hp, x: soldier.x };
 const heroBefore = laneGame.hero.hp;
 laneGame.hero.y += 200;
+laneGame.rollSkillBlock = () => 0.999; // Exercise unblocked displacement.
 laneGame.tacticalResolveRogueMove(laneBoss, {
   rogueMove: true,
   rogueSignature: false,
@@ -154,8 +155,8 @@ laneGame.tacticalResolveRogueMove(laneBoss, {
   radius: 105,
   coefficient: 0.6,
 });
-assert.equal(laneGame.hero.hp, heroBefore, 'hero who leaves the marked lane is unharmed');
-assert(soldier.hp < soldierBefore.hp, 'remaining companion is still hit by the slab');
+assert.equal(laneGame.hero.hpTarget ?? laneGame.hero.hp, heroBefore, 'hero who leaves the marked lane is unharmed');
+assert((soldier.hpTarget ?? soldierBefore.hp) < soldierBefore.hp, 'remaining companion is still hit by the slab');
 assert(soldier.x > soldierBefore.x + 70, 'surviving companion is pushed by the slab');
 console.log('PASS lateral slab keeps its real multi-target geometry after target dodge');
 
@@ -186,7 +187,7 @@ for (const form of ['normal', 'true']) {
 assert.equal(Campaign.rules.attacks.mine[0].opening, 2.5);
 assert.equal(Campaign.rules.attacks.mine[0].coefficient, 1.4);
 assert.equal(Campaign.rules.tacticalFoundation.rogueSignatures.bosses.mine.coefficient, 0.1);
-assert.equal(Campaign.rules.tacticalFoundation.rogueSignatures.bosses.mine.push, 95);
+assert.equal(Campaign.rules.tacticalFoundation.rogueSignatures.bosses.mine.push, 200);
 assert.equal(Campaign.rules.attacks.mine[4].species, 'ogre');
 assert.equal(Campaign.rules.bossSummoning.normalCap, 3);
 assert.equal(Campaign.rules.bossSummoning.trueCap, 6);
@@ -199,7 +200,7 @@ for (const cls of ['paladin','mage','ranger']) for (const mode of nightContext.c
  assert(c.startAttack(e,{x:910,y:1100},1)); const previews=c.zone().props.filter(p=>p.garunPreview); assert(previews.length);
  const raw=JSON.parse(JSON.stringify(c.s)); assert(Campaign.restore(raw).zone().props.every(p=>!p.garunTemporary&&!p.garunPreview));
  const last=e.sequence.at(-1); e.sequence=[]; e.telegraph=last; Object.assign(c.hero,c.safe(last.x,last.y)); c.hero.immune=0; c.hero.hp=1;
- const before=c.s.statistics.deaths; c.resolveAttack(e); assert.equal(c.s.statistics.deaths,before+1);
+ const before=c.s.statistics.deaths; c.resolveAttack(e); c.rollHp(c.hero,0.1); assert.equal(c.s.statistics.deaths,before+1);
  assert(c.zone().props.every(p=>!p.garunTemporary&&!p.garunPreview),'fatal Collapse cannot construct after recovery');
  assert(!e.telegraph); assert.equal(e.sequence.length,0); cases++;
 }

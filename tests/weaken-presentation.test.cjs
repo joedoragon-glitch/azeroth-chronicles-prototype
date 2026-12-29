@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const P = require('../src/prototype/hero-presentation.js');
 const A = require('../src/prototype/archive.js');
 for (const label of ['Weaken stacks','Weaken duration','Area hit / radial knockback',
-  'Oath Strike: wider damage and radial knockback','Last Bastion: bigger blast, party healing, ward and partial cleanse'])
+  'Oath Strike: wider damage and radial knockback','Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse'])
   assert(A.translateArchiveLabel(label) !== label, label + ' translated');
 let count = 7;
 const e = {id:'foe',hp:10,x:100,y:100,slow:4,slowStacks:3,tauntUntil:110,fractureUntil:110,type:'boss'};

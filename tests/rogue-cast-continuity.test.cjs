@@ -6,14 +6,15 @@ const assert = require('node:assert/strict'),
   { createCanvas } = require('@napi-rs/canvas');
 function arena(boss = false) {
   const c = new C('normal', 'paladin', () => 0.99);
-  c.zone().props = [];
+  require('./helpers/field-opening.cjs').completeFieldOpening(c); c.s.mercyTime=0;
+  c.zone().props = []; c.zone().buildings = []; c.zone().npcs = [];
   c.s.party = [];
   c.s.time = 30;
   const e = boss
-    ? c.bossEnemy(c.boss('thorn'), 'normal', { x: 1400, y: 1700 })
+    ? c.bossEnemy(c.boss('thorn'), 'normal', { x: 500, y: 1200 })
     : c.makeEnemy(
         { species: 'goblin', level: 2, hp: 10000, damage: 25, xp: 0, gold: 0 },
-        { x: 1400, y: 1700 },
+        { x: 500, y: 1200 },
       );
   c.zone().enemies = [e];
   Object.assign(c.hero, {
@@ -24,7 +25,7 @@ function arena(boss = false) {
     level: e.level + 1,
     immune: 0,
   });
-  c.engage(e);
+  c.admitOpeningHeroAttack(e); c.engage(e);
   Object.assign(e, { cd: 100, specialCd: 100, summonCd: 100 });
   return { c, e };
 }
@@ -61,6 +62,7 @@ for (const kind of ['Tripwire', 'ordinary Rogue', 'elite Rogue', 'ranged aim']) 
 // The fixed footprint, rather than the original target ID, decides ordinary contact.
 for (const escaped of [false, true]) {
   const { c, e } = arena();
+  e.species = 'archer'; e.ranged = true;
   assert(c.tacticalRogueMove(e, c.hero));
   const a = e.telegraph;
   const near = c.unit('soldier', a.x + a.radius - 1, a.y),
@@ -71,7 +73,8 @@ for (const escaped of [false, true]) {
   immune.immune = 2;
   const line = c.line.bind(c);
   c.line = (from, to) => to !== covered && line(from, to);
-  const hp = c.s.party.map((u) => u.hp);
+  c.s.skillBlockRngState = 0x12345680;
+  const hp = c.s.party.map((u) => c.targetHp(u));
   if (escaped) c.hero.x = a.x + a.radius + 30;
   c.tacticalResolveRogueMove(e, a);
   assert.equal(
@@ -79,7 +82,7 @@ for (const escaped of [false, true]) {
     2,
     'inside edge receives the authored two-second Rogue slow even if initial victim escaped',
   );
-  assert(near.hp < hp[0], 'inside edge receives real contact');
+  assert(c.targetHp(near) < hp[0], 'inside edge receives real contact');
   assert.equal(outside.rogueSlow, undefined, 'outside edge remains safe');
   assert.equal(outside.hp, hp[1]);
   assert.equal(covered.rogueSlow, undefined, 'solid cover protects each individual');
@@ -100,10 +103,11 @@ for (const escaped of [false, true]) {
 }
 for (const cls of ['paladin', 'mage', 'ranger']) {
   const c = new C('normal', cls, () => 0.99);
-  c.zone().props = [];
+  require('./helpers/field-opening.cjs').completeFieldOpening(c); c.s.mercyTime=0;
+  c.zone().props = []; c.zone().buildings = []; c.zone().npcs = [];
   c.zone().enemies = [];
   c.s.party = [];
-  Object.assign(c.hero, { x: 1400, y: 1700 });
+  Object.assign(c.hero, { x: 500, y: 1200 });
   const speeds = [];
   const move = c.move.bind(c);
   c.move = (u, p, s, ...rest) => {
@@ -116,9 +120,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   c.applyRogueSlow(c.hero, 2);
   c.tick(0.1, { x: 1, y: 0, speedFactor: 1.35 });
   const rogue = speeds.at(-1);
-  assert(Math.abs(ordinary - c.hero.speed * 1.35 * 0.65) < 1e-6, 'non-Rogue slow unchanged');
+  assert(Math.abs(ordinary - c.heroMoveSpeed() * 1.35 * 0.65) < 1e-6, 'non-Rogue slow unchanged');
   assert(
-    Math.abs(rogue - c.hero.speed * 1.35 * 0.4) < 1e-6,
+    Math.abs(rogue - c.heroMoveSpeed() * 1.35 * 0.4) < 1e-6,
     'input uses Rogue reduction even while sprinting',
   );
   assert(rogue < 175, 'baseline sprint falls below an ordinary pursuer');

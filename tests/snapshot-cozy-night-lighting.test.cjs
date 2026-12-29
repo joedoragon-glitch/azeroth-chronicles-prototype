@@ -296,3 +296,22 @@ console.log('PASS real procedural lantern glass at native Canvas anchors and off
   }
 }
 console.log('PASS estate carriage, foot gate exclusion, timber and mine gates, Archive desks');
+
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  for (const zone of ['mine','highlands']) {
+    assert(game.enter(zone));
+    const before = JSON.stringify(game.snapshot());
+    const art = Visuals.atmosphereScenery(game.zone());
+    const lamps = key => art.filter(p=>p.structure===key)
+      .flatMap(p=>Visuals.lightingFixtures(p,{x:300,y:200},2,2))
+      .map(l=>[l.x,l.y]);
+    assert.deepEqual(lamps('dispatch-gate'),[-1,1].map(side=>
+      [300+114*side,200+2*(-43+(zone==='mine'?.27*side*57:0))]));
+    assert.deepEqual(lamps('wing-dispatch'),zone==='mine'?[[356,120]]:[]);
+    assert.deepEqual(lamps('wing-bunks'),[]);
+    assert.deepEqual(lamps('wing-stall'),[]);
+    assert.equal(JSON.stringify(game.snapshot()),before);
+  }
+}
+console.log('PASS rider dispatch lamps, both gate projections and unlit quarters');

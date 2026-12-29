@@ -514,6 +514,7 @@
           : original;
       }
       mageSilenceActive(unit) {
+        if (this.tacticalStatus(unit, 'silence')) return true;
         const field = this.hero.silenceField;
         return (
           !!field &&
@@ -577,10 +578,9 @@
         const changed = () => this.hero !== hero || this.zoneId !== zone ||
           this.s.statistics.deaths !== deaths || hero.hp <= 0 || this.peace;
         for (const enemy of victims) {
-          const receipt = {};
           if (this.damage(enemy, damage, 'hero', {
-            area: true, control: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt: receipt,
-          })) hits.push({ enemy, receipt, x: enemy.x, y: enemy.y });
+            area: true, control: true, skillShape: 'area', criticalExecution: criticalReceipt,
+          })) hits.push({ enemy, x: enemy.x, y: enemy.y });
           if (changed()) return true;
         }
         this.event('spell', {
@@ -589,7 +589,7 @@
           contacts: hits.map(({ enemy, x, y }) => ({ target: enemy.id, x, y })),
         });
         const seconds = this.heroConcussionSeconds(rank);
-        for (const { enemy, receipt } of hits) {
+        for (const { enemy } of hits) {
           if (enemy.hp <= 0 || !this.zone().enemies.includes(enemy)) continue;
           const gap = dist(enemy, center);
           // The center and already clustered enemies have no inward travel left.
@@ -601,7 +601,7 @@
             this.criticalHeroValue(criticalReceipt, gap * cfg.pullFraction, 'pushDistance'));
           const fromX = enemy.x, fromY = enemy.y;
           if (this.ordinaryKnockback(hero, enemy, distance, true,
-              { damage: receipt.damage, seconds, pullTo: center }) && !changed())
+              { terrainImpact: true, seconds, pullTo: center }) && !changed())
             this.event('heroDisplace', {
               actor: 'hero', class: 'mage', slot: 5, effect: 'implosion',
               fromX, fromY, x: enemy.x, y: enemy.y, target: enemy.id,
@@ -669,10 +669,10 @@
         e.fractureFraction = state.fraction;
         e.fractureUntil = state.until;
       }
-      shieldPush(e, push, rank = 1, receipt = null) {
+      shieldPush(e, push, rank = 1, terrainImpact = true, releaseFactor) {
         const from = { x: e.x, y: e.y };
         if (!this.ordinaryKnockback(this.hero, e, push, true,
-          { damage: receipt?.damage || 0, seconds: this.heroConcussionSeconds(rank) })) return false;
+          { terrainImpact, releaseFactor, seconds: this.heroConcussionSeconds(rank) })) return false;
         this.event('heroDisplace', {
           actor: 'hero', class: this.hero.class, x: e.x, y: e.y,
           fromX: from.x, fromY: from.y, target: e.id,
@@ -849,8 +849,10 @@
             );
           } else if (!plan) {
             const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
-            enemy.cd = Math.max(enemy.cd || 0, recovery);
-            enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
+            if (this.enemyBasicClock(enemy) === 'basicCd')
+              enemy.cd = Math.max(enemy.cd || 0, recovery);
+            if (!enemy.captain && !enemy.roomCaptain)
+              enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
           }
         } else if (enemy.rangedAim) {
           enemy.rangedAim = null;
@@ -1162,11 +1164,10 @@
                     : Infinity,
               )
           : [];
-        const knockbackReceipt = {};
         const deal = (enemy, amount, area = false, piercing = false) =>
           this.damage(enemy, amount, 'hero', {
             area, control: !!(cfg.push || cfg.slow || cfg.weaken || cfg.antiHeal), skillShape: area ? 'area' : 'single',
-            criticalExecution: criticalReceipt, knockbackReceipt,
+            criticalExecution: criticalReceipt,
             ...(piercing ? { piercing: true } : {}),
             ...(encountersAtStart ? { encountersAtStart } : {}),
           });
@@ -1232,7 +1233,7 @@
               contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt, 'wave');
               if (hero.class === 'mage' && enemy.hp > 0)
-                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
+                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank);
               hits++;
             }
           }
@@ -1246,7 +1247,7 @@
               .enemies.filter((e) => eligible(e, hero, cfg.radius + cfg.radiusStep * steps))
               .sort((a, b) => this.idOrder(a, b))) {
               if (deal(enemy, power * cfg.damage * scale, true)) {
-                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
+                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank);
                 hits++;
               }
             }
@@ -1285,7 +1286,7 @@
               if (deal(enemy, power * cfg.damage * scale, true)) {
                 contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
                 if (hero.class === 'paladin' && enemy.hp > 0)
-                  this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank, knockbackReceipt);
+                  this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank);
                 hits++;
               }
             pulse(hero.class === 'paladin' ? 'oath-strike' : 'sigil-storm', hits);
@@ -2651,7 +2652,8 @@
             const warning = e.telegraph || e.rangedAim;
             if (warning && this.interruptEnemyAction(e, warning)) {
               e.cd = Math.max(e.cd || 0, effectForm.debt);
-              e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
+              if (!e.captain && !e.roomCaptain)
+                e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
             }
             // Hush blocks new eligible non-boss specials only; it never
             // erases protected boss phases or ordinary basic attacks.
@@ -2663,7 +2665,7 @@
           if (slot === 7) {
             // Existing collision/legal-arena push; already executing a
             // scripted charge is never overridden.
-            if (e.hp > 0) this.shieldPush(e, effectForm.push, rank);
+            if (e.hp > 0) this.shieldPush(e, effectForm.push, rank, false);
             this.applyWeaken(e, this.rogueWeakenStacks(effectForm.weakenFraction), effectForm.weaken);
           }
           if (slot === 6) {
@@ -3581,17 +3583,16 @@
                 )
                 .sort((a, b) => this.idOrder(a, b))) {
                 const elite = enemy.type === 'boss' || enemy.captain || enemy.roomCaptain;
-                const knockbackReceipt = {};
                 if (
                   this.damage(
                     enemy,
                     power * cfg.bash.damage * scale * (elite ? cfg.bash.eliteDamage : 1),
                     'hero',
                     { area: true, control: true, encountersAtStart,
-                      skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
+                      skillShape: 'area', criticalExecution: criticalReceipt },
                   )
                 ) {
-                  if (enemy.hp > 0) this.shieldPush(enemy, push, rank, knockbackReceipt);
+                  if (enemy.hp > 0) this.shieldPush(enemy, push, rank);
                   hits++;
                 }
               }
@@ -3892,12 +3893,11 @@
                 this.idOrder(a, b),
             )
             .slice(0, areaLimit)) {
-            const knockbackReceipt = {};
             const landed = this.damage(e, this.criticalHeroValue(
               this.hero.class !== 'mage' ? criticalReceipt : null,
               (slot === 7 ? power * 6 : power * 2.3) * scale, 'damage',
             ), 'hero', {
-              area: true, control: slot === 5 && this.hero.class === 'mage', skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt,
+              area: true, control: slot === 5 && this.hero.class === 'mage', skillShape: 'area', criticalExecution: criticalReceipt,
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
           }

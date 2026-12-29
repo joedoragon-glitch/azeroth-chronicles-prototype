@@ -166,6 +166,7 @@
     }
     if (game.s.mode !== 'arena') {
       add(zone.props, 'prop');
+      if (game.zoneId === 'mine') add(root.PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(root.PrototypeVisuals?.archiveArt?.extras, 'prop');
       if (game.zoneId === 'highlands') add(root.PrototypeVisuals?.caravanScenery, 'prop');
     }
@@ -994,7 +995,7 @@
         columns = Math.ceil((size * 1.52 * zoom + 2 * gutter) / REGION_TILE),
         // The cutaway ends at the near parapet. Do not cache an empty
         // bottom row that can echo the preceding tile on WebGL.
-        rows = Math.ceil((size * 0.54 * zoom + (zoneId === "side-crown-foundry" ? 1 : 2) * gutter) / REGION_TILE);
+        rows = Math.ceil((size * 0.54 * zoom + (["side-crown-foundry", "mine"].includes(zoneId) ? 1 : 2) * gutter) / REGION_TILE);
       progress?.('started', { completed: 0, total: columns * rows });
       const tiles = new Map(),
         viewportTile = { width: REGION_TILE, height: REGION_TILE };
@@ -2191,7 +2192,7 @@
           : (phase.darkness ?? (current.night() ? 1 : 0));
       const lights = [];
       if (darkness > 0) {
-        for (const source of z.props) {
+        for (const source of root.PrototypeVisuals.atmosphereScenery?.(z) || z.props) {
           const p = root.PrototypeVisuals.atmosphereProp?.(source, current.zoneId) || source;
           const projected = project(p);
           const fixtures = root.PrototypeVisuals.lightingFixtures?.(p, projected, zoom, region) || [];

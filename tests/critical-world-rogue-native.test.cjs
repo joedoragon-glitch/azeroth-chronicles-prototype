@@ -24,8 +24,8 @@ function attach(g,level=1,roll=0){
 }
 const close=(a,b,msg)=>assert(Math.abs(a-b)<1e-6,msg+': '+a+' vs '+b);
 const cases=[
- {species:'goblin', props:{}, key:'world/rogue/basic'},
- {species:'goblin', props:{guard:true}, key:'world/rogue/basic'},
+ {species:'skeleton', props:{}, key:'world/rogue/basic'},
+ {species:'skeleton', props:{guard:true}, key:'world/rogue/basic'},
  {species:'archer', props:{ranged:true}, key:'world/rogue/basic'},
  {species:'skeleton',props:{form:'ringleader',hp:4000},key:'world/rogue/signature'},
 ];
@@ -70,7 +70,7 @@ for(const variant of cases){
  assert.equal(g.hero.hp,hp);
 }
 {
- const {g,e}=scene('goblin'),t=attach(g,2);
+ const {g,e}=scene('skeleton'),t=attach(g,2);
  const first=g.unit('soldier',g.hero.x+4,g.hero.y+12),second=g.unit('soldier',g.hero.x-6,g.hero.y-8);
  first.hp=first.maxHp=10000;second.hp=second.maxHp=10000;
  g.s.party=[first,second];

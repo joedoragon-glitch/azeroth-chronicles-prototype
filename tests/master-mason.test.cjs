@@ -104,7 +104,7 @@ function verifySound(index, hit) {
 for(let i=0;i<3;i++) {
   g.effects = [];
   const a=cast(i);
-  assert.equal(e.specialCd,2.5);
+  assert(!e.specialCd, 'no fixed timer at commitment');
   const before=g.targetHp(g.hero);
   g.resolveAttack(e);
   assert(g.targetHp(g.hero)<before, a.name+' hits the mark');
@@ -127,7 +127,7 @@ e.hp = e.maxHp/2;
 assert(g.triggerCaptainPhase(e));
 for (let i=0; i<3; i++) {
   const a = cast(i);
-  assert(Math.abs(e.specialCd - 1.875) < 1e-8);
+  assert(!e.specialCd, 'High Polish does not restart the old interval');
   assert.equal(a.total, [1.25,1.25,1.25][i]);
   e.telegraph = null;
 }
