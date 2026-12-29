@@ -35,6 +35,27 @@ function scene(level = 6) {
   return {g,h,e,fire};
 }
 
+const threadRules = Campaign.rules.heroTactics.ranger.thread;
+const originalTired = threadRules.tiredEnabled;
+threadRules.tiredEnabled = false;
+for (const [index, seconds] of [3,3.7,4.4,5.1,5.8,6.5].entries()) {
+  const {g,e,fire} = scene(index+1);
+  const card = Skills.describe(g,1);
+  assert(!/Tired/.test(JSON.stringify(card)));
+  for (let cast = 0; cast < 3; cast++) {
+    const arrow = fire();
+    assert.equal(arrow.thread.tired,0);
+    assert.equal(g.tiredStacks(),0);
+    assert.equal(g._tired,undefined);
+    near(g._threads.get(e).until-g.s.time, seconds);
+    near(g._threads.get(e).damage, 2*arrow.damage);
+    g.snapThread(e);
+  }
+}
+console.log('PASS repeated full-duration binds at all six levels without Tired');
+
+// Keep the original penalties covered for the comparison build.
+threadRules.tiredEnabled = true;
 for (const [index, rested] of [3,3.7,4.4,5.1,5.8,6.5].entries()) {
   const {g,e,fire} = scene(index+1);
   const metrics = Skills.describe(g,1).tap.metrics;
@@ -117,3 +138,5 @@ console.log('PASS 49%, 50%, 95%, complete obstruction and 1.5 s boundary at 20/3
   assert(!g.tiredStacks() && !g.isAbducted(e));
 }
 console.log('PASS per-target break, Vault landing, blocked shot, expiry in flight and town cleanup');
+
+threadRules.tiredEnabled = originalTired;

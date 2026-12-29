@@ -158,7 +158,7 @@
           seconds: (3 + .5 * (rank - 1)) * R.heroTactics.ranger.thread.durationByStacks[tired] };
       }
       tiredStacks() {
-        if (!this._tired) return 0;
+        if (!R.heroTactics.ranger.thread.tiredEnabled || !this._tired) return 0;
         let count = 0;
         for (const expiry of this._tired) if (expiry > this.s.time + 1e-8) count++;
         return count;
@@ -354,7 +354,7 @@
         if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
         const { rank, excluded, length } = p.thread;
         if (this.shadowPinned(primary) || excluded.includes(primary.id)) return;
-        const { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
+        const { count, seconds } = this.silverThreadSpec(rank, R.heroTactics.ranger.thread.tiredEnabled ? p.thread.tired : 0);
         const priority = e => this.enemyHealProfile(e) ? 0 :
           this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
         const nearby = count === 1 ? [] : this.zone().enemies
@@ -378,10 +378,12 @@
         }
         if (!threads.size) return;
         this._threads = threads;
-        // One expiry per successful group. At the cap neither timer restarts.
-        const active = this._tired?.filter(expiry => expiry > this.s.time + 1e-8) || [];
-        if (active.length < 2) active.push(this.s.time + R.heroTactics.ranger.thread.tiredSeconds);
-        this._tired = active;
+        if (R.heroTactics.ranger.thread.tiredEnabled) {
+          // One expiry per successful group. At the cap neither timer restarts.
+          const active = this._tired?.filter(expiry => expiry > this.s.time + 1e-8) || [];
+          if (active.length < 2) active.push(this.s.time + R.heroTactics.ranger.thread.tiredSeconds);
+          this._tired = active;
+        }
         this.event('threadBind', { actor: 'hero', class: 'ranger', slot: 1, x: point.x, y: point.y, count: threads.size });
       }
       snapThread(e) {
