@@ -520,6 +520,12 @@
         ctx.closePath();
         ctx.stroke();
       }
+    } else if (motif === 'haste') {
+      for (const offset of [-0.4, 0.4]) {
+        ctx.moveTo(x - size * 0.8, y + size * (offset + 0.35));
+        ctx.lineTo(x, y + size * (offset - 0.35));
+        ctx.lineTo(x + size * 0.8, y + size * (offset + 0.35));
+      }
     } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
@@ -2923,6 +2929,26 @@
         if (marks.length >= 3) marks.splice(1, 0, mark);
         else marks.push(mark);
       }
+      if (game.zoneId === 'supply-highlands') {
+        if (game.cragWardHP?.(e) > 0) marks.push(['shield', '#ffd985']);
+        const left = (game._cragHaste?.get(e) || 0) - now;
+        if (left > 0) {
+          marks.push(['haste', palettes.nature[0]]);
+          // The one-time order flashes at each recipient's feet, even off Crag's screen.
+          const elapsed = game.constructor.rules.roomCaptains['supply-highlands'].phase.overtimeSeconds - left;
+          if (!e.roomCaptain && elapsed >= 0 && elapsed < 0.7) {
+            const t = reduced ? 0.5 : elapsed / 0.7;
+            ctx.save();
+            ctx.globalAlpha = 1 - t;
+            ctx.strokeStyle = '#ffe59a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + 7, 19 + 25*t, 8 + 11*t, 0, 0, 2*Math.PI);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
       if (!marks.length) continue;
       const item = { p, marks, priority };
       if (chosen.length < limit) {
@@ -3025,6 +3051,12 @@
         ctx.fillStyle = '#e2fbff'; ctx.font = 'bold 9px system-ui';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('×' + weaken, p.x - 4, p.y + 6);
+      }
+      if (game.witherHealingFactor?.(ally) < 1) {
+        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
+        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
+        ctx.strokeStyle = palettes.jingle[0]; ctx.lineWidth = 1.7;
+        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
       }
       if (game.activeWard?.(ally)) {
         ctx.strokeStyle = palettes.holy[0];

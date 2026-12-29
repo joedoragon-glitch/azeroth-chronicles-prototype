@@ -485,7 +485,9 @@
     mountedMovementFactor(e) {
       if (this._masonCrew?.get(e)?.until > this.s.time)
         return R.roomCaptains['vale-mason'].overtime.speed;
-      return e.mountedCrownRider ? R.balance.mountedMovementMultiplier : 1;
+      const haste = this._cragHaste?.get(e) > this.s.time
+        ? R.roomCaptains['supply-highlands'].hasteMovement : 1;
+      return haste * (e.mountedCrownRider ? R.balance.mountedMovementMultiplier : 1);
     }
     nightTempo() {
       return this.monsterNightBonuses().tempo;
@@ -3812,6 +3814,7 @@
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
       this._withers = new WeakMap();
+      this._cragHaste = this._cragWards = null;
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4704,6 +4707,7 @@
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
       this._withers = new WeakMap();
+      this._cragHaste = this._cragWards = null;
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4893,6 +4897,8 @@
     }
     kill(e) {
       if (e.deathPaid) return;
+      this._cragHaste?.delete(e);
+      this._cragWards?.delete(e);
       if (this.sideDungeon() && !e.neutral && !e.summon && !e.developerSummon &&
           e.type === 'mob' && !this.liveZone().sideCleared &&
           (this.liveZone().sideXpLeft === 0 || this.liveZone().sideGoldLeft === 0)) {
@@ -5870,6 +5876,47 @@
       e.idleWanderWait = 1.2;
       return true;
     }
+    grantCragHaste(unit, seconds) {
+      this._cragHaste ??= new WeakMap();
+      this._cragHaste.set(unit, Math.max(this._cragHaste.get(unit) || 0, this.s.time + seconds));
+    }
+    cragWardHP(e) {
+      const layers = this._cragWards?.get(e);
+      return layers ? layers.reduce((hp, l) => hp + (l.until > this.s.time ? l.hp : 0), 0) : 0;
+    }
+    grantCragWard(e, source, count, seconds) {
+      if (!count || e.hpTarget === 0 || e.hp <= 0) return;
+      const cfg = R.roomCaptains['supply-highlands'];
+      const hp = e.maxHp * Math.min(cfg.wardCap, count * cfg.wardPerUnit);
+      this._cragWards ??= new WeakMap();
+      // One layer per source. New Margin Calls cannot extend the phase ward.
+      const layers = (this._cragWards.get(e) || []).filter(l =>
+        l.until > this.s.time && l.hp > 0 && l.source !== source);
+      layers.push({source, hp, until: this.s.time + seconds});
+      this._cragWards.set(e, layers.sort((a,b) => a.until - b.until));
+    }
+    absorbCragWard(e, amount) {
+      for (const layer of this._cragWards?.get(e) || []) {
+        if (layer.until <= this.s.time || layer.hp <= 0) continue;
+        const spent = Math.min(amount, layer.hp);
+        amount -= spent;
+        layer.hp -= spent;
+        if (amount <= 0) break;
+      }
+      return amount;
+    }
+    liquidateTreasury(e, phase) {
+      // One census, before any attack or later reinforcement wave can change it.
+      const guards = this.zone().enemies.filter(u => u !== e && (u.roomGuard || u.reinforcement) &&
+        !u.roomCaptain && !u.summon && !u.developerSummon && !u.neutral && !u.surrendered &&
+        u.hp > 0 && u.hpTarget !== 0);
+      this.grantCragWard(e, 'liquidation', guards.length, phase.wardSeconds);
+      for (const u of guards) {
+        this.grantCragHaste(u, phase.overtimeSeconds);
+        u.returning = 0;
+        if (!u.aggro) this.engage(u, true, false);
+      }
+    }
     triggerCaptainPhase(e) {
       const profile = this.captainProfile(e),
         phase = profile?.phase;
@@ -5892,6 +5939,8 @@
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {
+        if (e.captainProfile === 'supply-highlands' && e.hpTarget !== 0 && !this.peace)
+          this.liquidateTreasury(e, phase);
         e.captainPhaseMove = 1.35;
         e.captainAttackRate = 0.75;
         e.cd = Math.min(e.cd, 0.15);
@@ -8084,6 +8133,7 @@
           .sort((a, b) => dist(a.home, e) - dist(b.home, e) || a.id.localeCompare(b.id));
         let revived = 0;
         for (const u of available.slice(0, Math.max(0, move.reinforceCap - existing.length))) {
+          this._cragHaste?.delete(u);
           Object.assign(u, u.home);
           u.hp = u.baseHp;
           u.maxHp = u.baseHp;
@@ -9718,6 +9768,8 @@
     // Shared post-return combat reset: ordinary leashes and emergency rescue
     // must retire identical cooldowns, boss phases and summon flags.
     finishDisengage(e) {
+      this._cragHaste?.delete(e);
+      this._cragWards?.delete(e);
       this.clearEnemyUnderFire(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
