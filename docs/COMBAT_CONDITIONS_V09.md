@@ -59,7 +59,7 @@ From dev.373 the Lifebuilder prefers the hero for his first special and every ot
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |
-| Setting Out | 1.25 s | 160% | Leave both gold strips before the stones rise. Go around either end. |
+| Setting Out | 1.25 s | 160% | Leave both gold strips before the stones rise. Move around either end before shooting. |
 | Double Refraction | 1.25 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus and pushes the victim up to 100 units away from the Lifebuilder. |
 | Perfect Cleavage | 1.25 s | 210% | Move into a gap between the three violet seams or leave the marked area. An unblocked hit roots the victim for 1.5 seconds. |
 
@@ -74,7 +74,7 @@ The Lifebuilder can repeat any eligible special. He makes one weighted draw per 
 
 An actor's explicit class takes precedence. Cleavage pressures close formations, barricades slow a direct approach, and Refraction puts skill recovery at risk. After two completed specials, a visible target within Wedge reach gives him time to finish melee recovery before the next special. Leaving that range releases the reservation. See [the encounter review procedure](ENCOUNTER_SKILL_SELECTION.md) for tests and scope.
 
-Setting Out marks two staggered rows together. Each gold strip shows the impact area and the inset stones mark the narrower barricade. After the strike, rising stones push the hero and companions in their footprint directly away from the Lifebuilder, just far enough to clear the rows (up to 52 units). If the outward path is blocked or the unit cannot move, the row leaves room for them. The stones block movement for three seconds even on a dodge. Projectiles pass through and the stones deal no further damage. Each row keeps its longest clear section at release. Occupants, existing barricades and terrain can shorten or prevent construction. Surrender, disengagement and reload clear the stones.
+Setting Out marks two staggered rows together. Each gold strip shows the impact area and the inset stones mark the narrower barricade. After the strike, rising stones push the hero and companions in their footprint directly away from the Lifebuilder, just far enough to clear the rows (up to 52 units). If the outward path is blocked or the unit cannot move, the row leaves room for them. The stones block movement for three seconds even on a dodge. The hero and companions can still target enemies through the stones. A projectile that crosses a standing row is spent, including a piercing arrow. Its cooldown continues. Shots through gaps, enemy fire, Hawk Interception and Arrow Rain still get through. The stones deal no further damage. Each row keeps its longest clear section at release. Occupants, existing barricades and terrain can shorten or prevent construction. Surrender, disengagement and reload clear the stones.
 
 Line blocks still protect allies behind the blocker on impact. High Polish caps any remaining recovery at one second on activation. Warnings stay intact. The [captain recovery rule](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) has no recurring interval. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Fragments remain passable.
 

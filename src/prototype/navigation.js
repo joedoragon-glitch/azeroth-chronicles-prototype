@@ -1730,7 +1730,7 @@
         return !!root && root.until > this.s.time && root.zone === this.zoneId &&
           root.source.hp > 0 && !root.source.returning && !root.source.neutral && !this.peace;
       }
-      // Movement only. Sight, projectile traces and the permanent terrain mesh stay unchanged.
+      // Temporary cover blocks movement and friendly shots in flight. Keep sight and targeting clear.
       raiseBarricades(e, a) {
         const party = [this.hero, ...this.s.party].filter(u => u.hp > 0);
         const fixed = [...this.zone().enemies, ...this.zone().npcs].filter(u => u.hp !== 0);

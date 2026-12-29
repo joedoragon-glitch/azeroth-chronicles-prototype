@@ -1966,6 +1966,14 @@
           t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
         return dist(p, { x: a.x + t * dx, y: a.y + t * dy });
       }
+      // Check only committed shots. A long tick can cross both a target and a row.
+      // Stop at first contact, checking the last few units to a target behind cover.
+      barricadeStopsShot(from, to, target, radius) {
+        const t = sweptCircleEntry(target, from, to, radius);
+        if (t === Infinity) return this.barricadeCrossing(from, to, 0);
+        const contact = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+        return this.barricadeCrossing(from, contact, 0) || this.barricadeCrossing(contact, target, 0);
+      }
       // A single shaft owns its flight. The selected id only established aim.
       // Sweep entry into each hit circle, including several contacts in one tick.
       advancePiercingArrow(p, dt) {
@@ -1989,10 +1997,10 @@
         let from = p;
         for (const {e,entry} of contacts) {
           const contact = point(entry);
-          if (!this.rangedSegment(from, contact)) return false;
+          if (!this.rangedSegment(from, contact) || this.barricadeCrossing(from, contact, 0)) return false;
           from = contact;
           // A hit circle can protrude through cover. Require a clear last few units.
-          if (!this.rangedSegment(contact, e) || !this.threadEligible(e)) continue;
+          if (!this.rangedSegment(contact, e) || this.barricadeCrossing(contact, e, 0) || !this.threadEligible(e)) continue;
           f.touched.push(e.id);
           const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
           // A miss can continue. Only a successful Skill Block stops the shaft.
@@ -2013,7 +2021,7 @@
           if (lineContact.blocked || f.hits >= f.cap) return false;
         }
         const end = point(step);
-        if (!this.rangedSegment(from, end)) return false;
+        if (!this.rangedSegment(from, end) || this.barricadeCrossing(from, end, 0)) return false;
         p.x = end.x;
         p.y = end.y;
         f.remaining -= step;
@@ -2336,7 +2344,8 @@
               if (points.length > 64) points.splice(1, points.length - 64);
             }
           }
-          if (!this.rangedSegment(before, p)) {
+          if (!this.rangedSegment(before, p) ||
+              (this._hasBarricades && this.barricadeStopsShot(before, p, e, flight.hitRadius))) {
             if (p.source === 'hero')
               this.event('projectileImpact', {
                 actor: 'hero',

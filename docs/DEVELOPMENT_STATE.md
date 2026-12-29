@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.405 -->
-**Current code/build version:** `0.9.1+snapshot.dev.405` — [Captain special recovery](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) follows the completed move. Crag’s guard rally and the dev.404 terrain impacts remain in place.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.406 -->
+**Current code/build version:** `0.9.1+snapshot.dev.406` — [Lifebuilder’s barricades](COMBAT_CONDITIONS_V09.md#lifebuilder-at-the-greenwood-wagon) catch incoming projectiles after release. Hawk Interception and Arrow Rain clear the stones.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -15,7 +15,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.404` — [Pages run 52447027800](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52447027800) deployed `ca83ca8a`. Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.405` — [Pages run 52457936061](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52457936061) deployed `0d623409`. Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -119,13 +119,13 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.405** | #1082 replaces the shared interval for all six captains. Bosses retain quarter recovery. |
-| Build/cache version | **`0.9.1+snapshot.dev.405`** | No save reset. |
+| Source | **dev.406** | Temporary stones intercept friendly shots. Ordinary wall targeting is unchanged. |
+| Build/cache version | **`0.9.1+snapshot.dev.406`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Focused automation | **dev.404** | All 50 maneuvers across three critical levels, shared impacts, Bad Deal, Weaken and bilingual reference checks passed. [Test scope and known suite failures](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). Campaign and device acceptance remain open. |
-| Last independently read live build marker | **dev.404** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=ca83ca8a) returned `ca83ca8aef63797afa3ba5b30347dcb41f3c31e4` on 28 December. |
-| GitHub Pages publication | **dev.404** | [Pages run 52447027800](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52447027800) passed the release checks, offline build and deployment. All 17 sampled files matched the stamped build byte for byte, including both entry pages, the service worker, build marker and 13 JavaScript files. |
+| Last independently read live build marker | **dev.405** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=0d623409) matched `0d62340906ae09adb17804b1a68e0ce153a0d539`. |
+| GitHub Pages publication | **dev.405** | [Run 52457936061](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52457936061) passed both jobs. All 14 sampled files matched the stamped package. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -236,6 +236,8 @@ For each newly published build, add one chronological line with all material cha
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.
 - **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
+- **29 December 2026 · dev.406** — Setting Out stops direct friendly projectiles in flight for the lifetime of each standing row. Target selection and ordinary walls are unchanged. The interception test covers cooldowns, expiry, hostile fire, Piercing Arrow, Hawk Interception and Arrow Rain.
+
 - **29 December 2026 · dev.405** — [#1082](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1082) replaces the 2.50 s interval with recovery after the final stage. Captains can begin a normal warning on first contact. Weighted repeats and independent basics remain available. No additional phase multiplier or save format change.
 
 - **28 December 2026 · dev.404** — [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083) shipped 50 [tactical maneuvers](COMBAT_CONDITIONS_V09.md#tactical-maneuvers), condition icons, bilingual skill details and a shared terrain impact rule. [Pages run 52447027800](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52447027800) deployed `ca83ca8a`. Playtest repeated Root and Silence and high-distance pushes in confined spaces. Direct damage tuning for the remaining low-damage moves is separate.
