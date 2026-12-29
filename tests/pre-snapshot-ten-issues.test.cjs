@@ -166,16 +166,15 @@ assert.equal(R.tacticalFoundation.bossSpeciesRogue.abyss, undefined);
   assert(c.tacticalRogueMove(e, c.hero));
   assert.equal(e.telegraph.name, 'Impoundment');
 }
-// #10: one shared special clock, periodic pursuit readiness, and
+// #10: one post-action recovery, periodic pursuit readiness, and
 // population reads must not accidentally override an active timer.
 {
   const c = game();
   c.enter('supply-vale');
   const e = c.zone().enemies.find((u) => u.roomCaptain);
-  e.specialCd = 2.5;
+  e.cd = 1.6;
   c.zone();
-  assert.equal(e.specialCd, 2.5, 'reconciling a Treasury must not cap the live cooldown');
-  assert(R.roomCaptains['supply-vale'].specialCooldown < 4.2);
-  assert(R.roomCaptains['supply-march'].specialCooldown < 4.4);
+  assert.equal(e.cd, 1.6, 'reconciling a Treasury must not cap the live cooldown');
+  for (const p of Object.values(R.roomCaptains)) assert(!('specialCooldown' in p));
 }
 console.log('PASS ten pre-snapshot source and gameplay issue probes');

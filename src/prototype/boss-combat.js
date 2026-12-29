@@ -1284,10 +1284,9 @@
             visible && this.ordinaryReady(e, 'cd')) {
           if (
             (e.captain || e.roomCaptain) &&
-            this.ordinaryReady(e, 'specialCd') &&
             gap < (this.captainProfile(e)?.specialRange || 420)
           )
-            skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
+            skill = this.startCaptainAttack(e, target, true, e.cd > 0);
           else if (
             e.type === 'boss' &&
             gap < R.bossCadence.specialRange
@@ -3196,14 +3195,16 @@
             e.type === 'boss' && e.form === 'normal' && e.rematchTier > 0 &&
             this.boss(e.family)?.kind === 'field' && e.family !== 'darklord' &&
             !(e.family === 'thorn' && a.index === 1);
-          if (this.enemyBasicClock(e) === 'basicCd') e.cd =
-            a.recovery *
-            (e.type === 'boss' ? R.bossCadence.specialRecoveryMultiplier : 1) *
-            (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
-            (practicedField ? R.rematchAdaptation.field.recoveryScale : 1);
+          if (!a.captainSkill && this.enemyBasicClock(e) === 'basicCd')
+            e.cd =
+              a.recovery *
+              (e.type === 'boss' ? R.bossCadence.specialRecoveryMultiplier : 1) *
+              (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
+              (practicedField ? R.rematchAdaptation.field.recoveryScale : 1);
           if (a.opening)
             e.open = e.form === 'true' && e.family === 'citadel' ? a.opening / 2 : a.opening;
           e.telegraph = this.advanceQueuedAttack(e);
+          if (a.captainSkill && !e.telegraph) this.finishCaptainSpecial(e, a);
           if (e.family === 'mine' && a.index !== 1 && e.telegraph?.index === 1)
             this.prepareMineWorksPreview(e);
           if (e.telegraph)

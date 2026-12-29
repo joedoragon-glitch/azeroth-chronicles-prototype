@@ -241,8 +241,7 @@
         e.lastCaptainAttack = chosen.i;
         e.sequence = built.sequence;
         e.telegraph = built.first;
-        if (e.dizzyDebt) delete e.dizzyDebt.specialCd;
-        e.specialCd = R.roomCaptains['supply-crown'].specialCooldown * (e.captainPhase ? 0.82 : 1);
+        if (e.dizzyDebt) delete e.dizzyDebt.cd;
         this.event('warning', { captain: e.captainProfile, index: chosen.i });
         return true;
       }
@@ -438,7 +437,7 @@
         if (!this.clearSegment(e, next, 15)) {
           e.motion = null;
           e.sequence = [];
-          e.cd = m.recovery;
+          this.finishCaptainSpecial(e, m);
           return;
         }
         Object.assign(e, next);
@@ -468,12 +467,12 @@
         }
         if (lineContact.blocked || distance <= step + 1e-7 || m.life <= 0) {
           e.motion = null;
-          e.cd = m.recovery * (e.captainAttackRate || 1);
           if (lineContact.blocked || distance <= step + 1e-7) {
             e.telegraph = this.advanceQueuedAttack(e);
             if (e.telegraph)
               this.event('warning', { captain: e.captainProfile, index: e.telegraph.index });
           } else e.sequence = [];
+          if (!e.telegraph) this.finishCaptainSpecial(e, m);
         }
       }
       ownedSummonMovementFactor(u) {

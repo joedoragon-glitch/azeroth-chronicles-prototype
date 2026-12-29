@@ -851,7 +851,8 @@
             const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
             if (this.enemyBasicClock(enemy) === 'basicCd')
               enemy.cd = Math.max(enemy.cd || 0, recovery);
-            enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
+            if (!enemy.captain && !enemy.roomCaptain)
+              enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
           }
         } else if (enemy.rangedAim) {
           enemy.rangedAim = null;
@@ -2651,7 +2652,8 @@
             const warning = e.telegraph || e.rangedAim;
             if (warning && this.interruptEnemyAction(e, warning)) {
               e.cd = Math.max(e.cd || 0, effectForm.debt);
-              e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
+              if (!e.captain && !e.roomCaptain)
+                e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
             }
             // Hush blocks new eligible non-boss specials only; it never
             // erases protected boss phases or ordinary basic attacks.

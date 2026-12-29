@@ -103,7 +103,7 @@ for (const id of Object.keys(C.rules.roomCaptains))
     for (let i = 0; i < 160 && e.telegraph === a; i++) step(0.05);
     assert.notEqual(e.telegraph, a);
     assert(!e.motion);
-    assert(e.specialCd > 0);
+    assert(!e.specialCd, 'withdrawal uses only release recovery');
     assert(e.cd > 0 || e.telegraph);
   });
 for (const id of Object.keys(C.rules.attacks))
