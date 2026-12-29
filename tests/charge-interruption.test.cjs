@@ -25,7 +25,8 @@ function arena(type = 'soldier') {
   Object.assign(game.hero, { x: 500, y: 1200, order: null });
   game.hero.skills[1] = 1;
   game.s.companionCombatTraining = 2;
-  const u = game.unit(type, 520, 1200);
+  const u = game.unit(type, 520, 1200, type === 'pet' ? 'crypt' : undefined);
+  u.cd = 2; // Isolate charged damage from the independent basic attack.
   game.s.party = [u];
   const e = game.makeEnemy(
     { species: 'goblin', name: 'Hold target', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
@@ -362,3 +363,26 @@ for (const succession of [false, true]) {
   }
   console.log('PASS variable hero preparation, unchanged companion clock, interruption and deadline');
 }
+
+for (const type of ['soldier','archer','pet']) {
+  const { game, u, e } = arena(type);
+  u.cd = .15;
+  const start = [u.x,u.y], hp = game.targetHp(e);
+  assert(game.companionUseSecondSkill(u,e),type);
+  const cast = game.partyChargeState(u);
+  advanceCast(game,.1);
+  assert.equal(game.targetHp(e),hp);
+  assert.equal(game.s.projectiles.length,0);
+  advanceCast(game,.1);
+  assert.deepEqual([u.x,u.y], start);
+  assert.equal(game.partyChargeState(u),cast);
+  assert.equal(u.skill2Cd,0);
+  if (type === 'soldier') assert(game.targetHp(e)<hp);
+  else assert.equal(game.s.projectiles.filter(p=>p.source===u.id).length,1,type);
+  const remaining = u.cd;
+  advanceCast(game,.45);
+  assert(u.skill2Cd>0);
+  assert(Math.abs(u.cd-(remaining-.45))<1e-6,'release preserves basic recovery');
+  assert.deepEqual([u.x,u.y], start);
+}
+console.log('PASS stationary companion preparation with independent melee and projectile attacks');

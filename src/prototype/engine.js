@@ -9390,9 +9390,12 @@
         }
         // An eligible basic and a special can both release on this frame.
         // Reuse the lawful combat target without touching any committed aim.
-        if (basicClock === 'basicCd' && !e.basicCd) {
+        const leader = basicClock === 'basicCd';
+        // Ordinary actors retain their normal decisions outside warnings.
+        // During a warning their cd still belongs to the basic attack.
+        if ((leader || e.telegraph) && !e[basicClock]) {
           const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
-          this.leaderAutoAttack(e, target);
+          this.enemyParallelBasic(e, target);
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
               this.s.challenge.pending || this.s.challenge.gameOver) return;
           if (e.hp <= 0 || e.returning || e.neutral) continue;
@@ -9423,6 +9426,7 @@
           escapeCover = regroup?.phase === 'escape' && !!e.telegraph?.rogueMove;
         if (
           regroup &&
+          (leader || !e.telegraph) &&
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
@@ -9455,7 +9459,7 @@
         }
         if (e.telegraph) {
           if (
-            e.telegraph.rogueMove &&
+            leader && e.telegraph.rogueMove &&
             e.telegraph.mobileRogueCast &&
             !['extended', 'escape'].includes(this.tacticalRogueRegroup(e)?.phase)
           ) {
@@ -9540,7 +9544,7 @@
                   : { family: e.family },
               );
             if (!e.telegraph && !e.motion) {
-              e.cd =
+              if (leader) e.cd =
                 a.recovery *
                 (e.type === 'boss'
                   ? R.bossCadence.specialRecoveryMultiplier

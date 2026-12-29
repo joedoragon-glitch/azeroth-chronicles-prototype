@@ -258,7 +258,8 @@ for (const [kind, attrs] of [
   e.telegraph={kind:'circle',total:1,timer:1,x:e.x,y:e.y,radius:50};
   const hp=g.targetHp(g.hero);
   g.updateEnemies(.05);
-  assert.equal(g.targetHp(g.hero),hp,'ordinary ringleaders still commit to preparation');
+  assert(g.targetHp(g.hero)<hp,'Ringleader attacks during preparation');
+  close(e.telegraph.timer,.95,'basic preserves preparation');
 }
 
 // Both clocks may mature on the same tick, including the fourth special.
@@ -282,6 +283,7 @@ for (const [kind, attrs] of [
   assert(e.cd>0 && e.cd<e.basicCd);
   e.basicCd=.04;
   e.cd=.5;
+  g.hero.x=e.x+50; g.hero.y=e.y; // Restore melee reach after the special displaces its victim.
   g.updateEnemies(.05);
   assert.equal(events.filter(x=>x==='enemyStartBasic').length,2);
   close(e.cd,.45,'basic leaves special recovery intact');

@@ -39,11 +39,15 @@ Run `node tests/tactical-utility.test.cjs` for the release matrix, paired critic
 
 From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.
 
-## Independent leader basic attacks
+## Basic attacks during skill preparation
 
 Bosses and captains use a continuous basic attack cooldown. A melee swing or ranged shot can coincide with a special starting or landing. Preparation, chained stages, interruptions and special recovery preserve the basic clock. A basic leaves the special clock alone. The previous fourth-special scheduling rule is retired.
 
-The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules. Ordinary enemies and ringleaders retain their previous action timing.
+The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules. Bosses and captains retain their explicitly mobile casts and covering withdrawals.
+
+For other enemies, including guardians and Ringleaders, an active warning holds voluntary movement. They can still use a ready basic against their current legal target. The actor-only cast bar still uses live reach at release. A fixed ground mark stays fixed. Charged companion and pet skills likewise allow ordinary attacks on their intended target while they hold position. They keep their original charge deadline and interruption checks.
+
+The hold ends at release or interruption. It never extends through projectile travel, recovery or cooldown. The skill itself can still move its caster on release. Instant skills, hero controls and damage coefficients are unchanged.
 
 ## Boss and captain special selection
 
