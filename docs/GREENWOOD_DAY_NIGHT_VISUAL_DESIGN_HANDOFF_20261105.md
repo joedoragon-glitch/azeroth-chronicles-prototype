@@ -25,6 +25,12 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 
 **Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
 
+### Evening light in inhabited settlements
+
+Selected homes show one candlelit room at dusk. Use the rendered facade and stable regional house ID to select a room. Leave other homes dark. Follow the mullions on cottages and stilt houses, mirrored Ironroot glazing, angled Frontier panes and Crown upper floors. The Ironroot cooking hearth uses a stone-house map type but has no window. Workshops retain their exterior fixtures.
+
+Lanterns vary gently, candles more slowly and open fires more strongly. Only exposed cookfires and braziers move their bright cores. Use the presentation clock, honor reduced motion with steady illumination, and keep the hero’s baseline steady. Fade with the existing daylight cycle. Canvas and Pixi share the light commands. Pixi changes opacity and position without regenerating gradient textures for flicker. All panes count toward the existing 36 lights. No simulated residents, save state or additional particle slots.
+
 ### Mounted lamps and nearby actors
 
 In Dark Crown, the two market canopies carry real hooded lamps. Their warm counter light is shared by the supplier, recruiter and quest stalls. Keep the spill local and preserve the quiet housing terraces. The 36-light budget is independent of the 28 outdoor particles.

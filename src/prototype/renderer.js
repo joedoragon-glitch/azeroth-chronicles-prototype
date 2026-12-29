@@ -252,7 +252,7 @@
     const lanterns = /(?:^|[-_])(?:lantern|grave-lamp)(?:$|[-_])/i;
     const thermal =
       /^(?:geothermal-heat-intake|crown-glass-kiln|crown-ceramic-kiln|heat-distribution-post|heated-drying-shed|heated-washhouse|thermal-flue)$/;
-    // Domestic glass is intentionally dark at night; actual facade lamps
+    // Domestic panes use homeWindow instead of a generic roof glow. Lamps
     // are enumerated from the canonical drawings by lightingFixtures().
     return domestic.test(structure)
       ? null
@@ -4245,9 +4245,11 @@
               const prop = PrototypeVisuals.atmosphereProp?.(source, game.zoneId) || source;
               const projected = screen(prop);
               const fixtures = PrototypeVisuals.lightingFixtures?.(prop, projected, 1, game.regionIndex()) || [];
+              const pane = !dungeon && !room && PrototypeVisuals.homeWindow?.(prop, projected, 1, i);
+              if (pane) fixtures.push(pane);
               if (fixtures.length) return fixtures;
               const kind = nightLightKind(String(prop.structure || ''));
-              return kind ? [{ ...projected, kind, id: prop.id }] : [];
+              return kind ? [{ ...projected, kind, structure: prop.structure, id: prop.id }] : [];
             }),
             ...z.buildings.flatMap((b) =>
               b.progress >= 4 ? PrototypeVisuals.lightingFixtures?.(b, screen(b), 1, game.regionIndex()) || [] : [],
@@ -4295,6 +4297,7 @@
       PrototypeVisuals.atmosphere(ctx, canvas, i, {
         zone: z, size,
         screen,
+        lightTime: lightTime(),
         night: nightNow,
         daylight,
         peace: game.peace,
@@ -4337,8 +4340,9 @@
       drawPausePresentation();
       finishPhase('effects');
     }
+    function lightTime() { return reducedMotion() ? null : now()/1000; }
     return {
-      draw,
+      lightTime, draw,
       setOverlaySubpassProfiling(enabled) {
         overlaySubpassEnabled = !!enabled;
         if (!overlaySubpassEnabled) overlaySubpassLast = null;

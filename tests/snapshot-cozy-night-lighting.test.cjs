@@ -369,3 +369,55 @@ console.log('PASS Marches glow sizing and Citadel hearth alignment across zoom l
   assert.equal(JSON.stringify(game.snapshot()),before);
 }
 console.log('PASS Crown market canopy lamps and service stalls');
+
+// Indoor candlelight seen through real residential glazing. No extra map props.
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  for (const [region,id] of ['vale','march','highlands','frontier','crown'].entries()) {
+    if (region) assert(game.enter(id));
+    const before = JSON.stringify(game.snapshot());
+    const houses = game.zone().props.filter(p =>
+      /^(vale-cottage|march-stilt-house|highland-stone-house|frontier-patched-house|crown-ash-house)$/.test(p.structure));
+    let occupied = 0;
+    for (const p of houses) {
+      const pane = Visuals.homeWindow(p,{x:0,y:0},1,region);
+      if (p.portArt==='light') {
+        assert.equal(pane,null);
+        assert.equal(Visuals.lightingFixtures(p,{x:0,y:0},1,region)[0].kind,'fire');
+      }
+      if (!pane) continue;
+      occupied++;
+      const moved = Visuals.homeWindow({...p,x:1,y:2},{x:12,y:20},2,region);
+      assert.deepEqual(moved,{...pane,x:12+pane.x*2,y:20+pane.y*2});
+      assert.deepEqual(Core.lampGlowCommands([pane],region,{darkness:0}),[]);
+      assert.deepEqual(Core.lampGlowCommands([pane],region,{lightTime:1.5}),
+        Visuals.outdoorGlows([pane],null,1,0,region,1.5));
+      const image = createCanvas(320,300), ctx=image.getContext('2d');
+      const entity={...p,renderKind:'prop'};
+      entity.visualScale=Visuals.featureScale(entity);
+      Visuals.draw(ctx,entity,{x:160,y:180},region);
+      // Probe inside the four panes, away from crossbars and shutters.
+      for (const dx of [-1,1]) for (const dy of [-1,1]) {
+        const x=dx*pane.w*.55;
+        const [r,g,b,a]=ctx.getImageData(Math.floor(160+pane.x+x),
+          Math.floor(180+pane.y+dy*pane.h*.55+x*pane.slope),1,1).data;
+        assert(a>0 && g>r && b>r,id+' '+p.id+' misses glazing '+[r,g,b,a]);
+      }
+    }
+    assert(occupied>0 && occupied<houses.length,id+' has both occupied and sleeping homes');
+    assert.equal(JSON.stringify(game.snapshot()),before);
+  }
+  const lamp={id:'post',kind:'lantern'}, pane={id:'pane',fixture:'pane'}, fire={id:'cook',kind:'fire',structure:'cookfire',x:20,y:20};
+  const sample=p=>Array.from({length:240},(_,i)=>Visuals.lightGain(p,i/24));
+  const range=p=>Math.max(...sample(p))-Math.min(...sample(p));
+  assert(range(pane)>.09 && range(pane)<range(lamp) && range(lamp)<range(fire));
+  assert.notDeepEqual(sample(lamp),sample({...lamp,id:'neighbor'}));
+  for (const p of [lamp,pane,fire]) {
+    assert.equal(Visuals.lightGain(p,null),1);
+    assert.deepEqual(sample(p),sample({...p,x:500,y:375}));
+  }
+  const flameAt=t=>Core.lampGlowCommands([fire],4,{lightTime:t})[0];
+  assert.notEqual(flameAt(1).y,flameAt(2).y);
+  assert.equal(Core.lampGlowCommands([fire],4,{indoor:true,lightTime:2})[0].gain,Visuals.lightGain(fire,2));
+}
+console.log('PASS five inhabited regions, pane registration, independent flicker and reduced motion');

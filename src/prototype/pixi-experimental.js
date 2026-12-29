@@ -2190,18 +2190,21 @@
             ? 1
             : 0
           : (phase.darkness ?? (current.night() ? 1 : 0));
+      const indoor = !!(current.isDungeon() || current.supplyRoom());
       const lights = [];
       if (darkness > 0) {
         for (const source of root.PrototypeVisuals.atmosphereScenery?.(z) || z.props) {
           const p = root.PrototypeVisuals.atmosphereProp?.(source, current.zoneId) || source;
           const projected = project(p);
           const fixtures = root.PrototypeVisuals.lightingFixtures?.(p, projected, zoom, region) || [];
+          const pane = !indoor && root.PrototypeVisuals.homeWindow?.(p, projected, zoom, region);
+          if (pane) fixtures.push(pane);
           if (fixtures.length) {
             lights.push(...fixtures.filter((lamp) => lamp.lit !== false));
             continue;
           }
           const kind = root.PrototypeRenderer.nightLightKind(String(p.structure || ''));
-          if (kind) lights.push({ ...projected, kind, id: p.id });
+          if (kind) lights.push({ ...projected, kind, structure: p.structure, id: p.id });
         }
         for (const b of z.buildings)
           if (b.progress >= 4)
@@ -2247,7 +2250,6 @@
         .slice(0, 36)
         .map((p) => ({ ...p, x: p.x / zoom, y: p.y / zoom }));
       const hero = project(current.hero);
-      const indoor = !!(current.isDungeon() || current.supplyRoom());
       const peaceBlend = current.peace ? (phase.phase === 'victory-sunrise' ? phase.progress || 0 : 1) : 0;
       const heat = region === 4 && !indoor && darkness > 0
         ? root.PrototypeVisuals.lavaGlows((point) => {
@@ -2256,7 +2258,7 @@
           }, { width: viewport.width / zoom, height: viewport.height / zoom }, darkness)
         : [];
       const lamps = heat.concat(root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
-        darkness, indoor, peaceBlend,
+        darkness, indoor, peaceBlend, lightTime: canvasRenderer.lightTime?.(),
         hero: { x: hero.x / zoom, y: hero.y / zoom },
       })).map((p) => ({
         ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom,

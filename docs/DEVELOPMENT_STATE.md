@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
-**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles (28 outdoors, 16 indoors), Dark Crown heatworks and market lighting, and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) on dev.408. Candidate pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles (28 outdoors, 16 indoors), Dark Crown heatworks, flickering lanterns and fires, candlelit homes, and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) on dev.408. Candidate pending publication.
 
 **dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 

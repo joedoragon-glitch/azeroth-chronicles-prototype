@@ -359,6 +359,11 @@ test('native radial lamps use screen blend and independent per-light transforms'
   scene.syncLamps([{ ...light, x: 250 }]);
   assert.equal(visual.position.x, 250);
   assert.equal(calls.glows, prev, 'light gradient is reused when source merely moves');
+  scene.syncLamps([{ ...light, gain:.85 }]);
+  const warm = calls.glows, dim = visual.alpha;
+  scene.syncLamps([{ ...light, gain:1.18 }]);
+  assert(visual.alpha > dim && visual.alpha <= 1);
+  assert.equal(calls.glows,warm,'flicker does not regenerate gradients');
   scene.syncLamps([]);
   assert.equal(scene.metrics().lights, 0);
   scene.destroy();

@@ -795,7 +795,7 @@
     }
     function syncLightFixtures(lights, zoom = 1, darkness = 0) {
       const list =
-        darkness > 0 ? lights.filter((p) => p.kind === 'lantern' && p.fixture === 'glass') : [];
+        darkness > 0 ? lights.filter((p) => (p.kind === 'lantern' && p.fixture === 'glass') || p.fixture === 'pane') : [];
       const anchor = list[0] || { x: 0, y: 0 };
       const relative = list.map((p) => ({ ...p, x: p.x - anchor.x, y: p.y - anchor.y }));
       const signature = JSON.stringify([relative, zoom]);
@@ -864,7 +864,9 @@
       const ids = new Set();
       for (let i = 0; i < list.length; i++) {
         const lamp = list[i],
-          opacity = lampOpacity(lamp.alpha);
+          // Reserve headroom for peaks without animating the gradient itself.
+          headroom = lamp.gain == null ? 1 : Math.min(1.26, 1 / lamp.alpha),
+          opacity = lampOpacity(lamp.alpha * headroom);
         // Daylight-adjacent near-zero glows must not generate GPU gradients.
         if (opacity === 0) continue;
         const id = String(i),
@@ -887,6 +889,8 @@
           state.signature = signature;
           state.gradientKey = key;
         }
+        // Vary opacity on the existing object, keeping gradient keys stable.
+        state.graphic.alpha = Math.min(1,(lamp.gain ?? 1) / headroom);
         state.graphic.position.set(lamp.x, lamp.y);
       }
       for (const [id, state] of glowObjects)
