@@ -285,10 +285,69 @@ console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
   assert(cooking.some(m=>m.kind==='vapor'));
   assert(!at({id:'crypt',props:[hearth]},2,{dungeon:true}).some(m=>m.kind==='vapor'));
   const lights=[{...plant,kind:'fire',structure:'estate-hearth'},{kind:'carried-lantern'}];
-  const glows=V.greenwoodInteriorGlows(lights,0,2);
+  const glows=V.interiorFirelight(lights,0,2);
   assert.equal(glows.length,4);
   assert(glows.every(m=>m.alpha>0 && m.alpha<1));
   assert.deepEqual(glows.slice(2).map(m=>[m.x,m.y]),[[779,742],[821,742]]);
   assert.notEqual(glows[2].gain,glows[3].gain);
-  assert(V.greenwoodInteriorGlows(lights,1,null).every(m=>m.gain===1));
+  assert(V.interiorFirelight(lights,1,null).every(m=>m.gain===1));
 }
+
+// Marches surface effects follow the current painted rooms. Use the real
+// scenery so removed pool props cannot silently disable the two wet bays.
+{
+  const g=new Campaign('normal','paladin',()=>.73);
+  g.skipTutorial();
+  for(const [id,x,y,kinds] of [
+    ['march',1888,2928,['ripple','reflection']],
+    ['march',1405,1780,['ripple','insect']],
+    ['march',1687,844,['vapor','drop']],
+    ['archive',460,460,['dust','drop','fold']],
+    ['archive',480,1170,['ripple','reflection']],
+    ['side-march-watchhouse',220,670,['ripple','gnat','reflection']],
+    ['supply-march',230,620,['bubble','ripple','gnat','reflection']],
+  ]) {
+    if(g.zoneId!==id) assert(g.enter(id));
+    const zone=g.zone(), before=JSON.stringify(g.snapshot());
+    const screen=p=>({x:310+.76*(p.x-p.y-x+y),y:175+.27*(p.x+p.y-x-y)});
+    const opts={zone,screen,size:g.zoneSize(),region:1,darkness:1,width:620,height:350,
+      dungeon:g.isDungeon(),room:!!g.supplyRoom()};
+    const seen=new Set();
+    for(let tick=0;tick<96;tick++) {
+      const time=tick/8;
+      const list=V.atmosphereMotes({...opts,time});
+      assert(list.length<=(id==='march'?28:16));
+      assert.deepEqual(V.atmosphereMotes({...opts,time,optimized:true}),[]);
+      for(const m of list) {
+        if(m.alpha>.05 || m.halo>.05) seen.add(m.kind);
+        if(y===2928 && m.kind==='reflection') {
+          const dx=m.x-310,dy=m.y-175;
+          assert(dx < -100 || dx > 180 || dy < -78,'avoid the ferry and canopy');
+          if(m.rgb[0]===255) seen.add('quay');
+        }
+        if(m.kind==='ripple' || m.kind==='bubble') {
+          const wx=x+((m.x-310)/.76+(m.y-175)/.27)/2;
+          if(id==='side-march-watchhouse') assert(wx<466,'dry guardroom');
+          if(id==='supply-march') assert(wx<461,'dry cache aisle');
+        }
+      }
+    }
+    if(y===2928) assert(seen.has('quay'));
+    for(const k of kinds) assert(seen.has(k),id+' '+k);
+    if(id==='supply-march' || id==='side-march-watchhouse') {
+      const lamps=zone.props.filter(p=>p.structure==='torch');
+      assert.equal(lamps.length,id==='supply-march'?5:4);
+      for(const source of lamps) {
+        const prop=V.atmosphereProp(source,id);
+        const [light]=V.lightingFixtures(prop,{x:100,y:150},1.75,1);
+        assert.equal(light.kind,'lantern');
+        assert.equal(light.y,150-36*1.75);
+        const pools=V.interiorFirelight([light],0,3);
+        assert(pools.some(c=>c.alpha>0 && c.y===light.y));
+        assert(pools.every(c=>Math.abs(c.gain-1)<=.115));
+      }
+    }
+    assert.equal(JSON.stringify(g.snapshot()),before);
+  }
+}
+console.log('PASS Marches wet bays, Archive, causeway, ferry, glass and source budgets');

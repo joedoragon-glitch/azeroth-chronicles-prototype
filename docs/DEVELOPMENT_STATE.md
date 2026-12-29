@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.413 -->
-**Current code/build version:** `0.9.1+snapshot.dev.413` — [Flooded Marches music and ambience](AUDIO_ENVIRONMENT.md#flooded-marches). [#1096](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1096) published for playtesting.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.414 -->
+**Current code/build version:** `0.9.1+snapshot.dev.414` — [Flooded Marches visual atmosphere](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Review candidate only.
+
+**dev.413** — [Flooded Marches music and ambience](AUDIO_ENVIRONMENT.md#flooded-marches). [#1096](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1096) published for playtesting.
 
 **dev.412** — [Greenwood light and motion](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Published through [#1097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1097).
 
@@ -131,9 +133,10 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
+| Source | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
+| Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.413`** | Published. No save changes. Twilight audio and Old Orchard Cellars are separate under #1098. |
+| Build/cache version | **`0.9.1+snapshot.dev.414`** | Pending review. No audio or save changes. Twilight audio and Old Orchard Cellars are separate under #1098. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
