@@ -19,4 +19,4 @@ const page=fs.readFileSync(path.join(root,'tools/audio/environment-727-audition/
 for(const id of ['scene','original','candidate','amb','score','critical','warning','decision','notes','export'])
  assert(page.includes('id="'+id+'"'),'Local comparative UI component missing '+id);
 assert(page.includes('src="data.js"')&&page.includes('src="player.js"'));
-console.log('PASS #727 current 150-asset playable registration, historical SHA and Greenwood revisions; Sound Library and owner comparison source integrity; no release or hearing claim.');
+console.log('PASS #727 current 150-asset playable registration, historical SHA and regional revisions; Sound Library and owner comparison source integrity; no release or hearing claim.');

@@ -2,6 +2,12 @@
 
 The [production guide](AUDIO_PLAYBACK.md#what-the-game-sounds-like) tracks current totals from the manifest. Earlier inventories describe the recordings at their respective milestones.
 
+## Flooded Marches
+
+Keep the bowed swells and softer bell of Reedwater. The lower guitar pulse carries the crossing into combat. Reedport and Fisher Camp trade outside Mirejaw’s territory, so keep their plucked replies moving. At Lantern Shore preserve the solitary high voice of the displaced Wraiths. The cause of the Archive flood is unknown. The Keeper drowned earlier. Piano and strings leave room for the sound of books being salvaged.
+
+The former Watchhouse shelters Reed Beast nests among racks and shells. Guitar and harp rock beneath the bowed calls. Short paired guitar attacks and a later third distinguish Direjaw’s guarded landing. Keep both boss and TRUE pairs, global peace, title and credits music unchanged. [Environmental counterparts](AUDIO_ENVIRONMENT.md#flooded-marches).
+
 ## Greenwood interior direction
 
 The [joint review](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092) paired four musical revisions with five [environment recordings](AUDIO_ENVIRONMENT.md#greenwood). Preserve the outdoor music, title, Thornfang, Lifebinder’s normal and TRUE layers and global peace recordings.

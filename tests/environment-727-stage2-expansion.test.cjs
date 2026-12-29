@@ -39,7 +39,7 @@ for (const s of book.studies) {
   assert(original.cues.some(c => c.id === s.referenceBed));
   assert.equal(game.assets[s.referenceBed].managedBy, 'environment-book');
   assert.equal(game.assets[s.id]?.kind,'ambience');
-  assert.equal(game.assets[s.id].sha256,require('../tools/audio/greenwood-interiors.json').environment[s.id]?.sha256 ?? book.encodedPreviewEvidence.outputs.find(x=>x.id===s.id).sha256);
+  assert.equal(game.assets[s.id].sha256,require('../tools/audio/regional-revisions.cjs').environment[s.id]?.sha256 ?? book.encodedPreviewEvidence.outputs.find(x=>x.id===s.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',s.id+'.mp3')));
   assert.equal(s.events.length, 0, 'Do not manufacture new permanent creatures or industry');
   assert(s.fieldExcerptStart >= 0);

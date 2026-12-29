@@ -7,8 +7,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const ROOT=path.resolve(__dirname,'../..'),read=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),'utf8'));
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const live=read('assets/audio/manifest.json'),map=read('tools/audio/environment-727-production-routing.json');
-const receipt=read('tools/audio/greenwood-interiors.json');
-const joint=receipt.environment;
+const receipt=read('tools/audio/marches-revisions.json');
+const joint=require('./regional-revisions.cjs').environment;
 const routes=Object.fromEntries(Object.entries(joint).map(([id,r])=>[r.rule,id]));
 const ledgers=[
  ['outdoors-day','environment-727-outdoor-studies.json','encodedPreviews'],
@@ -83,7 +83,7 @@ assert.equal(live.director.environment.rules.find(r=>r.id==='homes')?.asset,'env
  'Only unknown future Treasury routes retain original generic fallback');
 const isolated=require('../../scripts/audio-assets.cjs').publishedFiles(ROOT,live);
 assert.equal(isolated.filter(x=>x.startsWith('assets/audio/ambience/')&&x.endsWith('.mp3')).length,35);
-console.log('PASS #727 PERMANENT SOURCE PREFLIGHT: 16 archival hashes, 12 original and 4 revised live recordings, 19/19 places and 22 rules, original 14 preserved, both missing Treasuries accounted for; no deploy.');
+console.log('PASS #727 PERMANENT SOURCE PREFLIGHT: 16 archival hashes, 7 original and 9 revised live recordings, 19/19 places and 22 rules, original 14 preserved, both missing Treasuries accounted for; no deploy.');
 for(const [id,rev] of Object.entries(joint)){
  const a=live.assets[id];
  assert.equal(live.director.environment.rules.find(r=>r.id===rev.rule).asset,id);
@@ -96,7 +96,7 @@ if(!process.argv.includes('--materialize'))process.exit(0);
 // readers a current report under that old filename or treat main as the baseline.
 const previous=JSON.parse(cp.execFileSync('git',
  ['show',receipt.base+':assets/audio/manifest.json'],{cwd:ROOT,encoding:'utf8'}));
-const reviewed={...receipt.music,...joint};
+const reviewed={...receipt.music,...receipt.environment};
 const changed=Object.keys(live.assets).filter(id=>live.assets[id].sha256!==previous.assets[id]?.sha256);
 assert.deepEqual(changed.sort(),Object.keys(reviewed).sort(),'Unreviewed recording changes');
 for(const id of Object.keys(previous.assets)) assert(live.assets[id],'Removed recording '+id);
@@ -107,9 +107,7 @@ for(const [id,revision] of Object.entries(reviewed)){
 }
 const rules=live.director.environment.rules;
 const previousRules=previous.director.environment.rules;
-const expected=previousRules.map(rule=>rule.id==='supply-vale'
- ? {...rule,asset:'studio-scornfang-office'} : rule);
-assert.deepEqual(rules,expected,'Only the Greenwood Treasury changes its environment route');
+assert.deepEqual(rules,previousRules,'Marches must preserve all environment routes and gains');
 const report={
  sourceBase:receipt.base,version:read('package.json').version,
  originalAssetCount:Object.keys(previous.assets).length,
@@ -118,8 +116,8 @@ const report={
  originalRouting:previousRules,currentRouting:rules,
  reviewedChanges:reviewed,archivalStudies:studies
 };
-const output=path.join(ROOT,'test-results/greenwood-audio-integration.json');
+const output=path.join(ROOT,'test-results/marches-audio-integration.json');
 fs.mkdirSync(path.dirname(output),{recursive:true});
 fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
-console.log('PASS Greenwood audio report: '+changed.length+' reviewed files, '+report.registeredAssetCount+
- ' registered assets, separate Treasury route. Wrote '+output);
+console.log('PASS Marches audio report: '+changed.length+' reviewed files, '+report.registeredAssetCount+
+ ' registered assets, unchanged routes. Wrote '+output);

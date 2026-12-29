@@ -28,7 +28,7 @@ for (const asset of Object.values(manifest.assets)) {
   kinds[asset.kind]++;
 }
 assert.deepEqual(kinds, { music: 85, ambience: 35, effect: 30 },
-  '14 original, 4 Stage1 and 12 unchanged #727 and 5 Greenwood masters; 85 music and 30 effect recordings unchanged');
+  '14 original, 4 Stage1 and 7 unchanged #727 and 10 regional masters; 85 music and 30 effect recordings unchanged');
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(registered.length, new Set(registered).size, 'duplicate audio package path');
 assert.equal(app.scope, './');

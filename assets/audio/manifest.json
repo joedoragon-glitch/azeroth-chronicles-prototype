@@ -85,7 +85,7 @@
       "kind": "music",
       "src": "./assets/audio/music/place-march.mp3",
       "duration": 41.275600907,
-      "sha256": "25f770ffa86a2761bbf2ed9e5885839823cee18786dfe8a0c83e80c7d8684665",
+      "sha256": "ec012e7a9629a1794200520180cf4822167f54d415f808b3591fecb980029651",
       "loop": {
         "start": 0.15,
         "end": 41.12560090702948
@@ -96,16 +96,16 @@
       },
       "title": "Reedwater",
       "bpm": 82,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase3 primary theme, 82 BPM, authored in tools/audio/phase3-themes.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original SIBDLP arrangement over the dev.410 master, unchanged in dev.411, using the recorded CC0 bank. Use the pinned Marches music study as input for marches-review.py. Never apply twice.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase3-themes.json"
+      "sourceScore": "tools/audio/marches-revisions.json"
     },
     "action-march": {
       "kind": "music",
       "src": "./assets/audio/music/action-march.mp3",
       "duration": 41.275600907,
-      "sha256": "a5778d459a96e1f0431d8c0a66c30be08aeffa01dc1e6efe29ec4a48c69ce350",
+      "sha256": "6c1efe3d54267ebebd90cc7a378a460577547d41fa29b86f0d348ea18007fb3c",
       "loop": {
         "start": 0.15,
         "end": 41.12560090702948
@@ -116,10 +116,10 @@
       },
       "title": "Reedwater — encounter",
       "bpm": 82,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 action, 82 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original SIBDLP arrangement over the dev.410 master, unchanged in dev.411, using the recorded CC0 bank. Use the pinned Marches music study as input for marches-review.py. Never apply twice.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/marches-revisions.json"
     },
     "peace-march": {
       "kind": "music",
@@ -633,7 +633,7 @@
       "kind": "music",
       "src": "./assets/audio/music/interior-supply-march.mp3",
       "duration": 35.421950113,
-      "sha256": "0037a99b7690fb8632249f7dfba63fafdfa6d9e69d50c01a124935b2b48dd339",
+      "sha256": "b5468ad1a172f7768d92e4b2a025dffa3b7e068af0f0ad6ab17ce8d4fd662cb9",
       "loop": {
         "start": 0.15,
         "end": 35.271950113378686
@@ -644,10 +644,10 @@
       },
       "title": "Mirejaw's Treasury",
       "bpm": 82,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 interior, 82 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original SIBDLP arrangement over the dev.410 master, unchanged in dev.411, using the recorded CC0 bank. Use the pinned Marches music study as input for marches-review.py. Never apply twice.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/marches-revisions.json"
     },
     "interior-supply-highlands": {
       "kind": "music",
@@ -711,7 +711,7 @@
       "kind": "music",
       "src": "./assets/audio/music/interior-side-march-watchhouse.mp3",
       "duration": 35.421950113,
-      "sha256": "0e6644514788eb5999e644f2120b3724400ffcc4eb26d823a3d62171d403209d",
+      "sha256": "10f87115e85ab880e1c20900374ca217df1919207fcc5499c041415d521a6ead",
       "loop": {
         "start": 0.15,
         "end": 35.271950113378686
@@ -722,10 +722,10 @@
       },
       "title": "Drowned Watchhouse",
       "bpm": 82,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 interior, 82 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original SIBDLP arrangement over the dev.410 master, unchanged in dev.411, using the recorded CC0 bank. Use the pinned Marches music study as input for marches-review.py. Never apply twice.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/marches-revisions.json"
     },
     "interior-side-highlands-signal": {
       "kind": "music",
@@ -1493,7 +1493,7 @@
       "kind": "music",
       "src": "./assets/audio/music/settlement-march.mp3",
       "duration": 41.275600907,
-      "sha256": "f36978728fd704a0777e751c7ee638288b1b8c3fa47bce659dcac7f6ac59158b",
+      "sha256": "d82d6a72eb399c038ade0988d06922830aad5285adc169f95c844a4121beff61",
       "loop": {
         "start": 0.15,
         "end": 41.12560090702948
@@ -1504,10 +1504,10 @@
       },
       "title": "Reedwater — hearths and neighbors",
       "bpm": 82,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 settlement, 82 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original SIBDLP arrangement over the dev.410 master, unchanged in dev.411, using the recorded CC0 bank. Use the pinned Marches music study as input for marches-review.py. Never apply twice.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/marches-revisions.json"
     },
     "night-march": {
       "kind": "music",
@@ -2546,20 +2546,20 @@
     "study-march-day-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/study-march-day-727.mp3",
-      "duration": 72.36,
-      "sha256": "642eab06bd673948540120a85c1f50440d24bd107c0d8c000756b040b7346dcc",
+      "duration": 72,
+      "sha256": "63475de19d7f9c1fc8e386daf62796fd5c0efa7d29f1610a2c7f7660327a8985",
       "credits": {
-        "author": "Thimras (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "Thimras · SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Flooded Marches — daytime reedland air",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-outdoor-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename study-march-day-727.mp3; encoded SHA-256 642eab06bd673948540120a85c1f50440d24bd107c0d8c000756b040b7346dcc"
+      "generationGuide": "Flooded Marches 72-second mono loop. Use the entire decoded buffer. Credits and reviewed hashes in tools/audio/marches-revisions.json",
+      "creativeSource": "Thimras CC0 water from the original master, lowered and filtered. OpenAI Sound shoreline and reeds. Ripples and reeds around 11–18 s. Check the largest splash near 51 s."
     },
     "study-vale-night-727": {
       "kind": "ambience",
@@ -2582,20 +2582,20 @@
     "study-march-night-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/study-march-night-727.mp3",
-      "duration": 72.36,
-      "sha256": "2302494e225089870d7cb545524e08eaff4d5a831302ad709aeaec9587c17968",
+      "duration": 72,
+      "sha256": "b63a3a5e47975bcf97ef58f546af0a07e205a316d4f477a0f21f318de6c74578",
       "credits": {
-        "author": "Thimras (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "SIBDLP · SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Flooded Marches — subdued nocturnal reed air",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-outdoor-expansion.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename study-march-night-727.mp3; encoded SHA-256 2302494e225089870d7cb545524e08eaff4d5a831302ad709aeaec9587c17968"
+      "generationGuide": "Flooded Marches 72-second mono loop. Use the entire decoded buffer. Credits and reviewed hashes in tools/audio/marches-revisions.json",
+      "creativeSource": "Project CC0 env-marsh-night plus OpenAI Sound marsh dusk, reeds and shore. No old night field excerpt. One distant low call near 4 s. Compare 17–20 and 45–51 s."
     },
     "study-crown-open-727": {
       "kind": "ambience",
@@ -2654,20 +2654,20 @@
     "studio-archive-restoration-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/studio-archive-restoration-727.mp3",
-      "duration": 72.36,
-      "sha256": "7eb6cdba92d83c3a729c44dd214cbde16b9409a0e9a1ff57c2a122ada054b14e",
+      "duration": 72,
+      "sha256": "57b389e2a137f71c8ee6d1a04ecedc276f5d66dff24a11e77623e22995806cb5",
       "credits": {
-        "author": "Thimras; stephan (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "Thimras, stephan · SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Sunken Archive — restoration halls",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-dungeon-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-archive-restoration-727.mp3; encoded SHA-256 7eb6cdba92d83c3a729c44dd214cbde16b9409a0e9a1ff57c2a122ada054b14e"
+      "generationGuide": "Flooded Marches 72-second mono loop. Use the entire decoded buffer. Credits and reviewed hashes in tools/audio/marches-revisions.json",
+      "creativeSource": "Project CC0 env-archive and filtered original master (Thimras, stephan, CC0). OpenAI Sound paper and water. Sheltered handling at 11, 28 and 59 s, quiet water at 40 s."
     },
     "studio-colossus-mine-727": {
       "kind": "ambience",
@@ -2744,20 +2744,20 @@
     "studio-drowned-watchhouse-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/studio-drowned-watchhouse-727.mp3",
-      "duration": 72.36,
-      "sha256": "163f14796e966a1d83301a83ed1eb77ce5d0b18ae44aba05f28dff5ffdae22f7",
+      "duration": 72,
+      "sha256": "f90b12498b03364d645462251e72eeb3655047745a3c839cc5fdbfc301cf6433",
       "credits": {
-        "author": "Thimras; Ksd5 / Siddharth Patil (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "Thimras, Ksd5 / Siddharth Patil · SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Drowned Watchhouse — enclosed wetland refuge",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-side-interiors.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-drowned-watchhouse-727.mp3; encoded SHA-256 163f14796e966a1d83301a83ed1eb77ce5d0b18ae44aba05f28dff5ffdae22f7"
+      "generationGuide": "Flooded Marches 72-second mono loop. Use the entire decoded buffer. Credits and reviewed hashes in tools/audio/marches-revisions.json",
+      "creativeSource": "Project CC0 env-cellar and original master (Thimras, Ksd5 / Siddharth Patil, CC0). Preserve water drops near 18 and 23 s. OpenAI Sound reeds and shoreline evoke nests above the water."
     },
     "studio-ruined-foundry-727": {
       "kind": "ambience",
@@ -2780,20 +2780,20 @@
     "studio-mirejaw-guarded-wet-store-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/studio-mirejaw-guarded-wet-store-727.mp3",
-      "duration": 72.36,
-      "sha256": "7009fb80f4571a41debb72367753f320c2318de6f0fdcfac95644f088cc09c14",
+      "duration": 72,
+      "sha256": "cc734112c9ec2574cfe9d46323bb4f91ab15a59d7cd92630a5c61ae7076bae45",
       "credits": {
-        "author": "Thimras; Ksd5 / Siddharth Patil (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "Thimras, Ksd5 / Siddharth Patil · SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Mirejaw Treasury — guarded wetland stores",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-treasury-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-mirejaw-guarded-wet-store-727.mp3; encoded SHA-256 7009fb80f4571a41debb72367753f320c2318de6f0fdcfac95644f088cc09c14"
+      "generationGuide": "Flooded Marches 72-second mono loop. Use the entire decoded buffer. Credits and reviewed hashes in tools/audio/marches-revisions.json",
+      "creativeSource": "Project CC0 env-home and original master (Thimras, Ksd5 / Siddharth Patil, CC0). Preserve croaks near 12–22 and 64–70 s. OpenAI Sound handling and water near 34 and 42 s."
     },
     "studio-cindermaw-roost-vault-727": {
       "kind": "ambience",
@@ -3827,7 +3827,8 @@
       "recipe": "tools/audio/score-book.json",
       "renderer": "tools/audio/render-score.py",
       "originalRecipeScope": "Historical procedural sources for the 18 protected Dark Crown masters only; the 65 newly installed MP3s use the exact phase-specific recorded-source scores",
-      "greenwoodRevisions": "tools/audio/greenwood-interiors.json"
+      "greenwoodRevisions": "tools/audio/greenwood-interiors.json",
+      "marchesRevisions": "tools/audio/marches-revisions.json"
     },
     "effects": {
       "method": "Runtime synthesis",
@@ -3839,7 +3840,7 @@
     },
     "guides": "Preserve current per-asset credits, source references and reviewed revisions over historical recipes.",
     "environment": {
-      "method": "14 procedural masters, four curated regional recordings, twelve unchanged #727 recordings and five reviewed Greenwood mixes. See individual credits.",
+      "method": "14 procedural masters, four curated regional recordings, seven unchanged #727 recordings and five mixes each for Greenwood and the Flooded Marches. See individual credits.",
       "recipe": "tools/audio/environment-book.json",
       "renderer": "tools/audio/render-environment.py",
       "curatedRecordedIds": [

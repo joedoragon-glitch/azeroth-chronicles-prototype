@@ -47,7 +47,7 @@ const copy = (v) => structuredClone(v),
   // Derive the promoted IDs from the versioned source ledger, then require
   // their exact manifest provenance rather than loosening the assertion.
   const promotion = require('../tools/audio/environment-727-production-routing.json');
-  const joint = require('../tools/audio/greenwood-interiors.json');
+  const joint = require('../tools/audio/regional-revisions.cjs');
   for (const [id, revision] of Object.entries({...joint.music, ...joint.environment})) {
     const asset = production.assets[id];
     const bytes = fs.readFileSync(path.resolve(__dirname, '..', asset.src));
@@ -74,7 +74,7 @@ const copy = (v) => structuredClone(v),
       ([id,a]) =>
         a.generationGuide &&
         (joint.music[id] ? a.kind === 'music' && a.managedBy === 'approved-masters' &&
-          a.sourceScore === 'tools/audio/greenwood-interiors.json'
+          a.sourceScore === (require('../tools/audio/marches-revisions.json').music[id] ? 'tools/audio/marches-revisions.json' : 'tools/audio/greenwood-interiors.json')
         : joint.environment[id] ? a.kind === 'ambience' && a.creationMethod === 'imported-recording'
         : importedEnvironment.has(id)
           ? a.kind==='ambience' && a.creationMethod==='imported-recording' &&

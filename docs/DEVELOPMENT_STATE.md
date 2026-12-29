@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.412 -->
-**Current code/build version:** `0.9.1+snapshot.dev.412` — [Greenwood light and motion](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Published through [#1097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1097).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.413 -->
+**Current code/build version:** `0.9.1+snapshot.dev.413` — [Flooded Marches music and ambience](AUDIO_ENVIRONMENT.md#flooded-marches). [#1096](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1096) awaits owner approval.
+
+**dev.412** — [Greenwood light and motion](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Published through [#1097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1097).
 
 **dev.411** — Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). Published together for playtesting. See the [lighting and particle handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md).
 
@@ -129,8 +131,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.412`** | Merged and published. No save or audio changes. |
+| Source | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
+| Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
+| Build/cache version | **`0.9.1+snapshot.dev.413`** | Candidate only. No save changes. Twilight audio and Old Orchard Cellars are separate under #1098. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
@@ -248,6 +251,7 @@ For each newly published build, add one chronological line with all material cha
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.
 - **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
+- **29 December 2026 · dev.412** — [#1097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1097) added Greenwood twilight effects, the winter estate chimney and interior firelight. [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52500719277) and the live marker confirmed `3fc63e1b`. Installed-device uptake remains unverified.
 - **29 December 2026 · dev.411** — [#1075](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1075) and [#1076](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1076) shipped together at `12c9a8b6`. Scenery supplies up to 28 outdoor or 16 indoor particles. Lanterns, fires and occupied windows flicker independently. [#708](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/708) tracks playtesting and [#486](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/486) retains physical iPhone parity and sustained play.
 - **29 December 2026 · dev.410** — [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092) paired four music revisions with five environmental loops and restored local details around distant enemies. [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52486560070) and the live marker confirmed `0cdda6d4`. Physical-device uptake remains unverified.
 - **29 December 2026 · dev.409** — [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) integrated all 14 dungeon and Treasury entrances, relocated the Citadel and Ridge Tyrant’s Treasury, adjusted the Citadel exterior patrols and quest targets, and preserved return handling for older saves. [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52485032018) published `f16e42bb`.

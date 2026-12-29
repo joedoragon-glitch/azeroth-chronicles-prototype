@@ -52,7 +52,7 @@ for (const c of ledger.studies) {
   assert(c.fieldGain>0 && c.windGain>0);
   assert.equal(manifest.assets[c.referenceBed].managedBy,'environment-book');
   assert.equal(manifest.assets[c.id]?.kind,'ambience');
-  assert.equal(manifest.assets[c.id].sha256,require('../tools/audio/greenwood-interiors.json').environment[c.id]?.sha256 ?? ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
+  assert.equal(manifest.assets[c.id].sha256,require('../tools/audio/regional-revisions.cjs').environment[c.id]?.sha256 ?? ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',c.id+'.mp3')));
   assert.equal(manifest.director.environment.rules.find(x=>x.id===c.sceneId).asset,c.id);
   for(const ev of c.events) assert(sources.has(ev.source) && ev.peak<.05,

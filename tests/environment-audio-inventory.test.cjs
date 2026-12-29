@@ -24,7 +24,7 @@ function sha(buffer) {
 }
 const registered = Object.entries(manifest.assets).filter(([,a]) => a.kind === 'ambience');
 const registeredIds = registered.map(([id]) => id);
-assert.equal(registered.length, 35, 'Four Stage1 + twelve unchanged studies + five Greenwood mixes coexist with 14 preserved originals');
+assert.equal(registered.length, 35, 'Four Stage1 + seven unchanged studies + ten regional mixes coexist with 14 preserved originals');
 assert.equal(Object.keys(manifest.assets).length, 150, '85 music and 30 recorded effects plus 35 environmental beds');
 assert.equal(book.cues.length, 14);
 equalSets(registered.filter(([,a])=>a.managedBy==='environment-book').map(([id])=>id),
@@ -38,7 +38,7 @@ const referenced = registered.map(([,a]) => path.basename(a.src)).sort();
 equalSets(physical, referenced, 'Physical ambient files and catalog registration');
 for (const [id,asset] of registered) {
   assert(['environment-book',undefined].includes(asset.managedBy),id+' invalid creation ownership');
-  const start=require('../tools/audio/greenwood-interiors.json').environment[id] ? 0 : .15;
+  const start=require('../tools/audio/regional-revisions.cjs').environment[id] ? 0 : .15;
   assert.equal(asset.loop.start,start);
   assert.equal(asset.loop.end,start+(asset.managedBy==='environment-book'?24:72));
   const bytes = fs.readFileSync(path.join(root,asset.src.slice(2)));
@@ -140,8 +140,8 @@ assert.equal(regional.status.ownerFinalAcceptance.startsWith('HOLD'),true);
 assert.equal(regional.status.merged,'NO');
 assert.equal(regional.status.published,'NO');
 assert.equal(regional.finalRecordedOutputs.candidateFiles.length,4);
-console.log('PASS #709 completeness audit: 35/35 catalog MP3 hashes (14 original + 4 Stage1 + 12 unchanged + 5 Greenwood), zero orphan files; '+
+console.log('PASS #709 completeness audit: 35/35 catalog MP3 hashes (14 original + 4 Stage1 + 7 unchanged + 10 regional), zero orphan files; '+
   '19/19 scene contexts, all 22 selection rules, both night routes; two superseded masters archived, '+
-  '12 original studies and 5 Greenwood masters SHA-verified; four earlier masters unchanged, old recordings preserved.');
+  '7 original studies and 10 regional masters SHA-verified; four earlier masters unchanged, old recordings preserved.');
 console.log('ARTISTIC HOLD #709: 4/4 source-integrated in draft, final actual heard '+
   'score/ambience/warning acceptance, physical phone and owner sign-off remain pending; no merge/deploy.');

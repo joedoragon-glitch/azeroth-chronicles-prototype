@@ -379,7 +379,7 @@ const root = path.resolve(__dirname, '..'),
           v.id==='study-march-day-727'&&v.recorded&&v.bus==='ambience'));
         const ambienceSeconds=await page.evaluate(()=>[...AudioAudition.audio.voices].find(v=>
           v.id==='study-march-day-727')?.item.buffer.duration);
-        assert(ambienceSeconds>72,'New 72-second environmental recording must truly decode in Sound Library');
+        assert.equal(ambienceSeconds,72,'Marches day uses the full 72-second buffer without handles');
         await page.locator('#recording').selectOption('env-marsh-day');
         assert((await page.locator('#guide-text').inputValue()).includes('shallow water'));
         assert(

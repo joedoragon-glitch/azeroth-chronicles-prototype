@@ -40,7 +40,9 @@ const cases=[
   {zone:'side-frontier-shrine',mode:'exploration',score:'interior-side-frontier-shrine',bed:'env-shrine-occupied'},
   {zone:'side-crown-foundry',mode:'exploration',score:'interior-side-crown-foundry',bed:'studio-ruined-foundry-727'},
 ];
-const sampledCases=process.env.GREENWOOD_ONLY==='1'
+const sampledCases=process.env.MARCHES_ONLY==='1'
+  ? cases.filter(x=>['march','archive','side-march-watchhouse','supply-march'].includes(x.zone))
+  : process.env.GREENWOOD_ONLY==='1'
   ? cases.filter(x=>['vale','crypt','side-vale-cellars','supply-vale'].includes(x.zone))
   : forcedRate ? cases.filter(x=>['vale','march','highlands','crypt','mine','supply-march','supply-crown','side-crown-foundry'].includes(x.zone)) : cases;
 const server=http.createServer((req,res)=>{
@@ -164,7 +166,7 @@ const server=http.createServer((req,res)=>{
           assert(result.envRate>=32000 && result.musicRate>=32000);
           assert.equal(result.loop,true);
           const newRecording=['env-highlands-autumn','env-frontier-recovery','env-signal-occupied','env-shrine-occupied'].includes(x.bed) || x.bed.startsWith('study-') || x.bed.startsWith('studio-');
-          const start=require('../tools/audio/greenwood-interiors.json').environment[x.bed] ? 0 : .15;
+          const start=require('../tools/audio/regional-revisions.cjs').environment[x.bed] ? 0 : .15;
           const expectedEnd=start+(newRecording ? 72 : 24);
           if(newRecording)assert(result.envDecodedBytes>8*1024*1024 && result.envDecodedBytes<16*1024*1024,
             'real 72-second environmental MP3 must decode to an expected bounded mono PCM buffer');

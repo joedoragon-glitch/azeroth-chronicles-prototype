@@ -4,6 +4,18 @@
 
 The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. The [release record](DEVELOPMENT_STATE_ARCHIVE_THROUGH_20261223_DEV347.md#title-and-millhaven-music--dev329-published-through-972-at-789416b2) documents publication. Device acceptance is separate.
 
+## Flooded Marches
+
+Use the current files below and the [combined playback checks](AUDIO_ENVIRONMENT.md#flooded-marches). Musika and Ruidosin handle listening separately. No owner audition is required.
+
+- [place-march](../assets/audio/music/place-march.mp3) with [study-march-day-727](../assets/audio/ambience/study-march-day-727.mp3)
+- [action-march](../assets/audio/music/action-march.mp3) with [study-march-day-727](../assets/audio/ambience/study-march-day-727.mp3)
+- [settlement-march](../assets/audio/music/settlement-march.mp3) with [study-march-day-727](../assets/audio/ambience/study-march-day-727.mp3)
+- [night-march](../assets/audio/music/night-march.mp3) with [study-march-night-727](../assets/audio/ambience/study-march-night-727.mp3)
+- [place-archive](../assets/audio/music/place-archive.mp3) with [studio-archive-restoration-727](../assets/audio/ambience/studio-archive-restoration-727.mp3)
+- [interior-side-march-watchhouse](../assets/audio/music/interior-side-march-watchhouse.mp3) with [studio-drowned-watchhouse-727](../assets/audio/ambience/studio-drowned-watchhouse-727.mp3)
+- [interior-supply-march](../assets/audio/music/interior-supply-march.mp3) with [studio-mirejaw-guarded-wet-store-727](../assets/audio/ambience/studio-mirejaw-guarded-wet-store-727.mp3)
+
 ## Greenwood listening order
 
 The October links below are historical reference recordings. Use these branch-relative links for the current outdoor comparison.
