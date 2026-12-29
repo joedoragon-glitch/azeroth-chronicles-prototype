@@ -1,16 +1,33 @@
 # Enemy technique cooldown diagnosis — 17 December 2026
 
-## Captain recovery · #1081 candidate
+## Captain recovery · #1081 · dev.405
 
 A captain can choose another eligible special after the previous move finishes and its recovery expires. A charge finishes on block, obstruction, arrival or timeout. A sequence finishes on its last stage. Persistent effects can outlast the move. The first warning needs a legal target and can start immediately. Basics and tactical actions keep their own clocks. Repeats follow [the existing draw](ENCOUNTER_SKILL_SELECTION.md).
 
-Use the existing attack rate once and the existing rematch factor once where applicable. Dreadmaw still omits the latter. Keep the phase entry caps for Scornfang, Crag and Lifebuilder. No extra phase multiplier from the retired interval. Review High Polish and rematch pressure before acceptance. No boss, night skill, healing or summon retuning.
+Use the existing attack rate once and the existing rematch factor once where applicable. Dreadmaw still omits the latter. Keep the phase entry caps for Scornfang, Crag and Lifebuilder. No extra phase multiplier from the retired interval. Revisit High Polish only if play shows a concrete balance problem. No boss, night skill, healing or summon retuning.
 
 The supported save format is v5 per #1011. A loaded captain retains actual recovery and its Dizzy debt. If the old interval has a reserved critical result it owns the next roll. Discard the interval and its extra debt. Reload still clears transient actions under the normal save contract.
 
-### Balance comparison · #1082 draft
+### Integrated comparison · dev.404 → dev.405
 
-**Hold for review.** dev.402 at c38678e2 vs the recovery candidate. The strongest warning came from a staged Normal Paladin against Crag. In 12 additional matched seeds the party won 7 times before and zero after. With Crag's special phase acceleration disabled in the experiment, it still won zero. These tests give no reason to add another phase bonus.
+Matched against `bd1fd6a6` with #1084 and #1083 on both sides. Each build ran 48 scripted encounters using a Paladin, one seed (113), both modes and four scenarios per captain. In the 30-second stationary probes, starts and rounded HP losses matched across Normal and Nightmare. Phase probes began at 35% captain HP. Each row shows the result per mode.
+
+| Captain | Full HP starts | HP lost by target | Phase starts | HP lost by target in phase |
+|---|---:|---:|---:|---:|
+| Lifebuilder | 10 → 11 | 281 → 284 | 11 → 10 | 249 → 257 |
+| Scornfang | 12 → 13 | 268 → 275 | 15 → 14 | 300 → 294 |
+| Direjaw | 12 → 14 | 1,135 → 1,187 | 15 → 14 | 1,222 → 1,187 |
+| Crag Tyrant | 12 → 15 | 2,416 → 2,637 | 16 → 17 | 3,092 → 3,092 |
+| Cinder Warlord | 12 → 15 | 2,746 → 2,872 | 15 → 16 | 3,340 → 3,397 |
+| Dreadmaw | 12 → 11 | 5,281 → 4,956 | 14 → 11 | 5,140 → 5,055 |
+
+In the 24 paired solo and party fights, only the Normal party against Direjaw changed outcome, from a player win to a loss. These isolated fights exclude guards. One seed cannot estimate win rates or establish a need for phase multipliers.
+
+Reproduce with `node scripts/captain-pressure.cjs "$ROOT" "" 1 default normal paladin` from dev.405, pointing ROOT to each checkout. Repeat with `nightmare` in place of `normal`.
+
+### Historical comparison · original #1082 draft before #1084 and #1083
+
+**Historical evidence only.** dev.402 at c38678e2 vs the recovery candidate. The strongest warning came from a staged Normal Paladin against Crag. In 12 additional matched seeds the party won 7 times before and zero after. With Crag's special phase acceleration disabled in the experiment, it still won zero. These tests give no reason to add another phase bonus.
 
 #### Sustained pressure
 

@@ -138,11 +138,12 @@ for (const mode of ['normal', 'nightmare']) {
     return true;
   };
   game.tick(0.1, { x: 1, y: 0, speedFactor: 1 });
-  game.follow = (unit, _destination, speed) => {
+  game.advanceBudgetedRoute = (_unit, order) => ({ path: [order] });
+  game.walkLeg = (unit, _destination, speed) => {
     if (unit === hero) orderedSpeed = speed;
     return true;
   };
-  hero.order = { type: 'move', x: hero.x + 500, y: hero.y };
+  hero.order = { type: 'move', zone: game.zoneId, x: hero.x + 500, y: hero.y };
   game.tick(0.1);
   assert(directSpeed > 0 && orderedSpeed > 0, 'both movement modes were exercised');
   assert.equal(orderedSpeed, directSpeed, 'Ranger Haste also increases ordered movement speed');

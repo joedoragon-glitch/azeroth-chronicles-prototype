@@ -104,7 +104,9 @@ try {
     const hp = game.targetHp(e), originalSkill1 = u.skill1Cd, originalSkill2 = u.skill2Cd;
     assert.equal(game.charmedSpeciesSpecial(u, e, def), true,
       species + ' selected heritage must land');
-    assert(game.targetHp(e) < hp, species + ' actual damage: before=' + hp + ' after=' + game.targetHp(e) + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
+    const utility = R.tacticalUtility[def.name];
+    if (utility) assert.equal(game.targetHp(e), hp, species + ' utility');
+    else assert(game.targetHp(e) < hp, species + ' actual damage: before=' + hp + ' after=' + game.targetHp(e) + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
     assert.equal(u.skill3Cd, def.cooldown, species + ' own third cooldown');
     assert.equal(u.skill1Cd, originalSkill1, species + ' Skill 1 untouched');
     assert.equal(u.skill2Cd, originalSkill2, species + ' Skill 2 untouched');
@@ -147,11 +149,41 @@ try {
     }
     assert(tierDamage.every((n, i) => i === 0 || n >= tierDamage[i - 1]),
       species + ' mastery never weakens on-hit damage');
+    if (utility) {
+      assert.deepEqual(tierDamage, [0,0,0,0]);
+      if (utility.root) assert(game.masonRooted(e));
+      continue;
+    }
     assert.equal(rawDamage.length, 4, species + ' one strike per mastery case');
     assert(tierDamage[0] > 0, species + ' attack penetrates armor');
     assert(rawDamage[3] <= rawDamage[0] * 1.13 + 0.01,
       species + ' mastery cannot inflate heritage damage excessively');
     if (def.slow) assert(e.slow > 0, species + ' real Slow on contact');
+  }
+
+  // Exercise real Charmed releases, independent party critical stream and
+  // both sides of a blocked composite cast. No basic-attack substitutions.
+  for (const level of [1,2,3]) {
+    for (const species of ['orc','ashbeast','stalker']) {
+      const g=fresh(), caster=ally(g,species), friend=ally(g,'skeleton'), target=foe(g);
+      g.hero.skills[1]=1;
+      attachCritical(g,0);
+      g._criticalPartyNative.setCriticalLevel('companion',level);
+      const def=R.balance.companions.charmHeritage[species];
+      assert(g.charmedSpeciesSpecial(caster,target,def));
+      assert.equal(g.tacticalStatus(friend,'rally').until-g.s.time,
+        R.tacticalUtility[def.name].rally+Levels.LEVERS.hasteDuration.values[level-1]);
+      assert.equal(g.companionRallyAttackSpeed(friend),1.08);
+      assert(!g.tacticalStatus(target,'rally'));
+    }
+    const g=fresh(), goblin=ally(g,'goblin'), target=foe(g);
+    const rolls=attachCritical(g,0);
+    g._criticalPartyNative.setCriticalLevel('companion',level);
+    assert(g.charmedCompanionSkill(goblin,target));
+    assert.equal(rolls(),1);
+    assert(g.tacticalHidden(goblin) && !g.activeWard(goblin));
+    assert.equal(g.tacticalStatus(goblin,'cover').until-g.s.time,2+Levels.LEVERS.coverDuration.values[level-1]);
+    assert.equal(g.targetHp(target),target.maxHp);
   }
 
   // Short-range ranged heritage must fire WHILE the Charmed Ranger retreats.
@@ -194,8 +226,9 @@ try {
   ];
   assert(crowd.charmedSpeciesSpecial(wolf, victims[0],
     R.balance.companions.charmHeritage.wolf));
-  assert.equal(victims.filter(e => crowd.targetHp(e) < e.maxHp).length, 2,
-    'crowd skill never damages a third target');
+  assert(victims.every(e => crowd.targetHp(e) === e.maxHp));
+  assert.equal(victims.filter(e => crowd.tacticalScatterState(e) && crowd.weakenFactor(e) === .8).length, 2,
+    'only two targets scatter and receive Weaken');
 
   // Capturing night enemies is an exception ONLY for exact ordinary species
   // while genuinely nighttime, not a blanket bypass for any nightOnly mob.

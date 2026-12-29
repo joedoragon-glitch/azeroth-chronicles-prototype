@@ -6768,10 +6768,15 @@
       enduranceHp: 1650,
       visualScale: 1.2,
       specialRange: 642,
-      phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
+      phase: {
+        threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl',
+        overtimeSeconds: 6, wardSeconds: 10,
+      },
+      wardPerUnit: 0.03, wardCap: 0.15, hasteMovement: 1.25,
       attacks: [
         {
           name: 'Hostile Takeover',
+          weakenSeconds: 4, hasteSeconds: 3,
           kind: 'line',
           warning: 0.95,
           recovery: 1.25,
@@ -6785,11 +6790,13 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.05,
-          coefficient: 1.15,
+          coefficient: 1,
+          witherSeconds: 5, antiHeal: 0.30, wardSeconds: 6,
           radius: 118.68,
         },
         {
           name: 'Bad Deal',
+          dizzySeconds: 3, push: 100,
           angleDegrees: 360,
           kind: 'cone',
           warning: 0.8,
@@ -8708,6 +8715,91 @@
       },
     },
   };
+  // One action identity on both sides. All times in seconds, before resistance.
+  const tacticalUtility = {
+    'Desperate Feint': { weaken: 1, seconds: 4 },
+    'Flanking Snap': { weaken: 1, seconds: 4 },
+    'Blinding Dust': { cover: 2 },
+    'Fading Grasp': { wither: .2, seconds: 5 },
+    'Shadow Sidestep': { haste: .25, seconds: 3 },
+    'Bog Tangle': { root: 1.5 },
+    'Shield Reposition': { push: 55, impactConcussion: .75, ward: .15, seconds: 3 },
+    'Cinder Feint': { haste: .25, seconds: 3 },
+    'Covering Howl': { weaken: 1, seconds: 4 },
+    'Bowguard Withdrawal': { ward: .15, seconds: 3 },
+    'Spectral Backstep': { cover: 1.65 },
+    'Shadow Screen': { cover: 2 },
+    'Shielded Backstep': { ward: .2, seconds: 3 },
+    'Break Turn': { haste: .25, seconds: 3 },
+    'Guardian Covering Withdrawal': { ward: .2, seconds: 3 },
+    'Covering Withdrawal': { haste: .2, seconds: 2.5 },
+    'Gang Boss Smoke Trick': { cover: 2.5 },
+    'Graveveil Retreat': { cover: 2, haste: .2, seconds: 3 },
+    'Broodbank Coil': { root: 2 },
+    'Alpha Covering Howl': { weaken: 2, seconds: 5 },
+    'Slingmaster Split Screen': { interrupt: 80 },
+    'Spectral Withdrawal': { cover: 2, haste: .2, seconds: 3 },
+    'Dusktrail Screen': { cover: 2 },
+    'Reedbank Mudscreen': { slow: 3 },
+    Crosswind: { push: 90, dizzy: 2 },
+    'Cinder Spitter Smokecloud': { cover: 2, weaken: 1, seconds: 4 },
+    Repointing: { root: 2 },
+    Impoundment: { root: 2 },
+    'Emergency Egress': { haste: .3, ward: .2, wardSeconds: 3, seconds: 3 },
+    'Pullout Resistance': { slow: 3 },
+    'Grout Curtain': { root: 1.5, slow: 3 },
+    'Crag Tyrant’s Shoulder Feint': { interrupt: 80 },
+    'Crag Tyrant’s Paid Screen': { rally: 3, guard: .2 },
+    'Dreadmaw’s Ash Snare': { slow: 3, wither: .2, seconds: 5 },
+    'Dreadmaw’s Idol Defiance': { scatter: .8, weaken: 2, seconds: 5 },
+    'Cinder Warlord’s Flank Order': { rally: 3 },
+    'Cinder Warlord’s Rearguard Order': { rally: 3.5, guard: .2 },
+    'Break Contact': { haste: .3, seconds: 3 },
+    'Crowd Dispersal': { scatter: .6, weaken: 2, seconds: 5 },
+    'Pressure Grouting': { root: 2.5 },
+    'Matric Suction': { slow: 3.5 },
+    'Drowned Keeper’s Floodgate Turn': { push: 100, lateral: true, impactConcussion: 1.5, dizzy: 2.5 },
+    'Ridge Tyrant’s Stone Feint': { interrupt: 80 },
+    'Ridge Tyrant’s Payroll Screen': { rally: 3, guard: .25 },
+    'Ashen Warlord’s Flank Command': { rally: 3.5 },
+    'Ashen Warlord’s Shielded Withdrawal': { rally: 4, guard: .25 },
+    'Ash Sentinel’s Guard Pivot': { ward: .25, seconds: 4 },
+    'Cindermaw’s Broodscreen Roar': { scatter: .8, rally: 3 },
+    'Writ of Restraint': { root: 2, silence: 1.5 },
+    'Dark Lord’s Crown Decree': { silence: 2.5, rally: 3 },
+  };
+  tacticalUtility['Broodscreen Roar'] = tacticalUtility['Cindermaw’s Broodscreen Roar'];
+  tacticalUtility['Flank Command'] = tacticalUtility['Ashen Warlord’s Flank Command'];
+  // One critical enhancement per release, including composite techniques.
+  for (const spec of new Set(Object.values(tacticalUtility))) {
+    if (spec.interrupt) spec.retry = chargedSkills.interrupt.recoverySeconds;
+    const [field, lever] = [
+      ['interrupt','interruptRecovery'], ['silence','silenceDuration'], ['root','rootDuration'],
+      ['rally','hasteDuration'], ['cover','coverDuration'], ['wither','witherDuration'],
+      ['weaken','weakenDuration'], ['dizzy','slowDuration'], ['slow','slowDuration'],
+      ['haste','hasteDuration'], ['ward','wardDuration'],
+    ].find(([key]) => spec[key]);
+    spec.lever = lever;
+    spec.enhanced = field === 'interrupt' ? 'retry' :
+      ['wither','weaken','haste','ward'].includes(field) ? 'seconds' : field;
+    Object.freeze(spec);
+  }
+  Object.freeze(tacticalUtility);
+  // Keep warning, targeting and movement profiles. Utility never enters HP resolution.
+  for (const group of [rogueMoves, rogueMoves.species, rogueMoves.ranged, rogueMoves.captains,
+    rogueMoves.bosses, rogueRingleaderSignatures.melee, rogueRingleaderSignatures.ranged,
+    rogueSignatures.captains, rogueSignatures.bosses, balance.companions.charmHeritage]) {
+    for (const profile of Object.values(group)) {
+      const spec = tacticalUtility[profile.name];
+      if (!spec) continue;
+      if ('multiplier' in profile) profile.multiplier = 0;
+      else profile.coefficient = 0;
+      if (spec.rally) profile.rallySeconds = spec.rally;
+      if (profile.blinds) profile.blinds = spec.cover;
+      delete profile.slowSeconds;
+      delete profile.slow;
+    }
+  }
   const tacticalFoundation = Object.freeze({
     enabled: true,
     // Boss records use their unique family ID as species, even where their
@@ -8813,6 +8905,9 @@
     ashFeeding,
     vitalitySiphon,
     bossRecovery,
+    terrainUnitsPerBasic: 50,
+    tacticalUtilityRally: { move: .15, attack: .08 },
+    tacticalUtility,
     tacticalFoundation: Object.freeze({
       ...tacticalFoundation,
       // All values in these profiles are final effective world-unit areas.

@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Tactical maneuvers without direct damage
+
+28 December 2026 · [Published dev.404 rules and playtest notes](COMBAT_CONDITIONS_V09.md#tactical-maneuvers). The owner approved shared effects for equivalent allied and hostile actions, including combinations of protection and enemy control. Choose Slow or Dizzy by the action. Allow repeated Root and Silence during playtesting. Only interrupt a preparation already underway. The owner approved independent terrain impacts for Shield Reposition, Crosswind and Floodgate Turn in [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). Of these three, only Shield Reposition and Floodgate Turn add Concussion on collision. The owner extended the [100% per 50 blocked units rule](COMBAT_CONDITIONS_V09.md#terrain-impact) to all damaging knockback skills, superseding both the individual percentages and the old half-hit ceiling. The review of moves that deal direct damage remains separate.
+
 ## Unified dungeon lifecycle
 
 December 27, 2026 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) · Published in dev.392. Five main dungeons, four Treasuries and five occupied mini dungeons reset their native roster on retreat while uncleared. Continuing a save preserves the fight. Outdoor compounds remain field encounters.

@@ -1463,7 +1463,7 @@
         this.enemyStartBasic(e, target, ranged);
       }
       enemyStartBasic(e, target, ranged) {
-        if (target.hpTarget === 0) return false;
+        if (target.hpTarget === 0 || this.tacticalHidden(target)) return false;
         const nightTempo = this.nightTempo();
         if (ranged) {
           this.releaseEnemyRangedBasic(e, target, nightTempo);
@@ -2851,6 +2851,8 @@
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
+        const crag = a.captainSkill && a.captainProfile === 'supply-highlands';
+        let marginHits = 0;
         const control = this.hostileControlPlan(e, a, a.index),
           party = this.combatTargets(control),
           patches = this.attackPatches(a),
@@ -2924,8 +2926,29 @@
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (landed && crag && u.hp > 0 && u.hpTarget !== 0) {
+              if (a.witherSeconds) {
+                // The area loop visits each victim once, even on multi-patch casts.
+                marginHits++;
+                this.applyWither(u, this.worldSecondary(a.criticalExecution, a.witherSeconds,
+                  'witherDuration') * this.ordinaryStatusResidual(u), a.antiHeal);
+              } else if (a.dizzySeconds) {
+                // Bad Deal specifies total duration. Do not add the global bonus twice.
+                this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, a.dizzySeconds)
+                  - R.cooldownBalance.slowDurationBonusSeconds);
+                // Takeover can end exactly on its target. Use the warned bearing at zero distance.
+                const origin = dist(e, u) < 1e-6
+                  ? {x:e.x - Math.cos(a.angle), y:e.y - Math.sin(a.angle)} : e;
+                this.ordinaryKnockback(e, u, this.worldSecondary(a.criticalExecution, a.push, 'pushDistance'),
+                  false, { terrainImpact: true, pushFrom: origin });
+                if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                    this.s.challenge.pending || this.s.challenge.gameOver) return;
+              }
+            }
             if (landed && u.hp > 0 && a.captainProfile === 'vale-mason') {
-              if (a.knockback) this.ordinaryKnockback(e, u, a.knockback);
+              if (a.knockback) this.ordinaryKnockback(e, u, a.knockback, false, { terrainImpact: true });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
               if (a.rootSeconds) {
                 this._masonRoots ||= new WeakMap();
                 this._masonRoots.set(u, { source: e, zone, until: this.s.time + a.rootSeconds });
@@ -2966,24 +2989,16 @@
               a.push > 0 &&
               u.hp > 0
             ) {
-              const d = Math.max(1, dist(u, e));
-              this.move(
-                u,
-                {
-                  x: u.x + ((u.x - e.x) * this.worldBossEffect(a, a.push, 'pushDistance')) / d,
-                  y: u.y + ((u.y - e.y) * this.worldBossEffect(a, a.push, 'pushDistance')) / d,
-                },
-                this.worldBossEffect(a, a.push, 'pushDistance') / 0.15,
-                0.15,
-              );
+              this.ordinaryKnockback(e, u, this.worldBossEffect(a, a.push, 'pushDistance'), false,
+                { terrainImpact: true });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
             }
             if (landed && e.family === 'ridge' && e.type === 'boss' && a.index === 1 && u.hp > 0) {
-              const d = Math.max(1, dist(u, a));
-              const dest = this.safe(u.x + ((u.x - a.x) * this.worldBossEffect(a, 75, 'pushDistance')) / d, u.y + ((u.y - a.y) * this.worldBossEffect(a, 75, 'pushDistance')) / d);
-              if (this.clearSegment(u, dest)) {
-                u.x = dest.x;
-                u.y = dest.y;
-              }
+              this.ordinaryKnockback(e, u, this.worldBossEffect(a, 75, 'pushDistance'), false,
+                { terrainImpact: true, pushFrom: a });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
             }
             if (landed && u === anchorVictim && u.hp > 0) {
               const d = Math.max(1, dist(u, e));
@@ -3017,6 +3032,8 @@
             if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
+        if (marginHits) this.grantCragWard(e, 'margin', marginHits,
+          this.worldSecondary(a.criticalExecution, a.wardSeconds, 'wardDuration'));
         // The strike and construction are independent. Check occupancy at release.
         if (a.captainProfile === 'vale-mason' && a.index === 0 && a.arenaLines?.length &&
             !e.returning && !e.neutral && e.hp > 0 && !this.peace) {
@@ -3083,13 +3100,20 @@
                 this.stopLineCharge(e, before, u, R.combatGeometry.chargeHalfWidth);
                 break;
               }
-              if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
-                const d = Math.max(1, dist(u, e));
-                const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
-                if (this.clearSegment(u, dest)) {
-                  u.x = dest.x;
-                  u.y = dest.y;
+              if (landed && a.captainProfile === 'supply-highlands' && a.weakenSeconds) {
+                this.applyWeaken(u, 1, this.worldSecondary(a.criticalExecution, a.weakenSeconds,
+                  'weakenDuration') * this.ordinaryStatusResidual(u));
+                if (!a.takeoverPaid) {
+                  a.takeoverPaid = true;
+                  this.grantCragHaste(e, this.worldSecondary(a.criticalExecution, a.hasteSeconds,
+                    'hasteDuration'));
                 }
+              }
+              if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
+                this.ordinaryKnockback(e, u, this.worldBossEffect(a, 85, 'pushDistance'), false,
+                  { terrainImpact: true });
+                if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                    this.s.challenge.pending || this.s.challenge.gameOver) return;
                 this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, 2));
               }
               if (
