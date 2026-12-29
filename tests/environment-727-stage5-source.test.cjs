@@ -20,8 +20,8 @@ for (const d of ledger.decisions) assert.equal(d.referenceBed,'env-home');
 assert.equal(ledger.hardConstraints.originalHomeRetainedForAllFour,true);
 assert.equal(manifest.director.environment.rules.find(x=>x.id==='homes').when.interior,'treasury');
 
-assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 34);
-assert.equal(Object.keys(manifest.assets).length,147);
+assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 35);
+assert.equal(Object.keys(manifest.assets).length,150);
 assert.equal(manifest.director.environment.rules.length,22);
 assert.equal(Object.keys(manifest.director.places).length,19);
 assert.equal(ledger.hardConstraints.registered,false);
@@ -55,7 +55,7 @@ for (const [sceneId, region] of [
 ]) {
   const original = production.environmentCue({zone:sceneId,region,interior:'treasury',
     started:true,gameOver:false,night:false,situation:'world'});
-  const expected={'supply-vale':'studio-orchard-cellars-727','supply-march':'studio-mirejaw-guarded-wet-store-727','supply-highlands':'env-signal-occupied','supply-crown':'studio-cindermaw-roost-vault-727'};
+  const expected={'supply-vale':'studio-scornfang-office','supply-march':'studio-mirejaw-guarded-wet-store-727','supply-highlands':'env-signal-occupied','supply-crown':'studio-cindermaw-roost-vault-727'};
   assert.equal(original.asset,expected[sceneId],'Treasury missing new source (dedicated or intentional reuse): '+sceneId);
 }
 for (const c of ledger.studies) {

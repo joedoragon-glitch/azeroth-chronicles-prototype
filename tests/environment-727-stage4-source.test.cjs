@@ -14,8 +14,8 @@ assert.equal(ledger.schemaVersion, 1);
 assert.equal(ledger.studies.length, 3);
 assert.equal(ledger.sources.length, 6);
 assert.equal(book.cues.length, 14);
-assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 34);
-assert.equal(Object.keys(manifest.assets).length,147);
+assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 35);
+assert.equal(Object.keys(manifest.assets).length,150);
 assert.equal(manifest.director.environment.rules.length,22);
 assert.equal(Object.keys(manifest.director.places).length,19);
 assert.equal(ledger.hardConstraints.registered,false);
@@ -50,7 +50,7 @@ for (const c of ledger.studies) {
   assert(c.fieldGain>0 && c.windGain>0);
   assert.equal(manifest.assets[c.referenceBed].managedBy,'environment-book');
   assert.equal(manifest.assets[c.id]?.kind,'ambience');
-  assert.equal(manifest.assets[c.id].sha256,ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
+  assert.equal(manifest.assets[c.id].sha256,require('../tools/audio/greenwood-interiors.json').environment[c.id]?.sha256 ?? ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',c.id+'.mp3')));
   assert.equal(manifest.director.environment.rules.find(x=>x.id===c.sceneId).asset,c.id);
   for(const ev of c.events) assert(sources.has(ev.source) && ev.peak<.05,

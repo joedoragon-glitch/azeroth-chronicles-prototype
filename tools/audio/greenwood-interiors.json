@@ -1,0 +1,68 @@
+{
+  "base": "c5f1934cc3605990533c8ed35c21191c873db4a3",
+  "musicStudy": "44b75af665a72ff42ed43d02bc2904eb64cb01df",
+  "environmentStudy": "25a3030c39f4d13f125b45b0b620ff3180c56196",
+  "music": {
+    "place-crypt": {
+      "previous": "b35987c904e03c1c808346b169a85eac4edd8dd9a8ae3795b27c33f382cea937",
+      "sha256": "433cf248948d03b0b6541d23a9b3838254067e694e10c7ced1ce1e099d01e4d4"
+    },
+    "action-crypt": {
+      "previous": "0035e257548f85f363c06caa36e62c2e73a84cf602614813e34c8ca6c53047e4",
+      "sha256": "5827cd1f64b17841d10c3a2c2e13f2cf8d301de95fb0d8acb69b3e5437f0eb30"
+    },
+    "interior-side-vale-cellars": {
+      "previous": "3b6aceabf5b94e90467c43820585ad3fcc860bbf192a8aee7f184578a8677425",
+      "sha256": "6af963a8e7ef28d1abc02cc398f7f0b63a8c553688b7eecb3bd21d0a290a55d1"
+    },
+    "interior-supply-vale": {
+      "previous": "237a0aae20ba9f2680a83954dd2ef8d7300233a410dc366d6329614459bec852",
+      "sha256": "82375ec9d1c92e0240167c206a4c95fa73489e8546d93b32d7be8bcce7bdfdc2"
+    }
+  },
+  "environment": {
+    "study-vale-day-727": {
+      "previous": "6f3578366881b4f9dd675d0401085992be4d1546aff6cb9480fad9a6f0f0af00",
+      "sha256": "fe5d2b59f4d10add861dd0e206cd8a54e9d907a3d803247bff875c9c61cef164",
+      "rule": "vale",
+      "file": "vale-day.mp3",
+      "source": "Thimras woodland recording"
+    },
+    "study-vale-night-727": {
+      "previous": "5e120622b07ecf8c9d20e525f19d1347d31c2375e9a4cd85eca14c7e43882c8a",
+      "sha256": "46755dc32f2baa56dd468770fb914b9d0c399f8582fbc4e08390eeec12748d92",
+      "rule": "vale-night",
+      "file": "vale-night.mp3",
+      "source": "env-woodland-night",
+      "detail": "forest.wav",
+      "detailSha256": "b3f5363ff2386991b113f9a6c72b5108b1a72ef846e56c19674d1a51cf752fd7"
+    },
+    "studio-crypt-winter-estate-727": {
+      "previous": "9d7ab96c06266fd953fc1c739703e0bdb261e2b272bcd596789e15c6c328d7be",
+      "sha256": "fcf1e53e970969e8ee23dcc7d6cbb3cef291628ab53fd878e0fc917b5c7e1611",
+      "rule": "crypt",
+      "file": "crypt.mp3",
+      "source": "env-retreat and env-citadel",
+      "detail": "estate.wav",
+      "detailSha256": "64d096c7319bc40a5daf35b2b813c892b69071fbd8128fe1eaf057b9b9082562"
+    },
+    "studio-orchard-cellars-727": {
+      "previous": "39ede621eba96ecd38fa2abb1d3d1a0a4f2af1734060712e7daf841dde3c1383",
+      "sha256": "64115b264bf064a816358c9ba5c6a4b7ca5e090f4b74aabae5b6517f0a1c624e",
+      "rule": "side-vale-cellars",
+      "file": "cellars.mp3",
+      "source": "env-cellar",
+      "detail": "room.wav",
+      "detailSha256": "8732d85a3242aff7a9029c14c85b3137ab14dd0f3f04e71c86121da4e0a1fb59"
+    },
+    "studio-scornfang-office": {
+      "previous": null,
+      "sha256": "d0eba7b00a2c71364edc916bd03753a9ec49fbcdab04e252b05bfd0b3329c030",
+      "rule": "supply-vale",
+      "file": "treasury.mp3",
+      "source": "env-home and env-mine",
+      "detail": "paper.wav",
+      "detailSha256": "719fa44a94d4bdfcc4ca849a299a17428e1b91f1b57fb528f5783ecb04a19d06"
+    }
+  }
+}

@@ -24,8 +24,8 @@ function sha(buffer) {
 }
 const registered = Object.entries(manifest.assets).filter(([,a]) => a.kind === 'ambience');
 const registeredIds = registered.map(([id]) => id);
-assert.equal(registered.length, 34, 'Four Stage1 + sixteen promoted Stage2–5 recordings coexist with 14 preserved originals');
-assert.equal(Object.keys(manifest.assets).length, 147, '83 music and 30 recorded effects plus 34 environmental beds');
+assert.equal(registered.length, 35, 'Four Stage1 + twelve unchanged studies + five Greenwood mixes coexist with 14 preserved originals');
+assert.equal(Object.keys(manifest.assets).length, 150, '85 music and 30 recorded effects plus 35 environmental beds');
 assert.equal(book.cues.length, 14);
 equalSets(registered.filter(([,a])=>a.managedBy==='environment-book').map(([id])=>id),
   book.cues.map(c=>c.id), 'Every original bed preserved and source-book-owned');
@@ -38,8 +38,9 @@ const referenced = registered.map(([,a]) => path.basename(a.src)).sort();
 equalSets(physical, referenced, 'Physical ambient files and catalog registration');
 for (const [id,asset] of registered) {
   assert(['environment-book',undefined].includes(asset.managedBy),id+' invalid creation ownership');
-  assert.equal(asset.loop.start,.15);
-  assert.equal(asset.loop.end,asset.managedBy==='environment-book'?24.15:72.15);
+  const start=require('../tools/audio/greenwood-interiors.json').environment[id] ? 0 : .15;
+  assert.equal(asset.loop.start,start);
+  assert.equal(asset.loop.end,start+(asset.managedBy==='environment-book'?24:72));
   const bytes = fs.readFileSync(path.join(root,asset.src.slice(2)));
   assert.equal(sha(bytes),asset.sha256,id+' actual registered bytes differ from catalog');
   assert(asset.credits?.license && asset.credits?.author,id+' credits absent');
@@ -48,8 +49,8 @@ assert(publishedFiles(root).includes('assets/audio/manifest.json'));
 assert.equal(manifest.director.environment.rules.length,22);
 assert.equal(Object.keys(manifest.director.places).length,19);
 
-// Explicit complete 19-place reconciliation. Note that one shared sound
-// serves four Treasuries: 19 scene contexts != 19 unique authored tracks.
+// Explicit complete 19-place reconciliation. Note that only the Highlands Signal House bed
+// also serves a Treasury: 19 scene contexts != 19 unique authored tracks.
 const scenes = [
   ['vale','vale','outdoors','study-vale-day-727'],
   ['march','march','outdoors','study-march-day-727'],
@@ -61,7 +62,7 @@ const scenes = [
   ['mine','highlands','dungeon','studio-colossus-mine-727'],
   ['abyss','frontier','dungeon','studio-abyss-flight-hall-727'],
   ['citadel','crown','dungeon','studio-citadel-command-727'],
-  ['supply-vale','vale','treasury','studio-orchard-cellars-727'],
+  ['supply-vale','vale','treasury','studio-scornfang-office'],
   ['supply-march','march','treasury','studio-mirejaw-guarded-wet-store-727'],
   ['supply-highlands','highlands','treasury','env-signal-occupied'],
   ['supply-crown','crown','treasury','studio-cindermaw-roost-vault-727'],
@@ -139,8 +140,8 @@ assert.equal(regional.status.ownerFinalAcceptance.startsWith('HOLD'),true);
 assert.equal(regional.status.merged,'NO');
 assert.equal(regional.status.published,'NO');
 assert.equal(regional.finalRecordedOutputs.candidateFiles.length,4);
-console.log('PASS #709 completeness audit: 34/34 catalog MP3 hashes (14 original + 4 Stage1 + 16 new), zero orphan files; '+
+console.log('PASS #709 completeness audit: 35/35 catalog MP3 hashes (14 original + 4 Stage1 + 12 unchanged + 5 Greenwood), zero orphan files; '+
   '19/19 scene contexts, all 22 selection rules, both night routes; two superseded masters archived, '+
-  'all 16 promoted source-authored masters SHA-verified; four earlier masters unchanged, old recordings preserved.');
+  '12 original studies and 5 Greenwood masters SHA-verified; four earlier masters unchanged, old recordings preserved.');
 console.log('ARTISTIC HOLD #709: 4/4 source-integrated in draft, final actual heard '+
   'score/ambience/warning acceptance, physical phone and owner sign-off remain pending; no merge/deploy.');
