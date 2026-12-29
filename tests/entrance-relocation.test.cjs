@@ -1,8 +1,9 @@
+'use strict';
 const assert = require('node:assert/strict');
-const C = require('../../src/prototype/engine');
-const L = require('../../src/prototype/save-layout');
-const Old = require(process.argv[2] + '/src/prototype/engine');
-const OL = require(process.argv[2] + '/src/prototype/save-layout');
+const C = require('../src/prototype/engine');
+const L = require('../src/prototype/save-layout');
+
+
 const rng = () => 0.73;
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function verify(g, id) {
@@ -35,10 +36,21 @@ for (const mode of ['normal', 'nightmare']) {
     g.enter(region);
     const z = g.zone();
     for (const n of z.npcs.filter((n) => n.kind === 'dungeon')) verify(g, n.family);
+    if (region === 'highlands' && mode === 'normal') {
+      assert(g.accept('quest-15'));
+      assert.equal(g.questDestination('quest-15'), z.npcs.find(n => n.family === 'supply-highlands'));
+    }
     if (region === 'crown') {
       const guards = z.enemies.filter((e) => e.guard && e.site === 'entrance' && !e.mini);
       assert.equal(guards.length, 6);
       const n = z.npcs.find((p) => p.family === 'citadel');
+      assert.equal(g.questDestination('quest-24'), n);
+      g.s.rescued.cindermaw = true;
+      assert.equal(g.questDestination('quest-29'), n);
+      g.s.rescued.citadel = true;
+      assert.equal(g.questDestination('quest-29').id, 'fortress-gate');
+      delete g.s.rescued.cindermaw;
+      delete g.s.rescued.citadel;
       for (let e of guards)
         assert(
           near(e.home, n) <= 500 && !g.blocked(e.home.x, e.home.y, z.id, 20) && g.route(e.home, n).length,
@@ -46,6 +58,20 @@ for (const mode of ['normal', 'nightmare']) {
         );
       assert(g.route({ x: 1970, y: 983 }, n).length);
       assert(g.route({ x: 2400, y: 1100 }, n).length);
+    }
+  }
+  // Isolate a return trip with all outdoor defenders alive.
+  const fight = new C(mode, 'paladin', rng);
+  fight.skipTutorial();
+  fight.enter('crown');
+  verify(fight, 'citadel');
+  fight.hero.hp = fight.hero.maxHp = 1000000;
+  for (let i = 1; i <= 100; i++) {
+    fight.tick(.05, {x:0,y:0});
+    if (i === 10 || i === 100) {
+      const active = fight.zone().enemies.filter(e => e.aggro && e.hp > 0);
+      assert.equal(active.length, 2);
+      assert(active.every(e => e.pack === 'field-cindermaw-guard-pair-3'));
     }
   }
   const s = g.snapshot();
@@ -57,6 +83,10 @@ for (const mode of ['normal', 'nightmare']) {
   assert.equal(again.zone().roads.length, g.zone().roads.length);
   console.log('PASS round trip', mode);
 }
+// Supply an absolute path to the dev.408 checkout for cross-version fixtures.
+if (!process.argv[2]) return;
+const Old = require(process.argv[2] + '/src/prototype/engine');
+const OL = require(process.argv[2] + '/src/prototype/save-layout');
 const old = new Old('normal', 'paladin', rng);
 old.skipTutorial();
 old.enter('highlands');

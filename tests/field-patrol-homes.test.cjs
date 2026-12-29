@@ -12,18 +12,18 @@ const coverage = {
   march: [40,[2,4],[2,3],[2,3]],
   highlands: [48,[6,0],[2,2],[0,4]],
   frontier: [56,[8,0],[0,8],[2,1]],
-  crown: [64,[6,2],[8,0],[6,2]],
+  crown: [64,[6,2],[6,1],[6,2]],
 };
 const expected = {
   // Strongholds, named patrols, independent patrols, guardian pairs (compound and detached)
   vale: [2,3,5,2], march: [2,1,9,3], highlands: [2,1,7,4],
-  frontier: [2,1,9,5], crown: [3,2,8,6],
+  frontier: [2,1,9,5], crown: [3,3,8,6],
 };
 let inherited = 0, transferred = 0;
 for (const [region, counts] of Object.entries(expected)) {
   g.enter(region);
   const z = g.zone();
-  const groups = Object.groupBy(z.enemies.filter(e => e.pack && !e.captain && !e.fieldCaptain &&
+  const groups = Object.groupBy(z.enemies.filter(e => e.type === 'mob' && e.pack && !e.captain && !e.fieldCaptain &&
     !e.nightOnly && !e.summon && e.form === 'normal'), e => e.pack);
   const residents = Object.values(groups).flat();
   const [population,...around] = coverage[region];
@@ -101,7 +101,7 @@ for (const [region, counts] of Object.entries(expected)) {
 }
 assert.equal(inherited,22);
 assert.equal(transferred,14);
-console.log('PASS 77 daytime groups, 14 transferred guardians, two night strongholds');
+console.log('PASS 78 daytime groups, 14 transferred guardians, two night strongholds');
 
 g.enter('march');
 const old = g.snapshot();
