@@ -39,7 +39,7 @@ function startup({ online = true, controller = true, waiting = false,
     onInterval(_fn, milliseconds) { if (milliseconds >= 60000) backgroundChecks++; },
   });
   return {
-    ...app, registration, events, registrationEvents, worker, messages,
+    ...app, registration, swEvents: events, registrationEvents, worker, messages,
     get updates() { return updates; },
     get reloads() { return reloads; },
     get backgroundChecks() { return backgroundChecks; },
@@ -56,7 +56,7 @@ function startup({ online = true, controller = true, waiting = false,
     assert.equal(a.elements.get('startup-update').hidden, false);
     assert.equal(a.elements.get('title-screen').hidden, true);
     assert.equal(a.elements.get('title-continue').disabled, true);
-    const saved = a.storage.get('azeroth-v4-normal');
+    const saved = a.storage.get('azeroth-v5-normal');
     await flush();
     assert.equal(a.updates, 1, 'one freshness check before title');
     assert.equal(a.elements.get('startup-update').hidden, true);
@@ -69,19 +69,81 @@ function startup({ online = true, controller = true, waiting = false,
     for (const fn of a.documentEvents.visibilitychange || []) fn();
     await flush();
     assert.equal(a.updates, 1, 'focus, online and visible do not check for updates');
-    assert.equal(a.storage.get('azeroth-v4-normal'), saved, 'no save rewritten');
+    assert.equal(a.storage.get('azeroth-v5-normal'), saved, 'no save rewritten');
+  }
+  function visibility(a, hidden) {
+    a.scope.document.hidden = hidden;
+    for (const fn of a.documentEvents.visibilitychange) fn();
+  }
+  async function play(a) {
+    await flush();
+    a.elements.get('title-continue').click();
+    a.frame(0);
+    await flush();
+    a.frame(0);
+    assert(a.scope.Prototype.started);
+  }
+  {
+    const a = startup();
+    await play(a);
+    visibility(a, true);
+    visibility(a, false);
+    for (const fn of a.events.focus) fn();
+    assert(!a.elements.get('startup-update').hidden);
+    await flush();
+    assert.equal(a.updates, 2, 'one check per return, even with focus');
+    assert(a.elements.get('startup-update').hidden);
+    assert(a.scope.Prototype.started);
+    a.elements.get('menu-button').click();
+    const back = a.elements.get('modal-actions').children.find(
+      item => item.textContent.startsWith('Return to Main Menu'));
+    assert(back);
+    back.click();
+    await flush();
+    assert.equal(a.updates, 3, 'return to main menu checks');
+  }
+  for (const fail of [true, false]) {
+    const a = startup();
+    await play(a);
+    a.scope.Prototype.game.hero.gold = 32123;
+    if (fail) a.scope.localStorage.setItem = () => { throw Error('quota'); };
+    visibility(a, true);
+    a.registration.waiting = a.worker;
+    visibility(a, false);
+    await flush();
+    if (fail) {
+      assert.equal(a.messages.length, 0);
+      assert(a.scope.Prototype.started && a.scope.Prototype.paused);
+      assert.equal(a.scope.Prototype.game.hero.gold, 32123);
+    } else {
+      assert.deepEqual(a.messages, ['SKIP_WAITING']);
+      assert(a.storage.get('azeroth-v5-normal').includes('32123'));
+      a.controllerChange();
+      assert.equal(a.reloads, 1);
+    }
+  }
+  {
+    const a = startup({ onUpdate(reg) { reg.installing = { state: 'redundant', addEventListener() {} }; } });
+    await flush();
+    assert(!a.elements.get('update-retry').hidden);
+    assert(a.elements.get('title-screen').hidden);
+    a.registration.installing = null;
+    a.registration.waiting = a.worker;
+    a.elements.get('update-retry').click();
+    await flush();
+    assert.deepEqual(a.messages, ['SKIP_WAITING']);
   }
   // The old menu must never be exposed while the new worker is waiting.
   {
     const a = startup({ waiting: true });
-    const saved = a.storage.get('azeroth-v4-normal');
+    const saved = a.storage.get('azeroth-v5-normal');
     await flush();
     assert.equal(a.updates, 0, 'a ready update needs no network');
     assert.deepEqual(a.messages, ['SKIP_WAITING']);
     assert.equal(a.elements.get('startup-update').hidden, false);
     assert.equal(a.elements.get('title-screen').hidden, true);
     assert.equal(a.scope.Prototype.started, false);
-    assert.equal(a.storage.get('azeroth-v4-normal'), saved);
+    assert.equal(a.storage.get('azeroth-v5-normal'), saved);
     a.controllerChange();
     a.controllerChange();
     assert.equal(a.reloads, 1, 'coherent new shell reloads once');
@@ -201,10 +263,10 @@ function startup({ online = true, controller = true, waiting = false,
       (element) => element.className === 'language-welcome-choices',
     );
     assert.equal(choices.children.length, 2);
-    const saved = storage.get('azeroth-v4-normal');
+    const saved = storage.get('azeroth-v5-normal');
     choices.children[1].click();
     assert.equal(storage.get('azeroth-display-language-v1'), 'es');
-    assert.equal(storage.get('azeroth-v4-normal'), saved, 'language does not rewrite save');
+    assert.equal(storage.get('azeroth-v5-normal'), saved, 'language does not rewrite save');
     assert.equal(welcome.hidden, true);
     assert.equal(a.elements.get('title-screen').hidden, false);
     a.elements.get('title-help').click();

@@ -575,6 +575,7 @@
       }
 
       trainCompanionVitality(family = 'archive') {
+        if (this.companionVitalityRank() >= 1000000) return false;
         if (family !== 'archive' || !this.s.rescued.archive) return false;
         const cost = this.companionVitalityCost();
         if (!this.spend(cost)) return false;

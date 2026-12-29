@@ -38,7 +38,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert.equal(game.messages.filter((message) =>
       message.includes('missing sixth companion')).length, firstCount,
       'the reveal does not duplicate on second interaction');
-    assert.equal(game.s.version, 4);
+    assert.equal(game.s.version, 5);
   }
 }
 const rules = Campaign.rules;

@@ -18,7 +18,7 @@ function cue(type, slot, fields = {}, level = 1) {
   const names = [];
   for (const v of a.voices) {
     assert.equal(v.bus, 'effects');
-    assert.equal(v.priority, 1);
+    assert.equal(v.priority, 2);
     assert(v.gain.gain.value <= 1.2 * level);
     const data = v.osc.buffer.getChannelData(0);
     assert(data.every(x => Number.isFinite(x) && Math.abs(x) < .171));
@@ -78,5 +78,5 @@ assert.deepEqual(cue('spell', 8), []);
 a.mixScene = 'world';
 for (let i = 0; i < 39; i++) a.voices.add({});
 a.effect({type:'spell', actor:'hero', class:'paladin', slot:8, healed:true});
-assert.equal(a.voices.size, 39);
+assert.equal(a.voices.size, 41);
 console.log('PASS Paladin PCM, contacts, ward and heal, cache, cleanup, voice and mixer limits');

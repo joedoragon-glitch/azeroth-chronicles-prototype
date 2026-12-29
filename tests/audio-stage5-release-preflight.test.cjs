@@ -27,8 +27,8 @@ for (const asset of Object.values(manifest.assets)) {
   assert(Object.hasOwn(kinds, asset.kind));
   kinds[asset.kind]++;
 }
-assert.deepEqual(kinds, { music: 83, ambience: 34, effect: 30 },
-  '14 original, 4 Stage1 and 16 Stage2–5 source-recorded environmental masters; 83 music and 30 effect recordings unchanged');
+assert.deepEqual(kinds, { music: 85, ambience: 35, effect: 30 },
+  '14 original, 4 Stage1 and 7 unchanged #727 and 10 regional masters; 85 music and 30 effect recordings unchanged');
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(registered.length, new Set(registered).size, 'duplicate audio package path');
 assert.equal(app.scope, './');
@@ -62,8 +62,7 @@ console.log('PASS Stage 5 inventory-only preflight: ' +
   registered.length + ' registered package paths; ' +
   Object.entries(kinds).map(([k,v]) => k + '=' + v).join(', ') +
   '; ' + inventory.size + ' PWA core paths; canonical entry and update policy');
-console.log('RELEASE GATE = BLOCKED (intentional): independent Stages 1–4 unmerged, ' +
-  'combined PWA/browser/physical-device acceptance not executed');
+console.log('Package inventory only. Browser, listening and device evidence are tracked separately.');
 console.log('AUDITION BOOTSTRAP ON THIS MAIN BASELINE = ' +
   (diagnosticReady ? 'ready' : 'requires Stage 4 reconciliation') +
   (missing.length ? '; missing script tags: ' + missing.join(', ') : '') +

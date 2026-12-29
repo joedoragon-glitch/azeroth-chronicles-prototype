@@ -123,7 +123,7 @@ const routes = {
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
         localStorage.setItem('azeroth-display-language-v1', 'en');
-        localStorage.setItem('azeroth-v4-normal', JSON.stringify(seed));
+        localStorage.setItem('azeroth-v5-normal', JSON.stringify(seed));
       },
       { seed, seedId },
     );

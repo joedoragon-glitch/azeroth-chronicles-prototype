@@ -22,7 +22,7 @@ for (const language of ['en', 'es']) {
   rows().find(b => b.classList.contains('class-character-choice')).click();
   assert(checkbox().checked, 'class selection retains the choice');
   rows().find(b => b.classList.contains('menu-primary')).click();
-  const skipped = Campaign.restore(JSON.parse(creator.storage.get('azeroth-v4-normal')));
+  const skipped = Campaign.restore(JSON.parse(creator.storage.get('azeroth-v5-normal')));
   assert(skipped.tutorialSkipped());
   assert.equal(skipped.barracksBuildCost(), 20);
   assert.equal(skipped.activeTutorialQuests().length, 0);
@@ -52,7 +52,7 @@ for (const language of ['en', 'es']) {
     assert.equal(newGame.barracksBuildCost(), 0);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
     assert(has(newGame, 'guidedSequence'), 'new run opts into reordered lessons');
-    assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v4-normal'))), 'enabled'));
+    assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v5-normal'))), 'enabled'));
     // Landscape geometry represents a compact left vitals dock with no
     // update action. The opening premise alone may cover that dock.
     first.scope.innerWidth = 852;
@@ -109,7 +109,7 @@ for (const language of ['en', 'es']) {
     app.elements.get('touch-interact-button').click();
     assert(has(g, 'interaction'), 'successful NPC interaction is remembered');
     assert(api.save(), 'normal save persists learning facts');
-    const restored = Campaign.restore(JSON.parse(app.storage.get('azeroth-v4-normal')));
+    const restored = Campaign.restore(JSON.parse(app.storage.get('azeroth-v5-normal')));
     assert(has(restored, 'interaction'));
     assert(!has(restored, 'tap') && !has(restored, 'charged'));
     api.closeMenu();
@@ -315,13 +315,13 @@ for (const language of ['en', 'es']) {
     assert(has(g, 'targetLock'), 'actual hold-to-lock counts');
     assert(!target.classList.contains('npe-highlight'), 'target highlight clears');
     assert(api.save());
-    const after = Campaign.restore(JSON.parse(app.storage.get('azeroth-v4-normal')));
+    const after = Campaign.restore(JSON.parse(app.storage.get('azeroth-v5-normal')));
     for (const lesson of ['movement', 'interaction', 'manualInput', 'manual', 'queued', 'targetCycle', 'targetLock'])
-      assert(has(after, lesson), 'normal v4 save retains ' + lesson);
+      assert(has(after, lesson), 'normal v5 save retains ' + lesson);
 
-    // Tutorial facts do not add quests, give rewards, or change the v4 key.
+    // Tutorial facts do not add quests, give rewards, or change the v5 key.
     assert.equal(g.questDefs().filter((q) => q.id === 'quest-barracks').length, 1);
-    assert(app.storage.has('azeroth-v4-normal'));
+    assert(app.storage.has('azeroth-v5-normal'));
   }
 }
 console.log('PASS new-game arrival and native lesson receipts, four classes and both languages');

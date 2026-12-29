@@ -54,7 +54,7 @@ for (const language of ['en', 'es']) {
   button(elements, t('Begin Adventure', 'Comenzar aventura')).click();
   assert.equal(scope.Prototype.game.s.challenge.succession, true);
   assert.equal(scope.Prototype.game.s.mode, 'normal');
-  assert(storage.has('azeroth-v4-normal'));
+  assert(storage.has('azeroth-v5-normal'));
 }
 for (const language of ['en', 'es']) {
   const es = language === 'es';
@@ -110,7 +110,7 @@ for (const language of ['en', 'es']) {
   assert(reportCopy.includes('joedoragon@gmail.com'));
   assert(reportCopy.includes(es ? 'Basta con unas pocas palabras' : 'A few words are enough'));
   const beforeReport = JSON.stringify(scope.Prototype.game.snapshot());
-  const beforeSave = storage.get('azeroth-v4-normal');
+  const beforeSave = storage.get('azeroth-v5-normal');
   let downloaded;
   scope.URL.createObjectURL = (blob) => { downloaded = blob; return 'blob:report-test'; };
   button(elements, es ? 'Exportar informe de prueba' : 'Export playtest report').click();
@@ -118,7 +118,7 @@ for (const language of ['en', 'es']) {
   button(elements, es ? 'Copiar dirección de correo' : 'Copy email address').click();
   assert.equal(copiedEmail, 'joedoragon@gmail.com');
   assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), beforeReport);
-  assert.equal(storage.get('azeroth-v4-normal'), beforeSave);
+  assert.equal(storage.get('azeroth-v5-normal'), beforeSave);
   elements.get('close-button').click();
   button(elements, es ? 'Diagnósticos avanzados' : 'Advanced diagnostics').click();
   button(elements, es ? 'Medir el renderizado' : 'Renderer profiling').click();

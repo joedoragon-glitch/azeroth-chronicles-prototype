@@ -124,7 +124,6 @@
      for(let i=0;i<12;i++)poly(i%2?cap:stone,[arc(r,i),arc(r+ring,i),arc(r+ring,i+1),arc(r,i+1)],grout,.65)
      for(let j of [-1,1])face(u,at+(j===1?r:-r-ring),base,ring,z-base,cap,grout)
      }
-     function sigil(f,y){art_insignia.shield(c,f,y,1.22)}
      function tower(r,h){
      const a=(x,z)=>pt(x,r,z),b=(x,z)=>pt(r,-x,z)
      box(-r-3,-r-3,r+3,r+3,0,7,shade,low,cap)
@@ -134,7 +133,6 @@
      for(let x of [-.5,.5]){face(u,x*r-2,31,4,15,ink);face(u,x*r-5,39,10,2,ink)}
      for(let x of [-22,0,22])poly(red,[u(x-4,h-16),u(x+4,h-5),u(x+4,h),u(x-4,h)])
      }
-     sigil(a,h-24)
      box(-r-4,-r-4,r+4,r+4,h-4,h+3,mid,low,cap)
      box(-r-3,-r-3,r+3,r+3,h+3,h+22,'#283232','#222329',low)
      for(let x of [-r-3,-3,r-3]){
@@ -151,7 +149,6 @@
      for(let n of [.26,.52,.78]){let q=v=>v.map((x,i)=>x*n+T[i]*(1-n))
      let [x,y]=q(B);poly(k===1?cap:trim,[q(A),[x,y],q(D),[x,y+1.3]],null)}
      poly(trim,[A,B,D,[D[0],D[1]+3],[B[0],B[1]+3],[A[0],A[1]+3]])
-     art_insignia.flag(c,0,T[1],1.08)
      }
      if(o.gate){c.restore();return art_vault(c,p,k,o)}
      else if(o.tower){tower(31,102);if(o.roof)roof(28,111)}
@@ -222,7 +219,6 @@
      base+=height
      }
      }
-     function badge(u,y,size){art_insignia.shield(c,u,y,size*1.32)}
      function roof(r,h){
      const a=pt(-r,r,h),b=pt(r,r,h),d=pt(r,-r,h),t=pt(0,0,h+r*.97)
      poly('#46534e',[a,b,t]);poly('#313f40',[b,d,t])
@@ -260,7 +256,6 @@
      box(x-8,y-8,x+8,y+8,h+6,h+17)
      box(x-9,y-9,x+9,y+9,h+17,h+19,brick,red,cap)
      }
-     badge(v,h-18,.84)
      return
      }
      box(-b,-b,b,b,h+6,h+24,'#2e3531','#202c29',shade)
@@ -271,8 +266,7 @@
      for(let f of [(a,z)=>pt(a,b,z),(a,z)=>pt(b,-a,z)]){
      face(f,-b,h+8,b*2,2,beam);face(f,-b,h+12,b*2,1.4,copper)
      }
-     roof(b+3,h+25);badge(u,h-18,1);art_insignia.flag(c,0,-h-25-(b+3)*.97,1)
-     if(e.x===3140&&[1285,1445].includes(e.y))badge(u,h-19,.87)
+     roof(b+3,h+25)
      }
      if(e.gate){c.restore();return art_vault(c,p,2,{half:80})}
      else if(e.tower)tower(30,e.x===3140&&[1285,1445].includes(e.y)?100:97)
@@ -470,9 +464,16 @@
     }
   })();
   const art_timber = (() => {
-    return (c,p,k,tent=false)=>{
+    return (c,p,k,tent=false,guardroom=false)=>{
      c.save();c.translate(p.x,p.y);c.lineJoin='round';c.lineCap='round'
-     const edge='#33292a',oak='#926445',sun='#c39360',dark='#654534',iron='#514c49',clay=k===4?'#595269':k===3?'#904d35':'#716943',lit=k===4?'#807893':k===3?'#be7850':'#ada36a'
+     // Match the Frontier workshops' timber and patched roofs at the river post.
+     const edge = guardroom ? '#25332c' : '#33292a',
+       oak = guardroom ? '#78604e' : '#926445',
+       sun = guardroom ? '#ab916e' : '#c39360',
+       dark = guardroom ? '#574b3d' : '#654534',
+       iron = guardroom ? '#465247' : '#514c49',
+       clay = guardroom ? '#68594e' : k === 4 ? '#595269' : k === 3 ? '#904d35' : '#716943',
+       lit = guardroom ? '#897364' : k === 4 ? '#807893' : k === 3 ? '#be7850' : '#ada36a';
      function fill(col,...pts){c.beginPath();pts.forEach(v=>c.lineTo(...v));c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke()}
      function line(col,w,...pts){c.beginPath();pts.forEach(v=>c.lineTo(...v));c.strokeStyle=col;c.lineWidth=w;c.stroke()}
      function beam(a,b,w=6,col=oak){line(edge,w+2,a,b);line(col,w,a,b);line(sun,1,[a[0]-1,a[1]-2],[b[0]-1,b[1]-2])}
@@ -505,6 +506,29 @@
      beam(u(-37,16),u(37,72),5);beam(u(37,16),u(-37,72),5)
      beam(u(-39,72),u(39,72),8)
      }
+     if(guardroom){
+       slab(49,1,'#30262466')
+       for(const d of [1,-1]){
+         const u=(a,h)=>d>0?pt(a,38,h):pt(38,a,h)
+         const block=(a,b,y,t,col)=>fill(col,u(a,y),u(b,y),u(b,t),u(a,t))
+         const palette=d>0?['#8c7d68','#877964','#91816b','#847661']:['#6d705c','#656853','#74755f','#686c58']
+         for(let i=0;i<8;i++)for(let j=-38-(i%2)*10;j<38;j+=20){
+            let a=Math.max(-38,j),b=Math.min(38,j+20),h=i*9
+            block(a,b,h,h+9,palette[(i * 3 + Math.floor((j + 48) / 10)) % 4])
+            line('#cfc09840',1,u(a+1,h+8),u(b-1,h+8))
+         }
+         block(-40,40,0,6,'#4d5143');block(-40,40,65,72,palette[2])
+         for(let a of [-29,29]){beam(u(a,58),u(a,74),6,dark);beam(u(a,61),d>0?pt(a,45,75):pt(45,a,75),4)}
+         if(d>0){
+           block(-19,19,0,39,dark)
+           for(let j=-16;j<16;j+=8)block(j,j+8,1,38,oak)
+           for(let h of [8,30])block(-16,16,h,h+3,iron)
+           for(let s of [-1,1])for(let i=0;i<5;i++)block(s*17,s*24,i*8,i*8+8,'#a08d71')
+           block(-25,25,40,47,'#a69277')
+           line('#cbb47d',3,u(8,19),u(8,21))
+         }else for(let a of [6,24]){block(a-3,a+3,31,52,'#25332c');line('#998766',1,u(a+3,31),u(a+3,52))}
+       }
+     }
      slab(44,78,sun)
      for(let a=-36;a<44;a+=11)line(dark,1,pt(a,-43,78),pt(a,43,78))
      for(let d of [-1,1]){
@@ -522,7 +546,7 @@
      for(let j=5;j>0;j--){
      let t=j/5,b=t-.2
      fill(d>0?lit:clay,v(-55,t),v(55,t),v(55,b),v(-55,b))
-     for(let a=-40+j%2*10;a<55;a+=22)line('#31263188',1,v(a,t),v(a*t/(b||1),b))}
+     for(let a=-40+j%2*10;a<55;a+=22)line(guardroom?'#2c322c72':'#31263188',1,v(a,t),v(a*t/(b||1),b))}
      beam(v(55,1),v(55,0),3)
      }
      beam([0,-171],[0,-180],4,sun)
@@ -1100,6 +1124,7 @@
      D(x,y,16,5,'#c55829')
      for(let i of [-9,0,8]){let d=x+i;P([d-6,y,d-8,y-10,d-3,y-8,d+2,y-(i?18:25),d+7,y-9,d+4,y],i?'#de7130':'#ffc659',null)}
      D(x,y-2,9,3,'#ffdc74')}
+     if(a==='pay'&&k===2&&e.id==='ironroot-life-stonecross-0')c.scale(.65,.65)
      D(0,3,a==='mine'?95:a==='gate'?66:45,10,'#1f281e60')
      if(a==='gate'){
      const oak='#b29662',beam='#8d724b',light='#d5b884'
@@ -1237,9 +1262,27 @@
      c.restore()
     }
   })();
+  // Route order can change during a save upgrade. A carriage road keeps its
+  // width through both gates, at the bridge and on the final Bastion approach.
+  const frontierCarriageRoads=new Set([
+    '1595,2160:2010,2240','1595,2160:2665,2275','2975,2275:2665,2275','2225,1590:1875,1590',
+    '155,500:1170,500','1170,350:1125,1625',
+    '1170,750:2575,725','2575,725:3100,360',
+    '1125,1625:1595,2160','2225,1590:1595,2160',
+    '2575,1590:2225,1590','2575,1590:2975,2375',
+    '2975,2375:2975,2575','2975,2575:2975,2625','2975,2625:2930,2740',
+    // A saved building can require the preceding alignment.
+    '1125,1625:1770,2160','2225,1590:1580,2160','1170,750:2130,1590'
+  ]);
+  function frontierCarriageRoad(r){
+    if(r.length<2)return false;
+    const a=r[0],b=r.at(-1);
+    return frontierCarriageRoads.has([a.x,a.y]+':'+[b.x,b.y]) ||
+      frontierCarriageRoads.has([b.x,b.y]+':'+[a.x,a.y]);
+  }
   const art_lanes = (() => {
     return (c,paths,screen,k,G,foot,kinds)=>{
-    let main=[[0],[1,2,6,10],[0,1,3,7,8,9,11],[0,2,12,16,18,20],[0,1,6,10,15,16,17]][k]
+    let main=[[0],[1,2,6,10],[0,1,3,7,8,9,11],[],[0,1,6,10,15,16,17]][k]
     let [edge,kerb,face,minor]=[
     ['#644b36','#ba9970','#b89873','#ad865d'],
     ['#46493d','#a89e7e','#958b6d','#847a5f'],
@@ -1247,6 +1290,7 @@
     ['#443833','#ae8d72','#927c68','#826b5b'],
     ['#393741','#aaa2ab','#847f8d','#716d79']][k]
     let routes=k===0?G.prepareRoadPaint(paths,foot,kinds).wide.map(p=>p.points):paths.map((r,i)=>k===1&&i===10?r.slice(0,4):r)
+    if(k===3)main=routes.flatMap((r,i)=>frontierCarriageRoad(r)?[i]:[])
     if(!k)G.drawRoads(c,paths,screen,foot,kinds)
     const o=screen({x:0,y:0}),x=screen({x:1,y:0}),y=screen({x:0,y:1})
     c.save();c.transform(x.x-o.x,x.y-o.y,y.x-o.x,y.y-o.y,o.x,o.y)
@@ -1412,10 +1456,30 @@
   }
   // World-space artwork proportion is presentation-only, shared by procedural
   // fallbacks and registered sprites. Never change gameplay/interaction reach here.
+  const mountedPatrolScale = 0.8;
+  // Presentation only. Keep the outbound NPC as the sole travel and arrival anchor.
+  // Derived on both renderers, never part of ordered v5 scenery references.
+  const riderScenery = [
+    [1415,2440,'dispatch-gate'],[1160,1790,'wing-tack'],
+    [1160,2120,'wing-bunks'],[1160,2050,'wing-bunks'],[1160,1970,'wing-bunks'],
+    [1160,1900,'wing-bunks'],[1160,2190,'wing-bunks'],
+    [1170,1530,'wing-dispatch'],[1725,1535,'supply-stack'],[1630,1540,'supply-stack'],
+    ...[1636,1772].flatMap(x=>[1820,1900,1980,2060,2140].map(y=>[x,y,'wing-stall'])),
+    [640,1750,'mine-supports'],[950,1750,'mine-supports'],
+  ].map(([x,y,structure],i)=>({x,y,structure,id:'rider-wing-'+i,r:0,decorative:true}));
+  const caravanScenery = [
+    { id: 'ironroot-pack-1', x: 3100, y: 347 },
+    { id: 'ironroot-pack-2', x: 3140, y: 210 },
+  ].map(p => ({ ...p, structure: 'pack-camel', decorative: true, r: 0 }));
+
+  caravanScenery.push({id:'dispatch-portal',structure:'dispatch-gate',x:1730,y:580,r:0,decorative:true});
+
   function featureScale(e) {
     if (!e || e.interactionOnly) return 1;
     const type = e.renderKind;
     const structure = String(e.structure || '').toLowerCase();
+    if ((e.kind === 'transport' && e.icon === '🐫') || structure === 'pack-camel')
+      return 1.35 * 0.8;
     if (type === 'building') return 1.35;
     if (type === 'npc' && e.kind === 'rest') return 1.4;
     if (['transport', 'dungeon', 'mini'].includes(e.kind)) return 1.35;
@@ -1459,21 +1523,98 @@
   // One observation-only source of truth for the visible glass in each fixture.
   // This describes where an already-painted lamp is, NOT an actor or save flag.
   // No free-floating light sources are fabricated for unlit service characters.
+  // Some interiors reposition furnishings on a private render copy. A fixture
+  // must follow the painted location without moving the saved interaction.
+  function atmosphereProp(prop, zoneId) {
+    if (!(zoneId==='supply-vale' && prop.structure==='reclamation-ledger') &&
+        zoneId !== 'archive' && zoneId !== 'supply-march' && zoneId !== 'side-march-watchhouse')
+      return prop;
+    const visual = { ...prop };
+    furnishProp(visual, zoneId);
+    if (zoneId === 'archive') archiveArt.place(visual);
+    return visual;
+  }
+
   function lightingFixtures(e, point, projectionScale = 1, region = 0) {
+    if (!e || !point || e.interactionOnly) return [];
+    if (e.kind==='dungeon') {
+      // The new portraits use logical pixels. Original estate, shrine and
+      // foundry art still pass through the NPC painter at its own scale.
+      const scale=e.visualScale || featureScale(e);
+      const at=(dx,dy,kind,radius,alpha,fixture='glass')=>({
+        id:e.family+':'+dx+','+dy, kind, fixture, radius, alpha,
+        x:point.x+dx*projectionScale, y:point.y+dy*projectionScale,
+      });
+      const slit=(x,y)=>at(x,y,'window',26,.22,'pane');
+      switch(e.family) {
+        case 'crypt':
+          return [-70,68].map(x=>({...slit(x*scale,-20*scale),w:7*scale,h:9*scale,slope:0}));
+        case 'side-highlands-signal':
+          // The signal tower is translated down nine pixels before drawing.
+          return [at(-40,-22,'lantern',48,.18),at(40,-22,'lantern',48,.18),
+            {...at(0,-82,'fire',84,.32,null),structure:'warm-brazier'}];
+        case 'side-frontier-shrine':
+          return [at(-42*scale,-9*scale,'candle',39,.21,'glass')];
+        case 'supply-highlands':
+          return [-29,29].map(x=>slit(x,-28));
+        case 'citadel':
+          return [-76,76].map(x=>slit(x,-93));
+        case 'side-crown-foundry':
+          return [-55,55].map(x=>({...at(x*scale,-14*scale,'furnace',56,.32,'glass'),scale}));
+      }
+    }
+    // The Ironroot cooking hearth shares the stone-house map type.
+    if (region===2 && e.portArt==='light' && e.structure==='highland-stone-house')
+      return [{...point,kind:'fire',id:e.id}];
     const lights = e.portArt === 'quaylight' ? [[14,-41,63,.38]]
       : e.portArt === 'beacon' ? [[0,-128,76,.43],[0,-128,24,.58]]
       : e.portArt === 'textile' ? [[-43,-42,45,.32],[52,-42,45,.32]] : null;
     if (lights) return lights.map(([dx,dy,radius,alpha],i) => ({
       x: point.x + dx * projectionScale, y: point.y + dy * projectionScale,
-      id: e.id + i, fixture: 'glass', radius: radius * projectionScale, alpha
+      id: e.id + i, fixture: 'glass', radius, alpha
     }));
-    if (!e || !point || e.interactionOnly) return [];
     const structure = String(e.structure || '');
     const kind = String(e.kind || '');
     let sites = [];
     let visualScale = 1;
-    // Existing watermill facade houses this lamp; no independent light actor.
-    if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
+    if (region===4 && structure==='market') {
+      // One hooded lamp attached to the right canopy post.
+      sites=[{x:28,y:-14,role:'market',radius:91,alpha:.28}];
+    } else if (structure === 'citadel-forge-bay') {
+      // The painted fire is at (-20,-3). Both renderers lift a work-fire
+      // by 13 logical pixels from its base and supply the same broad pool.
+      return [{ x: point.x - 20 * projectionScale, y: point.y + 10 * projectionScale,
+        kind: 'work-fire', id: e.id }];
+    }
+    if (structure === 'dispatch-gate') {
+      // The inner gate is sheared to follow the mine wall. The outer portal faces forward.
+      sites = [-1,1].map(side => ({
+        x: side * 57, y: -43 + (e.id === 'dispatch-portal' ? 0 : .27 * side * 57),
+        role: 'gate', radius: 70, alpha: .22,
+      }));
+    } else if (structure === 'wing-dispatch') {
+      sites = [{x: 28, y: -40, role: 'desk', radius: 52, alpha: .19}];
+    } else if (e.gardenAsset === 'gate' && e.carriage && e.gateWidth > 0) {
+      // Match drawEstateAsset's pier and glass centres. The foot gate has no glass.
+      visualScale = e.scale || 1;
+      sites = [-1, 1].map(side => ({
+        x: side * e.gateWidth * .38 + 5,
+        y: side * e.gateWidth * (e.axis === 'x' ? .135 : -.135) - 50,
+        role: 'gate', radius: 84, alpha: .26,
+      }));
+    } else if (e.portArt === 'gate' || e.portArt === 'mine') {
+      // art_splitart draws at its own size before generic NPC scaling.
+      sites = [-1, 1].map(side => ({
+        x: e.portArt === 'gate' ? -side * 63 * .76 : side * 62,
+        y: e.portArt === 'gate' ? side * 63 * .27 - 60 : -43,
+        role: 'gate', radius: 80, alpha: .24,
+      }));
+    } else if (e.archiveArt && structure === 'torch') {
+      sites = [{ x: 0, y: -37, role: 'archive', radius: 74, alpha: .23 }];
+    } else if (e.archiveArt && structure === 'scribe-desk' && e.dungeonDistrict !== 'record-intake') {
+      const lab = e.sceneRole === 'alchemy';
+      sites = [{ x: lab ? 25 : -26, y: lab ? -38 : -37, role: 'desk', radius: 54, alpha: .21 }];
+    } else if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
       visualScale=featureScale(e);
       sites=[{x:-35,y:-18,role:'workshop',radius:68,alpha:.20}];
     } else if (region === 0 && e.greenwoodFacility === 'thorn-lodge')
@@ -1482,6 +1623,8 @@
       sites = [{ x: -8, y: -48, role: 'mill', radius: 60, alpha: 0.19 }];
     else if (structure === 'crown-bathhouse')
       sites = [{ x: 0, y: -20, role: 'public-bath', radius: 68, alpha: 0.18 }];
+    else if (structure === 'hurricane-lantern')
+      sites = [{ x: 0, y: -23, role: 'street', radius: 67, alpha: 0.23 }];
     else if (structure === 'roadside-lantern')
       sites = [{ x: 0, y: -42, role: 'street', radius: 80, alpha: 0.25 }];
     else if (structure === 'grave-lamp')
@@ -1493,6 +1636,8 @@
           ? [{ x: -25, y: -12, role: 'refuge', radius: 84, alpha: 0.27 }]
           : // Outside Greenwood, keep the historic dedicated entrance lantern.
             [{ x: -27, y: -9.5, role: 'refuge', radius: 76, alpha: 0.23 }];
+    } else if (region === 3 && structure === 'frontier-patched-house') {
+      sites=[{ x:-6, y:-15, role:'home', radius:57, alpha:.22, lit:frontierSeed(e)%4!==0 }];
     } else if (structure === 'vale-cottage' || structure === 'vale-workshop') {
       visualScale = featureScale({ ...e, renderKind: 'prop' });
       if (structure === 'vale-cottage') {
@@ -1504,7 +1649,9 @@
         sites = [{ x: -25, y: -12, role: 'home', radius: 48, alpha: 0.13, lit: hash % 3 === 0 }];
       } else sites = [{ x: 27, y: -12, role: 'workshop', radius: 55, alpha: 0.16 }];
     } else if (['quests', 'supplier', 'recruiter'].includes(kind)) {
-      sites = [{ x: 29, y: -20, role: 'stall', radius: 62, alpha: 0.2 }];
+      sites = [region===4
+        ? { x:29, y:-18.3, role:'market', radius:84, alpha:.25 }
+        : { x:29, y:-20, role:'stall', radius:62, alpha:.2 }];
     } else if (kind === 'transport' && !['⛵', '🐫', '🐉'].includes(e.icon)) {
       // The wagon painter carries this physical lantern at craftAt(-58,3,.4).
       visualScale = featureScale({ ...e, renderKind: 'npc' });
@@ -1621,19 +1768,21 @@
   // These room-specific variants are presentation data only. The worker bedding
   // beyond the guest wing and all unlisted uses retain their original drawings.
   const furnishedProps = {
+    mine: ['dispatch-gate','wing-stall','wing-bunks','wing-tack','wing-dispatch','mine-winch','mine-supports','ore-cart','game-table','forge','mine-old-markings'],
     crypt: ['estate-hearth', 'estate-rug', 'estate-lounge', 'sleep-roll', 'game-table'],
     'supply-vale': ['reclamation-cradles', 'reclamation-bench', 'reclamation-ledger', 'goblin-cot'],
     'side-vale-cellars': ['goblin-cot', 'tool-basket', 'preserve-rack'],
     'side-highlands-signal': ['active-signal-beacon', 'ore-cart'],
     'side-frontier-shrine': ['scornfang-memoranda', 'training-dummy', 'field-kitchen'],
     'side-crown-foundry': [
+      'pillar', 'crown-foundry-furnace',
       'crown-foundry-forming',
       'crown-foundry-finishing',
       'crown-foundry-cooling-rack',
     ],
     'side-march-watchhouse': ['shell-hoard', 'reed-nest'],
     frontier: ['training-dummy', 'field-kitchen'],
-    highlands: ['ore-cart', 'bone-pile'],
+    highlands: ['ore-cart', 'bone-pile','dispatch-gate'],
   };
   const marches = (() => {
     // Use native Canvas commands so Pixi's tracked painter sees exact bounds.
@@ -2165,13 +2314,13 @@
           line('M32 -49V2', light, 2);
           line('M28 -42h15m-15 5h15m-15 30h15', light, 2);
           path('M42 -46L57 -40L52 -34L56 -27L42 -31Z', '#604969');
+          art_insignia.profile(c,48,-36,.42);
           c.restore();
         }
         path('M-48 -47L44 -48L49 -38L-45 -37Z', wood);
         line('M-42 -45L41 -46', light, 2);
         path('M-15 -52L0 -59L15 -52L10 -36L0 -30L-10 -36Z', '#435e52');
         art_insignia.shield(c,(a,h)=>[a,-h],45,1);
-        art_insignia.flag(c,-33,-54,1.15);
       } else if (k === 'bank') {
         oval(0, 2, 36, 10, '#514b46');
         for (let j = 0; j < 3; j++) oval(j * 12 - 12, -5 + 3 * Math.cos(j), 6, 8, '#b8b18b', 1);
@@ -3212,9 +3361,24 @@
   function hasInteriorFloor(id) {
     return id === 'supply-march' || id === 'archive' || furnishedFloors.has(id);
   }
-  // Shift only the six reviewed, nonblocking decorations on the renderer's
+  // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if (id === "mine" && (visual.garunTemporary || visual.garunPreview)) return;
+    if (id==='side-crown-foundry' && visual.structure!=='pillar') visual.decorative=true;
+    if(id==='citadel' && /^decor-/.test(visual.id))
+      visual.decorative=visual.structure!=='crown-ash-house';
+    // Keep these details local to the readable furniture on both renderers.
+    if (id === 'side-vale-cellars' && ['root-table', 'game-table'].includes(visual.structure))
+      visual.orchardTable = true;
+    if (id === 'frontier' && visual.id === 'frontier-layout-emberwatch-livelihood-2' && !visual.r)
+      Object.assign(visual, { x: 780, y: 1460 });
+    // Map the original v4 placement on the render copy, including already visited Greenwood.
+    if (id === 'vale' && visual.id === 'greenwood-den-0' && visual.portArt === 'tent') {
+      delete visual.portArt;
+      visual.bivouac = 1;
+      return;
+    }
     if (id === 'supply-march') {
       if (visual.structure === 'bone-pile') return;
       visual.furnishingZone = id;
@@ -3513,6 +3677,16 @@
         break;
       }
       case 'game-table':
+        if(id==='mine'){
+          table(43,19);
+          for(const [x,y,r] of [[-18,-43,14],[8,-38,10],[25,-51,7]]){
+            bar([x,-25,x,y],iron,4);
+            o(x,y,r,r,dark,gold,2);
+            for(let i=0;i<8;i++)l([x,y,x+r*Math.cos(i*.7854),y+r*Math.sin(i*.7854)],gold,2);
+            o(x,y,4,4,silver);
+          }
+          break;
+        }
         table(33, 16);
         poly([-22, -17, -17, -28, 14, -28, 20, -17], '#344941', gold);
         for (let x of [-13, -6, 4, 10]) o(x, x < 0 ? -21 : -24, 2.2, 2, x < 0 ? paper : '#413437');
@@ -3698,7 +3872,166 @@
         for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
         for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
         break;
+      case 'dispatch-gate': {
+        const outside=id==='highlands';
+        if(!outside){
+          c.transform(1,.27,0,1,0,0);
+          for(const d of [-1,1]){
+            b(d*78-14,-99,28,108,slate);
+            for(let j=0;j<6;j++)b(d*78-15,-95+j*17,30,15,j%2?iron:slate);
+            b(d*78-18,-104,36,12,silver);
+          }
+          b(-98,-111,196,12,iron);
+          beam(-96,-100,192,11,dark);
+        }
+        if(outside){
+          for(const s of [-1,1]){
+            poly([0,-107,s*52,-99,s*90,-62,s*104,-15,s*70,6,0,-8],'#514f50');
+            poly([s*50,-98,s*90,-62,s*73,-45,s*42,-57],'#787367');
+            poly([s*75,-57,s*98,-23,s*69,-4,s*54,-26],'#615e55');
+          }
+        }
+        b(-64,-83,128,88,ink);
+        for(const s of [-1,1]){
+          for(let i=0;i<6;i++)beam(s*(i*8+5)-4,-71,8,72,i%2?wood:dark);
+          for(const y of [-61,-18]) {
+            b(s===1?2:-51,y,49,7,iron);
+            for(let x=7;x<50;x+=12)o(x*s,y+3,1.4,1.4,silver,null);
+          }
+          bar([s*45,-54,s*6,-20],oak,5);
+          beam(s*57-7,-88,14,91,dark);
+          for(const y of [-74,-13])b(s*57-9,y,18,13,iron);
+          b(s*57-6,-54,12,21,ink);
+          b(s*57-4,-51,8,15,gold);
+          o(s*57,-43,3,6,paper,null);
+          o(s*9,-33,4,5,null,gold,2);
+        }
+        beam(-72,-90,144,13);
+        b(-72,-91,144,4,iron);
+        poly([-20,-92,20,-92,16,-67,0,-55,-16,-67],wine,gold,2);
+        poly([-11,-84,-5,-78,0,-87,5,-78,11,-84,8,-72,-8,-72],gold);
+        break;
+      }
+      case 'wing-bunks':
+        for(const h of [-17,-46]){
+          beam(-30,h,60,7);
+          b(-27,h-8,54,8,'#8b9a96');
+          b(-25,h-10,15,8,paper,3);
+          b(1,h-9,21,14,wine);
+          l([4,h-7,4,h+4],gold,2);
+        }
+        for(const x of [-30,26])beam(x,-60,5,66);
+        for(const y of [-31,-19,-7])beam(16,y,12,3);
+        break;
+      case 'wing-stall':
+        for(const x of [-26,21])beam(x,-30,5,35);
+        for(const y of [-27,-17])beam(-27,y,54,6);
+        o(0,-3,27,12,'#b78c58');
+        o(0,-4,22,9,'#77533b',oak);
+        for(let i=0;i<9;i++)l([-17+i*4,0,-11+i*4,-6-(i%3)*2],'#dfb675',1.5);
+        b(12,1,21,9,iron);
+        o(22,1,10,3,'#82afb4');
+        break;
+      case 'wing-tack':
+        for(const x of [-29,24])beam(x,-53,6,57);
+        beam(-35,-51,70,8);
+        for(const x of [-18,0,18]){
+          o(x,-27,7,17,null,gold,2);
+          b(x-7,-43,14,16,dark,4);
+          b(x-5,-28,10,6,oak);
+          o(x,-11,4,5,null,silver,2);
+        }
+        break;
+      case 'wing-dispatch':
+        table(36,20);
+        poly([-22,-31,14,-31,23,-21,-27,-21],paper);
+        l([-18,-25,-7,-28,5,-24,15,-28],red,2);
+        seal(12,-24);
+        b(23,-49,10,18,iron);b(25,-46,6,12,gold);
+        break;
+      case 'mine-old-markings':
+        poly([-21,2,-18,-42,0,-58,18,-42,21,2],iron);
+        poly([-14,-30,0,-46,14,-30,0,-14],ink,gold,2);
+        poly([-6,-30,0,-37,6,-30,0,-23],gold);
+        b(-24,-5,48,9,slate);
+        break;
+      case 'mine-supports':
+      case 'mine-winch':
+        for(const x of [-32,32]){
+          beam(x-5,-62,10,62);
+          b(x-8,-8,16,12,iron);
+          bar([x,-35,x*.34,-59],oak,6);
+          b(x-6,-54,12,6,iron);
+        }
+        beam(-43,-67,86,10);
+        for(const x of [-32,32])o(x,-61,2,2,silver);
+        if(k==='mine-winch'){
+          bar([-28,-5,0,-83,28,-5],oak,7);
+          o(0,-68,16,16,iron,gold,2);
+          for(let i=0;i<8;i++)l([0,-68,15*Math.cos(i*.7854),-68+15*Math.sin(i*.7854)],oak,2);
+          l([15,-68,15,-18,-13,-18,-13,-68],paper,2);
+          b(-22,-32,44,24,dark);
+          for(let x=-16;x<20;x+=5)l([x,-30,x,-10],oak,3);
+        }else{
+          l([0,-57,0,-46],iron,3);
+          b(-5,-46,10,14,gold);
+          o(0,-39,3,5,paper,null);
+        }
+        break;
+      case 'forge':
+        b(-30,-36,60,40,slate);
+        b(-19,-73,38,40,iron);
+        for(let y=-70;y<-37;y+=9)l([-19,y,19,y],slate,2);
+        b(-32,-77,64,9,slate);
+        b(-23,-29,46,27,ink,8);
+        fire(0,-6,1);
+        b(-34,-8,68,10,iron);
+        b(28,-19,19,24,dark);
+        poly([15,-30,62,-30,51,-20,25,-20],silver);
+        break;
+      case 'crown-foundry-furnace': {
+        // Tapered basalt stack, iron binding, a tapping arch and paired runners.
+        o(0,0,77,23,'#261d25aa',null);
+        for(const x of [-55,55]){
+          b(x-9,-90,18,89,iron);
+          for(let y=-86;y<-8;y+=18)b(x-12,y,24,6,slate);
+          b(x-13,-95,26,9,slate);
+          o(x,-95,12,3,'#241e27');
+          bar([x,-63,x*.47,-63],wood,9);
+        }
+        poly([-53,2,-24,-116,24,-116,53,2,0,16],'#716572');
+        poly([0,16,0,-109,24,-116,53,2],'#534b5a');
+        for(let j=0;j<10;j++){
+          const y=-107+j*11,w=25+j*2.75;
+          l([-w,y,0,y+8,w,y],ink,1.4);
+          for(const side of [-1,1]){
+            const a=side*w*(j%2?.35:.67);
+            l([a,y+(j%2?5:3),a*1.1,y+11+(j%2?5:3)],ink,1);
+          }
+          if(j%3===0)bar([-w,y,0,y+8,w,y],iron,5);
+        }
+        poly([-27,-116,0,-124,27,-116,0,-108],slate);
+        o(0,-116,19,5,'#3a2531');
+        o(0,-116,14,3,'#ec8844');
+        for(const [w,h,color] of [[34,59,iron],[28,50,wood],[23,44,'#361e27'],[18,36,'#da5727'],[14,23,'#ffbd42']])
+          poly([-w,5,-w,7-h*.6,-w*.55,7-h,w*.55,7-h,w,7-h*.6,w,5],color);
+        for(const x of [-1,1]){
+          bar([0,2,x*51,20],iron,9);
+          l([0,2,x*51,20],'#f78b38',4);
+          l([0,2,x*51,20],'#ffe490',1.2);
+        }
+        break;
+      }
+      case 'pillar':
+        b(-17,-7,34,14,iron);
+        b(-12,-61,24,56,slate);
+        b(-6,-57,12,48,iron);
+        for(const y of [-58,-18])b(-14,y,28,5,wood);
+        b(-19,-66,38,10,slate);
+        poly([-19,-66,0,-73,19,-66,0,-60],'#ada1a0');
+        break;
       case 'crown-foundry-forming':
+        c.scale(1.65,1.65);
         b(-29, -6, 58, 11, slate);
         for (let x of [-24, 15]) {
           b(x, -52, 9, 48, iron);
@@ -3713,6 +4046,7 @@
         o(24, -32, 4, 4, gold);
         break;
       case 'crown-foundry-finishing':
+        c.scale(1.45,1.45);
         table(29, 12);
         o(-4, -28, 19, 19, '#8c8981');
         o(-4, -28, 15, 15, '#b6ad9d');
@@ -3737,7 +4071,84 @@
 
   // Project the entire room from one origin. Fixed-seed grain and mortar stay
   // registered when the camera moves or the backing store is rebuilt.
+  function castingHall(c,origin,size) {
+    const plan=R.sideDungeons.find(d=>d.site==='foundry');
+    c.save();
+    c.translate(origin.x,origin.y);
+    c.save();
+    c.transform(.76,.27,-.76,.27,0,0);
+    const slab=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+    slab(15,15,size-30,size-30,'#282731');
+    // Continuous basalt courses, refractory brick at heat, timber in quarters.
+    for(let y=40;y<1560;y+=40) for(let x=40;x<1560;x+=80){
+      const hot=x>=1000&&y<960, living=x<520&&y>=1000;
+      const tint=living?'#6b5347':hot?'#644643':x<520&&y<520?'#615c62':
+        y>=1000?'#484a57':'#514f59';
+      slab(x,y,79,39,tint);
+      if((x/40+y/20*3)%7<3) slab(x,y,79,39,'#13132412');
+      slab(x,y,79,1.8,'#fff2cf24');
+      if(living)slab(x,y+20,79,1,'#322631');
+    }
+    // Inbound track and separate stock return through the same gate.
+    for(const y of [300,760]){
+      for(let x=245;x<1270;x+=28)slab(x,y-30,9,60,'#39303a');
+      for(const k of [-21,21]){
+        slab(230,y+k,1040,7,'#292631');
+        slab(230,y+k,1040,2,'#aaa2a0');
+      }
+    }
+    for(const x of [650,1060])for(const y of [1020,1490]){
+      slab(x,y,310,18,'#252532');
+      for(let j=0;j<310;j+=12)slab(x+j,y,4,18,'#827775');
+    }
+    for(const [x,y,w,h] of [[110,1070,320,103],[610,1090,310,320],[120,640,310,230]]){
+      slab(x,y,w,h,'#34313e');slab(x+5,y+5,w-10,h-10,'#967557');
+      slab(x+9,y+9,w-18,h-18,'#503748');
+    }
+    c.restore();
+    const point=(x,y,h)=>[(x-y)*.76,(x+y)*.27-h];
+    function face(points,color){
+      c.beginPath();
+      for(const [i,q] of points.entries())i?c.lineTo(...q):c.moveTo(...q);
+      c.closePath();c.fillStyle=color;c.fill();
+      c.strokeStyle='#272431';c.lineWidth=1;c.stroke();
+    }
+    function wall([x,y,u,v],height,depth,windows){
+      const horizontal=y===v, len=horizontal?u-x:v-y;
+      const at=(i,j,h)=>horizontal?point(x+i,y+j,h):point(x+j,y+i,h);
+      const front=(i,k,a,b,color,d=depth)=>face([at(i,d,a),at(k,d,a),at(k,d,b),at(i,d,b)],color);
+      const top=(i,k,d,h,color)=>face([at(i,-d,h),at(k,-d,h),at(k,d,h),at(i,d,h)],color);
+      const end=(i,d,h,color)=>face([at(i,-d,0),at(i,d,0),at(i,d,h),at(i,-d,h)],color);
+      end(len,depth,height,'#3d394a');
+      const n=Math.ceil(len/65),step=len/n;
+      for(let j=0;j<n;j++){
+        const i=j*step,k=i+step;
+        front(i,k,0,height,horizontal?'#554f61':'#454355');
+        front(i,k,0,6,'#363340');
+        if(windows && j%3===1 && i>60 && k<len-60 &&
+          !plan.masonry.some(([a,b])=>Math.abs((horizontal?a:b)-(i+k)/2-40)<58)){
+          front(i+9,k-9,12,height-9,'#211f29');
+          for(let b=0;b<3;b++)front(i+14+b*11,i+21+b*11,15,height-13,
+            (horizontal?i>970:i<520)?'#ee9c55':'#899aa6');
+        }
+        top(i,k,depth,height,j%2?'#918693':'#867d88');
+      }
+      front(0,len,height-5,height,'#b29877');
+      for(let j=0;j<=n;j+=3){
+        const i=j*step;
+        front(i-8,i+8,0,height+4,'#605c6a',depth+3);
+        top(i-8,i+8,depth+3,height+4,'#a39b97');
+      }
+    }
+    wall([40,40,1560,40],58,20,true);
+    wall([40,40,40,1560],58,20,true);
+    for(const span of plan.masonry)wall(span,31,15,false);
+    wall([1560,40,1560,1560],21,20,false);
+    wall([40,1560,1560,1560],21,20,false);
+    c.restore();
+  }
   function drawInteriorFloor(c, p, id, size) {
+    if (id === 'side-crown-foundry') return castingHall(c,p,size);
     if (id === 'archive') return archiveFloor(c, p, size);
     if (!hasInteriorFloor(id)) return;
     c.save();
@@ -4191,7 +4602,1038 @@
     }
     c.restore()
   }
+  // Shared Canvas and Pixi texture artwork. The Lifebinder keeps the ceremonial body.
+  function jeweledSkeleton(ctx, e) {
+    const builder = e.captainProfile === 'vale-mason',
+      ranged = !builder && e.ranged,
+      guard = !!e.guard && !builder,
+      ink = '#292629',
+      cream = guard ? '#e7debf' : '#f0e1be',
+      metal = guard ? '#cad6dc' : ranged ? '#9eb6b4' : '#d5a34a',
+      shade = guard ? '#576478' : ranged ? '#52676b' : '#88562b',
+      light = guard ? '#fcf9e8' : ranged ? '#e9eddc' : '#fbe2a2',
+      gem = guard ? (ranged ? '#87d2b3' : '#ffb764') : ranged ? '#e06261' : '#2ebd97',
+      dark = guard ? (ranged ? '#38574c' : '#914026') : ranged ? '#82393c' : '#235848';
+    function path(d, f, w = 0.65, k = ink) {
+      ctx.beginPath();
+      d();
+      ctx.fillStyle = f;
+      ctx.fill();
+      if (w) {
+        ctx.strokeStyle = k;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+    }
+    function jewel(x, y, r, facet = gem, base = dark) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(r, r);
+      path(
+        () => {
+          ctx.moveTo(-1, -0.3);
+          ctx.lineTo(-0.4, -1);
+          ctx.lineTo(0.65, -0.85);
+          ctx.lineTo(1, 0.1);
+          ctx.lineTo(0.35, 1);
+          ctx.lineTo(-0.65, 0.76);
+          ctx.closePath();
+        },
+        base,
+        0.22,
+        metal,
+      );
+      path(
+        () => {
+          ctx.moveTo(-1, -0.3);
+          ctx.lineTo(-0.4, -1);
+          ctx.lineTo(0.65, -0.85);
+          ctx.lineTo(1, 0.1);
+          ctx.lineTo(0, 0.43);
+          ctx.closePath();
+        },
+        facet,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(-0.4, -1);
+          ctx.lineTo(0.07, -0.22);
+          ctx.lineTo(-0.9, -0.35);
+          ctx.closePath();
+        },
+        '#fff',
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(0.65, -0.85);
+          ctx.lineTo(0.07, -0.22);
+          ctx.lineTo(1, 0.1);
+          ctx.closePath();
+        },
+        '#ffffff88',
+        0,
+      );
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.lineJoin = 'round';
+
+    ctx.lineCap = 'round';
+    const ivory = '#ded1ad',
+      shadow = '#99866a';
+    function stroke(d, col, w) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      d();
+      ctx.stroke();
+    }
+    function limb(x, y, u, v, r = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(v - y, u - x));
+      ctx.scale(Math.hypot(v - y, u - x) / 10, r);
+      path(
+        () => {
+          ctx.moveTo(0, -1.8);
+          ctx.quadraticCurveTo(1, -2, 2, -1);
+          ctx.quadraticCurveTo(5, -0.4, 8, -1);
+          ctx.quadraticCurveTo(10, -2.6, 11, -1);
+          ctx.quadraticCurveTo(12, 0, 11, 1);
+          ctx.quadraticCurveTo(10, 2.5, 8, 1);
+          ctx.quadraticCurveTo(5, 0.45, 2, 1);
+          ctx.quadraticCurveTo(0, 2.5, -1, 1);
+          ctx.quadraticCurveTo(-2, 0, 0, -1.8);
+          ctx.closePath();
+        },
+        ivory,
+        0.7,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(1, 0.7);
+          ctx.quadraticCurveTo(5, 0, 9, 0.65);
+        },
+        shadow,
+        0.52,
+      );
+      ctx.restore();
+    }
+    function fist(x, y, direction = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(direction, 1);
+      path(() => {
+        ctx.moveTo(-3, -1);
+        ctx.lineTo(-1, -2.7);
+        ctx.lineTo(1, -2);
+        ctx.lineTo(1.6, 1.8);
+        ctx.lineTo(-1, 2.6);
+        ctx.lineTo(-3, 1);
+        ctx.closePath();
+      }, shadow);
+      for (let k = 0; k < 4; k++) {
+        ctx.save();
+        ctx.translate(0.4, -1.65 + k * 1.14);
+        ctx.rotate(0.07 * k - 0.14);
+        path(
+          () => {
+            ctx.moveTo(-1.6, -0.6);
+            ctx.lineTo(0.9, -0.73);
+            ctx.quadraticCurveTo(2.1, -0.5, 1.6, 0.48);
+            ctx.lineTo(-0.9, 0.65);
+            ctx.closePath();
+          },
+          cream,
+          0.37,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-3, -0.6);
+          ctx.quadraticCurveTo(-2, -3.6, 0.5, -2.6);
+          ctx.lineTo(0.2, -1.4);
+          ctx.lineTo(-1, 0.1);
+          ctx.closePath();
+        },
+        ivory,
+        0.44,
+      );
+      ctx.restore();
+    }
+    for (const t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      limb(4, 1, 8, 8, 1.2);
+      path(() => {
+        ctx.moveTo(5.8, 8);
+        ctx.lineTo(10, 7);
+        ctx.lineTo(10, 13);
+        ctx.lineTo(6, 14);
+        ctx.closePath();
+      }, metal);
+      path(
+        () => {
+          ctx.moveTo(6, 9);
+          ctx.lineTo(9, 8.5);
+          ctx.lineTo(9, 10);
+          ctx.lineTo(6, 11);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      jewel(8, 8, 1.35);
+      path(() => {
+        ctx.moveTo(6, 13);
+        ctx.lineTo(10, 13);
+        ctx.lineTo(10, 14.6);
+        ctx.lineTo(13, 16);
+        ctx.lineTo(12, 17.7);
+        ctx.lineTo(5.7, 17.7);
+        ctx.lineTo(5, 16);
+        ctx.closePath();
+      }, ivory);
+      for (let k = 0; k < 3; k++)
+        stroke(
+          () => {
+            ctx.moveTo(7 + k * 1.6, 15.6);
+            ctx.lineTo(7.6 + k * 1.6, 17.3);
+          },
+          ink,
+          0.42,
+        );
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-7, -2);
+      ctx.quadraticCurveTo(-5, -3, -2, -0.6);
+      ctx.lineTo(2, -0.6);
+      ctx.quadraticCurveTo(5, -3, 7, -2);
+      ctx.lineTo(6, 1);
+      ctx.quadraticCurveTo(4, 4, 2, 3);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(-2, 3);
+      ctx.quadraticCurveTo(-4, 4, -6, 1);
+      ctx.closePath();
+      ctx.moveTo(2, 1);
+      ctx.quadraticCurveTo(5, -1, 4, 1.5);
+      ctx.quadraticCurveTo(2, 3, 2, 1);
+      ctx.closePath();
+      ctx.moveTo(-2, 1);
+      ctx.quadraticCurveTo(-2, 3, -4, 1.5);
+      ctx.quadraticCurveTo(-5, -1, -2, 1);
+      ctx.closePath();
+    }, ivory);
+    // Overlap the tilted jaw and collar so both poses retain a visible neck.
+    for (const y of [-22, -19.5]) {
+      path(() => {
+        ctx.moveTo(-2.2, y);
+        ctx.lineTo(2.2, y);
+        ctx.lineTo(1.65, y + 3);
+        ctx.lineTo(-1.65, y + 3);
+        ctx.closePath();
+      }, ivory, 0.7);
+    }
+    for (let k = 1; k < 6; k++) {
+      ctx.fillStyle = ivory;
+      ctx.fillRect(-1.5, -20 + 3.5 * k, 3, 2.75);
+    }
+    for (let t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      for (let k = 0; k < 4; k++) {
+        ctx.save();
+        ctx.translate(0, -17 + k * 3.5);
+        ctx.scale(1 - 0.06 * k, 0.85);
+        path(
+          () => {
+            ctx.moveTo(0, 2.8);
+            ctx.quadraticCurveTo(5.8, 2.4, 7.7, -0.6);
+            ctx.quadraticCurveTo(9.4, -1.8, 9, 0.3);
+            ctx.quadraticCurveTo(8, 3.7, 0, 4.6);
+            ctx.closePath();
+          },
+          ivory,
+          0.55,
+        );
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-1.5, -17);
+      ctx.lineTo(1.5, -17);
+      ctx.lineTo(0.7, -5);
+      ctx.lineTo(0, -4);
+      ctx.lineTo(-0.7, -5);
+      ctx.closePath();
+    }, cream);
+    for (let t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      path(() => {
+        ctx.moveTo(5.6, -17);
+        ctx.quadraticCurveTo(8, -20, 10, -16);
+        ctx.lineTo(13, -11);
+        ctx.lineTo(10, -9);
+        ctx.lineTo(6, -14);
+        ctx.closePath();
+      }, metal);
+      path(
+        () => {
+          ctx.moveTo(7, -17);
+          ctx.lineTo(9, -17);
+          ctx.lineTo(11, -12);
+          ctx.closePath();
+        },
+        light,
+        0,
+      );
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-9, -18);
+      ctx.quadraticCurveTo(0, -12, 9, -18);
+      ctx.quadraticCurveTo(7, -13, 0, -10);
+      ctx.quadraticCurveTo(-8, -13, -9, -18);
+      ctx.closePath();
+    }, metal);
+    path(
+      () => {
+        ctx.moveTo(-7, -16);
+        ctx.quadraticCurveTo(0, -11, 7, -16);
+        ctx.quadraticCurveTo(0, -9, -7, -16);
+        ctx.closePath();
+      },
+      light,
+      0,
+    );
+    if (builder) {
+      // A leather bib and a broad skirt give the foreman his own silhouette.
+      for (const side of [-1,1]) {
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},ink,3.5);
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},'#bd7844',2);
+      }
+      path(() => {
+        ctx.moveTo(-6,-11);ctx.lineTo(6,-11);ctx.lineTo(8,-4);ctx.lineTo(10,6);
+        ctx.quadraticCurveTo(0,9,-10,6);ctx.lineTo(-8,-4);ctx.closePath();
+      }, '#813931',1);
+      stroke(() => {ctx.moveTo(-8,5);ctx.quadraticCurveTo(0,7,8,5);}, '#d99558',1);
+      stroke(() => {ctx.moveTo(-8,-3);ctx.lineTo(8,-3);}, '#382232',3.4);
+      path(()=>ctx.rect(-2.6,-5,5.2,4),metal);
+      path(()=>ctx.rect(-1.4,-4,2.8,2),shade,0);
+      path(() => {
+        ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
+        ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
+      }, '#674f6d');
+      stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
+    }
+    if (guard) {
+      // Raised silver shoulders with a dark return under the rim.
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        path(() => {
+          ctx.moveTo(3, -18); ctx.quadraticCurveTo(12, -25, 15, -14);
+          ctx.lineTo(9, -12); ctx.closePath();
+        }, shade, 1);
+        path(() => {
+          ctx.moveTo(4, -18); ctx.quadraticCurveTo(11, -23, 14, -16);
+          ctx.lineTo(8, -14.5); ctx.closePath();
+        }, metal, 0);
+        stroke(() => {ctx.moveTo(6,-18);ctx.lineTo(10,-19);}, light, 1.35);
+        ctx.restore();
+      }
+      path(() => {
+        ctx.moveTo(-7,-16); ctx.lineTo(0,-14); ctx.lineTo(7,-16);
+        ctx.lineTo(5,-9); ctx.lineTo(0,-6); ctx.lineTo(-5,-9); ctx.closePath();
+      }, shade, 1);
+      path(() => {
+        ctx.moveTo(-6,-15); ctx.lineTo(0,-13); ctx.lineTo(6,-15);
+        ctx.lineTo(4,-12); ctx.lineTo(0,-8); ctx.lineTo(-4,-10); ctx.closePath();
+      }, metal, 0);
+      stroke(() => {ctx.moveTo(-5,-14);ctx.lineTo(-2,-12);},light,1.25);
+    }
+    if (!builder) jewel(0, -11, 2.1);
+    ctx.translate(0, -31);
+    ctx.rotate(builder ? 0.055 : ranged ? 0.1 : -0.09);
+    if (builder) {
+      // Squared cheekbones, a wide gold-capped grin and mismatched stones.
+      path(() => {
+        ctx.moveTo(-11,-6);ctx.quadraticCurveTo(0,-13,11,-6);
+        ctx.lineTo(12,1);ctx.lineTo(9,4);ctx.lineTo(8,9);
+        ctx.quadraticCurveTo(0,12,-8,9);ctx.lineTo(-9,4);ctx.lineTo(-12,1);ctx.closePath();
+      },cream,1.2);
+      path(() => {
+        ctx.moveTo(-11,-5);ctx.lineTo(10,-6);ctx.lineTo(11,0);ctx.lineTo(7,2.5);
+        ctx.lineTo(2,1);ctx.lineTo(0,3);ctx.lineTo(-2,1);ctx.lineTo(-9,2);ctx.closePath();
+      },'#362840');
+      path(()=> {
+        ctx.moveTo(-9,3);ctx.quadraticCurveTo(0,6,9,2);ctx.lineTo(7,8);
+        ctx.quadraticCurveTo(0,10,-7,8);ctx.closePath();
+      },ink);
+      for (let i=-3;i<=3;i++) {
+        ctx.save();
+        ctx.translate(i*2.15,5.15-i*i*0.14-i*0.14);
+        ctx.rotate(i*0.09);
+        path(()=>ctx.rect(-0.91,0,1.82,3.1),i===2 ? metal : cream,0);
+        ctx.restore();
+      }
+      jewel(5.4,-1.6,3.55,'#be91bf','#543f60');
+      const lens = () => ctx.arc(-5.1,-1.35,4.65,0,Math.PI*2);
+      path(lens,'#0b444c',2.2);
+      stroke(lens,metal,1.3);
+      jewel(-5.1,-1.35,2.85);
+      stroke(()=>{ctx.moveTo(-8,-3);ctx.lineTo(-6,-4);},cream,1);
+      ctx.translate(0, -1.5);
+      // Low transverse bicorne, with the mentor's felt and a small malachite cockade.
+      path(() => {
+        ctx.moveTo(-18,-7); ctx.quadraticCurveTo(-12,-7,-7,-14);
+        ctx.quadraticCurveTo(0,-20,7,-14);ctx.quadraticCurveTo(12,-7,18,-7);
+        ctx.lineTo(14,-4);ctx.quadraticCurveTo(0,-2,-14,-4);ctx.closePath();
+      }, '#453952',1.2);
+      stroke(() => {
+        ctx.moveTo(-15,-6);ctx.quadraticCurveTo(-10,-7,-6,-13);
+        ctx.quadraticCurveTo(0,-18,6,-13);ctx.quadraticCurveTo(10,-7,15,-6);
+      }, '#d5ad64',1);
+      stroke(()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-4,10,-5);}, '#917196',1.2);
+      jewel(7,-8,2.6);
+    } else {
+      path(
+        () => {
+          ctx.moveTo(-8, 1);
+          ctx.quadraticCurveTo(-12, -4, -7, -9);
+          ctx.quadraticCurveTo(-3, -12, 3, -11);
+          ctx.quadraticCurveTo(11, -10, 10, -2);
+          ctx.lineTo(9, 2);
+          ctx.lineTo(7, 4);
+          ctx.lineTo(6, 9);
+          ctx.quadraticCurveTo(0, 12, -6, 9);
+          ctx.lineTo(-7, 5);
+          ctx.lineTo(-10, 3);
+          ctx.closePath();
+        },
+        cream,
+        1.05,
+      );
+      path(
+        () => {
+          ctx.moveTo(-9, -3);
+          ctx.quadraticCurveTo(-7, -11, 2, -10);
+          ctx.lineTo(-2, -8);
+          ctx.lineTo(-1, -7);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-5, -5);
+          ctx.closePath();
+        },
+        metal,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(9, -4);
+          ctx.lineTo(9, 1);
+          ctx.lineTo(6, 4);
+          ctx.lineTo(5, 2);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      path(() => {
+        ctx.moveTo(-6, 4);
+        ctx.quadraticCurveTo(0, 6, 7, 3);
+        ctx.lineTo(6, 8);
+        ctx.quadraticCurveTo(1, 11, -6, 8);
+        ctx.closePath();
+      }, ink);
+      for (let k = -2; k <= 2; k++) {
+        ctx.save();
+        ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
+        ctx.rotate(-k * 0.095);
+        path(
+          () => {
+            ctx.moveTo(-1, 0);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(0.8, 2.6);
+            ctx.lineTo(-0.8, 2.6);
+            ctx.closePath();
+          },
+          k === (ranged ? -2 : 1) ? metal : cream,
+          0.22,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-1.2, 3);
+          ctx.lineTo(0, 0.7);
+          ctx.lineTo(1.2, 3);
+          ctx.closePath();
+        },
+        ink,
+        0.35,
+      );
+      for (let t of [-1, 1]) {
+        ctx.save();
+        ctx.scale(t, 1);
+        path(() => {
+          ctx.moveTo(1, -3);
+          ctx.quadraticCurveTo(5, -6, 8, -3);
+          ctx.quadraticCurveTo(9, 1, 5, 2);
+          ctx.quadraticCurveTo(1, 3, 1, -3);
+          ctx.closePath();
+        }, ink);
+        jewel(4.55, -1.35, 2.48);
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-2, -6);
+          ctx.lineTo(0, -9);
+          ctx.lineTo(2, -6);
+          ctx.lineTo(0, -4);
+          ctx.closePath();
+        },
+        metal,
+        0.45,
+      );
+    }
+    if (guard && ranged) {
+      // Turn the felt brim up at the pin. Sweep the plume away from the bow.
+      path(() => {
+        ctx.moveTo(-10,-6); ctx.lineTo(-7,-15); ctx.quadraticCurveTo(0,-18,7,-14);
+        ctx.lineTo(10,-5); ctx.closePath();
+      }, '#48394f', 1);
+      stroke(() => { ctx.moveTo(-8,-10); ctx.lineTo(8,-8); }, metal, 2);
+      path(() => {
+        ctx.moveTo(-16,-12); ctx.quadraticCurveTo(-5,-7,15,-6);
+        ctx.quadraticCurveTo(13,-2,-6,-4.8); ctx.quadraticCurveTo(-14,-5,-16,-12);
+      }, '#604c66', 1.1);
+      stroke(() => {ctx.moveTo(-13,-10);ctx.quadraticCurveTo(-6,-6,13,-5);}, '#d5b875', 1);
+      path(() => {
+        ctx.moveTo(-9,-8); ctx.quadraticCurveTo(-6,-22,-24,-21);
+        ctx.lineTo(-20,-18); ctx.lineTo(-22,-18); ctx.lineTo(-16,-14); ctx.lineTo(-18,-14);
+        ctx.quadraticCurveTo(-12,-12,-9,-8);
+      }, '#318679', .8);
+      stroke(() => {ctx.moveTo(-10,-10);ctx.quadraticCurveTo(-12,-18,-21,-20);}, '#b4e2c5', 1);
+      jewel(-9,-9,2.2);
+    } else if (guard) {
+      // High comb and swept brim of a silver morion.
+      path(() => {
+        ctx.moveTo(-10,-5); ctx.quadraticCurveTo(-9,-14,-2,-15);
+        ctx.lineTo(-3,-18); ctx.quadraticCurveTo(8,-15,10,-5); ctx.closePath();
+      }, shade, 1);
+      path(() => {
+        ctx.moveTo(-9,-6); ctx.quadraticCurveTo(-9,-13,-2,-14);
+        ctx.lineTo(1,-6); ctx.closePath();
+      }, metal, 0);
+      stroke(() => {ctx.moveTo(-7,-9);ctx.lineTo(-5,-12);}, light, 1.6);
+      stroke(() => {ctx.moveTo(-1,-16);ctx.quadraticCurveTo(3,-13,3,-7);},metal,1.5);
+      path(() => {
+        ctx.moveTo(-13,-9);ctx.quadraticCurveTo(0,-5,13,-9);
+        ctx.quadraticCurveTo(10,-4,0,-4);ctx.quadraticCurveTo(-10,-4,-13,-9);
+      },metal,1);
+      stroke(() => {ctx.moveTo(-10,-8);ctx.lineTo(-3,-7);},light,1);
+      jewel(0,-6.5,1.65);
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (!ranged) {
+      if (builder) {
+        limb(-12,-10,-8,-3,0.95);
+        limb(-10.8,-9,-6.5,-4,0.65);
+        fist(-8,-3,-1);
+      } else {
+        limb(-12, -10, -14, -2, 0.86);
+        limb(-10.8, -9, -12.4, -2, 0.65);
+        fist(-14, 0, -1);
+      }
+      limb(12, -10, 18, -4, 0.95);
+      limb(11, -8, 17, -2, 0.68);
+      if (builder) {
+        ctx.save();
+        ctx.translate(19,-3);
+        ctx.rotate(0.16);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},ink,5);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},'#b77646',3);
+        stroke(()=>{ctx.moveTo(0,6);ctx.lineTo(0,-7);},dark,3);
+        // Steel square face, tapered chisel and a stone set into the cheek.
+        path(()=>{
+          ctx.moveTo(-10,-19);ctx.lineTo(-6,-24);ctx.lineTo(3,-25);
+          ctx.lineTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);
+          ctx.lineTo(7,-17);ctx.lineTo(1,-16);ctx.lineTo(-4,-19);ctx.closePath();
+        },'#59617a',1.1);
+        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#b1bfba');
+        stroke(()=>{ctx.moveTo(-7,-22);ctx.lineTo(-5,-23);ctx.lineTo(3,-24);ctx.lineTo(6,-23);},cream,1);
+        jewel(0,-21,3.3);
+        fist(0,0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+      ctx.save();
+      ctx.translate(19, -3);
+      ctx.rotate(0.18);
+      path(() => {
+        ctx.moveTo(-1.1, -6);
+        ctx.lineTo(1.1, -6);
+        ctx.lineTo(1.1, 5);
+        ctx.lineTo(-1.1, 5);
+        ctx.closePath();
+      }, '#794332');
+      path(
+        () => {
+          ctx.moveTo(-2.3, -5);
+          ctx.lineTo(-1.55, -25);
+          ctx.lineTo(0, -31);
+          ctx.lineTo(1.55, -25);
+          ctx.lineTo(2.3, -5);
+          ctx.closePath();
+        },
+        '#afbcb9',
+        0.85,
+      );
+      path(
+        () => {
+          ctx.moveTo(0, -29);
+          ctx.lineTo(1.5, -24);
+          ctx.lineTo(2, -5);
+          ctx.lineTo(0, -6);
+          ctx.closePath();
+        },
+        '#586e70',
+        0,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(-1.5, -8);
+          ctx.lineTo(-0.9, -24);
+          ctx.lineTo(0, -29);
+        },
+        '#faf1d9',
+        0.6,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(0, -8);
+          ctx.lineTo(0, -22);
+        },
+        '#385465',
+        0.45,
+      );
+      path(() => {
+        ctx.moveTo(-5, -3);
+        ctx.lineTo(-4, -5.4);
+        ctx.lineTo(-1, -6);
+        ctx.lineTo(0, -7);
+        ctx.lineTo(1, -6);
+        ctx.lineTo(5, -5.4);
+        ctx.lineTo(6, -3);
+        ctx.lineTo(1, -4);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(-1, -4);
+        ctx.closePath();
+      }, metal);
+      jewel(0, -5, 1.1);
+      path(() => {
+        ctx.moveTo(-1.8, 5);
+        ctx.lineTo(0, 3.6);
+        ctx.lineTo(1.8, 5);
+        ctx.lineTo(1.1, 6.8);
+        ctx.lineTo(-1, 6.8);
+        ctx.closePath();
+      }, metal);
+      fist(0, 0);
+      ctx.restore();
+    } else {
+      limb(11, -11, 21, -12, 0.93);
+      limb(12, -9, 21, -10, 0.65);
+      limb(-9, -16, -18, -10, 0.92);
+      limb(-18, -10, -9, -13, 0.82);
+      stroke(
+        () => {
+          ctx.moveTo(14, -32);
+          ctx.lineTo(-8, -15);
+          ctx.lineTo(14, 6);
+        },
+        ink,
+        1.25,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(14, -32);
+          ctx.lineTo(-8, -15);
+          ctx.lineTo(14, 6);
+        },
+        '#f5e2b0',
+        0.54,
+      );
+      path(
+        () => {
+          ctx.moveTo(14, -33);
+          ctx.quadraticCurveTo(15, -29, 20, -24);
+          ctx.quadraticCurveTo(24, -20, 23, -13);
+          ctx.lineTo(23, -9);
+          ctx.quadraticCurveTo(24, -3, 19, 1);
+          ctx.quadraticCurveTo(16, 3, 14, 7);
+          ctx.lineTo(13, 6);
+          ctx.quadraticCurveTo(14, 2, 17, -0.7);
+          ctx.quadraticCurveTo(21, -4, 20, -10);
+          ctx.lineTo(20, -14);
+          ctx.quadraticCurveTo(21, -19, 18, -22);
+          ctx.quadraticCurveTo(13, -28, 13, -32);
+          ctx.closePath();
+        },
+        '#bb7543',
+        0.8,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(14, -31);
+          ctx.quadraticCurveTo(24, -20, 22, -16);
+          ctx.moveTo(22, -7);
+          ctx.quadraticCurveTo(23, -3, 15, 4);
+        },
+        '#e5b268',
+        0.72,
+      );
+      path(() => {
+        ctx.moveTo(19.6, -14);
+        ctx.lineTo(23.5, -14);
+        ctx.lineTo(23.5, -7.8);
+        ctx.lineTo(19.6, -7.8);
+        ctx.closePath();
+      }, '#532d25');
+      fist(22, -10.7);
+      stroke(
+        () => {
+          ctx.moveTo(-9, -15);
+          ctx.lineTo(30, -15);
+        },
+        ink,
+        1.6,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(-9, -15);
+          ctx.lineTo(30, -15);
+        },
+        '#efc987',
+        0.82,
+      );
+      path(
+        () => {
+          ctx.moveTo(29, -17.3);
+          ctx.lineTo(36, -15);
+          ctx.lineTo(29, -12.7);
+          ctx.lineTo(30, -15);
+          ctx.closePath();
+        },
+        '#e2dbc4',
+        0.55,
+      );
+      path(
+        () => {
+          ctx.moveTo(30, -15);
+          ctx.lineTo(35, -15);
+          ctx.lineTo(30, -13.3);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(-6, -15);
+          ctx.lineTo(-8, -17.5);
+          ctx.lineTo(-4, -17.5);
+          ctx.lineTo(-1, -15);
+          ctx.lineTo(-4, -12.5);
+          ctx.lineTo(-8, -12.5);
+          ctx.closePath();
+        },
+        '#ac493d',
+        0.5,
+      );
+      fist(-9, -14.1);
+    }
+    ctx.restore();
+  }
+  // Frontier exteriors. Use the same static artwork for Canvas and Pixi bakes.
+  function frontierSeed(e) {
+    let seed = 17;
+    for (const c of String(e.id || e.structure)) seed = (Math.imul(seed,31)+c.charCodeAt(0))>>>0;
+    return seed;
+  }
+  const frontierPlants = new Set(['dead-tree','burned-log','ash-patch','wagon-wheel','patched-fence','barricade','frontier-palisade','regrowth-birch','regrowth-willow','pioneer-brush',
+    'pioneer-grasses','dry-scrub']);
+  function frontierScene(ctx,e,p) {
+    const shop=e.structure==='frontier-workshop', refuge=e.kind==='rest';
+    const kind=e.structure, forest=!kind && e.icon==='🌳', home=kind==='frontier-patched-house';
+    if (!home && !shop && !refuge && !forest && !frontierPlants.has(kind)) return false;
+    const seed=frontierSeed(e), ink='#302e29';
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.lineJoin=ctx.lineCap='round';
+    function poly(color,points,edge=ink,width=1.25) {
+      ctx.beginPath();
+      ctx.moveTo(points[0],points[1]);
+      for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if(edge){ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke();}
+    }
+    function stroke(color,width,...v) {
+      ctx.beginPath();
+      ctx.moveTo(v[0],v[1]);
+      for(let i=2;i<v.length;i+=2)ctx.lineTo(v[i],v[i+1]);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.stroke();
+    }
+    function oval(color,x,y,w,h,angle=0) {
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);
+      ctx.fill();
+    }
+    if (kind==='dead-tree' || kind==='burned-log' || kind==='ash-patch') {
+      // Fire scars range from standing snags to coppice and crumbling charcoal.
+      oval('#493e3255',0,1,22,6);
+      if(kind==='dead-tree' && seed%3){
+        const h=38+seed%22;
+        poly('#574437',[-12,3,-5,-7,-3,-h,0,-h+6,4,-h+2,3,-9,10,2,1,0,-3,4]);
+        stroke('#927254',2,-5,-5,-1,-h+9);
+        for(const side of [-1,1]){
+          const y=side<0?-h*.48:-h*.71;
+          stroke(ink,4,0,y,side*13,y-8,side*17,y-18);
+          stroke('#8b6747',1.6,0,y-1,side*12,y-9,side*17,y-18);
+        }
+        if(seed%2 && frontierGroundRecoveryAt(e.x,e.y)>.18){
+          for(const [x,y] of [[-14,-h*.48-12],[12,-h*.71-10],[0,-h+5]]){
+            oval('#465e32',x,y,9,6);
+            oval('#778b42',x-2,y-3,7,4);
+            oval('#acb95d',x+1,y-5,4,2);
+          }
+        }
+      }else if(kind==='burned-log' && seed%3){
+        for(let j=0;j<5;j++){
+          const h=5+(seed+j*7)%11;
+          oval(j%2?'#526334':'#687942',j*8-16,-h/2,7,h/2,.13*j);
+          oval('#95a45a',j*8-17,-h+2,5,2,-.15);
+        }
+      }else if(kind==='burned-log'){
+        poly('#513b2c',[-19,-2,13,-13,19,-5,-15,6]);
+        stroke('#292621',3,-12,-1,13,-10);
+        oval('#ad8154',-16,2,5,6,-.6);
+        oval('#654933',-16,2,3,4,-.6);
+      }else {
+        for(let j=0;j<8;j++)oval(j%2?'#66574b':'#433931',j*5-17,(seed+j*7)%9-5,2+j%4,1+j%3,.4*j);
+      }
+      if(kind!=='ash-patch'||seed%2)for(let j=0;j<9;j++){
+        const x=j*4-17;
+        oval(j%2?'#617439':'#91a456',x,-3-(seed+j*5)%6,2,5,(j%3-1)*.75);
+      }
+    }else if(kind==='wagon-wheel'){
+      // Spare leaning against the repair cart.
+      stroke('#533c28',5,-17,2,14,-8);
+      oval(ink,0,-9,11,13);oval('#c09861',0,-9,9,11);oval('#564430',0,-9,7,9);
+      for(let i=0;i<4;i++){
+        const u=8*Math.cos(i*.785),v=10*Math.sin(i*.785);
+        stroke('#d0a16a',1.7,-u,-9-v,u,-9+v);
+      }
+      oval('#aeb1a2',0,-9,3,3);
+    }else if(kind==='patched-fence'||kind==='barricade'||kind==='frontier-palisade'){
+      for(const y of [-4,-11])stroke('#92693e',3,-24,y-8,24,y+8);
+      for(const x of [-23,0,23]){
+        stroke(ink,5,x,x/3,x,x/3-15);
+        stroke('#c49b67',3,x-1,x/3,x-1,x/3-15);
+      }
+    }else if (home || shop || refuge) {
+      const hamlet=e.id==='minor'||e.id?.startsWith('settlement-minor'), choice=refuge?2:shop?1:seed%3;
+      const siding=(hamlet?['#ae865d','#bb905e','#caab81']:['#e0c699','#bdcfba','#cfab77'])[choice];
+      const roof=['#586671','#93513d','#626862'][choice], timber='#664732';
+      if (refuge) { const scale=featureScale(e); ctx.scale(scale,scale); }
+      else ctx.scale(home && choice===2 ? 1.34 : 1.2,1.2);
+      ctx.translate(0,4);
+      // Stone footings, side gable, shaded end wall and a boarded porch.
+      poly('#766859',[-41,-6,11,11,42,0,42,-9,-41,-14]);
+      poly('#927359',[11,6,42,-5,42,-37,26,-52,11,-27]);
+      poly(siding,[-41,-11,11,6,11,-27,-41,-44]);
+      for(let j=0;j<6;j++){
+        stroke('#6b462b6e',.9,-40,-14-j*5,10,2-j*5);
+        stroke('#47362a88',1,12,2-j*5,41,-8-j*5);
+      }
+      // Raise the eaves and continue the siding behind the porch ledger.
+      poly(siding,[-41,-36,11,-19,11,-40,-41,-57],null);
+      poly('#927359',[11,-19,42,-29,42,-49,26,-64,11,-39],null);
+      stroke(ink,1.3,-41,-36,-41,-57,11,-40,11,-19);
+      stroke(ink,1.3,42,-29,42,-49);
+      ctx.save();ctx.translate(0,-12);
+      // Chimney stands behind the ridge.
+      poly('#96715b',[-26,-50,-26,-76,-16,-73,-16,-47]);
+      poly('#715244',[-16,-73,-10,-76,-10,-49,-16,-47]);
+      poly('#815d46',[-28,-75,-16,-71,-8,-75,-8,-80,-28,-80]);
+      poly('#d3ad85',[-28,-80,-20,-84,-8,-80,-16,-76]);
+      poly('#352921',[-24,-80,-20,-82,-12,-80,-16,-78],null);
+      for(let i=0;i<3;i++)stroke('#d5af87',1,-24,-71+i*5,-18,-69+i*5);
+      poly(roof,[-46,-43,-27,-70,27,-52,10,-24]);
+      for(let j=1;j<=5;j++)stroke('#29272977',1,-46+j*3.2,-43-j*4.5,10+j*2.9,-24-j*4.6);
+      for(let i=1;i<8;i++)stroke('#e7d4b72e',1,-46+7*i,-43+2.35*i,-27+6.75*i,-70+2.25*i);
+      stroke(ink,4,-46,-43,10,-24,27,-52,46,-36);
+      stroke('#edd3a1',1.7,-46,-44,10,-25,27,-53,46,-37);
+      stroke('#c19366',2,-27,-70,27,-52);
+      ctx.restore();
+      for(const x of [-32,-6,26]){
+        const y=x===26?-20:-14+x*.33;
+        ctx.save();ctx.translate(x,y);ctx.transform(1,x===26?-.34:.33,0,1,0,0);
+        ctx.fillStyle=timber;ctx.fillRect(-6,-8,12,16);
+        ctx.fillStyle=choice===1?'#48635e':'#435451';ctx.fillRect(-4,-6,8,12);
+        stroke('#e9d7ac',1,0,-6,0,6);stroke('#e9d7ac',1,-4,0,4,0);
+        stroke('#ffe0ad',1.8,-6,7,6,7);ctx.restore();
+      }
+      poly(['#734436','#3b5954','#733c30'][choice],[-24,-7,-24,-27,-13,-23,-13,-3]);
+      oval('#f7c477',-16,-12,1.2,1.2);
+      const end=11;
+      poly('#b78f66',[-41,-10,end,end/3+3,end-11,end/3+8,-52,-5]);
+      // Fascia and side return meet the footings under the porch.
+      poly('#765639',[-52,-5,end-11,end/3+8,end-11,end/3+12,-52,-1]);
+      poly('#654a34',[end-11,end/3+8,end,end/3+3,end,end/3+7,end-11,end/3+12]);
+      poly('#887463',[-32,0,-19,4,-25,8,-38,4]);
+      poly('#645447',[-38,4,-25,8,-25,11,-38,7]);
+
+      if(shop){
+        poly('#352c29',[-39,-10,7,5,7,-9,-39,-24]);
+        for(let j=0;j<3;j++)stroke('#b38456',3,-37,-9-j*3,-10,-1-j*3);
+        stroke('#838882',3,-5,-6,3,-4);
+        stroke('#c28e56',2,-2,-1,0,-9);
+        stroke(timber,3,-25,2,-25,-18);
+      }
+      // Use the same slope for the deck, lintel and every post.
+      for(const x of [-51,end-10]){
+        stroke(ink,4,x,11+x/3,x,-28+x/3);
+        stroke('#d7b787',2,x,11+x/3,x,-28+x/3);
+      }
+      poly(roof,[-42,-51,end,-37+end/3,end-10,-28+(end-10)/3,-52,-28-52/3]);
+      for(let x=-38;x<end;x+=8)stroke('#ede1bd52',1,x,-37+x/3,x-10,-28+(x-10)/3);
+      stroke('#edcb90',2,-52,-28-52/3,end-10,-28+(end-10)/3);
+      if(home && choice===2){
+        stroke(timber,3,-17,-1,-2,4);
+        for(let i=-16;i<0;i+=4)stroke(timber,1.6,i,i/3+4,i,i/3+11);
+      }
+      ctx.save();ctx.translate(0,-12);
+      if(refuge){
+        // A roof lantern and lit porch distinguish the two occupied refuges.
+        poly('#dbb877',[-13,-53,0,-49,0,-64,-13,-68]);
+        poly('#846447',[0,-49,10,-53,10,-68,0,-64]);
+        poly('#475851',[-16,-68,-2,-81,13,-68,0,-62]);
+        stroke('#614934',3,-9,-61,-9,-55,-4,-54,-4,-60);
+        ctx.translate(0,12);
+        stroke(ink,2,-27,-22,-27,-16);
+        poly('#ffd88d',[-30,-16,-24,-16,-25,-11,-29,-11]);
+        stroke(ink,1.5,-31,-16,-27,-19,-23,-16);
+        stroke(timber,2,-48,-1,-48,-15);
+      }else if(!hamlet && !shop && choice===0){
+        // A small attic dormer on the finished town homes.
+        poly(siding,[-23,-43,-8,-38,-8,-50,-15,-59,-23,-54]);
+        poly('#524c43',[-8,-38,-1,-48,-1,-51,-8,-50]);
+        stroke(ink,3,-25,-54,-15,-60,-6,-49);
+        stroke('#ddc599',1.2,-25,-55,-15,-61,-6,-50);
+        stroke('#385258',5,-16,-51,-16,-45);
+      }
+      if(home && choice===1 && !hamlet && seed%2===0){
+        // Projecting cross gable over the entry of the narrow porch plan.
+        poly('#81402e',[-38,-42,-23,-65,-9,-70,5,-47,-10,-32]);
+        poly(siding,[-38,-42,-23,-65,-10,-32]);
+        stroke(ink,4,-40,-42,-23,-66,-8,-31);
+        stroke('#f2ce9a',2,-40,-43,-23,-67,-8,-32);
+        stroke(timber,3,-23,-57,-23,-40);
+        stroke(timber,2,-29,-48,-17,-44);
+      }
+      ctx.restore();
+      if(hamlet)stroke('#ddb782',2.6,36,-6,36,-31);
+    } else {
+      // Preserve the old scene IDs. Dry sites use the oak/hickory crown
+      // even when a previous pass assigned a waterside tree there.
+      const bank=Math.abs(e.x-1450)<225;
+      const willow=bank && kind==='regrowth-willow', birch=bank && kind==='regrowth-birch';
+      const green=forest ? frontierGroundRecoveryAt(e.x,e.y) : 0;
+      const cedar=forest && e.x<325 && e.y>1850 && e.y<2370, raw=forest && green<.11;
+      const tree=forest||kind==='regrowth-willow'||kind==='regrowth-birch';
+      const colors=raw?['#3f4333','#62633d','#93824b']:willow?['#345244','#577653','#91a961']:
+        birch?['#40593a','#76924a','#b8bd61']:cedar?['#243f35','#3b6150','#64825b']:
+        seed%2?['#334633','#57743d','#92a751']:['#3b4934','#6b7c40','#a8ab58'];
+      // Break up the canopy edge with uneven lobes. Keep a single shadow
+      // from the world painter, so faded foliage never doubles its footprint.
+      let state=seed;
+      const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+      const tuft=(x,y,w,h)=>{
+        const tilt=random()-.5;
+        oval(colors[0],x,y,w,h,tilt);
+        for(let j=0;j<5;j++){
+          const dx=(j-2)*.39;
+          const top=y+h*(Math.abs(dx)*.66-.63+random()*.31);
+          oval(colors[1],x+w*dx,top,w*.43,h*(.5+random()*.45),tilt);
+          if(j<3)oval(colors[2],x+w*(dx-.07),top-h*.49,w*.31,h*.28,tilt-.14);
+        }
+      };
+      if(tree){
+        const young=forest && seed%4===2;
+        const k=(1.2+(seed%7)*.04)*(young ? .66 : raw ? .91 : 1);
+        ctx.scale(k,k);
+        ctx.translate(0,8);
+        const bark=birch?'#ab8058':raw?'#675041':'#856748';
+        poly(bark,[-10,3,-4,-5,-3,-49,2,-52,4,-6,10,3,1,0,-2,4,-4,0]);
+        stroke('#41382d',1,2,-3,0,-33);
+        for(let i=0;!cedar && i<4;i++){
+          const side=i%2?1:-1,y=-15-i*7;
+          stroke(ink,4,0,y,side*13,y-11,side*16,y-20);
+          stroke(bark,2,0,y,side*13,y-11,side*16,y-20);
+          if(birch)stroke('#605643',1.5,-3,y+7,0,y+7);
+        }
+        if(cedar){
+          // Close, tapered sprays distinguish redcedar from the broad hardwood crowns.
+          for(let i=0;i<6;i++){
+            const w=18-i*2.4,y=-20-9*i;
+            tuft((random()-.5)*6,y,w,10);
+            oval(colors[1],-w*.4,y-7,3,9,-.36);
+            oval(colors[1],w*.55,y-5,3,10,.31);
+          }
+        }else{
+          const w=birch?13:raw?14:18;
+          for(let i=0;i<7;i++){
+            const x=[-16,14,1,-12,12,0,-2][i]+random()*10-5,
+              y=[-34,-37,-39,-49,-52,-59,-65][i]+random()*9;
+            if((young && (i===1 || i===4)) || (i===5 && seed%2))continue;
+            if(willow)for(let j=-2;j<=2;j++)oval(j%2?colors[1]:colors[2],x+j*5,y+7,2,11+(i+j+2)%6,.08*j);
+            tuft(x,y,w-(i%3),w*.74);
+          }
+        }
+      }else{
+        ctx.translate(0,5);
+        if(kind==='pioneer-brush')for(let j=-1;j<=1;j++)tuft(j*9,-6-(1-Math.abs(j))*5,8,6);
+        for(let j=0;j<12;j++){
+          const x=j*3-17,h=4+(seed+j*13)%10,y=j%4-2;
+          stroke(kind==='dry-scrub'?'#b29761':j%2?'#96a557':'#566735',1.5,x,y,x+(j%5-2)*2,y-h);
+        }
+      }
+    }
+    ctx.restore();
+    return true;
+  }
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (region===3 && (e.renderKind==='prop' ||
+      (e.renderKind==='npc' && e.kind==='rest' && ['rest','minor'].includes(e.id))) &&
+      frontierScene(ctx,e,p)) return;
     if (region === 0 && e.gardenAsset) return GreenwoodLandscape.drawEstateAsset(ctx,e,p,drawDarkLordProfile);
     // The separate currency recovery bundle keeps its existing artwork.
     if(e.kind==='bundle'&&!e.treasuryRecovery&&/^bundle-\d+$/.test(e.id)){
@@ -4201,8 +5643,36 @@
     if(e.portArt)return art_splitart(ctx,e,p,region)
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
-    if(e.works){art_cast(ctx,p,region,e.works);return}
-    if(e.structure==='watchpost'&&region>=3){art_timber(ctx,p,region);return}
+    if(e.works){
+      // Wall collision runs to the pier axis. Stop the painted course at
+      // the masonry face, shifting the midpoint to keep the far joint fixed.
+      const hold=e.belt==='stronghold-stalker-cinder-hold-wall-';
+      if(region===3 && (hold || e.belt==='mini-wall-field-warlord-') && e.works.length){
+        const alongY=e.works.flip, u=alongY?e.y:e.x;
+        const [lo,hi,gate]=hold ? (alongY?[1950,2430,2160]:[1650,2160])
+          : (alongY?[1340,1845,1590]:[2240,2850]);
+        const end=e.works.length/2+1;
+        const inset=u-lo<end?23:hi-u<end?-23:
+          gate && (hold?e.x===1650:true) && Math.abs(u-gate)<end+(hold?60:72.5)
+          ? Math.sign(u-gate)*20 : 0;
+        if(inset){
+          art_cast(ctx,{x:p.x+(alongY?-.38:.38)*inset,y:p.y+.135*inset},
+            region,{...e.works,length:e.works.length-Math.abs(inset)});
+          return;
+        }
+      }
+      art_cast(ctx,p,region,e.works);return;
+    }
+    if (e.structure === 'watchpost' && region >= 3) {
+      // Only the freestanding timber posts. Tents and wall towers have separate scales.
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const guardroom = e.id==='frontier-layout-emberwatch-livelihood-5';
+      ctx.scale(.75,.75);
+      art_timber(ctx, { x: 0, y: 0 }, region,false,guardroom);
+      ctx.restore();
+      return;
+    }
     const originalDefense = e.greenwoodWall || e.stronghold==='skeleton-watch' || ['stockade','palisade','frontier-palisade','patched-fence'].includes(e.structure) || e.marchSpan || e.marchRail || e.id==='mini-field-mire';
     if (!originalDefense) {
       if(region===2 && art_mount.draw(ctx,e,p,region))return;
@@ -4253,10 +5723,6 @@
       for(const y of [-high*.7,-4]){
         const ends=[[-w/2,y-h/2],[w/2,y+h/2]];
         path(ends,null,'#39372c',5);path(ends,null,'#a18762',2.6)
-      }
-      if(['mini-wall-field-mire-bank-10','mini-wall-field-mire-bank-29','mini-wall-field-mire-bank-20','mini-wall-field-mire-bank-36'].includes(e.id)){
-        art_insignia.shield(ctx,(a,h)=>[a,-h],25,1.18);
-        art_insignia.flag(ctx,0,-46,1);
       }
       if(!span)for(let i=0;i<4;i++){const x=w*(i/4-.5),y=h*(i/4-.5);for(const d of [1,-1])path([[x,y-18+d*13],[x+w/4,y+h/4-18-d*13]],null,"#b8ae83",1)}
       ctx.restore();return;
@@ -4333,6 +5799,9 @@
         ? e.visualScale
         : 1;
     if (scale !== 1) ctx.scale(scale, scale);
+    if(region===3 && (e.id?.startsWith('frontier-landing-') || e.id==='world-life-habitat-13' || e.id==='frontier-layout-bastion-cordon-39'))
+      ctx.scale(e.structure==='roost'?1.4:1.22,e.structure==='roost'?1.4:1.22);
+    if (e.mountedCrownRider) ctx.scale(mountedPatrolScale, mountedPatrolScale);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     const ink = '#25312d',
@@ -4540,16 +6009,16 @@
             1,
           );
           fillOval(-2, -29, 7, 7, '#fff4d2', 0.08);
-          if (e.guard)
-            poly(
-              [
-                [-12, -18],
-                [-17, -8],
-                [-11, 1],
-                [-5, -9],
-              ],
-              '#665f59',
-            );
+          if (e.guard && !e.ranged) {
+            const rim='#cbd7db', field='#405064', stone='#ffb764';
+            ctx.save();ctx.translate(-13,-8);
+            poly([[-6,-7],[0,-10],[6,-7],[5,4],[0,10],[-5,4]],'#292629');
+            fillPoly([[-5,-6],[0,-9],[5,-6],[4,4],[0,9],[-4,4]],rim);
+            fillPoly([[-4,-5],[0,-7],[4,-5],[3,3],[0,7],[-3,3]],field);
+            fillPoly([[0,-5],[3,0],[0,4],[-3,0]],stone);
+            fillPoly([[0,-4],[0,2],[-2,0]],'#fff1bd');
+            ctx.restore();
+          }
           glint(-3, -28, '#e7c56f', 1.4);
           glint(3, -28, '#e7c56f', 1.4);
           break;
@@ -6937,9 +8406,9 @@
     // adjoining bay, so neither the renderer order nor zoom can open a seam.
     function raiderPalisade() {
       const index = Number(e.id.split('-').at(-1));
-      const north = index <= 4,
-        south = index >= 5 && index <= 11;
-      const front = south || index >= 17,
+      const north = index <= 4 || index === 22 || index === 23,
+        south = (index >= 5 && index <= 11) || index >= 24;
+      const front = south || (index >= 17 && index <= 21),
         height = front ? 54 : 65;
       ctx.save();
       ctx.scale(1 / scale, 1 / scale);
@@ -7360,6 +8829,7 @@
         });
       else {
         const captain = {
+          'vale-mason': {species: 'skeleton', captainProfile: 'vale-mason', captainVisualIdol: 'crypt'},
           'supply-vale': { species: 'goblin', captainVisualIdol: 'thorn' },
           'supply-march': { species: 'mireling', captainVisualIdol: 'mire' },
           'supply-highlands': { family: 'ridge', type: 'boss', captainProfile: 'supply-highlands' },
@@ -7411,162 +8881,388 @@
         '#b595b7',
       );
     }
-    function skeletonBody(ceremonial = false) {
-      if (ceremonial)
-        shaped('#574e62', () => {
-          ctx.moveTo(-11, -20);
-          ctx.quadraticCurveTo(-19, -13, -20, 10);
-          ctx.quadraticCurveTo(-11, 13, -5, 8);
-          ctx.lineTo(5, 8);
-          ctx.quadraticCurveTo(15, 14, 20, 10);
-          ctx.quadraticCurveTo(19, -13, 10, -20);
-        });
-      for (const side of [-1, 1]) {
-        const x = side * 6;
-        line(
-          [
-            [x, 0],
-            [side * 8, 8],
-            [side * 8, 14],
-          ],
-          '#9e9d88',
-          4.3,
-        );
-        line(
-          [
-            [x, 0],
-            [side * 7, 8],
-            [side * 7, 14],
-          ],
-          bone,
-          2.7,
-        );
-        oval(side * 8, 8, 2.7, 2.5, bone);
-        shaped(bone, () => {
-          ctx.moveTo(side * 5, 13);
-          ctx.lineTo(side * 9, 13);
-          ctx.lineTo(side * 13, 16);
-          ctx.quadraticCurveTo(side * 9, 19, side * 4, 17);
-        });
-        for (let i = 0; i < 3; i++)
-          line(
-            [
-              [side * (8 + i * 1.4), 15],
-              [side * (9 + i * 1.4), 17],
-            ],
-            '#8b8d7d',
-            0.65,
-          );
-        line(
-          [
-            [side * 7, -17],
-            [side * 13, -9],
-            [side * 15, -1],
-          ],
-          '#a6a58e',
-          4,
-        );
-        line(
-          [
-            [side * 7, -17],
-            [side * 12, -9],
-            [side * 14, -1],
-          ],
-          bone,
-          2.6,
-        );
-        oval(side * 12, -9, 2.2, 2.2, bone);
-        grip(side * 15, -1, bone);
+    function drawLifebinder() {
+      const I='#211e29', B='#f2e3bb', S='#b59b78', G='#d7a14c', P='#584267', D='#362b47', L='#92759d';
+      ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+      function art(trace, fill, width = 1, edge = I) {
+        ctx.beginPath(); trace();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (width) { ctx.strokeStyle = edge; ctx.lineWidth = width; ctx.stroke(); }
       }
-      oval(0, 0, 7, 4, bone);
-      oval(0, -0.7, 3, 1.4, '#6b766a');
-      line(
-        [
-          [0, -21],
-          [0, -1],
-        ],
-        '#a8a68d',
-        4,
-      );
-      for (const y of [-17, -12, -7]) {
-        shaped(
-          bone,
-          () => {
-            ctx.moveTo(0, y - 2);
-            ctx.bezierCurveTo(-12, y - 5, -12, y + 4, 0, y + 4);
-            ctx.bezierCurveTo(12, y + 4, 12, y - 5, 0, y - 2);
-          },
-          0.8,
-        );
-        line(
-          [
-            [-6, y],
-            [0, y + 2],
-            [6, y],
-          ],
-          '#7f8979',
-          1,
-        );
+      function dot(x, y, r, c){ctx.beginPath();ctx.arc(x, y, r, 0, Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+      function gem(x, y, r){
+        ctx.save();ctx.translate(x, y);ctx.scale(r, r);
+        art(() => {
+          ctx.moveTo(-1, -.3);
+          ctx.lineTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(1, -.25);
+          ctx.lineTo(.68, .76);
+          ctx.lineTo(-.1, 1);
+          ctx.lineTo(-.88, .55);
+          ctx.closePath();
+        }, '#5b327e', .22);
+        art(() => {
+          ctx.moveTo(-1, -.3);
+          ctx.lineTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(1, -.25);
+          ctx.lineTo(0, .52);
+          ctx.closePath();
+        }, '#a96bd0', 0);
+        art(() => {
+          ctx.moveTo(-.45, -1);
+          ctx.lineTo(.5, -.94);
+          ctx.lineTo(.06, -.2);
+          ctx.lineTo(-.74, -.27);
+          ctx.closePath();
+        }, '#ecd0ff', 0);
+        art(() => {
+          ctx.moveTo(1, -.25);
+          ctx.lineTo(.65, .7);
+          ctx.lineTo(0, .52);
+          ctx.closePath();
+        }, '#d091eb', 0);ctx.restore()
       }
-      line(
-        [
-          [-8, -18],
-          [0, -21],
-          [8, -18],
-        ],
-        bone,
-        2.2,
-      );
-      skull(0, -30, 9);
-      line(
-        [
-          [-4, -23],
-          [4, -23],
-        ],
-        '#918f79',
-        0.8,
-      );
-      if (ceremonial) {
-        tricornHat(-39);
-        softPoly(
-          [
-            [-11, -20],
-            [-17, -17],
-            [-16, -7],
-            [-9, -9],
-          ],
-          '#81738a',
-          2,
-        );
-        line(
-          [
-            [-15, -17],
-            [-12, -9],
-          ],
-          '#d2bc85',
-          1.3,
-        );
-        line(
-          [
-            [20, -32],
-            [20, 16],
-          ],
-          '#947956',
-          3,
-        );
-        shaped(bone, () => {
-          ctx.moveTo(19, -31);
-          ctx.quadraticCurveTo(30, -39, 36, -33);
-          ctx.quadraticCurveTo(26, -31, 25, -23);
-          ctx.lineTo(20, -24);
-        });
-        grip(18, -2, bone);
-        shield(-18, 0, '#766b66');
-      } else {
-        if (e.ranged) bow(17, -7);
-        else sword(15, -9);
-        grip(15, 0, bone);
+      function boneLink(x, y, u, v, r){
+        let angle=Math.atan2(v-y, u-x), len=Math.hypot(v-y, u-x);
+        ctx.save();ctx.translate(x, y);ctx.rotate(angle);ctx.scale(len/10, r);
+        art(() => {
+          ctx.moveTo(0, -2);
+          ctx.quadraticCurveTo(4, -.6, 9, -1.9);
+          ctx.quadraticCurveTo(12, -2, 11, 0);
+          ctx.quadraticCurveTo(12, 2, 9, 2);
+          ctx.quadraticCurveTo(5, .5, 0, 2);
+          ctx.quadraticCurveTo(-2, 2, -1, 0);
+          ctx.quadraticCurveTo(-2, -2, 0, -2);
+          ctx.closePath();
+        }, B, .85);
+        art(() => {
+          ctx.moveTo(0, 1);
+          ctx.quadraticCurveTo(5, 0, 10, .8);
+          ctx.lineTo(10, 1.6);
+          ctx.quadraticCurveTo(5, .7, 0, 1.6);
+          ctx.closePath();
+        }, S, 0);ctx.restore()
       }
+      // A short split mantle opens over the pelvis.
+      art(() => {
+        ctx.moveTo(-14, -16);
+        ctx.quadraticCurveTo(-12, -2, -23, 11);
+        ctx.lineTo(-10, 9);
+        ctx.lineTo(-7, 12);
+        ctx.lineTo(1, 8);
+        ctx.lineTo(12, 12);
+        ctx.lineTo(18, 9);
+        ctx.quadraticCurveTo(11, -1, 12, -18);
+        ctx.closePath();
+      }, D, 1.4);
+      art(() => {
+        ctx.moveTo(-11, -11);
+        ctx.lineTo(-15, 7);
+        ctx.lineTo(-9, 5);
+        ctx.lineTo(-5, 9);
+        ctx.lineTo(-3, -4);
+        ctx.moveTo(7, -9);
+        ctx.lineTo(10, 6);
+        ctx.lineTo(15, 9);
+        ctx.lineTo(10, -12);
+      }, P, 0);
+      for(const t of [-1, 1]){
+        ctx.save();ctx.scale(t, 1);
+        boneLink(3, 0, 9, 6, 1.12);boneLink(9, 7, 10, 15, .95);
+        dot(9, 6, 2.6, I);dot(9, 6, 1.8, G);
+        art(() => {
+          ctx.moveTo(8, 13);
+          ctx.lineTo(12, 13);
+          ctx.lineTo(12, 15);
+          ctx.lineTo(16, 17);
+          ctx.quadraticCurveTo(17, 19, 14, 19);
+          ctx.lineTo(8, 19);
+          ctx.closePath();
+        }, B);
+        art(() => {
+          ctx.moveTo(10, 17);
+          ctx.lineTo(10, 19);
+          ctx.moveTo(12, 17);
+          ctx.lineTo(12, 19);
+          ctx.moveTo(14, 17);
+          ctx.lineTo(14, 19);
+        }, null, .6);
+        ctx.restore()
+      }
+      art(() => {
+        ctx.moveTo(-7, -3);
+        ctx.quadraticCurveTo(0, 0, 7, -3);
+        ctx.lineTo(6, 2);
+        ctx.lineTo(1, 5);
+        ctx.lineTo(-5, 3);
+        ctx.closePath();
+      }, B);
+      art(() => {
+        ctx.moveTo(-7, -5);
+        ctx.lineTo(6, -5);
+        ctx.lineTo(7, -1);
+        ctx.lineTo(-6, 0);
+        ctx.closePath();
+      }, P);
+      art(() => {
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(2, -4);
+        ctx.lineTo(2, -1);
+        ctx.lineTo(-3, -1);
+        ctx.closePath();
+      }, G, .6);
+      boneLink(-1, -24, 0, -4, 1.28);
+      art(() => {
+        ctx.moveTo(-3, -19);
+        ctx.lineTo(1, -19);
+        ctx.moveTo(-3, -17);
+        ctx.lineTo(1, -17);
+      }, null, .8, S);
+      for(let j=0;j<3;j++){
+        ctx.save();ctx.translate(-.6, -14+3.7*j);ctx.scale(1-j*.14, 1);
+        art(() => {
+          ctx.moveTo(-9, -2);
+          ctx.quadraticCurveTo(-4, -2, 0, 0);
+          ctx.quadraticCurveTo(4, -2, 9, -2);
+          ctx.quadraticCurveTo(8, 2, 1, 3);
+          ctx.lineTo(0, 2);
+          ctx.lineTo(-1, 3);
+          ctx.quadraticCurveTo(-9, 2, -9, -2);
+          ctx.closePath();
+        }, B, .9);
+        ctx.restore()
+      }
+      boneLink(-10, -16, -15, -8, 1.05);boneLink(10, -16, 16, -8, 1.1);boneLink(16, -8, 24, -12, .92);
+      art(() => {
+        ctx.moveTo(-17, -13);
+        ctx.lineTo(-13, -20);
+        ctx.quadraticCurveTo(-1, -15, 10, -21);
+        ctx.lineTo(15, -15);
+        ctx.lineTo(11, -12);
+        ctx.lineTo(3, -15);
+        ctx.lineTo(0, -12);
+        ctx.lineTo(-9, -15);
+        ctx.closePath();
+      }, P, 1.2);
+      art(() => {
+        ctx.moveTo(-15, -14);
+        ctx.lineTo(-12, -18);
+        ctx.lineTo(-1, -14);
+        ctx.lineTo(10, -19);
+        ctx.lineTo(13, -15);
+      }, null, 1.3, G);
+      dot(-1, -14, 2.65, G);gem(-1, -14, 1.94);
+      // Ash haft and swept bone blade.
+      ctx.save();ctx.translate(23, -10);ctx.rotate(.115);
+      art(() => {
+        ctx.moveTo(-1.5, 28);
+        ctx.lineTo(-1.5, -24);
+        ctx.lineTo(1.5, -24);
+        ctx.lineTo(1.5, 28);
+        ctx.closePath();
+      }, '#835535');
+      art(() => {
+        ctx.moveTo(0, 26);
+        ctx.lineTo(0, 8);
+        ctx.moveTo(0, -5);
+        ctx.lineTo(0, -19);
+      }, null, .85, G);
+      art(() => {
+        ctx.moveTo(-2, -22);
+        ctx.quadraticCurveTo(5, -32, 17, -26);
+        ctx.quadraticCurveTo(8, -26, 3, -15);
+        ctx.lineTo(-2, -16);
+        ctx.closePath();
+      }, B, 1.3);
+      art(() => {
+        ctx.moveTo(-1, -18);
+        ctx.quadraticCurveTo(7, -26, 13, -26);
+        ctx.quadraticCurveTo(7, -24, 3, -16);
+        ctx.closePath();
+      }, S, 0);
+      art(() => {
+        ctx.moveTo(-2, -18);
+        ctx.lineTo(3, -18);
+        ctx.lineTo(2, -14);
+        ctx.lineTo(-2, -14);
+        ctx.closePath();
+      }, G, .9);dot(0, -16, 1.35, D);
+      art(() => {
+        ctx.moveTo(-4, -3);
+        ctx.quadraticCurveTo(-4, -6, 1, -5);
+        ctx.lineTo(3, -4);
+        ctx.lineTo(3, 2);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-4, 1);
+        ctx.closePath();
+      }, B);
+      art(() => {
+        ctx.moveTo(0, -2);
+        ctx.lineTo(3, -2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(3, 0);
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -3);
+      }, null, .85);
+      ctx.restore();
+      // Shield in a three-quarter view.
+      ctx.save();ctx.translate(-16, -3);ctx.rotate(-.16);
+      art(() => {
+        ctx.moveTo(-10, -8);
+        ctx.lineTo(0, -12);
+        ctx.lineTo(9, -8);
+        ctx.lineTo(8, 3);
+        ctx.quadraticCurveTo(7, 9, 0, 14);
+        ctx.quadraticCurveTo(-9, 9, -10, 1);
+        ctx.closePath();
+      }, G, 1.35);
+      art(() => {
+        ctx.moveTo(-8, -7);
+        ctx.lineTo(0, -10);
+        ctx.lineTo(7, -7);
+        ctx.lineTo(6, 3);
+        ctx.quadraticCurveTo(4, 9, 0, 11);
+        ctx.quadraticCurveTo(-7, 6, -8, 0);
+        ctx.closePath();
+      }, D, .85);
+      art(() => {
+        ctx.moveTo(0, -9);
+        ctx.lineTo(-7, -6);
+        ctx.lineTo(-6, 1);
+        ctx.lineTo(0, 9);
+        ctx.closePath();
+      }, P, 0);
+      art(() => {
+        ctx.moveTo(-6, -5);
+        ctx.lineTo(0, -1);
+        ctx.lineTo(5, -5);
+        ctx.moveTo(-5, 2);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(4, 2);
+      }, null, 1.1, G);
+      art(() => {
+        ctx.moveTo(0, -7);
+        ctx.lineTo(4, -1);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(-4, -1);
+        ctx.closePath();
+      }, G, .85);gem(0, -1, 2.4);ctx.restore();
+      // Tilted temple and a rising corner to the grin.
+      ctx.save();ctx.translate(-1, -31);ctx.rotate(-.105);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.quadraticCurveTo(-7, -14, 8, -10);
+        ctx.quadraticCurveTo(15, -8, 12, 1);
+        ctx.lineTo(10, 4);
+        ctx.lineTo(8, 5);
+        ctx.lineTo(7, 10);
+        ctx.quadraticCurveTo(1, 13, -7, 10);
+        ctx.lineTo(-8, 6);
+        ctx.lineTo(-12, 4);
+        ctx.quadraticCurveTo(-15, 0, -12, -6);
+        ctx.closePath();
+      }, B, 1.45);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-8, -4);
+        ctx.lineTo(-9, 1);
+        ctx.lineTo(-6, 4);
+        ctx.lineTo(-11, 3);
+        ctx.lineTo(-13, 0);
+        ctx.closePath();
+      }, S, 0);
+      art(() => {
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-8, -7);
+        ctx.lineTo(-10, -2);
+        ctx.lineTo(-9, 2);
+        ctx.lineTo(-12, 1);
+        ctx.closePath();
+      }, G, .65);
+      art(() => {
+        ctx.moveTo(-9, -4);
+        ctx.quadraticCurveTo(-6, -6, -1, -3);
+        ctx.quadraticCurveTo(0, 3, -5, 3);
+        ctx.quadraticCurveTo(-10, 3, -9, -4);
+        ctx.closePath();
+        ctx.moveTo(2, -3);
+        ctx.quadraticCurveTo(7, -6, 11, -4);
+        ctx.quadraticCurveTo(11, 2, 6, 2);
+        ctx.quadraticCurveTo(2, 2, 2, -3);
+        ctx.closePath();
+      }, I, .8);
+      gem(-5, -.9, 2.82);gem(6, -1.35, 2.66);
+      art(() => {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-1.6, 3);
+        ctx.lineTo(.4, 2.6);
+        ctx.lineTo(2, 3);
+        ctx.closePath();
+      }, I, .42);
+      art(() => {
+        ctx.moveTo(-8, 4);
+        ctx.quadraticCurveTo(0, 7, 9, 3);
+        ctx.lineTo(7, 8);
+        ctx.quadraticCurveTo(0, 12, -6, 8);
+        ctx.closePath();
+      }, I, .9);
+      for(let i=-3;i<=3;i++){
+        ctx.save();ctx.translate(.6+i*2, 6.05-i*i*.162-i*.09);ctx.rotate(-i*.13);
+        art(() => {
+          ctx.moveTo(-.8, 0);
+          ctx.lineTo(.85, 0);
+          ctx.lineTo(.7, 2.6);
+          ctx.lineTo(-.75, 2.6);
+          ctx.closePath();
+        }, i===-2||i===3?G:'#fff2ce', 0);ctx.restore()
+      }
+      art(() => {
+        ctx.moveTo(-10, -5);
+        ctx.quadraticCurveTo(-4, -6, -2, -4);
+        ctx.moveTo(3, -5);
+        ctx.lineTo(9, -6);
+      }, null, 1.25, G);
+      // Three turned corners, folded felt, pinned stone.
+      art(() => {
+        ctx.moveTo(-19, -15);
+        ctx.lineTo(-8, -11);
+        ctx.quadraticCurveTo(-4, -13, 0, -20);
+        ctx.quadraticCurveTo(4, -14, 9, -12);
+        ctx.lineTo(19, -16);
+        ctx.quadraticCurveTo(19, -8, 13, -6);
+        ctx.quadraticCurveTo(-1, -3, -14, -6);
+        ctx.quadraticCurveTo(-19, -8, -19, -15);
+        ctx.closePath();
+      }, D, 1.5);
+      art(() => {
+        ctx.moveTo(-15, -11);
+        ctx.lineTo(-7, -8);
+        ctx.lineTo(0, -17);
+        ctx.lineTo(7, -9);
+        ctx.lineTo(16, -13);
+        ctx.lineTo(13, -7);
+        ctx.quadraticCurveTo(0, -5, -13, -7);
+        ctx.closePath();
+      }, P, 0);
+      art(() => {
+        ctx.moveTo(-17, -12);
+        ctx.lineTo(-12, -7);
+        ctx.quadraticCurveTo(0, -4, 13, -7);
+        ctx.lineTo(17, -13);
+        ctx.moveTo(-5, -11);
+        ctx.lineTo(0, -17);
+        ctx.lineTo(5, -11);
+      }, null, 1.15, G);
+      art(() => {
+        ctx.moveTo(-1, -13);
+        ctx.lineTo(0, -15);
+        ctx.lineTo(2, -11);
+        ctx.closePath();
+      }, L, 0);
+      dot(-10, -9, 3.4, I);dot(-10, -9, 2.83, G);gem(-10, -9, 2.05);
+      ctx.restore();ctx.restore();
     }
     function scorpionBody(minister = false, young = false) {
       const shell = minister ? '#986755' : e.ranged ? '#936d67' : '#ad8065',
@@ -11230,10 +12926,62 @@
       );
     }
 
-    function dragon(c = '#765080') {
+    // Veyrith's young have broad, still-growing wings and a short muzzle.
+    // Keep the shoulders below the shared Ringleader crown.
+    function abyssHatchling() {
+      const hide = '#996bc3', belly = '#efd5a9', ridge = '#684685';
+      shaped(ridge, () => {
+        ctx.moveTo(2,-9);
+        ctx.bezierCurveTo(-19,5,-29,2,-30,-12);
+        ctx.bezierCurveTo(-35,1,-25,12,0,6);
+      });
+      poly([[-30,-8],[-35,-14],[-29,-19],[-27,-12]],'#c08cd7');
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(side,1);
+        shaped('#775399', () => {
+          ctx.moveTo(4,-12);
+          ctx.quadraticCurveTo(7,-34,18,-40);
+          ctx.quadraticCurveTo(29,-37,34,-19);
+          ctx.quadraticCurveTo(27,-23,24,-12);
+          ctx.quadraticCurveTo(18,-18,14,-9);
+          ctx.lineTo(5,-8);
+        });
+        fillPoly([[10,-17],[18,-36],[23,-16],[17,-18],[14,-13]],'#bc82c4');
+        line([[6,-12],[11,-29],[18,-39],[26,-33],[33,-21]],'#c5a3e9',2);
+        line([[18,-38],[24,-14]],'#e1abd4',1.3);
+        line([[18,-38],[15,-12]],'#e1abd4',1);
+        poly([[16,-38],[19,-44],[20,-38]],belly);
+        ctx.restore();
+        oval(8*side,-3,5,6,ridge);
+        oval(10*side,2,5,3,hide);
+        for (const x of [9,12]) fillPoly([[x*side,1],[(x+2)*side,5],[(x-1)*side,4]],belly);
+      }
+      oval(0,-12,11,14,hide);
+      oval(2,-11,7,11,belly);
+      for (const y of [-12,-8,-4]) line([[-3,y],[2,y+1],[7,y]],'#bc927e',1);
+      for (const side of [-1,1]) {
+        poly([[side*6,-31],[side*13,-40],[side*11,-29]],belly);
+        poly([[side*8,-29],[side*17,-31],[side*11,-22]],ridge);
+        oval(side*9,-13,3.5,5,hide);
+        fillPoly([[side*8,-11],[side*11,-10],[side*8,-6]],belly);
+      }
+      oval(1,-26,12,10,hide);
+      fillPoly([[-5,-34],[2,-38],[5,-34],[0,-29]],'#d9b3f4');
+      for (const x of [-4,8]) {
+        oval(x,-27,2.8,3.4,'#ffd579');
+        fillOval(x+.6,-27,1.1,2.6,'#392647');
+        fillOval(x,-28.5,.75,.75,'#fffbe5');
+      }
+      oval(3,-20,8,4.6,'#d7a3c3');
+      for (const x of [1,7]) fillOval(x,-21,.9,.8,ink);
+      line([[-2,-18],[4,-17],[10,-18]],'#56354b',1);
+      for (const x of [0,8]) fillPoly([[x-1,-18],[x+1,-18],[x,-15]],'#fff3d3');
+    }
+    function dragon(c = '#765080', carrier=false) {
       // Shoulder, elbow and finger rays support curved, tensioned membranes.
       for (const side of [-1, 1]) {
-        shaped(c, () => {
+        shaped(carrier ? "#a74e34" : c, () => {
           ctx.moveTo(side * 10, -15);
           ctx.quadraticCurveTo(side * 15, -34, side * 29, -47);
           ctx.quadraticCurveTo(side * 47, -43, side * 55, -24);
@@ -11247,11 +12995,11 @@
             [side * 18, -31],
             [side * 29, -46],
           ],
-          '#b28a9d',
+          carrier?'#9d633d':'#b28a9d',
           3,
         );
-        oval(side * 18, -31, 3, 3, '#a57c91');
-        oval(side * 29, -45, 3, 3, '#b995a1');
+        oval(side * 18, -31, 3, 3, carrier?'#ad7444':'#a57c91');
+        oval(side * 29, -45, 3, 3, carrier?'#ebbf77':'#b995a1');
         for (const [x, y] of [
           [53, -25],
           [39, -10],
@@ -11262,7 +13010,7 @@
               [side * 29, -44],
               [side * x, y],
             ],
-            '#c19aaa',
+            carrier?'#e2b376':'#c19aaa',
             1.3,
           );
         shaped(bone, () => {
@@ -11300,7 +13048,7 @@
           );
       }
       oval(0, -8, 16, 24, c);
-      oval(1, -2, 10, 18, '#af94a3');
+      oval(1, -2, 10, 18, carrier?'#deaf71':'#af94a3');
       for (const y of [-15, -8, 0, 8])
         line(
           [
@@ -11308,7 +13056,7 @@
             [0, y + 2],
             [7, y],
           ],
-          '#806f86',
+          carrier?'#87542f':'#806f86',
           1,
         );
       shaped(c, () => {
@@ -11319,7 +13067,7 @@
         ctx.quadraticCurveTo(32, -26, 19, -25);
         ctx.lineTo(5, -25);
       });
-      shaped('#a17d9a', () => {
+      shaped(carrier?'#c18b51':'#a17d9a', () => {
         ctx.moveTo(12, -34);
         ctx.quadraticCurveTo(28, -39, 30, -31);
         ctx.quadraticCurveTo(26, -26, 14, -28);
@@ -11333,6 +13081,19 @@
           ctx.quadraticCurveTo(x - 6, y - 14, x - 1, y - 11);
           ctx.lineTo(x + 4, y + 1);
         });
+      if(carrier){
+        for(let j=0;j<5;j++){
+          const x=-4-j*.7,y=-44+4*j;
+          softPoly([[x,y],[x-7,y-5],[x-2,y+5]],j%2?'#b47939':'#e7af5c',.9);
+        }
+        for(const side of [-1,1]){
+          for(let j=0;j<5;j++)line([[side*(25+j*3),-35+j],[side*(27+j*3),-32+j]],'#d99350',1.2);
+          for(let j=0;j<3;j++)fillOval(side*(12+j*2),6+j*3,2.3,1.3,'#bca25f',.85);
+        }
+        line([[6,-46],[12,-31],[21,-26]],'#513526',2.8);
+        line([[20,-35],[21,-26],[10,-18]],'#493524',2);
+        oval(12,-31,2.5,2.5,'#e7bb66');
+      }
       oval(15, -39, 3, 2.6, '#dbb27c');
       oval(16, -39, 1.2, 2, '#354239');
       line(
@@ -11340,16 +13101,16 @@
           [11, -42],
           [18, -43],
         ],
-        '#4c3f60',
+        carrier?'#533822':'#4c3f60',
         2,
       );
-      oval(27, -33, 1.1, 1, '#493d57');
+      oval(27, -33, 1.1, 1, carrier?'#352e1e':'#493d57');
       line(
         [
           [15, -28],
           [26, -29],
         ],
-        '#4a4058',
+        carrier?'#553821':'#4a4058',
         1,
       );
       for (const x of [18, 24])
@@ -15426,6 +17187,13 @@
       // twisted projected planes reaching into the adjacent wings.
       poly([[-101, -43], [-82, -69], [-59, -69], [-40, -43]], '#707361');
       line([[-99, -43], [-82, -67], [-59, -67]], '#b3a487', 1.3);
+      // Only the finished household wing is heated.
+      const {x:cx,y:cy} = estateFlue;
+      blockwork(cx-6,cy+2,12,25,'#918677',6);
+      poly([[cx+3,cy+2],[cx+6,cy+2],[cx+6,cy+27],[cx+3,cy+26]],'#605d55');
+      softRect(cx-8,cy,16,4,'#b6ac94',1);
+      line([[cx-5,cy],[cx+5,cy]],'#403c37',2);
+      line([[cx-8,cy+27],[cx+8,cy+27]],'#474b44',2);
       const roofHalfEave = 54,
         roofHalfRidge = 23,
         roofEaveY = -64,
@@ -16231,6 +17999,117 @@
     }
 
     function gate(family) {
+      if (family === 'side-crown-foundry' && e.kind === 'dungeon') {
+        // The furnace towers rise behind a broad casting shed. The cut stone
+        // piers frame the single freight door at the original interaction point.
+        const iron='#302d3a', brass='#bc9667', ash='#8e8790';
+        const beam=(x,y,w,h,c=iron)=>softRect(x,y,w,h,c,.6);
+        const arch=(x,y,w,h,c)=>{
+          softPoly([[x-w,y],[x-w,y-h+6],[x-w*.6,y-h],[x+w*.6,y-h],[x+w,y-h+6],[x+w,y]],c,1);
+        };
+        fillOval(0,5,101,18,'#1e1924',.45);
+        for(const [x,h,w] of foundryStacks){
+          blockwork(x-w/2,-h,w,h-29,'#635a63',6);
+          beam(x+w/2-4,-h,4,h-29,'#423945');
+          for(const y of [-h,-h+10,-h+31]){
+            beam(x-w/2-2,y,w+4,4);
+            beam(x-w/2-2,y,w+4,1,brass);
+          }
+          oval(x,-h,w*.58,3,iron);
+          oval(x,-h,w*.4,1.4,'#df763d');
+        }
+        for(const x of [-55,55]){
+          blockwork(x-34,-32,68,36,'#706879',7);
+          softPoly([[x-40,-31],[x-26,-54],[x+23,-54],[x+39,-31]],'#394151',1);
+          for(let j=-3;j<=3;j++)line([[x+j*7,-53],[x+j*10,-32]],'#62687b',1.5);
+          beam(x-27,-55,54,3,ash);
+          beam(x-40,-33,80,4);
+          for(const j of [-18,0,18]){
+            arch(x+j,-3,8,23,iron);
+            arch(x+j,-6,5,17,'#c15433');
+            beam(x+j-5,-14,10,8,'#ffac46');
+            beam(x+j-1,-23,2,18);
+            beam(x+j-6,-15,12,2);
+          }
+          for(const k of [-1,1])blockwork(x+k*30-4,-31,8,39,ash,8);
+        }
+        blockwork(-31,-51,62,61,'#625e70',8);
+        softPoly([[-38,-48],[0,-77],[38,-48]],'#414657',1);
+        line([[-38,-48],[0,-77],[38,-48]],'#ab976f',3);
+        for(let j=-2;j<=2;j++)beam(j*5-1,-62+Math.abs(j)*3,3,12-Math.abs(j)*3,'#df8447');
+        beam(-35,-50,70,5);
+        for(const j of [-1,1]){
+          blockwork(j*27-5,-46,10,56,ash,7);
+          beam(j*27-7,5,14,7);
+          beam(j*27-7,-45,14,4,brass);
+          beam(j*27-5,-38,10,22,'#503b5e');
+          softPoly([[j*27,-34],[j*27+4,-28],[j*27,-22],[j*27-4,-28]],'#d6b374',.5);
+        }
+        arch(0,10,21,49,'#bcac91');
+        arch(0,10,18,46,iron);
+        arch(0,9,14,37,'#191820');
+        for(let j=0;j<4;j++)beam(-14,-27+j*3,28,2,'#736264');
+        softPoly([[-15,4],[15,4],[24,16],[-24,16]],'#837a75',1);
+        for(const j of [-1,1])line([[j*8,1],[j*14,16]],'#332f39',2);
+        return;
+      }
+
+      if (region===3 && family==='side-frontier-shrine' && e.kind==='dungeon') {
+        // Open court and broken lintel. The old ritual basin is still tended.
+        const slab=(x,y,w,h)=>{
+          softPoly([[x-w,y],[x,y+w*.31],[x+w,y],[x+w,y-h],[x-w,y-h]],'#66574b',1);
+          softPoly([[x-w,y-h],[x,y-h-w*.31],[x+w,y-h],[x,y-h+w*.31]],'#bdab89',1);
+        };
+        slab(0,1,54,5);
+        softPoly([[-30,-12],[-30,-37],[4,-49],[31,-39],[31,-12],[2,-2]],'#574e43',1);
+        softPoly([[-21,-9],[-21,-34],[0,-41],[20,-34],[20,-8],[0,-2]],'#222828',1);
+        // The stairs disappear into the darker inner passage.
+        for(let j=0;j<4;j++){
+          const w=8+j*3;
+          softPoly([[-w,-16+j*4],[w,-16+j*4],[w+2,-13+j*4],[-w-2,-13+j*4]],['#393734','#514941','#6a5e51','#887862'][j],.5);
+        }
+        for(const [x,y,n] of [[-42,-3,2],[39,-5,3],[-25,-5,5],[25,-5,5]]){
+          for(let j=0;j<n;j++)slab(x,y-j*8,8+j%2,8);
+          slab(x,y-n*8,11,4);
+          if(n===5)line([[x,y-35],[x,y-10]],'#80705a',2);
+        }
+        softPoly([[-36,-48],[-32,-57],[-9,-55],[-4,-58],[7,-54],[36,-54],[35,-46],[-36,-46]],'#98866b',1);
+        line([[-33,-54],[-11,-53],[-5,-56],[9,-52],[34,-52]],'#ddc59b',2);
+        oval(0,-48,8,8,'#554f40');
+        oval(0,-48,5,5,'#c69950');
+        oval(0,-48,3,3,'#5b543f');
+        for(let i=2;i>=0;i--)softRect(-17-i*3,1+i*4,34+i*6,5,'#ab997b',1);
+        slab(-42,7,9,9);
+        oval(-42,-5,10,4,'#74553a');
+        oval(-42,-6,8,2,'#e9bd65');
+        for(const x of [-26,24]){
+          line([[x-3,-31],[x,-34],[x+3,-31],[x,-28],[x-3,-31]],'#d5ae71',1.4);
+        }
+        for(const x of [-47,-42,-39])fillOval(x,-9,1.4,2.8,'#ffe9a4',.95);
+        for(const [x,y] of [[-34,-26],[36,-23],[44,-26],[30,2],[-35,6]])
+          for(let i=0;i<4;i++)fillOval(x+i*2,y+i%2*3,3,2,i%2?'#899653':'#5d723f',1);
+        return;
+      }
+
+      if (e.lockedOrchard) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, false);
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
+      if (e.passage) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, true);
+        for (let i = 0; i < 6; i++) {
+          const w = 13 + i * 1.7, y = -12 + i * 5;
+          softRect(-w, y, w * 2, 5, ['#413934','#594e43','#726453','#867664','#9b8972','#b19a7c'][i], 1);
+          line([[-w, y], [w, y]], '#d0b992', 0.8);
+        }
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
       if (carvedGateway(family)) return;
       if (e.kind === 'exit') {
         blockwork(-31, -32, 62, 47, '#8b9588', 8);
@@ -19202,201 +21081,60 @@
           blockwork(-25, 9, 50, 18, '#93957f', 10);
           break;
         case 'frontier-grain-silo': {
-          // A working provincial granary: curved masonry, weathered tin roof,
-          // iron hoops, a loading hatch, access ladder and filled grain sacks.
-          oval(0, 20, 80, 27, '#242a2755');
-          oval(0, 10, 77, 27, '#777c6a');
-          oval(0, 5, 74, 26, '#b0ad91');
-          const body = ctx.createLinearGradient(-58, 0, 58, 0);
-          body.addColorStop(0, '#8b8a70');
-          body.addColorStop(0.35, '#d0c4a0');
-          body.addColorStop(0.7, '#b9ae8a');
-          body.addColorStop(1, '#777b68');
-          shaped(body, () => {
-            ctx.moveTo(-58, 4);
-            ctx.lineTo(-58, -98);
-            ctx.bezierCurveTo(-35, -116, 35, -116, 58, -98);
-            ctx.lineTo(58, 4);
-            ctx.bezierCurveTo(34, 24, -34, 24, -58, 4);
-            ctx.closePath();
-          });
-          for (const y of [-76, -43, -9]) {
-            ctx.strokeStyle = '#667368';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(-57, y);
-            ctx.bezierCurveTo(-32, y + 15, 32, y + 15, 57, y);
-            ctx.stroke();
-            for (const x of [-43, 43]) oval(x, y + 5, 1.3, 1.3, '#c2c1a4');
+          // Raised crib with open log courses, stone piers and a shingled gable.
+          for(const [x,y] of [[-58,-4],[3,16],[55,-3],[-27,6]]){
+            softPoly([[x-7,y],[x+6,y+2],[x+5,y-15],[x-5,y-16]],'#8c7960',1);
+            line([[x-5,y-7],[x+5,y-6]],'#473e32',1);
           }
-          for (const x of [-36, -13, 14, 37])
-            line(
-              [
-                [x, -88],
-                [x, 4],
-              ],
-              '#8d937755',
-              1,
-            );
-          shaped('#576b6a', () => {
-            ctx.moveTo(-66, -98);
-            ctx.quadraticCurveTo(-44, -117, 0, -133);
-            ctx.quadraticCurveTo(43, -117, 66, -98);
-            ctx.quadraticCurveTo(0, -74, -66, -98);
-          });
-          for (const x of [-48, -24, 0, 24, 48])
-            line(
-              [
-                [0, -132],
-                [x, -94 - Math.abs(x) * 0.08],
-              ],
-              '#89968a',
-              1.3,
-            );
-          oval(0, -132, 7, 3, '#aeb19a');
-          line(
-            [
-              [-65, -98],
-              [-42, -88],
-              [0, -84],
-              [42, -88],
-              [65, -98],
-            ],
-            '#b6bba4',
-            2,
-          );
-          softRect(-15, -24, 30, 42, '#72715b', 3);
-          softRect(-11, -20, 22, 35, '#343f36', 2);
-          boards(-9, -17, 18, 30, '#8d7957', true);
-          line(
-            [
-              [-9, -3],
-              [10, -3],
-            ],
-            '#bca878',
-            2,
-          );
-          oval(6, -4, 1.6, 1.6, '#363c32');
-          for (const x of [43, 54])
-            line(
-              [
-                [x, -91],
-                [x, 8],
-              ],
-              '#53645d',
-              2.7,
-            );
-          for (let y = -85; y < 5; y += 10)
-            line(
-              [
-                [43, y],
-                [54, y],
-              ],
-              '#a3aa91',
-              1.5,
-            );
-          for (const [x, y] of [
-            [-44, 12],
-            [-60, 10],
-            [49, 19],
-          ]) {
-            shaped('#b4a071', () => {
-              ctx.moveTo(x - 9, y + 1);
-              ctx.quadraticCurveTo(x - 12, y - 10, x - 5, y - 15);
-              ctx.lineTo(x + 4, y - 15);
-              ctx.quadraticCurveTo(x + 12, y - 7, x + 9, y + 3);
-              ctx.quadraticCurveTo(x, y + 8, x - 9, y + 1);
-            });
-            line(
-              [
-                [x - 4, y - 14],
-                [x + 4, y - 14],
-              ],
-              '#756e50',
-              1.5,
-            );
-            line(
-              [
-                [x, y - 9],
-                [x - 2, y - 2],
-                [x + 2, y + 2],
-              ],
-              '#d6c28c',
-              0.8,
-            );
+          poly([[-61,-20],[5,2],[60,-16],[60,-54],[32,-74],[5,-38],[-61,-60]],'#493426');
+          for(let i=0;i<7;i++){
+            const y=-21-i*6;
+            timber([-64,y],[7,y+23],4,i%2?'#b28958':'#c29866');
+            timber([4,y+23],[63,y+3],4,i%2?'#795332':'#92663f');
           }
-          ctx.fillStyle = '#5b614d';
-          ctx.font = 'bold 9px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('GRAIN', 0, -48);
+          poly([[6,-37],[32,-75],[60,-54]],'#9d7244');
+          for(let j=0;j<4;j++)line([[25+j*4,-53],[25+j*4,-60]],'#493526',2);
+          poly([[-41,-16],[-17,-8],[-17,-37],[-41,-45]],'#6e482a');
+          for(let j=0;j<5;j++)timber([-39+j*5,-16+j*1.67],[-39+j*5,-44+j*1.67],4,'#ad7544');
+          timber([-41,-17],[-17,-37],3,'#e0b477');
+          poly([[-69,-60],[-39,-98],[34,-74],[6,-35]],'#685449');
+          for(let j=1;j<7;j++){
+            const x=-69+4.3*j,y=-60-5.4*j;
+            line([[x,y],[x+74,y+25]],'#433932',1.4);
+            for(let k=0;k<7;k++){
+              const d=k*10+(j%2)*5;
+              line([[x+d,y+d/3],[x+d-3,y+d/3+4]],'#907865',1);
+            }
+          }
+          line([[-69,-60],[6,-35],[34,-74],[68,-51]],'#edca92',3);
+          line([[-39,-98],[34,-74]],'#b7946d',3);
+          for(let j=0;j<3;j++)timber([-43-j*4,-13+j*4],[-18-j*4,-5+j*4],5,'#c19661');
+          sack(22,8,.84);
           break;
         }
         case 'frontier-civic-fountain':
-          // A broad carved basin on two low steps, with a bronze lily and clear falling water.
-          oval(0, 17, 55, 19, '#292c2b55');
-          oval(0, 12, 52, 18, '#626e69');
-          oval(0, 8, 52, 18, '#b0b4a2');
-          oval(0, 7, 47, 15, '#d0cfb7');
-          oval(0, 3, 46, 15, '#7f9189');
-          oval(0, -2, 46, 15, '#d3d2bd');
-          oval(0, -3, 40, 11, '#487d83');
-          oval(0, -5, 35, 8, '#6ca4a5');
-          for (const x of [-33, -16, 0, 16, 33])
-            line(
-              [
-                [x, 7],
-                [x * 1.07, 13],
-              ],
-              '#868d7e',
-              0.8,
-            );
-          for (const side of [-1, 1]) {
-            shaped('#9eac9d', () => {
-              ctx.moveTo(side * 10, -3);
-              ctx.quadraticCurveTo(side * 13, -20, side * 6, -42);
-              ctx.lineTo(side * 3, -42);
-              ctx.lineTo(side * 3, -3);
-            });
+          ctx.save();ctx.scale(1.52,1.47);
+          // Low stave cistern, iron hoops and a hand pump for the flight yard.
+          oval(0,8,49,14,'#33291e55');
+          softRect(-43,-18,86,21,'#684834',1);
+          oval(0,2,43,13,'#765137');
+          for(let x=-40;x<=40;x+=8){
+            const y=12*Math.sqrt(1-(x/43)**2);
+            timber([x,y],[x,y-19],6,x%16?'#976e47':'#af8252');
           }
-          oval(0, -7, 15, 5, '#bbc1ab');
-          rimBowl(0, -43, 22, '#b8c2ae', '#669c98');
-          oval(0, -46, 17, 4, '#91c1b4');
-          for (const side of [-1, 1]) {
-            shaped('#a99461', () => {
-              ctx.moveTo(0, -48);
-              ctx.bezierCurveTo(side * 19, -51, side * 13, -63, side * 3, -61);
-              ctx.quadraticCurveTo(side * 6, -54, 0, -48);
-            });
-            ctx.strokeStyle = '#d8eee1';
-            ctx.lineWidth = 1.7;
-            ctx.beginPath();
-            ctx.moveTo(side * 7, -57);
-            ctx.bezierCurveTo(side * 27, -64, side * 36, -32, side * 29, -7);
-            ctx.stroke();
-            line(
-              [
-                [side * 18, -42],
-                [side * 20, -19],
-                [side * 18, -6],
-              ],
-              '#b1d8cb',
-              1.4,
-            );
-            oval(side * 29, -5, 5, 1.7, '#d5ede1');
+          for(const h of [-15,-3]){
+            ctx.strokeStyle='#434544';ctx.lineWidth=3;
+            ctx.beginPath();ctx.ellipse(0,h,43,13,0,0,Math.PI);ctx.stroke();
           }
-          ctx.strokeStyle = '#ddf1e4';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, -58);
-          ctx.bezierCurveTo(-5, -82, 7, -83, 2, -58);
-          ctx.stroke();
-          for (const y of [-4, 0]) {
-            ctx.strokeStyle = '#b9dcd0';
-            ctx.lineWidth = 0.7;
-            ctx.beginPath();
-            ctx.ellipse(0, y, 27, 5, 0, 0.1, Math.PI - 0.1);
-            ctx.stroke();
-          }
+          oval(0,-19,45,15,'#d1a670');
+          oval(0,-19,40,12,'#49382b');
+          oval(0,-17,38,10,'#487376');
+          oval(-7,-18,20,4,'#629295');
+          timber([-29,-21],[-29,-55],8,'#485657');
+          timber([-29,-47],[-13,-47],5,'#687975');
+          timber([-13,-47],[-13,-41],4,'#485657');
+          timber([-30,-56],[-49,-44],4,'#805638');
+          oval(-29,-55,5,4,'#bda069');ctx.restore();
           break;
         case 'direwolf-kennel':
           nest(0, 3, 1.25);
@@ -19929,6 +21667,16 @@
             '#746247',
             0.9,
           );
+          if (e.orchardTable) {
+            // Open account book on the existing round table.
+            softRect(-19, -17, 31, 13, '#774b34', 1);
+            paper(-17, -16, 12);
+            paper(-3, -16, 13);
+            line([[-4,-16],[-4,-6]], '#856b4d', 1);
+            oval(17,-10,3,2.5,'#41423a');
+            line([[17,-11],[21,-22]], '#e5dab3', 1.8);
+            break;
+          }
           restingObject(-7, -10, 5, () => rimBowl(0, -10, 6, '#a8a68b', '#dbca9a'));
           bottle(12, -12, '#7c9587', 0.65);
           break;
@@ -19992,7 +21740,14 @@
               '#bda779',
               1,
             );
-            if (kind === 'drying-rack') {
+            if (e.regionalDistrict === 'archive-relief' && kind === 'drying-rack') {
+              // Pages pegged at the top, with ink ruling still legible when dry.
+              poly([[x-6,y],[x+6,y],[x+7,y+17],[x+3,y+21],[x-6,y+20]], '#d6ccab');
+              softRect(x-2,y-3,4,5,'#835e41',0.8);
+              for (const row of [5,9,13])
+                line([[x-4,y+row],[x+(row===13?1:4),y+row]], '#686958', 1.2);
+              oval(x+3,y+16,1.6,1.6,'#954e37');
+            } else if (kind === 'drying-rack') {
               shaped('#bdad86', () => {
                 ctx.moveTo(x - 5, y);
                 ctx.quadraticCurveTo(x, y + 3, x + 6, y);
@@ -20026,6 +21781,16 @@
               );
               if (kind === 'fish-rack') oval(x, y + 5, 1, 1, '#384f48');
             }
+          }
+          if (kind === 'fish-rack' && e.regionalDistrict === 'camp-work') {
+            // A mending net and cork floats distinguish the working rack.
+            const rope = '#b9a677';
+            for (const x of [-27,-21,-15,-9]) {
+              line([[x,-24],[x+6,-14],[x+2,-3],[x+8,9]], rope, 1);
+              oval(x,-25,2.6,3.4,'#c4874c');
+            }
+            for (const [x,y] of [[-27,-22],[-23,-15],[-24,-8],[-24,-2],[-20,6]])
+              line([[x,y],[x+18,y+2]], rope, 1.2);
           }
           break;
         case 'reed-nest':
@@ -20406,6 +22171,11 @@
           break;
         case 'ridge-game-corner':
         case 'game-table':
+          if (e.orchardTable) {
+            poly([[12,15],[27,13],[31,17],[14,20]], '#e5d7af');
+            line([[14,17],[28,15]], '#ae936a', 1);
+            softRect(24,15,3,3,'#904a3a');
+          }
           ledgerDesk(false, true);
           if (kind === 'ridge-game-corner') {
             stool(-32, 6);
@@ -20606,23 +22376,67 @@
         case 'crown-water-tower':
           waterTower();
           break;
-        case 'crown-bathhouse':
+        case 'crown-bathhouse': {
           fillOval(0, 13, 58, 15, '#272532', 0.25);
           blockwork(-52, -42, 104, 58, '#a19a98', 8);
-          softPoly([[-58, -41], [-29, -69], [22, -69], [58, -41], [0, -29]],
-            '#747786', 2);
-          for (const x of [-39, -24, 24, 39]) {
-            softRect(x - 5, -29, 10, 23, '#51787e', 3);
-            line([[x, -27], [x, -9]], '#cabfa9', 1);
+          softRect(-53, 8, 106, 8, '#777682', 1);
+          // One continuous eave rests on the walls. Each slate row reaches both hips.
+          softPoly([[-57, -37], [-28, -69], [28, -69], [57, -37]], '#52566b', 1);
+          for (let i = 0; i < 5; i++) {
+            const y = -68 + i * 6, half = 28 + i * 5.6;
+            softPoly([[-half, y], [half, y], [half + 5.6, y + 6], [-half - 5.6, y + 6]],
+              i % 2 ? '#6c7286' : '#767c90', 0.5);
+            for (let x = i % 2 ? 6 : 0; x < half; x += 12) {
+              line([[x, y + 1], [x + 1, y + 5]], '#4e5366', 0.8);
+              if (x) line([[-x, y + 1], [-x - 1, y + 5]], '#4e5366', 0.8);
+            }
+            line([[-half, y + 1], [half, y + 1]], '#979caf', 0.8);
           }
-          blockwork(-22, -34, 44, 52, '#b3a8a0', 8);
-          softRect(-14, -27, 28, 43, '#535a66', 6);
-          softRect(-11, -24, 22, 7, '#d6ac74', 2);
+          for (const side of [-1, 1]) {
+            softPoly([[side * 28, -68], [side * 57, -38], [side * 35, -38]], '#555a70', 1);
+            for (let row = 1; row < 5; row++) {
+              const y = -68 + row * 6;
+              line([[side * (28 + row * 1.4), y], [side * (28 + row * 5.6), y]], '#383e52', 1);
+            }
+            line([[side * 28, -68], [side * 35, -38]], '#aea8a3', 1.4);
+          }
+          softRect(-30, -70, 60, 4, '#8e909c', 1);
+          softRect(-56.5, -39, 113, 5, '#695a51', 1);
+          line([[-55, -38], [55, -38]], '#d1b382', 1.4);
+          softRect(-52, -34, 104, 3, '#c2b5a2', 0.8);
+          // Flashed chimney foot closes the joint with the right slope.
+          blockwork(27, -69, 12, 22, '#787985', 5);
+          softRect(25, -50, 16, 4, '#504f5a', 1);
+          softRect(25, -71, 16, 5, '#ada8a6', 1);
+          oval(33, -70, 6, 3, '#454852');
+          for (const x of [-40, -26, 26, 40]) {
+            softRect(x - 5, -29, 10, 26, '#416973', 5);
+            line([[x, -27], [x, -5]], '#c0c8ba', 1);
+            line([[x - 4, -19], [x + 4, -19]], '#c0c8ba', 1);
+            softRect(x - 6, -4, 12, 3, '#c4b7a9', 1);
+          }
+          // The entrance keeps the existing central lamp and stair alignment.
+          blockwork(-19, -34, 38, 52, '#b3a8a0', 8);
+          for (const x of [-17, 17]) {
+            softRect(x - 2, -32, 4, 47, '#c6bcae', 1);
+            softRect(x - 3, 9, 6, 6, '#928a87', 1);
+          }
+          softRect(-13, -28, 26, 44, '#414454', 6);
+          softRect(-10, -24, 20, 8, '#e0b675', 3);
+          for (const x of [-6, 6]) {
+            softRect(x - 5, -14, 10, 29, '#665048', 1);
+            line([[x, -11], [x, 10]], '#93715a', 1);
+          }
+          softPoly([[-24, -31], [0, -52], [24, -31]], '#49636c', 1);
+          line([[-25, -31], [0, -53], [25, -31]], '#363a4c', 4);
+          line([[-24, -31], [0, -52], [24, -31]], '#d4ba8a', 1.5);
+          for (const x of [-5, 0, 5])
+            line([[x, -35], [x - 1, -37], [x + 1, -39], [x, -41]], '#e0d6bb', 1.3);
+          softRect(-23, -32, 46, 4, '#bfb0a1', 1);
           for (const y of [15, 20, 25])
             softRect(-21 - (y - 15) / 2, y, 42 + y - 15, 4, '#918c91', 1);
-          blockwork(28, -69, 13, 28, '#787985', 5);
-          oval(34, -70, 7, 3, '#454852');
           break;
+        }
         case 'crown-water-inlet':
         case 'crown-wastewater-house':
           utilityHouse(kind === 'crown-water-inlet');
@@ -20640,9 +22454,11 @@
         case 'crown-ministry-frontage':
           // Distinct public administrative offices: civic craftsmanship,
           // not a new official NPC, military gate or magic landmark.
+          ctx.save();
+          ctx.scale(1.1, 1.1);
           fillOval(0, 16, 54, 16, '#211f2c', 0.25);
           blockwork(-47, -43, 94, 61, '#7b7d87', 9);
-          softPoly([[-51, -44], [0, -60], [51, -44], [0, -30]],
+          softPoly([[-47, -44], [0, -60], [47, -44], [0, -30]],
             '#a19ca2', 2);
           for (const x of [-35, 35]) {
             blockwork(x - 7, -68, 14, 74, '#9794a1', 4);
@@ -20651,28 +22467,35 @@
             for (const y of [-52, -39])
               line([[x - 5, y], [x + 5, y]], '#c5c3b7', 1);
           }
-          blockwork(-24, -84, 48, 35, '#b2aaa9', 6);
-          softPoly([[-28, -84], [0, -103], [28, -84]],
-            '#666976', 2);
-          softRect(-17, -75, 34, 15, '#526e79', 2);
-          for (const x of [-9, 0, 9])
-            line([[x, -73], [x, -61]], '#c4c6b7', 1.4);
+          // Raise only the central gallery. Keep the entrance, wings and ground line fixed.
+          blockwork(-24, -111, 48, 72, '#b2aaa9', 6);
+          softPoly([[-28, -111], [0, -130], [28, -111]], '#666976', 2);
+          softRect(-26, -112, 52, 5, '#c1b4ab', 1);
+          for (const y of [-103, -75]) {
+            softRect(-17, y, 34, 17, '#526e79', 2);
+            for (const x of [-9, 0, 9])
+              line([[x, y + 2], [x, y + 15]], '#c4c6b7', 1.4);
+            softRect(-19, y + 17, 38, 3, '#c8bdb0', 1);
+          }
+          softRect(-25, -81, 50, 4, '#968e89', 1);
           for (const x of [-30, 30]) {
             softRect(x - 7, -31, 14, 18, '#51727c', 2);
             line([[x, -30], [x, -14]], '#c2c7b9', 1);
             line([[x - 7, -23], [x + 7, -23]], '#c2c7b9', 1);
           }
-          softRect(-12, -20, 24, 38, '#b4aca9', 3);
-          softRect(-8, -15, 16, 32, '#373d4b', 2);
-          line([[0, -13], [0, 16]], '#a1aeaf', 1.6);
-          softPoly([[-23, -47], [0, -54], [23, -47], [0, -39]],
-            '#c1ada4', 1.1);
-          for (const x of [-17, 17]) {
-            line([[x, -9], [x, 15]], '#bbb8b1', 3);
-            softRect(x - 4, 12, 8, 5, '#bcb4ae', 1);
+          // Tie the upper gallery to the entrance with a continuous stone lintel.
+          softRect(-27, -45, 54, 7, '#c1b4ab', 1);
+          for (const x of [-18, 18]) {
+            softRect(x - 3, -38, 6, 55, '#aca7a4', 1);
+            softRect(x - 4, 11, 8, 6, '#c3bab1', 1);
           }
-          softRect(8, -11, 13, 7, '#c1ad82', 1);
-          line([[11, -8], [18, -8]], '#665b4a', 1);
+          softRect(-14, -30, 28, 47, '#373d4b', 2);
+          line([[0, -28], [0, 16]], '#a1aeaf', 1.4);
+          for (const x of [-3, 3]) line([[x, -7], [x, -2]], '#d0ae70', 1.6);
+          softRect(-8, -38, 16, 6, '#c1ad82', 1);
+          line([[-5, -35], [5, -35]], '#665b4a', 1);
+          softRect(-21, 16, 42, 4, '#9a979e', 1);
+          ctx.restore();
           break;
         case 'crown-civic-tilecourt':
           softPoly(
@@ -21569,6 +23392,7 @@
           );
           break;
         case 'command-tent':
+          if(region===3)ctx.scale(1.2,1.2);
           tent(true);
           craftAt(20, -29, 0.45, () => flag(true));
           break;
@@ -21578,6 +23402,12 @@
           break;
         case 'hatchery':
         case 'egg-cradle':
+          if(region===3 && e.id==='frontier-landing-egg-cradle'){
+            softRect(-37,-39,74,48,'#58402c',2);
+            for(let x=-34;x<=34;x+=8)timber([x,6],[x,-40],5,'#805836');
+            softPoly([[-48,-36],[-24,-59],[22,-53],[47,-34],[0,-26]],'#8d4836',2);
+            for(const x of [-36,36])timber([x,10],[x,-36],5,'#c49960');
+          }
           nest(0, 6, 1.2);
           for (const [x, y, r] of [
             [-12, 0, 8],
@@ -21587,6 +23417,10 @@
             oval(x, y, r, r * 1.3, '#d4c9a2');
             fillOval(x - 2, y - 3, r * 0.35, r * 0.6, '#f0dec1', 0.5);
             for (const dx of [-2, 2]) fillOval(x + dx, y + dx, 1, 1.5, '#9d9d7e', 0.5);
+          }
+          if(region===3 && e.id==='frontier-landing-egg-cradle'){
+            for(let x=-32;x<=32;x+=8)timber([x,12],[x,3],5,'#ac7749');
+            timber([-37,2],[37,2],3,'#dbad6b');
           }
           if (kind === 'egg-cradle') for (const x of [-23, 23]) timber([x, 6], [x * 0.8, -8], 3);
           break;
@@ -21670,6 +23504,28 @@
           lantern(0, -25);
           rockPiece(0, 12, 11, 9);
           break;
+        case 'hurricane-lantern': {
+          // A squat fixed post, oil reservoir, protected globe and baffled cap.
+          const iron='#383635', brass='#b58650';
+          oval(0,10,8,3,'#585149');
+          timber([0,9],[0,-11],5,'#74543d');
+          softRect(-5,3,10,3,iron,1);
+          softRect(-8,-16,16,6,iron,2);
+          softRect(-6,-15,12,3,brass,1);
+          for(const side of [-1,1]){
+            line([[side*5,-13],[side*9,-18],[side*9,-28],[side*4,-33]],iron,2.6);
+            line([[side*8,-19],[side*8,-27]],brass,1);
+          }
+          softPoly([[-4,-31],[4,-31],[7,-22],[5,-16],[-5,-16],[-7,-22]],'#edac50',2);
+          oval(0,-22,3.6,5.5,'#ffedaa');
+          line([[-4,-23],[-3,-28]],'#fff4cc',1.3);
+          for(const side of [-1,1])line([[side*6,-29],[-side*5,-17]],'#57412e',1);
+          softRect(-5,-37,10,6,iron,1);
+          softPoly([[-9,-30],[-4,-34],[4,-34],[9,-30]],iron,1);
+          line([[-7,-31],[7,-31]],brass,1.4);
+          line([[-5,-35],[-6,-40],[0,-44],[6,-40],[5,-35]],iron,1.6);
+          break;
+        }
         case 'roadside-lantern':
           roadsideLamp();
           break;
@@ -22354,6 +24210,7 @@
             restingObject(x, -8, 6, () => rimBowl(0, -10, 7, '#9e8963', c));
             for (const dx of [-3, 3]) oval(x + dx, -20, 2.5, 2.5, c);
           }
+          if (region===4) mountedSconce(28,-14,'stall');
           break;
         case 'laundry':
           for (const x of [-30, 30]) timber([x, 14], [x, -31], 3);
@@ -22480,9 +24337,9 @@
           break;
         case 'furrow-plot':
         case 'garden':
-          if ((region === 1||region===2) && kind === 'garden' && !e.furnishingZone) {
+          if (kind === 'garden' && !e.furnishingZone && !e.greenwoodField) {
             ctx.save();
-            const kitchen = e.id === 'aesthetic-hamlet-8';
+            const kitchen = region !== 1 && region !== 2 || e.id === 'aesthetic-hamlet-8';
             const scale = kitchen ? .83 : .86;
             ctx.scale(scale, scale);
             valeCrops(kitchen);
@@ -22821,6 +24678,16 @@
           break;
         case 'barricade':
         case 'replacement-stakes':
+          if(region===3 && kind==='replacement-stakes'){
+            // Spare posts are tied flat for transport, not planted as a wall.
+            for(let i=0;i<4;i++){
+              const x=i*4-8, y=i*2;
+              timber([x-22,y+5],[x+20,y-9],4,'#b29466');
+              poly([[x+18,y-11],[x+26,y-11],[x+20,y-7]],'#e0c395');
+            }
+            for(const x of [-12,8])line([[x-7,-x/3-3],[x+6,-x/3+7]],'#574533',3);
+            break;
+          }
           for (const [x, h] of [
             [-26, 28],
             [-13, 34],
@@ -23071,7 +24938,7 @@
             oval(x, y, 1, 1, '#505a49');
           break;
         case 'checkpoint-standard':
-          flag(region === 4);
+          flag(region === 4 || region === 3);
           softRect(-22, 11, 10, 5, '#727b6a', 1);
           break;
         case 'chain-anchor':
@@ -24706,7 +26573,9 @@
     }
     function craftedTransport() {
       if (e.icon === '🐉' || /Dragon/.test(e.name || '')) {
-        dragon('#8b9980');
+        const carrier=region===3 && e.id==='outbound';
+        if(carrier){ctx.save();ctx.translate(0,12);ctx.scale(1.12,1.12);}
+        dragon(carrier?'#657348':'#8b9980',carrier);
         shaped('#795a42', () => {
           ctx.moveTo(-17, -23);
           ctx.quadraticCurveTo(-9, -39, 1, -29);
@@ -24744,6 +26613,13 @@
           '#c4ac7e',
           2,
         );
+        if(carrier){
+          for(const x of [-18,18]){
+            softRect(x-6,-13,12,8,'#935333',1);
+            softRect(x-2,-11,4,4,'#edbd63',1);
+          }
+          ctx.restore();
+        }
         return;
       }
       if (e.icon === '⛵') {
@@ -24862,6 +26738,32 @@
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
+        if (e.id === 'mason-coach') {
+          // Fitted velvet over the ordinary wagon hoops, brass braid and a malachite clasp.
+          shaped('#493457', () => {
+            ctx.moveTo(-63,-18); ctx.bezierCurveTo(-65,-40,-59,-55,-46,-55);
+            ctx.lineTo(13,-55); ctx.bezierCurveTo(3,-52,1,-33,1,-18); ctx.closePath();
+          });
+          line([[-61,-20],[-1,-20]],'#efc474',3);
+          line([[-47,-54],[9,-54]],'#ffdc8e',2);
+          for (const x of [-60,-31]) {
+            ctx.beginPath(); ctx.moveTo(x,-39); ctx.quadraticCurveTo(x+13,-20,x+30,-39);
+            ctx.strokeStyle='#e7b45b'; ctx.lineWidth=2; ctx.stroke();
+          }
+          oval(-30,-38,7,8,'#ebbf66'); oval(-30,-38,5,6,'#16796c');
+          oval(-32,-40,1.7,2,'#adf6de');
+        }
+
+        if (region === 0 && e.id === 'outbound') {
+          // A bound bolt of cloth beside the rear luggage.
+          softRect(-85, 10, 22, 12, '#7d5037', 1.3);
+          softRect(-84, 12, 20, 2, '#c7935c');
+          softRect(-88, 4, 25, 8, '#723663', 1);
+          softRect(-87, 5, 23, 2, '#d888ad');
+          for (const x of [-82, -69]) softRect(x, 4, 2.5, 8, '#f2c96a');
+          oval(-63, 8, 3, 4, '#eeb5ce');
+          oval(-63, 8, 1.5, 2, '#662c58');
+        }
         craftAt(57, -3, 0.84, wagonHorse);
         // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
         line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
@@ -24943,6 +26845,10 @@
     }
 
     function craftedDispatch() {
+      if (e.structure === 'pack-camel') {
+        packCamel();
+        return true;
+      }
       if (e.renderKind === 'prop') {
         if (region === 2 && e.id?.startsWith('stronghold-wolf-packhold-wall-')) {
           packRuins();
@@ -25062,7 +26968,7 @@
     if (craftedDispatch()) {
       // Explicit furniture and interaction artwork owns this body.
     } else if (type === 'prop') {
-      if (['vale-working-mill', 'fruit-cellar'].includes(e.structure)) decoration(e.structure);
+      if (['vale-working-mill', 'fruit-cellar', 'frontier-civic-fountain'].includes(e.structure)) decoration(e.structure);
       else if (e.treasuryBoss) decoration(e.structure);
       else if (e.decorative || e.crownPublicMinistry || e.crownUtility) decoration(e.structure);
       else if (/^(vale-|march-|highland-|frontier-|crown-)/.test(e.structure || '')) {
@@ -25420,7 +27326,7 @@
         );
       } else rect(-3, -8, 7, 8, gold);
     } else if (e.kind === 'dungeon' && e.treasury) treasuryEntrance(e.treasuryBoss);
-    else if (e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
+    else if (e.lockedOrchard || e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
     else if (e.kind === 'transport') {
       craftedTransport();
     } else if (e.kind === 'bundle') {
@@ -25517,6 +27423,9 @@
       rect(7, -43, 22, 8, '#b4b99e');
     } else if (e.kind === 'landmark') {
       landmark();
+    } else if (e.id === 'mason-guide') {
+      ctx.scale(1.16,1.16);
+      jeweledSkeleton(ctx, e);
     } else if (type === 'npc') {
       if (e.presentation === 'goblin-resident') goblinBody(false, false, false, true);
       else if (e.family && ['teacher', 'smith', 'alchemist'].includes(e.kind)) specialist(e);
@@ -25600,7 +27509,7 @@
           dragon();
           break;
         case 'crypt':
-          skeletonBody(true);
+          drawLifebinder();
           break;
         case 'archive':
           spectralScholar();
@@ -25771,11 +27680,12 @@
         const s = e.visualScale || 1.18;
         ctx.scale(s, s);
       }
-      if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
+      if (e.captainProfile === 'vale-mason') jeweledSkeleton(ctx, e);
+      else if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
       else
         switch (e.species) {
           case 'skeleton':
-            skeletonBody();
+            jeweledSkeleton(ctx, e);
             break;
           case 'wolf':
             if (e.mountedCrownRider) crownDirewolfRider(!!e.ranged);
@@ -25866,6 +27776,9 @@
               [-4, 5],
             ])
               oval(x, y, 1.7, 1.2, '#697e50');
+            break;
+          case 'hatchling':
+            abyssHatchling();
             break;
           case 'ashbeast':
             scorpionBody();
@@ -26060,15 +27973,16 @@
     if (e.greenwoodFacility === 'thorn-rest-bay') return 105;
     if (e.greenwoodFacility?.startsWith('thorn-')) return 80;
     if (e.miningFacility) return 90;
+    if (e.structure === 'frontier-patched-house' || e.structure === 'frontier-workshop') return 100;
     if (e.highlandsNature === 'tree') return 110;
     if (e.structure === 'crown-orrery') return 165;
     if (e.renderKind === 'prop' && e.structure === 'crown-ash-house' &&
         crownUpperResidenceIds.has(e.id)) return 94;
     if (e.structure === 'watchpost') return 95;
-    if (e.structure === 'frontier-grain-silo') return 165;
+    if (e.structure === 'frontier-grain-silo') return 116;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
-    if (e.mountedCrownRider) return 118;
+    if (e.mountedCrownRider) return 118 * mountedPatrolScale;
     if (e.type === 'boss') return e.form === 'true' ? 140 : 102;
     if (e.captain || e.roomCaptain) return 68;
     if (e.renderKind === 'building' && e.kind === 'barracks') return 88;
@@ -26098,6 +28012,7 @@
     return 54;
   }
   function height(e) {
+    if(e.kind==="dungeon" && exteriorHeights[e.family])return exteriorHeights[e.family];
     if (e.gardenAsset) return 110;
     const scale =
       featureScale(e) > 1 && Number.isFinite(e.visualScale) && e.visualScale > 0
@@ -26130,6 +28045,38 @@
       return { name, x, y, rx, ry, strength, rgb };
     })
     .filter(Boolean);
+  // Retain the old field succession and add the inhabited southwest crossroads.
+  frontierGroundZones.push({x:528,y:2762,rx:540,ry:450,strength:.86,rgb:'121,146,73'});
+  // South of Cinder Hold, a recovering river terrace reaches inland along a shallow swale.
+  frontierGroundZones.push(
+    {x:1555,y:2800,rx:205,ry:464,strength:.78,rgb:"102,126,63"},
+    {x:1640,y:3160,rx:276,ry:360,strength:.90,rgb:"114,140,72"},
+    {x:1870,y:3115,rx:340,ry:195,strength:.80,rgb:"123,132,68"},
+    {x:1790,y:2910,rx:236,ry:275,strength:.54,rgb:"128,126,67"}
+  );
+  // Extend the western woodland to the bank, leaving the channel floor bare.
+  frontierGroundZones.push(
+    {x:1120,y:2290,rx:325,ry:488,strength:.79,rgb:'93,122,64'},
+    {x:1200,y:1780,rx:242,ry:550,strength:.55,rgb:'107,131,74'},
+    {x:414,y:1610,rx:540,ry:482,strength:.51,rgb:'111,132,72'},
+    {x:210,y:2180,rx:360,ry:748,strength:.62,rgb:'94,122,69'},
+    {x:224,y:2980,rx:311,ry:545,strength:.61,rgb:'119,139,73'},
+    // The supply road verge and cistern side of the roost retain scattered cover.
+    {x:2415,y:172,rx:370,ry:225,strength:.65,rgb:'128,134,70'},
+    {x:2050,y:1090,rx:548,ry:220,strength:.63,rgb:'119,132,69'},
+    // Narrow strip between the two stone yards, draining toward the rain pools.
+    {x:2280,y:2160,rx:180,ry:486,strength:.82,rgb:'107,133,68'},
+    {x:2520,y:2230,rx:405,ry:210,strength:.72,rgb:'111,134,71'},
+    {x:2980,y:1900,rx:374,ry:193,strength:.54,rgb:'119,136,73'},
+    // A surviving verge along the southern edge of the flight yard.
+    {x:2645,y:3340,rx:404,ry:184,strength:.68,rgb:'125,130,66'}
+  );
+  for (const pool of R.frontierRainPools) {
+    frontierGroundZones.push({
+      x:pool.x-42, y:pool.y, rx:pool.rx+164, ry:pool.ry+172,
+      strength:.93, rgb:'96,132,71'
+    });
+  }
   function frontierGroundRecoveryAt(x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return 0;
     // Slowly warped ellipse edges avoid stamped circles and tile boundaries.
@@ -26640,12 +28587,13 @@
     );
   }
   // World-anchored traces share the live terrain layer and stay beneath actors.
-  const crownThermalVents = R.crownThermalWorksScenes.filter(([, , kind]) =>
-    kind === 'geothermal-heat-intake',
-  );
-  function crownTerrainMotion(visible, line, time) {
-    for (const [x, y] of crownThermalVents) {
-      if (!visible({ x, y })) continue;
+  function crownTerrainMotion(visible, line, time, props) {
+    let roost;
+    for (const p of props) {
+      if (p.stronghold === 'ashbeast-roost-hold' && p.structure === 'roost' &&
+          (!roost || p.x < roost.x)) roost = p;
+      if (p.structure !== 'geothermal-heat-intake' || !visible(p)) continue;
+      const { x, y } = p;
       const drift = Math.sin(time * 1.35 + x) * 4;
       for (let i = 0; i < 2; i++) {
         const offset = i * 9;
@@ -26659,7 +28607,8 @@
     }
     // A short gust crosses only the exposed ground beside the communal roost.
     const gust = (time % 18) / 18;
-    const origin = { x: 1665, y: 3240 };
+    if (!roost) return;
+    const origin = { x: roost.x - 75, y: roost.y - 10 };
     if (gust > 0.22 || !visible(origin)) return;
     const travel = gust * 290;
     const opacity = Math.round(Math.sin((gust / 0.22) * Math.PI) * 96)
@@ -26676,19 +28625,36 @@
   // The same moving highlights serve Canvas and the retained Pixi terrain.
   // All profiles use the collision banks as their zero. A positive offset
   // goes toward the channel centre on either side.
+  // The deep channel remains solid. Graded gravel and shallow water are walkable.
+  function frontierShore(y) {
+    const [a,b]=R.channelBanks(3,y);
+    const bend=12*Math.sin(y/111)+5*Math.cos(y/37);
+    const terrace=Math.max(0,Math.min(1,(y-2240)/410));
+    return [a-30-bend-terrace*(55+16*Math.sin(y/135)),b+33+11*Math.sin(y/89)+6*Math.cos(y/43)];
+  }
   function rockyChannel(region, poly, line, visible) {
     const river = region === 2,
       b = R.barriers[region],
       end = b.bounds[3];
     const rows = [];
     for (let y = 0; ; y = Math.min(y + 12, end)) {
-      const [lo, hi] = R.channelBanks(region, y);
+      const [lo, hi] = river ? R.channelBanks(region,y) : frontierShore(y);
       rows.push({ lo, hi, y });
       if (y === end) break;
     }
     const point = ({ lo, hi, y }, side, d) => ({ x: side < 0 ? lo + d : hi - d, y });
     const ribbon = (l, r, color, material = null) => poly(l.concat(r.slice().reverse()), color, material);
     const base = (side) => rows.map((p) => point(p, side, 0));
+    if(!river){
+      // A broken fringe of grass fades into the ash on both sides of the river.
+      for(const side of [-1,1]){
+        const edge=base(side);
+        for(let k=9;k>0;k--){
+          const fringe=rows.map(p=>point(p,side,-k*(16+5*Math.sin(p.y/121+side)+3*Math.sin(p.y/47))));
+          ribbon(fringe,edge,k>4?'#89944812':'#70854222');
+        }
+      }
+    }
     ribbon(base(-1), base(1), river ? '#285d70' : '#234e61', null);
     if (river) {
       const core = (side) =>
@@ -26722,9 +28688,20 @@
           side < 0 ? '#487d79' : '#528782',
         );
       } else {
-        // Weathered shelves below the lip descend into a shaded cleft.
-        const toe = layer((n, p) => (side < 0 ? 31 : 17) + 9 * n + 4 * Math.sin(p.y / 74 + side));
-        const shelf = layer((n) => (side < 0 ? 15 : 8) + 5 * n);
+        const deep=rows.map(p=>({x:R.channelBanks(3,p.y)[side<0?0:1],y:p.y}));
+        ribbon(edge,deep,side<0?'#568b80':'#508179');
+        // Vary the depth tint across the gravel shelf, especially on the wide bend.
+        for(let j=1;j<=5;j++){
+          const contour=rows.map((p,i)=>{
+            const t=j/6+.06*Math.sin(p.y/43+j)+.03*Math.sin(p.y/17+side);
+            return {x:edge[i].x+(deep[i].x-edge[i].x)*t,y:p.y};
+          });
+          ribbon(contour,deep,'#145e792c');
+        }
+        ribbon(edge,layer(n=>10+4*n),'#879574');
+        // Weathered shelves below the lip descend into the shallows.
+        const toe = layer((n, p) => 9 + 3 * n + 2 * Math.sin(p.y / 74 + side));
+        const shelf = layer((n) => 5 + 2 * n);
         ribbon(edge, toe, side < 0 ? '#50403a' : '#3a3130');
         ribbon(edge, shelf, side < 0 ? '#79604e' : '#584638');
         ribbon(
@@ -26741,12 +28718,12 @@
         if (b.gaps.some(([lo, hi]) => y >= lo - 24 && y <= hi + 24)) continue;
         const seed = Math.imul(j + side * 61, 2654435761) >>> 0;
         const at = (d, t) => {
-          const [lo, hi] = R.channelBanks(region, y + t);
+          const [lo, hi] = river ? R.channelBanks(region,y+t) : frontierShore(y+t);
           return { x: side < 0 ? lo + d : hi - d, y: y + t };
         };
         if (!visible(at(0, 0))) continue;
         if (!river) {
-          const deep = side < 0 ? 21 : 11,
+          const deep = side < 0 ? 12 : 9,
             span = 12 + (seed % 23);
           const start = at(1, -7),
             corner = at(deep * 0.62, -2),
@@ -26791,11 +28768,140 @@
   const riverBands = [[0, 14, 1.04, '#7eb8bd'], [7, 12, 1.4, '#c1e7d9']];
   const riverWithWake = [...riverBands, [1, 7, .84, '#85bbb9', -6, 3.2]];
 
+  // Keep old scenery IDs in saves, but bake beds and flowers into the ground.
+  const fieldDetails=new Set(['aesthetic-hamlet-8','world-life-civilian-2','regional-handoff-0',
+    'aesthetic-town-115','frontier-layout-emberwatch-livelihood-6','frontier-layout-roadworks-yard-21',
+    'frontier-layout-emberwatch-livelihood-7','frontier-layout-route-north-ravine-works-53',
+    'frontier-layout-burned-hamlet-recovery-15','frontier-layout-burned-hamlet-recovery-8',
+    'frontier-layout-burned-hamlet-recovery-16','aesthetic-nature-33','aesthetic-nature-32',
+    'aesthetic-nature-13','aesthetic-nature-14','aesthetic-nature-34','aesthetic-nature-46']);
+  function frontierGroundDetail(e){
+    return e.structure==='battlefield-poppies'||fieldDetails.has(e.id);
+  }
+  function emberwatchGround(ctx,screen,visible,rect,props){
+    ctx.save();
+    ctx.lineCap='round';
+    function dot(x,y,w,h,c,a=0){
+      ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,Math.PI*2);ctx.fill();
+    }
+    function stroke(x,y,u,v,c,w){
+      ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+    }
+    // Each plot or flower drift has an independent seed so clipping cannot alter its neighbours.
+    let seed=1;
+    const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let x=25;x<3400;x+=74)for(let y=27;y<3400;y+=71){
+      if(!visible({x,y}))continue;
+      seed=(Math.imul(x,73856093)^Math.imul(y,19349663))>>>0;
+      const p=screen({x:x+rand()*66-33,y:y+rand()*64-32});
+      const scorched=x>1540;
+      if(scorched){
+        for(let k=0;k<12;k++){
+          const u=p.x+rand()*66-33,v=p.y+rand()*30-15;
+          dot(u,v,1+rand()*5,.6+rand()*1.3,k%3?'#2e241e38':'#efbc7955',rand()*.8-.4);
+          if(k%4===0)stroke(u,v,u+rand()*8,v+rand()*4,'#ba885444',1.3);
+        }
+      }
+      for(let j=0;j<6;j++){
+        const u=p.x+rand()*46-23,v=p.y+rand()*18-9;
+        dot(u,v,2+rand()*11,1+rand()*2.6,j%2?'#261d1817':scorched?'#ce9f7933':'#d8c87219',rand()*.6-.3);
+      }
+      if(rand()<(scorched ? .65 : .22))for(let j=0;j<4;j++){
+        const u=p.x+rand()*22,v=p.y+rand()*9,w=1+rand()*3.2;
+        dot(u,v,w,w*.56,'#352c2599');dot(u-.4,v-.9,w*.82,w*.4,'#ac947688');
+      }
+    }
+    // Rear crofts, then the west and market gardens. Leave working headlands.
+    const plots=[
+      [60,55,345,137,0],[305,165,489,245,1],[575,55,655,254,2],
+      [812,68,1040,199,0],[68,572,144,798,1],[259,583,364,763,2],
+      [235,855,382,972,1],[76,1105,193,1218,2],[218,1180,285,1358,0],[286,1180,365,1245,0],
+      [535,868,697,955,1],[537,1040,728,1187,2],[515,1208,725,1260,0],
+      [1095,1465,1210,1556,1],
+      // Small crofts behind the cottages, then grain and squash by the loading cart.
+      [576,2320,642,2460,1],[656,2398,741,2498,0],
+      [706,3005,895,3145,0],[913,2975,1015,3130,2]
+    ];
+    for(const [a,b,c,d,k] of plots){
+      if(!visible({x:(a+c)/2,y:(b+d)/2})&&!visible({x:a,y:b})&&!visible({x:c,y:d}))continue;
+      seed=a*433+b;
+      rect(a-4,c+4,b-4,d+4,'#99754d88');
+      rect(a,c,b,d,'#725137');
+      for(let y=b+8;y<d;y+=15){
+        rect(a+2,c-2,y-5,y+3,'#97673e');
+        rect(a+3,c-3,y+4,y+7,'#523f2f');
+        for(let x=a+7;x<c-4;x+=9){
+          const p=screen({x:x+rand()*3,y:y+rand()*3}),u=p.x,v=p.y;
+          dot(u,v,5,2.4,'#473827a6');
+          if(rand()<.055)continue;
+          if(k===0){
+            for(let i=-1;i<=1;i++){
+              const h=3+rand()*5;
+              stroke(u+i,v,u+i*2,v-h,'#b09742',1.3);
+              dot(u+i*2,v-h,1.2,2.5,i?'#c49c48':'#e6c368',i*.25);
+            }
+          }else{
+            dot(u,v-2,4,2.8,k===1?'#384f2d':'#58602c');
+            dot(u-2,v-4,3,1.7,k===1?'#779444':'#9ea342',.5);
+            dot(u+2,v-4,3,1.9,k===1?'#97b453':'#b6b550',-.65);
+            if(k===2&&rand()<.28)dot(u,v-1,2.4,1.8,'#d98932');
+          }
+        }
+      }
+    }
+    // A low plank trough beside the western well. The open end faces the beds.
+    rect(146,202,851,878,'#493928');
+    rect(147,201,851,873,'#b18b59');
+    rect(150,198,854,870,'#533e2b');
+    rect(152,196,856,868,'#548684');
+    rect(154,182,858,860,'#a4c1a1');
+    // Low split rails follow selected plot boundaries, with open access from the lanes.
+    function rails(x,y,u,v){
+      const n=Math.ceil(Math.hypot(u-x,v-y)/38);
+      let prev;
+      for(let i=0;i<=n;i++){
+        const p=screen({x:x+(u-x)*i/n,y:y+(v-y)*i/n});
+        if(prev)for(const h of [4,10]){
+          stroke(prev.x,prev.y-h,p.x,p.y-h,'#503824',3);
+          stroke(prev.x,prev.y-h-1,p.x,p.y-h-1,'#bd9664',1.4);
+        }
+        stroke(p.x,p.y,p.x,p.y-13,'#533722',3.8);
+        stroke(p.x-1,p.y-2,p.x-1,p.y-14,'#d0ad75',1.7);
+        prev=p;
+      }
+    }
+    for(const edge of [[60,55,60,209],[60,55,345,55],[493,165,493,248],[815,62,1045,62],
+      [1045,62,1045,199],[68,810,160,810],[68,810,68,575],[383,845,383,975],
+      [76,1230,128,1230],[195,1230,195,1100],[220,1370,290,1370],[375,1240,375,1180],
+      [510,1270,562,1270],[736,1270,736,1200],[532,860,708,860],[1090,1420,1133,1420],
+      [572,2470,642,2470],[751,2392,751,2505],[701,3157,1025,3157],[1025,3157,1025,2970]]){
+      if(visible({x:edge[0],y:edge[1]})||visible({x:edge[2],y:edge[3]}))rails(...edge);
+    }
+    for(const p of props){
+      if(p.structure!=='battlefield-poppies'||!visible(p))continue;
+      seed=frontierSeed(p);
+      const count=7+Math.floor(rand()*11),angle=rand()*Math.PI*2;
+      for(let j=0;j<count;j++){
+        const t=rand()*94-47;
+        const x=p.x+Math.cos(angle)*t+rand()*32-16,y=p.y+Math.sin(angle)*t+rand()*32-16;
+        const [l,r]=frontierShore(y);
+        const shoreX=x>l-6&&x<r+6 ? (p.x<1455 ? l-8-rand()*31 : r+8+rand()*31) : x;
+        const q=screen({x:shoreX,y}),u=q.x,v=q.y,h=3+rand()*6;
+        dot(u,v,4,1.8,'#526930',rand()-.5);
+        stroke(u,v,u+1,v-h,'#698035',1);
+        dot(u+1,v-h,2.8,2,'#a72619');
+        dot(u,v-h-1,1.9,1.7,j%3?'#e54629':'#f46439');
+        dot(u+2,v-h-1,1.6,1.5,'#ff6040');
+        dot(u+1,v-h,.8,.8,'#42251e');
+      }
+    }
+    ctx.restore();
+  }
   function frontierBanks(ctx, screen, bounds) {
     const gaps = R.barriers[3].gaps;
     const vis = (p) => p.x > -115 && p.x < bounds.width + 115 && p.y > -85 && p.y < bounds.height + 85;
     const pos = (y, f) => {
-      const [a, b] = R.channelBanks(3, y);
+      const [a, b] = frontierShore(y);
       return screen({ x: a + (b - a) * f, y });
     };
     const clear = (y, n) => gaps.every(([a, b]) => y + n < a - 12 || y > b + 12);
@@ -26816,6 +28922,31 @@
       ctx.beginPath();
       ctx.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
       ctx.fill();
+    }
+    for(const side of [-1,1])for(let j=0;j<182;j++){
+      const y=j*18.6+6*Math.sin(j*33+side);
+      if(!clear(y-15,30))continue;
+      const banks=frontierShore(y);
+      const x=banks[side<0?0:1]+side*(20+93*Math.pow(.5+.5*Math.sin(j*4.31+side),2));
+      const q=screen({x,y});
+      if(!vis(q))continue;
+      dot(q.x,q.y,12,4,'#465d31',.28);
+      for(let i=-3;i<=3;i++){
+        const h=3+3*Math.cos(i*27+j)+j%4;
+        dot(q.x+i*2,q.y-h*.45,1.7,h*.62,i%2?'#98a654':'#647930',.8,i*.32);
+      }
+    }
+    // Exposed stones and short wakes break up the broad southwest shallows.
+    for(let i=0;i<61;i++){
+      const y=2430+i*15+6*Math.sin(i*37);
+      const [land]=frontierShore(y),[deep]=R.channelBanks(3,y);
+      const p=screen({x:land+(deep-land)*(.37+.23*Math.sin(i*13.4)),y});
+      if(!vis(p))continue;
+      if(i%9<3){
+        dot(p.x,p.y,4+i%4,2.6,'#344f46',.78);
+        dot(p.x-1,p.y-1,3+i%4,1.9,'#928c68',.84);
+      }
+      ink([{x:p.x+4,y:p.y},{x:p.x,y:p.y+2},{x:p.x-9-i%7,y:p.y+4}], '#b4d6ba',1.1,.59);
     }
     // Islets of growth on the surviving river terraces.
     for (let s of [-1, 1])
@@ -27189,7 +29320,7 @@
 
   // Pixi's immutable terrain tiles omit these live strokes and draw them
   // over the cached background using the same world-space composition.
-  function terrainMotionLines(region, screen, viewport, time) {
+  function terrainMotionLines(region, screen, viewport, time, props = []) {
     if (
       !Number.isInteger(region) ||
       region < 0 ||
@@ -27217,7 +29348,7 @@
         return;
       lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, color, width });
     };
-    if (region === 4) crownTerrainMotion(visible, line, time);
+    if (region === 4) crownTerrainMotion(visible, line, time, props);
     return lines;
   }
 
@@ -27669,12 +29800,20 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.save();
       ctx.transform(0.76, 0.27, -0.76, 0.27, start.x, start.y);
       const settledSoil = ctx.createLinearGradient(0, 0, 2000, 0);
-      settledSoil.addColorStop(0, 'rgba(99,125,78,0.31)');
-      settledSoil.addColorStop(0.45, 'rgba(101,123,81,0.21)');
-      settledSoil.addColorStop(0.8, 'rgba(103,118,83,0.06)');
+      settledSoil.addColorStop(0, 'rgba(107,138,76,0.66)');
+      settledSoil.addColorStop(0.45, 'rgba(110,131,72,0.49)');
+      settledSoil.addColorStop(0.8, 'rgba(133,126,74,0.16)');
       settledSoil.addColorStop(1, 'rgba(103,118,83,0)');
       ctx.fillStyle = settledSoil;
       ctx.fillRect(0, 0, size, size);
+      // Compacted clay below the landing apron and the hatchery work area.
+      for(const [x,y,w,h] of [[2540,390,270,210],[2870,300,335,245],[3100,950,200,145]]){
+        ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+        const clay=ctx.createRadialGradient(0,0,0,0,0,1);
+        clay.addColorStop(0,'#b88751a8');clay.addColorStop(.66,'#9963376e');
+        clay.addColorStop(1,'#98674600');ctx.fillStyle=clay;
+        ctx.fillRect(-1,-1,2,2);ctx.restore();
+      }
       ctx.restore();
       for (const z of frontierGroundZones) {
         const p = screen({ x: z.x, y: z.y }),
@@ -27691,8 +29830,8 @@ function havenBanks(ctx,screen,poly,line,visible){
         ctx.transform(0.76, 0.27, -0.76, 0.27, 0, 0);
         ctx.scale(z.rx, z.ry);
         const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        wash.addColorStop(0, `rgba(${z.rgb},${(z.strength * 0.33).toFixed(3)})`);
-        wash.addColorStop(0.46, `rgba(${z.rgb},${(z.strength * 0.22).toFixed(3)})`);
+        wash.addColorStop(0, `rgba(${z.rgb},${(z.strength * 0.58).toFixed(3)})`);
+        wash.addColorStop(0.46, `rgba(${z.rgb},${(z.strength * 0.39).toFixed(3)})`);
         wash.addColorStop(0.85, `rgba(${z.rgb},${(z.strength * 0.06).toFixed(3)})`);
         wash.addColorStop(1, `rgba(${z.rgb},0)`);
         ctx.fillStyle = wash;
@@ -27703,22 +29842,30 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
       // Sparse rooted grass in world coordinates: no checkerboard tiling.
       // All static and viewport-culled, including Canvas and Pixi backgrounds.
-      for (let x = 65; x < size; x += 135)
-        for (let y = 80; y < size; y += 135) {
+      for (let x = 65; x < size; x += 99)
+        for (let y = 80; y < size; y += 99) {
           const seed =
-              (Math.imul(Math.floor(x / 135) + 17, 73856093) ^
-                Math.imul(Math.floor(y / 135) + 29, 19349663)) >>>
+              (Math.imul(Math.floor(x / 99) + 17, 73856093) ^
+                Math.imul(Math.floor(y / 99) + 29, 19349663)) >>>
               0,
             wx = x + (seed % 35) - 17,
             wy = y + ((seed >>> 8) % 39) - 19;
           // Viewport check before the heavier lore-surface lookup. These tufts
           // are static cached terrain, not part of per-frame actor drawing.
           const p = screen({ x: wx, y: wy });
-          if (p.x < -20 || p.y < -20 || p.x > bounds.width + 20 || p.y > bounds.height + 20)
+          if (p.x < -40 || p.y < -24 || p.x > bounds.width + 40 || p.y > bounds.height + 24)
             continue;
           const recovery = frontierGroundRecoveryAt(wx, wy);
-          if (recovery < 0.24 || (seed % 101) / 101 > recovery * 0.8) continue;
+          if (recovery < 0.14 || (seed % 101) / 101 > recovery * 1.35) continue;
           ctx.save();
+          // Low clumps on the cool soil, beneath roads and settlement floors.
+          ctx.fillStyle = seed % 2 ? '#a9b76a24' : '#364d3229';
+          for(let j=0;j<4;j++){
+            ctx.beginPath();
+            ctx.ellipse(p.x+((seed>>>(j*4))%33)-16,p.y+(j-2)*4,
+              8+((seed>>>(j*5))%13),3+j,(j%2?1:-1)*.25,0,Math.PI*2);
+            ctx.fill();
+          }
           ctx.strokeStyle = seed % 3 ? '#879875' : '#a1a77a';
           ctx.lineWidth = 0.95;
           for (const offset of [-5, 0, 5]) {
@@ -27737,6 +29884,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         }
     }
     ctx.restore();
+    if(region===3)emberwatchGround(ctx,screen,visible,rect,props);
     if (region === 0 && R.greenwoodLayout?.version === 2)
       GreenwoodLandscape.drawGround(ctx, screen, R.greenwoodLayout, bounds);
     if(region===0 && R.greenwoodLayout?.version===2)havenBanks(ctx,screen,poly,line,visible);
@@ -27943,7 +30091,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           [1042, 413, 8, 15],
         ]) line({ x, y }, { x: x + dx, y: y + dy }, '#655966', 1.3);
       }
-      if (!omitTerrainMotion) crownTerrainMotion(visible, line, time);
+      if (!omitTerrainMotion) crownTerrainMotion(visible, line, time, props);
     }
     for (const p of R.terrain[region]) {
       const kind = p.kind || 'cliff';
@@ -28091,12 +30239,12 @@ function havenBanks(ctx,screen,poly,line,visible){
             );
             line({ x: x - 5, y: y - 3 }, { x: x + 2, y: y - 5 }, '#b1b09a', 1);
           }
-          for (const j of [
-            Math.floor(pool.points.length * 0.16),
-            Math.floor(pool.points.length * 0.66),
-          ]) {
+          const tufts = region === 3
+            ? (pool.phase < 1 ? [4,5,12,16,19,21,26] : [1,5,11,13,17,21,22,28])
+            : [Math.floor(pool.points.length * .16), Math.floor(pool.points.length * .66)];
+          for (const j of tufts) {
             const q = pool.points[j],
-              foot = screen({ x: q.x + (j === 5 ? 10 : -12), y: q.y });
+              foot = screen({ x: q.x + ((region === 3 ? q.x > pool.x : j === 5) ? 10 : -12), y: q.y });
             for (let n = 0; n < 4; n++) {
               ctx.strokeStyle = n % 2 ? '#7e9470' : '#657f5b';
               ctx.lineWidth = 1.1;
@@ -28404,6 +30552,11 @@ function havenBanks(ctx,screen,poly,line,visible){
         [x1, x2] = R.channelBanks(0, (lo + hi) / 2);
         stone = lo < R.greenwoodLayout.anchors.south.y - 100;
       }
+      if (region === 3) {
+        const shores=[frontierShore(lo),frontierShore((lo+hi)/2),frontierShore(hi)];
+        x1=Math.min(...shores.map(s=>s[0]))-10;
+        x2=Math.max(...shores.map(s=>s[1]))+10;
+      }
       if (region === 2) {
         [x1, x2] = R.channelBanks(2, (lo + hi) / 2);
         stone = lo < 1100;
@@ -28423,6 +30576,38 @@ function havenBanks(ctx,screen,poly,line,visible){
       )
         continue;
       crossingSpan(ctx, screen, x1, x2, lo, hi, stone, materials, region);
+      if (region === 0 && stone) {
+        // A low timber stand on the bank. Keep the samples clear of the deck.
+        const base = screen(R.millBridgeDisplay);
+        ctx.save();
+        ctx.translate(base.x, base.y);
+        ctx.fillStyle = '#252e2455';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 23, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3f3529';
+        ctx.lineWidth = 1.3;
+        const plank = (x,y,w,h,fill) => {
+          ctx.fillStyle = fill;
+          ctx.fillRect(x,y,w,h);
+          ctx.strokeRect(x,y,w,h);
+        };
+        for (const x of [-19,15]) plank(x,-13,4,17,'#947045');
+        plank(-22,-16,44,7,'#956b40');
+        plank(-22,-25,44,14,'#c59b62');
+        plank(-20,-23,40,10,'#4d4141');
+        for (const x of [-14,-6,6,14]) {
+          ctx.fillStyle = x < 0 ? '#c54c4c' : '#48a382';
+          ctx.beginPath();
+          ctx.moveTo(x-4,-20); ctx.lineTo(x,-24); ctx.lineTo(x+4,-20); ctx.lineTo(x,-16);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f6e7bc';
+          ctx.fillRect(x-1,-22,2,2);
+        }
+        ctx.fillStyle = '#e2b35f'; ctx.fillRect(-17,-16,12,2);
+        ctx.fillStyle = '#ccd4ca'; ctx.fillRect(5,-16,12,2);
+        ctx.restore();
+      }
     }
     if (region === 0 && R.greenwoodLayout?.version === 2) {
       // Mill service geometry is owned by the current region layout. The
@@ -28603,7 +30788,165 @@ function havenBanks(ctx,screen,poly,line,visible){
     dungeonEdgeCache.set(key, edges);
     return edges;
   }
+  // The back cuts rise above the floor. Foreground cuts expose their strata
+  // below it so the mine never hides a rider, a trap or an attack warning.
+  function mineArchitecture(ctx, screen, size) {
+    const edges = dungeonEdges('mine', size);
+    const face = (points, color, stroke) => {
+      ctx.beginPath();
+      points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+    };
+    function cut(a,b,back){
+      const count=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/36);
+      function slice(i){
+        const x=a.x+(b.x-a.x)*i/count,y=a.y+(b.y-a.y)*i/count;
+        const seed=Math.sin(x*.17+y*.057);
+        const h=back?-(76+seed*12):47+seed*9;
+        return [[x,y],[x+seed*4,y+h*.31],[x-seed*4,y+h*.77],[x,y+h]];
+      }
+      for(let i=0;i<count;i++){
+        const p=slice(i),q=slice(i+1);
+        const light=b.x>a.x;
+        for(let k=0;k<3;k++){
+          const shade=back?(light?36:25)+k*9+(i%3)*4:35-k*8+(i%3)*3;
+          face([p[k],q[k],q[k+1],p[k+1]],'rgb('+shade+','+(shade+5)+','+(shade+10)+')','#202129');
+          face([p[k],q[k+1],p[k+1]],'rgba(8,13,22,.23)');
+        }
+        if(back){
+          face([p[3],q[3],[q[3][0],q[3][1]-10],[p[3][0],p[3][1]-10]],'#272b32');
+          if(i%4===1)face([p[1],q[2],[q[2][0],q[2][1]+3]],light?'#bc784f':'#8faaa8');
+        }
+      }
+    }
+    ctx.save();
+    ctx.save();
+    ctx.beginPath();
+    const pending=edges.slice();
+    while(pending.length){
+      const [start,first]=pending.pop();
+      let end=first;
+      const p=screen(start);
+      ctx.moveTo(p.x,p.y);
+      while(end.x!==start.x||end.y!==start.y){
+        const q=screen(end);
+        ctx.lineTo(q.x,q.y);
+        const i=pending.findIndex(([a])=>a.x===end.x&&a.y===end.y);
+        if(i<0)break;
+        end=pending.splice(i,1)[0][1];
+      }
+      ctx.closePath();
+    }
+    ctx.rect(-5000,-5000,10000,10000);
+    ctx.clip('evenodd');
+    // Broken rock continues beyond the cut, including the two internal voids.
+    // Draw it first so adjoining floor tiles cover any inward overhang.
+    for(const [a,b] of edges){
+      const u=screen(a),v=screen(b);
+      const n=Math.ceil(Math.hypot(v.x-u.x,v.y-u.y)/28);
+      for(let i=0;i<n;i++){
+        const x=u.x+(v.x-u.x)*i/n,y=u.y+(v.y-u.y)*i/n;
+        const back=b.x>a.x||b.y<a.y;
+        for(let layer=3;layer>0;layer--){
+          const noise=Math.sin(a.x+a.y+i*13+layer*5);
+          const h=y+(back?-1:1)*(layer*31+noise*13+(back?40:3));
+          const w=44+noise*15;
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+w,h],[x+13,h+34],[x-26,h+27]],
+            ['','#252931','#1b1e25','#13171b'][layer]);
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+2,h+5]],'rgba(110,120,130,.09)');
+          face([[x-w,h],[x+2,h+5],[x+13,h+34],[x-26,h+27]],'rgba(0,0,0,.18)');
+        }
+      }
+    }
+    ctx.restore();
+    for(const [a,b] of edges)cut(screen(a),screen(b),b.x>a.x||b.y<a.y);
+    ctx.save();
+    dungeonFloorPath(ctx,screen,'mine',size);
+    ctx.clip();
+    const origin=screen({x:0,y:0});
+    ctx.transform(.76,.27,-.76,.27,origin.x,origin.y);
+    function slab(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+    slab(0,0,size,size,'rgba(60,47,36,.34)');
+    for(let x=350;x<1850;x+=52)for(let y=1470;y<2220;y+=52)
+      slab(x,y,50,50,(x+y)%104?'#514942':'#585047');
+    for(const x of [1085,1598])for(let y=1776;y<2200;y+=18)
+      slab(x,y,x===1085?147:217,17,y%36?'#674536':'#74533d');
+    for(let y=2210;y<2460;y+=26){
+      slab(1315,y,200,26,'#645e55');
+      slab(1315,y,200,5,'#93836a');
+    }
+    for(let y=1500;y<2410;y+=38){
+      const x=1415+Math.sin(y/67)*14;
+      for(const side of [-1,1]){
+        const v=y+side*7;
+        slab(x+side*17,v,9,8,'#38312b');
+        for(let i=-1;i<=1;i++)slab(x+side*17+i*5+3,v+10,3,4,'#38312b');
+      }
+    }
+    for(const [x,y,w,h] of [[95,955,275,425],[80,105,525,133],[335,1175,335,193]]){
+      for(let i=0;i<h;i+=16)slab(x,y+i,w,15,i%32?'#644c39':'#574130');
+      for(let i=12;i<w;i+=120)slab(x+i,y,5,h,'#372e28');
+    }
+    for(let x=950;x<1420;x+=59)for(let y=900;y<1410;y+=59)
+      slab(x,y,57,57,((x+y)%2)?'#47494c':'#404347');
+    ctx.save();
+    ctx.translate(1160,1110);
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);
+      for(const r of [100,117,183]){
+        slab(-r*.416,r,r*.832,4,r===117?'#272c36':'#97825c');
+        slab(-6,r-5,12,12,'#a78858');
+      }
+    }
+    ctx.restore();
+    function track(draw){
+      for(const [width,color,dash] of [[48,'#302821',[10,12]],[44,'#866248',[6,16]],[32,'#292328',[]],[28,'#a39b86',[]],[23,'#423733',[]]]){
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(dash);
+        ctx.beginPath();draw();ctx.stroke();
+      }
+    }
+    track(()=>ctx.roundRect(285,390,295,410,77));
+    track(()=>{ctx.moveTo(580,560);ctx.arcTo(580,420,720,420,115);ctx.lineTo(1250,420)});
+    track(()=>{ctx.moveTo(580,680);ctx.lineTo(580,1110)});
+    for(const [x,y] of [[1250,420],[580,1110]])slab(x-22,y-22,44,44,'#614a32');
+    ctx.restore();
+    for(const wall of R.dungeonArchitecture.mine.partitions){
+      const {x1,x2,y1,y2,axis,gaps,id}=wall;
+      const horizontal=axis==='x';
+      const chunks=gaps.length ? [[horizontal?x1:y1,gaps[0][0]],[gaps[0][1],horizontal?x2:y2]] : [[y1,y2]];
+      for(const [lo,hi] of chunks){
+        const a=horizontal?lo:x1,b=horizontal?hi:x2,c=horizontal?y1:lo,d=horizontal?y2:hi;
+        const corners=[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>screen({x,y}));
+        const ancient=id==='ancient-threshold';
+        const top=corners.map(p=>[p.x,p.y-23]);
+        for(const i of [1,2]){
+          const p=corners[i],q=corners[i+1];
+          face([[p.x,p.y],[q.x,q.y],top[i+1],top[i]],i===1?'#342f2d':'#26252a','#17191d');
+          const n=Math.ceil(Math.abs(p.x-q.x)/26);
+          for(let k=0;k<n;k++){
+            const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;
+            face([[x-2,y],[x+3,y],[x+4,y-24],[x-3,y-24]],ancient?'#a58352':'#73533c','#211e1b');
+          }
+        }
+        face(top,ancient?'#6c6863':'#514941',ancient?'#c7a46b':'#99846a');
+        for(let x=a+14;x<b-9;x+=23)for(let y=c+13;y<d-9;y+=22){
+          const p=screen({x,y}),v=p.y-23;
+          face([[p.x-14,v],[p.x,v-6],[p.x+14,v],[p.x,v+5]],ancient?'#b9a077':'#383636');
+          if(!ancient)face([[p.x-14,v],[p.x+3,v-10+4*Math.sin(x*y)],[p.x+14,v]],'#696056');
+        }
+      }
+    }
+    ctx.restore();
+  }
   function dungeonArchitecture(ctx, screen, dungeonId = '', size) {
+    if(dungeonId==='mine')return mineArchitecture(ctx,screen,size);
+    if(dungeonId==='citadel') {
+      citadelPainter ||= citadelArchitecture(R.citadelPlan);
+      return citadelPainter(ctx,screen);
+    }
     const layout = dungeonLayout(dungeonId, size);
     if (!layout) return;
     const greenwoodInterior =
@@ -29163,56 +31506,420 @@ function havenBanks(ctx,screen,poly,line,visible){
     ctx.restore();
   }
   // One presentation contract for Canvas and the optional Pixi world.
-  // Screen-space positions deliberately follow the original Canvas artist's
-  // deterministic motion; there is no random emitter or save-game state.
+  // Source materials, never site coordinates. Read the live prop list so replaced
+  // or moved scenery cannot leave a cached emitter behind. No campaign RNG.
+  const estateFlue = {x:-76,y:-88};
+  const workshopDust = new Set(['tool-rack','woodpile','supply-stack','estate-plan-board',
+    'reclamation-ledger','inventory-cabinet','scroll-stack','binding-desk']);
+  const pollenSources = new Set(['wildflowers','fruit-tree','garden','bush','sapling']);
+  const wetSources = new Set(['cattails','reeds','wet-grass','mangrove','marsh-bush']);
+  const ridgeSources = new Set(['appalachian-tree','appalachian-fern','appalachian-laurel']);
+  const seedSources = new Set(['battlefield-poppies','pioneer-grasses','pioneer-brush',
+    'regrowth-birch','regrowth-willow','dry-scrub']);
+  const oreWork = new Set(['ore-cart','ore-sorting-bay','silver-sort-samples','copper-sort-samples']);
+  const wetWork = new Set(['fishing-net','drying-rack','water']);
+  const highWind = new Set(['royal-launch-platform','royal-flight-standard','citadel-muster']);
+  const heat = new Set(['crown-foundry-yard-flue','crown-foundry-furnace','silver-refining-hearth',
+    'forge','ember-pit','citadel-forge-bay','crown-glass-kiln']);
+  // Only working heat sources. Intake shimmer, lava and roost gusts have
+  // their own terrain painters. Neither houses nor ash patches vent smoke.
+  const crownHeat = new Set(['crown-foundry-yard-flue','thermal-flue','forge',
+    'crown-glass-kiln','crown-ceramic-kiln','warm-brazier','dark-brazier','cookfire','field-kitchen']);
+  const indoorLights = new Set(['torch','warm-brazier','grave-lamp','estate-hearth',
+    'hurricane-lantern','ridge-hearth','cellar-hearth','cookfire','worker-tool-stand','reclamation-bench']);
+
+  // The Mine wing and field portal are presentation-only. Follow the same
+  // objects as the actor painters without adding entries to ordered saves.
+  function atmosphereScenery(zone) {
+    const props = zone.props || [];
+    if (zone.id === 'mine') return props.concat(riderScenery);
+    if (zone.id === 'highlands') return props.concat(caravanScenery);
+    return props;
+  }
+
+  // Local animated heat in the working capital. Every puff and spark shares
+  // the outdoor budget. Emit in rounds so one stack cannot starve its neighbors.
+  // Use the same four mouths for the exterior painter and its exhaust.
+  const foundryStacks = [[-61,96,15],[-39,116,18],[55,103,19],[76,85,13]];
+  function crownMotes(zone, size, screen, scale, width, height, time, limit) {
+    const candidates = [];
+    const steam = [218,229,232], exhaust = [205,180,157], amber = [255,128,33];
+    function source(p, k, stack) {
+      const point = screen(p), x = point.x/scale, y = point.y/scale;
+      const margin = stack ? 170 : 65;
+      if (x < -margin || y < -16 || x > width+margin || y > height+(stack?245:155)) return;
+      const id = String(p.id || k) + (stack ? '-'+stack[0] : '');
+      let hash = 0;
+      for (const c of id) hash = (Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+      const phase = (hash*.61803398875%1)*Math.PI*2;
+      const distance = ((x-width/2)/width)**2 + ((y-height/2)/height)**2;
+      function put(rank, dx, dy, style) {
+        const reach = Math.max(style.rx,style.ry)+(style.kind==='vapor'?5:0);
+        if (x+dx < -reach || x+dx > width+reach || y+dy < -reach || y+dy > height+reach) return;
+        if (size > 0) {
+          const wx = p.x+(dx/.76+dy/.27)/2, wy = p.y+(dy/.27-dx/.76)/2;
+          const pad = reach*1.97;
+          if (wx<pad || wy<pad || wx>size-pad || wy>size-pad) return;
+        }
+        candidates.push({rank,distance,id,mote:{x:x+dx,y:y+dy,...style}});
+      }
+      const vent = k==='thermal-flue', intake = k==='geothermal-heat-intake';
+      const yard = k==='crown-foundry-yard-flue', lava = k==='lava';
+      const kiln = k==='forge' || k==='crown-glass-kiln' || k==='crown-ceramic-kiln';
+      if (vent || intake || yard || kiln || k==='field-kitchen') {
+        // Staggered release at the valve. Flues breathe continuously and
+        // furnace exhaust lifts in short trains between stoking cycles.
+        const period = intake ? 7.5 : kiln ? 5 : 3.6;
+        const life = intake ? 1.65 : kiln ? 2.55 : 3.6;
+        const count = stack ? 3 : vent ? 9 : intake ? 6 : 5;
+        for (let i=0;i<count;i++) {
+          const age = (time+phase+period-i*life/count)%period;
+          if (age>=life) continue;
+          const u=age/life, pipe=vent ? [0,-1,1][i%3] : 0;
+          const ox=stack ? stack[0]*featureScale(p) : vent ? pipe*17 : yard || intake ? -7 : 0;
+          const oy=stack ? -stack[1]*featureScale(p) : vent ? (pipe===0?-42:pipe<0?-28:-33) : intake?-31:yard?-47:kiln?-33:-21;
+          const drift = Math.sin(time*2.2+phase-u*6.4);
+          const radius = (intake?4:5)+u*(intake?12:13);
+          const alpha = (.3+.06*Math.sin(time*2+phase+i))*(1-u)**.88*Math.min(1,u*14);
+          put(i,ox+u*(13+9*drift)+(intake?u*15:0),oy-u*(intake?72:55),{
+            kind:'vapor',r:radius,rx:radius,ry:12+u*10,angle:.22+.46*drift,
+            rgb:kiln||yard?exhaust:steam,alpha:0,halo:alpha*(intake?1.6:1.18),
+            haloRgb:kiln||yard?exhaust:steam,
+          });
+        }
+      }
+      if (vent || intake || yard) return;
+      const base = lava ? 0 : kiln ? -10 : k==='cookfire' ? -8 : -15;
+      if (kiln || lava) {
+        // A narrow wavering highlight suggests hot air over the fire.
+        const u = ((time*.8+phase)%1), wave = Math.sin(time*5+phase);
+        put(2,wave*3,base-9-u*27,{kind:'shimmer',r:1,rx:14,ry:2.6,
+          angle:wave*.19,rgb:amber,alpha:0,halo:.38*Math.sin(Math.PI*u),haloRgb:[255,208,116]});
+      }
+      for (let i=0;i<(lava?2:kiln?5:3);i++) {
+        const cycle=1.45+(hash%7)*.11;
+        const u=(time/cycle+phase+i*.381966)%1;
+        if (lava && i && Math.sin(time*1.5+phase)<.3) continue;
+        const spark = Math.sin(Math.PI*u)**.55;
+        const flicker=.82+.18*Math.sin(12*time+phase+3*i);
+        const dx = (lava?10:5)*Math.sin(phase+4*i) + u*(8+11*Math.sin(time*3+phase+i-u*5));
+        const dy = base-u*(lava?33:kiln?54:40)*(1+.26*Math.cos(i+phase));
+        const r=(.75+.68*spark)*flicker;
+        put(i,dx,dy,{kind:'ember',r,stretch:.79,rx:7,ry:8,angle:0,
+          rgb:u<.45?[255,238,154]:[255,155,58],alpha:spark*flicker,halo:.78*spark*flicker,haloRgb:amber});
+      }
+    }
+    for (const p of zone.props || [])
+      if (crownHeat.has(p.structure) || p.structure==='geothermal-heat-intake') source(p,p.structure);
+    for (const p of zone.npcs || [])
+      if (p.kind==='dungeon' && p.family==='side-crown-foundry' && !p.interactionOnly)
+        for (const stack of foundryStacks) source(p,'crown-foundry-yard-flue',stack);
+    // Use the molten core of all three live flows and leave crossings clear.
+    if (zone.id==='crown' && size>0) {
+      for (const channel of [R.barriers[4], ...R.terrain[4].filter(p=>p.kind==='lava')]) {
+        const {x1,x2,y1,y2,gaps}=channel;
+        const [,,start,end]=channel.bounds || [x1,x2,y1,y2];
+        for(let y=start+48;y<end-30;y+=104) {
+          if (gaps.some(([a,b])=>y>a-55 && y<b+105)) continue;
+          const [a,b]=channel.bounds?R.channelBanks(4,y):[x1,x2];
+          source({x:a+(b-a)*moltenCore(y),y,id:'lava-'+a+'-'+y},'lava');
+        }
+      }
+    }
+    return candidates.sort((a,b)=>a.rank-b.rank || a.distance-b.distance || a.id.localeCompare(b.id))
+      .slice(0,limit).map(c=>c.mote);
+  }
+
   function atmosphereMotes({
-    width,
-    height,
-    region = 0,
-    darkness = 0,
-    dungeon = false,
-    room = false,
-    optimized = false,
-    time = 0,
+    width, height, region = 0, darkness = 0, dungeon = false, room = false,
+    optimized = false, time = 0, zone, size, screen, scale = 1,
   } = {}) {
-    if (optimized || (region === 4 && !dungeon && !room)) return [];
-    const dayMotes = ['#eadf9e', '#b8d8ca', '#dedcc7', dungeon || room ? '#b98569' : '#beb599', '#aa8ec0'],
-      nightMotes = [dungeon || room ? '#c5cbda' : '#ddd8bb', '#ceeec3', '#ebede0', dungeon || room ? '#e6a170' : '#f2df9b', '#c7a4df'],
-      count = dungeon || room ? 8 : region === 3 || region === 4 ? 18 : 14,
-      fade = Math.max(0, Math.min(1, darkness)),
-      day = dayMotes[region] || dayMotes[0],
-      night = nightMotes[region] || nightMotes[0],
-      rgb = [1, 3, 5].map((i) =>
-        Math.round(
-          parseInt(day.slice(i, i + 2), 16) * (1 - fade) +
-            parseInt(night.slice(i, i + 2), 16) * fade,
-        ),
-      ),
-      alpha = 0.18 + (dungeon || room ? .06 : [.12,.148,.13,.128,0][region]) * fade;
-    return Array.from({ length: count }, (_, j) => {
-      const seed = (j + 1) * 91 + region * 137;
-      const t = time + j * 3.1, outside = !dungeon && !room;
-      const dx = outside ? Math.sin(.74*t)*6 + Math.sin(.27*t)*10 : 0;
-      const dy = outside ? Math.cos(.63*t)*4 + Math.cos(j*1.8 + time*.32)*8 : 0;
-      return {
-        haloRgb: [[255,211,107],[184,216,202],[222,220,199],[243,202,98]][region],
-        halo: outside ? (.46 + .31*Math.sin(1.4*t)) * (.85 + .15*Math.cos(j)) * .52 : 0,
-        x: dx + ((seed * 37 + time * (region === 3 && outside ? 4 : region >= 3 ? 10 : 5)) % (width + 80)) - 40,
-        y:
-          dy + ((seed * 53 + Math.sin(time * 0.7 + j) * 22 + time * (region === 3 && outside ? .9 : region === 3 ? 5 : 1.5)) %
-            (height + 70)) -
-          35,
-        r: region >= 3 ? (j % 3 === 0 ? 1.8 : 1) : region === 1 ? (j % 4 === 0 ? 2.5 : 1.2) : 1.15,
-        rgb,
-        alpha,
-      };
-    });
+    const indoor = dungeon || room;
+    if (optimized || !zone || !screen) return [];
+    const limit = indoor ? 16 : 28;
+    if (!indoor && region===4) return crownMotes(zone,size,screen,scale,width,height,time,limit);
+    const fade = Math.max(0, Math.min(1, darkness));
+    const day = ['#eadf9e','#b8d8ca','#dedcc7',indoor ? '#b98569' : '#d5c39d',indoor ? '#aa8ec0' : '#edd6af'][region];
+    const night = [indoor ? '#c5cbda' : '#ddd8bb','#ceeec3','#ebede0',
+      indoor ? '#e6a170' : '#beb9ad',indoor ? '#c7a4df' : '#ffdfb5'][region];
+    const rgb = [1,3,5].map(i => Math.round(
+      parseInt(day.slice(i,i+2),16)*(1-fade) + parseInt(night.slice(i,i+2),16)*fade));
+    const alpha = .18 + (indoor ? .06 : [.12,.148,.13,.08,.09][region])*fade;
+    const haloRgb = region === 0 ? [255,211,107] : [184,216,202];
+    const layout = indoor && dungeonLayout(zone.id, size);
+    const bounds = layout?.walkable;
+    const out = [];
+    const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
+    const field = !indoor && region===0;
+    const gate = field && zone.npcs?.find(n=>n.kind==='dungeon' && n.family==='crypt' && !n.interactionOnly);
+    const scenery = atmosphereScenery(zone);
+    for (const prop of gate ? scenery.concat(gate) : scenery) {
+      const chimney = prop===gate;
+      const wheel = field && prop.greenwoodFacility==='mill';
+      const sluice = field && prop.structure==='mill-sluice';
+      const work = indoor && region===0 && workshopDust.has(prop.structure);
+      const k = prop.structure;
+      const hot = (indoor || region === 2) && heat.has(k);
+      const ore = region === 2 && oreWork.has(k);
+      const damp = indoor && region === 1 && wetWork.has(k);
+      const draft = indoor && highWind.has(k);
+      const stable = zone.id === 'mine' && (k === 'wing-stall' || k === 'mine-supports');
+      if (!chimney && !wheel && !sluice && !work && !hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
+          sources?.has(k) || (region === 0 && prop.greenwoodNature))) continue;
+      const p = indoor ? atmosphereProp(prop, zone.id) : prop;
+      const anchor = screen(p);
+      const ax = anchor.x / scale, ay = anchor.y / scale;
+      if (ax < -100 || ax > width+(chimney?160:110) || ay < -30 || ay > height+(chimney?200:110)) continue;
+      // Seed from the stable prop identity, independent of camera, zoom and list order.
+      const id = String(p.id || p.structure || p.greenwoodNature);
+      let seed = 0;
+      for (let i=0; i<id.length; i++) seed = (Math.imul(seed,31)+id.charCodeAt(i)) >>> 0;
+      const phase = (seed * .61803398875 % 1) * Math.PI * 2;
+      const t = time * (.8 + seed%11 * .035) + phase;
+      function emit(dx,dy,r,stretch,halo,style,rank=1) {
+        // Invert only the local displacement. Camera translation and zoom cancel.
+        // The inset includes the entire ellipse, even on a diagonal floor edge.
+        if (indoor || size > 0) {
+          const wx = p.x + (dx/.76 + dy/.27)/2;
+          const wy = p.y + (dy/.27 - dx/.76)/2;
+          // Include the soft six-pixel halo at the edge of a field.
+          const pad = style?.ry ? (Math.max(style.rx,style.ry)+6)*Math.hypot(1/.76,1/.27)/2+1 :
+            halo ? Math.hypot(6/.76,6/.27)/2 + 1 :
+            Math.hypot(r*stretch/.76,r/.27)/2 + 1;
+          // The Lookout's bounding rectangle includes the void. Use its
+          // native contour and keep air on the source side of the cliff lip.
+          if (layout?.contains) {
+            if (!layout.contains(wx, wy, pad * Math.SQRT2)) return;
+            if (layout.below && layout.below(p) !== layout.below({x:wx,y:wy})) return;
+          } else if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
+            wx>=left+pad && wx<=right-pad && wy>=top+pad && wy<=bottom-pad) :
+            wx<pad || wy<pad || wx>size-pad || wy>size-pad) return;
+        }
+        const x = ax + dx, y = ay + dy;
+        if (x < -8 || x > width+8 || y < -8 || y > height+8) return;
+        const mote = { x,y,r,stretch,rgb,alpha,halo,haloRgb, ...style };
+        // Use the fixed anchor so motion cannot change a source's priority.
+        // Outdoors allow for the wide viewport so both riverbanks stay active.
+        const dxCenter = ax-width/2, dyCenter = ay-height/2;
+        const distance = indoor ? dxCenter**2 + dyCenter**2 :
+          (dxCenter / width)**2 + (dyCenter / height)**2;
+        out.push({distance,id,mote,rank});
+      }
+      if (chimney || (indoor && region===0 && k==='cellar-hearth' && zone.id==='side-vale-cellars')) {
+        // The pot and the finished wing have different art scales and outlets.
+        const scale = chimney ? p.visualScale || featureScale(p) : 1;
+        const mouth = chimney ? estateFlue : {x:-8,y:-29};
+        for (let j=0;j<3;j++) {
+          const u = (t/(chimney?5.6:3.6)+j*.22)%1;
+          const drift = (chimney?24:4)*u + (2+4*u)*Math.sin(t*1.8-u*6);
+          emit(mouth.x*scale+drift,mouth.y*scale-u*(chimney?54:32),1,1,
+            .32*Math.sin(Math.PI*u),{kind:'vapor',alpha:0,
+              rx:4+u*(chimney?13:6),ry:7+u*(chimney?12:5),angle:.23+.23*Math.sin(t-u*5),
+              haloRgb:chimney?[213,211,196]:[255,239,208]},0);
+        }
+        if (chimney) continue;
+      }
+      if (wheel || sluice) {
+        // Bottom of the oval wheel in greenwood-landscape, or the sill of the weir.
+        for (let j=0;j<(wheel?5:2);j++) {
+          const u=(time*(1.2+j*.13)+phase+j*.38)%1;
+          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?-15:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
+            1+j*.1,.78,0,{kind:'spray',rgb:[207,241,247],alpha:.83*Math.sin(Math.PI*u)},0);
+        }
+        continue;
+      }
+      if (indoor && region===0 && (k==='estate-hearth' || k==='cellar-hearth')) {
+        const pot=k==='cellar-hearth';
+        const u=(t%3)/3;
+        if (u<.56) {
+          const lift=u/.56;
+          emit((pot?7:0)+5*Math.sin(t*3), (pot?-23:-11)-lift*(pot?23:18),1,.78,0,
+            {kind:'ember',rgb:[255,196,83],alpha:.91*Math.sin(Math.PI*lift)});
+        }
+        continue;
+      }
+      if (work) {
+        // The ledger has four coins on the desk. Catch an occasional edge
+        // without suggesting a pickup or adding a lamp to the accounts.
+        if (p.greenwoodInteriorAsset==='reclamation-ledger') {
+          const u=(t%7)/7;
+          if (u<.12) emit(-36+100*u,-11+25*u,.78,1.9,0,
+            {kind:'glint',rgb:[255,235,168],alpha:.75*Math.sin(Math.PI*u/.12)});
+        }
+        for (let j=0;j<2;j++) {
+          const u=(t/8+j*.5)%1;
+          emit(17*Math.sin(.7*t+3*j),-46+u*33,.85+j*.21,1.2,0,
+            {kind:'dust',rgb:[248,220,161],alpha:.42*Math.sin(Math.PI*u)});
+        }
+        continue;
+      }
+      let dx, dy, r, halo = 0, stretch = 1;
+      if (stable) {
+        // A little loose straw at the stalls and settling dust under haulage
+        // timbers. Staggered pauses keep the cavalry route and bunks clear.
+        const age = (t % 7) / 7;
+        if (age >= .36) continue;
+        const u = age / .36;
+        dx = 10*Math.sin(phase + u*2);
+        dy = k === 'wing-stall' ? -6 - 9*Math.sin(Math.PI*u) : -42 + 32*u;
+        r = Math.sin(Math.PI*u);
+        if (r < .15) continue;
+        stretch = k === 'wing-stall' ? 1.9 : 1;
+      } else if (hot) {
+        // A faint ripple of rising warm air. Keep the opening clear between lifts.
+        const lift = (t % 4) / 4;
+        const flue = k === 'crown-foundry-yard-flue';
+        // Veyra's forge has a hearth on the left and a cold bench on the right.
+        dx = (flue ? -7 : k === 'citadel-forge-bay' ? -20 : 0) + 4*Math.sin(2*t);
+        dy = (flue ? -47 : -24) - 30*lift;
+        r = .8*Math.sin(Math.PI*lift);
+        if (r < .12) continue;
+        stretch = 5;
+      } else if (ore) {
+        // Short settling grit over sorting trays and carts.
+        dx = 12*Math.sin(t);
+        dy = -19 + 12*Math.sin(.65*t+phase);
+        r = .95;
+      } else if (damp) {
+        // An occasional glint falling from wet nets or drying racks.
+        const drop = (t % 5) / 5;
+        if (drop > .32) continue;
+        dx = 9*Math.sin(phase);
+        dy = -23 + 66*drop;
+        r = .85;
+        stretch = .65;
+      } else if (draft) {
+        dx = 66*Math.sin(.58*t);
+        dy = -28 + 8*Math.sin(t+phase);
+        r = .85;
+        stretch = 2.6;
+      } else if (indoor) {
+        dx = 34*Math.sin(.38*t+phase);
+        dy = -33 + 16*Math.cos(.49*t);
+        r = 1.05;
+      } else if (region === 0) {
+        // Warm, slow solitary flashes low in sheltered growth. Leave open
+        // flower beds quiet overnight. Daylight gusts share a wind clock.
+        const turn = .32 + (seed%35)/100;
+        if (fade>turn && k!=='wildflowers' && (k!=='tree' || seed%3===0)) {
+          const flash=Math.max(0,Math.sin(t*1.23+phase))**2;
+          const strength=flash*(fade-turn)/(1-turn);
+          emit(24*Math.sin(.47*t)+6*Math.sin(1.08*t),-16+10*Math.cos(.73*t+phase),
+            1.48,1,.81*strength,{kind:'firefly',rgb:[247,255,152],haloRgb:[206,240,82],alpha:.96*strength});
+        }
+        if (fade<turn) {
+          const daylight=1-fade/turn;
+          const gust=Math.max(0,Math.sin(time*.66+Math.sin(phase)*.35))**3;
+          const x=43*Math.sin(.27*t)+12*Math.sin(.74*t)+gust*16;
+          const y=-32+17*Math.cos(.32*t+phase)+5*Math.cos(.63*t)-gust*8;
+          emit(x,y,.9+seed%5*.13,1,(.21+.14*Math.sin(1.4*t))*daylight,
+            {kind:'pollen',alpha:.28*daylight});
+          if (seed%4===0 && gust>0)
+            emit(x-10,y+5*Math.cos(t),.9,1.65,0,{kind:'pollen',alpha:.42*gust*daylight},2);
+        }
+        continue;
+      } else if (region === 1) {
+        // Low reed-bed insects. Short, staggered pulses brighten after dusk.
+        dx = 24*Math.sin(.72*t) + 9*Math.cos(1.3*t);
+        dy = -18 + 9*Math.cos(.83*t+phase) + 4*Math.sin(1.7*t);
+        const pulse = Math.max(0,Math.sin(1.65*t+phase)) ** 4;
+        r = 1 + fade*pulse;
+        halo = (.04 + .56*fade)*pulse;
+      } else if (region === 2) {
+        // Crosswind catches light debris in the canopy. Narrow at the turn.
+        dx = 81*Math.sin(.39*t);
+        dy = -44 + 12*Math.sin(.78*t+phase);
+        r = .8;
+        stretch = 1 + 1.7*Math.abs(Math.cos(.39*t));
+      } else {
+        // Pale seed heads tumble over regrowth. No incandescent ash shower.
+        dx = 38*Math.sin(.43*t) + 9*Math.cos(.9*t);
+        dy = -14 - 24*(.5+.5*Math.sin(.57*t+phase))**2;
+        r = .95;
+        stretch = 1.45 + .55*Math.cos(2*t);
+      }
+      emit(dx,dy,r,stretch,halo,region===0 ? {kind:'dust'} : undefined);
+    }
+    return out.sort((a,b)=>a.rank-b.rank || a.distance-b.distance || a.id.localeCompare(b.id))
+      .slice(0,limit).map(entry=>entry.mote);
+  }
+
+  // Each facade has its own glazing and transform. Coordinates are the
+  // crossbar center and clear half extents inside the existing frame.
+  const homes = ['vale-cottage','march-stilt-house','highland-stone-house',
+    'frontier-patched-house','crown-ash-house'];
+  function homeWindow(e, point, zoom, region) {
+    if (!e.structure || e.structure !== homes[region] || e.interactionOnly ||
+        (e.portArt && e.portArt!=='house')) return null;
+    const id = String(e.id || e.structure);
+    const seed = frontierSeed({id:region+'-'+id});
+    if ((Math.imul(seed,0x9e3779b1)>>>0)%100 >= 57) return null;
+    const scale = e.visualScale || featureScale({...e,renderKind:'prop'});
+    let x=17.5*scale, y=-8*scale, w=4.5*scale, h=5*scale, slope=0;
+    if (region===2) {
+      x=(Number(id.slice(-1))%2 ? -1 : 1)*(seed%3 ? 24 : -26);
+      y=-26; w=5.8; h=4.5;
+    } else if (region===3) {
+      const sx=frontierSeed(e)%3===2 ? 1.34 : 1.2;
+      x=-32*sx; y=(-14-32*.33+4)*1.2; w=3.8*sx; h=6.6; slope=.33*1.2/sx;
+    } else if (region===4) {
+      if (crownUpperResidenceIds.has(id)) {
+        x=(seed%2 ? 13 : -12)*scale; y=-42*scale; w=5.9*scale; h=9*scale;
+      } else { x=17*scale; y=-7*scale; w=5*scale; h=4.9*scale; }
+    }
+    return {id:id+':pane',kind:'window',fixture:'pane',x:point.x+x*zoom,y:point.y+y*zoom,w,h,slope};
+  }
+
+  // The clock is presentation-only. Never key the phase to camera position
+  // or frame count. A null clock is the steady reduced-motion variant.
+  function lightGain(p, seconds) {
+    if (!Number.isFinite(seconds)) return 1;
+    const phase=(Math.imul(frontierSeed(p),0x9e3779b1)>>>0)*1.46291808e-9;
+    const fire=p.kind==='fire'||p.kind==='work-fire'||p.kind==='furnace', candle=p.fixture==='pane'||p.kind==='candle';
+    const t=seconds*(fire ? 1.75 : candle ? .54 : 1)*(1+.06*Math.sin(phase));
+    const wave=.52*Math.sin(5.2*t+phase)+.31*Math.sin(9.7*t-2*phase)+.17*Math.sin(16.1*t+3*phase);
+    return 1+wave*(fire ? .26 : candle ? .09 : .115);
+  }
+
+  // Keep all radii and colors steady for the Pixi gradient cache. Move
+  // only the bright core inside exposed flames, never the whole light pool.
+  function localFlame(commands,p,darkness,gain) {
+    if (p.fixture==='pane') {
+      commands.push({kind:'screenGlow',x:p.x,y:p.y,radius:p.w?26:17,radiusY:p.w?23:19,
+        rgb:[255,166,68],alpha:(p.w ? .36 : .43)*darkness,gain,profile:'greenwood'});
+      return true;
+    }
+    const cook=p.structure==='cookfire', violet=p.structure==='dark-brazier';
+    if (cook || violet || p.structure==='warm-brazier') {
+      const rise=(gain-1)*14;
+      commands.push({kind:'screenGlow',x:p.x+rise*.45,y:p.y-(cook?6:14)-rise,
+        radius:8,radiusY:14,rgb:violet?[246,182,246]:[255,192,69],
+        alpha:.68*darkness,gain,profile:'greenwood'});
+    }
+    return false;
   }
 
   function drawLightFixtures(ctx, renderedLights) {
     // Small flame inside the actual painted glass. No new pane, post or wall
     // appears at night, and the effect cannot overpaint the physical frame.
     for (const p of renderedLights) {
+      if (p.fixture==='pane' && p.lit!==false) {
+        if (!p.w) continue;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        const base=ctx.globalAlpha;
+        for (const dx of [-1,1]) for (const dy of [-1,1]) {
+          const x=dx*.85, end=dx*p.w, y=dy*.85, bottom=dy*p.h;
+          ctx.globalAlpha=base*(dy>0 ? .66 : .49);
+          ctx.fillStyle=dy>0?'#ffcf82':'#f4a756';
+          ctx.beginPath();
+          ctx.moveTo(x,y+x*p.slope); ctx.lineTo(end,y+end*p.slope);
+          ctx.lineTo(end,bottom+end*p.slope); ctx.lineTo(x,bottom+x*p.slope);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
       if (p.kind !== 'lantern' || p.fixture !== 'glass' || p.lit === false) continue;
       const scale = Math.max(0.2, Math.min(2.5, Number(p.scale) || 1));
       const street = p.role === 'street',
@@ -29246,15 +31953,18 @@ function havenBanks(ctx,screen,poly,line,visible){
   }
   // Shared logical coordinates for Canvas and the Pixi compositor. Each pool
   // belongs to a real source. Only street glass casts a separate ground ellipse.
-  function greenwoodGlows(lights, hero, darkness, peaceBlend = 0) {
+  function greenwoodGlows(lights, hero, darkness, peaceBlend = 0, seconds) {
+    let gain=1;
     const commands = [];
     const add = (x, y, radius, rgb, alpha, radiusY = radius) => {
       commands.push({ kind: 'screenGlow', x, y, radius, radiusY, rgb,
-        alpha: Math.min(1, alpha * darkness), profile: 'greenwood' });
+        alpha: Math.min(1, alpha * darkness), gain, profile: 'greenwood' });
     };
     if (hero) add(hero.x, hero.y, 122, [235, 221, 184], .13 + .04 * peaceBlend);
     for (const p of lights.slice(0, 36)) {
       if (p.lit === false) continue;
+      gain=lightGain(p,seconds);
+      if (localFlame(commands,p,darkness,gain)) continue;
       const glass = p.fixture === 'glass';
       const y = glass || p.kind === 'carried-lantern' ? p.y : p.y - (p.kind === 'window' ? 32 : 20);
       add(p.x, y, (p.radius || 76) * 1.18, [255, 177, 81], (p.alpha || .25) * 1.45);
@@ -29269,8 +31979,32 @@ function havenBanks(ctx,screen,poly,line,visible){
     return commands;
   }
 
+  // Keep local firelight independent of the room grade and hero visibility.
+  // Fixed gradient shapes let Pixi reuse textures through the flicker cycle.
+  function greenwoodInteriorGlows(lights, darkness, seconds) {
+    const commands = [];
+    const strength = .61 + .39*darkness;
+    for (const p of lights.slice(0,36)) {
+      if (p.kind==='carried-lantern') continue;
+      const gain=lightGain(p,seconds);
+      const glow=(x,y,radius,radiusY,rgb,alpha,pulse=gain)=>commands.push({
+        kind:'screenGlow',profile:'greenwood',x:p.x+x,y:p.y+y,radius,radiusY,
+        rgb,alpha:alpha*strength,gain:pulse,
+      });
+      const pot=p.structure==='cellar-hearth', mantel=p.structure==='estate-hearth';
+      const glass=p.fixture==='glass';
+      const x=pot ? -6 : 0, y=pot ? -24 : glass ? 0 : -13;
+      const r=glass ? p.radius||66 : mantel || pot || p.kind==='work-fire' ? 99 : 78;
+      glow(x,y,r,r*.86,[255,197,110],glass ? .24 : .37);
+      glow(x,y,glass ? 13 : 21,19,[255,151,47],.43);
+      if (mantel) for (const side of [-1,1])
+        glow(21*side,-58,16,19,[255,187,77],.56,lightGain({kind:'candle',id:p.id+':'+side},seconds));
+    }
+    return commands;
+  }
+
   function paintGreenwoodGlow(ctx, light) {
-    softLight(ctx, light.x, light.y, light.radius, light.radiusY, light.rgb, light.alpha);
+    softLight(ctx, light.x, light.y, light.radius, light.radiusY, light.rgb, Math.min(1,light.alpha*(light.gain??1)));
   }
 
   // Multiply first, then apply the sky gradient. Canvas and Pixi share these stops.
@@ -29313,8 +32047,9 @@ function havenBanks(ctx,screen,poly,line,visible){
     return result;
   }
 
-  function outdoorGlows(lights, hero, darkness, peaceBlend, region) {
-    if (!region) return greenwoodGlows(lights, hero, darkness, peaceBlend);
+  function outdoorGlows(lights, hero, darkness, peaceBlend, region, seconds) {
+    let gain=1;
+    if (!region) return greenwoodGlows(lights, hero, darkness, peaceBlend, seconds);
     const [tint, spread, power] = [
       null,
       [[255, 193, 112], 1.26, 1.2],
@@ -29331,19 +32066,27 @@ function havenBanks(ctx,screen,poly,line,visible){
         radius,
         radiusY,
         rgb,
-        alpha: a * darkness,
+        alpha: a * darkness, gain,
         profile: 'greenwood',
       });
     }
     if (hero) add(hero.x, hero.y, 120, 119, [235, 221, 184], 0.115 + 0.04 * peaceBlend);
     for (const p of lights.slice(0, 36)) {
       if (p.lit === false) continue;
+      gain=lightGain(p,seconds);
+      if (localFlame(commands,p,darkness,gain)) continue;
       const glass = p.fixture === 'glass',
         carried = p.kind === 'carried-lantern',
         fire = p.kind === 'fire' || p.kind === 'work-fire';
       const x = p.x,
         y = glass || carried ? p.y : p.y - (fire ? 13 : p.kind === 'window' ? 32 : 28);
-      const heat = fire ? [255, 138, 49] : tint;
+      if (p.kind==='furnace') {
+        add(x,y,54,38,[255,121,40],.34);
+        for (const dx of [-18,0,18]) add(x+dx*p.scale,y,10,16,[255,177,62],.52);
+        continue;
+      }
+      const market = region===4 && p.role==='market';
+      const heat = market ? [255,166,80] : fire ? [255,138,49] : tint;
       const r = fire ? (p.kind === 'work-fire' ? 102 : 84) : (p.radius || 76) * spread;
       add(
         x,
@@ -29357,8 +32100,8 @@ function havenBanks(ctx,screen,poly,line,visible){
         add(x, y, 18, 19, [255, 167, 63], 0.39);
         add(x, y, 6, 7, [255, 222, 142], 0.84);
         add(x, y, 2.3, 3.7, [255, 240, 187], 0.76);
-        const h = !carried && { street: 48, refuge: 21, stall: 27, 'public-bath': 25 }[p.role];
-        if (h) add(x, y + h, h === 48 ? 61 : 42, h === 48 ? 18 : 12, tint, h === 48 ? 0.33 : 0.19);
+        const h = !carried && { street: 48, refuge: 21, stall: 27, market: 24, 'public-bath': 25 }[p.role];
+        if (h) add(x, y + h, h === 48 ? 61 : market ? 53 : 42, h === 48 ? 18 : 12, market ? heat : tint, h === 48 ? 0.33 : market ? 0.30 : 0.19);
       } else if (fire) {
         add(x, y, 26, 22, [255, 151, 58], 0.34);
         add(x, y + 19, 64, 19, heat, 0.32);
@@ -29432,7 +32175,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       if (sky) {
         if (region === 4)
           for (const light of lavaGlows(opts.screen, canvas, darkness)) paintGreenwoodGlow(ctx, light);
-        for (const light of outdoorGlows(renderedLights, hero, darkness, peaceBlend, region))
+        for (const light of outdoorGlows(renderedLights, hero, darkness, peaceBlend, region, opts.lightTime))
           paintGreenwoodGlow(ctx, light);
       } else {
         glow(hero, 145, 0.18 + 0.04 * peaceBlend, region === 4 && (dungeon || room) ? '215,191,231' : '235,221,184');
@@ -29440,6 +32183,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         // Keep the soft lit ground distinct from the lamp itself. Only a small
         // radius for each source, with a larger effect at working kitchens/forges.
         for (const p of renderedLights) {
+          if (region===0 && p.kind!=='carried-lantern') continue;
           const carried = p.kind === 'carried-lantern',
             window = p.kind === 'window',
             fire = p.kind === 'fire' || p.kind === 'work-fire',
@@ -29460,7 +32204,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           glow(
             source,
             radius,
-            window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
+            (window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25)*lightGain(p,opts.lightTime),
             tint,
           );
           if (carried) glow(source, 10, 0.5, '255,221,150');
@@ -29527,6 +32271,12 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    if (region===0 && (room || dungeon)) {
+      ctx.globalCompositeOperation = 'screen';
+      for (const light of greenwoodInteriorGlows(lights,darkness,opts.lightTime))
+        paintGreenwoodGlow(ctx, light);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     // Keep the night safety grade and useful light pools, but omit purely
     // decorative pollen/mist/sparks and vignette in Optimization Mode.
     if (opts.optimized) {
@@ -29536,6 +32286,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     // Atmospheric motes are shared with Pixi, so both art paths retain
     // identical day/night palettes, movement, sizes, and region counts.
     const motes = atmosphereMotes({
+      zone: opts.zone, size: opts.size, screen: opts.screen,
       width: canvas.width,
       height: canvas.height,
       region,
@@ -29547,12 +32298,22 @@ function havenBanks(ctx,screen,poly,line,visible){
     });
     if (motes.length) {
       for (const m of motes)
-        if (m.halo) softLight(ctx, m.x, m.y, 6, 6, m.haloRgb.join(','), m.halo);
+        if (m.halo) {
+          softLight(ctx,m.x,m.y,m.rx||6,m.ry||6,m.haloRgb.join(','),m.halo,m.angle||0);
+          if (m.kind==='vapor')
+            softLight(ctx,m.x-4*m.angle,m.y+5,m.rx*.5,m.ry*.83,m.haloRgb.join(','),m.halo*.52,-m.angle*.6);
+        }
       ctx.globalAlpha = motes[0].alpha;
       ctx.fillStyle = `rgb(${motes[0].rgb.join(',')})`;
-      for (const { x, y, r } of motes) {
+      for (const { x, y, r, stretch, kind, alpha, rgb } of motes) {
+        if (kind) {
+          if (!alpha) continue;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = 'rgb('+rgb.join(',')+')';
+        }
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (stretch !== 1) ctx.ellipse(x, y, r*stretch, r, 0, 0, Math.PI * 2);
+        else ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -29631,15 +32392,983 @@ function havenBanks(ctx,screen,poly,line,visible){
     ctx.fillStyle = cloth ? '#604457' : '#e3e9e7';
     ctx.fillRect(1, -2, 1.2, 1.2);
   }
+  // Static Canvas architecture pass. Every path is world-anchored, using the
+  // live projection and the union of the movement rectangles in plan.js.
+  function citadelArchitecture(study) {
+    const {walkable,partitions,rooms,size,scale}=study;
+    const hash=DarkCrownLandscape.hash2;
+    const ink='#292633', brass='#c49b61';
+    function paint(c,screen) {
+      const p=(x,y,h=0)=>{const q=screen({x:x*scale,y:y*scale});return [q.x,q.y-h]};
+      function shape(a,fill,stroke,w=1) {
+        c.beginPath();a.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+        if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+        if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+      }
+      const poly=(a,...args)=>shape(a.map(q=>p(...q)),...args);
+      const edge=(a,color,w)=>poly(a,null,color,w);
+      function slab([l,r,t,b],fill,stroke,w=1,h=0){
+        poly([[l,t,h],[r,t,h],[r,b,h],[l,b,h]],fill,stroke,w)
+      }
+      function ring(x,y,r,n=8,h=0,phase=Math.PI/8){
+        return Array.from({length:n},(_,i)=>[x+r*Math.cos(phase+i*2*Math.PI/n),y+r*Math.sin(phase+i*2*Math.PI/n),h])
+      }
+      function prism(top,h,left,right,cap,border=ink){
+        const a=top.map(q=>p(...q)),bottom=a.map(([x,y])=>[x,y+h]);
+        for(let i=0;i<a.length;i++){
+          const j=(i+1)%a.length;
+          if(a[i][0]>a[j][0])shape([a[i],a[j],bottom[j],bottom[i]],a[j][1]>a[i][1]?right:left,border,.85);
+        }
+        shape(a,cap,border,1);
+      }
+      function rock(x,y,r,h,i){
+        const top=ring(x,y,r,6,h,hash(i,53)*.65).map(([a,b,z],j)=>
+          [a+(hash(i,j)-.5)*r*.48,b,z+(hash(i,j,2)-.5)*r*.32]);
+        const v=hash(i,7);
+        prism(top,h+13,v<.45?'#39343f':'#443c48',v<.55?'#242330':'#302c39',
+          ['#534957','#68565a','#514956','#423f50','#706060'][Math.floor(5*v)],'#25242e');
+        edge(top.slice(0,3),'#b3978959',1.5);
+        if(r>28)edge([top[4],[x,y,h+1],top[1]],'#26263388',1.1);
+      }
+      // The rim is open toward the entry. Lower cutaway lip on the camera side.
+      const rocks=[];
+      for(let i=0;i<540;i++){
+        const a=i*2.39996323,cos=Math.cos(a),sin=Math.sin(a);
+        const k=1270+hash(i,5)*165+40*Math.sin(a*8);
+        const x=1200+k*cos,y=1200+k*sin;
+        const back=(cos+sin)<-.05;
+        if(x<550&&y<550&&Math.abs(x-y)<190)continue;
+        rocks.push({x,y,r:34+hash(i,13)*65,h:back?48+hash(i,1)*137:5+hash(i,1)*29,i});
+      }
+      const bed=ring(1200,1200,1390,112).map(([x,y],i)=>[x+hash(i,10)*50,y+hash(i,19)*50]);
+      poly(bed,'#25222d','#181922',5);
+      c.save();c.clip();
+      for(let x=-240;x<2680;x+=64)for(let y=-240;y<2680;y+=64){
+        const [u,v]=p(x,y);DarkCrownLandscape.paintTile(c,{x:u,y:v},x+800,y+480);
+      }
+      poly(bed,'#201b2b90');
+      // A contained fissure under the forge and two service crossings.
+      for(const [n,path] of [
+        [[1650,40],[1790,245],[1760,430],[1755,810],[1940,870],[2250,870],[2320,1210],[2250,1510],[2050,1520],[1530,1520],[1510,1970],[1540,2330]],
+        [[80,1480],[130,1830],[430,1850],[667,1970],[910,2020],[900,2330]]
+      ].entries()){
+        const seam=[];
+        for(let i=1;i<path.length;i++){
+          const [x,y]=path[i-1],[u,v]=path[i];
+          for(let j=0;j<16;j++)seam.push([x+(u-x)*j/16+hash(i,j,43)*31,y+(v-y)*j/16+hash(i,j,23)*30]);
+        }
+        c.lineJoin='round';
+        for(const [s,w] of [['#2b1f29',39],['#872e29',22],['#d34b26',13],['#fe932e',7],['#ffe389',2]])edge(seam,s,w*(n?.50:1));
+        for(let i=0;i<seam.length;i+=2){
+          const [x,y]=seam[i];rock(x+(i%4?19:-20),y,6+hash(i,9)*14,5,i);
+        }
+      }
+      c.restore();
+      for(const {x,y,r,h,i} of rocks.sort((a,b)=>a.x+a.y-b.x-b.y))rock(x,y,r,h,i);
+      // Extruded stone foundations and masonry apron.
+      for(const {bounds:[l,r,t,b]} of walkable)
+        slab([l-6,r+6,t-6,b+6],'#827375','#302936',2);
+      c.save();
+      dungeonFloorPath(c,screen,'citadel',size);c.clip();
+      // Continuous courses through all corridor intersections. No overlapping
+      // bands of separate hatch marks where two passages meet.
+      function paving([l,r,t,b],material){
+        const [width,height,base,alternate,joint]={
+          stone:[88,44,'#484452','#4d4956','#35313e'],
+          court:[88,44,'#756d6d','#71696a','#564e58'],
+          wood:[132,22,'#584749','#5e4b49','#44373d'],
+        }[material];
+        for(let j=Math.floor(t/height);j*height<b;j++){
+          const offset=(j%2)*width/2;
+          for(let i=Math.floor((l-offset)/width);i*width+offset<r;i++){
+            const x=i*width+offset,y=j*height;
+            slab([Math.max(l,x),Math.min(r,x+width),Math.max(t,y),Math.min(b,y+height)],
+              (i+j)%2 ? alternate : base,joint,1);
+          }
+        }
+        if(material!=='stone')for(const m of [8,15])
+          slab([l+m,r-m,t+m,b-m],null,material==='wood'?'#ac855d':'#b4a18a',1.6);
+      }
+      paving([180,2210,180,2260],'stone');
+      for(const [name,col] of Object.entries({east:'#61437a55',forge:'#b76a3a50',
+        prison:'#18263877',command:'#73688566',court:'#75445866',muster:'#87766544'})){
+        slab(rooms[name],col);
+      }
+      paving([190,865,1050,1355],'court');
+      paving([1060,1355,185,855],'court');
+      paving([190,590,1355,1740],'wood');
+      paving([1355,1700,582,855],'wood');
+      paving(rooms.quarters,'wood');
+      // The axial runner is woven along the gate-to-command sightline.
+      function carpet(start,end,w){
+        const [x,y]=p(start,start), length=p(end,end)[1]-y;
+        c.save();c.translate(x,y);
+        function stripe(l,r,color){
+          c.fillStyle=color;c.fillRect(l,0,r-l,length);
+        }
+        const half=w/2;
+        stripe(-half-1,half+1,'#352338');
+        stripe(-half,half,'#be9159');
+        stripe(1-half,half-1,'#582539');
+        stripe(6-half,half-6,'#933951');
+        for(let side of [-1,1]){
+          const u=side*(half-3.5);
+          stripe(u-1,u+1,'#964b43');
+          for(let v=3;v<length-2;v+=6)
+            shape([[u,v-2],[u+1.6,v],[u,v+2],[u-1.6,v]],'#e3bd79');
+        }
+        const count=Math.max(1,Math.round(length/32)),step=length/count;
+        for(let i=0;i<count;i++){
+          const mid=(i+.5)*step, d=step/2-1;
+          shape([[0,mid-d],[14,mid],[0,mid+d],[-14,mid]],'#66203b','#d8a763',1.2);
+          c.save();c.translate(0,mid+1);c.scale(.9,.74);
+          drawDarkLordProfile(c,true);c.restore();
+        }
+        for(const v of [0,length]){
+          c.fillStyle='#dbb16c';c.fillRect(-half,v-1,w,2);
+          for(let u=2-half;u<half;u+=3)c.fillRect(u,v?length:-3,1.3,3);
+        }
+        c.restore();
+      }
+      carpet(322,515,49);
+      carpet(867,1150,49);
+      carpet(1350,1810,49);
+      function dais(x,y,r,color){
+        for(let j=0;j<3;j++)prism(ring(x,y,r-j*12,8,4*j+4),4,'#656071','#3b3544',j===2?color:'#8a8392','#403745');
+        for(let j=0;j<2;j++)poly(ring(x,y,r-32-j*7,8,12),null,'#cfaa75',1.5);
+        for(let j=0;j<8;j++){
+          const [a,b]=ring(x,y,r-49,8,12)[j];
+          edge([[x,y,12],[a,b,12]],'#caa8727a',1.7);
+          poly(ring(a,b,8,4,12,0),'#e4be77');
+        }
+      }
+      dais(1245,1245,169,'#534060');dais(1530,365,135,'#523562');
+      dais(1810,1810,178,'#683248');dais(624,624,70,'#55465d');
+      c.restore();
+      function wall(x1,x2,y1,y2,h,barred,rim){
+        // One dressed stone face with bevelled ends and a projecting coping.
+        // Only the shallow trim overhangs the collision rectangle.
+        function course(z,depth,out,cap,left,right){
+          const l=x1-out,r=x2+out,t=y1-out,b=y2+out;
+          const bevel=Math.min(5,(r-l)/3,(b-t)/3);
+          prism([[l+bevel,t,z],[r-bevel,t,z],[r,t+bevel,z],[r,b-bevel,z],
+            [r-bevel,b,z],[l+bevel,b,z],[l,b-bevel,z],[l,t+bevel,z]],
+            depth,left,right,cap);
+        }
+        if(rim)course(0,14,0,'#51495b','#534b61','#42394c');
+        course(h-4,h-4,0,'#716678','#685d70','#494053');
+        course(5,5,1,'#807586','#5d5265','#3b3548');
+        course(h,5,1.5,'#a498a2','#887b8c','#63596e');
+        if(barred){
+          const y=(y1+y2)/2, n=Math.ceil((x2-x1-10)/15);
+          for(let i=0;i<=n;i++){
+            const x=x1+5+(x2-x1-10)*i/n;
+            edge([[x,y,h],[x,y,52]],'#242333',3);
+          }
+          edge([[x1+3,y,52],[x2-3,y,52]],'#302c3b',6);
+          edge([[x1+3,y,54],[x2-3,y,54]],'#ac9981',2);
+        }
+      }
+      function pier(x,y,h,r){
+        for(const [dh,dr,col] of [[0,0,'#857689'],[4,4,'#ad975e'],[11,0,'#978b9c']]){
+          prism(ring(x,y,r+dr,8,h+dh),dh?6:h,'#6c6171','#42394c',col);
+        }
+      }
+      // Retaining walls follow the exposed edges of the same walkable union.
+      // Foreground faces are cut low so the nearest lane stays legible.
+      const slices = [];
+      for (const axis of [0,2]) {
+        const cross=2-axis;
+        const limits=[...new Set(walkable.flatMap(w=>w.bounds.slice(axis,axis+2)))].sort((a,b)=>a-b);
+        const inside=(x,y)=>walkable.some(({bounds:b})=>x>b[axis]&&x<b[axis+1]&&y>b[cross]&&y<b[cross+1]);
+        for(const side of [-1,1]){
+          const rows=[...new Set(walkable.map(w=>w.bounds[cross+(side===1?1:0)]))];
+          for(const row of rows)for(let i=1;i<limits.length;i++){
+            const a=limits[i-1],b=limits[i],t=(a+b)/2;
+            if(!inside(t,row-side)||inside(t,row+side))continue;
+            const prev=slices.at(-1);
+            if(prev&&prev.axis===axis&&prev.row===row&&prev.b===a&&prev.side===side)prev.b=b;
+            else slices.push({axis,side,a,b,row});
+          }
+        }
+      }
+      // Butt joints. The x run owns an outside corner square. At inside
+      // corners the y run stops one cap width early to avoid doubling it.
+      const corners=new Map();
+      for(const run of slices){
+        const {axis,row,side,a,b}=run;
+        for(const t of [a,b]){
+          const key=axis?[row,t]:[t,row];
+          if(!corners.has(key.join()))corners.set(key.join(),[0,0]);
+          corners.get(key.join())[axis?0:1]=side;
+        }
+      }
+      const front=[];
+
+      for(const run of slices.sort((a,b)=>a.row+a.a-b.row-b.a)){
+        const {row,axis,side}=run;
+        if(row===275)continue;
+        // The command partitions themselves now form the rim of the wells.
+        if(partitions.some(w=>w.id.startsWith('headquarters-')&&
+          (axis?w.axis==='y':w.axis==='x')&&
+          row===(axis?(side<0?w.x2:w.x1):(side<0?w.y2:w.y1))&&
+          run.a>=(axis?w.y1:w.x1)&&run.b<=(axis?w.y2:w.x2)))continue;
+        const pos=(t,d=0,h=0)=>axis?[row+d*side,t,h]:[t,row+d*side,h];
+        function join(t,dir){
+          const turn=corners.get(pos(t).slice(0,2).join())[axis?1:0];
+          // Give tall parapets the whole corner on both mirrored wings.
+          const tall=row<=400&&side<0;
+          const meetsTall=t<=400&&turn<0;
+          const owns=tall!==meetsTall?tall:axis===0;
+          return t+(owns===(turn===dir)?turn*19:0);
+        }
+        const a=join(run.a,-1),b=join(run.b,1);
+        if(a>=b)continue;
+        const back=side<0, h=back&&row<=400?(row===400?42:66):10;
+        const len=b-a, parts=Math.max(1,Math.round(len/44));
+        const exterior=!back&&!walkable.some(({bounds:q})=>
+          q[axis]<run.b && q[axis+1]>run.a && q[3-axis]>row);
+        function block(l,r,z,depth,cap,width=19){
+          const top=[pos(l,0,z),pos(r,0,z),pos(r,width,z),pos(l,width,z)];
+          // Both reflected runs need the same winding for visible faces.
+          if((axis===0)===back)top.reverse();
+          prism(top,depth,'#655c70','#4e485c',cap);
+        }
+        function masonry(){
+          block(a,b,h,h+(exterior?16:3),'#918595');
+          if(h<=10)return;
+          for(let j=0;j<parts;j++){
+            const lo=a+j*len/parts,hi=a+(j+1)*len/parts,m=(lo+hi)/2;
+            edge([pos(lo),pos(lo,0,h)],'#383243',1);
+            if(j%2===0 && study.windowClear(axis,row,m) && study.windowClear(axis,row,m+32)){
+              poly([pos(m-10,0,8),pos(m-10,0,h-17),pos(m,0,h-10),pos(m+10,0,h-17),pos(m+10,0,8)],'#292633','#a3938b',1.4);
+              edge([pos(m,0,13),pos(m,0,h-19)],'#dc935b',3);
+            }else edge([pos(m,0,1),pos(m,0,h)],'#827587',5);
+          }
+          const count=Math.max(2,Math.round(len/38)),unit=len/(count-.34);
+          for(let j=0;j<count;j++)block(a+j*unit,a+(j+.66)*unit,h+10,10,'#a4989e',18);
+          if(row<250)for(const v of [a+9,b-9]){
+            const [x,y]=pos(v,12);pier(x,y,h+12,23);
+          }
+        }
+        if(exterior)front.push(masonry);
+        else masonry();
+      }
+      for(const w of [...partitions].sort((a,b)=>a.x1+a.y1-b.x1-b.y1)){
+        const along=w.axis==='x';let last=along?w.x1:w.y1;
+        for(const [end,next] of [...w.gaps,[along?w.x2:w.y2]]){
+          // Stop the cutaway drawing at the inner lip of a transverse
+          // foundation. Keep the physical wall intact right up to the join.
+          const mid=along?(w.y1+w.y2)/2:(w.x1+w.x2)/2;
+          let lo=last,hi=end;
+          for(const s of slices){
+            if(s.axis!==(along?2:0)||mid<s.a||mid>s.b||s.row<=400||
+               w.id.startsWith('headquarters-'))continue;
+            if(s.side===1&&Math.abs(s.row-end)<12)hi=Math.min(hi,s.row-4);
+            if(s.side===-1&&Math.abs(s.row-last)<12)lo=Math.max(lo,s.row+4);
+          }
+          if(hi>lo)wall(along?lo:w.x1,along?hi:w.x2,along?w.y1:lo,along?w.y2:hi,w.height,w.id==='gaol',w.id.startsWith('headquarters-'));
+          last=next;
+        }
+      }
+      // Distinct roof supports embedded in the solid wall segments.
+      for(const [x,y] of [[1650,582],
+        [992,1140],[1140,987],[1360,1518],[1518,1360],
+        [1597,1705],[1705,1597],[2000,1597],
+        [555,1357],[591,1680]]){
+        pier(x,y,72,10);
+      }
+      for(const paintFront of front)paintFront();
+      // A high, open arch embedded in the caldera breach.
+      const [cx,cy]=p(303,303);
+      c.save();c.translate(cx,cy);
+      c.fillStyle="#191720";c.beginPath();c.arc(0,-43,57,Math.PI,2*Math.PI);c.lineTo(57,1);c.lineTo(-57,1);c.fill();
+      for(let i=0;i<5;i++){c.fillStyle=["#282430","#36313e","#45404c","#564d58","#6c606b"][i];c.fillRect(-36-i*5,-25+5*i,72+i*10,4)}
+      for(let i=0;i<15;i++){
+        const seg=(a,r)=>[Math.cos(a)*r,-43-Math.sin(a)*r];
+        const a=i*Math.PI/15,b=(i+1)*Math.PI/15;
+        shape([seg(a,56),seg(a,80),seg(b,80),seg(b,56)],i===7?brass:i%2?'#807286':'#948594',ink,2);
+      }
+      for(let s of [-1,1]){
+        c.fillStyle='#72687a';c.fillRect(s*68-12,-43,24,49);
+        c.fillStyle=brass;c.fillRect(s*68-15,-46,30,6);
+      }
+      c.restore();
+
+      for(const [x,y] of [[265,354],[354,265]])pier(x,y,93,25);
+    }
+    // One static field for the study camera. Actors and props remain in the
+    // game's depth-sorted live pass, including when the hero walks.
+    let surface;
+    return (ctx,screen)=>{
+      const S=1,W=3600*scale,H=1660*scale,ox=W/2,oy=225*scale;
+      if(!surface){
+        surface=typeof document==='undefined'?new ctx.canvas.constructor(W,H):document.createElement('canvas');
+        surface.width=W*S;surface.height=H*S;
+        const c=surface.getContext('2d');c.scale(S,S);
+        const o=screen({x:0,y:0});
+        paint(c,({x,y})=>{const q=screen({x,y});return {x:q.x-o.x+ox,y:q.y-o.y+oy}});
+      }
+      const o=screen({x:0,y:0});ctx.drawImage(surface,o.x-ox,o.y-oy,W,H);
+    };
+  }
+
+  // The two roofed yard structures share slate courses, ridge and eaves.
+  // Keep the original door, window and supplies below the eaves.
+  // Projected world units. Only the field NPC owns this illustration. All sprites
+  // share the original painter, alpha crop, occlusion pass and Pixi cache.
+  const exteriorHeights = {
+    crypt: 148,
+    'side-vale-cellars': 82,
+    'supply-vale': 118,
+    archive: 128,
+    'side-march-watchhouse': 124,
+    'supply-march': 126,
+    mine: 138,
+    'side-highlands-signal': 137,
+    'supply-highlands': 126,
+    abyss: 164,
+    'side-frontier-shrine': 97,
+    citadel: 155,
+    'side-crown-foundry': 171,
+    'supply-crown': 108,
+  };
+  function exteriorPortrait(c, e, p, args) {
+    const id = e.family;
+    if (!Object.hasOwn(exteriorHeights, id)) return false;
+    const ink = ['#30352a', '#253a36', '#313331', '#332e30', '#292631'][args[0]];
+    const wood = '#886345',
+      oak = '#bc9261',
+      gold = '#dab371',
+      dark = '#352e30';
+    const palettes = [
+      ['#87826a', '#b6b298', '#635f52', '#5b634f', '#7a8167'],
+      ['#788d7e', '#b1b89c', '#4c6059', '#406461', '#658781'],
+      ['#8b8b78', '#c3bfa1', '#575954', '#4b5553', '#748080'],
+      ['#736565', '#b59b89', '#504449', '#584452', '#896976'],
+      ['#71677d', '#aea0a3', '#4c445d', '#513448', '#844955'],
+    ];
+    const [stone, light, shade, roof, tile] = palettes[args[0]];
+    c.save();
+    c.translate(p.x, p.y);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    function path(a, fill, stroke = ink, w = 1.3) {
+      c.beginPath();
+      c.moveTo(a[0], a[1]);
+      for (let i = 2; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]);
+      if (fill) {
+        c.closePath();
+        c.fillStyle = fill;
+        c.fill();
+      }
+      if (stroke) {
+        c.strokeStyle = stroke;
+        c.lineWidth = w;
+        c.stroke();
+      }
+    }
+    const line = (a, col = ink, w = 1) => path(a, null, col, w);
+    const rect = (x, y, w, h, f, s = ink) => path([x, y, x + w, y, x + w, y + h, x, y + h], f, s);
+    function oval(x, y, w, h, f, s) {
+      c.beginPath();
+      c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+      c.fillStyle = f;
+      c.fill();
+      if (s) {
+        c.strokeStyle = s;
+        c.lineWidth = 1;
+        c.stroke();
+      }
+    }
+    function slab(x, y, w, h) {
+      rect(x, y, w, h, stone);
+      for (let j = 0; j < h - 5; j += 8) {
+        line([x + 1, y + j + 1, x + w - 1, y + j + 1], light, 0.75);
+        for (let i = j % 16 ? 6 : 14; i < w; i += 16)
+          line([x + i, y + j, x + i, y + Math.min(h, j + 8)], shade, 0.85);
+        if (j + 8 < h) line([x, y + j + 8, x + w, y + j + 8], shade, 0.95);
+      }
+    }
+    function cap(x, y, w, h, col = roof, lit = tile) {
+      path([x, y, x + 13, y - h, x + w - 13, y - h, x + w, y], col);
+      for (let t = 0; t < h; t += 5) {
+        let l = x + (13 * t) / h,
+          r = x + w - (13 * t) / h;
+        line([l, y - t - 1, r, y - t - 1], lit, 1.4);
+        for (let i = l + 7 + (t % 10); i < r - 3; i += 15)
+          line([i, y - t - 1, i + 1, y - Math.min(t + 5, h)], ink, 0.7);
+      }
+      line([x + 13, y - h, x + w - 13, y - h], oak, 2);
+      rect(x - 1, y, w + 2, 3, shade);
+    }
+    function arch(x, y, r, h, f = '#192421', rim = light) {
+      function arc(R) {
+        let a = [x - R, y];
+        for (let j = 0; j <= 10; j++)
+          a.push(x - R * Math.cos((j * Math.PI) / 10), y - h - R * Math.sin((j * Math.PI) / 10));
+        return a.concat(x + R, y);
+      }
+      path(arc(r + 5), rim);
+      for (let i = 1; i < 10; i++) {
+        const t = (i * Math.PI) / 10;
+        line(
+          [
+            x + (r + 5) * Math.cos(t),
+            y - h - (r + 5) * Math.sin(t),
+            x + r * Math.cos(t),
+            y - h - r * Math.sin(t),
+          ],
+          shade,
+        );
+      }
+      path(arc(r), f);
+      line([x - r + 2, y, x - r + 2, y - h, x - r + 5, y - h - 7], shade, 1.6);
+      path([x - 3, y - h - r - 6, x + 3, y - h - r - 6, x + 2, y - h - r + 2, x - 2, y - h - r + 2], rim);
+    }
+    function stair(x, y, w, n) {
+      for (let i = 0; i < n; i++) {
+        rect(x - w / 2 - i * 2, y + i * 4, w + 4 * i, 4, shade);
+        line([x - w / 2 - i * 2 + 1, y + i * 4 + 1, x + w / 2 + i * 2 - 1, y + i * 4 + 1], light, 1.6);
+      }
+    }
+    function slit(x, y, col = '#d8ae66') {
+      rect(x - 4, y - 7, 8, 14, shade);
+      rect(x - 2, y - 5, 4, 10, col, null);
+      rect(x - 5, y + 6, 10, 2, light);
+    }
+    function pennant(x, y, d = 1) {
+      line([x, y, x, y - 30], ink, 3);
+      line([x, y, x, y - 30], oak, 1);
+      path(
+        [
+          x,
+          y - 28,
+          x + 12 * d,
+          y - 30,
+          x + 26 * d,
+          y - 25,
+          x + 20 * d,
+          y - 19,
+          x + 24 * d,
+          y - 13,
+          x + 11 * d,
+          y - 17,
+          x,
+          y - 15,
+        ],
+        '#654768',
+      );
+      path(
+        [
+          x + 5 * d,
+          y - 25,
+          x + 9 * d,
+          y - 22,
+          x + 12 * d,
+          y - 26,
+          x + 15 * d,
+          y - 22,
+          x + 18 * d,
+          y - 24,
+          x + 15 * d,
+          y - 19,
+          x + 8 * d,
+          y - 19,
+        ],
+        gold,
+        null,
+      );
+    }
+    function crate(x, y, w = 16) {
+      rect(x, y - w, w, w, wood);
+      for (let j = 3; j < w; j += 5) line([x + j, y - w, x + j, y], dark, 0.7);
+      line([x + 1, y - 1, x + w - 1, y - w + 1], oak, 2.4);
+      rect(x - 1, y - w, w + 2, 2, oak);
+      rect(x - 1, y - 2, w + 2, 2, oak);
+    }
+    function timber(x, y, u, v, w = 5) {
+      line([x, y, u, v], ink, w + 2);
+      line([x, y, u, v], wood, w);
+      line([x - 1, y - 1, u - 1, v - 1], oak, 1);
+    }
+    function rock(x, y, w, h, a = shade, b = stone, l = light) {
+      path(
+        [
+          x - w,
+          y - 2,
+          x - w * 0.68,
+          y - h * 0.71,
+          x - w * 0.21,
+          y - h,
+          x + w * 0.46,
+          y - h * 0.86,
+          x + w,
+          y - 4,
+          x + w * 0.6,
+          y + 3,
+          x - w * 0.42,
+          y + 4,
+        ],
+        a,
+      );
+      path(
+        [
+          x - w,
+          y - 2,
+          x - w * 0.68,
+          y - h * 0.71,
+          x - w * 0.21,
+          y - h,
+          x - w * 0.07,
+          y - h * 0.43,
+          x - w * 0.42,
+          y + 4,
+        ],
+        b,
+      );
+      path(
+        [
+          x - w * 0.68,
+          y - h * 0.71,
+          x - w * 0.21,
+          y - h,
+          x + w * 0.46,
+          y - h * 0.86,
+          x + w * 0.12,
+          y - h * 0.68,
+        ],
+        l,
+      );
+      line([x + w * 0.12, y - h * 0.68, x + w * 0.37, y - h * 0.3, x + w * 0.23, y], ink, 0.9);
+    }
+    function deck(x, y, w, d) {
+      path([x, y, x + w, y, x + w + 8, y + d, x - 8, y + d], wood);
+      for (let t = 1; t < d; t += 4) line([x - (8 * t) / d, y + t, x + w + (8 * t) / d, y + t], oak, 1.4);
+      rect(x - 8, y + d, w + 16, 4, '#644734');
+    }
+    function original() {
+      c.save();
+      c.translate(-p.x, -p.y);
+      draw(c, e, p, ...args);
+      c.restore();
+    }
+    function sealedDoor(x, y, r, h) {
+      arch(x, y, r, h, '#523d33');
+      for (let i = -r + 4; i < r; i += 5)
+        line([x + i, y - 1, x + i, y - h - Math.sqrt(r * r - i * i) + 2], wood, 2);
+      for (let j of [y - 6, y - h + 1]) {
+        rect(x - r, j, r * 2, 4, shade);
+        for (let d of [-1, 1]) oval(x + d * (r - 4), j + 2, 1, 1, gold);
+      }
+      line([x, y, x, y - h - r + 1], ink, 2);
+      rect(x - 5, y - 18, 10, 10, gold);
+      oval(x, y - 14, 1.7, 2, ink);
+    }
+    function banner(x, y) {
+      path([x - 8, y, x + 8, y, x + 8, y + 23, x, y + 29, x - 8, y + 23], '#573957', gold, 1);
+      path(
+        [x - 6, y + 7, x - 2, y + 11, x, y + 6, x + 3, y + 11, x + 6, y + 7, x + 4, y + 15, x - 4, y + 15],
+        gold,
+        null,
+      );
+      line([x - 10, y, x + 10, y], ink, 3);
+      line([x - 10, y - 1, x + 10, y - 1], gold);
+    }
+    function apron(w, y = 8) {
+      oval(0, y, w + 6, 12, 'rgba(29,24,23,.24)');
+      path([-w + 13, y - 12, w - 13, y - 12, w, y + 3, w * 0.61, y + 8, -w * 0.76, y + 8, -w, y + 2], shade);
+      for (let t = -w + 14; t < w - 10; t += 15) line([t, y, t + 3, y + 7], ink, 0.7);
+      line([-w + 4, y + 1, w - 2, y + 1], stone, 2);
+    }
+    switch (id) {
+      case 'archive': {
+        // The old stone records hall continues down under the wet bank.
+        oval(0, 6, 105, 19, '#41696199');
+        for (let d of [-1, 1]) {
+          const x = d < 0 ? -79 : 27;
+          slab(x, -49, 52, 54);
+          cap(x - 4, -50, 60, 16);
+          for (let k of [12, 38]) {
+            arch(x + k, -16, 6, 13, '#425c53');
+            line([x + k, -34, x + k, -17], light, 1);
+            line([x + k - 5, -27, x + k + 5, -27], light);
+          }
+          rect(x, -9, 52, 14, '#42665d99', null);
+          for (let j of [1, 5, 8]) line([x + j, -10 + j * 2, x + 43 + j, -10 + j * 2], '#89a89c', 0.9);
+        }
+        slab(-32, -75, 64, 82);
+        path([-38, -74, 0, -100, 38, -74], shade);
+        path([-29, -76, 0, -95, 29, -76], stone, light);
+        rect(-37, -75, 74, 5, light);
+        for (let d of [-1, 1]) {
+          path([0, -81, d * 4, -84, d * 11, -84, d * 11, -78, d * 5, -78, 0, -76], '#e4d7aa');
+          rect(25 * d - 4, -65, 8, 68, light);
+          rect(25 * d - 6, -69, 12, 6, stone);
+        }
+        arch(0, 2, 17, 37);
+        for (let j = 0; j < 5; j++) line([-9 - j * 2, -14 + j * 4, 9 + j * 2, -14 + j * 4], '#49675c', 1.8);
+        stair(0, 3, 39, 4);
+        for (let d of [-1, 1]) {
+          for (let k = 0; k < 5; k++) line([d * 78, 10, d * (72 + 3 * k), -4 - ((k * 7) % 14)], '#90905f', 2);
+          line([d * 35, 11, d * 69, 11], '#89ada4', 1.6);
+        }
+        break;
+      }
+      case 'supply-march': {
+        oval(0, 16, 105, 17, '#29413c66');
+        for (let x of [-78, -53, -25, 24, 53, 78]) {
+          timber(x, -28, x, 20, 7);
+          rect(x - 5, 8, 10, 4, shade);
+          if (x < 66) timber(x, 15, x + 20, -3, 3);
+        }
+        rect(-68, -58, 136, 55, '#705640');
+        for (let j = -64; j < 68; j += 6) line([j, -57, j, -4], '#ad8558', 1.6);
+        cap(-76, -60, 152, 25);
+        for (let d of [-1, 1]) {
+          timber(65 * d, -57, 65 * d, -4);
+          timber(65 * d, -38, 42 * d, -56, 4);
+          rect(d * 48 - 10, -39, 20, 16, '#303f35');
+          for (let k = -7; k <= 8; k += 5) line([d * 48 + k, -38, d * 48 + k, -24], oak, 2);
+        }
+        rect(-28, -61, 56, 57, shade);
+        rect(-21, -48, 42, 43, '#5b483a');
+        for (let k = -43; k < -4; k += 6) line([-20, k, 20, k], oak, 1.5);
+        for (let d of [-1, 1]) {
+          timber(19 * d, -46, d * 3, -9, 3);
+          rect(d * 17 - 2, -48, 4, 43, wood);
+        }
+        line([0, -48, 0, -4], ink, 2);
+        rect(-19, -32, 38, 5, shade);
+        rect(-5, -31, 10, 9, gold);
+        oval(0, -27, 1.5, 2, ink);
+        path([-34, -57, 0, -91, 34, -57], roof);
+        line([-36, -57, 0, -92, 36, -57], oak, 3);
+        for (let j of [-1, 0, 1]) path([j * 10 - 4, -62, j * 10, -71, j * 10 + 4, -62], light);
+        deck(-80, -6, 160, 10);
+        deck(-21, 6, 42, 16);
+        crate(39, -2);
+        crate(55, 1, 12);
+        timber(-77, -40, -77, 2, 4);
+        timber(-43, -40, -43, 2, 4);
+        timber(-77, -40, -43, -40, 3);
+        for (let x = -76; x <= -50; x += 6) line([x, -38, x + 4, -15], gold);
+        for (let y = -34; y < -13; y += 5) line([-75, y, -60, y + 4, -46, y], gold);
+        rect(77, -24, 6, 43, '#e1d3a8');
+        for (let t = -21; t < 19; t += 5) line([78, t, 81, t], dark, 1.5);
+        break;
+      }
+      case 'supply-highlands': {
+        apron(88);
+        slab(-71, -60, 142, 63);
+        cap(-75, -60, 150, 23);
+        for (const d of [-1, 1]) {
+          const x = d * 55;
+          rect(x - 12, -43, 24, 22, shade);
+          for (let k = -8; k <= 8; k += 4) line([x + k, -41, x + k, -21], gold, 1.4);
+          rect(x - 15, -21, 30, 4, oak);
+          rect(x - 14, -16, 28, 16, wood);
+          for (let k of [-12, 12]) rect(x + k - 2, -15, 4, 15, oak);
+          if (d < 0) {
+            line([x, -21, x, -35], gold, 2);
+            line([x - 10, -32, x + 10, -32], gold, 2);
+            for (let i of [-7, 7]) path([x + i - 4, -26, x + i + 4, -26, x + i, -23], gold, null);
+          } else crate(x - 6, -17, 12);
+        }
+        slab(-34, -84, 68, 90);
+        rect(-37, -87, 74, 6, light);
+        for (let x = -34; x < 35; x += 14) rect(x, -94, 11, 8, stone);
+        sealedDoor(0, 4, 21, 31);
+        stair(0, 4, 45, 3);
+        banner(0, -80);
+        for (let d of [-1, 1]) {
+          path([d * 27, -60, d * 36, -66, d * 43, -82, d * 42, -66, d * 36, -56, d * 28, -51], '#e3d8b7');
+          slit(d * 29, -28);
+        }
+        break;
+      }
+      case 'abyss': {
+        // Upper eyrie, exposed launching frame, landing, then a stair
+        // climbing across the scarp from the one ground-level entrance.
+        oval(0, 12, 139, 16, '#28202555');
+        rock(9, 0, 93, 118);
+        rock(76, 1, 41, 89);
+        rock(-72, 0, 49, 77);
+        rock(111, 3, 25, 36);
+        rock(-112, 5, 28, 39);
+        for (const [x, y] of [
+          [-109, -13],
+          [-81, -47],
+          [82, -51],
+          [61, -11],
+          [113, -16],
+        ]) {
+          line([x - 4, y, x + 5, y - 1, x + 8, y - 4], stone, 1.4);
+          line([x - 3, y + 4, x + 3, y + 3], ink, 0.8);
+        }
+        slab(2, -112, 66, 39);
+        cap(-3, -112, 76, 18);
+        for (let a of [15, 35, 55]) arch(a, -81, 5, 14, '#302932', stone);
+        pennant(47, -129);
+        // Wind vane and open takeoff truss. No finished fleet.
+        timber(-61, -98, -25, -60);
+        timber(-23, -98, -23, -54);
+        path([-59, -108, 5, -108, 5, -98, -82, -98], wood);
+        for (let x = -52; x <= 2; x += 8) line([x, -108, x - 9, -98], oak, 2);
+        timber(-84, -98, 6, -98, 6);
+        for (let a = -79; a < 2; a += 13) timber(a, -101, a - 3, -108, 3);
+        timber(-58, -108, 5, -108, 3);
+        line([-65, -98, -65, -78, -59, -72, -54, -77], ink, 2);
+        oval(-65, -89, 4, 4, oak, ink);
+        rect(-29, -84, 100, 7, shade);
+        for (let j = -26; j <= 67; j += 13) rect(j, -90, 8, 8, stone);
+        const flight = (x, y, d, n) => {
+          path([x - 13, y, x + 13, y, x + 13 + d * n * 7, y - n * 4, x - 13 + d * n * 7, y - n * 4], shade);
+          for (let i = 0; i < n; i++) {
+            const u = x + i * d * 7,
+              v = y - i * 4;
+            line([u - 12, v, u + 12, v], light, 2.4);
+            line([u - 12, v + 1.5, u + 12, v + 1.5], ink, 0.85);
+          }
+        };
+        line([-86, -50, -21, -87], ink, 4);
+        line([-86, -50, -21, -87], light, 2);
+        flight(-68, -44, 1, 9);
+        rect(-86, -46, 40, 6, stone);
+        for (let x of [-85, -72, -59]) rect(x, -50, 8, 5, stone);
+        flight(-28, -19, -1, 7);
+        rock(-88, 8, 24, 31);
+        rock(80, 2, 46, 54);
+        // Portcullis raised so the steps are visible through it.
+        for (let d of [-1, 1]) {
+          const x = d * 32;
+          path([x - 9, 9, x - 7, -40, x, -67, x + 7, -40, x + 9, 9], roof);
+          line([x, -63, x, -38, x + 2, 7], tile, 2);
+          for (let y = -34; y < 6; y += 13) rect(x - 8, y, 16, 3, stone);
+        }
+        path([-30, -36, -18, -54, 0, -47, 18, -54, 30, -36, 24, -27, -24, -27], tile);
+        path([-20, -45, -6, -41, 0, -46, 6, -41, 20, -45, 7, -35, 0, -33, -7, -35], gold);
+        rect(-23, -27, 46, 35, '#211f26');
+        for (let k = 0; k < 7; k++) line([-8 - k * 2, -17 + 4 * k, 6 + k * 2, -17 + 4 * k], stone, 2.2);
+        for (let k = -18; k < 20; k += 9) path([k - 2, -27, k + 2, -27, k, -18], light);
+        stair(0, 7, 48, 3);
+        break;
+      }
+      case 'citadel': {
+        // Foreshortened academy court. Keep the middle open to the gateway.
+        apron(125, 12);
+        slab(-77, -93, 154, 55);
+        cap(-86, -94, 172, 23);
+        for (let x = -65; x < 70; x += 13) slit(x, -74, '#302b3e');
+        for (let d of [-1, 1]) {
+          const x = d * 76;
+          slab(x - 13, -110, 26, 61);
+          rect(x - 16, -113, 32, 7, shade);
+          path([x - 21, -113, x, -135, x + 21, -113], roof);
+          line([x - 22, -113, x + 22, -113], gold, 2);
+          line([x, -134, x + 8, -114], tile, 1.7);
+          slit(x, -93);
+        }
+        slab(-105, -54, 210, 58);
+        rect(-107, -56, 214, 5, shade);
+        for (let x = -104; x < 105; x += 14) rect(x, -63, 9, 8, light);
+        for (let d of [-1, 1]) {
+          const x = d * 97;
+          for (let t of [52, 71]) slit(d * t, -31, '#302b3e');
+          slab(x - 17, -73, 34, 83);
+          rect(x - 20, -76, 40, 7, light);
+          for (let t of [-10, 0, 10]) rect(x + t - 3, -67, 6, 13, '#282236');
+          path([x - 25, -76, x, -103, x + 25, -76], roof);
+          path([x - 25, -76, x, -103, x - 6, -76], tile);
+          line([x - 25, -76, x + 25, -76], gold, 2);
+          line([x - 16, -85, x + 16, -85], gold, 1);
+          slit(x, -28, '#332a3c');
+          rect(x - 20, 4, 40, 7, shade);
+        }
+        slab(-40, -77, 80, 89);
+        rect(-43, -80, 86, 7, light);
+        for (let x = -40; x < 41; x += 15) rect(x, -87, 10, 9, stone);
+        arch(0, 10, 23, 37, '#272234');
+        for (let i = -19; i < 21; i += 6) {
+          const y = -27 - Math.sqrt(22 * 22 - i * i);
+          rect(i, y, 2, -22 - y, stone);
+        }
+        rect(-23, -26, 46, 3, shade);
+        for (let x of [-32, 32]) banner(x, -62);
+        path([-11, -68, 11, -68, 9, -57, 0, -51, -9, -57], roof, gold);
+        path([-7, -65, -3, -61, 0, -66, 3, -61, 7, -65, 5, -58, -5, -58], gold, null);
+        for (let j = 0; j < 4; j++) line([-11 - j * 3, -2 + j * 4, 11 + j * 3, -2 + j * 4], shade, 2);
+        stair(0, 11, 50, 3);
+        break;
+      }
+      case 'supply-crown': {
+        oval(0, 7, 94, 14, '#18152088');
+        rock(-8, 1, 71, 82);
+        rock(-59, 6, 33, 48);
+        rock(54, 3, 38, 52);
+        rock(28, -38, 35, 36);
+        // Reinforced inner cut and volcanic side roost.
+        slab(-34, -45, 68, 53);
+        path([-24, 7, -24, -23, -12, -38, 12, -38, 24, -23, 24, 7], shade, gold, 2);
+        path([-20, 7, -20, -22, -10, -34, 10, -34, 20, -22, 20, 7], '#312738');
+        for (let d of [-1, 1]) {
+          line([d * 18, -19, d * 5, -12, d * 5, 7], tile, 3);
+          for (let j of [-18, -4]) rect(d * 13 - 6, j, 12, 4, '#886349');
+        }
+        line([0, -33, 0, 6], stone, 2);
+        oval(0, -11, 9, 9, gold, ink);
+        oval(0, -11, 6, 6, roof, ink);
+        rect(-1, -13, 2, 5, gold, null);
+        for (let x of [-31, 31]) {
+          rect(x - 4, -44, 8, 51, shade);
+          rect(x - 5, -24, 10, 4, gold);
+        }
+        rect(-37, -52, 74, 9, stone);
+        banner(0, -72);
+        arch(-59, 5, 14, 9, '#292331', shade);
+        oval(-59, 5, 17, 5, '#988356', ink);
+        for (let j = -10; j < 8; j += 5) line([-59 + j, 3, -54 + j, 7], gold, 1.5);
+        deck(38, 1, 39, 5);
+        crate(43, 0, 18);
+        crate(62, 0, 13);
+        rect(48, -14, 8, 8, '#973d35', gold);
+        timber(40, -36, 40, 2, 3);
+        timber(78, -36, 78, 2, 3);
+        cap(33, -34, 52, 9);
+        for (let x = 46; x < 78; x += 8) path([x, -32, x - 3, -26, x, -20, x + 3, -27], '#c9a57d');
+        stair(0, 7, 40, 3);
+        break;
+      }
+      case 'mine': {
+        rock(-12, 0, 92, 101);
+        rock(-83, 6, 35, 56);
+        rock(73, 4, 44, 69);
+        rock(-106, 8, 18, 25);
+        rock(109, 6, 22, 24);
+        original();
+        // Flush last ties and transfer pad, without covering the portal rails.
+        path([-35, 27, 35, 27, 42, 42, -42, 42], shade);
+        for (let y of [29, 34, 39]) line([-35, y, 35, y], wood, 3);
+        for (let d of [-1, 1]) line([d * 23, 27, d * 27, 41], '#adb0a2', 3);
+        oval(-78, 11, 6, 6, shade, ink);
+        oval(-51, 11, 6, 6, shade, ink);
+        path([-86, -9, -44, -9, -49, 7, -80, 7], wood);
+        for (let j = 0; j < 5; j++) rock(-80 + j * 7, -9, 5, 6 + (j % 2) * 4);
+        rect(-87, -10, 44, 4, stone);
+        break;
+      }
+      case 'side-frontier-shrine': {
+        original();
+        // A drilled squad keeps its equipment off the ritual stair.
+        timber(54, -21, 54, 12, 3);
+        timber(85, -21, 85, 12, 3);
+        timber(52, -19, 87, -19, 3);
+        for (let x of [59, 70, 81]) {
+          path([x - 6, -14, x + 6, -14, x + 5, 0, x, 6, x - 5, 0], roof, oak);
+          oval(x, -7, 2, 2, light, ink);
+        }
+        break;
+      }
+      case 'side-highlands-signal': {
+        original();
+        // Stacked beacon fuel beneath its own lean-to.
+        timber(51, -22, 51, 12, 3);
+        timber(78, -22, 78, 12, 3);
+        for (let j = 0; j < 3; j++)
+          for (let i = 0; i < 4 - j; i++) oval(53 + i * 8 + j * 4, 8 - j * 7, 4, 4, oak, ink);
+        path([44, -19, 44, -25, 85, -19, 85, -13], roof);
+        break;
+      }
+      case 'side-march-watchhouse': {
+        original();
+        for (let d of [-1, 1]) {
+          const x = d < 0 ? -45 : 20;
+          rect(x, 5, 25, 10, '#566e6299', null);
+          line([x, 6, x + 10, 4, x + 17, 6, x + 25, 5], '#b1b49a', 1.3);
+          for (let j = 0; j < 4; j++) line([d * 43, 16, d * (39 + j * 4), -j * 4], '#9a965e', 1.8);
+        }
+        break;
+      }
+      case 'side-vale-cellars': {
+        original();
+        c.translate(-16, 19);
+        oval(-47, 13, 14, 4, '#24241c4d');
+        path([-58, -2, -36, -2, -39, 11, -55, 11], wood);
+        for (let y of [0, 4, 8]) line([-55, y, -39, y], oak, 1.5);
+        for (let i = 0; i < 6; i++)
+          oval(-55 + i * 3, -2 - (i % 3) * 2, 3, 3, i % 2 ? '#c35532' : '#d89747', ink);
+        line([-57, -3, -53, -12, -44, -12, -37, -3], oak, 2);
+        break;
+      }
+      case 'side-crown-foundry': {
+        path([-39, 10, 39, 10, 56, 36, -56, 36], shade);
+        for (let x of [-28, 28]) line([x, 10, x * 1.32, 36], gold, 2);
+        for (let y of [19, 26, 33]) line([-32, y, 32, y], stone, 1);
+        original();
+        break;
+      }
+      case 'crypt':
+      case 'supply-vale':
+        // Approved silhouettes. Only the shared label clearance changes.
+        original();
+        break;
+      default:
+        c.restore();
+        return false;
+    }
+    c.restore();
+    return true;
+  }
+
+  function drawYardRoof(c,e,p,...args){
+    if(e.kind==="dungeon" && exteriorPortrait(c,e,p,args))return;
+    if(!/^decor-/.test(e.id))return draw(c,e,p,...args);
+    const guard=e.structure==='crown-ash-house';
+    if(!guard&&e.structure!=='crown-logistics-bay')return draw(c,e,p,...args);
+    const width=guard?52:47, eave=guard?-30:-27;
+    c.save();
+    c.beginPath();
+    c.rect(p.x-90,p.y+eave,180,140);
+    c.clip();
+    draw(c,e,p,...args);
+    c.restore();
+    c.save();
+    c.translate(p.x,p.y);
+    const top=eave-34;
+    function line(points,color,fill){
+      c.beginPath();
+      points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+      if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+      c.strokeStyle=color;c.lineWidth=1.3;c.stroke();
+    }
+    const ridge=width-32;
+    line([[-width,eave],[-ridge,top],[ridge,top],[width,eave]],'#292633','#52566a');
+    for(let j=0;j<5;j++){
+      const y=top+34*j/5, w=ridge+32*j/5;
+      line([[-w,y],[w,y]],'#878598');
+      for(let x=-48+j%2*6;x<w;x+=12)if(x>-w)line([[x,y+1],[x,y+6]],'#363748');
+    }
+    line([[-width,eave],[width,eave],[width,eave+4],[-width,eave+4]],'#302c39','#aa9879');
+    line([[-ridge,top],[ridge,top]],'#d2b47d');
+    if(guard){
+      line([[-9,eave-6],[9,eave-6],[8,eave+5],[0,eave+11],[-8,eave+5]],'#dbbe7a','#543459');
+      c.translate(0,eave+1); c.scale(.65,.65); drawDarkLordProfile(c);
+    }
+    c.restore();
+  }
+  let citadelPainter;
   root.PrototypeVisuals = {
+    caravanScenery, riderScenery,
     archiveArt,
     furnishProp,
     hasInteriorFloor,
     drawInteriorFloor,
-    draw,
+    draw:drawYardRoof,
     drawDarkLordProfile,
     frontierTreeShoots,
     frontierGroundRecoveryAt,
+    frontierGroundDetail,
+    frontierCarriageRoad,
     height,
     floor,
     dungeonFloorPath,
@@ -29653,7 +33382,9 @@ function havenBanks(ctx,screen,poly,line,visible){
     bridges,
     atmosphere,
     drawLightFixtures,
-    lightingFixtures,
+    atmosphereProp,
+    lightingFixtures, homeWindow, lightGain, greenwoodInteriorGlows,
+    atmosphereScenery,
     atmosphereMotes,
     greenwoodGlows,
     outdoorGlows,

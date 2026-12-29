@@ -26,12 +26,12 @@ for (const rank of [3, 4, 6]) {
   const { g, u, e } = scenario('soldier', rank);
   assert(g.companionUseFirstSkill(u, e));
   assert.equal(g.activeWard(u)?.reduction || 0, rank >= 4 ? 0.2 : 0);
-  assert.equal(u.skill1Cd, 8);
+  assert.equal(u.skill1Cd, 7);
   if (rank >= 4) {
     assert.equal(g.activeWard(u).until, g.s.time + 2);
     const hp = u.hp;
     g.hitParty(u, 20, 0, null, true);
-    assert.equal(hp - u.hp, 16);
+    assert.equal(hp - u.hpTarget, 16);
   }
 }
 {
@@ -51,7 +51,7 @@ for (const rank of [3, 4]) {
   if (rank >= 4) {
     assert.equal(arrows[0].slow, 1);
     assert(arrows.slice(1).every((p) => !p.slow));
-    assert.equal(u.skill1Cd, 8);
+    assert.equal(u.skill1Cd, 7);
   }
   assert(
     Math.hypot(u.x - before.x, u.y - before.y) > 0,
@@ -67,9 +67,9 @@ console.log(
   assert(g.companionCoveringShot(u, e));
   const hp = e.hp;
   g.updateProjectiles(0.18);
-  assert(e.hp < hp);
-  assert.equal(e.slow, 1 + C.rules.cooldownBalance.slowDurationBonusSeconds, 'first arrow applies real Slow');
-  assert(!g.companionCoveringShot(u, e), 'normal eight-second recovery prevents reuse');
+  assert(e.hpTarget < hp);
+  assert.equal(e.slow, C.rules.companionSkills.veteran.coveringSlow, 'first arrow applies real Slow');
+  assert(!g.companionCoveringShot(u, e), 'normal seven-second recovery prevents reuse');
 }
 {
   const { g, u, e } = scenario('archer', 4, 90);
@@ -133,7 +133,7 @@ for (const reason of [
   g.s.time += 2.01;
   const hp = u.hp;
   g.hitParty(u, 20, 0, null, true);
-  assert.equal(hp - u.hp, 20, 'ward expires after two seconds');
+  assert.equal(hp - u.hpTarget, 20, 'ward expires after two seconds');
 }
 {
   const { g, u } = scenario('archer', 4, 90);
@@ -149,3 +149,63 @@ for (const reason of [
 console.log(
   'PASS Expedition IV real hit/miss Slow, retreat AI, gates, ward expiry and existing roster',
 );
+
+// Early field AI. A ready clock survives a missing target and a blocked path.
+for (const [role, distance] of [['soldier', 55], ['archer', 220], ['archer', 310]]) {
+  const { g, u, e } = scenario(role, 1, distance);
+  assert(!g.companionTrySkill(u, null));
+  assert(!g.companionTrySkill(u, { ...e, hpTarget: 0 }));
+  assert(!g.companionTrySkill(u, { ...e, x: u.x + 350 }));
+  g.zone().props.push({ id: 'wall', x: u.x + distance / 2, y: u.y, r: 18 });
+  assert(!g.companionTrySkill(u, e));
+  assert.equal(u.skill1Cd, 0);
+  assert.equal(u.skillGlobalCd, 0);
+  g.zone().props.pop();
+  const start = { x: u.x, y: u.y };
+  g.updateParty(0.02);
+  assert.equal(u.skill1Cd, 7, role + ' at ' + distance);
+  assert.equal(u.skillGlobalCd, 1.5);
+  if (role === 'archer') {
+    assert(Math.hypot(u.x - start.x, u.y - start.y) > 0, 'shot preserves movement');
+    assert.equal(g.s.projectiles.filter(p => p.companionSkill === 'triple-shot').length, 3);
+    for (let i = 0; i < 60; i++) g.updateProjectiles(0.01);
+    const hit = g.enemyDamageAfterArmor(e, g.companionAttackDamage(u));
+    assert(Math.abs(e.maxHp - e.hpTarget - 3 * hit) < 1e-7);
+  } else assert(e.hpTarget < e.hp);
+}
+{
+  const { g, u } = scenario('soldier', 1, 420);
+  u.hp = u.maxHp / 2;
+  g.updateParty(0.01);
+  assert.equal(u.survivalCd, 12);
+  assert.equal(u.immune, 2.5);
+  assert.equal(u.skill1Cd, 0);
+  u.skill1Cd = 8;
+  u.survivalCd = 14;
+  const saved = C.restore(g.snapshot()).s.party.find(x => x.id === u.id);
+  assert.equal(saved.skill1Cd, 8);
+  assert.equal(saved.survivalCd, 14);
+}
+for (const role of ['soldier', 'archer']) {
+  for (const order of ['guard', 'focus', 'recall']) {
+    const { g, u, e } = scenario(role, 1, role === 'soldier' ? 140 : 340);
+    g.hero.x = u.x + (role === 'soldier' ? 125 : 180);
+    const other = g.makeEnemy(
+      { species: 'goblin', name: 'Second', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
+      { x: u.x + (role === 'soldier' ? 55 : 0), y: u.y + (role === 'archer' ? 210 : 0) },
+    );
+    g.zone().enemies.push(other);
+    g.engage(other);
+    g.s.squadEngagement = 'field';
+    g.s.squadDoctrine = order === 'focus' ? 'focus' : 'guard';
+    g.s.heroTarget = e.id;
+    g.s.recallActive = order === 'recall';
+    g.updateParty(0.02);
+    assert.equal(u.skill1Cd, order === 'guard' ? 7 : 0, role + ' ' + order);
+    if (order === 'guard') {
+      assert.equal(g._tacticalPartyTargets.get(u.id), e.id);
+      assert(g.effects.some(x => x.type === 'companionSkill' && x.targetId === other.id));
+    }
+  }
+}
+console.log('PASS field targeting, recovery, movement, Guard and legacy timers');

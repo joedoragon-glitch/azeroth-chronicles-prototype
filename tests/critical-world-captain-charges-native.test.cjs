@@ -12,13 +12,13 @@ function arena(profile,index,withCompanion=false){
  const g=new C('normal','paladin',()=>.99);completeFieldOpening(g);
  const z=g.zone();for(const key of ['props','buildings','npcs','enemies'])z[key]=[];
  g.s.time=30;g.s.mercyTime=0;g.s.party=[];
- Object.assign(g.hero,{x:1470,y:1700,hp:10000,maxHp:10000,immune:0});
+ Object.assign(g.hero,{x:570,y:1200,hp:10000,maxHp:10000,immune:0});
  if(withCompanion){
    const u=g.unit('soldier',1450,1700);u.hp=u.maxHp=10000;u.immune=0;g.s.party=[u];
  }
  const e=g.makeEnemy(
   {species:'orc',name:'Native charge '+profile,level:4,hp:10000,damage:300,gold:0,xp:0},
-  {x:1400,y:1700});
+  {x:500,y:1200});
  Object.assign(e,{aggro:true,captain:true,roomCaptain:true,captainProfile:profile,
  specialCd:0,lastCaptainAttack:-1});
  z.enemies=[e];g.zone=()=>z;
@@ -63,7 +63,7 @@ for(const [profile,index] of plans){
   t.session.setCriticalLevel('world',3);
   motion(a.g,a.e);motion(b.g,b.e);
   assert.equal(t.count(),1,'motion ticks and each victim never reroll');
-  const baseline=10000-a.g.hero.hp,critical=10000-b.g.hero.hp;
+  const baseline=10000-a.g.targetHp(a.g.hero),critical=10000-b.g.targetHp(b.g.hero);
   assert(baseline>0,'real native charge crosses hero '+profile);
   assert(critical>baseline,'existing lawful hit strengthened at level '+level);
   near(a.e.x,b.e.x,'unchanged physical destination x');
@@ -71,13 +71,13 @@ for(const [profile,index] of plans){
   assert.equal(a.g.s.projectiles.length,b.g.s.projectiles.length,'no invented missile');
   assert.equal(a.g.s.hazards.length,b.g.s.hazards.length,'no invented floor hazard');
   assert.equal(a.e.cd,b.e.cd,'native recovery unchanged');
-  assert.equal(a.g.s.party[0].hp<10000,b.g.s.party[0].hp<10000,'same original second victim');
+  assert.equal(a.g.targetHp(a.g.s.party[0])<10000,b.g.targetHp(b.g.s.party[0])<10000,'same original second victim');
  }
  const a=arena(profile,index),b=arena(profile,index),t=attach(b.g,2,.99);
  a.g.resolveAttack(a.e);b.g.resolveAttack(b.e);
  motion(a.g,a.e);motion(b.g,b.e);
  assert.equal(t.count(),1,'noncritical decision remains one sample');
- near(a.g.hero.hp,b.g.hero.hp,'failed critical preserves original damage');
+ near(a.g.targetHp(a.g.hero),b.g.targetHp(b.g.hero),'failed critical preserves original damage');
 }
 {
  const a=arena('supply-vale',0),t=attach(a.g,1);
@@ -86,18 +86,18 @@ for(const [profile,index] of plans){
 }
 {
  const a=arena('supply-march',0),t=attach(a.g,3);
- a.g.hero.immune=3;const hp=a.g.hero.hp;
+ a.g.hero.immune=3;const hp=a.g.targetHp(a.g.hero);
  a.g.resolveAttack(a.e);motion(a.g,a.e);
  assert.equal(t.count(),1,'immune target does not change action release');
- assert.equal(a.g.hero.hp,hp,'immunity remains absolute');
+ assert.equal(a.g.targetHp(a.g.hero),hp,'immunity remains absolute');
 }
 {
  const a=arena('supply-march',0),t=attach(a.g,1);
  a.g.resolveAttack(a.e);
- const start=a.g.hero.hp;
+ const start=a.g.targetHp(a.g.hero);
  a.g.move=()=>false;
  motion(a.g,a.e);
  assert.equal(t.count(),1,'blocked movement rolls at original committed release');
- assert.equal(a.g.hero.hp,start,'blocked movement never causes warning-free hit');
+ assert.equal(a.g.targetHp(a.g.hero),start,'blocked movement never causes warning-free hit');
 }
 console.log('PASS World 4 captain physical charges: three tiers each, real selector/flight/contact, immutable receipt, two victims, cancel, immunity and no-crit parity');

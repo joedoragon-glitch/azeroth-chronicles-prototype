@@ -1,11 +1,11 @@
 # v0.9.2 Projectile-flight reconciliation — issue #892
 
-Status: isolated engineering candidate; **not a published or player-accepted balancing release**. Owner-approved principle: physical projectile **weapon/ability identity** sets its authored baseline; global controls begin at a neutral 1.0 and never substitute for bad individual velocities.
+The #899 implementation shipped through #908 in dev.291. [#914](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) subsequently revised impact handling. #985 recovered the removal of the enemy ranged-basic aiming delay. These movement and contact changes are distinct from player acceptance. Owner-approved principle: physical projectile **weapon/ability identity** sets its authored baseline; global controls begin at a neutral 1.0 and never substitute for bad individual velocities.
 
 ## Historical cause and reconciled choices
 
 - [v0.7.6 PR #9](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/9) made enemy bolts and boss volleys 15% faster, scaling lifetime down without increasing range. It was a presentation/feel improvement, not weapon-specific ballistic design.
-- [v0.8.14 main commit ae4dbae](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/ae4dbae58744) made ordinary hostile bolts 1.7× faster, also reduced aim from 0.55 to 0.35 s and cooldown from 1.8 to 1.15 s. The December 21 owner decision moves the 0.35 s into recovery for a 1.50 s base interval. New hostile ranged basics launch immediately toward the current target position. No prediction, homing or new aimed skill. The 1.7× factor did not represent weapon identity.
+- [v0.8.14 main commit ae4dbae](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/ae4dbae58744) made ordinary hostile bolts 1.7× faster, also reduced aim from 0.55 to 0.35 s and cooldown from 1.8 to 1.15 s. On December 21 the 0.35 s moved into recovery for a 1.50 s interval. On December 29 #1085 removed it, leaving a 1.15 s base interval. New hostile ranged basics launch immediately toward the current target position. No prediction, homing or new aimed skill. The 1.7× factor did not represent weapon identity.
 - [PR #733](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/733) later doubled Goblin Slinger stones without extending reach and aligned Charmed native ranged flight. Effective Goblin stone **816 world units/s** remains the new authored starting point, not a stacked special speed multiplier.
 - Fortified fire retains its contextual 1.3× and actual aim footprint. This is not a general tuning control.
 - [PR #479](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/479) Mage normal Skill 1 guided beam 492.8 and bounded travel remain approved and unchanged.

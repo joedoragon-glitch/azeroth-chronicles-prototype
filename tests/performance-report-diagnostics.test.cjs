@@ -157,15 +157,15 @@ const { shell } = require('./helpers/production-shell.cjs');
       'ordinary playtest export works without optional capture');
 
     // A full document restart must retain a prior-clock segment and re-arm
-    // the opted-in capture. This is separate from v4 campaign serialization.
+    // the opted-in capture. This is separate from v5 campaign serialization.
     click(label('Start renderer profiling', 'Iniciar registro del renderizador'));
     for (let i = 0; i < 5 && !elements.get('modal').hidden; i++)
       elements.get('close-button').click();
     app.frame(1800);
     for (const fn of app.events.pagehide || []) fn();
-    const savedBeforeRestart = app.storage.get('azeroth-v4-normal');
+    const savedBeforeRestart = app.storage.get('azeroth-v5-normal');
     const reopened = shell(language, 'paladin', { storage: app.storage, stayOnTitle: true });
-    assert.equal(app.storage.get('azeroth-v4-normal'), savedBeforeRestart,
+    assert.equal(app.storage.get('azeroth-v5-normal'), savedBeforeRestart,
       'diagnostic restoration does not write or migrate campaign saves');
     let restoredExport = null;
     reopened.scope.URL.createObjectURL = (blob) => {

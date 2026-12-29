@@ -9,7 +9,7 @@ function harness({ developerFlag = false, developerSave = false } = {}) {
   const storage = new Map();
   if (developerSave) {
     const game = new Campaign('developer', 'paladin', () => 0.5);
-    storage.set('azeroth-v4-developer', JSON.stringify(game.snapshot()));
+    storage.set('azeroth-v5-developer', JSON.stringify(game.snapshot()));
   }
   const location = {
     // Local in-memory shell has no Web Locks API. HTTP localhost exercises

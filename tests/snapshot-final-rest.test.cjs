@@ -4,6 +4,10 @@ const C = require('../src/prototype/engine.js');
 
 function peace(mode, heroClass, zone) {
   const c = new C(mode, heroClass, () => 0.9);
+  // Admit Thornfang before constructing the late campaign, as in ending-matrix.
+  require('./helpers/field-opening.cjs').completeFieldOpening(c);
+  c.xp(c.xpRequired());
+  assert(!c.zone().thornArrival);
   c.s.normal.darklord = c.s.true.darklord = true;
   for (const id of C.dungeonIds) c.s.normal[id] = c.s.true[id] = true;
   c.s.throneClaimed = true;
@@ -51,4 +55,4 @@ for (const mode of ['normal', 'nightmare']) {
   assert.equal(b.completeFinalRest('barracks', site), false, 'only one final Rest event');
   assert(C.restore(b.snapshot()).s.finalRestCompleted);
 }
-console.log('PASS final Rest for six class/mode refuges, spent fountains, completed Barracks and legacy saves');
+console.log('PASS final Rest for all class/mode refuges, spent fountains, completed Barracks and legacy saves');

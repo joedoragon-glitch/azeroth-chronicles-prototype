@@ -12,18 +12,22 @@ for(const [i,r]of C.data.regions.entries())test(r.id+' keeps one field-boss comp
  assert(z.nodes.length===4&&z.nodes.every(n=>n.tribute&&!n.mini),'tribute is outdoor labor, not mini-dungeon loot');
  const walls=z.props.filter(p=>p.mini===m.id);assert(walls.length>=3,r.id+' field compound has cover');
  const wall=walls[0];assert(c.blocked(wall.x,wall.y));assert(!c.line({x:wall.x-60,y:wall.y},{x:wall.x+60,y:wall.y}));
- const guards=z.enemies.filter(e=>e.mini===m.id);assert(guards.length>=3,r.id+' field compound has guardians');
+ const guards=z.enemies.filter(e=>e.mini===m.id);assert.equal(guards.length,[4,2,6,8,6][i],r.id+' guardians still assigned to the compound');
  guards.forEach(e=>{assert(e.guard);assert.equal(e.gold,Math.max(1,Math.floor((r.gold_range[0]+r.gold_range[1])/2*.35)));assert.equal(e.xp,r.guard_xp);assert(c.route(c.hero,e.home).length,r.id+' guardian route '+e.id);});
  const marker=z.npcs.find(n=>n.mini===m.id&&n.kind==='mini');assert(marker&&c.route(c.hero,marker).length);assert(c.miniStatus(m.id).includes('guardians'));
  const strongholds=(C.rules.creatureStrongholds||[]).filter(s=>s.region===r.id);assert(strongholds.length>=1,r.id+' has ordinary-monster territorial strongholds');
 });
 
 test('Outside Greenwood, field compound guardians and the captive remain part of the regional specialist quest',()=>{
- for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
+ for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;
+ const detached=z.enemies.filter(e=>e.guard&&!e.mini&&e.pack);
+ assert(detached.length && detached.every(e=>e.hp>0));
+ for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);
+ assert(m.cleared && detached.every(e=>e.hp>0),'exterior duty does not block the compound');assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Pending field-compound ringleaders prevent clear and retain mini identity with reduced rewards',()=>{
- const c=new C('normal','paladin',()=>.2),z=c.zone(),m=z.minis[0],guards=z.enemies.filter(e=>e.mini===m.id),counts=new Map();for(const e of guards)counts.set(e.species,(counts.get(e.species)||0)+1);const species=[...counts].find(([,n])=>n>=2)?.[0],pair=guards.filter(e=>e.species===species).slice(0,2);assert.equal(pair.length,2);
+ const c=new C('normal','paladin',()=>.2);c.xp(c.xpRequired());const z=c.zone(),m=z.minis[0],guards=z.enemies.filter(e=>e.mini===m.id),counts=new Map();for(const e of guards)counts.set(e.species,(counts.get(e.species)||0)+1);const species=[...counts].find(([,n])=>n>=2)?.[0],pair=guards.filter(e=>e.species===species).slice(0,2);assert.equal(pair.length,2);
  pair.forEach(e=>kill(c,e,true));assert(Object.values(c.s.pending).some(p=>p.base.mini===m.id));for(const e of guards.filter(e=>e.hp>0))kill(c,e,false);c.checkMinis();assert(!m.cleared,'pending guardian ringleader keeps compound contested');
  c.updateElites(3);const elites=z.enemies.filter(e=>e.form==='ringleader'&&e.mini===m.id);assert(elites.length>=1);elites.forEach(e=>{assert(e.guard);assert(e.gold<=Math.floor((4+8)/2*.35)*1.5+1e-9);assert(e.xp<=4*1.5+1e-9);kill(c,e,false);});c.updateElites(.1);c.checkMinis();assert(m.cleared);
 });
@@ -41,11 +45,11 @@ test('Old saves with a retired resource mini normalize to one field compound wit
 
 test('Outdoor mini traps belong only to the field compound and stop after it is cleared',()=>{
  const map={vale:'crypt',march:'archive',highlands:'mine',frontier:'abyss',crown:'citadel'};
- for(const region of Object.keys(map).filter(r=>r!=='vale')){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps().filter(t=>t.miniId===m.id);assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.hero.hp<hp,region+' trap damages');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
+ for(const region of Object.keys(map).filter(r=>r!=='vale')){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps().filter(t=>t.miniId===m.id);assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.targetHp(c.hero)<hp,region+' trap queues damage');c.rollHp(c.hero,.1);assert(c.hero.hp<hp,region+' trap drains HP');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Side interiors replace failed resource-mini locations without becoming boss or gathering dungeons',()=>{
- const expected={vale:'Old Orchard Cellars',march:'Drowned Watchhouse',highlands:'Old Signal Keep',frontier:'Ruined Shrine',crown:'Ruined Foundry'};
+ const expected={vale:'Old Orchard Cellars',march:'Drowned Watchhouse',highlands:'Old Signal Keep',frontier:'Ruined Shrine',crown:'The Crown Foundry'};
  for(const [region,name]of Object.entries(expected)){const c=fresh();c.enter(region);const cfg=C.rules.sideDungeons.find(s=>s.region===region),entrance=c.zone().npcs.find(n=>n.family===cfg.id);assert(cfg&&entrance&&entrance.name===name);Object.assign(c.hero,entrance);assert(c.interact(entrance));assert.equal(c.zoneId,cfg.id);assert.equal(c.zone().nodes.length,0);assert(!c.zone().enemies.some(e=>e.type==='boss'));assert(!c.zone().npcs.some(n=>n.kind==='cage'));assert(c.zone().enemies.every(e=>e.species===cfg.species));assert(c.traps().length>=3);}
 });
 
@@ -56,3 +60,4 @@ test('Peace leaves tribute recoverable without paying an unearned field-compound
 test('Malformed field-compound saves are rejected',()=>{for(const mutate of [s=>s.zones.vale.minis[0].id='bad',s=>s.zones.vale.minis[0].cleared='yes',s=>s.zones.vale.minis[0].trapPosts=[{x:NaN,y:1,kind:'spikes',index:100}]]){const s=fresh().snapshot();mutate(s);assert.throws(()=>C.restore(s));}});
 
 console.log(passed+' field-compound, stronghold and side-interior scenarios passed.');
+

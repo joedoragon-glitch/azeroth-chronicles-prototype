@@ -123,7 +123,7 @@
         'Automatic bow combo / Silver Thread / hunting hawk',
         'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.',
         'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.',
-        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.',
+        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue.',
       ],
       [
         'Shadow Pin',
@@ -389,7 +389,7 @@
         chargeCfg = game.rogueSkill1Config(true, rank);
       auto = {
         title: 'Automatic basics',
-        effect: 'Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
+        effect: 'Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');
@@ -444,8 +444,10 @@
       if (cls === 'ranger') {
         add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
         const thread = game.silverThreadSpec(rank);
-        add(tap, 'oneTired', 'Binding with one Tired stack', game.silverThreadSpec(rank, 1).seconds, 's');
-        add(tap, 'twoTired', 'Binding with two Tired stacks', game.silverThreadSpec(rank, 2).seconds, 's');
+        if (R.heroTactics.ranger.thread.tiredEnabled) {
+          add(tap, 'oneTired', 'Binding with one Tired stack', game.silverThreadSpec(rank, 1).seconds, 's');
+          add(tap, 'twoTired', 'Binding with two Tired stacks', game.silverThreadSpec(rank, 2).seconds, 's');
+        }
         add(tap, 'damage', 'Arrow impact', base);
         add(tap, 'snapDamage', 'Damage per snapped thread', base * 2);
         add(tap, 'bindings', 'Maximum bound enemies', thread.count);
@@ -737,6 +739,10 @@
           if (cfg.fracture) fracture(f, cfg, true);
         }
       }
+    }
+    for (const form of [tap, charge]) {
+      if (form.metrics.some(m => m.key === 'push') || (cls === 'mage' && slot === 5 && form === tap))
+        add(form, 'terrainImpact', 'Terrain impact (% of basic attack per 50 units blocked)', 100, '%');
     }
     return { ...c, rank, auto, tap, charge };
   }

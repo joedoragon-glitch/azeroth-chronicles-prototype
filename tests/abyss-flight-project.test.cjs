@@ -42,7 +42,7 @@ console.log('PASS Existing Bastion and Frontier saves gain flight-project dressi
 const fresh = new Campaign();
 fresh.enter('abyss');
 const lore = Campaign.rules.dungeonLore.abyss;
-assert(lore.includes('personal flying mount') && lore.includes('future air force'));
+assert(lore.includes('purple personal mount') && lore.includes('planned royal air force'));
 assert.equal(fresh.messages.filter((m) => m === lore).length, 1);
 fresh.enter('frontier');
 fresh.enter('abyss');

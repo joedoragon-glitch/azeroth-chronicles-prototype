@@ -145,7 +145,7 @@
                 ? 'ambience'
                 : 'effects');
           return !!this.createRecording(binding.asset, item, assets, {
-            gain: binding.gain ?? 0.35,
+            gain: (binding.gain ?? 0.35) * (bus === 'effects' ? this.eventLevel ?? 1 : 1),
             pan: binding.pan ?? 0,
             priority: Math.max(
               this.sourcePriority ?? (bus === 'interface' ? 3 : 1),
@@ -290,7 +290,7 @@
           )
             this.recordedScore = null;
         };
-        this.voices.add(voice);
+        this.trackVoice(voice, at, source.loop ? undefined : at + item.buffer.duration);
         try {
           source.start(at, voice.offset);
         } catch (error) {
@@ -504,7 +504,8 @@
             ? {
                 id: this.recordedScore.id,
                 at: this.recordedScore.at,
-                stems: this.recordedScore.voices.map((v) => v.id),
+                stems: this.recordedScore.voices.filter(v => this.voices.has(v)).map(v => v.id),
+                expectedStems: this.recordedScore.voices.map(v => v.id),
                 bpm: this.recordedScore.bpm,
               }
             : null,

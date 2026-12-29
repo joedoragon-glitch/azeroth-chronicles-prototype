@@ -88,7 +88,7 @@ const localitySites = [
   {region:'crown',sites:[
     ['labor-quarter',720,900,345,'Crownwatch inhabited worker district'],
     ['thermal-services',2030,2640,480,'Authored recovery-heat / industrial services'],
-    ['ruined-foundry',1850,2700,345,'Ruined Foundry industrial hazard area'],
+    ['ruined-foundry',1850,2700,345,'The Crown Foundry industrial hazard area'],
   ]},
 ];
 for (const item of localitySites) {

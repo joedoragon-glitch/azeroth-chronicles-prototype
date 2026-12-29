@@ -46,7 +46,7 @@ function scene(attrs = {}, clock = 100, gap = 50) {
 function observe(attrs, options = {}) {
   const dt = options.dt || 0.05, duration = options.duration || 4.2;
   const { g, e } = scene(attrs, options.clock ?? 100, options.gap ?? 50);
-  if (options.specialsDisabled) e.specialCd = 999;
+  if (options.specialsDisabled) e[g.enemyBasicClock(e) === 'basicCd' ? 'cd' : 'specialCd'] = 999;
   if (options.slow) assert(g.applySlow(e, options.slow));
   if (options.dizzy) assert(g.applyDizzy(e, options.dizzy));
   const starts = [], warnings = [], oldBasic = g.enemyStartBasic,
@@ -56,7 +56,7 @@ function observe(attrs, options = {}) {
     const result = oldBasic.call(this, actor, target, ranged);
     if (actor === e) starts.push({
       time: g.s.time, ranged: !!ranged, hit: g.targetHp(g.hero) < before,
-      cooldown: actor.cd, damage: before - g.targetHp(g.hero),
+      cooldown: actor[g.enemyBasicClock(actor)], damage: before - g.targetHp(g.hero),
     });
     return result;
   };
@@ -127,12 +127,12 @@ for (const [attrs, base] of [
   const { g, e } = scene({ ranged: true, shotRange: 280 });
   g.enemyStartBasic(e, g.hero, true);
   assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id));
-  close(e.cd, 1.5, 'full recovery follows immediate fire');
+  close(e.cd, 1.15, 'only the base cooldown follows immediate fire');
 }
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });
   g.enemyStartBasic(e, g.hero, false);
-  close(e.cd, 0.75, 'boss uses shared melee timing');
+  close(e.basicCd, 0.75, 'boss uses shared melee timing');
 }
 {
   const { g } = scene();
@@ -143,8 +143,7 @@ for (const [attrs, base] of [
   close(g.basicSkillCooldown(), 0.68, 'hero earned CDR remains a separate path');
 }
 
-// Unforced observations: do not preseed boss.basicDue or remove its skills.
-// Skill priority and telegraphs decide when a legitimate basic can occur.
+// Unforced observations with the full special rotation available.
 for (const [name, attrs] of [
   ['captain', { captain: true, captainProfile: 'frontier-overseer' }],
   ['Crypt boss', { type: 'boss', family: 'crypt' }],
@@ -157,7 +156,6 @@ for (const [name, attrs] of [
   console.log('MELEE_895_UNFORCED ' + JSON.stringify({
     actor: name, specialStarts: warnings.length,
     basicStarts: starts.length, firstBasicAt: starts[0].time,
-    finalBasicDue: !!e.basicDue,
   }));
 }
 // Full authored boss-roster basic contact census. This verifies actual boss
@@ -180,7 +178,7 @@ for (const [name, attrs] of [
       g.enemyStartBasic(boss, g.hero, false);
       assert(g.targetHp(g.hero) < before,
         def.id + '/' + form + ': actual boss basic causes melee HP loss');
-      close(boss.cd, R.bossCadence.basicCooldown,
+      close(boss.basicCd, R.bossCadence.basicCooldown,
         def.id + '/' + form + ': boss basic clock');
       contactCases++;
     }
@@ -189,3 +187,164 @@ for (const [name, attrs] of [
 }
 
 console.log('PASS #895 native ordinary/elite/captain melee timing, night/Slow/Dizzy, Charmed isolation, hero independence and unforced basic fallback');
+
+// Start a real warning, then change the hero's position. Basics use present
+// reach while the original geometry, timing and special recovery stay intact.
+for (const [kind, attrs] of [
+  ['boss',{type:'boss',family:'crypt'}],
+  ['field captain',{captain:true,fieldCaptain:true,captainProfile:'vale-mason'}],
+  ['room captain',{roomCaptain:true,captainProfile:'supply-vale',ranged:true}],
+]) {
+  const {g,e} = scene(attrs);
+  const tick = () => { g.s.time+=.05; g.updateEnemies(.05); };
+  e.basicCd = .09;
+  e.cd = .6;
+  e.specialCd = 0;
+  if (kind==='boss') {
+    e.attackIndex = 3;
+    assert(g.startAttack(e,g.hero,0));
+  } else assert(g.startCaptainAttack(e,g.hero));
+  const warning=e.telegraph, home=[e.x,e.y], queue=e.sequence;
+  const marks=JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]);
+  const hp=g.targetHp(g.hero), oldSpecial=e.specialCd;
+  const shots=()=>g.s.projectiles.filter(p=>p.basicAttack && p.sourceId===e.id).length;
+  tick();
+  assert.equal(g.targetHp(g.hero),hp);
+  assert.equal(shots(),0);
+  g.hero.y+=12;
+  tick();
+  if (attrs.ranged) assert.equal(shots(),1);
+  else assert(g.targetHp(g.hero)<hp,kind+' hits during preparation');
+  assert.equal(e.telegraph,warning);
+  assert.equal(e.sequence,queue);
+  assert.deepEqual([e.x,e.y],home);
+  assert.equal(JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]),marks);
+  close(warning.timer,warning.total-.1,kind+' warning advances');
+  close(e.cd,.5,'basic does not own the action clock during a warning');
+  if (kind!=='boss') close(e.specialCd,oldSpecial,'captain interval stays retired');
+  const after=g.targetHp(g.hero);
+  tick();
+  assert.equal(g.targetHp(g.hero),after);
+  assert.equal(shots(),attrs.ranged ? 1 : 0);
+  if (kind==='boss') {
+    while(e.telegraph===warning && g.s.time<32) tick();
+    assert.notEqual(e.telegraph,warning);
+    assert(e.basicCd > 0,'special release preserves unfinished basic recovery');
+    close(e.cd,warning.recovery*R.bossCadence.specialRecoveryMultiplier,'special recovery');
+  } else {
+    assert(g.interruptEnemyAction(e,warning));
+    assert(e.basicCd > 0,'interruption cannot give a free second basic');
+  }
+  console.log('PASS concurrent basic and locked warning',kind);
+}
+{
+  const {g,e} = scene({captain:true,captainProfile:'vale-mason'},100,200);
+  e.cd=0;
+  assert(g.startCaptainAttack(e,g.hero));
+  const hp=g.targetHp(g.hero);
+  g.updateEnemies(.05);
+  assert.equal(g.targetHp(g.hero),hp,'out of reach');
+  g.hero.x=e.x+40;
+  g.line=()=>false;
+  g.updateEnemies(.05);
+  assert.equal(g.targetHp(g.hero),hp,'no melee through cover');
+  g.line=()=>true;
+  g.updateEnemies(.05);
+  assert(g.targetHp(g.hero)<hp,'can punish closing during the same preparation');
+}
+{
+  const {g,e} = scene({form:'ringleader'});
+  e.cd=0;
+  e.telegraph={kind:'circle',total:1,timer:1,x:e.x,y:e.y,radius:50};
+  const hp=g.targetHp(g.hero);
+  g.updateEnemies(.05);
+  assert(g.targetHp(g.hero)<hp,'Ringleader attacks during preparation');
+  close(e.telegraph.timer,.95,'basic preserves preparation');
+}
+
+// Both clocks may mature on the same tick, including the fourth special.
+{
+  const {g,e} = scene({type:'boss',family:'crypt'});
+  e.attackIndex=3;
+  assert(g.startAttack(e,g.hero,0));
+  e.telegraph.timer=.04;
+  e.basicCd=.04;
+  const events=[];
+  for (const method of ['enemyStartBasic','resolveAttack']) {
+    const original=g[method];
+    g[method]=function(actor,...args) {
+      if (actor===e) events.push(method);
+      return original.call(this,actor,...args);
+    };
+  }
+  g.updateEnemies(.05);
+  assert.deepEqual(events,['enemyStartBasic','resolveAttack']);
+  close(e.basicCd,.75,'normal basic interval');
+  assert(e.cd>0 && e.cd<e.basicCd);
+  e.basicCd=.04;
+  e.cd=.5;
+  g.hero.x=e.x+50; g.hero.y=e.y; // Restore melee reach after the special displaces its victim.
+  g.updateEnemies(.05);
+  assert.equal(events.filter(x=>x==='enemyStartBasic').length,2);
+  close(e.cd,.45,'basic leaves special recovery intact');
+  e.cd=0;
+  g.updateEnemies(.05);
+  assert(e.telegraph && e.basicCd>0,'next special can start during basic recovery');
+}
+// #1085 + #1082: the same update may release two basics, but only
+// the captain owns a separate post-special recovery clock.
+for (const mode of ['release', 'charge', 'interrupt']) {
+  const { g, e } = scene({ captain: true, roomCaptain: true, captainProfile: 'supply-vale' });
+  const guard = g.makeEnemy({
+    species: 'goblin', name: 'Guard', level: 5, hp: 20000, damage: 5, gold: 0, xp: 0,
+  }, { x: e.x, y: e.y + 30 });
+  Object.assign(guard, { guard: true, aggro: true, cd: 0 });
+  g.zone().enemies.push(guard);
+  Object.assign(e, { cd: 0, basicCd: 0, specialCd: 0 });
+  g.random = () => mode === 'charge' ? 0 : 0.3;
+  assert(g.startCaptainAttack(e, g.hero));
+  assert(g.tacticalRogueMove(guard, g.hero, true));
+  const cast = e.telegraph;
+  assert.equal(!!cast.charge, mode === 'charge');
+  const tick = () => { g.s.time += .05; g.updateEnemies(.05); };
+  tick();
+  assert(e.basicCd > 0 && guard.cd > 0);
+  const first = [e.basicCd, guard.cd];
+  if (mode === 'interrupt') {
+    assert(g.interruptEnemyAction(e, cast, null, .5));
+    assert(g.interruptEnemyAction(guard, guard.telegraph, null, 1.1));
+    close(e.cd, .5, 'captain special retry');
+    close(e.basicCd, first[0], 'captain basic preserved');
+    close(guard.cd, first[1], 'guardian basic preserved');
+  } else {
+    let motion = false;
+    while ((e.telegraph || e.motion) && g.s.time < 35) {
+      const before = guard.cd;
+      const preparing = !!guard.telegraph;
+      tick();
+      motion ||= !!e.motion;
+      if (preparing && !guard.telegraph)
+        close(guard.cd, before <= .05 ? first[1] : before - .05, 'no post-warning basic reset');
+      if (e.motion) close(e.cd, 0, 'no premature recovery during a charge');
+    }
+    assert.equal(motion, mode === 'charge');
+    close(e.cd, cast.recovery, 'only the completed move sets recovery');
+  }
+  assert(!e.specialCd, 'no retired captain timer');
+}
+// A tactical cast must not delay an independently ready night skill.
+for (const attrs of [{}, { guard: true }, { form: 'ringleader' }]) {
+  const { g, e } = scene({ ...attrs, species: 'wraith', nightOnly: true }, 100);
+  e.cd = 0;
+  e.specialCd = .1;
+  assert(g.tacticalRogueMove(e, g.hero, true));
+  const started = g.s.time;
+  const tick = () => { g.s.time += .05; g.updateEnemies(.05); };
+  while (e.telegraph && g.s.time < started + 2) tick();
+  assert(!e.telegraph && e.specialCd === 0);
+  assert(g.s.time < started + 2);
+  assert(!g.tacticalRogueMove(e, g.hero, true), 'tactical reuse remains gated');
+  tick();
+  assert.equal(e.telegraph?.nightSkill, 'drain', 'Soul Drain can start on the next decision');
+  close(e.specialCd, R.nightEnemyCombat.wraith.skillCooldown, 'own cooldown starts');
+}

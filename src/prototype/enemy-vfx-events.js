@@ -36,6 +36,7 @@
     'waveLife',
     'rogueMove',
     'rogueSignature',
+    'wedge',
     'effect',
     'style',
     'kind',
@@ -97,7 +98,7 @@
     return Object.freeze(value);
   }
   function emit(game, e, a, stage, point = null, identity = null) {
-    if (game.enemyVfxEnabled === false || !e || e.hp <= 0) return null;
+    if (game.enemyVfxEnabled === false || !e || e.hp <= 0 || a.masonCall) return null;
     const hiddenWindup =
       stage === 'windup' &&
       (a.anonymousCast || a.mobileRogueCast || (e.family === 'ridge' && e.ledgerOpen));
@@ -211,8 +212,8 @@
     };
     // Decorate only the transient queue AFTER original event statistics are recorded.
     // Audio deduplication therefore cannot alter snapshots or gameplay diagnostics.
-    wrap('event', function (original, [type, details = {}]) {
-      const result = original.call(this, type, details),
+    wrap('event', function (original, [type, details = {}, audio]) {
+      const result = original.call(this, type, details, audio),
         legacy = this.effects.at(-1);
       if (
         this.enemyVfxEnabled === false ||

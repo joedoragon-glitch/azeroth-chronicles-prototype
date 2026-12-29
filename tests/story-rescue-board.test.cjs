@@ -44,15 +44,33 @@ for (const language of ['en', 'es']) {
     assert.notEqual(title.textContent, language === 'en' ? 'Quest journal' : 'Diario de misiones');
     assert.equal(elements.get('modal-description').textContent, '', 'the Board keeps the briefing in the quest detail');
     assert.deepEqual(mainRows(), rowsFromJournal);
-    assert.deepEqual(buttons().map((b) => b.textContent), fromJournal.slice(0, -1));
+    const expected = fromJournal.slice(0, -1);
+    if (region.id === 'vale') expected.push(language === 'en' ? 'In the margin' : 'Al margen');
+    assert.deepEqual(buttons().map((b) => b.textContent), expected);
     assert(game.s.discovered[flag]);
     press(language === 'en' ? 'Side Quests' : 'Misiones secundarias');
     for (const q of rescues)
       assert(!buttons().some((b) => b.textContent.includes(q.name)));
-    assert.equal(mainRows().length, 0);
+    // A full secondary notice may mention a captive in its story. Match titles only.
+    assert(!buttons().some(b => rowsFromJournal.includes(b.textContent)));
+    const side = game.questDefs().filter(q => !q.tutorial && q.kind !== 'rescue' && !q.requiresRescues);
+    assert.equal(side.length, 19);
+    const pending = side.filter(q => !game.s.quests[q.id].paid && !game.s.quests[q.id].closedByPeace);
+    assert(pending.every(q => !game.s.quests[q.id].active), 'browsing is optional');
+    const name = q => Campaign.rules.questCards[q.id].title[language === 'en' ? 0 : 1];
+    const displayed = () => buttons().map(b => b.textContent).filter(t => side.some(q => name(q) === t));
+    const local = pending.filter(q => q.region === region.id);
+    assert.deepEqual(displayed(), local.map(name), region.id + ' board lists only local side quests');
+    press(language === 'en' ? 'All side quests' : 'Todas las misiones secundarias');
+    assert.deepEqual(displayed(), pending.map(name), 'explicit all-regions view');
+    press(name(local[0]));
+    assert(!buttons().some(b => /Accept quest|Aceptar misión/.test(b.textContent)));
+    elements.get('close-button').click();
+    elements.get('close-button').click();
+    assert.deepEqual(displayed(), local.map(name), 'back restores the local list');
     scope.Prototype.closeMenu();
   }
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).discovered[flag]);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).discovered[flag]);
   assert(Campaign.restore(game.snapshot()).s.discovered[flag]);
   game.enter('vale');
   const witness = game.zone().npcs.find((n) => n.thornReport);

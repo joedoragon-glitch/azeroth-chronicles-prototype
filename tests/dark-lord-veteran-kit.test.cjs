@@ -38,7 +38,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert(game.bossAttackWeights(lord, game.hero, true)[4] > 0);
     const finisher = game.buildBossAttack(lord, 4, game.hero).first;
     assert.equal(finisher.kind, 'line');
-    assert.equal(finisher.warning, 1.5);
+    assert.equal(finisher.warning, 1.25);
     assert(finisher.anonymousCast, 'No More Heroes has an anonymous cast bar');
     assert.equal(finisher.recovery * C.rules.bossCadence.specialRecoveryMultiplier, 2);
     assert.equal(game.buildBossAttack(lord, 3, game.hero).first.royalTerritory, true);
@@ -59,7 +59,7 @@ for (const mode of ['normal', 'nightmare']) {
     const hp = lord.hp;
     assert(game.damage(lord, 80, 'hero'));
     assert.equal(lord.hp, hp, 'shield absorbs the following hit');
-    assert.equal(C.restore(game.snapshot()).s.version, 4);
+    assert.equal(C.restore(game.snapshot()).s.version, 5);
   }
 
   const { game, lord } = encounter(mode, 'ranger');
@@ -102,4 +102,4 @@ for (const mode of ['normal', 'nightmare']) {
   assert.equal(lord.royalTaxation, undefined, 'tax marks clear on complete leash');
   assert.equal(lord.royalTaxShield, undefined, 'shield clears on complete leash');
 }
-console.log('PASS Dark Lord six moves, solo tax, guard formation/intercept, v4 save and reset');
+console.log('PASS Dark Lord six moves, solo tax, guard formation/intercept, v5 save and reset');

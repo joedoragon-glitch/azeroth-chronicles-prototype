@@ -97,8 +97,8 @@ const pixiHealthPass = between('        const enemies = z.enemies.filter',
 assert.match(pixiHealthPass, /z\.enemies\.filter\(\(u\) => enemyHudVisible\(u\)\)/,
   'Pixi overlay must filter idle hostiles before HP projection and painting');
 const pixiLabels = between('    function drawPixiNameplates(townCue) {', '    function drawArenaBoundary() {');
-assert.match(pixiLabels, /kind === 'enemy' && !enemyHudVisible\(entity\)/,
-  'Pixi overlay must skip idle enemy label preparation');
+assert.doesNotMatch(pixiLabels, /add\(zone\.enemies/,
+  'Pixi must skip all hostile label preparation');
 assert.equal(hostileHud.worldLabelVisible({ renderKind: 'ally', hp: 100 }), true,
   'friendly labels retain their independent behavior');
 console.log('PASS Charmed nickname, stable Canvas/Pixi position, tint, compact style, enemy combat-only HUD parity');

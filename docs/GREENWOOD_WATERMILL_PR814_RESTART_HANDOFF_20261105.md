@@ -1,17 +1,19 @@
-# PR #814 — Watermill engineering restart and Greenwood integration
+# Watermill engineering and Greenwood integration · historical record
+
+[PR #814](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/814) merged on November 5. The branch comparisons and once-only approval below belong to that delivery. For the later map use [regional art](REGIONAL_ART_968.md) and [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md).
 
 **Checkpoint:** 5 November 2026, 16:13 UTC. This is an exact inspected source checkpoint; refresh GitHub on continuation.  
 **Game:** *So I Became the Dark Lord's Problem* (SIBDLP), independent fantasy RPG; the repository's old name is historical.  
-**Existing PR:** [#814](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/814), branch `design/greenwood-watermill-district-20261105`. **OPEN DRAFT; NOT MERGED, NOT DEPLOYED, NOT DEVICE VERIFIED, NOT ARTISTICALLY ACCEPTED.**  
+**Existing PR:** [#814](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/814), branch `design/greenwood-watermill-district-20261105`. **THEN OPEN DRAFT; NOT MERGED, NOT DEPLOYED, NOT DEVICE VERIFIED, NOT ARTISTICALLY ACCEPTED.**<br>
 **Last independently focused-tested implementation source:** `3562d4d6911dde91a0bbeb3ad7b892359d271616`. Subsequent commits on #814 in this session edit **documentation only**; fetch the live branch SHA instead of treating a documentation commit as a new source-test pass.  
-**Current main:** `e25ad8e800f385a8c5591a8373edb04c2f85a1b8`; GitHub compare **ahead 88, behind 0**; no baseline merge needed.  
+**Original main:** `e25ad8e800f385a8c5591a8373edb04c2f85a1b8`; GitHub compare **ahead 88, behind 0**; no baseline merge needed.<br>
 **Separate overlapping work:** [#828](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/828) head `b502360f2f994a503ddf62af4919a1387e225927`, open draft. Do not interfere with separate #804 work or automation.
 
-## Current continuation — bounded delivery after owner concern (5 November 2026)
+## Original continuation — bounded delivery after owner concern (5 November 2026)
 
 **Final local validation:** watermill geography/v4 idempotence, live-facility doorway pixels/native mill art, 19-route/bridge integration, 18 seeded Thornfang/Mira circuits, bounded periodic navigation, native runtime workload, exact generated build/PWA fingerprints, source scope and release-document consistency passed on the candidate source. Strict artwork CLI results are recorded in the following release checkpoint; no comprehensive suite or hardware certification.
 
-**Latest owner direction supersedes the earlier release hold:** finish promptly and put the candidate into the playable game for later feedback; no separate preview acceptance, animation or explorable interior is requested. A believable static entrance is sufficient. Merge and deployment are now authorized after essential relevant validation.
+**Direction fulfilled in #814:** finish promptly and put the candidate into the playable game for later feedback; no separate preview acceptance, animation or explorable interior is requested. A believable static entrance is sufficient. Merge and deployment are now authorized after essential relevant validation.
 
 The inherited cottage mismatch was isolated without redesigning its artwork. Main and #814 both generated `76722d…`; historical `8bba196e` generated retained `b11ff3…`, differing by the previously merged physical cottage lamp. The cottage already selects procedural art under the owner's recorded #350 decision. The established transactional `sprite-pipeline remove` operation moves its **unchanged** inactive raster registration into immutable revision history and removes its unused manifest entry. All accepted originals, hashes and approval metadata survive unchanged; the current procedural cottage and its lamp are unchanged. No fabricated approval, canonical-hash rewrite, check waiver or sprite deletion. Strict production validators remain enabled.
 

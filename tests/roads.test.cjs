@@ -9,10 +9,10 @@ for(const region of Campaign.data.regions){const c=new Campaign();c.enter(region
 // Advance simulation time so each step receives its native planning budget.
 z.enemies=[];
 c.s.party=[];
-// The approved regional rollback retains specific scenery margins and three
+// The approved regional rollback retains specific scenery margins and
 // historical street crossings. Keep exact geometry under test. Strict mode
 // additionally applies the former universal 40-unit scenery buffer.
-const expected = original[region.id]?.unsafeSegments || [];
+const expected = region.id==='frontier' ? [] : original[region.id]?.unsafeSegments || [];
 const crossings = [];
 for(const [index,path] of z.roads.entries()){
   for(let j=1;j<path.length;j++){
@@ -22,7 +22,7 @@ for(const [index,path] of z.roads.entries()){
 }
 assert.deepEqual(crossings,strict ? [] : expected,region.id+' road collision geometry');
 for(const path of z.roads){
-  // Frontier's two streets end inside the same house. Walk to the
+  // For historical routes with blocked endpoints walk to the
   // engine's actual approach in both directions, never spawn in a wall.
   const walk = path.map(p=>c.blocked(p.x,p.y) ? c.safe(p.x,p.y) : p);
   for (const [j,p] of walk.entries()) {

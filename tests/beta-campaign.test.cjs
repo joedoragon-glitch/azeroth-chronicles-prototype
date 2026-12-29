@@ -75,6 +75,12 @@ for (const mode of ['normal', 'nightmare']) {
       }
       c.enter(region.id);
       checkpoint();
+      if (i === 0) {
+        const captain = c.zone().enemies.find(e=>e.captainProfile==='vale-mason');
+        captain.hp=0;
+        c.kill(captain);
+        assert(c.answerMason(false));
+      }
       if (i < Campaign.data.regions.length - 1) assert(c.travel(1));
     }
 

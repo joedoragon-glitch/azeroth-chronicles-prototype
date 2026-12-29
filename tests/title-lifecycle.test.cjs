@@ -6,7 +6,7 @@ for (const language of ['en', 'es']) {
   const { scope, elements, storage, events, documentEvents, frame } =
     shell(language, 'ranger', { stayOnTitle: true });
   const title = elements.get('title-screen');
-  const saved = storage.get('azeroth-v4-normal');
+  const saved = storage.get('azeroth-v5-normal');
   assert.equal(scope.Prototype.started, false, 'restored run is initially inactive');
   assert.equal(title.hidden, false, 'title is visible on a cold launch');
   assert.equal(elements.get('title-continue').disabled, false);
@@ -16,7 +16,7 @@ for (const language of ['en', 'es']) {
   frame(350);
   assert.equal(scope.Prototype.started, false, 'idle title does not start gameplay');
   assert.equal(scope.Prototype.game.s.time, JSON.parse(saved).time, 'no title simulation');
-  assert.equal(storage.get('azeroth-v4-normal'), saved, 'no title autosave');
+  assert.equal(storage.get('azeroth-v5-normal'), saved, 'no title autosave');
   elements.get('title-continue').click();
   assert.equal(scope.Prototype.started, false, 'Continue draws before activation');
   const loading = elements.get('title-loading');
@@ -65,7 +65,7 @@ for (const language of ['en', 'es']) {
   hiddenChanged();
   assert.equal(scope.Prototype.started, true, 'hidden game is frozen before classification');
   assert.equal(title.hidden, true, 'no immediate title bounce during a brief hidden signal');
-  const saved = JSON.parse(storage.get('azeroth-v4-normal'));
+  const saved = JSON.parse(storage.get('azeroth-v5-normal'));
   assert.equal(saved.time, originalTime, 'minimize persisted exact campaign time');
   assert.equal(saved.hero.x, originalHeroX, 'minimize persisted player position');
   frame(200);
@@ -139,7 +139,7 @@ for (const [language, resumeSource] of [
   visibility();
   assert.equal(scope.Prototype.started, true, 'short hide retains live session identity');
   assert.equal(elements.get('title-screen').hidden, true);
-  assert.equal(JSON.parse(storage.get('azeroth-v4-normal')).time, firstTime,
+  assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).time, firstTime,
     'the short interruption saves immediately');
   frame(200);
   assert.equal(campaign.s.time, firstTime, 'the hidden game never simulates');
@@ -202,11 +202,11 @@ for (const language of ['en', 'es']) {
   frame(100);
   assert.equal(scope.Prototype.started, true);
   const live = scope.Prototype.game;
-  const primary = storage.get('azeroth-v4-normal');
+  const primary = storage.get('azeroth-v5-normal');
   const beforeTime = live.s.time;
   const originalSet = storage.set.bind(storage);
   storage.set = (key, value) => {
-    if (key === 'azeroth-v4-normal') throw Error('simulated save-storage failure');
+    if (key === 'azeroth-v5-normal') throw Error('simulated save-storage failure');
     return originalSet(key, value);
   };
   clock = 130;
@@ -219,7 +219,7 @@ for (const language of ['en', 'es']) {
     'failed persistence cannot discard the unsaved live campaign');
   assert.equal(scope.Prototype.game, live);
   assert.equal(elements.get('title-screen').hidden, true);
-  assert.equal(storage.get('azeroth-v4-normal'), primary,
+  assert.equal(storage.get('azeroth-v5-normal'), primary,
     'the previous saved snapshot is not overwritten');
   frame(300);
   assert.equal(live.s.time, beforeTime, 'simulation stays paused after save failure');
@@ -270,8 +270,8 @@ for (const language of ['en', 'es']) {
   const initial = new C('normal', 'mage', () => 0.5);
   const snapshot = initial.snapshot();
   const storage = new Map([
-    ['azeroth-v4-normal', JSON.stringify(snapshot)],
-    ['azeroth-active-play-recovery-v1', JSON.stringify({
+    ['azeroth-v5-normal', JSON.stringify(snapshot)],
+    ['azeroth-v5-active-play-recovery-v1', JSON.stringify({
       version: 1, active: true, mode: 'normal', heroClass: 'mage',
       nextId: snapshot.nextId, gameTime: snapshot.time,
     })],

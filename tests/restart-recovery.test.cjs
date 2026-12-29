@@ -71,7 +71,7 @@ function bootstrap(store) {
   assert.equal(restored.s.challenge.gameOver, false);
   assert(!restored.s.projectiles.length && !restored.s.hazards.length,
     'Encounter projectile/hazard state cleared via existing zone-arrival reset');
-  assert.deepEqual(position(Campaign.restore(JSON.parse(store.getItem('azeroth-v4-normal')))),
+  assert.deepEqual(position(Campaign.restore(JSON.parse(store.getItem('azeroth-v5-normal')))),
     position(restored), 'Safe landing is persisted for the next restart');
   assert.equal(guard.read().active, true,
     'After recovery the current active session is armed again');
@@ -135,7 +135,7 @@ function bootstrap(store) {
   const store = storage(), original = savedCampaign(store, { barracks: true });
   const guard = Persistence.createRestartGuard({ storage: store, Campaign });
   guard.arm(original);
-  const persisted = Campaign.restore(JSON.parse(store.getItem('azeroth-v4-normal')));
+  const persisted = Campaign.restore(JSON.parse(store.getItem('azeroth-v5-normal')));
   assert.equal(persisted.selectedBarracksRespawn()?.barracks.id, 'recovery-camp-test',
     'Barracks selection must survive save and validation');
   const app = bootstrap(store), g = app.scope.Prototype.game;

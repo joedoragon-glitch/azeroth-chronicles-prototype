@@ -16,14 +16,25 @@ assert.deepEqual(currentAudio, {
   ...require('./fixtures/audio-v0886.json').audio,
   // #928 and #929 supersede the historical slider defaults. Keep the original fixture.
   defaults: 'ed9306ad25c660384d49bea12516fd03ffc8266f9a1a906f9c09ec80615ae3bc',
-  effectRecipes: bladeRevision.effectRecipes,
+  // Main a69a4b5 before #1009 already separates charged impact receipts
+  // from cast bursts and routes companion strikes through their own gestures.
+  effectRoutes: 'ba7614549f5ece0e485aad2ab4ffa37525fad5522758e84b687d7691605b77a5',
+  effectRecipes: '6eff63322a26b27a1a3b982d17af24ff87954a96771ed453de75e9eee45e85b6',
 });
 assert.deepEqual(recipesByKind, {
   ...bladeRevision.originalKinds,
   ...bladeRevision.authorizedKinds,
+  // Preserve the seven differing pre-PR routes/recipes alongside the original fixtures.
+  holyBurst: '8d2ac001bbac0b902b8599e3ef9d5175b66c90f41c7e35fa340ebb20df5ac3be',
+  chargedImpact: '95d15e75300129c5b4dd7f324bec76f91976db7c7b6075f942e9ea82b243e0b3',
+  magicBurst: 'f928f29362c675da52ad7a14a163cc0f713befe7647b748e4cbd620427d9bfb4',
+  rangerBurst: 'f928f29362c675da52ad7a14a163cc0f713befe7647b748e4cbd620427d9bfb4',
+  rangerComboFinisher: '1c53b2a0bc9e3070c44bbdbafff990bd175ad20a98e0dec8530724ed543be58b',
+  powerStrike: '3ad0c738f2ef1450c66b1ec80566024200bfc4a7fcbed510edcbff25bdae7de7',
+  companionHolyCleave: '2fa5c9277e480d1db3cd5c54e4768a08f2842768bd927ce2ee7b9ff807352e47',
 });
 console.log(
-  'PASS preserved synth schedules, routing, authorized defaults and Paladin recipes',
+  'PASS preserved synth schedules, routing, defaults and pre-#1009 effect recipes',
 );
 function harness() {
   const nodes = [],

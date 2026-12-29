@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const c = new Campaign('normal', 'paladin', () => .91);
-assert.equal(c.s.version, 4);
+assert.equal(c.s.version, 5);
 assert.equal(Object.keys(Campaign.rules.criticalCodices).length, 5);
 assert.equal(c.criticalCodexCount(), 0);
 assert.equal(c.criticalPartyChance('hero'), .1);
@@ -32,9 +32,9 @@ for (const side of Campaign.rules.sideDungeons) {
   assert(c.messages.includes(authored.description), 'learned book may be reread');
   assert.equal(c.criticalCodexCount(), before + 1, 'no re-entry duplicate');
   const saved = c.snapshot();
-  assert.equal(saved.version, 4);
+  assert.equal(saved.version, 5);
   const restored = Campaign.restore(saved, () => .91);
-  assert.equal(restored.criticalCodexCount(), before + 1, 'v4 restore keeps learned book');
+  assert.equal(restored.criticalCodexCount(), before + 1, 'v5 restore keeps learned book');
   assert(restored.s.criticalCodices[side.id]);
   assert(!restored.visibleNPCs().some(n => n.id === book.id),
     'saved learned Codex stays collected after reload');
@@ -72,10 +72,10 @@ assert.equal(c.criticalPartyChance('unknown'), .1, 'unrelated actor gets no book
 const legacy = new Campaign('normal', 'mage', () => .9).snapshot();
 delete legacy.criticalCodices;
 assert.equal(Campaign.restore(legacy, () => .9).criticalCodexCount(), 0,
-  'old v4 campaign without books remains valid');
+  'v5 campaign without books remains valid');
 const invalid = new Campaign('normal', 'ranger', () => .9).snapshot();
 invalid.criticalCodices = { 'made-up-dungeon': true };
 assert.throws(() => Campaign.validate(invalid), /Codex/);
 invalid.criticalCodices = { [ids[0]]: 4 };
 assert.throws(() => Campaign.validate(invalid), /Codex/);
-console.log('PASS 5 side Codices: visible, single-claim, re-entry, existing v4, live inheritance, invalid saves');
+console.log('PASS 5 side Codices: visible, single-claim, re-entry, existing v5, live inheritance, invalid saves');

@@ -9,7 +9,7 @@ const g = new Fixture();
 const hero = {id:'hero',hp:1000,maxHp:1000,x:10,y:0};
 const ally = {id:'ash',hp:500,maxHp:1000,x:5,y:0,cd:8,specialCd:12};
 const excluded = {id:'excluded',hp:500,maxHp:1000,x:8,y:0,cd:8,dreadFeedUntil:110};
-Object.assign(g, {hero,s:{time:100,statistics:{deaths:0},challenge:{}},zoneId:'vale',peace:false,
+Object.assign(g, {hero,zone:()=>({enemies:[]}),s:{time:100,statistics:{deaths:0},challenge:{}},zoneId:'vale',peace:false,
   cinderAllies:()=>[ally],cinderCriticalAction:()=>null,worldBossEffect:(_a,v)=>v,
   attackResetProtected:()=>false,line:()=>true,activeLivingParty:()=>[],event:()=>{},hitParty:(target,amount)=>{target.hp-=amount;},
   captainOwnedSummons:()=>[ally,excluded],worldCriticalAction:()=>null});
@@ -71,7 +71,8 @@ function witherArena() {
   Object.assign(f,{
     hero,zoneId:'crown',peace:false,effects:[],
     s:{time:100,party:[],zones:{crown:zone},statistics:{deaths:0},challenge:{},projectiles:[],hazards:[]},
-    zone:()=>zone,selectedHeroTarget:()=>null,activeLivingParty:()=>[],
+    // Isolate cleanse timing from armor mitigation in this controlled encounter.
+    enemyArmor:()=>0,zone:()=>zone,selectedHeroTarget:()=>null,activeLivingParty:()=>[],
     skillReady:()=>true,skillCooldown:()=>10,independentSkillForms:()=>true,
     tacticalScatterState:()=>null,partyChargeRecovery:()=>0,
     attackResetProtected:()=>false,tacticalDirectTargetable:()=>true,
@@ -228,7 +229,7 @@ console.log('PASS native Wither application, tick, healing and one-time Dreadmaw
   const {f,boss,zone,make,cast}=witherArena();
   const e=make('save-probe',60,{baseHp:2000,baseDamage:100,home:{x:60,y:0}});
   zone.enemies.push(e);boss.home={x:30,y:0};zone.props=[];zone.npcs=[];
-  Object.assign(f.s,{zone:'crown',version:4,mode:'normal',phase:'adventure',hero:f.hero,rogueCharmFailures:5});
+  Object.assign(f.s,{zone:'crown',version:5,mode:'normal',phase:'adventure',hero:f.hero,rogueCharmFailures:5});
   f.hero.cd[0]=2.375;f.hero.chargedCd[0]=7.125;
   f.squadDefaultDoctrine=()=>null;f.sentinelValidBoard=()=>false;
   cast(e);f.applyWeaken(f.hero,3,10);f.applyWeaken(e,2,10);
@@ -238,7 +239,7 @@ console.log('PASS native Wither application, tick, healing and one-time Dreadmaw
   require('../src/prototype/save.js').install(Fixture,{R,D:{},classes:R.balance.classes});
   const snap=JSON.parse(JSON.stringify(f.snapshot()));
   const se=snap.zones.crown.enemies.find(u=>u.id===e.id);
-  assert.equal(snap.version,4);
+  assert.equal(snap.version,5);
   assert.equal(snap.rogueCharmFailures,5);
   near(snap.hero.cd[0],2.375,'tap timer');
   near(snap.hero.chargedCd[0],7.125,'charge timer');
@@ -249,5 +250,5 @@ console.log('PASS native Wither application, tick, healing and one-time Dreadmaw
   assert.equal(f.weakenState(f.hero).count,3);assert.equal(f.weakenState(e).count,2);
   assert(f.rogueEnemyWithered(e));assert(f.rogueEnemySilenced(e));
   near(f.rogueEnemyHealingFactor(e),.35,'saving does not cleanse live enemy');
-  console.log('PASS v4 snapshot retains pity and timers, excludes transient combat and preserves live effects');
+  console.log('PASS v5 snapshot retains pity and timers, excludes transient combat and preserves live effects');
 }

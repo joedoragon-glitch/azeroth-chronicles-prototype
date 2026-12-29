@@ -49,6 +49,7 @@
       reedbeast: ['claws', 'wet'],
       stalker: ['claws', 'claw'],
       ashbeast: ['claws', 'ash'],
+      hatchling: ['talons', 'ash'],
       wraith: ['spectral touch', 'spectral'],
     },
     bosses: {
@@ -66,6 +67,7 @@
     },
   };
   function enemyMeleeEquipment(e) {
+    if (e.captainProfile === 'vale-mason') return { weapon: 'mason’s hammer', material: 'steel' };
     const kit = (e.type === 'boss' || e.boss ? enemyMeleeKits.bosses[e.family] : null) ||
       (e.mountedCrownRider
         ? ['lance', 'steel']
@@ -152,7 +154,7 @@
       attack('cone', 1.5, 1.5, { manaDrain: 0.08 }),
       attack('ring', 1.7, 1.6, { manaDrain: 0.1 }),
       attack('circle', 1.8, 2, { count: 2, sequential: true, landing: true, coefficient: 1.4 }),
-      attack('summon', 2, 1.6, { species: 'ashbeast', ranged: false }),
+      attack('summon', 2, 1.6, { species: 'hatchling', ranged: true }),
     ],
     citadel: [
       attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
@@ -276,7 +278,7 @@
     [
       ['bridge-north', 'Lava ridge bridge', 1350, 1000],
       ['bridge-south', 'Southern stone crossing', 1350, 2400],
-      ['foundry', 'Ruined Foundry', 1850, 2700],
+      ['foundry', 'The Crown Foundry', 1850, 2700],
       ['shelf', 'Crystal Deposit', 1250, 2350],
       ['siege', 'Siege camp', 2700, 2250],
       ['fortress-gate', 'Dark fortress gate', 3060, 3040],
@@ -291,6 +293,7 @@
     { resource: 'convoy', supplies: [], name: 'Dark Lord Tribute' },
     { resource: 'siege', supplies: [], name: 'Dark Lord Tribute' },
   ];
+  // Historical per-source validation ceiling for existing saves. New budgets live in D.regions.
   const tributeTotal = 640;
   const legacyResourceTotals = {
     vale: 180,
@@ -304,17 +307,17 @@
       {
         id: 'orchard-stores',
         site: 'orchard',
-        amount: 170,
+        amount: 90,
         hidden: false,
-        offset: [45, 260],
+        offset: [250, 245],
         context: 'confiscated orchard stores',
       },
       {
-        // Retain the stable tribute ID and finite 180-crown allocation, but
+        // Retain the stable tribute ID and
         // make the guarded Goblin fort the actual recovery objective.
         id: 'woodland-cache',
         site: 'goblin-camp',
-        amount: 180,
+        amount: 200,
         hidden: false,
         offset: [50, 5],
         context: 'tribute stockpiled inside the Goblin fort',
@@ -322,7 +325,7 @@
       {
         id: 'pond-strongbox',
         site: 'mill-pond',
-        amount: 150,
+        amount: 140,
         hidden: true,
         offset: [105, -65],
         context: 'hidden tax strongbox',
@@ -330,9 +333,9 @@
       {
         id: 'bridge-toll',
         site: 'bridge-north',
-        amount: 140,
+        amount: 110,
         hidden: true,
-        offset: [-180, 250],
+        offset: [-160, 60],
         context: 'concealed bridge toll chest',
       },
     ],
@@ -340,7 +343,7 @@
       {
         id: 'wagon-levy',
         site: 'wagon',
-        amount: 200,
+        amount: 180,
         hidden: false,
         offset: [100, 70],
         context: 'seized provisions levy',
@@ -348,7 +351,7 @@
       {
         id: 'causeway-toll',
         site: 'bridge-lake',
-        amount: 150,
+        amount: 100,
         hidden: false,
         offset: [105, -85],
         context: 'causeway toll stores',
@@ -356,7 +359,7 @@
       {
         id: 'watchhouse-cache',
         site: 'mire-nests',
-        amount: 160,
+        amount: 200,
         hidden: true,
         offset: [-120, 90],
         context: 'marsh collector cache',
@@ -364,7 +367,7 @@
       {
         id: 'lantern-cache',
         site: 'night-site',
-        amount: 130,
+        amount: 160,
         hidden: true,
         offset: [115, 85],
         context: 'hidden shore strongbox',
@@ -382,7 +385,7 @@
       {
         id: 'stone-toll',
         site: 'bridge-north',
-        amount: 160,
+        amount: 110,
         hidden: true,
         offset: [-145, 100],
         context: 'collector’s reserve concealed behind the bridge-store inventory',
@@ -390,7 +393,7 @@
       {
         id: 'timber-toll',
         site: 'bridge-south',
-        amount: 130,
+        amount: 90,
         hidden: true,
         offset: [-155, 120],
         context: 'Crown haulage pay hidden in a repair-supply crate',
@@ -398,7 +401,7 @@
       {
         id: 'ogre-cache',
         site: 'lookout',
-        amount: 130,
+        amount: 220,
         hidden: true,
         offset: [125, 115],
         context: 'a former Crown signal reserve behind the keep’s disused store fittings',
@@ -408,7 +411,7 @@
       {
         id: 'convoy-tribute',
         site: 'convoy',
-        amount: 220,
+        amount: 140,
         hidden: false,
         offset: [-260, -220],
         context: 'military tribute convoy',
@@ -416,7 +419,7 @@
       {
         id: 'ravine-toll',
         site: 'bridge-north',
-        amount: 150,
+        amount: 200,
         hidden: false,
         offset: [220, -180],
         context: 'ravine toll stores',
@@ -424,7 +427,7 @@
       {
         id: 'forest-levy',
         site: 'bridge-south',
-        amount: 150,
+        amount: 130,
         hidden: true,
         offset: [115, 95],
         context: 'abandoned collector cart',
@@ -432,7 +435,7 @@
       {
         id: 'overlook-cache',
         site: 'overlook',
-        amount: 120,
+        amount: 170,
         hidden: true,
         offset: [115, -80],
         context: 'hidden command strongbox',
@@ -442,7 +445,7 @@
       {
         id: 'siege-war-chest',
         site: 'siege',
-        amount: 220,
+        amount: 230,
         hidden: false,
         offset: [110, 80],
         context: 'siege war chest',
@@ -450,7 +453,7 @@
       {
         id: 'crystal-shipment',
         site: 'shelf',
-        amount: 180,
+        amount: 110,
         hidden: false,
         offset: [115, 90],
         context: 'crystal tribute shipment',
@@ -458,7 +461,7 @@
       {
         id: 'barracks-payroll',
         site: 'crown-barracks',
-        amount: 140,
+        amount: 200,
         hidden: true,
         offset: [-115, 95],
         context: 'Crown payroll stores',
@@ -1142,7 +1145,7 @@
       'night-site':
         'Lantern Shore is the southern mangrove coast and ferry departure. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
       'bridge-lake':
-        'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway. Lantern Wraiths help preserve records and take care with their lamps; the Archive’s flooding remains unexplained.',
+        'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.',
     },
     highlands: {
       ore: 'Separate silver and copper loads leave for Stonecross’s portrait-crown mint, then guarded wagons serve the Ashen Frontier and Dark Crown. Quarry Outpost’s name predates the Crown’s discovery: its entire working district now serves the coinage-ore supply chain.',
@@ -1586,6 +1589,7 @@
     },
     {
       id: 'supply-highlands',
+      size: 980,
       region: 'highlands',
       boss: 'ridge',
       count: 3,
@@ -1761,17 +1765,17 @@
       ],
     },
     'supply-highlands': {
-      version: 3,
+      version: 4,
       walkable: [
         { id: 'receiving-vestibule', bounds: [40, 430, 40, 340] },
-        { id: 'guarded-household-hall', bounds: [80, 860, 240, 860] },
-        { id: 'accounts-and-vault', bounds: [460, 860, 80, 680] },
+        { id: 'guarded-household-hall', bounds: [80, 940, 240, 940] },
+        { id: 'accounts-and-vault', bounds: [460, 940, 80, 680] },
       ],
       surfaces: [
         { kind: 'hearth-rug', bounds: [115, 375, 330, 565] },
-        { kind: 'counting-slate', bounds: [465, 825, 275, 610] },
-        { kind: 'private-rug', bounds: [115, 370, 620, 825] },
-        { kind: 'rider-mats', bounds: [475, 825, 680, 830] },
+        { kind: 'counting-slate', bounds: [465, 905, 275, 610] },
+        { kind: 'private-rug', bounds: [115, 370, 620, 905] },
+        { kind: 'rider-mats', bounds: [475, 905, 680, 910] },
       ],
       partitions: [
         {
@@ -1780,13 +1784,13 @@
           x1: 410,
           x2: 450,
           y1: 150,
-          y2: 790,
+          y2: 870,
           gaps: [
             [285, 450],
             [610, 745],
           ],
         },
-        { id: 'reserve-screen', axis: 'x', x1: 450, x2: 840, y1: 620, y2: 650, gaps: [[530, 690]] },
+        { id: 'reserve-screen', axis: 'x', x1: 450, x2: 920, y1: 620, y2: 650, gaps: [[530, 690]] },
         { id: 'counting-pier-north', axis: 'x', x1: 515, x2: 555, y1: 325, y2: 365, gaps: [] },
         { id: 'counting-pier-south', axis: 'x', x1: 530, x2: 570, y1: 495, y2: 535, gaps: [] },
       ],
@@ -1794,14 +1798,14 @@
   };
   const treasuryCacheSpots = {
     'supply-highlands': [
-      [745, 190],
-      [780, 800],
+      [500, 360],
+      [690, 835],
       [195, 780],
     ],
     'supply-crown': [
       [860, 300],
       [270, 700],
-      [1190, 1170],
+      [1055, 1205],
     ],
   };
   // Preserve the four original Treasury slots (including the captain) in every
@@ -2389,7 +2393,7 @@
     'side-frontier-shrine': Object.freeze({ name: "The Feigned Opening", nameEs: "La apertura fingida",
       x: 680, y: 640, description: "A field-training folio kept among garrison drills.", descriptionEs: "Un folio de adiestramiento guardado entre los ejercicios de la guarnición." }),
     'side-crown-foundry': Object.freeze({ name: "The Final Adjustment", nameEs: "El último ajuste",
-      x: 680, y: 650, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
+      x: 835, y: 1230, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
   });
   // Provisional tuning, dormant until player-critical sessions are enabled.
   const criticalCodexBalance = Object.freeze({ perBook: 0.02, rogueExtra: 0.01, volumes: 5 });
@@ -2403,7 +2407,7 @@
       enemyCount: 6,
       theme: 'cellar',
       species: 'goblin',
-      lore: 'These were once fruit cellars. Scornfang’s Goblin workers now have bedrolls, games and nests for their young here, having been displaced by the winter-estate project and the changes at the Crypt. Their preserves were bought with wages, not stolen.',
+      lore: "These old fruit cellars now shelter Goblin families who came to Greenwood with Scornfang as his paid workforce. As work on the winter estate and changes at the Crypt progressed, the families moved into these old quarters. Here they keep bedrolls, games and nests for their young. Their preserves were bought with wages, not stolen.",
       decor: [
         [190, 210, 'crate'],
         [300, 230, 'ration'],
@@ -2563,41 +2567,38 @@
       id: 'side-crown-foundry',
       region: 'crown',
       site: 'foundry',
-      name: 'Ruined Foundry',
-      size: 1100,
+      name: 'The Crown Foundry',
+      size: 1600,
+      // Axial masonry spans, shared by the isometric artist and collision.
+      // A broad eastbound freight lane returns via the central inspection bay.
+      masonry: [
+        [520,40,520,205], [520,395,520,520],
+        [980,40,980,205], [980,395,980,520],
+        [40,520,190,520], [380,520,700,520], [890,520,1110,520],
+        [40,985,205,985], [390,985,710,985], [895,985,1190,985], [1380,985,1560,985],
+        [520,520,520,670], [520,850,520,1150], [520,1330,520,1560],
+        [1010,520,1010,670], [1010,850,1010,1150], [1010,1330,1010,1560],
+        [40,1250,200,1250], [360,1250,520,1250],
+      ],
       enemyCount: 14,
       theme: 'foundry',
       species: 'crownguard',
-      lore: 'Repaired stone courts surround a maintained working forge. Receiving bays, furnace tools and finishing racks stand ready behind the guarded entrance. The Crownguards have left the work floor clear to defend it.',
+      lore: "Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.",
       decor: [
-        [180, 215, 'forge'],
-        [315, 210, 'supply-stack'],
-        [455, 220, 'weapon-rack'],
-        [690, 210, 'war-table'],
-        [835, 235, 'bunk'],
-        [210, 550, 'ember-pit'],
-        [390, 555, 'field-kitchen'],
-        [640, 535, 'crown-foundry-cooling-rack'],
-        [825, 565, 'crown-foundry-stock-bay'],
-        [335, 835, 'training-dummy'],
-        [720, 825, 'crown-banner'],
-        [170, 745, 'bunk'],
-        [835, 765, 'bunk'],
+        [1100,155,'forge'], [655,130,'supply-stack'], [605,1120,'weapon-rack'],
+        [155,655,'war-table'], [130,1350,'bunk'], [1425,425,'ember-pit'],
+        [125,1080,'field-kitchen'], [1120,1100,'crown-foundry-cooling-rack'],
+        [630,895,'crown-foundry-stock-bay'], [360,890,'training-dummy'],
+        [430,620,'crown-banner'], [260,1350,'bunk'], [390,1350,'bunk'],
       ],
-      walls: [
-        [450, 180, 30],
-        [450, 260, 30],
-        [450, 340, 30],
-        [450, 760, 30],
-        [450, 840, 30],
-        [740, 455, 30],
-        [820, 455, 30],
-      ],
-      traps: [
-        [315, 420, 'jet'],
-        [600, 420, 'seal'],
-        [710, 715, 'jet'],
-        [540, 805, 'seal'],
+      walls: [[440,155,30],[620,435,30],[905,435,30],[1100,425,30],
+        [1100,905,30],[915,1380,30],[425,1150,30]],
+      traps: [[790,300,'jet'],[1260,590,'seal'],[1280,1235,'jet'],[795,940,'seal']],
+      fittings: [
+        [860,135,'supply-stack'], [770,440,'supply-stack'], [330,1100,'war-table'],
+        [630,1365,'weapon-rack'], [700,1170,'war-table'], [935,605,'crown-foundry-stock-bay'],
+        [1130,1420,'crown-foundry-cooling-rack'], [1440,1420,'weapon-rack'],
+        [1425,815,'forge'], [1450,600,'crown-foundry-yard-flue'],
       ],
     },
   ];
@@ -2606,11 +2607,11 @@
   // Generic input/output is intentional: no unapproved product, recipes,
   // crafting economy, renamed site, added enemy or worker dialogue.
   const crownFoundryStations = [
-    ['receiving', 285, 200, 'crown-foundry-receiving', 'stock-in'],
-    ['furnace', 175, 375, 'crown-foundry-furnace', 'heat-tending'],
-    ['forming', 595, 260, 'crown-foundry-forming', 'hot-forming'],
-    ['finishing', 915, 515, 'crown-foundry-finishing', 'cool-and-inspect'],
-    ['dispatch', 895, 875, 'crown-foundry-dispatch', 'stock-out'],
+    ['receiving', 325, 145, 'crown-foundry-receiving', 'stock-in'],
+    ['furnace', 1320, 175, 'crown-foundry-furnace', 'heat-tending'],
+    ['forming', 1180, 685, 'crown-foundry-forming', 'hot-forming'],
+    ['finishing', 1430, 1120, 'crown-foundry-finishing', 'cool-and-inspect'],
+    ['dispatch', 135, 420, 'crown-foundry-dispatch', 'stock-out'],
   ];
   // Both courts use their REAL placed heatwork props for pedestrian/freight
   // circulation, never nominal static coordinates or new lava crossings.
@@ -2644,8 +2645,8 @@
       {
         id: 'veyra-private-quarters',
         name: 'Veyra’s private quarters',
-        x: 1060,
-        y: 1225,
+        x: 2028,
+        y: 2580,
         icon: '🪞',
         narrativeId: 'D04',
       },
@@ -2690,7 +2691,7 @@
     { field: 'Warlord checkpoint', resource: 'Ruined shrine courtyard', theme: 'stonewall' },
     {
       field: "Cindermaw's roosting compound",
-      resource: 'Ruined foundry works',
+      resource: 'Crown Foundry works',
       theme: 'stonewall',
     },
   ];
@@ -2699,6 +2700,629 @@
     ...quest('sites', null, sites),
     minSites,
   });
+  // Indexed by persistent quest and location IDs, independent of display language.
+  const greenwoodCards = {
+    "quest-1": {
+      "title": [
+        "For the Satisfaction of It",
+        "Por darnos el gusto"
+      ],
+      "story": [
+        "Scornfang brought the goblins to move what was in the old Crypt. The Lifebinder brought his skeletons to help turn it into a house. I’ll admit I’ve made a good living since the work started. I’d still pay to see somebody give a few of them a good beating.",
+        "Scornfang trajo a los goblins para sacar lo que había en la vieja Cripta. El Lifebinder trajo a sus esqueletos para ayudar a convertirla en una casa. A mí, desde que empezó la obra, me ha ido bastante bien. De todas maneras, yo pago por ver que les den una buena zurra a unos cuantos."
+      ],
+      "goal": [
+        "Defeat 5 outdoor enemies in Greenwood.",
+        "Derrota a 5 enemigos en el exterior de Greenwood."
+      ]
+    },
+    "quest-2": {
+      "title": [
+        "First in Line",
+        "Los primeros de la cola"
+      ],
+      "story": [
+        "We tried getting up earlier than the goblins. That was before we found out they were paying the skeletons to do their shopping. What time do you suggest we get up to beat somebody who doesn’t go to bed?",
+        "Probamos levantarnos antes que los goblins. Eso fue antes de enterarnos de que les pagaban a los esqueletos para que les hicieran los mandados. ¿A qué hora se supone que uno tiene que levantarse para ganarle a alguien que no se acuesta?"
+      ],
+      "goal": [
+        "Clear Scornfang’s Treasury courtyard and interior guards. Recover both caches for distribution in Millhaven.",
+        "Despeja el patio y el interior del Tesoro de Scornfang. Recupera los dos alijos para repartir las provisiones en Millhaven."
+      ]
+    },
+    "quest-4": {
+      "title": [
+        "A New Pair of Eyes",
+        "Un par de ojos nuevos"
+      ],
+      "story": [
+        "When I do my shopping in Millhaven, I’m lucky if I come home with any change. A skeleton does the goblins’ shopping and comes home with a new pair of eyes. I wonder if the goblins need anybody else.",
+        "Cuando hago los mandados en Millhaven, con suerte me sobra algún menudo. Un esqueleto les hace los mandados a los goblins y vuelve con un par de ojos nuevos. Voy a ver si los goblins necesitan a alguien más."
+      ],
+      "goal": [
+        "Visit Mill bridge and the merchant wagon to the Flooded Marches.",
+        "Visita el puente del molino y la carreta de mercaderes que va a Flooded Marches."
+      ]
+    },
+    "quest-5": {
+      "title": [
+        "A Winter Residence",
+        "Una residencia de invierno"
+      ],
+      "story": [
+        "The people of Greenwood went to Dreadmaw because nobody wanted to eat the fruit from the old orchard anymore. They got a new orchard. How the Dark Lord ended up with a winter residence out of the whole affair takes a little longer to explain.",
+        "La gente de Greenwood acudió a Dreadmaw porque ya nadie quería comerse la fruta de los viejos huertos. Consiguieron que les hicieran uno nuevo. Cómo fue que de todo ese asunto salió una residencia de invierno para el Dark Lord ya lleva un poco más de explicación."
+      ],
+      "goal": [
+        "Visit Gardener Hamlet, the southern footbridge, Thornfang’s Homestead, the estate gardens and the Forest Crypt entrance.",
+        "Visita Gardener Hamlet, el puente peatonal del sur, la casa de Thornfang, los jardines de la residencia y la entrada de la Cripta del Bosque."
+      ]
+    }
+  };
+  const greenwoodReadings = {
+    "board": {
+      "quest": "quest-1",
+      "body": [
+        "Take this notice down and we’ll hand out copies all over Greenwood. Imagine what it would cost the Crown to keep a man at every board. And what would they do about the leaflets?",
+        "Si quitan el anuncio, repartimos copias por todo Greenwood. Imagínate lo que le costaría a la Corona poner un hombre en cada tablón. ¿Y qué hacen con las hojas sueltas?"
+      ]
+    },
+    "goblin-camp": {
+      "quest": "quest-1",
+      "body": [
+        "The goblins came here for a paying job. Their families settled in the old fruit cellars, right next to the place they were going to work.",
+        "Los goblins vinieron a trabajar por un sueldo. Sus familias se instalaron en las antiguas bodegas de los huertos, al lado mismo de donde iban a trabajar."
+      ]
+    },
+    "supplier": {
+      "quest": "quest-2",
+      "body": [
+        "By the time the market opens, the skeletons are already there. The goblins get first pick at the best prices. Those of us who come later pay more for what’s left.",
+        "Cuando abre el mercado ya los esqueletos están ahí. Los goblins se llevan lo mejor al mejor precio. Los que llegamos después pagamos más por lo que queda."
+      ]
+    },
+    "supply-entrance": {
+      "quest": "quest-2",
+      "body": [
+        "The Crown sends Scornfang the money to pay his crews. That money comes from outside Greenwood. Our groceries and theirs come from the same market.",
+        "La Corona le manda a Scornfang el dinero para pagarles a sus cuadrillas. Ese dinero viene de fuera de Greenwood. La comida de ellos y la nuestra sale del mismo mercado."
+      ]
+    },
+    "bridge-north": {
+      "quest": "quest-4",
+      "body": [
+        "Two red stones, two green ones. I thought they were for earrings. Then I tried to remember the last time I’d seen a skeleton with ears.",
+        "Dos piedras rojas y dos verdes. Pensé que eran para hacer aretes. Después me puse a pensar cuándo fue la última vez que vi a un esqueleto con orejas."
+      ]
+    },
+    "outbound": {
+      "quest": "quest-4",
+      "body": [
+        "If you’re going to Reedport, ask how to get to Lantern Shore. The Lantern Wraiths can tell you when the next shipment of imported robes is due. If you want one, I’d get there before they do.",
+        "Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos."
+      ]
+    },
+    "minor": {
+      "quest": "quest-5",
+      "body": [
+        "There used to be a graveyard where you see the gardens now. Scornfang and his goblins took care of the dead, which, as you probably know by now, is what they do for a living. The Lifebuilder and his boys did most of the heavy work.\n\nThornfang was asked to make a survey of the plants native to Greenwood. The Dark Lord himself went through the list and picked the ones he wanted in his garden.\n\nYou’d be surprised how often I have to explain to visitors that I had very little to do with the selection.",
+        "Donde ves ahora los jardines había un cementerio. Scornfang y sus goblins se ocuparon de los muertos que, como ya debes saber a estas alturas, es a lo que se dedican. El Lifebuilder y sus muchachos hicieron la mayor parte del trabajo pesado.\n\nA Thornfang le encargaron hacer un inventario de las plantas autóctonas de Greenwood. El propio Dark Lord revisó la lista y escogió las que quería en su jardín.\n\nTe sorprendería la cantidad de veces que he tenido que explicarles a los visitantes que yo tuve muy poco que ver con la selección."
+      ]
+    },
+    "bridge-south": {
+      "quest": "quest-5",
+      "body": [
+        "There was the smell, of course. And the bats. Try convincing somebody the fruit is perfectly good after you’ve told them where you kept them.",
+        "Entre el mal olor y los murciélagos, imagínate. Ahora ve y convence a alguien de que se coma la fruta después de explicarle dónde la guardabas."
+      ]
+    },
+    "homestead": {
+      "quest": "quest-5",
+      "body": [
+        "A scout’s badge, a whistle and scratches on the rail just about level with a hound’s teeth. Thornfang was a Crown scout before he took charge of security at the winter residence.",
+        "Una insignia de explorador, un silbato y unos arañazos en la baranda, a la altura de los dientes de un perro. Thornfang fue explorador de la Corona antes de ocuparse de la seguridad de la residencia."
+      ]
+    },
+    "gardens": {
+      "quest": "quest-5",
+      "body": [
+        "Dreadmaw arranged relief for the growers and helped establish the new orchard. He also suggested to the Dark Lord that he might like to spend the winter here. The rest of the project was the Dark Lord’s own idea.",
+        "Dreadmaw consiguió ayuda para los agricultores y contribuyó a que se hiciera el nuevo huerto. También le sugirió al Dark Lord que quizás le gustaría pasar el invierno aquí. El resto del proyecto se le ocurrió al propio Dark Lord."
+      ]
+    },
+    "crypt-exterior": {
+      "quest": "quest-5",
+      "body": [
+        "The Lifebinder is adapting the underground rooms while construction continues above them. Before the Dark Lord could have guests, somebody had to move the people already buried here. That was part of Scornfang’s job as Superintendent of Reclamation.",
+        "El Lifebinder está adaptando las salas subterráneas mientras la obra continúa en la superficie. Antes de que el Dark Lord pudiera recibir visitas había que trasladar a los que ya estaban enterrados aquí. Esa era una de las responsabilidades de Scornfang, el encargado de recuperar y conservar lo que había en la Cripta."
+      ]
+    }
+  };
+  const estateLabels = {
+    "minor": [
+      "Gardener Hamlet",
+      "Gardener Hamlet"
+    ],
+    "bridge-south": [
+      "Southern footbridge",
+      "Puente peatonal del sur"
+    ],
+    "homestead": [
+      "Thornfang’s Homestead",
+      "Casa de Thornfang"
+    ],
+    "gardens": [
+      "Estate gardens",
+      "Jardines de la residencia"
+    ],
+    "crypt-exterior": [
+      "Forest Crypt entrance",
+      "Entrada de la Cripta del Bosque"
+    ]
+  };
+  const marchCards = {
+    "quest-7": {
+      "title": [
+        "Unsafe Crossings",
+        "Cruces peligrosos"
+      ],
+      "story": [
+        "Help make the marshes safer for everyone.",
+        "Ayuda a que las marismas sean más seguras para todos."
+      ],
+      "goal": [
+        "Defeat 6 Reed Beasts outdoors in the Flooded Marches.",
+        "Derrota a 6 Reed Beasts al aire libre en las Marismas."
+      ]
+    },
+    "quest-10": {
+      "title": [
+        "Shadows After Sundown",
+        "Sombras después del anochecer"
+      ],
+      "story": [
+        "Help keep Lantern Shore safe after dark.",
+        "Ayuda a mantener la seguridad en Lantern Shore por la noche."
+      ],
+      "goal": [
+        "Visit Lantern Shore at night and defeat 2 Lantern Wraiths in the Marches.",
+        "Visita Lantern Shore de noche y derrota a 2 Lantern Wraiths en las Marismas."
+      ]
+    }
+  };
+  const marchReadings = {
+    "camp-work": {
+      "title": [
+        "Two crocodiles",
+        "Dos cocodrilos"
+      ],
+      "body": [
+        "Something was eating the Reed Beasts’ eggs and their young. You should have heard what they had to say about Mirejaw and Direjaw. What good were two grown crocodiles if they couldn’t take care of a problem like that?\n\nWell, they did.",
+        "Algo se estaba comiendo los huevos y las crías de los Reed Beasts. Había que oírlos hablar de Mirejaw y Direjaw. ¿Para qué servían dos cocodrilos tan grandes si no podían resolver un problema como ese?\n\nBueno, lo resolvieron."
+      ]
+    },
+    "watch": {
+      "title": [
+        "Above the waterline",
+        "Hasta donde sube el agua"
+      ],
+      "body": [
+        "Just above the waterline, between the fish racks and the piles of shells, you can count the nests. If you want to count the eggs, you’ll have to take that up with the parents.",
+        "Un poco más arriba de donde llega el agua, entre los secaderos de pescado y los montones de conchas, puedes contar los nidos. Si quieres contar los huevos, eso ya tienes que discutirlo con los padres."
+      ]
+    },
+    "night-site": {
+      "title": [
+        "Imported robes",
+        "Túnicas importadas"
+      ],
+      "body": [
+        "If you’re going to sell a Lantern Wraith an imported robe, you’d better know how much it costs where they make it. He does. What did you think he was studying at the Archive?",
+        "Si vas a venderle una túnica importada a un Lantern Wraith, más vale que sepas cuánto cuesta en el país de origen. Él lo sabe. ¿Qué tú creías que estaba estudiando en el Archivo?"
+      ]
+    },
+    "outbound": {
+      "title": [
+        "The other way",
+        "En sentido contrario"
+      ],
+      "body": [
+        "The Lantern Wraiths came the other way, from Ironroot. Between the mines and the mint they couldn’t stand it there anymore. You still want to go?",
+        "Los Lantern Wraiths hicieron el viaje al revés. Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello. ¿Tú todavía quieres ir?"
+      ]
+    },
+    "archive-relief": {
+      "title": [
+        "A little farther away",
+        "Un poquito más lejos"
+      ],
+      "body": [
+        "The Keeper is delighted to have the Lantern Wraiths help him with his records. He’d be even happier if they kept their lanterns a little farther from the paper. It took long enough to get it dry.",
+        "Al Guardián le encanta que los Lantern Wraiths lo ayuden con los registros. Eso sí, que aparten un poquito el farol de la hoja. Con el trabajo que ha costado secarla."
+      ]
+    }
+  };
+  const regionalCards = {
+    "quest-9": {
+      "title": [
+        "Hidden Provisions",
+        "Provisiones ocultas"
+      ],
+      "story": [
+        "Mirejaw has provisions at the landing. The fishermen would like to take some home. They’ll have to get past Direjaw and his guards.",
+        "Mirejaw tiene provisiones en el embarcadero. Los pescadores quisieran llevarse unas cuantas para sus casas. Primero hay que pasar por donde están Direjaw y sus guardias."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Mirejaw’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Mirejaw."
+      ]
+    },
+    "quest-11": {
+      "title": [
+        "Beyond the Main Road",
+        "Más allá del camino principal"
+      ],
+      "story": [
+        "How far does Mirejaw’s territory extend? Ask the fishermen of Reedport and Fisher Camp where they fish. They fish outside it.",
+        "¿Hasta dónde llegan los dominios de Mirejaw? Pregúntales a los pescadores de Reedport y de Fisher Camp dónde pescan. Pescan fuera de sus dominios."
+      ],
+      "goal": [
+        "Find the nesting bank and two other marked sites in the Marches.",
+        "Localiza la orilla donde anidan las criaturas y otros dos lugares señalados de las Marismas."
+      ]
+    },
+    "quest-13": {
+      "title": [
+        "Ore Workers at Risk",
+        "Mineros en peligro"
+      ],
+      "story": [
+        "A wagonload of silver is worth guarding. So are the people who have to travel these roads every day to get the silver out of the mountain.",
+        "Vale la pena proteger una carreta cargada de plata. También a la gente que tiene que pasar por estos caminos todos los días para sacarla de la montaña."
+      ],
+      "goal": [
+        "Visit the timber haul crossing and defeat 7 enemies outdoors in Ironroot.",
+        "Visita el paso por donde transportan la madera y derrota a 7 enemigos al aire libre en Ironroot."
+      ]
+    },
+    "quest-15": {
+      "title": [
+        "The Master's Reserve",
+        "La reserva del amo"
+      ],
+      "story": [
+        "How much does it cost to keep a mounted guard? I was thinking of the soldiers’ wages until I saw the size of the wolves they have to feed.",
+        "¿Cuánto costará mantener una guardia montada? Yo estaba pensando en el sueldo de los soldados hasta que vi el tamaño de los lobos que hay que alimentar."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Ridge Tyrant’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Ridge Tyrant."
+      ]
+    },
+    "quest-16": {
+      "title": [
+        "Whose Mountain?",
+        "¿De quién es esta montaña?"
+      ],
+      "story": [
+        "I imagine Garun could tell you a great deal about the structure of this mountain. If you want to know what it’s like to live here, take a look around the hearth when the Ogres get off work.",
+        "Me imagino que Garun podría explicarte en detalle cómo está formada la montaña. Si quieres saber cómo se vive aquí, date una vuelta por el campamento de los ogros cuando terminen de trabajar."
+      ],
+      "goal": [
+        "Find the Ogre hearth and two other marked sites in Ironroot.",
+        "Localiza la hoguera de los ogros y otros dos lugares señalados de Ironroot."
+      ]
+    },
+    "quest-17": {
+      "title": [
+        "Follow the Crowns",
+        "Sigue las coronas"
+      ],
+      "story": [
+        "Have you ever stopped to look at a crown before spending it? You’ve probably seen more portraits of the Dark Lord than of anybody else in the kingdom.",
+        "¿Alguna vez te has detenido a mirar una corona antes de gastarla? Probablemente has visto más retratos del Dark Lord que de cualquier otra persona en el reino."
+      ],
+      "goal": [
+        "Visit the Stonecross ore vein and the caravan stand.",
+        "Visita la veta de Stonecross y la parada de la caravana."
+      ]
+    },
+    "quest-19": {
+      "title": [
+        "An Army Needs Supplies",
+        "Un ejército necesita suministros"
+      ],
+      "story": [
+        "You can follow the army’s supply line without asking a single soldier for directions. Find the wagons in the repair yard. Follow the road across the guarded bridge to the convoy.",
+        "Puedes seguir la ruta de los suministros sin pedirle indicaciones a un solo soldado. Busca las carretas en el taller. Sigue el camino que cruza el puente vigilado y llegarás al convoy."
+      ],
+      "goal": [
+        "Visit the convoy, guarded ravine bridge and occupied checkpoint in any order.",
+        "Visita el convoy, el puente vigilado del barranco y el puesto de control ocupado en cualquier orden."
+      ]
+    },
+    "quest-21": {
+      "title": [
+        "Roads Still Contested",
+        "Caminos todavía disputados"
+      ],
+      "story": [
+        "Caravans are getting through to Emberwatch again. If that’s all you heard about the road, you might be tempted to make the trip alone.",
+        "Las caravanas ya están llegando de nuevo a Emberwatch. Si eso fuera lo único que te contaran del camino, a lo mejor hasta te animabas a ir solo."
+      ],
+      "goal": [
+        "Visit the burned forest crossing and defeat 8 enemies outdoors in the Frontier.",
+        "Visita el paso del bosque quemado y derrota a 8 enemigos al aire libre en la Frontera."
+      ]
+    },
+    "quest-22": {
+      "title": [
+        "Rebuilding Under Guard",
+        "Reconstrucción bajo vigilancia"
+      ],
+      "story": [
+        "Somebody has planted a garden beside a burned house. I wonder what they’ll be eating from it in a few months.",
+        "Alguien sembró un huerto al lado de una casa quemada. Me gustaría saber qué estarán comiendo de ahí dentro de unos meses."
+      ],
+      "goal": [
+        "Reach Burned Hamlet and two other marked sites in the Frontier.",
+        "Llega a la aldea quemada y a otros dos lugares señalados de la Frontera."
+      ]
+    },
+    "quest-23": {
+      "title": [
+        "A Different Kind of Flight",
+        "Otra clase de vuelo"
+      ],
+      "story": [
+        "You can already fly to Dark Crown. I mention it because if you’ve heard how much work is left to do at Abyss Bastion, you might think you have a long wait ahead of you.",
+        "Ya puedes ir volando a Dark Crown. Te lo aclaro porque, si te han contado todo lo que falta por hacer en Abyss Bastion, a lo mejor piensas que la espera va para largo."
+      ],
+      "goal": [
+        "Visit the passenger landing across the southern bridge.",
+        "Visita el embarcadero de pasajeros al otro lado del puente sur."
+      ]
+    },
+    "quest-25": {
+      "title": [
+        "Hostile Ground",
+        "Terreno hostil"
+      ],
+      "story": [
+        "Try looking at these roads from the point of view of somebody who has to get to work in the morning. You’re busy figuring out how to get past the lava and the Ash beasts. They have to make the trip home too.",
+        "Imagínate por un momento que trabajas aquí. Tú estás pensando cómo pasar entre la lava y las bestias de ceniza. Al que sale a trabajar por la mañana todavía le queda el viaje de regreso."
+      ],
+      "goal": [
+        "Visit the lava ridge bridge and defeat 8 enemies outdoors in Dark Crown.",
+        "Visita el puente de la cresta de lava y derrota a 8 enemigos al aire libre en Dark Crown."
+      ]
+    },
+    "quest-27": {
+      "title": [
+        "Dreadmaw's Duty",
+        "El deber de Dreadmaw"
+      ],
+      "story": [
+        "When I heard that Dreadmaw guarded the Inner Vault, I imagined he had quite a job. Then I found out who had to see to it that all five provinces were fed.",
+        "Cuando me dijeron que Dreadmaw custodiaba la cámara interior, pensé que bastante trabajo tenía ya. Después me enteré de quién se ocupaba de que comieran las cinco provincias."
+      ],
+      "goal": [
+        "Clear the guards and recover 3 caches from Cindermaw’s Treasury.",
+        "Elimina a los guardias y recupera 3 alijos del Tesoro de Cindermaw."
+      ]
+    },
+    "quest-28": {
+      "title": [
+        "The Machinery of Rule",
+        "La maquinaria del poder"
+      ],
+      "story": [
+        "Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.",
+        "De los respiraderos de la fundición sale aire caliente. Dentro, los guardias de la Corona defienden los hornos y las mercancías terminadas."
+      ],
+      "goal": [
+        "Find the Crown Foundry and two other marked sites in Dark Crown.",
+        "Localiza la Fundición de la Corona y otros dos lugares señalados de Dark Crown."
+      ]
+    },
+    "quest-29": {
+      "title": [
+        "Ready for the Dark Lord",
+        "Rumbo al Dark Lord"
+      ],
+      "story": [
+        "By now you’ve seen the Dark Lord’s face on more coins than you’ve bothered to count. How much of a resemblance do you suppose there is?",
+        "A estas alturas has visto la cara del Dark Lord en más monedas de las que te has molestado en contar. ¿Se parecerá al retrato?"
+      ],
+      "goal": [
+        "Free Tovan and Vera and reach the fortress gate.",
+        "Libera a Tovan y a Vera y llega a la puerta de la fortaleza."
+      ]
+    }
+  };
+  const questCards = { ...greenwoodCards, ...marchCards, ...regionalCards };
+  const regionalNotes = {
+    "march": {
+      "supply-entrance": {
+        "quest": "quest-9",
+        "body": [
+          "Mirejaw knows channels that don’t appear on the Keeper’s maps. You can see why a boat would be of little help if you didn’t know where to take it.",
+          "Mirejaw conoce canales que ni siquiera aparecen en los mapas del Guardián del Archivo. De poco te sirve un bote si no sabes por dónde meterlo."
+        ]
+      },
+      "mire-nests": {
+        "quest": "quest-11",
+        "body": [
+          "Follow the tracks back from the water. See the hollows in the mud? This is where they come to eat and rest.",
+          "Sigue las huellas desde la orilla. ¿Ves los revolcaderos en el fango? Aquí vienen a comer y a descansar."
+        ]
+      }
+    },
+    "highlands": {
+      "bridge-south": {
+        "quest": "quest-13",
+        "body": [
+          "Garun designed bridges as well as fortresses. Give him the choice between inspecting a bridge and attending a meeting about it and you can guess where to find him.",
+          "Garun diseñó puentes y fortalezas. Si le dan a escoger entre inspeccionar un puente y asistir a una reunión para discutir cómo va la obra, ya sabes dónde buscarlo."
+        ]
+      },
+      "supply-entrance": {
+        "quest": "quest-15",
+        "body": [
+          "Crag Tyrant commands the guard here. Disgorgement gives him +1 damage per 50 crowns you carry when he enters combat. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
+          "Crag Tyrant está al mando de la guardia. Su habilidad «Devolución de ganancias ilícitas» le da +1 de daño por cada 50 coronas que lleves cuando entre en combate. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
+        ]
+      },
+      "ogre-hearth": {
+        "quest": "quest-16",
+        "body": [
+          "They’ve left the mining tools beside the stone seats. You could sit down to eat without losing sight of tomorrow’s work.",
+          "Dejaron las herramientas de la mina al lado de los asientos de piedra. Hasta para sentarte a comer tienes el trabajo de mañana a la vista."
+        ]
+      },
+      "ore": {
+        "quest": "quest-17",
+        "body": [
+          "The silver and copper come from separate workings. Both go to Stonecross, where the mint puts that familiar face on the coins.",
+          "La plata y el cobre se extraen por separado. Ambos van a Stonecross, donde se acuñan las monedas con esa cara que ya conoces."
+        ]
+      }
+    },
+    "frontier": {
+      "convoy": {
+        "quest": "quest-19",
+        "body": [
+          "The Ashen Warlord expects his supplies on time. On his rounds, the Cinder Warlord checks the wagon repairs, inspects both crossings and counts the loads at the gate.",
+          "El Ashen Warlord quiere sus suministros a tiempo. En su ronda, el Cinder Warlord revisa las carretas reparadas, inspecciona ambos puentes y cuenta las cargas en la entrada."
+        ]
+      },
+      "bridge-south": {
+        "quest": "quest-21",
+        "body": [
+          "The army repaired the crossings. Its patrols also collect the Crown’s taxes along these roads.",
+          "El ejército reparó los pasos. Sus patrullas también se encargan de cobrar los impuestos de la Corona."
+        ]
+      },
+      "minor": {
+        "quest": "quest-22",
+        "body": [
+          "Look at the young trees. I wonder how long it’ll be before somebody can sit in their shade.",
+          "Fíjate en los arbolitos. ¿Cuánto faltará para que alguien pueda sentarse a la sombra?"
+        ]
+      },
+      "outbound": {
+        "quest": "quest-23",
+        "body": [
+          "Veyrith used to carry the Dark Lord himself. What he wants now is a royal air force. The dragons carrying passengers from here have another job.",
+          "Veyrith llevaba al mismísimo Dark Lord. Ahora quiere organizar una fuerza aérea real. Los dragones que llevan pasajeros desde aquí se dedican a otra cosa."
+        ]
+      }
+    },
+    "crown": {
+      "bridge-north": {
+        "quest": "quest-25",
+        "body": [
+          "The Dark Lord put Cindermaw in charge of these roads. One of the things that impressed him was how well Cindermaw organized the Ash beasts.",
+          "El Dark Lord puso estos caminos a cargo de Cindermaw. Una de las cosas que le llamó la atención fue lo bien que organizaba a las bestias de ceniza."
+        ]
+      },
+      "supply-entrance": {
+        "quest": "quest-27",
+        "body": [
+          "Fish, eggs, milk, meat. Dreadmaw oversees their production and distribution. He and Cindermaw share responsibility for the Treasury.",
+          "Pescado, huevos, leche, carne. Dreadmaw se ocupa de la producción y distribución de todo eso. La administración del Tesoro la comparte con Cindermaw."
+        ]
+      },
+      "foundry": {
+        "quest": "quest-28",
+        "body": [
+          "Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties.",
+          "Los soldados de la Corona comen y duermen junto a los bancos de reparación. Entre sus tareas, dejan armas y equipo en los armeros."
+        ]
+      },
+      "fortress-gate": {
+        "quest": "quest-29",
+        "body": [
+          "Tovan helped prepare recruits for Marshal Veyra. Vera worked as Master Smith. Neither could decide to go home.",
+          "Tovan ayudaba a preparar a los reclutas de la mariscal Veyra. Vera trabajaba como maestra herrera. Ninguno de los dos podía decidir cuándo regresar a su casa."
+        ]
+      },
+      "accounts": {
+        "title": [
+          "Accounts",
+          "Cuentas"
+        ],
+        "body": [
+          "Vera’s wages as Master Smith are in the accounts. So are the restrictions on where she could go while she was held here in Dark Crown.",
+          "En las cuentas figura el sueldo de Vera como maestra herrera. También las restricciones que le impusieron para desplazarse mientras estuvo cautiva en Dark Crown."
+        ]
+      }
+    }
+  };
+  const questFollowups = {
+    "crypt": [
+      "The Lifebinder brought the skeletons here to work on the house. Each still has an identity of their own.",
+      "El Lifebinder trajo a los esqueletos a trabajar en la casa. Cada uno conserva su identidad."
+    ],
+    "archive": [
+      "Need a preparation tonic while you’re away? You can consult Neri from a completed Barracks. She can also help with Companion Vitality and resetting your discipline.",
+      "¿Necesitas un tónico de preparación y estás lejos de casa? Puedes consultar a Neri desde un cuartel terminado. También te ayuda con la vitalidad de tus compañeros y a reiniciar la disciplina."
+    ],
+    "abyss": [
+      "Veyrith believes he can keep the peace from the air. At Abyss Bastion they’re still working on the launch platform.",
+      "Veyrith cree que puede mantener la paz desde el aire. En Abyss Bastion todavía están trabajando en la plataforma de despegue."
+    ],
+    "milestone": [
+      "Tovan and Vera are free. You’ve reached the fortress gate.",
+      "Tovan y Vera están libres. Has llegado a la puerta de la fortaleza."
+    ]
+  };
+  const siteNamesEs = {
+    "march": {
+      "mire-nests": "Orilla de los nidos",
+      "wagon": "Carreta de suministros varada",
+      "bridge-lake": "Calzada del lago",
+      "watch": "Puesto de vigilancia inundado",
+      "port": "Embarcadero"
+    },
+    "highlands": {
+      "ogre-hearth": "Hoguera de los ogros",
+      "bridge-north": "Puente de piedra del norte",
+      "wolf-den": "Coto de caza de los lobos",
+      "bridge-south": "Paso de la madera",
+      "lookout": "Antigua torre de señales",
+      "ore": "Veta de Stonecross",
+      "port": "Parada de caravanas"
+    },
+    "frontier": {
+      "minor": "Aldea quemada",
+      "shrine": "Santuario en ruinas",
+      "bridge-south": "Paso del bosque quemado",
+      "orc-bivouac": "Vivac orco",
+      "overlook": "Mirador del barranco",
+      "bridge-north": "Puente vigilado del barranco",
+      "checkpoint": "Puesto de control ocupado",
+      "convoy": "Convoy de suministros",
+      "port": "Embarcadero de pasajeros"
+    },
+    "crown": {
+      "foundry": "Fundición de la Corona",
+      "shelf": "Yacimiento de Cristales",
+      "crown-barracks": "Cuartel de campaña de la Corona",
+      "siege": "Campamento de asedio",
+      "bridge-north": "Puente de la cresta de lava",
+      "bridge-south": "Paso del sur",
+      "fortress-gate": "Puerta de la fortaleza"
+    }
+  };
+  // Existing saves keep the patrol and survey conditions they started with.
+  const regionalObjectives = {
+    11: { anchor: 'mire-nests' }, 16: { anchor: 'ogre-hearth' },
+    22: { anchor: 'minor' }, 28: { anchor: 'foundry' },
+    13: { crossing: 'bridge-south' }, 21: { crossing: 'bridge-south' },
+    25: { crossing: 'bridge-north' },
+  };
+  const estateSurvey = quest('sites', null, Object.keys(estateLabels));
   const quests = [
     quest('rescue', 'thorn'),
     quest('patrol', 5),
@@ -2707,7 +3331,7 @@
     quest('sites', null, ['bridge-north', 'port']),
     explore(['goblin-camp', 'orchard', 'den-ruins', 'bridge-south', 'mill-pond', 'cache']),
     quest('rescue', 'mire'),
-    quest('patrol', 6),
+    { ...quest('patrol', 6), species: 'reedbeast' },
     quest('rescue', 'archive'),
     quest('bundles', 3),
     quest('night', 2, ['night-site']),
@@ -2904,7 +3528,7 @@
       { kind: 'cliff', x1: 2910, x2: 3015, y1: 2390, y2: 2640 },
     ],
     [
-      { kind: 'fountain', x: 1775, y: 1120, r: 46 },
+      { kind: 'fountain', x: 2660, y: 300, r: 46 },
       { kind: 'rain-pools', pools: frontierRainPools },
       { kind: 'grain-silo', x: 850, y: 2850, r: 70 },
     ],
@@ -2927,7 +3551,7 @@
         y2: 1500,
         gaps: [[980, 1160]],
       },
-      { kind: 'orrery', x: 1930, y: 2930, r: 70 },
+      { kind: 'orrery', x: 1900, y: 3080, r: 70 },
     ],
   ];
   const landforms = [
@@ -3940,260 +4564,296 @@
       [440, 3050],
     ],
   };
-  const dungeonSpace = {
-    abyss: {
-      version: 1,
-      size: 1650,
-      scale: 1.1,
-      exit: { x: 176, y: 264 },
-      captive: { x: 1320, y: 1397 },
-      boss: { x: 1276, y: 1221 },
+  // One floor definition for the campaign, save migration and review camera.
+  const citadelPlan = (() => {
+    const scale = 1.2, size = 2400 * scale, walkable = [], partitions = [];
+    const rooms = {
+      gate:[275,570,275,570], muster:[400,932,400,935],
+      west:[190,865,1050,1740], east:[1060,1700,185,855],
+      command:[1000,1510,995,1510], prison:[955,1460,1690,2200],
+      forge:[1680,2200,940,1470], court:[1570,2070,1570,2070],
+      quarters:[1500,1795,2020,2250],
+    };
+    function room(id,bounds) {walkable.push({id,bounds});}
+    for (const [id,bounds] of Object.entries(rooms)) room(id,bounds);
+    // Each neck overlaps its two rooms by more than the largest body diameter.
+    const corridors = [
+      [475,695,825,1150],[830,1160,475,695],
+      [775,1130,765,1130],[805,1110,1260,1440],[1250,1430,790,1110],
+      [600,790,1640,1945],[670,1050,1760,1945],
+      [1640,1940,565,755],[1770,1940,690,1070],
+      [1130,1310,1440,1790],[1440,1800,1130,1310],
+      [1395,1680,1395,1680],[1400,1660,1800,1970],[1800,1970,1400,1660],
+    ];
+    corridors.forEach((bounds,i)=>room('passage-'+i,bounds));
+    const wall = (id,x1,x2,y1,y2,gaps=[],height=34) =>
+      partitions.push({id,x1,x2,y1,y2,axis:x2-x1>y2-y1?'x':'y',gaps,height});
+    // Fifteen drafting units give an 18-unit wall in the engine. The
+    // fortified gate cheeks are 24. Join returns flush at the new faces.
+    wall('watch-west',275,402,470,490,[],45);
+    wall('watch-east',470,490,275,402,[],45);
+    wall('drill',410,761,808,823,[[500,661]]);
+    wall('arms',810,825,410,761,[[515,650]]);
+    wall('west-hall',190,852,1350,1365,[[357,525],[663,803]]);
+    wall('west-armory',584,599,1365,1730,[[1475,1610]]);
+    wall('east-hall',1350,1365,185,844,[[310,470],[635,795]]);
+    wall('sanctuary',1365,1690,574,589,[[1460,1590]]);
+    wall('headquarters-west',985,1000,1090,1510,[[1270,1420]],40);
+    wall('headquarters-east',1090,1510,980,995,[[1270,1420]],40);
+    wall('headquarters-south',985,1395,1510,1525,[[1150,1290]]);
+    wall('headquarters-north',1510,1525,980,1395,[[1150,1290]]);
+    wall('gaol',955,1460,1981,1996,[[1100,1225],[1310,1410]],16);
+    wall('cells',1255,1270,1996,2200);
+    wall('kiln',1965,1980,940,1470,[[1110,1260]]);
+    wall('court-west',1590,1605,1670,2025,[[1815,1950]],40);
+    wall('court-east',1670,2060,1590,1605,[[1815,1950]],40);
+    wall('private',1500,1795,2025,2040,[[1640,1750]],36);
+    wall('private-side',1780,1795,2040,2070);
+    // Keep a clear reveal where a partition meets a perimeter window.
+    function windowClear(axis,row,m){
+      return !partitions.some(w=>{
+        const [l,r,t,b]=axis?[w.y1,w.y2,w.x1,w.x2]:[w.x1,w.x2,w.y1,w.y2];
+        return row>=l-12 && row<=r+12 && m>=t-22 && m<=b+22;
+      });
+    }
+    // The painter uses the original drafting grid. Expand positions in the
+    // engine while keeping the hero, furnishings and their radii at game scale.
+    const units = n => Math.round(n*scale);
+    const walls = partitions.map(w=>({...w,x1:units(w.x1),x2:units(w.x2),
+      y1:units(w.y1),y2:units(w.y2),gaps:w.gaps.map(pair=>pair.map(units))}));
+    const fixtures=[];
+    const prop=(structure,x,y,r=0,visualScale=1)=>fixtures.push({
+      id:'decor-'+fixtures.length,x:units(x),y:units(y),r,structure,decorative:!r,visualScale,
+    });
+    prop('citadel-muster',490,686,32);
+    prop('citadel-muster',686,490,32);
+    prop('crown-ash-house',310,1170,61,1.15);
+    prop('crown-logistics-bay',735,1160,47);
+    prop('citadel-barracks-bay',277,1465,44);
+    prop('citadel-barracks-bay',310,1645,44);
+    prop('armor',749,1640,35);
+    prop('crown-orrery',1190,410,44);
+    prop('citadel-ritual-array',1530,365,52,1.34);
+    prop('citadel-command',1060,1440,40,1.18);
+    prop('crown-foundry-yard-flue',2100,1030,44);
+    prop('crown-glass-kiln',2100,1350,48);
+    prop('citadel-forge-bay',1810,1040,38);
+    prop('crown-foundry-stock-bay',1810,1370,40);
+    prop('citadel-boss-approach',1940,1950,40);
+    prop('citadel-vanity-quarters',1585,2135,44);
+    for(const a of [[440,550],[550,440],
+      [1470,1535],[1535,1470],[640,1870],[1870,640],
+      [1055,1840]])prop('torch',...a);
+    const architecture={walkable:walkable.map(w=>({...w,bounds:w.bounds.map(units)})),
+      partitions:walls,version:3};
+    return {windowClear,rooms,walkable,partitions,walls,scale,size,architecture,fixtures};
+  })();
+  // Lookout Mountain. Author in across-ridge / down-valley coordinates.
+  // This is a rotated world grid, not screen pixels. Both contours enclose
+  // the rock underfoot. Opposite winding cuts out the waterfall basin.
+  const lookout = (() => {
+    // Keep the approved painting in its original coordinates. Only map
+    // distances grow. Actor radii, movement and attack ranges stay in world units.
+    const scale = 1.2;
+    const world = (u,v) => ({x:(v+u)*scale,y:(v-u)*scale});
+    const position = (u,v) => {
+      const {x,y} = world(u,v);
+      return [x,y];
+    };
+    const crag = [
+      [-1290,1660],[-1220,1440],[-1100,1350],[-1050,1220],[-885,1120],
+      [-755,875],[-576,812],[-522,678],[-390,608],[-320,439],[-208,335],
+      [-80,302],[80,317],[165,398],[266,462],[320,622],[510,720],
+      [592,842],[830,970],[901,1110],[1070,1234],[1120,1350],
+      [1280,1435],[1355,1665],[1320,1820],[1220,1915],[1170,2140],
+      [1040,2270],[1010,2430],[877,2590],[898,2760],[817,2920],
+      [736,2960],[580,3205],[383,3300],[257,3266],[160,3180],
+      [37,3150],[-30,3030],[12,2910],[-118,2860],[-118,2630],
+      [66,2630],[133,2490],[260,2420],[304,2250],
+      [-493,2250],[-547,2400],[-740,2536],[-786,2670],[-950,2704],
+      [-1112,2600],[-1190,2420],[-1160,2210],[-1230,2120],
+      [-1310,1900]
+    ];
+    // The wooded descent joins the east shoulder without changing the
+    // underlying exposed-rock profile used by the cliff painter.
+    const approach = [
+      [1240,1990],[1360,1995],[1490,2250],[1480,2500],[1630,2930],[1650,3510],
+      [1430,3580],[1250,3330],[1190,2980],[1140,2720],[1115,2430],[1115,2240]
+    ];
+    const rim=[...crag.slice(0,26),...approach,...crag.slice(27)];
+    const gorge = [
+      [-493,2050],[304,2050],[400,1890],[564,1786],[571,1575],
+      [470,1495],[385,1336],[196,1270],[94,1155],[-92,1155],
+      [-204,1290],[-355,1330],[-394,1510],[-620,1625],[-685,1830]
+    ];
+    const contours = [rim,gorge];
+    // Bucket shoreline segments along the valley. Even the route solver
+    // checks just the local bank, with exact circular clearance at corners.
+    const bands = [];
+    for(const loop of contours) loop.forEach(([a,b],i)=>{
+      const [x,y]=loop[(i+1)%loop.length], dx=x-a,dy=y-b;
+      const edge={a,b,dx,dy,length2:dx*dx+dy*dy};
+      for(let k=Math.floor(Math.min(b,y)/100);k<=Math.floor(Math.max(b,y)/100);k++)
+        (bands[k] ||= []).push(edge);
+    });
+    // Recessed rock shelters and timber building backs are impassable.
+    // Front thresholds remain open. Aerial silhouettes may extend past them.
+    // Continuous lip from the bridge abutment to the eastern cliff.
+    const shelf=[215,1110,2275,2330];
+    const walls=[
+      shelf,[-106,106,301,380], [443,694,2250,2657], [1073,1300,1390,1556],
+      [-367,-209,553,658], [220,374,541,644],
+      [-1177,-1030,1450,1585],[-1190,-1055,2070,2223]
+    ];
+    function contains(x,y,r=0){
+      const u=(x-y)/(2*scale),v=(x+y)/(2*scale),radius=r*Math.SQRT1_2/scale;
+      let inside=false;
+      for(const e of bands[Math.floor(v/100)] || []){
+        if((v<e.b)!==(v<e.b+e.dy) && u<e.a+(v-e.b)*e.dx/e.dy) inside=!inside;
+      }
+      if(!inside) return false;
+      for(const [l,h,t,b] of walls)
+        if(u>l-radius&&u<h+radius&&v>t-radius&&v<b+radius)return false;
+      if(!radius)return true;
+      for(let k=Math.floor((v-radius)/100);k<=Math.floor((v+radius)/100);k++){
+        for(const e of bands[k] || []){
+          const a=u-e.a,b=v-e.b;
+          const t=Math.max(0,Math.min(1,(a*e.dx+b*e.dy)/e.length2));
+          if((a-t*e.dx)**2+(b-t*e.dy)**2<=radius*radius) return false;
+        }
+      }
+      return true;
+    }
+    const guards = [
+      [-462,928],[-560,975],[450,923],[558,1000],
+      [-817,1280],[-910,1370],[-917,1720],[-1000,1805],
+      [916,1370],[812,1290],[840,1710],[1010,1760],
+      [-855,2120],[-930,2050],[-825,2440],[-980,2500],
+      [-540,2135],[-650,2170],[470,2120],[610,2020],
+      [369,2580],[766,2700],[210,2800],[295,2530],[660,2920],[580,3060]
+    ];
+    const hazards = [
+      [-320,780],[350,1040],[-704,1105],[-616,1380],[694,1030],[1035,1490],
+      [735,1560],[1165,1750],[-1100,1650],[-804,1860],[-1060,2300],[-718,2330],
+      [530,1900],[854,2040],[860,2350],[355,2450],[588,2915],[300,2990]
+    ];
+    const fixtures = [
+      [-184,598],[184,598],[-446,795],[515,850],[15,780],[356,778],[-604,993],
+      [677,1080],[862,1195],[933,1430],[734,1350],[500,1195],[678,1200],[860,1285],
+      [1085,1610],[1120,1800],[746,1785],[924,1920],[1220,1613],[1190,1685],[1280,1670],[1020,1890],
+      [-1090,1725],[-1110,1920],[-870,1590],[-1050,2320],[-1170,1790],[-1190,1900],
+      [-670,2070],[-560,2240],[625,2800],[540,3160],[106,2910],[745,2850],
+      [384,3050],[705,3010],[248,2940],[-35,2750]
+    ];
+    const space = {version:3,scale,size:5400*scale,exit:world(1460,3260),boss:world(411,2840),captive:world(-915,2300)};
+    const interception = { landing:world(-845,2310), release:world(555,2740),
+      threshold:.35, duration:2.8 };
+    const upper=world(1125,1620), lower=world(470,2710);
+    const passages=[
+      {id:'abyss-descent', ...upper, landing:lower, name:'To the royal aerie'},
+      {id:'abyss-ascent', ...lower, landing:upper, name:'To the hatchery'}
+    ].map(n=>({...n,kind:'exit',passage:'abyss',interactionOnly:true}));
+    const below=p=>{
+      const u=(p.x-p.y)/(2*scale);
+      return (p.x+p.y)/(2*scale)>shelf[3] && u>-150 && u<1100;
+    };
+    const trail=[[1500,3520],[1460,3260],[1420,3110],[1350,2990],[1280,2790],
+      [1205,2570],[1170,2390],[1150,2210],[1050,2150],[960,2040],[838,1775]];
+    return {space,world,position,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
+      version:3,partitions:[],walkable:[{id:'lookout',bounds:[40*scale,5360*scale,40*scale,5360*scale]}]};
+  })();
+  const ironrootDispatch = {
+    radius:1200, delay:4, cooldown:60, maxSquads:2, gate:{x:1730,y:580},
+    posts:{
+      'dispatch-portal':['Dispatch gate','Portón de la caballería'],
+      'appalachian-silver-adit':['Silver mine','Mina de plata'],
+      'appalachian-copper-adit':['Copper mine','Mina de cobre'],
+      'ironroot-life-quarry-3':['Quarry Outpost','Puesto de la cantera'],
+      'ironroot-life-caravan-0':['Caravan post','Puesto de la caravana'],
+      entrance:['Colossus Mine · Main entrance','Mina del Coloso · Entrada principal'],
     },
+  };
+  const dungeonSpace = {
+    mine: {
+      version:1, size:2520, scale:1,
+      exit:{x:120,y:140}, captive:{x:470,y:1250}, boss:{x:1160,y:1110},
+    },
+    citadel: {
+      version:1, size:citadelPlan.size, scale:1.92,
+      exit:{x:425,y:520}, captive:{x:1350,y:2510},
+      boss:{x:1520,y:1530}, fountain:{x:522,y:775},
+    },
+    abyss: lookout.space,
   };
   // Positions inside existing architecture: receiving buffer and prepared defenders.
   // No fort, perception, damage or skill-range bonuses are added here.
   const interiorEncounterLayout = {
     crypt: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1180, y: 1210 } },
     archive: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1175, y: 1230 } },
-    mine: { version: 1, entry: { x: 120, y: 140 } },
-    abyss: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1] },
-    citadel: { version: 1, entry: { x: 120, y: 140 }, guards: [0, 1, 3] },
+    mine: { version: 2, entry: { x: 120, y: 140 }, guards:[0,1,4,5,8,9,12,13,16,17] },
+    abyss: { version: 3, entry: lookout.space.exit, boss: lookout.space.boss },
+    citadel: { version: 2, entry: dungeonSpace.citadel.exit, boss: dungeonSpace.citadel.boss },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
+  };
+  // Native post indices include dead residents and the Treasury captain slot.
+  // 450 passive reach + 150 first steps + up to 58 idle drift. Keep each
+  // approach traversable without suppressing perception or combat on return.
+  const arrivalPosts = {
+    crypt: { 0: [360,810], 1: [1020,590], 2: [260,785], 3: [470,860], 4: [650,840] },
+    archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
+    abyss: Object.fromEntries(lookout.guards.slice(0,5).map(([u,v],i)=>[i,lookout.position(u,v)])),
+    // Citadel posts come directly from the formation below.
+    'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
+    'supply-march': { 0: [480,640], 1: [710,440], 4: [330,720], 5: [730,300] },
+    'supply-highlands': { 0: [400,690], 1: [720,330], 5: [310,730] },
+    'supply-crown': { 0: [730,300], 2: [330,770], 5: [520,610] },
+    'side-vale-cellars': { 0: [425,810], 1: [610,760], 2: [925,370], 3: [870,490], 4: [290,820], 5: [380,870] },
+    'side-march-watchhouse': { 0: [470,710], 1: [590,620], 2: [760,320], 4: [290,790], 5: [380,760] },
+    'side-highlands-signal': { 0: [500,690], 1: [660,530], 2: [790,260], 4: [290,790], 5: [380,760], 8: [780,160], 9: [740,580] },
+    'side-frontier-shrine': { 0: [470,710], 1: [590,620], 2: [760,340], 4: [290,790], 5: [380,760], 8: [780,250], 9: [650,550], 11: [200,810] },
+    'side-crown-foundry': [
+      [775,335], [880,270], [685,215],    // incoming stock
+      [1410,500], [1135,315], [1210,455], // heat and forming
+      [675,805], [805,685], [925,835],    // secure return
+      [305,765], [165,860], [415,705],    // guard station
+      [1080,1260], [1300,1375],           // inspection and armory
+    ],
   };
   const dungeonArchitecture = {
     mine: {
-      version: 1,
+      version: 3,
+      // Field (3145 - x, 3040 - y). The ramp ends under (1730,580).
       walkable: [
-        {
-          id: 'receiving-haulage',
-          bounds: [80, 670, 100, 650],
-        },
-        {
-          id: 'standard-workings',
-          bounds: [400, 960, 380, 1070],
-        },
-        {
-          id: 'old-workings',
-          bounds: [880, 1380, 160, 830],
-        },
-        {
-          id: 'repair-forge',
-          bounds: [120, 840, 830, 1370],
-        },
-        {
-          id: 'collapsed-shafts',
-          bounds: [170, 460, 640, 960],
-        },
-        {
-          id: 'colossus-chamber',
-          bounds: [900, 1400, 850, 1390],
-        },
-        {
-          id: 'haulage-loop',
-          bounds: [660, 1120, 940, 1240],
-        },
+        { id:'forge-throat', bounds:[400,545,1320,1610] },
+        { id:'rider-passage', bounds:[355,1195,1480,1780] },
+        { id:'treasury-threshold', bounds:[355,545,1690,1850] },
+        { id:'muster', bounds:[1085,1815,1470,2210] },
+        { id:'dispatch-incline', bounds:[1315,1515,2110,2460] },
+        { id: 'receiving-haulage', bounds: [70, 645, 85, 555] },
+        { id: 'loading-neck', bounds: [480, 1010, 325, 560] },
+        { id: 'standard-workings', bounds: [455, 895, 425, 1000] },
+        { id: 'old-workings', bounds: [845, 1395, 145, 810] },
+        { id: 'deep-stair', bounds: [1160, 1360, 730, 1000] },
+        { id: 'collapsed-shafts', bounds: [145, 375, 465, 980] },
+        { id: 'crosscut', bounds: [265, 610, 700, 955] },
+        { id: 'repair-forge', bounds: [95, 795, 880, 1395] },
+        { id: 'haulage-loop', bounds: [690, 1040, 1000, 1220] },
+        { id: 'colossus-chamber', bounds: [880, 1420, 900, 1410] },
       ],
       partitions: [
-        {
-          id: 'new-support-line',
-          x1: 440,
-          x2: 780,
-          y1: 570,
-          y2: 615,
-          axis: 'x',
-          gaps: [[525, 675]],
-        },
-        {
-          id: 'old-cut',
-          x1: 990,
-          x2: 1035,
-          y1: 190,
-          y2: 810,
-          axis: 'y',
-          gaps: [
-            [340, 490],
-            [610, 760],
-          ],
-        },
-        {
-          id: 'repair-bulkhead',
-          x1: 350,
-          x2: 780,
-          y1: 995,
-          y2: 1040,
-          axis: 'x',
-          gaps: [
-            [440, 590],
-            [640, 745],
-          ],
-        },
-        {
-          id: 'ancient-threshold',
-          x1: 870,
-          x2: 1210,
-          y1: 850,
-          y2: 900,
-          axis: 'x',
-          gaps: [
-            [925, 1075],
-            [1115, 1190],
-          ],
-        },
+        { id:'bunk-wall', x1:1232,x2:1268,y1:1760,y2:2210,axis:'y',gaps:[[1890,2020]] },
+        { id:'kennel-wall', x1:1562,x2:1598,y1:1760,y2:2210,axis:'y',gaps:[[1890,2020]] },
+        { id:'tack-divider', x1:1085,x2:1250,y1:1740,y2:1776,axis:'x',gaps:[[1105,1210]] },
+        { id:'store-divider', x1:1575,x2:1815,y1:1740,y2:1776,axis:'x',gaps:[[1630,1750]] },
+        { id:'new-support-line', x1:375,x2:465,y1:440,y2:700,axis:'y',gaps:[] },
+        { id:'old-cut', x1:977,x2:1060,y1:145,y2:810,axis:'y',gaps:[[335,510]] },
+        { id:'production-rib', x1:725,x2:855,y1:555,y2:790,axis:'y',gaps:[] },
+        { id:'repair-bulkhead', x1:370,x2:795,y1:880,y2:954,axis:'x',gaps:[[480,665]] },
+        { id:'ancient-threshold', x1:880,x2:950,y1:900,y2:1410,axis:'y',gaps:[[1010,1210]] },
       ],
     },
-    abyss: {
-      version: 2,
-      walkable: [
-        {
-          id: 'handler-intake',
-          bounds: [88, 660, 110, 682],
-        },
-        {
-          id: 'containment-spine',
-          bounds: [473, 1056, 308, 1078],
-        },
-        {
-          id: 'hatchery-wing',
-          bounds: [792, 1342, 198, 1078],
-        },
-        {
-          id: 'feeding-service',
-          bounds: [330, 990, 902, 1496],
-        },
-        {
-          id: 'dragon-aerie',
-          bounds: [1023, 1529, 858, 1529],
-        },
-        {
-          id: 'service-loop',
-          bounds: [836, 1210, 990, 1375],
-        },
-      ],
-      partitions: [
-        {
-          id: 'containment-gate',
-          x1: 528,
-          x2: 836,
-          y1: 616,
-          y2: 677,
-          axis: 'x',
-          gaps: [[591, 751]],
-        },
-        {
-          id: 'hatchery-baffle',
-          x1: 913,
-          x2: 974,
-          y1: 396,
-          y2: 1078,
-          axis: 'y',
-          gaps: [
-            [531, 691],
-            [825, 985],
-          ],
-        },
-        {
-          id: 'service-gate',
-          x1: 550,
-          x2: 1012,
-          y1: 1100,
-          y2: 1161,
-          axis: 'x',
-          gaps: [
-            [625, 785],
-            [815, 975],
-          ],
-        },
-        {
-          id: 'aerie-gate',
-          x1: 1166,
-          x2: 1227,
-          y1: 858,
-          y2: 1375,
-          axis: 'y',
-          gaps: [
-            [940, 1120],
-            [1160, 1340],
-          ],
-        },
-      ],
-    },
-    citadel: {
-      version: 2,
-      walkable: [
-        {
-          id: 'outer-muster',
-          bounds: [80, 650, 100, 590],
-        },
-        {
-          id: 'command-spine',
-          bounds: [430, 970, 300, 1040],
-        },
-        {
-          id: 'barracks-wing',
-          bounds: [100, 700, 720, 1330],
-        },
-        {
-          id: 'ritual-wing',
-          bounds: [740, 1360, 160, 770],
-        },
-        {
-          id: 'forge-logistics',
-          bounds: [720, 1220, 700, 1210],
-        },
-        {
-          id: 'inner-court',
-          bounds: [900, 1430, 820, 1410],
-        },
-        {
-          id: 'service-loop',
-          bounds: [600, 830, 1010, 1180],
-        },
-      ],
-      partitions: [
-        {
-          id: 'muster-gate',
-          x1: 420,
-          x2: 670,
-          y1: 560,
-          y2: 610,
-          axis: 'x',
-          gaps: [[470, 610]],
-        },
-        {
-          id: 'command-crosswall',
-          x1: 650,
-          x2: 980,
-          y1: 690,
-          y2: 745,
-          axis: 'x',
-          gaps: [
-            [675, 795],
-            [835, 965],
-          ],
-        },
-        {
-          id: 'ritual-baffle',
-          x1: 1010,
-          x2: 1065,
-          y1: 180,
-          y2: 760,
-          axis: 'y',
-          gaps: [
-            [280, 430],
-            [550, 710],
-          ],
-        },
-        {
-          id: 'inner-gate',
-          x1: 940,
-          x2: 1220,
-          y1: 810,
-          y2: 855,
-          axis: 'x',
-          gaps: [[990, 1200]],
-        },
-      ],
-    },
+    abyss: lookout,
+    citadel: citadelPlan.architecture,
     crypt: {
       version: 4,
       surfaces: [
@@ -4403,544 +5063,341 @@
   const dungeonGuardFormations = {
     mine: [
       {
-        x: 450,
-        y: 280,
+        x: 682,
+        y: 493,
         group: 'receiving',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 525,
-        y: 330,
-        group: 'receiving',
-        species: 'wolf',
-        role: 'ranged',
-        mountedCrownRider: true,
-        name: 'Crown direwolf archer',
-      },
-      {
-        x: 580,
-        y: 500,
-        group: 'new-workings',
-        species: 'ogre',
-      },
-      {
-        x: 580,
-        y: 670,
-        group: 'new-workings',
-        species: 'ogre',
       },
       {
         x: 760,
-        y: 680,
-        group: 'new-workings',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 620,
-        y: 850,
-        group: 'new-workings',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 900,
-        y: 460,
-        group: 'old-workings',
-        species: 'ogre',
-      },
-      {
-        x: 1150,
-        y: 460,
-        group: 'old-workings',
-        species: 'ogre',
-      },
-      {
-        x: 1200,
-        y: 650,
-        group: 'old-workings',
+        y: 365,
+        group: 'receiving',
         species: 'wolf',
         role: 'ranged',
         mountedCrownRider: true,
         name: 'Crown direwolf archer',
       },
       {
-        x: 260,
-        y: 780,
-        group: 'collapse',
+        x: 925,
+        y: 304,
+        group: 'new-workings',
+        species: 'ogre',
+      },
+      {
+        x: 899,
+        y: 655,
+        group: 'new-workings',
+        species: 'ogre',
+      },
+      {
+        x: 1510,
+        y: 2090,
+        group: 'muster',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 280,
-        y: 1090,
-        group: 'repair',
-        species: 'ogre',
-      },
-      {
-        x: 500,
-        y: 1150,
-        group: 'repair',
-        species: 'ogre',
-      },
-      {
-        x: 690,
-        y: 1160,
-        group: 'repair',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 850,
-        y: 1050,
-        group: 'haulage',
-        species: 'wolf',
-        role: 'ranged',
-        mountedCrownRider: true,
-        name: 'Crown direwolf archer',
-      },
-      {
-        x: 1080,
-        y: 970,
-        group: 'ancient',
-        species: 'ogre',
-      },
-      {
-        x: 1280,
-        y: 980,
-        group: 'ancient',
-        species: 'ogre',
-      },
-      {
-        x: 1010,
-        y: 1260,
-        group: 'ancient',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 1280,
-        y: 1280,
-        group: 'ancient',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-    ],
-    abyss: [
-      {
-        x: 360,
-        y: 490,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'intake-watch',
-      },
-      {
-        x: 530,
-        y: 490,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'intake-watch',
-      },
-      {
-        x: 275.0,
-        y: 550.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'intake-service',
-      },
-      {
-        x: 462.00000000000006,
-        y: 550.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'intake-service',
-      },
-      {
-        x: 682.0,
-        y: 396.00000000000006,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'containment-gate',
-      },
-      {
-        x: 836.0000000000001,
-        y: 396.00000000000006,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'containment-gate',
-      },
-      {
-        x: 704.0,
-        y: 792.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'containment-floor',
-      },
-      {
-        x: 880.0000000000001,
-        y: 792.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'containment-floor',
-      },
-      {
-        x: 1056.0,
-        y: 462.00000000000006,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'hatchery-upper',
-      },
-      {
-        x: 1232.0,
-        y: 462.00000000000006,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'hatchery-upper',
-      },
-      {
-        x: 1056.0,
-        y: 715.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'hatchery-lower',
-      },
-      {
-        x: 1254.0,
-        y: 715.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'hatchery-lower',
-      },
-      {
-        x: 462.00000000000006,
-        y: 990.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'feeding-entry',
-      },
-      {
-        x: 638.0,
-        y: 990.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'feeding-entry',
-      },
-      {
-        x: 462.00000000000006,
-        y: 1276.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'feeding-deep',
-      },
-      {
-        x: 660.0,
-        y: 1276.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'feeding-deep',
-      },
-      {
-        x: 869.0000000000001,
-        y: 1023.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'service-loop',
-      },
-      {
-        x: 1067.0,
-        y: 1023.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'service-loop',
-      },
-      {
-        x: 880.0000000000001,
-        y: 1298.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'service-deep',
-      },
-      {
-        x: 1078.0,
-        y: 1298.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'service-deep',
-      },
-      {
-        x: 1122.0,
-        y: 935.0000000000001,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-gate',
-      },
-      {
-        x: 1342.0,
-        y: 935.0000000000001,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-gate',
-      },
-      {
-        x: 1100.0,
-        y: 1188.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-inner',
-      },
-      {
-        x: 1386.0,
-        y: 1188.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-inner',
-      },
-      {
-        x: 1100.0,
-        y: 1408.0,
-        species: 'orc',
-        name: 'Orc guardian',
-        role: 'melee',
-        group: 'aerie-rear',
-      },
-      {
-        x: 1386.0,
-        y: 1408.0,
-        species: 'archer',
-        name: 'Raider guardian',
-        role: 'ranged',
-        group: 'aerie-rear',
-      },
-    ],
-    citadel: [
-      {
-        x: 330,
-        y: 470,
-        role: 'melee',
-        group: 'entry-watch',
-      },
-      {
-        x: 530,
-        y: 450,
-        role: 'ranged',
-        group: 'entry-watch',
-      },
-      {
-        x: 540,
-        y: 300,
-        role: 'melee',
-        group: 'muster',
-      },
-      {
-        x: 300,
-        y: 560,
-        role: 'ranged',
-        group: 'muster',
-      },
-      {
-        x: 450,
-        y: 540,
-        role: 'melee',
-        group: 'muster',
-      },
-      {
-        x: 590,
-        y: 450,
-        role: 'ranged',
-        group: 'muster',
-      },
-      {
-        x: 500,
-        y: 760,
-        role: 'melee',
-        group: 'command',
-      },
-      {
-        x: 520,
-        y: 850,
-        role: 'ranged',
-        group: 'command',
-      },
-      {
-        x: 700,
-        y: 900,
-        role: 'melee',
-        group: 'command',
-      },
-      {
-        x: 940,
-        y: 820,
-        role: 'ranged',
-        group: 'command',
-      },
-      {
-        x: 520,
-        y: 940,
-        role: 'melee',
-        group: 'command',
-      },
-      {
-        x: 900,
-        y: 980,
-        role: 'ranged',
-        group: 'command',
-      },
-      {
-        x: 820,
-        y: 260,
-        role: 'melee',
-        group: 'ritual',
-      },
-      {
-        x: 980,
-        y: 260,
-        role: 'ranged',
-        group: 'ritual',
-      },
-      {
-        x: 1080,
-        y: 260,
-        role: 'melee',
-        group: 'ritual',
       },
       {
         x: 1300,
-        y: 560,
-        role: 'ranged',
-        group: 'ritual',
-      },
-      {
-        x: 820,
-        y: 630,
+        y: 1890,
+        group: 'muster',
+        species: 'wolf',
         role: 'melee',
-        group: 'ritual',
-      },
-      {
-        x: 1180,
-        y: 700,
-        role: 'ranged',
-        group: 'ritual',
-      },
-      {
-        x: 180,
-        y: 820,
-        role: 'melee',
-        group: 'barracks',
-      },
-      {
-        x: 620,
-        y: 1080,
-        role: 'ranged',
-        group: 'barracks',
-      },
-      {
-        x: 180,
-        y: 1020,
-        role: 'melee',
-        group: 'barracks',
-      },
-      {
-        x: 600,
-        y: 1020,
-        role: 'ranged',
-        group: 'barracks',
-      },
-      {
-        x: 350,
-        y: 1240,
-        role: 'melee',
-        group: 'barracks',
-      },
-      {
-        x: 720,
-        y: 940,
-        role: 'melee',
-        group: 'forge',
-      },
-      {
-        x: 1080,
-        y: 900,
-        role: 'ranged',
-        group: 'forge',
-      },
-      {
-        x: 700,
-        y: 1120,
-        role: 'melee',
-        group: 'forge',
-      },
-      {
-        x: 1080,
-        y: 1120,
-        role: 'ranged',
-        group: 'forge',
-      },
-      {
-        x: 1000,
-        y: 1020,
-        role: 'melee',
-        group: 'inner',
-      },
-      {
-        x: 1160,
-        y: 1010,
-        role: 'ranged',
-        group: 'inner',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
       },
       {
         x: 1320,
-        y: 920,
-        role: 'ranged',
-        group: 'inner',
+        y: 300,
+        group: 'old-workings',
+        species: 'ogre',
       },
       {
-        x: 1040,
-        y: 1200,
+        x: 1130,
+        y: 576,
+        group: 'old-workings',
+        species: 'ogre',
+      },
+      {
+        x: 1510,
+        y: 1810,
+        group: 'muster',
+        species: 'wolf',
+        role: 'ranged',
+        mountedCrownRider: true,
+        name: 'Crown direwolf archer',
+      },
+      {
+        x: 1320,
+        y: 2100,
+        group: 'muster',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+      {
+        x: 171,
+        y: 1174,
+        group: 'repair',
+        species: 'ogre',
+      },
+      {
+        x: 286,
+        y: 1050,
+        group: 'repair',
+        species: 'ogre',
+      },
+      {
+        x: 1430,
+        y: 1560,
+        group: 'dispatch',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+      {
+        x: 1175,
+        y: 1650,
+        group: 'dispatch',
+        species: 'wolf',
+        role: 'ranged',
+        mountedCrownRider: true,
+        name: 'Crown direwolf archer',
+      },
+      {
+        x: 1150,
+        y: 957,
+        group: 'ancient',
+        species: 'ogre',
+      },
+      {
+        x: 1355,
+        y: 1030,
+        group: 'ancient',
+        species: 'ogre',
+      },
+      {
+        x: 890,
+        y: 1585,
+        group: 'passage',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+      {
+        x: 682,
+        y: 1660,
+        group: 'passage',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+    ],
+    abyss: lookout.guards.map(([u,v],i)=>({
+      ...lookout.world(u,v),
+      species: i%2 ? 'archer' : 'orc',
+      name: i%2 ? 'Raider guardian' : 'Orc guardian',
+      role: i%2 ? 'ranged' : 'melee',
+      group: ['intake-watch', 'intake-service', 'containment-gate', 'containment-floor', 'hatchery-upper', 'hatchery-lower', 'feeding-entry', 'feeding-deep', 'service-loop', 'service-deep', 'aerie-gate', 'aerie-inner', 'aerie-rear'][Math.floor(i/2)],
+    })),
+    citadel: [
+      {
+        x: 1080,
+        y: 640,
+        role: 'melee',
+        group: 'entry-watch',
+      },
+      {
+        x: 646,
+        y: 1155,
+        role: 'ranged',
+        group: 'entry-watch',
+      },
+      {
+        x: 938,
+        y: 964,
+        role: 'melee',
+        group: 'muster',
+      },
+      {
+        x: 1190,
+        y: 740,
+        role: 'ranged',
+        group: 'muster',
+      },
+      {
+        x: 803,
+        y: 1110,
+        role: 'melee',
+        group: 'muster',
+      },
+      {
+        x: 1070,
+        y: 1015,
+        role: 'ranged',
+        group: 'muster',
+      },
+      {
+        x: 1308,
+        y: 1332,
+        role: 'melee',
+        group: 'command',
+      },
+      {
+        x: 1680,
+        y: 1308,
+        role: 'ranged',
+        group: 'command',
+      },
+      {
+        x: 1308,
+        y: 1584,
+        role: 'melee',
+        group: 'command',
+      },
+      {
+        x: 1692,
+        y: 1644,
+        role: 'ranged',
+        group: 'command',
+      },
+      {
+        x: 1566,
+        y: 1356,
+        role: 'melee',
+        group: 'command',
+      },
+      {
+        x: 1500,
+        y: 1692,
+        role: 'ranged',
+        group: 'command',
+      },
+      {
+        x: 1356,
+        y: 714,
+        role: 'melee',
+        group: 'ritual',
+      },
+      {
+        x: 1494,
+        y: 348,
+        role: 'ranged',
+        group: 'ritual',
+      },
+      {
+        x: 1722,
+        y: 552,
+        role: 'melee',
+        group: 'ritual',
+      },
+      {
+        x: 1932,
+        y: 324,
+        role: 'ranged',
+        group: 'ritual',
+      },
+      {
+        x: 1788,
+        y: 846,
+        role: 'melee',
+        group: 'ritual',
+      },
+      {
+        x: 2172,
+        y: 786,
+        role: 'ranged',
+        group: 'ritual',
+      },
+      {
+        x: 660,
+        y: 1416,
+        role: 'melee',
+        group: 'barracks',
+      },
+      {
+        x: 456,
+        y: 1344,
+        role: 'ranged',
+        group: 'barracks',
+      },
+      {
+        x: 552,
+        y: 1788,
+        role: 'melee',
+        group: 'barracks',
+      },
+      {
+        x: 846,
+        y: 1836,
+        role: 'ranged',
+        group: 'barracks',
+      },
+      {
+        x: 870,
+        y: 2196,
+        role: 'melee',
+        group: 'barracks',
+      },
+      {
+        x: 2172,
+        y: 1428,
+        role: 'melee',
+        group: 'forge',
+      },
+      {
+        x: 2508,
+        y: 1380,
+        role: 'ranged',
+        group: 'forge',
+      },
+      {
+        x: 2262,
+        y: 1608,
+        role: 'melee',
+        group: 'forge',
+      },
+      {
+        x: 2484,
+        y: 1692,
+        role: 'ranged',
+        group: 'forge',
+      },
+      {
+        x: 1392,
+        y: 2208,
         role: 'melee',
         group: 'inner',
       },
       {
-        x: 1240,
-        y: 1240,
+        x: 1584,
+        y: 2268,
+        role: 'ranged',
+        group: 'inner',
+      },
+      {
+        x: 2016,
+        y: 2100,
+        role: 'ranged',
+        group: 'inner',
+      },
+      {
+        x: 2268,
+        y: 2028,
+        role: 'melee',
+        group: 'inner',
+      },
+      {
+        x: 2364,
+        y: 2220,
         role: 'ranged',
         group: 'inner',
       },
@@ -5094,6 +5551,9 @@
       },
     ],
   };
+  arrivalPosts.mine = Object.fromEntries(dungeonGuardFormations.mine.map(({x,y},j)=>[j,[x,y]]));
+  arrivalPosts.citadel = Object.fromEntries(dungeonGuardFormations.citadel
+    .slice(0,6).map(({x,y},j)=>[j,[x,y]]));
   const dungeonTraps = {
     crypt: [
       [220, 350, 'spikes'],
@@ -5148,54 +5608,57 @@
       [640, 1140, 'seal'],
     ],
     abyss: [
-      [330.0, 473.00000000000006, 'seal'],
-      [506.00000000000006, 517.0, 'jet'],
-      [330.0, 627.0, 'seal'],
-      [385.00000000000006, 572.0, 'jet'],
-      [770.0000000000001, 495.00000000000006, 'seal'],
-      [836.0000000000001, 572.0, 'jet'],
-      [792.0000000000001, 770.0000000000001, 'seal'],
-      [858.0000000000001, 946.0000000000001, 'jet'],
-      [550.0, 990.0000000000001, 'seal'],
-      [572.0, 1265.0, 'jet'],
-      [715.0000000000001, 1375.0, 'seal'],
-      [902.0000000000001, 1408.0, 'jet'],
-      [1100.0, 935.0000000000001, 'seal'],
-      [1023.0000000000001, 1177.0, 'jet'],
-      [1485.0000000000002, 935.0000000000001, 'seal'],
-      [1485.0000000000002, 1155.0, 'seal'],
-      [1485.0000000000002, 1375.0, 'seal'],
-      [1045.0, 1452.0000000000002, 'jet'],
-    ],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['jet'],
+      ['seal'],
+      ['seal'],
+      ['seal'],
+      ['jet'],
+    ].map((details,i)=>{
+      const [u,v] = lookout.hazards[i];
+      return [...lookout.position(u,v),...details];
+    }),
     citadel: [
-      [300, 430, 'spikes'],
-      [470, 470, 'spikes'],
-      [330, 520, 'seal'],
-      [560, 650, 'jet'],
-      [720, 590, 'seal'],
-      [620, 820, 'spikes'],
-      [780, 850, 'seal'],
-      [880, 900, 'spikes'],
-      [850, 500, 'seal'],
-      [1180, 500, 'seal'],
-      [1260, 650, 'spikes'],
-      [1230, 300, 'jet'],
-      [900, 650, 'spikes'],
-      [250, 860, 'spikes'],
-      [430, 920, 'seal'],
-      [250, 1120, 'jet'],
-      [500, 1160, 'spikes'],
-      [620, 1240, 'seal'],
-      [820, 780, 'seal'],
-      [840, 980, 'spikes'],
-      [970, 760, 'jet'],
-      [1260, 1030, 'seal'],
-      [1320, 1180, 'spikes'],
-      [1320, 1300, 'seal'],
-      [360, 780, 'seal'],
-      [550, 1280, 'spikes'],
-      [1290, 240, 'seal'],
-      [780, 1180, 'spikes'],
+      [642, 702, 'spikes'],
+      [876, 756, 'spikes'],
+      [780, 912, 'seal'],
+      [1032, 666, 'jet'],
+      [1116, 996, 'seal'],
+      [1284, 1440, 'spikes'],
+      [1680, 1452, 'seal'],
+      [1404, 1662, 'spikes'],
+      [1440, 792, 'seal'],
+      [1812, 318, 'seal'],
+      [1956, 582, 'spikes'],
+      [1416, 360, 'jet'],
+      [1842, 948, 'spikes'],
+      [468, 1512, 'spikes'],
+      [852, 1500, 'seal'],
+      [462, 1812, 'jet'],
+      [612, 1992, 'spikes'],
+      [846, 1758, 'seal'],
+      [2076, 1344, 'seal'],
+      [2244, 1680, 'spikes'],
+      [2460, 1428, 'jet'],
+      [2040, 2040, 'seal'],
+      [2364, 2160, 'spikes'],
+      [2208, 2388, 'seal'],
+      [816, 2184, 'seal'],
+      [1632, 2172, 'spikes'],
+      [2148, 828, 'seal'],
+      [1272, 2256, 'spikes'],
     ],
   }; // Curated occupied spaces: each dungeon has an entrance, work/ritual zone, command markers and a boss approach.
   // D04 private-quarter sentence is withheld until a verified quarters-inspection route exists.
@@ -5286,96 +5749,90 @@
       [1290, 1310, 'torch', 'preservation-hall'],
     ],
     mine: [
-      [310, 315, 'ore-sorting-bay', 'receiving-haulage'],
-      [370, 350, 'silver-sort-samples', 'receiving-haulage'],
-      [450, 345, 'copper-sort-samples', 'receiving-haulage'],
-      [535, 330, 'caravan-loading-bay', 'receiving-haulage'],
-      [480, 470, 'mine-supports', 'standard-workings'],
-      [500, 555, 'silver-ore-face', 'standard-workings'],
-      [680, 555, 'copper-ore-face', 'standard-workings'],
-      [700, 670, 'mine-supports', 'standard-workings'],
-      [650, 800, 'rail', 'standard-workings'],
-      [820, 920, 'rail', 'standard-workings'],
-      [920, 280, 'mine-old-markings', 'old-workings'],
-      [1240, 530, 'mine-old-markings', 'old-workings'],
-      [1240, 270, 'crystal', 'old-workings'],
-      [300, 700, 'mine-collapse', 'collapsed-shafts'],
-      [200, 900, 'mine-collapse', 'collapsed-shafts'],
-      [380, 1200, 'forge', 'repair-forge'],
-      [590, 1210, 'tool-rack', 'repair-forge'],
-      [250, 1000, 'sleep-roll', 'repair-forge'],
-      [1060, 1030, 'mine-old-markings', 'colossus-chamber'],
-      [1320, 1160, 'crystal', 'colossus-chamber'],
-      [1150, 1320, 'stone-marker', 'colossus-chamber'],
-      [190, 330, 'torch', 'receiving-haulage'],
-      [590, 460, 'rail', 'receiving-haulage'],
-      [570, 730, 'rail', 'standard-workings'],
-      [530, 850, 'torch', 'standard-workings'],
-      [830, 750, 'ore-cart', 'standard-workings'],
-      [1260, 400, 'crystal', 'old-workings'],
-      [940, 750, 'stone-marker', 'old-workings'],
-      [750, 1100, 'supply-stack', 'repair-forge'],
-      [190, 1190, 'ridge-supper', 'repair-forge'],
-      [900, 1150, 'rail', 'haulage-loop'],
-      [1280, 1340, 'torch', 'colossus-chamber'],
-      [970, 1030, 'stone-seat', 'colossus-chamber', 'geometric-gallery'],
-      [1300, 1270, 'game-table', 'colossus-chamber', 'kinetic-collection'],
-      [1030, 1280, 'crystal', 'colossus-chamber', 'art-object'],
+      [300, 155, 'ore-sorting-bay', 'receiving-haulage'],
+      [409, 148, 'silver-sort-samples', 'receiving-haulage'],
+      [510, 155, 'copper-sort-samples', 'receiving-haulage'],
+      [581, 227, 'caravan-loading-bay', 'receiving-haulage'],
+      [493, 527, 'mine-supports', 'standard-workings'],
+      [498, 595, 'silver-ore-face', 'standard-workings'],
+      [678, 744, 'copper-ore-face', 'standard-workings'],
+      [600, 306, 'mine-supports', 'standard-workings'],
+      [509, 717, 'mine-winch', 'standard-workings'],
+      [755, 846, 'mine-supports', 'standard-workings'],
+      [1115, 738, 'mine-old-markings', 'old-workings'],
+      [1110, 248, 'mine-old-markings', 'old-workings'],
+      [1220, 215, 'crystal', 'old-workings'],
+      [195, 570, 'mine-collapse', 'collapsed-shafts'],
+      [201, 663, 'mine-collapse', 'collapsed-shafts'],
+      [361, 1318, 'forge', 'repair-forge'],
+      [595, 1325, 'tool-rack', 'repair-forge'],
+      [168, 1000, 'sleep-roll', 'repair-forge'],
+      [1005, 950, 'mine-old-markings', 'colossus-chamber'],
+      [1360, 1130, 'crystal', 'colossus-chamber'],
+      [1140, 1350, 'stone-marker', 'colossus-chamber'],
+      [127, 378, 'torch', 'receiving-haulage'],
+      [397, 390, 'ore-cart', 'receiving-haulage'],
+      [580, 882, 'ore-cart', 'standard-workings'],
+      [495, 849, 'torch', 'standard-workings'],
+      [1183, 420, 'ore-cart', 'standard-workings'],
+      [1350, 460, 'crystal', 'old-workings'],
+      [903, 200, 'stone-marker', 'old-workings'],
+      [743, 1292, 'supply-stack', 'repair-forge'],
+      [205, 1265, 'ridge-supper', 'repair-forge'],
+      [828, 1030, 'mine-supports', 'haulage-loop'],
+      [1348, 1355, 'torch', 'colossus-chamber'],
+      [1005, 1150, 'stone-seat', 'colossus-chamber', 'geometric-gallery'],
+      [1280, 1340, 'game-table', 'colossus-chamber', 'kinetic-collection'],
+      [1022, 1341, 'crystal', 'colossus-chamber', 'art-object'],
       // Garun's work crews share their mine lodgings with the Crown wolf riders.
-      [575, 1000, 'direwolf-kennel', 'repair-forge', 'mixed-rider-quarters'],
-      [455, 1050, 'rider-bunk', 'repair-forge', 'mixed-rider-quarters'],
-      [320, 1100, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
+      [173, 1110, 'direwolf-kennel', 'repair-forge', 'mixed-rider-quarters'],
+      [343, 980, 'rider-bunk', 'repair-forge', 'mixed-rider-quarters'],
+      [420, 1023, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
     ],
     abyss: [
-      [330, 374, 'torch', 'rider-preparation'],
-      [550, 374, 'torch', 'rider-preparation'],
-      [385, 616, 'flight-harness-station', 'rider-preparation'],
-      [550, 572, 'chain', 'rider-preparation'],
-      [400, 430, 'flight-planning-table', 'rider-preparation'],
-      [560, 390, 'feed-crate', 'rider-preparation'],
-      [506, 715, 'supply-stack', 'rider-preparation'],
-      [792, 363, 'roost', 'flight-training'],
-      [880, 363, 'banner', 'flight-training'],
-      [1023, 627, 'ember', 'flight-training'],
-      [880, 836, 'chain', 'flight-training'],
-      [770, 935, 'chain-anchor', 'flight-training'],
-      [774.3185165257813, 695.1763809020504, 'flight-harness-station', 'flight-training'],
-      [1034, 770, 'scorched-floor', 'flight-training'],
-      [1166, 396, 'banner', 'hatchery'],
-      [1232, 627, 'ember', 'hatchery'],
-      [1188, 836, 'chain', 'hatchery'],
-      [1298, 836, 'chain', 'hatchery'],
-      [1240, 340, 'hatchery', 'hatchery'],
-      [1240, 460, 'egg-cradle', 'hatchery'],
-      [1254, 946, 'warm-brazier', 'hatchery'],
-      [1320, 1034, 'ember', 'hatchery'],
-      [836, 572, 'bone-pile', 'feeding-service'],
-      [1012, 1056, 'ember', 'feeding-service'],
-      [1144, 1056, 'ember', 'feeding-service'],
-      [616, 1232, 'sleep-roll', 'feeding-service'],
-      [500, 1340, 'feeding-trough', 'feeding-service'],
-      [640, 1400, 'carcass-rack', 'feeding-service'],
-      [990, 1254, 'banner', 'feeding-service'],
-      [968, 1386, 'torch', 'feeding-service'],
-      [1440, 1360, 'treasure-hoard', 'royal-aerie'],
-      [1450, 1420, 'royal-flight-standard', 'royal-aerie'],
-      [1420, 1140, 'ember-pit', 'royal-aerie'],
-      [1460, 1210, 'roost', 'royal-aerie'],
-      [1386, 1364, 'torch', 'royal-aerie'],
-      [1309, 660, 'supply-stack', 'royal-aerie'],
-      [1199, 1309, 'claw-scrape', 'royal-aerie'],
-      [1440, 925, 'royal-launch-platform', 'royal-aerie'],
-    ],
-    citadel: [
-      [400, 345, 'citadel-muster'],
-      [760, 395, 'citadel-command'],
-      [1010, 610, 'citadel-ritual-array'],
-      [650, 1050, 'citadel-barracks-bay'],
-      [1000, 1070, 'citadel-forge-bay'],
-      [1180, 1190, 'citadel-boss-approach'],
-      [1320, 520, 'tax-post'],
-      [1080, 1280, 'citadel-vanity-quarters'],
-    ],
+      ['hurricane-lantern', 'rider-preparation'],
+      ['hurricane-lantern', 'rider-preparation'],
+      ['flight-harness-station', 'rider-preparation'],
+      ['chain', 'rider-preparation'],
+      ['flight-planning-table', 'rider-preparation'],
+      ['feed-crate', 'rider-preparation'],
+      ['supply-stack', 'rider-preparation'],
+      ['roost', 'flight-training'],
+      ['banner', 'flight-training'],
+      ['ember', 'flight-training'],
+      ['chain', 'flight-training'],
+      ['chain-anchor', 'flight-training'],
+      ['flight-harness-station', 'flight-training'],
+      ['scorched-floor', 'flight-training'],
+      ['banner', 'hatchery'],
+      ['ember', 'hatchery'],
+      ['chain', 'hatchery'],
+      ['chain', 'hatchery'],
+      ['hatchery', 'hatchery'],
+      ['egg-cradle', 'hatchery'],
+      ['warm-brazier', 'hatchery'],
+      ['ember', 'hatchery'],
+      ['bone-pile', 'feeding-service'],
+      ['ember', 'feeding-service'],
+      ['ember', 'feeding-service'],
+      ['sleep-roll', 'feeding-service'],
+      ['feeding-trough', 'feeding-service'],
+      ['carcass-rack', 'feeding-service'],
+      ['banner', 'feeding-service'],
+      ['hurricane-lantern', 'feeding-service'],
+      ['treasure-hoard', 'royal-aerie'],
+      ['royal-flight-standard', 'royal-aerie'],
+      ['ember-pit', 'royal-aerie'],
+      ['roost', 'royal-aerie'],
+      ['hurricane-lantern', 'royal-aerie'],
+      ['supply-stack', 'royal-aerie'],
+      ['claw-scrape', 'royal-aerie'],
+      ['royal-launch-platform', 'royal-aerie'],
+    ].map((details,i)=>{
+      const [u,v] = lookout.fixtures[i];
+      return [...lookout.position(u,v),...details];
+    }),
+    citadel: citadelPlan.fixtures.map(p=>[p.x,p.y,p.structure]),
   };
   const dungeonTrapTuning = {
     crypt: {
@@ -5442,12 +5899,15 @@
   const dungeonReinforcement = {
     delay: 18,
     targetFraction: 0.5,
-    engagedLimit: 3,
     minGroup: 2,
     maxGroup: 4,
     bossMinGroup: 1,
     bossMaxGroup: 2,
     spawnDistance: 320,
+    leaderDistance: 180,
+    placementSamples: 12,
+    fallbackGrid: 4,
+    blockedRetry: 0.25,
   };
   const outdoorMiniTrapTuning = {
     vale: dungeonTrapTuning.crypt,
@@ -5499,6 +5959,13 @@
       shotSpeed: 630,
       projectileStyle: 'axe',
     },
+    // Only Scramble Order creates these. No regional spawn or charm entry.
+    hatchling: {
+      hybrid: true,
+      shotRange: 320,
+      shotSpeed: 680,
+      projectileStyle: 'cinder',
+    },
     ashbeast: {
       variant: 'cinder spitter',
       hybrid: true,
@@ -5518,7 +5985,7 @@
     ordinaryDefault: { arrow: 850, spectral: 700 },
     ordinaryDistance: {
       goblin: 600, skeleton: 700, reedbeast: 550, mireling: 575,
-      ogre: 550, orc: 625, ashbeast: 600,
+      ogre: 550, orc: 625, ashbeast: 600, hatchling: 600,
       archer: 650, crownguard: 650, wraith: 650,
     },
     charmedDistance: {
@@ -5761,6 +6228,177 @@
       },
     },
   });
+  // Columns follow attacks[family]. Normalize only the eligible moves at selection.
+  const bossScores = {
+    normal: {
+      thorn: {
+        paladin: [5, 2, 3, 3],
+        mage: [2, 5, 3, 3],
+        ranger: [1, 5, 4, 3],
+        rogue: [4, 3, 4, 3],
+      },
+      crypt: {
+        paladin: [5, 2, 3, 3, 4, 3],
+        mage: [2, 3, 3, 5, 3, 3],
+        ranger: [1, 5, 3, 4, 4, 3],
+        rogue: [4, 3, 3, 4, 5, 3],
+      },
+      mire: {
+        paladin: [5, 2, 3, 3],
+        mage: [1, 3, 5, 3],
+        ranger: [1, 5, 4, 3],
+        rogue: [4, 2, 5, 3],
+      },
+      archive: {
+        paladin: [5, 2, 3, 3, 3],
+        mage: [1, 5, 4, 3, 5],
+        ranger: [1, 3, 5, 3, 2],
+        rogue: [4, 3, 4, 3, 4],
+      },
+      ridge: {
+        paladin: [5, 3, 2, 3],
+        mage: [2, 5, 4, 3],
+        ranger: [2, 3, 5, 3],
+        rogue: [4, 4, 3, 3],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 3],
+        mage: [3, 5, 4, 3, 3],
+        ranger: [2, 4, 4, 5, 3],
+        rogue: [3, 4, 5, 2, 3],
+      },
+      warlord: {
+        paladin: [5, 3, 3, 2],
+        mage: [2, 5, 3, 3],
+        ranger: [2, 3, 3, 5],
+        rogue: [4, 5, 3, 2],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 3],
+        mage: [4, 5, 3, 3],
+        ranger: [2, 3, 5, 3],
+        rogue: [3, 5, 4, 3],
+      },
+      citadel: {
+        paladin: [5, 3, 3, 3, 3],
+        mage: [4, 3, 4, 3, 3],
+        ranger: [3, 3, 5, 3, 3],
+        rogue: [5, 3, 4, 3, 3],
+      },
+      cindermaw: {
+        paladin: [5, 4, 3, 3, 4, 4, 3],
+        mage: [3, 4, 3, 5, 5, 4, 3],
+        ranger: [2, 5, 3, 4, 3, 4, 3],
+        rogue: [4, 3, 3, 5, 4, 4, 3],
+      },
+      darklord: {
+        paladin: [5, 3, 3, 4, 4, 3],
+        mage: [3, 4, 3, 5, 5, 3],
+        ranger: [2, 5, 3, 3, 4, 3],
+        rogue: [4, 4, 3, 5, 3, 3],
+      },
+    },
+    true: {
+      thorn: {
+        paladin: [5, 2, 3, 4],
+        mage: [2, 5, 3, 4],
+        ranger: [1, 5, 4, 4],
+        rogue: [4, 3, 4, 4],
+      },
+      crypt: {
+        paladin: [5, 3, 3, 3, 4, 3],
+        mage: [2, 4, 3, 5, 3, 3],
+        ranger: [1, 5, 3, 3, 4, 3],
+        rogue: [4, 4, 3, 4, 5, 3],
+      },
+      mire: {
+        paladin: [5, 2, 3, 4],
+        mage: [1, 3, 5, 4],
+        ranger: [1, 5, 4, 4],
+        rogue: [4, 2, 5, 4],
+      },
+      archive: {
+        paladin: [5, 3, 3, 3, 4],
+        mage: [1, 5, 4, 3, 5],
+        ranger: [1, 4, 5, 3, 2],
+        rogue: [4, 4, 4, 3, 4],
+      },
+      ridge: {
+        paladin: [5, 3, 2, 4],
+        mage: [2, 5, 4, 4],
+        ranger: [2, 3, 5, 4],
+        rogue: [4, 4, 3, 4],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 4],
+        mage: [3, 5, 4, 3, 4],
+        ranger: [2, 4, 4, 5, 4],
+        rogue: [3, 4, 5, 2, 4],
+      },
+      warlord: {
+        paladin: [5, 3, 4, 2],
+        mage: [2, 5, 4, 3],
+        ranger: [2, 3, 4, 5],
+        rogue: [4, 5, 4, 2],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 4],
+        mage: [5, 5, 3, 4],
+        ranger: [3, 3, 5, 4],
+        rogue: [4, 5, 4, 4],
+      },
+      citadel: {
+        paladin: [5, 3, 2, 3, 4],
+        mage: [4, 3, 3, 3, 4],
+        ranger: [3, 3, 5, 3, 4],
+        rogue: [5, 3, 3, 3, 4],
+      },
+      cindermaw: {
+        paladin: [5, 4, 3, 3, 4, 4, 4],
+        mage: [3, 4, 3, 5, 5, 4, 4],
+        ranger: [2, 5, 3, 4, 3, 4, 4],
+        rogue: [4, 3, 3, 5, 4, 4, 4],
+      },
+      darklord: {
+        paladin: [5, 3, 4, 4, 4, 3],
+        mage: [3, 4, 4, 5, 5, 3],
+        ranger: [2, 5, 4, 3, 4, 3],
+        rogue: [4, 4, 4, 5, 3, 3],
+      },
+    },
+    awakening: {
+      crypt: {
+        paladin: [5, 3, 2, 3, 4, 3],
+        mage: [2, 4, 2, 5, 3, 3],
+        ranger: [1, 5, 2, 3, 4, 3],
+        rogue: [4, 4, 2, 4, 5, 3],
+      },
+      archive: {
+        paladin: [5, 3, 3, 2, 4],
+        mage: [1, 5, 4, 2, 5],
+        ranger: [1, 4, 5, 2, 2],
+        rogue: [4, 4, 4, 2, 4],
+      },
+      mine: {
+        paladin: [4, 3, 5, 2, 3],
+        mage: [3, 5, 4, 3, 3],
+        ranger: [2, 4, 4, 5, 3],
+        rogue: [3, 4, 5, 2, 3],
+      },
+      abyss: {
+        paladin: [5, 4, 2, 3],
+        mage: [5, 5, 3, 3],
+        ranger: [3, 3, 5, 3],
+        rogue: [4, 5, 4, 3],
+      },
+      citadel: {
+        paladin: [5, 4, 2, 3, 2],
+        mage: [4, 4, 3, 3, 2],
+        ranger: [3, 4, 5, 3, 2],
+        rogue: [5, 4, 3, 3, 2],
+      },
+    },
+  };
   const bossBehavior = {
     thorn: {
       close: [0],
@@ -5859,7 +6497,7 @@
       ridge: { species: 'archer', ranged: true },
       mine: { species: 'ogre', ranged: false },
       warlord: { species: 'orc', ranged: false },
-      abyss: { species: 'ashbeast', ranged: false },
+      abyss: { species: 'hatchling', ranged: true },
       cindermaw: { species: 'ashbeast', ranged: false },
       citadel: { species: 'crownguard', ranged: true },
       darklord: { species: 'crownguard', ranged: true },
@@ -5899,7 +6537,7 @@
       ashbeast: [44, 27, 36], crownguard: [38, 33, 63], wraith: [16, 16], stalker: [32, 32],
     },
     captain: {
-      'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
+      'vale-mason': 17, 'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
       'frontier-overseer': 58, 'supply-crown': 76,
     },
     // Normal boss, TRUE boss, normal summon, TRUE summon, TRUE summoned Ringleader.
@@ -5927,7 +6565,7 @@
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyRecoveryExtension: 0.75,
+    legacyAimFrenzyMultiplier: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -5937,6 +6575,55 @@
     slabWarningFromOffset: 72,
     slabWarningToOffset: 120,
   });
+  // Fraction of one basic attack before mastery, criticals and mitigation.
+  // The same constants feed both teams and the combat reference.
+  const maneuverDamage = Object.freeze({
+    'Bone Hook': 1,
+    'Disengaging Shot': 0.9,
+    'Battle Shove': 0.7,
+    'Rockside Slam': 1.5,
+    'Retreating Bog Spit': 0.65,
+    'Reed Spit Screen': 0.7,
+    'Cinder Spit Screen': 1,
+    'Retreating Axe': 1.1,
+    'Covering Stone': 1.2,
+    'Alpha Crossbite': 1.5,
+    'Ossuary Rattle': 0.9,
+    'Nightclaw Reversal': 1.4,
+    'Reedquake Kick': 1.5,
+    'Bow Captain Shoulder Break': 1.1,
+    'Shieldwall Counterturn': 1.25,
+    'Ashmane Backlash': 1.4,
+    'Warband Shoulder Drive': 1.35,
+    'Boulderhand Sweep': 1.75,
+    'Bone Archer Pinning Volley': 1.1,
+    'Broodspit Barrage': 0.9,
+    'Veteran Archer Denial Shot': 1.25,
+    'Crown Volley Screen': 1,
+    'Axe Thrower Crossfire': 1.4,
+    'Stone Thrower Denial': 1.5,
+    'Crown Direwolf Archer Dash': 1,
+    'Crown Direwolf Lance Dash': 1.75,
+    'Wedge': 1.2,
+    'Disarticulation': 1.5,
+    'Drowned Keeper’s Undertow': 1,
+    'Garun’s Lateral Load Transfer': 1.75,
+    'Abyss Dragon’s High Yo-Yo': 1.5,
+    'Ash Sentinel’s Reversal': 1.4,
+    'Cindermaw’s Ember Hook': 1.25,
+    'Rotational Slump': 1,
+    'Garun’s Passive Earth Pressure': 1.6,
+    'Abyss Dragon’s Wingover': 1.75,
+    'Dust Entrainment': 0.65,
+    'Sand Boil': 1.25,
+    'Mud Pumping': 0.8,
+    'Bad Deal': 1,
+    'Soul Drain': 1.1,
+    'Territorial Shove': 0.75,
+    'Captain Reversal': 1.2,
+    'Battlefield Reversal': 1.3,
+    'TRUE Countermaneuver': 1.3,
+  });
   const nightEnemyCombat = {
     wraith: {
       hp: 2.4,
@@ -5944,7 +6631,7 @@
       skillCooldown: 4.8,
       warning: 0.85,
       radius: 252,
-      coefficient: 1.15,
+      coefficient: maneuverDamage['Soul Drain'],
       slow: 2.5,
       heal: 0.08,
       manaDrain: 0.12,
@@ -5963,7 +6650,44 @@
     },
   };
   const roomCaptains = {
+    'vale-mason': {
+      mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
+      office: 'Lifebuilder',
+      history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
+      enduranceHp: 420, visualScale: 1.16, specialRange: 420,
+      overtime: { threshold: .7, warning: 1.5, cooldown: 10, radius: 900, cap: 3,
+        speed: 1.3, boost: 3 },
+      // In attack order: Setting Out, Double Refraction, Perfect Cleavage.
+      targetWeights: {
+        paladin: [30, 20, 50],
+        mage: [40, 35, 25],
+        ranger: [45, 20, 35],
+        rogue: [30, 30, 40],
+      },
+      // Ordinary idle radius around the crew, well clear of the boarding point.
+      post: [2730, 680],
+      // Cumulative protection: malachite, quartz, corundum, diamond.
+      mohs: [
+        { hp: 1, reduction: 0.04, color: '#69efaa' },
+        { hp: 0.75, reduction: 0.11, color: '#f7fffa' },
+        { hp: 0.5, reduction: 0.20, color: '#ff5879' },
+        { hp: 0.25, reduction: 0.30, color: '#91ebff' },
+      ],
+      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
+      attacks: [
+        { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.6 },
+        // Captain control uses Dizzy. The shared 0.25 s bonus brings this to 1.25 s.
+        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.1, slowDuration: 1, knockback: 100 },
+        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, coefficient: 2.1, rootSeconds: 1.5 },
+      ],
+    },
     'supply-vale': {
+      targetWeights: {
+        paladin: [3, 4, 5, 2, 4],
+        mage: [4, 4, 3, 3, 5],
+        ranger: [5, 4, 1, 5, 2],
+        rogue: [2, 3, 4, 4, 5],
+      },
       mentor: 'thorn',
       name: 'Scornfang',
       office: 'Superintendent of Reclamation',
@@ -5974,7 +6698,6 @@
       enduranceHp: 390,
       visualScale: 1.16,
       specialRange: 672,
-      specialCooldown: 3.25,
       phase: { threshold: 0.55, name: 'Corrective Action', kind: 'scramble' },
       attacks: [
         {
@@ -6001,7 +6724,7 @@
           kind: 'cone',
           warning: 0.7,
           recovery: 0.95,
-          coefficient: 0.55,
+          coefficient: maneuverDamage['Dust Entrainment'],
           slow: true,
           radius: 227.7,
         },
@@ -6033,12 +6756,17 @@
       ],
     },
     'supply-march': {
+      targetWeights: {
+        paladin: [2, 5, 3],
+        mage: [3, 2, 4],
+        ranger: [4, 2, 3],
+        rogue: [2, 4, 5],
+      },
       mentor: 'mire',
       name: 'Direjaw',
       enduranceHp: 680,
       visualScale: 1.18,
       specialRange: 588,
-      specialCooldown: 3.35,
       phase: { threshold: 0.55, name: 'Elastic Rebound', kind: 'molt' },
       attacks: [
         {
@@ -6055,7 +6783,7 @@
           kind: 'cone',
           warning: 1.0,
           recovery: 1.05,
-          coefficient: 0.8,
+          coefficient: maneuverDamage['Sand Boil'],
           slow: true,
           radius: 207,
         },
@@ -6066,7 +6794,7 @@
           kind: 'circle',
           warning: 1.2,
           recovery: 1.1,
-          coefficient: 0.65,
+          coefficient: maneuverDamage['Mud Pumping'],
           persistent: true,
           slow: true,
           radius: 121.44,
@@ -6074,6 +6802,12 @@
       ],
     },
     'supply-highlands': {
+      targetWeights: {
+        paladin: [2, 3, 5],
+        mage: [4, 5, 2],
+        ranger: [5, 3, 2],
+        rogue: [2, 4, 5],
+      },
       mentor: 'ridge',
       name: 'Crag Tyrant',
       office: 'Treasury captain and the Master of Coin’s disciple',
@@ -6083,11 +6817,15 @@
       enduranceHp: 1650,
       visualScale: 1.2,
       specialRange: 642,
-      specialCooldown: 3.25,
-      phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
+      phase: {
+        threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl',
+        overtimeSeconds: 6, wardSeconds: 10,
+      },
+      wardPerUnit: 0.03, wardCap: 0.15, hasteMovement: 1.25,
       attacks: [
         {
           name: 'Hostile Takeover',
+          weakenSeconds: 4, hasteSeconds: 3,
           kind: 'line',
           warning: 0.95,
           recovery: 1.25,
@@ -6101,21 +6839,29 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.05,
-          coefficient: 1.15,
+          coefficient: 1,
+          witherSeconds: 5, antiHeal: 0.30, wardSeconds: 6,
           radius: 118.68,
         },
         {
           name: 'Bad Deal',
+          dizzySeconds: 3, push: 100,
           angleDegrees: 360,
           kind: 'cone',
           warning: 0.8,
           recovery: 1.0,
-          coefficient: 0.85,
+          coefficient: maneuverDamage['Bad Deal'],
           radius: 200.1,
         },
       ],
     },
     'supply-crown': {
+      targetWeights: {
+        paladin: [3, 2, 5, 3, 5, 3, 3],
+        mage: [4, 4, 2, 3, 2, 3, 5],
+        ranger: [3, 5, 2, 3, 3, 3, 4],
+        rogue: [3, 2, 4, 3, 5, 3, 5],
+      },
       mentor: 'cindermaw',
       visualIdol: 'darklord',
       name: 'Dreadmaw',
@@ -6125,7 +6871,6 @@
       enduranceHp: 5000,
       visualScale: 1.19,
       specialRange: 654,
-      specialCooldown: 3.25,
       phase: { threshold: 0.45, name: 'Ash Carapace', kind: 'carapace' },
       summon: {
         name: 'Brood Call',
@@ -6252,6 +6997,12 @@
       ],
     },
     'frontier-overseer': {
+      targetWeights: {
+        paladin: [5, 3, 2],
+        mage: [2, 5, 3],
+        ranger: [2, 3, 5],
+        rogue: [4, 5, 2],
+      },
       mentor: 'warlord',
       name: 'Cinder Warlord',
       office: 'Frontier inspection captain',
@@ -6260,15 +7011,23 @@
       enduranceHp: 3000,
       visualScale: 1.18,
       specialRange: 654,
-      specialCooldown: 3.25,
       patrolSpeed: 82,
       inspectionPause: 2.4,
       patrol: [
         [1200, 950],
-        [1660, 1390],
-        [1350, 1800],
+        [1030, 750],
+        [1260, 750],
+        [1550, 750],
+        [1260, 750],
+        [1150, 1290],
+        [1125, 1625],
+        [1275, 1780],
+        [1275, 2160],
+        [1480, 2160],
+        [1275, 2160],
+        [1275, 1625],
+        [1050, 1450],
         [1100, 1080],
-        [1740, 1050],
       ],
       phase: { threshold: 0.6, name: 'Mandatory Overtime', kind: 'overtime' },
       attacks: [
@@ -6372,7 +7131,7 @@
     criticalHealThreshold: 0.3,
     maxConcurrentHeals: 1,
     manaThreshold: 0.35,
-    cooldown: 10,
+    cooldown: 7,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.
     // This applies to Ranger, lawful Charmed ranged and ally-healing pets.
     idleHealCooldownRecoveryMultiplier: 2,
@@ -6382,7 +7141,7 @@
     healUpgradeCost: 50,
     manaUpgradeCost: 40,
   };
-  // Enemy restorative support parallels the Archer's ten-second Heal without
+  // Enemy restorative support parallels the Archer's seven-second Heal without
   // altering existing boss self-recovery, lifesteal or specialist attack slots.
   // Profiles use authored species/family IDs, never presentation labels.
   const enemySupportHealing = Object.freeze({
@@ -6401,6 +7160,7 @@
     area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
+    hatchling: Object.freeze({ single: 'Wingman', area: 'Formation Recovery' }),
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
     // Captain casters retain their own eligibility and leader timer.
@@ -6442,6 +7202,16 @@
   // Boss telegraphs stay readable, but idle gaps are short and basic attacks only interrupt sustained special pressure occasionally.
   // Sustained loss of fighting room is distinct from idle attack recovery.
   const companionRecall = { arrivalRadius: 100, formationRadius: 55, retreatDamageMultiplier: 0.5, durationSeconds: 5 };
+  // #1012: the midline role is approved. Reassess ALL measurements after
+  // Rogue balance and owner playtesting, including the smallest song radius.
+  const rogueFormation = {
+    preferred: 180, cohesion: 200, pursuit: 250, regroup: 160,
+    // Lateral and forward displacement, rotated with the travel heading.
+    // Pets share their role's seven lanes with Charmed and inherited troops.
+    melee: [[-45,60],[45,60],[-90,80],[90,80],[-125,35],[125,35],[0,80]],
+    ranged: [[-55,-45],[55,-45],[-85,-95],[85,-95],[-120,-70],[120,-70],[0,-105]],
+    meleeBand: [60,140], rangedBand: [60,150],
+  };
   const companionJudgment = {
     assessSeconds: 0.4,
     supportRadius: 260,
@@ -6511,7 +7281,8 @@
     confinedSeconds: 2.5,
     stallSeconds: 3,
     minimumProgress: 8,
-    meleeRange: 75,
+    relocationSeconds: 3,
+    relocationRings: [150, 200, 250, 350],
     returnSeconds: 1,
     recoveryRings: [0, 90, 180, 270, 360, 450],
     serviceClearance: 180,
@@ -6521,7 +7292,6 @@
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
     basicCooldown: nonHeroMeleeSeconds,
-    skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
   };
@@ -6542,7 +7312,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
+    legacyAimSeconds: 0.35, // Fallback only for an existing rangedAim without a total.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,
@@ -6684,7 +7454,11 @@
       },
     },
     ranger: {
-      thread: { cooldown: 8, radius: 180 },
+      thread: {
+        cooldown: 8, radius: 180, minimumProgress: 0.5, obstructionSeconds: 1.5,
+        tiredEnabled: false, // #1002 Ranger playtest
+        tiredSeconds: 10, durationByStacks: [1, 0.75, 0.5],
+      },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       piercingArrow: { damage: 10, travel: 750, retained: .7 },
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
@@ -6913,6 +7687,7 @@
     }),
   });
   const rogueHeroFoundation = Object.freeze({
+    charm: Object.freeze({ chance: 0.12 }),
     classId: 'rogue',
     // Rogue-only release cooldowns, independent of the other three classes.
     normalCooldowns: Object.freeze([0, 3, 3, 6, 10, 7, 4, 10, 18]),
@@ -7161,6 +7936,7 @@
     },
   };
   const companionSkills = {
+    guardCooldown: 12,
     globalCooldown: 1.5,
     veteran: {
       expeditionRank: 4,
@@ -7170,7 +7946,7 @@
       coveringSlow: 1,
     },
     first: {
-      cooldown: 8,
+      cooldown: 7,
       multiplier: 3,
       soldier: { name: 'Power Strike' },
       archer: { name: 'Triple Shot' },
@@ -7296,7 +8072,7 @@
       roomGuardCrownsFraction: 0.35,
     },
     classes: {
-      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 8, speed: 300 },
+      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 11, speed: 300 },
       mage: { icon: '🧙‍♀️', hp: 90, mp: 100, power: 22, armor: 3, speed: 300 },
       ranger: { icon: '🏹', hp: 105, mp: 70, power: 20, armor: 5, speed: 320 },
     },
@@ -7385,8 +8161,6 @@
         basicSquadSpacing: 1.1,
         eliteSquadSpacing: 3.5,
         meleeManeuverReach: 175,
-        basicDamageMultiplier: 0.75,
-        signatureDamageMultiplier: 0.65,
         basicSlowSeconds: 1.3,
         signatureSlowSeconds: 1.6,
         signatureTargetCap: 2,
@@ -7399,23 +8173,22 @@
       // Owner-selected third heritage skill for each Charmed species (#589).
       // This is a friendly adaptation, not the hostile boss's attack/AI.
       charmHeritage: Object.freeze({
-        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: 0.8, cooldown: 26, cap: 2, slow: 1.3 },
-        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: 1.25, cooldown: 28, cap: 1, push: 100 },
+        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: maneuverDamage['Dust Entrainment'], cooldown: 26, cap: 2, slow: 1.3 },
+        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: maneuverDamage['Disarticulation'], cooldown: 28, cap: 1, push: 100 },
         mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 1.2, cooldown: 32, cap: 1, dash: 90 },
-        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: 0.6, cooldown: 34, cap: 2, slow: 1.5 },
+        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: maneuverDamage['Mud Pumping'], cooldown: 34, cap: 2, slow: 1.5 },
         wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0.7, cooldown: 32, cap: 2, push: 100 },
-        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: 1.2, cooldown: 30, cap: 2 },
+        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: maneuverDamage['Garun’s Lateral Load Transfer'], cooldown: 30, cap: 2 },
         orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 1.2, cooldown: 28, cap: 1, dash: 65 },
-        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: 0.75, cooldown: 30, cap: 2 },
+        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: maneuverDamage['Bad Deal'], cooldown: 30, cap: 2 },
         ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0.5, cooldown: 36, cap: 2, push: 100 },
-        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: 1.2, cooldown: 28, cap: 1, push: 100 },
+        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: maneuverDamage['Ash Sentinel’s Reversal'], cooldown: 28, cap: 1, push: 100 },
         wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0.65, cooldown: 34, cap: 2, slow: 1.7 },
         stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 1.15, cooldown: 30, cap: 1, dash: 70 },
       }),
-      // Two separate native night skills: their hostile cooldown/damage
-      // never transfer to friendly companions. Wild night AI is untouched.
+      // Night skills keep separate clocks and effects. Soul Drain shares direct potency.
       charmNightNative: Object.freeze({
-        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: 0.7, cap: 2, slow: 1.35, siphon: 0.08 },
+        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: maneuverDamage['Soul Drain'], cap: 2, slow: 1.35, siphon: 0.08 },
         stalker: { name: 'Shadow Pounce', shape: 'single', range: 165, multiplier: 0.85, cap: 1, slow: 1.6, dash: 85 },
       }),
       // Native friendly creature baselines, keyed by actual authored subtype.
@@ -7473,7 +8246,7 @@
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
-      armor: { soldier: 8, archer: 5, pet: 6 },
+      armor: { soldier: 10, archer: 5, pet: 6 },
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
@@ -7507,7 +8280,7 @@
   // Names and effects are authored here; all species have a fallback maneuver.
   const rogueMoves = {
     ordinary: { name: 'Desperate Feint', style: 'snare', coefficient: 0.18 },
-    guardian: { name: 'Territorial Shove', style: 'shove', coefficient: 0.22 },
+    guardian: { name: 'Territorial Shove', style: 'shove', coefficient: maneuverDamage['Territorial Shove'] },
     // The old universal Ringleader Ambush is retired: elites have a
     // species-specific signature, with separate melee and ranged versions.
     rangedGuardian: {
@@ -7532,31 +8305,33 @@
       skeleton: { name: 'Bowguard Withdrawal', style: 'withdraw', coefficient: 0.16, retreat: 115 },
       wraith: { name: 'Spectral Backstep', style: 'withdraw', coefficient: 0.14, retreat: 120 },
       stalker: { name: 'Shadow Screen', style: 'withdraw', coefficient: 0.16, retreat: 125 },
-      mireling: { name: 'Retreating Bog Spit', style: 'snare', coefficient: 0.14 },
-      reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: 0.14 },
-      archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: 0.14, retreat: 120 },
+      mireling: { name: 'Retreating Bog Spit', style: 'snare', coefficient: maneuverDamage['Retreating Bog Spit'] },
+      reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: maneuverDamage['Reed Spit Screen'] },
+      archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: maneuverDamage['Disengaging Shot'], retreat: 120 },
       crownguard: { name: 'Shielded Backstep', style: 'withdraw', coefficient: 0.18, retreat: 105 },
-      ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: 0.16 },
-      orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: 0.18, retreat: 110 },
-      ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: 0.18, retreat: 95 },
+      hatchling: { name: 'Break Turn', style: 'withdraw', coefficient: 0.16, retreat: 110 },
+      ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: maneuverDamage['Cinder Spit Screen'] },
+      orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: maneuverDamage['Retreating Axe'], retreat: 110 },
+      ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: maneuverDamage['Covering Stone'], retreat: 95 },
     },
-    captain: { name: 'Captain Reversal', style: 'shove', coefficient: 0.22 },
-    boss: { name: 'Battlefield Reversal', style: 'dash', coefficient: 0.25 },
-    trueBoss: { name: 'TRUE Countermaneuver', style: 'dash', coefficient: 0.27 },
+    captain: { name: 'Captain Reversal', style: 'shove', coefficient: maneuverDamage['Captain Reversal'] },
+    boss: { name: 'Battlefield Reversal', style: 'dash', coefficient: maneuverDamage['Battlefield Reversal'] },
+    trueBoss: { name: 'TRUE Countermaneuver', style: 'dash', coefficient: maneuverDamage['TRUE Countermaneuver'] },
     species: {
       wolf: { name: 'Flanking Snap', style: 'dash', coefficient: 0.18 },
       goblin: { name: 'Blinding Dust', style: 'snare', coefficient: 0.12, blinds: 1.65 },
-      skeleton: { name: 'Bone Hook', style: 'shove', coefficient: 0.15 },
+      skeleton: { name: 'Bone Hook', style: 'shove', coefficient: maneuverDamage['Bone Hook'] },
       wraith: { name: 'Fading Grasp', style: 'snare', coefficient: 0.13 },
       stalker: { name: 'Shadow Sidestep', style: 'dash', coefficient: 0.18 },
       mireling: { name: 'Bog Tangle', style: 'snare', coefficient: 0.14 },
-      archer: { name: 'Disengaging Shot', style: 'shove', coefficient: 0.14 },
+      archer: { name: 'Disengaging Shot', style: 'shove', coefficient: maneuverDamage['Disengaging Shot'] },
       crownguard: { name: 'Shield Reposition', style: 'shove', coefficient: 0.2 },
       ashbeast: { name: 'Cinder Feint', style: 'dash', coefficient: 0.18 },
-      orc: { name: 'Battle Shove', style: 'shove', coefficient: 0.2 },
-      ogre: { name: 'Rockside Slam', style: 'shove', coefficient: 0.22 },
+      orc: { name: 'Battle Shove', style: 'shove', coefficient: maneuverDamage['Battle Shove'] },
+      ogre: { name: 'Rockside Slam', style: 'shove', coefficient: maneuverDamage['Rockside Slam'] },
     },
     captains: {
+      'vale-mason': { name: 'Wedge', style: 'shove', wedge: true, radius: 114, push: 85, warning: 0.95, coefficient: maneuverDamage['Wedge'] },
       'supply-vale': { name: 'Impoundment', style: 'snare', coefficient: 0.2 },
       'supply-march': { name: 'Pullout Resistance', style: 'snare', coefficient: 0.2 },
       'supply-highlands': {
@@ -7573,20 +8348,20 @@
     },
     bosses: {
       thorn: { name: 'Break Contact', style: 'dash', coefficient: 0.23 },
-      crypt: { name: 'Disarticulation', style: 'shove', coefficient: 0.24 },
+      crypt: { name: 'Disarticulation', style: 'shove', coefficient: maneuverDamage['Disarticulation'] },
       mire: { name: 'Matric Suction', style: 'snare', coefficient: 0.23 },
-      archive: { name: 'Drowned Keeper’s Undertow', style: 'shove', coefficient: 0.24 },
+      archive: { name: 'Drowned Keeper’s Undertow', style: 'shove', coefficient: maneuverDamage['Drowned Keeper’s Undertow'] },
       ridge: { name: 'Ridge Tyrant’s Stone Feint', style: 'shove', coefficient: 0.24 },
       mine: {
         name: 'Garun’s Lateral Load Transfer',
         style: 'slab',
-        coefficient: 0.6,
+        coefficient: maneuverDamage['Garun’s Lateral Load Transfer'],
         warning: 1.3,
       },
       warlord: { name: 'Ashen Warlord’s Flank Command', style: 'dash', coefficient: 0.25 },
-      abyss: { name: 'Abyss Dragon’s High Yo-Yo', style: 'dash', coefficient: 0.25 },
-      citadel: { name: 'Ash Sentinel’s Reversal', style: 'shove', coefficient: 0.24 },
-      cindermaw: { name: 'Cindermaw’s Ember Hook', style: 'snare', coefficient: 0.23 },
+      abyss: { name: 'Abyss Dragon’s High Yo-Yo', style: 'dash', coefficient: maneuverDamage['Abyss Dragon’s High Yo-Yo'] },
+      citadel: { name: 'Ash Sentinel’s Reversal', style: 'shove', coefficient: maneuverDamage['Ash Sentinel’s Reversal'] },
+      cindermaw: { name: 'Cindermaw’s Ember Hook', style: 'snare', coefficient: maneuverDamage['Cindermaw’s Ember Hook'] },
       darklord: { name: 'Writ of Restraint', style: 'snare', coefficient: 0.26 },
     },
   };
@@ -7600,7 +8375,7 @@
         warning: 1.15,
         radius: 144,
         push: 120,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Alpha Crossbite'],
       },
       goblin: {
         name: 'Gang Boss Smoke Trick',
@@ -7617,7 +8392,7 @@
         warning: 1.3,
         radius: 162,
         push: 130,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Ossuary Rattle'],
       },
       wraith: {
         name: 'Graveveil Retreat',
@@ -7634,7 +8409,7 @@
         warning: 1.1,
         radius: 150,
         push: 130,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Nightclaw Reversal'],
       },
       mireling: {
         name: 'Broodbank Coil',
@@ -7650,7 +8425,7 @@
         warning: 1.3,
         radius: 162,
         push: 140,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Reedquake Kick'],
       },
       archer: {
         name: 'Bow Captain Shoulder Break',
@@ -7658,7 +8433,7 @@
         warning: 1.1,
         radius: 126,
         push: 120,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Bow Captain Shoulder Break'],
       },
       crownguard: {
         name: 'Shieldwall Counterturn',
@@ -7666,7 +8441,7 @@
         warning: 1.35,
         radius: 168,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Shieldwall Counterturn'],
       },
       ashbeast: {
         name: 'Ashmane Backlash',
@@ -7674,7 +8449,7 @@
         warning: 1.3,
         radius: 174,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Ashmane Backlash'],
       },
       orc: {
         name: 'Warband Shoulder Drive',
@@ -7682,7 +8457,7 @@
         warning: 1.25,
         radius: 168,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Warband Shoulder Drive'],
       },
       ogre: {
         name: 'Boulderhand Sweep',
@@ -7690,7 +8465,7 @@
         warning: 1.45,
         radius: 198,
         push: 180,
-        coefficient: 0.12,
+        coefficient: maneuverDamage['Boulderhand Sweep'],
       },
     },
     ranged: {
@@ -7717,7 +8492,7 @@
         warning: 1.35,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Bone Archer Pinning Volley'],
       },
       wraith: {
         name: 'Spectral Withdrawal',
@@ -7743,7 +8518,7 @@
         warning: 1.3,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Broodspit Barrage'],
       },
       reedbeast: {
         name: 'Reedbank Mudscreen',
@@ -7760,7 +8535,7 @@
         radius: 180,
         slowSeconds: 2.7,
         sidestep: 140,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Veteran Archer Denial Shot'],
       },
       crownguard: {
         name: 'Crown Volley Screen',
@@ -7768,7 +8543,11 @@
         warning: 1.4,
         radius: 186,
         slowSeconds: 2.7,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Crown Volley Screen'],
+      },
+      hatchling: {
+        name: 'Crosswind', effect: 'pivot', warning: 1.25, radius: 186,
+        slowSeconds: 2.7, sidestep: 125, coefficient: 0.09,
       },
       ashbeast: {
         name: 'Cinder Spitter Smokecloud',
@@ -7785,7 +8564,7 @@
         warning: 1.25,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Axe Thrower Crossfire'],
       },
       ogre: {
         name: 'Stone Thrower Denial',
@@ -7793,7 +8572,7 @@
         warning: 1.4,
         radius: 192,
         slowSeconds: 2.7,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Stone Thrower Denial'],
       },
     },
   };
@@ -7802,6 +8581,10 @@
   // behind a warning; rally helps *already engaged* defenders without recruiting.
   const rogueSignatures = {
     captains: {
+      'vale-mason': {
+        name: 'Repointing', effect: 'bind', warning: 1.35, radius: 138,
+        slowSeconds: 2.4, sidestep: 95, coefficient: 0.09,
+      },
       'supply-vale': {
         name: 'Emergency Egress',
         effect: 'pivot',
@@ -7882,7 +8665,7 @@
         radius: 174,
         slowSeconds: 2.7,
         sidestep: 115,
-        coefficient: 0.08,
+        coefficient: maneuverDamage['Rotational Slump'],
       },
       archive: {
         name: 'Drowned Keeper’s Floodgate Turn',
@@ -7914,7 +8697,7 @@
         warning: 1.65,
         radius: 234,
         push: 200,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Garun’s Passive Earth Pressure'],
       },
       warlord: {
         name: 'Ashen Warlord’s Shielded Withdrawal',
@@ -7937,7 +8720,7 @@
         radius: 246,
         push: 240,
         sidestep: 90,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Abyss Dragon’s Wingover'],
       },
       citadel: {
         name: 'Ash Sentinel’s Guard Pivot',
@@ -7979,6 +8762,91 @@
       },
     },
   };
+  // One action identity on both sides. All times in seconds, before resistance.
+  const tacticalUtility = {
+    'Desperate Feint': { weaken: 1, seconds: 4 },
+    'Flanking Snap': { weaken: 1, seconds: 4 },
+    'Blinding Dust': { cover: 2 },
+    'Fading Grasp': { wither: .2, seconds: 5 },
+    'Shadow Sidestep': { haste: .25, seconds: 3 },
+    'Bog Tangle': { root: 1.5 },
+    'Shield Reposition': { push: 55, impactConcussion: .75, ward: .15, seconds: 3 },
+    'Cinder Feint': { haste: .25, seconds: 3 },
+    'Covering Howl': { weaken: 1, seconds: 4 },
+    'Bowguard Withdrawal': { ward: .15, seconds: 3 },
+    'Spectral Backstep': { cover: 1.65 },
+    'Shadow Screen': { cover: 2 },
+    'Shielded Backstep': { ward: .2, seconds: 3 },
+    'Break Turn': { haste: .25, seconds: 3 },
+    'Guardian Covering Withdrawal': { ward: .2, seconds: 3 },
+    'Covering Withdrawal': { haste: .2, seconds: 2.5 },
+    'Gang Boss Smoke Trick': { cover: 2.5 },
+    'Graveveil Retreat': { cover: 2, haste: .2, seconds: 3 },
+    'Broodbank Coil': { root: 2 },
+    'Alpha Covering Howl': { weaken: 2, seconds: 5 },
+    'Slingmaster Split Screen': { interrupt: 80 },
+    'Spectral Withdrawal': { cover: 2, haste: .2, seconds: 3 },
+    'Dusktrail Screen': { cover: 2 },
+    'Reedbank Mudscreen': { slow: 3 },
+    Crosswind: { push: 90, dizzy: 2 },
+    'Cinder Spitter Smokecloud': { cover: 2, weaken: 1, seconds: 4 },
+    Repointing: { root: 2 },
+    Impoundment: { root: 2 },
+    'Emergency Egress': { haste: .3, ward: .2, wardSeconds: 3, seconds: 3 },
+    'Pullout Resistance': { slow: 3 },
+    'Grout Curtain': { root: 1.5, slow: 3 },
+    'Crag Tyrant’s Shoulder Feint': { interrupt: 80 },
+    'Crag Tyrant’s Paid Screen': { rally: 3, guard: .2 },
+    'Dreadmaw’s Ash Snare': { slow: 3, wither: .2, seconds: 5 },
+    'Dreadmaw’s Idol Defiance': { scatter: .8, weaken: 2, seconds: 5 },
+    'Cinder Warlord’s Flank Order': { rally: 3 },
+    'Cinder Warlord’s Rearguard Order': { rally: 3.5, guard: .2 },
+    'Break Contact': { haste: .3, seconds: 3 },
+    'Crowd Dispersal': { scatter: .6, weaken: 2, seconds: 5 },
+    'Pressure Grouting': { root: 2.5 },
+    'Matric Suction': { slow: 3.5 },
+    'Drowned Keeper’s Floodgate Turn': { push: 100, lateral: true, impactConcussion: 1.5, dizzy: 2.5 },
+    'Ridge Tyrant’s Stone Feint': { interrupt: 80 },
+    'Ridge Tyrant’s Payroll Screen': { rally: 3, guard: .25 },
+    'Ashen Warlord’s Flank Command': { rally: 3.5 },
+    'Ashen Warlord’s Shielded Withdrawal': { rally: 4, guard: .25 },
+    'Ash Sentinel’s Guard Pivot': { ward: .25, seconds: 4 },
+    'Cindermaw’s Broodscreen Roar': { scatter: .8, rally: 3 },
+    'Writ of Restraint': { root: 2, silence: 1.5 },
+    'Dark Lord’s Crown Decree': { silence: 2.5, rally: 3 },
+  };
+  tacticalUtility['Broodscreen Roar'] = tacticalUtility['Cindermaw’s Broodscreen Roar'];
+  tacticalUtility['Flank Command'] = tacticalUtility['Ashen Warlord’s Flank Command'];
+  // One critical enhancement per release, including composite techniques.
+  for (const spec of new Set(Object.values(tacticalUtility))) {
+    if (spec.interrupt) spec.retry = chargedSkills.interrupt.recoverySeconds;
+    const [field, lever] = [
+      ['interrupt','interruptRecovery'], ['silence','silenceDuration'], ['root','rootDuration'],
+      ['rally','hasteDuration'], ['cover','coverDuration'], ['wither','witherDuration'],
+      ['weaken','weakenDuration'], ['dizzy','slowDuration'], ['slow','slowDuration'],
+      ['haste','hasteDuration'], ['ward','wardDuration'],
+    ].find(([key]) => spec[key]);
+    spec.lever = lever;
+    spec.enhanced = field === 'interrupt' ? 'retry' :
+      ['wither','weaken','haste','ward'].includes(field) ? 'seconds' : field;
+    Object.freeze(spec);
+  }
+  Object.freeze(tacticalUtility);
+  // Keep warning, targeting and movement profiles. Utility never enters HP resolution.
+  for (const group of [rogueMoves, rogueMoves.species, rogueMoves.ranged, rogueMoves.captains,
+    rogueMoves.bosses, rogueRingleaderSignatures.melee, rogueRingleaderSignatures.ranged,
+    rogueSignatures.captains, rogueSignatures.bosses, balance.companions.charmHeritage]) {
+    for (const profile of Object.values(group)) {
+      const spec = tacticalUtility[profile.name];
+      if (!spec) continue;
+      if ('multiplier' in profile) profile.multiplier = 0;
+      else profile.coefficient = 0;
+      if (spec.rally) profile.rallySeconds = spec.rally;
+      if (profile.blinds) profile.blinds = spec.cover;
+      delete profile.slowSeconds;
+      delete profile.slow;
+    }
+  }
   const tacticalFoundation = Object.freeze({
     enabled: true,
     // Boss records use their unique family ID as species, even where their
@@ -8051,7 +8919,30 @@
     // Older active Crypt warnings in v4 saves may lack the explicit reach.
     return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
   }
+  // The longest playable charge sets the ceiling for each individual warning.
+  // Keep the authored time for rematches: scale first, then cap, so an already
+  // short rematch does not get a second reduction.
+  const warningLimit = Math.max(chargedSkills.holdSeconds,
+    ...Object.values(chargedSkills.heroPreparation).flatMap(forms => Object.values(forms)));
+  const authoredWarnings = new WeakMap();
+  function capWarnings(group) {
+    for (const plan of Object.values(group)) {
+      if (!plan || typeof plan !== 'object' || authoredWarnings.has(plan)) continue;
+      if (plan.warning > warningLimit) {
+        authoredWarnings.set(plan, plan.warning);
+        plan.warning = warningLimit;
+      }
+      capWarnings(plan);
+    }
+  }
+  capWarnings({ attacks, roomCaptains, bossRecovery, rogueMoves, rogueRingleaderSignatures, rogueSignatures });
   const R = {
+    warningLimit,
+    boardWarning: Math.min(1.45, warningLimit),
+    rematchWarning(plan, seconds, tuning) {
+      const base = plan && seconds === plan.warning ? authoredWarnings.get(plan) ?? seconds : seconds;
+      return Math.min(warningLimit, Math.max(tuning.warningFloor, base * tuning.warningScale));
+    },
     volleyReach,
     meleeReachTuning,
     meleeReach,
@@ -8061,6 +8952,9 @@
     ashFeeding,
     vitalitySiphon,
     bossRecovery,
+    terrainUnitsPerBasic: 50,
+    tacticalUtilityRally: { move: .15, attack: .08 },
+    tacticalUtility,
     tacticalFoundation: Object.freeze({
       ...tacticalFoundation,
       // All values in these profiles are final effective world-unit areas.
@@ -8074,6 +8968,11 @@
     navigationPlanning,
     actorContactRadii,
     enemyMeleeKits,
+    masonSpanish: {
+      Overtime: 'Horas extra', 'Setting Out': 'Replanteo',
+      'Double Refraction': 'Doble refracción', 'Perfect Cleavage': 'Exfoliación perfecta',
+      'High Polish': 'Pulido a espejo', Wedge: 'Cuña', Repointing: 'Rejuntado',
+    },
     enemyMeleeEquipment,
     arenaPlacement,
     fieldBossMobility,
@@ -8081,6 +8980,7 @@
     resourceExpeditions: { durationCycles: 0.5 },
     dungeonCamp: { nearbyRadius: 300, builtRadius: 650 },
     companionJudgment,
+    rogueFormation,
     companionRecall,
     bossCadence,
     bossAreaGeometry,
@@ -8097,6 +8997,7 @@
       captainWarningFloor: 0.62,
     }),
     bossSummoning,
+    bossScores,
     bossBehavior,
     greenwoodPassives,
     marchesPassives,
@@ -8134,6 +9035,7 @@
     ringleaderScaling,
     enemyLeaderAura,
     enemyArmor,
+    maneuverDamage,
     nightEnemyCombat,
     roomCaptains,
     manaBalance,
@@ -8152,7 +9054,7 @@
     supplyRooms,
     treasuryRecovery: {
       respawnSeconds: 120,
-      respawnClearance: 700,
+      respawnClearance: 500,
       sites: [
         {
           region: 'vale',
@@ -8204,6 +9106,7 @@
     narrativeSceneInspections,
     sideDungeonTrapTuning,
     tributeTotal,
+    physicalScouting: ['vale', 'march', 'highlands', 'frontier', 'crown'],
     legacyResourceTotals,
     tributePlans,
     highlandsTribute,
@@ -8222,12 +9125,15 @@
       pauseMin: 7,
       pauseMax: 14,
       arrival: 22,
-      guardCap: 2,
+      escortPack: 'cindermaw-inspection',
+      // Cinder Spitter then melee, preserving Vera’s original formation offsets.
+      reservePack: 'crown-pack-2',
+      escortSlots: [4, 3],
       stops: [
         { name: 'Roost', x: 2200, y: 1750 },
         { name: 'Crownwatch inspection', x: 740, y: 760 },
         { name: 'Ash Refuge inspection', x: 1540, y: 1840 },
-        { name: 'Ruined Foundry inspection', x: 1935, y: 2700 },
+        { name: 'Crown Foundry inspection', x: 1935, y: 2700 },
         { name: 'Crown barracks inspection', x: 2900, y: 1300 },
       ],
       repairs: {
@@ -8305,6 +9211,8 @@
     resourceDepositCounts,
     attacks,
     sites,
+    millBridgeDisplay: { x: 1552, y: 1074 },
+    greenwoodCards, greenwoodReadings, questCards, marchReadings, regionalNotes, questFollowups, siteNamesEs, regionalObjectives, estateLabels, estateSurvey,
     quests,
     barriers,
     channelProfiles,
@@ -8367,8 +9275,22 @@
     dungeonWalls,
     dungeonArchitecture,
     frontierEdgeLayout,
-    dungeonSpace,
+    dungeonSpace, ironrootDispatch,
+    citadelPlan,
     interiorEncounterLayout,
+    arrivalPosts,
+    orchardRecords: {
+      'side-vale-cellars': {
+        'cellar-pier': ['masonry','Repaired masonry'],
+        'root-table': ['accounts','Orchard accounts'],
+        'game-table': ['relief','A folded letter'],
+      },
+      crypt: {
+        'binding-desk': ['proposal','A note from Dreadmaw'],
+        'estate-plan-board': ['plans','Plans for the winter residence'],
+      },
+      'supply-vale': { 'reclamation-ledger': ['ledger','Scornfang’s ledger'] },
+    },
     pillars,
   };
   if (typeof module !== 'undefined') module.exports = R;

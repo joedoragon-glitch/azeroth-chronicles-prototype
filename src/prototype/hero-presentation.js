@@ -274,14 +274,116 @@
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
-  function glyph(ctx, x, y, motif, size = 10) {
+  // A sealed mouth. Keep the gold stitches legible in a 13px status row.
+  function silenceMark(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 5, size / 5);
+    ctx.lineJoin = ctx.lineCap = 'round';
     ctx.beginPath();
-    if (motif === 'white-flag') {
-      ctx.moveTo(x - size, y + size * 1.3);
-      ctx.lineTo(x - size, y - size);
-      ctx.lineTo(x + size * 1.2, y - size);
-      ctx.lineTo(x + size * 1.2, y + size * 0.25);
-      ctx.lineTo(x - size, y + size * 0.25);
+    ctx.moveTo(-6, 0);
+    ctx.bezierCurveTo(-3, -1, -3, -5, 0, -2.8);
+    ctx.bezierCurveTo(3, -5, 3, -1, 6, 0);
+    ctx.bezierCurveTo(3, 5.2, -3, 5.2, -6, 0);
+    ctx.closePath();
+    ctx.strokeStyle = '#18152c';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.fillStyle = '#caa6ff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-5.8, 0);
+    ctx.quadraticCurveTo(0, 1.2, 5.8, 0);
+    ctx.lineWidth = 1.55;
+    ctx.stroke();
+    ctx.beginPath();
+    for (const dx of [-1.65, 1.65]) {
+      ctx.moveTo(dx, -1.55);
+      ctx.lineTo(dx, 2);
+    }
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffdf89';
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function surrenderFlag(ctx, x, y) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, 10);
+    ctx.lineTo(-7, -9);
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = '#ebc58c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // A filled, rippling cloth stays legible on both snow and dark ground.
+    ctx.beginPath();
+    ctx.moveTo(-6, -8);
+    ctx.bezierCurveTo(0, -12, 3, -4, 10, -8);
+    ctx.lineTo(10, 2);
+    ctx.bezierCurveTo(3, 6, 0, -2, -6, 2);
+    ctx.closePath();
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+  }
+  function glyph(ctx, x, y, motif, size = 10) {
+    if (motif === 'silence') return silenceMark(ctx, x, y, size);
+    ctx.beginPath();
+    // Designed for the same 8–12 px field marks and outlined 32 px journal badges.
+    if (['root','cover','scatter','haste','standard','bind','armorbreak','immunity','push','decoy','block'].includes(motif)) {
+      const path = (...points) => {
+        ctx.moveTo(x + points[0]*size, y + points[1]*size);
+        for (let i=2;i<points.length;i+=2) ctx.lineTo(x+points[i]*size,y+points[i+1]*size);
+      };
+      if (motif === 'root') {
+        path(0,-1.15, 0,.15, -.85,1);
+        path(0,.15, .85,1); path(0,.15,0,1.2);
+        path(-.85,-.94,0,-.45,.85,-.94);
+      } else if (motif === 'cover') {
+        ctx.moveTo(x-size*1.2,y);
+        ctx.quadraticCurveTo(x,y-size*1.45,x+size*1.2,y);
+        ctx.quadraticCurveTo(x,y+size*1.45,x-size*1.2,y);
+        path(-1,1,1,-1);
+      } else if (motif === 'standard') {
+        path(-.75,1.15,-.75,-1,1,-.6,-.75,.15);
+        path(-1.1,1.15,-.35,1.15);
+      } else if (motif === 'bind') {
+        for (const side of [-1,1]) {
+          ctx.moveTo(x+size*(side*.57+.6),y);
+          ctx.arc(x+size*side*.57,y,size*.6,0,Math.PI*2);
+        }
+      } else if (motif === 'armorbreak' || motif === 'block') {
+        path(-.95,-.9,.95,-.9,.85,.32,0,1.15,-.85,.32,-.95,-.9);
+        if (motif === 'armorbreak') path(.25,-.9,-.28,0,.18,0,0,1.15);
+        else path(-.47,-.23,-.12,.24,.56,-.43);
+      } else if (motif === 'immunity') {
+        ctx.arc(x,y,size*1.1,0,Math.PI*2);
+        path(0,-.55,0,.55); path(-.55,0,.55,0);
+      } else if (motif === 'decoy') {
+        for (const dx of [-.55,.55]) {
+          ctx.moveTo(x+(dx+.38)*size,y-.55*size);
+          ctx.arc(x+dx*size,y-.55*size,.38*size,0,Math.PI*2);
+          path(dx-.43,.9,dx,.1,dx+.43,.9);
+        }
+      } else if (motif === 'haste') {
+        for (const dx of [-1,.02]) path(dx,-.9,dx+.85,0,dx,.9);
+      } else if (motif === 'push') {
+        path(-1,0,.75,0); path(.1,-.7,.8,0,.1,.7); path(1.25,-1,1.25,1);
+      } else {
+        for (const d of [-1,1]) {
+          path(.25*d,.25*d,d,d); path(.3*d,d,d,d,d,.3*d);
+          path(.25*d,-.25*d,d,-d); path(.3*d,-d,d,-d,d,-.3*d);
+        }
+      }
     } else if (motif === 'vault') {
       for (const side of [-1, 1]) {
         ctx.moveTo(x + size * side * 0.8, y + size * 0.8);
@@ -428,7 +530,7 @@
       ctx.lineTo(x + size * 1.15, y - size * 0.9);
       ctx.lineTo(x + size * 0.8, y - size * 0.35);
       ctx.lineTo(x + size * 1.25, y + size * 0.05);
-    } else if (motif === 'interrupt' || motif === 'silence') {
+    } else if (motif === 'interrupt') {
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
       ctx.lineTo(x + size, y + size);
@@ -463,6 +565,12 @@
         ctx.lineTo(x, y - size * .3);
         ctx.closePath();
         ctx.stroke();
+      }
+    } else if (motif === 'haste') {
+      for (const offset of [-0.4, 0.4]) {
+        ctx.moveTo(x - size * 0.8, y + size * (offset + 0.35));
+        ctx.lineTo(x, y + size * (offset - 0.35));
+        ctx.lineTo(x + size * 0.8, y + size * (offset + 0.35));
       }
     } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
@@ -2853,6 +2961,13 @@
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
+      if (game.masonRooted?.(e) || game.shadowPinned?.(e)) marks.push(['root','#b4e983']);
+      if (game.tacticalHidden?.(e)) marks.push(['cover','#a2e6ee']);
+      if (game.tacticalScatterState?.(e)) marks.push(['scatter','#ffb878']);
+      if (game.tacticalStatus?.(e, 'haste')) marks.push(['haste',palettes.nature[0]]);
+      if (game.tacticalStatus?.(e, 'rally')) marks.push(['standard','#90efba']);
+      if (game.activeWard?.(e)) marks.push(['shield',palettes.holy[0]]);
+      if (game.activeArmorBreak?.(e)) marks.push(['armorbreak','#ffc582']);
       if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1, e.dizzy]);
       if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1, e.slow]);
       if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
@@ -2866,6 +2981,26 @@
         const mark = ['sunder', palettes.holy[0], weaken];
         if (marks.length >= 3) marks.splice(1, 0, mark);
         else marks.push(mark);
+      }
+      if (game.zoneId === 'supply-highlands') {
+        if (game.cragWardHP?.(e) > 0) marks.push(['shield', '#ffd985']);
+        const left = (game._cragHaste?.get(e) || 0) - now;
+        if (left > 0) {
+          marks.push(['haste', palettes.nature[0]]);
+          // The one-time order flashes at each recipient's feet, even off Crag's screen.
+          const elapsed = game.constructor.rules.roomCaptains['supply-highlands'].phase.overtimeSeconds - left;
+          if (!e.roomCaptain && elapsed >= 0 && elapsed < 0.7) {
+            const t = reduced ? 0.5 : elapsed / 0.7;
+            ctx.save();
+            ctx.globalAlpha = 1 - t;
+            ctx.strokeStyle = '#ffe59a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + 7, 19 + 25*t, 8 + 11*t, 0, 0, 2*Math.PI);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
       }
       if (!marks.length) continue;
       const item = { p, marks, priority };
@@ -2888,6 +3023,14 @@
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
+        if (motif === 'white-flag') {
+          surrenderFlag(ctx, x, y);
+          continue;
+        }
+        if (motif === 'silence') {
+          silenceMark(ctx, x, y, 5);
+          continue;
+        }
         const size = motif === 'judgment' ? 5.5 : 4;
         glyph(ctx, x, y, motif, size);
         ctx.strokeStyle = color;
@@ -2921,6 +3064,21 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
+      let slot = 0;
+      const badge = (motif, color) => {
+        const x = p.x + 37, y = p.y - 36 + 13 * slot++;
+        ctx.lineWidth = 3.5; ctx.strokeStyle = '#17242b';
+        glyph(ctx,x,y,motif,5);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+        glyph(ctx,x,y,motif,5);
+      };
+      if (game.masonRooted?.(ally)) badge('root','#b4e983');
+      if (game.tacticalHidden?.(ally)) badge('cover','#a2e6ee');
+      if (game.tacticalScatterState?.(ally)) badge('scatter','#ffb878');
+      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste',palettes.nature[0]);
+      if (game.tacticalStatus?.(ally, 'rally')) badge('standard','#90efba');
+      if (game.witherHealingFactor?.(ally) < 1) badge('wither',palettes.jingle[0]);
+      if (ally.immune > 0) badge('immunity','#fff6a3');
       const tired = ally === game.hero && game.tiredStacks?.();
       if (tired) {
         ctx.save();
@@ -2962,6 +3120,12 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('×' + weaken, p.x - 4, p.y + 6);
       }
+      if (game.witherHealingFactor?.(ally) < 1) {
+        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
+        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
+        ctx.strokeStyle = palettes.jingle[0]; ctx.lineWidth = 1.7;
+        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
+      }
       if (game.activeWard?.(ally)) {
         ctx.strokeStyle = palettes.holy[0];
         glyph(ctx, p.x + 22, p.y - 24, 'shield', 6);
@@ -2998,6 +3162,7 @@
   // The mobile skill reference reuses the existing combat glyphs and
   // palette at text size without adding a new asset or affecting world marks.
   function conditionIcon(ctx, condition) {
+    if (ctx && condition === 'silence') return silenceMark(ctx, 16, 16, 11);
     // #970's Tired badge uses two amber downward chevrons. Use the same
     // motif here without the live stack count.
     if (ctx && condition === 'tired') {
@@ -3018,10 +3183,14 @@
       return;
     }
     const mark = {
+      root: ['root', '#b4e983'], cover: ['cover', '#a2e6ee'],
+      scatter: ['scatter', '#ffb878'], rally: ['standard', '#90efba'],
+      interrupt: ['interrupt', '#ff9680'], bind: ['bind', '#b9d9ff'],
+      armorbreak: ['armorbreak', '#ffc582'], immunity: ['immunity', '#fff6a3'],
+      push: ['push', '#fedda0'], decoy: ['decoy', '#acbeff'], block: ['block', '#85dcfb'],
       slow: ['ice', palettes.frost[0]],
       dizzy: ['dizzy', '#ffce61'],
       concussion: ['concussion', '#ffd17a'],
-      silence: ['silence', palettes.arcane[0]],
       wither: ['wither', palettes.jingle[0]],
       weaken: ['sunder', palettes.holy[0]],
       fracture: ['fracture', palettes.arcane[0]],

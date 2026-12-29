@@ -49,9 +49,9 @@ for (const [region, site, approvedId] of [
   assert(n, site + ' real landmark present');
   g.hero.x = n.x; g.hero.y = n.y;
   assert(g.interact(n), site + ' native interaction');
-  onlyNotice(g, A[approvedId].en, site);
+  assert(g.storyReadings().some(e=>e.text===A[approvedId].en));
   g.interact(n);
-  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, 1,
+  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, 0,
     site + ' interaction does not duplicate its discovery');
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   assert(restored.storyReadings().some((x) => x.text === A[approvedId].en),
@@ -94,7 +94,7 @@ const invalidSnapshot = Object.entries(peaceSnapshot.zones).flatMap(([zone, stat
     .map((e) => ({ zone, family: e.family, type: e.type, neutral: e.neutral,
       summon: e.summon, guard: e.guard, habitat: state.habitat,
       thornArrival: e === state.thornArrival?.boss })));
-assert.deepEqual(invalidSnapshot, [], 'A v4 peaceful snapshot must preserve neutral enemies');
+assert.deepEqual(invalidSnapshot, [], 'A v5 peaceful snapshot must preserve neutral enemies');
 const throneRestored = Campaign.restore(peaceSnapshot, () => 0.9);
 assert(throneRestored.storyReadings().some((n) => n.text === A.M01.en), 'Restored throne secret stays earned');
 assert(end.peace, 'Native throne checkEnding transitions completed TRUE campaign to peace');
@@ -105,7 +105,7 @@ assert(end.completeFinalRest('refuge', refuge), 'Final rest occurs only at the r
 onlyNotice(end, A.M02.en, 'M02 final rest');
 assert(!end.completeFinalRest('refuge', refuge), 'Final rest is once only');
 assert(Campaign.restore(end.snapshot(), () => 0.9).storyReadings()
-  .some((n) => n.text === A.M02.en), 'Final-rest text survives v4 reload');
+  .some((n) => n.text === A.M02.en), 'Final-rest text survives v5 reload');
 
 // Real Announcements traversal from a restored earned-story save, in both languages.
 const earned = make();
@@ -122,7 +122,7 @@ earned.checkEnding();
 assert(earned.peace, 'Earned story UI fixture follows native peace preparation');
 earned.s.finalRestCompleted = true;
 for (const language of ['en', 'es']) {
-  const storage = new Map([['azeroth-v4-normal', JSON.stringify(earned.snapshot())]]);
+  const storage = new Map([['azeroth-v5-normal', JSON.stringify(earned.snapshot())]]);
   const { scope, elements } = shell(language, 'paladin', { storage });
   const click = (prefix) => {
     const target = elements.get('modal-actions').children
@@ -144,8 +144,7 @@ for (const language of ['en', 'es']) {
     elements.get('close-button').click();
   }
 }
-// The actual small phone notice intentionally offers a short excerpt plus a
-// route to the exact full manuscript in the already-tested Announcements menu.
+// Both phone layouts receive the complete notice and keep the journal copy.
 for (const language of ['en', 'es']) {
   const { scope, elements } = shell(language);
   scope.Prototype.platform.select('phone');
@@ -156,18 +155,13 @@ for (const language of ['en', 'es']) {
   const host = elements.get('message');
   assert.equal(host.children.length, 1, 'First dungeon discovery appears as one quiet notice');
   let card = host.children[0];
-  assert.equal(card.textContent, expected.slice(0, 169).trimEnd() + '…',
-    'Portrait phone shows authored-language 170-character excerpt');
-  assert(card.children.some((child) => child.textContent ===
-    (language === 'es' ? 'Texto completo: Menú · Anuncios' : 'Full text: Menu · Announcements')),
-    'Portrait truncation identifies the full-story access path');
+  assert.equal(card.textContent, expected, 'Portrait notice');
   scope.innerWidth = 852;
   scope.innerHeight = 393;
   scope.Prototype.updateHUD();
   card = host.children[0];
-  assert.equal(card.textContent, expected.slice(0, 129).trimEnd() + '…',
-    'Landscape phone uses the smaller 130-character excerpt');
+  assert.equal(card.textContent, expected, 'Landscape notice');
   assert(game.storyReadings().some((n) => n.text === A.D02.en),
-    'Neither phone excerpt changes or loses the complete approved passage');
+    'Neither phone layout changes or loses the complete approved passage');
 }
-console.log('PASS native N1 delivery, EN/ES journal, phone notice excerpts and full-story access');
+console.log('PASS native N1 delivery, EN/ES journal, phone notices and full-story access');

@@ -56,6 +56,7 @@
           return;
         const state = this.treasuryRecoveryState(site.region);
         state.captainVictories = Math.min(3, state.captainVictories + 1);
+        if (site.zone==='supply-highlands') this.standDownRiders();
         if (this.supplyRoom()) this.emptyDungeonDefenders(e);
         state.unlocked = true;
         state.respawnAt = this.s.time + R.treasuryRecovery.respawnSeconds;
@@ -79,31 +80,43 @@
           'milestone',
         );
       }
+      *treasuryReturnCandidates(z, e) {
+        const home = e.home || e;
+        yield { x: home.x, y: home.y };
+        if (e.roomCaptain) {
+          // Cover the whole interior if the assigned post is occupied.
+          const size = this.zoneSize(z.id), margin = 50 + this.actorRadius(e);
+          const step = (size - 2 * margin) / 20;
+          // Start near the middle and include both edges, even when only a
+          // corner clears a hero standing in the centre of the room.
+          const axis = [size / 2];
+          for (let i = 1; i <= 10; i++) axis.push(size / 2 - i * step, size / 2 + i * step);
+          for (const y of axis)
+            for (const x of axis) yield { x, y };
+          return;
+        }
+        for (const ring of [40, 80, 120, 180])
+          for (let j = 0; j < 12; j++) {
+            const angle = (j * Math.PI) / 6;
+            yield { x: home.x + Math.cos(angle) * ring, y: home.y + Math.sin(angle) * ring };
+          }
+      }
       treasuryRespawnPoints(z, defenders) {
-        const points = [];
+        const points = [], party = [this.hero, ...this.activeLivingParty()];
+        const padding = this.supplyRoom(z.id) ? 0 : 40;
         for (const e of defenders) {
-          const radius = this.actorRadius(e),
-            home = e.home || e;
+          const radius = this.actorRadius(e);
           let found = null;
-          for (const ring of [0, 40, 80, 120, 180]) {
-            for (let j = 0; j < (ring ? 12 : 1); j++) {
-              const angle = (j * Math.PI) / 6,
-                p = { x: home.x + Math.cos(angle) * ring, y: home.y + Math.sin(angle) * ring };
-              if (
-                this.blocked(p.x, p.y, z.id, radius) ||
-                [this.hero, ...this.activeLivingParty()].some(
-                  (u) => dist(u, p) < radius + this.actorRadius(u) + 40,
-                ) ||
-                z.enemies.some(
-                  (u) => u.hp > 0 && !u.neutral && dist(u, p) < radius + this.actorRadius(u) + 8,
-                ) ||
-                points.some((q) => dist(q, p) < radius + q.radius + 8)
-              )
-                continue;
-              found = { ...p, radius };
-              break;
-            }
-            if (found) break;
+          for (const p of this.treasuryReturnCandidates(z, e)) {
+            if (
+              (e.roomCaptain && dist(this.hero, p) < R.treasuryRecovery.respawnClearance) ||
+              this.blocked(p.x, p.y, z.id, radius) ||
+              party.some(u => dist(u, p) < radius + this.actorRadius(u) + padding) ||
+              z.enemies.some(u => u.hp > 0 && !u.neutral && dist(u, p) < radius + this.actorRadius(u) + 8) ||
+              points.some(q => dist(q, p) < radius + q.radius + 8)
+            ) continue;
+            found = { ...p, radius };
+            break;
           }
           if (!found) return null;
           points.push(found);
@@ -132,17 +145,14 @@
           this.peace ||
           !state.respawnAt ||
           this.s.time < state.respawnAt ||
-          dist(this.hero, captain.home || captain) < R.treasuryRecovery.respawnClearance ||
-          z.enemies.some((e) => e.hp > 0 && e.aggro)
+          (site.zone === 'frontier' &&
+            (dist(this.hero, captain.home || captain) < R.treasuryRecovery.respawnClearance ||
+              z.enemies.some((e) => e.hp > 0 && e.aggro)))
         )
           return;
-        const defenders = z.enemies.filter(
-            (e) =>
-              !e.summon &&
-              !e.developerSummon &&
-              e.hp <= 0 &&
-              (e === captain || (site.zone !== 'frontier' && e.roomGuard && !e.reinforcement)),
-          ),
+        const defenders = [captain, ...z.enemies.filter(e =>
+            site.zone !== 'frontier' && e !== captain && e.roomGuard && !e.summon &&
+            !e.developerSummon && !e.reinforcement && e.hp <= 0)],
           points = this.treasuryRespawnPoints(z, defenders);
         if (!points) return;
         for (const [i, old] of defenders.entries()) {
@@ -176,7 +186,8 @@
           );
           if (named) fresh.rematchTier = tier;
           fresh.id = old.id;
-          fresh.home = { x: points[i].x, y: points[i].y };
+          fresh.home = site.zone === 'frontier' || !old.home
+            ? { x: points[i].x, y: points[i].y } : { ...old.home };
           for (const key of Object.keys(old))
             if (
               /Version$/.test(key) ||
@@ -203,7 +214,7 @@
               ].includes(key)
             )
               fresh[key] = old[key];
-          fresh.specialCd = fresh.captain ? 1.25 : 0;
+          fresh.specialCd = 0;
           fresh.treasuryReinforcement = true;
           z.enemies[z.enemies.indexOf(old)] = fresh;
           this.tacticalClearThreat(old);
@@ -222,6 +233,7 @@
         if (
           cached &&
           cached.until > this.s.time &&
+          cached.peace === this.peace &&
           cached.crowns === state.crowns &&
           cached.unlocked === state.unlocked &&
           cached.respawnAt === state.respawnAt &&
@@ -243,7 +255,8 @@
             state.unlocked = true;
             state.respawnAt = this.s.time + R.treasuryRecovery.respawnSeconds;
           }
-          this.respawnTreasuryDefenders(z, site, captain, state);
+          if (state.respawnAt && this.s.time >= state.respawnAt)
+            this.respawnTreasuryDefenders(z, site, captain, state);
         }
         const id = 'seized-crowns-' + site.region;
         let cache = z.npcs.find((n) => n.id === id);
@@ -267,8 +280,16 @@
           };
           z.npcs.push(cache);
         }
+        // NPC snapshots omit the region. Recover it from this site before collection.
+        if (cache) cache.region = site.region;
         if (cache) cache.name = 'Seized crowns · ' + state.crowns + ' to recover';
-        frames.set(z, { until: this.s.time + 0.25, ...state, enemies: z.enemies });
+        // Sleep until the saved deadline. Blocked returns retry once per
+        // simulation second. Changes to the cache or roster still invalidate.
+        const waiting = !this.peace && captain?.hp <= 0 && state.respawnAt;
+        const until = waiting
+          ? (state.respawnAt > this.s.time ? state.respawnAt : this.s.time + 1)
+          : this.s.time + 0.25;
+        frames.set(z, { until, peace: this.peace, ...state, enemies: z.enemies });
       }
       collectTreasuryRecovery(npc) {
         const site = this.treasuryRecoverySite(),

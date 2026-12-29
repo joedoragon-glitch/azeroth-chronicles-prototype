@@ -31,7 +31,7 @@
       !Array.isArray(startingCompanions) ||
       startingCompanions.length > 4 ||
       !startingCompanions.every((kind) => ['soldier', 'archer'].includes(kind)) ||
-      !['melee', 'ranged'].includes(formationRole)
+      !['melee', 'midline', 'ranged'].includes(formationRole)
     )
       throw Error('Incomplete hero class foundation');
     const saved = Object.freeze({
@@ -57,7 +57,7 @@
   // explicit admission; this alone grants no Charm, skills or class slot.
   defineClassFoundation('rogue', {
     startingCompanions: [],
-    formationRole: 'ranged',
+    formationRole: 'midline',
   });
 
   const talentMaxRanks = R.balance.disciplines.maxRanks;
@@ -89,6 +89,8 @@
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
   const captainSelfHealRecovery = new WeakMap();
+  // Like aggro, this assessment is transient. A restored game starts a new fight.
+  const disgorgement = new WeakMap();
   const archiveRepairSites = [
     { x: 1130, y: 560 },
     { x: 790, y: 430 },
@@ -128,7 +130,7 @@
         };
       }
       this.s = {
-        version: 4,
+        version: 5,
         mode,
         phase: 'adventure',
         clock: 0,
@@ -160,14 +162,13 @@
         recovery: {},
         treasuryRecovery: {},
         quests: {},
-        discovered: {},
+        // Absent in prior v5 campaigns. Restore their existing survey without migration.
+        discovered: { 'quests:manual-side': true, 'greenwood:estate-survey-v2': true, 'quests:regional-objectives-v2': true },
         // Earned optional manuals are permanent campaign knowledge, not items.
         // Crit chance stays OFF without an explicit native Party session.
         criticalCodices: {},
         // Independent, save-safe nickname rotation for automated Rogue captures.
         rogueNicknameCursor: { en: 0, es: 0 },
-        // Hidden campaign-wide hard pity for eligible automatic Charm rolls.
-        rogueCharmFailures: 0,
         // Rogue-only preference: the published default frees field slots on defeat.
         rogueFallenCharmSlotPolicy: 'release',
         gathered: {},
@@ -272,7 +273,8 @@
           unit.y = 1170;
         });
       }
-      this.zone();
+      // Restoration installs validated zones immediately. Avoid building a disposable starting map.
+      if (!options.deferZone) this.zone();
     }
     get hero() {
       return this.s.hero;
@@ -481,7 +483,11 @@
       return { hp, damage };
     }
     mountedMovementFactor(e) {
-      return e.mountedCrownRider ? R.balance.mountedMovementMultiplier : 1;
+      if (this._masonCrew?.get(e)?.until > this.s.time)
+        return R.roomCaptains['vale-mason'].overtime.speed;
+      const haste = this._cragHaste?.get(e) > this.s.time
+        ? R.roomCaptains['supply-highlands'].hasteMovement : 1;
+      return haste * (e.mountedCrownRider ? R.balance.mountedMovementMultiplier : 1);
     }
     nightTempo() {
       return this.monsterNightBonuses().tempo;
@@ -493,6 +499,7 @@
       if (!cfg || !e || e.neutral || e.hp <= 0) return null;
       if (e.type === 'boss') return cfg.bosses[e.family] || null;
       if (e.captain || e.roomCaptain) return cfg.captains[e.captainProfile] || null;
+      if (e.summon && e.species === 'hatchling') return cfg.hatchling.single;
       return e.ranged ? cfg.species[e.species] || null : null;
     }
     enemyHealMultiplier(e) {
@@ -632,15 +639,15 @@
     }
     enemySupportHeal(e) {
       const cfg = R.enemySupportHealing,
-        skill = this.enemyHealProfile(e),
-        captainHealer = !!(skill && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
+        profile = this.enemyHealProfile(e),
+        captainHealer = !!(profile && e && e.type !== 'boss' && (e.captain || e.roomCaptain)),
         ordinaryHealer = !this.enemyHealLeader(e),
         allyReady = (e?.supportHealCd || 0) <= 0,
         selfReady = !captainHealer || (captainSelfHealRecovery.get(e) || 0) <= 0,
         areaReady = ordinaryHealer && e?.form === 'ringleader' && !(e.areaHealCd > 0),
         leaderRecovery = captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
       if (
-        !skill ||
+        !profile ||
         !this.enemyHealingActor(e) ||
         this.mageSilenceActive(e) ||
         this.rogueEnemySilenced(e) ||
@@ -657,7 +664,8 @@
         ? this.enemyRangedPatients(e, allyReady, areaReady)
         : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
-      const multiplier = this.enemyHealMultiplier(e);
+      const skill = area && e.species === 'hatchling' ? cfg.hatchling.area : profile;
+      const multiplier = this.enemyHealMultiplier(e), audio = { cast: {} };
       let healed = 0,
         criticalReceipt = null,
         allyTreated = false,
@@ -704,6 +712,12 @@
         if (target === e) selfTreated = true;
         else {
           allyTreated = true;
+          // Only actual aid to a combatant breaks opening protection.
+          if ((target.aggro || target.introHeroProvoked) && this.awaitsHeroAttack(e) &&
+              !this.openingThornOwner(e)) {
+            e.introHeroProvoked = true;
+            this.engage(e, true, false);
+          }
           if (leader && captainHealer) leaderTreated = true;
         }
         healed++;
@@ -724,7 +738,7 @@
           boss: e.type === 'boss',
           captain: !!(e.captain || e.roomCaptain),
           captainProfile: e.captainProfile,
-        });
+        }, audio);
       }
       if (!healed) return false;
       if (this.hero.class === 'ranger') this.noticeHawkHeal(e, targets.some(u => u.aggro));
@@ -895,12 +909,15 @@
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e[key];
     }
-    event(type, data = {}) {
+    event(type, data = {}, audio = null) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
         this.developerCompanionLabelLastMove(data.source, data.skill);
       this.s.statistics.events.push({ time: Math.round(this.s.time), type, ...data });
       if (this.s.statistics.events.length > 400) this.s.statistics.events.shift();
-      this.effects.push({ type, ...data });
+      const receipt = { type, ...data };
+      // Presentation-only identity. Never include it in statistics or saves.
+      if (audio) Object.defineProperty(receipt, 'audio', { value: audio });
+      this.effects.push(receipt);
     }
 
     say(text) {
@@ -939,6 +956,21 @@
         const point = n.servicePoint || n;
         this.s.refugeSite = { zone, id, x: point.x, y: point.y };
       }
+    }
+    // Resolve the existing props once per outdoor zone. These are observation points,
+    // never additional NPCs, dungeon entrances or serialized scenery.
+    estateApproaches() {
+      const zone = this.s.zones.vale;
+      if (this._estateZone !== zone) {
+        const points = [];
+        for (const [id, prop] of [['homestead','greenwood-thorn-homestead-lodge'],['gardens','garden-cart-gate'],['crypt-exterior',null]]) {
+          const at = prop ? zone.props.find(p => p.id === prop) : zone.npcs.find(n => n.id === 'entrance');
+          if (at) points.push({ id, kind:'landmark', name:R.estateLabels[id][0], x:at.x, y:at.y });
+        }
+        this._estateZone = zone;
+        this._estatePoints = points;
+      }
+      return this._estatePoints;
     }
     minorRefugePoint() {
       const minor = this.s.zones[this.s.zone]?.npcs.find(
@@ -1202,8 +1234,85 @@
       this.event('dungeonMaster', { dungeonId, candidateId });
       return true;
     }
+    orchardAccess() {
+      return this.s.discovered['vale:orchard-door-broken'] === true;
+    }
+    orchardStrike() {
+      // Check purchased lessons before Ranger's combat-curve conversion.
+      for (const charged of this.hero.class === 'ranger' ? [false,true] : [false])
+        for (const slot of [1,2])
+          if (this.skillLevel(this.skillLesson(slot,charged)) >= 2)
+            return {slot, charged, rank:this.skillFormRank(slot,charged)};
+      return null;
+    }
+    breakOrchardDoor() {
+      const door = this.orchardStair(), h = this.hero, strike = this.orchardStrike();
+      if (!door?.lockedOrchard || !strike || dist(h,door) > 115 ||
+          h.hp <= 0 || h.hpTarget === 0) return false;
+      this.s.discovered['vale:orchard-door-broken'] = true;
+      // A scenery action. Reuse class cast and contact effects without running
+      // enemy targeting, striking residents or granting combat credit.
+      const hit = { ...strike, class:h.class, actor:'hero', source:'hero',
+        target:door.id, targetId:door.id, targetX:door.x, targetY:door.y };
+      this.effects.push({ ...hit, type:'heroSkillCast', x:h.x, y:h.y, fromX:h.x, fromY:h.y },
+        { ...hit, type:'projectileImpact', x:door.x, y:door.y, landed:true });
+      return true;
+    }
+    ironrootPosts() {
+      const field=this.s.zones.highlands, cfg=R.ironrootDispatch;
+      if(!field)return [];
+      const cached=this._ironrootSites;
+      if(cached?.props===field.props && cached.npcs===field.npcs)return cached.posts;
+      const sites=[...field.props,...field.npcs];
+      const posts=Object.entries(cfg.posts).flatMap(([id,[name,es]])=>{
+        const site=id==='dispatch-portal'?cfg.gate:sites.find(p=>p.id===id);
+        return site?[{id,x:site.x,y:site.y,name,es}]:[];
+      });
+      this._ironrootSites={props:field.props,npcs:field.npcs,posts};
+      return posts;
+    }
+    dispatchDoors() {
+      if(this.zoneId==='mine')return [{
+        id:'dispatch-ramp',kind:'exit',passage:'highlands',x:1415,y:2410,
+        name:'Dispatch gate',es:'Portón de la caballería',
+      }];
+      if(this.zoneId!=='highlands')return [];
+      // The main portal retains its normal entrance and freight landing.
+      return this.ironrootPosts().filter(p=>p.id!=='entrance').map(p=>({
+        ...p,id:'wing-'+p.id,kind:'exit',passage:'mine',
+        name:p.name+' · Cavalry wing',es:p.es+' · Cuartel de caballería',
+        landing:{x:1415,y:2260,dispatch:true},
+      }));
+    }
+    ironrootPassage() {
+      // Two coordinate frames meet at the same field threshold. Use the
+      // normal scene loader and campaign zones for the underground crossing.
+      if (this.zoneId === 'mine') return {
+        id:'ironroot-north', kind:'exit', passage:'supply-highlands',
+        name:R.supplyRooms.find(r=>r.id==='supply-highlands').name,es:'Tesorería de Ridge Tyrant',
+        x:450, y:1810, landing:{x:585,y:869},
+      };
+      if (this.zoneId === 'supply-highlands') return {
+        id:'ironroot-south', kind:'exit', passage:'mine', name:'Colossus Mine',es:'Mina del Coloso',
+        x:585, y:903, landing:{x:450,y:1730},
+      };
+      return null;
+    }
+    orchardStair() {
+      const cellar = this.zoneId === 'side-vale-cellars';
+      if (!cellar && this.zoneId !== 'crypt') return null;
+      if (!this.orchardAccess()) return cellar ? {
+        id:'orchard-locked', kind:'orchard-door', lockedOrchard:true, name:'Wooden door', x:325, y:115
+      } : null;
+      // Derived only. Never append another outdoor exit or persist a second dungeon.
+      return cellar
+        ? { id: 'orchard-down', kind: 'exit', name: 'Under the river to the Forest Crypt', x: 325, y: 115,
+            passage: 'crypt', landing: { x: 510, y: 155 } }
+        : { id: 'orchard-up', kind: 'exit', name: 'Under the river to the Old Orchard Cellars', x: 510, y: 85,
+            passage: 'side-vale-cellars', landing: { x: 290, y: 145 } };
+    }
     visibleNPCs() {
-      return this.zone().npcs.filter(
+      const visible = this.zone().npcs.filter(
         (n) =>
           !n.internalSite &&
           !this.bundleCollected(n) &&
@@ -1211,11 +1320,42 @@
           // remain in the historical zone data without reappearing as loot.
           (n.kind !== 'critical-codex' || !this.s.criticalCodices?.[n.sideCodex]) &&
           (n.kind !== 'keeper' || this.keeperAvailable()) &&
+          (n.id !== 'cage-abyss' || (!this.s.rescued.abyss && this.zone().abyssStage !== 'carry')) &&
           (n.id !== 'cage-archive' || !this.s.rescued.archive) &&
           (n.id !== 'archive-restorer' || this.archiveRestorerAvailable()) &&
           (!n.thornFootprint || n.expires > this.s.time) &&
           (n.id !== 'cage-thorn' || !this.s.rescued.thorn),
       );
+      const flags = this.s.discovered;
+      if (this.zoneId === 'vale' && flags['vale:mason-spared'] && !flags['march:mason-arrived']) {
+        if (flags['vale:mason-coach']) {
+          visible.push({id:'mason-coach',kind:'transport',direction:1,icon:'🐎',
+            name:'Lifebuilder’s carriage',x:2820,y:510});
+        }
+        const mason = this.zone().enemies.find(e => e.surrendered && e.captainProfile === 'vale-mason');
+        if (mason) visible.push({id:'mason-talk',kind:'mason',interactionOnly:true,
+          name:'Lifebuilder',x:mason.x,y:mason.y});
+      }
+      if (this.zoneId === 'march') {
+        visible.push({id:'shore-board',kind:'quests',name:'Lantern Shore Quest board',icon:'📜',x:2260,y:2520});
+        if (flags['march:mason-arrived'] && !flags['march:mason-farewell'])
+          visible.push({id:'mason-guide',kind:'mason',name:'Lifebuilder',
+            captainProfile:'vale-mason',x:2090,y:2530});
+      }
+      const stair = this.ironrootPassage() || this.orchardStair();
+      if (stair) visible.push(stair);
+      visible.push(...this.dispatchDoors());
+      if (this.zoneId === 'abyss') visible.push(...R.dungeonArchitecture.abyss.passages);
+      // Inspect existing furniture in place. No story pins or new physical obstacles.
+      const records = R.orchardRecords[this.zoneId];
+      if (records) for (const prop of this.zone().props) {
+        const entry = records[prop.structure];
+        if (!entry || (prop.structure === 'cellar-pier' && prop.id !== 'side-wall-1')) continue;
+        const [key,name] = entry;
+        visible.push({id:'orchard-read-'+key, kind:'orchard-reading', interactionOnly:true,
+          name, x:prop.x, y:prop.y, orchardRecord:key});
+      }
+      return visible;
     }
     // Each of these three approved landmark discoveries has a real, stable site ID.
     // Read from the existing v4 discovered map; no new save flags.
@@ -1228,14 +1368,27 @@
         }[id] || null
       );
     }
+    hasSiteReading(id) {
+      if (this.zoneId === 'vale') return !!R.greenwoodReadings[id];
+      if (this.zoneId === 'march' && id === 'night-site') return true;
+      if (id === 'fortress-gate' && !(this.s.rescued.citadel && this.s.rescued.cindermaw)) return false;
+      return !!R.regionalNotes[this.zoneId]?.[id];
+    }
     announceLandmark(n) {
+      if (this.hasSiteReading(n.id)) return;
       const prose = this.landmarkNarrative(n.id);
       if (prose)
         this.notice(prose, 8, '', 'narration', { scope: 'region', region: this.definition().id });
     }
+    localGuardCount(n, z = this.zone()) {
+      // Compound defenders retain their original landmark tags. The northern
+      // Ash Beast patrol also kept the barracks tag after its authored move.
+      return z.enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral && !e.mini &&
+        !(e.pack === 'crown-pack-4' && n.id === 'crown-barracks' && e.home?.y < 600)).length;
+    }
     siteDescription(n) {
       const z = this.zone(),
-        guards = z.enemies.filter((e) => e.site === n.id && e.hp > 0 && !e.neutral).length,
+        guards = this.localGuardCount(n, z),
         parts = [];
       if (z.id === 'highlands' && R.ironrootLore?.[n.id]) parts.push(R.ironrootLore[n.id]);
       const crownLink = R.crownPeaceLinks?.[z.id]?.[n.id];
@@ -1244,7 +1397,7 @@
         parts.push(
           'A crossing through the regional terrain. Walk across the connected road; no separate entrance.',
         );
-      const quests = this.questDefs().filter((q) => q.region === z.id && q.sites?.includes(n.id));
+      const quests = this.questDefs().filter((q) => q.region === z.id && this.s.quests[q.id]?.active && q.sites?.includes(n.id));
       if (quests.length)
         parts.push('Survey objective: ' + quests.map((q) => q.name).join(', ') + '.');
       const caches = z.npcs.filter(
@@ -1267,10 +1420,6 @@
             ? 'Dark Lord Tribute has been located here. Assign idle troops from Barracks Operations to recover it; exact value is tracked there.'
             : 'The recovered tribute at this site is exhausted.',
         );
-      if (n.id === 'convoy')
-        parts.push(
-          'Escort the supplier back to Emberwatch. Stay close so the convoy keeps moving.',
-        );
       if (n.id === 'checkpoint')
         parts.push(
           "This is the Ashen Warlord's occupied checkpoint; Lyss is held inside the compound.",
@@ -1281,8 +1430,7 @@
             ? 'Both Crown specialists are free. The fortress approach now leads to the Dark Lord.'
             : 'The Dark Lord remains beyond the fortress, but first free Vera from Cindermaw and Tovan from the Citadel.',
         );
-      if (n.id === 'night-site')
-        parts.push('Visit after dark and defeat two Lantern wraiths for Shadows After Sundown.');
+
       if (z.id === 'vale' && n.id === 'cache')
         parts.push(
           "Scornfang's Goblins move furnishings and building supplies through this yard as the old Forest Crypt becomes a winter retreat. Their records track what has been saved, repaired, or carefully moved.",
@@ -1331,7 +1479,7 @@
           guards
             ? 'Local patrol: ' +
                 guards +
-                ' guards alive. Patrols return after the whole party leaves.'
+                ' guards alive.'
             : 'No local guards remain.',
         );
       else parts.push('The war is over; this place is safe.');
@@ -1340,7 +1488,7 @@
     questDestination(id) {
       const q = [...this.questDefs(), ...this.additionalTutorialDefs()].find((q) => q.id === id),
         state = this.s.quests[id];
-      if (!q || state?.paid || state?.done || state?.closedByPeace) return null;
+      if (!q || (q.secondary && !state?.active) || state?.paid || state?.done || state?.closedByPeace) return null;
       const z = this.zone(),
         nearest = (list) => list.slice().sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
@@ -1353,7 +1501,7 @@
         if (this.definition().id !== 'vale')
           return z.npcs.find((n) => n.kind === 'transport') || null;
         if (!state.boardOpened)
-          return z.npcs.find((n) => n.kind === 'quests') || null;
+          return this.firstBarracksVisit() || z.npcs.find((n) => n.kind === 'quests') || null;
         return z.npcs.find((n) => n.sideDungeon && n.family === 'side-vale-cellars') || null;
       }
       if (q.kind === 'tutorial-gather') {
@@ -1364,15 +1512,13 @@
         return z.buildings.find((b) => b.kind === 'barracks' && b.progress >= 4) || null;
       }
       if (q.kind === 'barracks') {
+        if (this.zoneId !== 'vale') return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
+          n.kind === 'transport' && n.direction === -1) || null;
         // Construction already underway supersedes tutorial dialogue,
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
-        if (this.guidedBarracksSite()) {
-          if (this.zoneId === 'vale') return firstCompanyBend;
-          return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
-            n.kind === 'transport' && n.direction === -1) || null;
-        }
+        if (this.guidedBarracksSite()) return firstCompanyBend;
         const visit = this.tutorialTownVisit();
         if (visit) {
           const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
@@ -1392,6 +1538,18 @@
       if (q.kind === 'bundles')
         targetZone = R.supplyRooms.find((r) => r.region === q.region)?.id || targetZone;
       const currentRegion = this.definition().id;
+      if (this.zoneId === 'abyss') {
+        const {below, passages} = R.dungeonArchitecture.abyss;
+        const inAerie = below(this.hero);
+        if (targetZone !== 'abyss' && inAerie) return passages[1];
+        if (rescue === 'abyss' && !this.s.rescued.abyss) {
+          // Guide the first approach to the worker, then the descent.
+          const worker = z.npcs.find(n => n.id === 'cage-abyss');
+          const lowerGoal = z.abyssStage === 'carry' || (worker && below(worker));
+          if (inAerie !== !!lowerGoal) return passages[inAerie ? 1 : 0];
+          if (!z.abyssStage || z.abyssStage === 'intercept') return worker;
+        }
+      }
       if (this.isDungeon() && this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'exit') || null;
       if (currentRegion !== q.region) {
@@ -1403,7 +1561,7 @@
           null
         );
       }
-      if (q.kind === 'bundles' && q.clear && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
+      if (q.kind === 'bundles' && q.clear && !this.peace && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
         return z.npcs.find(n=>n.mini===q.clear && n.kind==='mini') || z.npcs.find(n=>n.id==='supply-entrance') || null;
       if (this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'dungeon' && n.family === targetZone) || null;
@@ -1418,8 +1576,12 @@
           z.npcs.find((n) => n.kind === 'cage' && n.family === rescue) ||
           null
         );
-      if (q.clear && !this.miniCleared(q.clear, q.region))
+      if (q.clear && !this.peace && !this.miniCleared(q.clear, q.region))
         return z.npcs.find((n) => n.mini === q.clear) || null;
+      if (q.kind === 'bundles' && this.supplyRoom() && !this.peace) {
+        const guard = nearest(z.enemies.filter(e => e.guard && e.hp > 0));
+        if (guard) return guard;
+      }
       if (q.kind === 'bundles')
         return (
           nearest(
@@ -1428,12 +1590,15 @@
             ),
           ) || null
         );
+      const required = q.crossing || q.anchor;
+      if (required && !seen(required)) return z.npcs.find(n => n.id === required) || null;
       if (q.kind === 'patrol')
         return (
           nearest(
             z.enemies.filter(
               (e) =>
                 e.type === 'mob' &&
+                this.patrolCredit(q, e) &&
                 !e.guard &&
                 !e.neutral &&
                 !e.summon &&
@@ -1454,16 +1619,21 @@
         );
       if (q.kind === 'sites') {
         const sites = z.npcs.filter((n) => q.sites.includes(n.id) && !seen(n.id));
+        if (q.id === 'quest-5' && !q.minSites)
+          sites.push(...this.estateApproaches().filter(n => !seen(n.id)));
         if (q.sites.includes('port') && !seen('port')) {
           const [x, y] = D.ports[D.regions.findIndex((r) => r.id === q.region)];
           sites.push({ id: 'port', kind: 'landmark', x, y });
         }
-        return nearest(sites) || null;
+        const site = nearest(sites);
+        if (site?.id === 'checkpoint' && site.internalSite)
+          return z.npcs.find(n => n.mini === 'field-warlord') || site;
+        return site || null;
       }
       if (q.kind === 'barracks') return nearest(z.buildings.filter((b) => b.progress < 4)) || null;
       return null;
     }
-    questProgress(q, captainStage) {
+    questProgress(q, captainStage, language = 'en') {
       const p = this.s.quests[q.id],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
       if (p?.paid)
@@ -1475,9 +1645,10 @@
       if (p?.closedByPeace) return 'Resolved by peace';
       if (p?.done) return 'Complete';
       if (q.kind === 'tutorial-board') {
+        if (this.firstBarracksVisit()) return 'Visit your new Barracks.';
         if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
         if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
-        if (!p.navigationUsed) return 'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.';
+        if (!p.navigationUsed) return 'Choose Track quest to see the route to the Cellars. Follow it on foot.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection.';
       }
       if (q.kind === 'tutorial-gather') {
@@ -1493,7 +1664,9 @@
           case 'charm':
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
-              : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
+              : this.s.mode === 'developer'
+                ? 'Use Basic attack to Charm an eligible wild monster.'
+                : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
             return 'Use the first skill on the lower bar against a monster.';
           case 'practice-charged':
@@ -1529,8 +1702,28 @@
           Array.from({ length: q.target }, (_, j) => j).filter((j) => seen('bundle-' + j)).length +
           '/' +
           q.target +
-          ' supplies recovered' + (q.clear && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
+          ' supplies recovered' + (q.clear && !this.peace && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
+      if (q.crossing || q.anchor || (q.kind === 'sites' && R.siteNamesEs[q.region] && !q.minSites)) {
+        const es = language === 'es', regionIndex = D.regions.findIndex(r => r.id === q.region);
+        const mark = id => {
+          const label = es ? R.siteNamesEs[q.region][id] :
+            id === 'minor' ? D.regions[regionIndex].minor :
+            id === 'port' ? ({march:'Ferry landing', highlands:'Caravan stand', frontier:'Passenger landing'})[q.region] :
+            R.sites[regionIndex].find(s => s[0] === id)?.[1];
+          return (seen(id) ? '✓ ' : '○ ') + label;
+        };
+        if (q.crossing) return mark(q.crossing) + ' · ' + p.count + '/' + q.target +
+          (es ? ' enemigos al aire libre' : ' outdoor enemies');
+        if (q.anchor) {
+          const rest = q.sites.filter(id => id !== q.anchor);
+          return mark(q.anchor) + '\n' + (es ? 'Otros lugares' : 'Other sites') + ' ' +
+            Math.min(2, rest.filter(seen).length) + '/2 · ' + rest.map(mark).join(' · ');
+        }
+        return [...q.sites.map(mark), ...(q.requiresRescues || []).map(id =>
+          (this.s.rescued[id] ? '✓ ' : '○ ') + this.boss(id).captive.split(' the ')[0])].join(' · ');
+      }
+      if (q.species === 'reedbeast') return (p?.count || 0) + '/' + q.target + ' Reed Beasts';
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
         return (
@@ -1541,6 +1734,14 @@
           (seen('night-site') ? 'shore observed' : 'observe Lantern Shore after dark')
         );
       if (q.kind === 'sites') {
+        if (q.id === 'quest-4') {
+          const es = language === 'es';
+          return [ ['bridge-north', es ? 'Puente del molino' : 'Mill bridge'],
+            ['port', es ? 'Carreta de mercaderes' : 'Merchant wagon'] ]
+            .map(([key,label]) => (seen(key) ? '✓ ' : '○ ') + label).join(' · ');
+        }
+        if (q.id === 'quest-5' && !q.minSites)
+          return q.sites.map(id => (seen(id) ? '✓ ' : '○ ') + R.estateLabels[id][language === 'es' ? 1 : 0]).join(' · ');
         if (q.minSites)
           return (
             q.sites.filter(seen).length +
@@ -1782,6 +1983,14 @@
         z.treasuryEntryVersion = 1;
       }
       if (z.treasuryVersion === targetVersion) {
+        // Reposition existing objective caches only. Never rebuild the room,
+        // recreate collected supplies or move the player's recovery chest.
+        const spots = R.treasuryCacheSpots[room.id];
+        if (spots) for (const n of z.npcs) {
+          if (n.kind !== 'bundle' || n.treasuryRecovery || !spots[n.index]) continue;
+          const [x, y] = spots[n.index];
+          if (n.x !== x || n.y !== y) Object.assign(n, this.safe(x, y, z.id));
+        }
         // Keep v3 cache indices, guard state and rewards intact on a decor-only upgrade.
         if (room.id === 'supply-march' && z.mirejawFloorVersion !== 1)
           this.placeTreasuryFurniture(z, room, layout);
@@ -1963,29 +2172,25 @@
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       if (profile.species) captain.species = profile.species;
       captain.visualScale = profile.visualScale || 1.16;
-      // Population reconciliation is also called during active simulation. The
-      // agriculture selector's cooldown must survive these reads after setup.
-      // Setup normalization must not repeatedly truncate a live captain's
-      // special cooldown whenever zone() is read during simulation.
-      if (captain.roomCaptainVersion !== 1)
-        captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
       captain.roomCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
       this.applyCaptainRematchLevel(captain, this.supplyRoom(z.id).region);
       if (captain.name !== profile.name) captain.name = profile.name;
     }
     fieldCaptainPopulation(z) {
-      if (z.id !== 'frontier' || this.peace) return;
-      const key = 'frontier-overseer',
+      if ((z.id !== 'frontier' && z.id !== 'vale') || this.peace) return;
+      const mason = z.id === 'vale';
+      if (mason && this.s.discovered['march:mason-arrived']) return;
+      const key = mason ? 'vale-mason' : 'frontier-overseer',
         profile = R.roomCaptains?.[key];
       if (!profile) return;
-      let captain = z.enemies.find((e) => e.fieldCaptain);
+      let captain = z.enemies.find((e) => e.fieldCaptain && !e.developerSummon && !e.summon);
       if (!captain) {
         const i = this.regionIndex(z.id),
           r = D.regions[i],
           scale = R.ordinaryMeleeScaling[i],
-          sp = D.species[i][0],
-          raw = profile.patrol?.[0] || [1200, 950],
+          sp = D.species[i].find(row => row[0] === profile.species) || D.species[i][0],
+          raw = profile.post || profile.patrol?.[0] || [1200, 950],
           p = this.safe(raw[0], raw[1], z.id),
           hp = Math.round((65 + i * 105) * scale.hp * 2),
           damage = Math.round((7 + i * 8) * scale.damage * 1.25),
@@ -2003,8 +2208,14 @@
           },
           p,
         );
-        captain.pack = 'frontier-overseer';
+        if (mason) captain.pack = key;
         z.enemies.push(captain);
+      }
+      // Older saves can still have a second, ordinary pack countdown.
+      // Only Treasury recovery returns the native Cinder Warlord.
+      if (!mason) {
+        delete captain.pack;
+        delete z.packTimers[key];
       }
       if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;
@@ -2014,14 +2225,21 @@
       captain.captainMentor = profile.mentor;
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       captain.visualScale = profile.visualScale || 1.18;
-      captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
-      captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
-        ? captain.captainPatrolIndex
-        : 0;
-      captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      if (profile.patrol) {
+        captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
+          ? captain.captainPatrolIndex : 0;
+        captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      }
+      if (mason && (captain.surrendered || (captain.deathPaid && captain.hp <= 0))) {
+        // Also settle a defeat saved on the earlier, renewable draft.
+        this.s.discovered['vale:mason-spared'] = true;
+        Object.assign(captain,{surrendered:true,neutral:true,hp:1,aggro:false,returning:0});
+        delete captain.pack;
+        delete captain.mohsTier;
+      }
       captain.fieldCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
-      this.applyCaptainRematchLevel(captain, 'frontier');
+      if (!mason) this.applyCaptainRematchLevel(captain, 'frontier');
       if (captain.name !== profile.name) captain.name = profile.name;
       z.fieldCaptainVersion = 1;
     }
@@ -2067,6 +2285,9 @@
               : sp[1] + ' guardian';
         return {
           ...spec,
+          ...(R.arrivalPosts[zone]?.[index] ? {
+            x: R.arrivalPosts[zone][index][0], y: R.arrivalPosts[zone][index][1],
+          } : {}),
           sp,
           pack: zone + '-' + (spec.group || 'formation-' + Math.floor(index / 4)),
           name: spec.name || defaultName,
@@ -2225,30 +2446,15 @@
           });
         }
       }
-      // Append Veyra's eighth dressing station to legacy v3 Citadel saves.
-      // Do not reset the dungeon, traps, guards or active encounter.
-      if (z.id === 'citadel' && z.dungeonVersion === targetVersion) {
-        const j = R.dungeonDecor.citadel.findIndex((row) => row[2] === 'citadel-vanity-quarters');
-        if (j !== -1 && !z.props.some((p) => p.id === 'decor-' + j)) {
-          const [x, y, structure, district, sceneRole] = R.dungeonDecor.citadel[j];
-          z.props.push({
-            id: 'decor-' + j,
-            ...this.safe(x, y, z.id),
-            r: 0,
-            decorative: true,
-            structure,
-            ...(district ? { dungeonDistrict: district } : {}),
-            ...(sceneRole ? { sceneRole } : {}),
-            icon: '🕯️',
-          });
-        }
-      }
+      if(z.id==='citadel' && z.dungeonVersion===targetVersion &&
+          !z.props.some(p=>p.structure==='citadel-vanity-quarters'))this.citadelFixtures(z);
       if (z.dungeonVersion === targetVersion) return;
       z.props = z.props.filter((p) => !p.decorative || !String(p.id).startsWith('decor-'));
       z.dungeonVersion = targetVersion;
       const i = this.regionIndex(z.id),
         region = D.regions[i];
-      for (const [j, [x, y, kind, district, sceneRole]] of R.dungeonDecor[z.id].entries()) {
+      if(z.id==='citadel')this.citadelFixtures(z);
+      else for (const [j, [x, y, kind, district, sceneRole]] of R.dungeonDecor[z.id].entries()) {
         const p = this.safe(x, y, z.id);
         z.props.push({
           id: 'decor-' + j,
@@ -2264,7 +2470,7 @@
       const architecture = R.dungeonArchitecture?.[z.id],
         formation = R.dungeonGuardFormations?.[z.id];
       if (architecture) {
-        const fallback = this.safe(180, 240, z.id),
+        const fallback = R.dungeonSpace[z.id]?.exit || this.safe(180, 240, z.id),
           nearest = (p, alt = fallback) => {
             if (!p || !this.blocked(p.x, p.y, z.id, 12)) return p;
             try {
@@ -2616,7 +2822,7 @@
       const captains = Object.entries(R.roomCaptains || {})
         .filter(
           ([id]) =>
-            id === 'supply-' + region || (region === 'frontier' && id === 'frontier-overseer'),
+            id === 'supply-' + region || (region === 'vale' && id === 'vale-mason') || (region === 'frontier' && id === 'frontier-overseer'),
         )
         .map(([id, profile]) => ({
           id: 'captain:' + id,
@@ -2658,7 +2864,7 @@
         const profile = R.roomCaptains[option.profile];
         const region = this.regionIndex();
         const species = D.species[region][0];
-        const field = option.profile === 'frontier-overseer';
+        const field = !!(profile.patrol || profile.post);
         const original = field
           ? z.enemies.find((e) => e.fieldCaptain && e.captainProfile === option.profile)
           : this.s.zones[option.profile]?.enemies.find((e) => e.roomCaptain);
@@ -2685,14 +2891,15 @@
         enemy.captainMentor = profile.mentor;
         enemy.captainVisualIdol = profile.visualIdol || profile.mentor;
         enemy.visualScale = profile.visualScale || 1.16;
-        enemy.specialCd = 0;
         if (field) {
           enemy.fieldCaptain = true;
           enemy.fieldCaptainVersion = 1;
           enemy.meleeBalanceVersion = 1;
-          enemy.captainPatrolIndex = 0;
-          enemy.captainPatrolWait = 0;
-          enemy.pack = 'frontier-overseer';
+          if (profile.patrol) {
+            enemy.captainPatrolIndex = 0;
+            enemy.captainPatrolWait = 0;
+          }
+          enemy.pack = option.profile;
         } else {
           enemy.roomCaptain = true;
           enemy.roomGuard = true;
@@ -2831,11 +3038,14 @@
     townBlocksOffense(unit = this.hero) {
       return this.inMillhavenSanctuary() || (unit !== this.hero && this.inMillhavenSanctuary(unit));
     }
-    refugeThreat() {
+    recoveryThreat() {
+      return this.refugeThreat(400);
+    }
+    refugeThreat(radius = 700) {
       return (
         !this.peace &&
         this.zone().enemies.some(
-          (e) => e.hp > 0 && !e.neutral && e.aggro && dist(e, this.hero) < 700,
+          (e) => e.hp > 0 && !e.neutral && e.aggro && dist(e, this.hero) < radius,
         )
       );
     }
@@ -2898,7 +3108,7 @@
           (a, b) => dist(a.servicePoint || a, this.hero) - dist(b.servicePoint || b, this.hero),
         )[0];
       if (!site) return false;
-      if (this.refugeThreat()) {
+      if (this.recoveryThreat()) {
         this.say('Cannot rest while nearby enemies are engaged. Retreat and end the fight first.');
         return false;
       }
@@ -3098,7 +3308,7 @@
       if (!this.dungeonEntrance(ref)) return 'Visit the dungeon entrance to prepare a camp.';
       if (this.s.challenge.succession)
         return 'Succession uses successors instead of recovery points.';
-      if (this.refugeThreat()) return 'End nearby combat before preparing your camp.';
+      if (this.recoveryThreat()) return 'End nearby combat before preparing your camp.';
       const camp = this.dungeonCamp(ref);
       if (camp?.progress >= 4) return '';
       if (
@@ -3143,6 +3353,11 @@
 
     // Only the Captain's guided first placement owns this location. Leave
     // independent construction, existing foundations and skipped lessons alone.
+    firstBarracksVisit() {
+      if (this.zoneId !== 'vale' || !this.s.discovered['npe:v1:visitBase'] || this.tutorialSkipped() ||
+          this.s.quests['quest-tutorial-board']?.boardOpened) return null;
+      return this.zone().buildings.find(b => b.kind === 'barracks' && b.progress >= 4) || null;
+    }
     guidedBarracksSite() {
       const q = this.s.quests['quest-barracks'];
       return this.s.discovered['npe:v1:guidedSequence'] === true &&
@@ -3203,7 +3418,7 @@
         this.tutorialStage() !== 'barracks' ||
         (this.guidedBarracksSite() && !this.atBarracksBend()) ||
         this.s.recallActive ||
-        this.refugeThreat() ||
+        this.recoveryThreat() ||
         this.hero.gold < this.barracksBuildCost()
       )
         return false;
@@ -3216,7 +3431,15 @@
       return this.tutorialBarracksEligible() && !!this.findBarracksPlot();
     }
     build(anchor = this.hero) {
+      if (this.liveZone().buildings.length >= 300) {
+        this.say('Barracks capacity reached in this region.');
+        return false;
+      }
       if (this.isDungeon() || this.recallLaborBlocked()) return false;
+      if (this.recoveryThreat()) {
+        this.say('End nearby combat first.');
+        return false;
+      }
       const builder = this.availableLabor()[0],
         cost = this.barracksBuildCost();
       if (!builder) return false;
@@ -3242,22 +3465,28 @@
         upgradeProgress: 0,
         upgradePaid: false,
       };
+      if (this.guidedBarracksSite()) this.s.discovered['npe:v1:visitBase'] = true;
       this.zone().buildings.push(b);
       builder.order = { type: 'build', id: b.id };
       this.say(this.companionDisplayName(builder) + ' assigned to build the basic barracks.');
       return true;
     }
     assignBuilder(id) {
-      if (this.recallLaborBlocked()) return false;
-      const b = this.zone().buildings.find((b) => b.id === id && b.progress < 4),
-        already = this.activeLivingParty().some(
-          (u) => u.order?.type === 'build' && u.order.id === id,
-        ),
-        builder = this.availableLabor()[0];
-      if (!b || already || !builder) return false;
-
-      builder.order = { type: 'build', id: b.id };
-      this.say(this.companionDisplayName(builder) + ' assigned to resume construction.');
+      const site = this.zone().buildings.find(b => b.id === id && b.kind === 'barracks' && b.progress < 4);
+      if (!site || this.activeLivingParty().some(u => u.order?.type === 'build' && u.order.id === id))
+        return false;
+      if (this.s.recallActive || this.recoveryThreat()) {
+        this.notice(this.s.recallActive
+          ? 'Recall active. Tap Recall again or wait for the five-second hold before assigning work.'
+          : 'End nearby combat first.', 2.5, '', 'feedback');
+        return false;
+      }
+      const builder = this.availableLabor()[0];
+      if (!builder) {
+        this.notice('No idle companion available', 2.5, '', 'feedback');
+        return false;
+      }
+      builder.order = { type: 'build', id: site.id };
       return true;
     }
     upgradeBarracks(id) {
@@ -3310,17 +3539,8 @@
       }
       const n = nodeId ? hidden.find((n) => n.id === nodeId) : hidden[0];
       if (!n) return false;
-      if (this.zoneId === 'highlands' && n.concealedTribute) {
-        if (
-          !this.zone().buildings.some(
-            (b) => b.id === barracksId && b.kind === 'barracks' && b.progress >= 4,
-          )
-        ) {
-          this.say('Organize Highlands searches from a completed Barracks.');
-          return false;
-        }
-        return this.gather(n.id, { scouting: true });
-      }
+      if (R.physicalScouting.includes(this.zoneId))
+        return this.gather(n.id, { scouting: true, barracksId });
       return this.locateTribute(n);
     }
     locateTribute(n) {
@@ -3346,10 +3566,16 @@
       const n = this.zone().nodes.find((n) => n.id === nodeId),
         labor = this.availableGatherers(),
         scouting =
-          this.zoneId === 'highlands' &&
+          R.physicalScouting.includes(this.zoneId) &&
           n?.concealedTribute &&
           options?.scouting === true &&
           !this.tributeKnown(n);
+      if (scouting && !this.zone().buildings.some(
+        b => b.id === options.barracksId && b.kind === 'barracks' && b.progress >= 4,
+      )) {
+        this.say('Organize searches from a completed Barracks.');
+        return false;
+      }
       if (n?.tribute && !this.tributeKnown(n) && !scouting) {
         this.say('That tribute cache has not been located by your expedition yet.');
         return false;
@@ -3374,6 +3600,7 @@
           ...(scouting ? { scouting: true } : {}),
         };
       }
+      this.recordGatheringTutorialStep('gatherStarted');
       if (scouting) {
         this.say(
           'Search party sent toward ' +
@@ -3382,7 +3609,6 @@
         );
         return true;
       }
-      this.recordGatheringTutorialStep('gatherStarted');
       this.say(
         labor.length +
           ' troop' +
@@ -3394,23 +3620,106 @@
       return true;
     }
 
-    emptyDungeonDefenders(leader) {
-      const z = this.zone();
-      z.enemies = z.enemies.filter((e) => !e.summon && !e.reinforcement && e.form !== 'ringleader');
-      for (const e of z.enemies)
-        if (e !== leader && !e.neutral && e.hp > 0) {
-          this.cancelEncounter(e);
-          this.clearEncounterState(e);
-          e.hp = 0;
-          e.deathPaid = true;
-        }
+    freshDungeonDefender(old, home, replacement = false) {
+      const unpaid = !old.sideDungeon && (replacement || old.deathPaid || old.hp <= 0);
+      const fresh =
+        old.type === 'boss'
+          ? this.bossEnemy(this.boss(old.family), old.form, home)
+          : this.makeEnemy(
+              {
+                species: old.species,
+                name: old.name,
+                icon: old.icon,
+                family: old.family,
+                form: old.form,
+                level: old.level,
+                hp: old.baseHp,
+                damage: old.baseDamage,
+                gold: unpaid ? 0 : old.gold,
+                xp: unpaid ? 0 : old.xp,
+              },
+              home,
+            );
+      if (!replacement) fresh.id = old.id;
+      fresh.home = { x: home.x, y: home.y };
+      for (const key of Object.keys(old))
+        if (
+          /Version$/.test(key) ||
+          [
+            'guard',
+            'roomGuard',
+            'roomCaptain',
+            'rematchTier',
+            'captain',
+            'captainProfile',
+            'captainMentor',
+            'captainVisualIdol',
+            'visualScale',
+            'pack',
+            'forcedRole',
+            'ranged',
+            'hybrid',
+            'shotRange',
+            'shotSpeed',
+            'projectileStyle',
+            'mountedCrownRider',
+            'crownTroop',
+            'crownAncestry',
+            'crownRogueTurn',
+            'awakenedGuard',
+            'awakeningStatsLevel',
+            'sideDungeon',
+            'treasuryReinforcement',
+          ].includes(key)
+        )
+          fresh[key] = old[key];
+      fresh.specialCd = 0;
+      return fresh;
+    }
+    resetDungeonWaves(z) {
       z.packTimers = {};
       z.guardianReinforcementTimer = 0;
+      z.guardianReinforcementWave = 0;
+      this.s.streak = { key: null, count: 0 };
       for (const [key, pending] of Object.entries(this.s.pending))
         if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
     }
+    cragDefeated() {
+      const state=this.s.treasuryRecovery?.highlands;
+      return !!state && (state.captainVictories > 0 ||
+        (state.captainVictories == null && (state.unlocked || state.respawnAt > 0)));
+    }
+    standDownRiders() {
+      if (!this.cragDefeated()) return;
+      const mine=this.s.zones.mine;
+      for(const e of mine?.enemies || []){
+        if (!e.guard || e.species!=='wolf' || e.neutral) continue;
+        e.hp=0;
+        e.deathPaid=true;
+        e.aggro=false;
+        e.telegraph=e.motion=e.rangedAim=null;
+        e.sequence=[];
+        delete e.hpTarget;
+      }
+      delete this.s.pending['mine:wolf'];
+    }
+    emptyDungeonDefenders(leader) {
+      const z = this.zone();
+      for (const e of z.enemies)
+        if (e !== leader && !e.neutral && e.hp > 0 &&
+            !(z.id==='mine' && e.mountedCrownRider && !e.reinforcement && !this.cragDefeated())) {
+          this.cancelEncounter(e);
+          this.clearEncounterState(e);
+          delete e.hpTarget;
+          delete e.hpRollLeftAt;
+          e.hp = 0;
+          e.deathPaid = true;
+        }
+      z.enemies = z.enemies.filter((e) => !e.summon && !e.reinforcement && e.form !== 'ringleader');
+      this.resetDungeonWaves(z);
+    }
     resetDungeonDefenders() {
-      if (!this.isDungeon() || this.sideDungeon() || this.peace) return;
+      if (!this.isDungeon() || this.peace) return;
       const z = this.zone();
       const captain = this.supplyRoom() && z.enemies.find((e) => e.roomCaptain && !e.summon);
       const activeBoss = z.enemies.find(
@@ -3418,6 +3727,7 @@
       );
       // A defeated leader owns the return schedule. Door travel never
       // bypasses its cooldown or leaves defenders without their leader.
+      if (z.sideCleared) return this.resetDungeonWaves(z);
       if ((captain && captain.hp <= 0) || (dungeonIds.includes(z.id) && !activeBoss)) {
         this.emptyDungeonDefenders(captain || z.enemies.find((e) => e.type === 'boss'));
         return;
@@ -3435,65 +3745,9 @@
             (old.hp <= 0 || this.s[old.form === 'true' ? 'true' : 'normal'][old.family])
           )
             return old;
-          const home = old.home || old;
-          const fresh =
-            old.type === 'boss'
-              ? this.bossEnemy(this.boss(old.family), old.form, home)
-              : this.makeEnemy(
-                  {
-                    species: old.species,
-                    name: old.name,
-                    icon: old.icon,
-                    family: old.family,
-                    form: old.form,
-                    level: old.level,
-                    hp: old.baseHp,
-                    damage: old.baseDamage,
-                    gold: old.deathPaid || old.hp <= 0 ? 0 : old.gold,
-                    xp: old.deathPaid || old.hp <= 0 ? 0 : old.xp,
-                  },
-                  home,
-                );
-          fresh.id = old.id;
-          fresh.home = { x: home.x, y: home.y };
-          for (const key of Object.keys(old))
-            if (
-              /Version$/.test(key) ||
-              [
-                'guard',
-                'roomGuard',
-                'roomCaptain',
-                'captain',
-                'captainProfile',
-                'captainMentor',
-                'captainVisualIdol',
-                'visualScale',
-                'pack',
-                'forcedRole',
-                'ranged',
-                'hybrid',
-                'shotRange',
-                'shotSpeed',
-                'projectileStyle',
-                'mountedCrownRider',
-                'crownTroop',
-                'crownAncestry',
-                'crownRogueTurn',
-                'awakenedGuard',
-                'awakeningStatsLevel',
-                'sideDungeon',
-                'treasuryReinforcement',
-              ].includes(key)
-            )
-              fresh[key] = old[key];
-          fresh.specialCd = fresh.captain ? 1.25 : 0;
-          return fresh;
+          return this.freshDungeonDefender(old, old.home || old);
         });
-      z.packTimers = {};
-      z.guardianReinforcementTimer = 0;
-      for (const [key, pending] of Object.entries(this.s.pending))
-        if (pending.kind === 'mob' && pending.zone === z.id) delete this.s.pending[key];
-      this.s.streak = { key: null, count: 0 };
+      this.resetDungeonWaves(z);
       const site = R.treasuryRecovery.sites.find((s) => s.zone === z.id);
       if (site && this.treasuryCaptain(z, site)?.hp > 0) {
         const state = this.treasuryRecoveryState(site.region);
@@ -3502,6 +3756,25 @@
       }
     }
 
+    // Stage defenders on entry, including homes from earlier v5 builds. Loading an ongoing
+    // fight never calls this pass. No timers, immunity or new save fields.
+    stageArrivalPosts(z) {
+      const posts = R.arrivalPosts[z.id];
+      if (!posts) return;
+      const native = z.enemies.filter(e => (e.guard || e.sideDungeon) &&
+        e.form === 'normal' && e.type !== 'boss' && !e.summon &&
+        !e.reinforcement && !e.awakenedGuard).sort((a,b) => this.idOrder(a,b));
+      for (const [index, [x, y]] of Object.entries(posts)) {
+        const e = native[index];
+        if (!e || e.roomCaptain || e.surrendered || e.hpTarget != null ||
+            this.blocked(x, y, z.id, this.actorRadius(e))) continue;
+        e.home = { x, y };
+        if (e.hp > 0) Object.assign(e, e.home);
+        delete e.path;
+        delete e.pathTarget;
+        delete e.idleWanderTarget;
+      }
+    }
     enter(zone, arrival = null) {
       if (
         !D.regions.some((r) => r.id === zone) &&
@@ -3529,24 +3802,39 @@
       this.tacticalClearThreat(); // Transient observations never survive zone travel.
       this.tacticalClearBurst();
       this.tacticalClearRogueRegroup();
+      this._utilityEffects = new WeakMap();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
       this._withers = new WeakMap();
+      this._cragHaste = this._cragWards = null;
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
       this._tacticalRepositions?.clear();
       this._tacticalPartyTargets?.clear();
       this.clearEncounterUnits();
-      if (zone !== this.zoneId) this.resetDungeonDefenders();
+      // The field keeps its partial pair while a separate encounter owns streak.
+      this._dispatchCall=null;
+      const leavingDungeon = this.isDungeon();
+      const linked = this.ironrootPassage()?.passage === zone;
+      if (zone !== this.zoneId && !linked) this.resetDungeonDefenders();
       for (const oldZone of Object.values(this.s.zones))
         oldZone.props = oldZone.props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.s.zone = zone;
       this.noticeVisit++;
       this.clearPatrolResumes();
       this.zone();
-      if (zone !== previousZone && this.isDungeon()) this.resetDungeonDefenders();
+      if (zone !== previousZone) {
+        if (this.isDungeon()) {
+          if (!leavingDungeon) this.s.fieldStreak = this.s.streak;
+          if (!linked) this.resetDungeonDefenders();
+          else this.s.streak = {key:null,count:0};
+        } else if (leavingDungeon) {
+          this.s.streak = this.s.fieldStreak || { key: null, count: 0 };
+          delete this.s.fieldStreak;
+        }
+      }
       // A camp choice belongs to its region. Crossing into another region
       // starts recovery at that region's refuge until a local camp is chosen.
       if (previousRegion !== this.definition().id) {
@@ -3567,7 +3855,9 @@
       const sideEntrance = arrival?.sideEntranceId
         ? this.zone().npcs.find(n => n.id === arrival.sideEntranceId && n.sideDungeon)
         : null;
-      const landing = transport
+      const moved = ['citadel','supply-highlands'].includes(arrival?.relocatedExit)
+        ? this.zone().npcs.find(n=>n.kind==='dungeon' && n.family===arrival.relocatedExit) : null;
+      const landing = moved ? {x:moved.x+(moved.treasury?35:45),y:moved.y+(moved.treasury?40:35)} : transport
         ? { x: transport.x + (arrival.dx || 0), y: transport.y + (arrival.dy || 0) }
         : sideEntrance ? {x:sideEntrance.x+45,y:sideEntrance.y+35} : p;
       const q = this.safe(landing.x, landing.y);
@@ -3577,9 +3867,12 @@
         this.clearCompanionJudgment(u);
         const staging =
           this.supplyRoom(zone) && !arrival
-            ? R.treasuryEntry.party[arrivalSlot++ % R.treasuryEntry.party.length]
+            ? R.treasuryEntry.party[arrivalSlot % R.treasuryEntry.party.length]
             : null;
-        Object.assign(u, this.safe(staging?.x ?? q.x + 40, staging?.y ?? q.y + 30));
+        const slot=arrivalSlot++;
+        const wing=linked || arrival?.dispatch;
+        Object.assign(u, this.safe(staging?.x ?? q.x + (wing ? (slot%3-1)*46 : 40),
+          staging?.y ?? q.y + (wing ? (zone==='supply-highlands'?-1:1)*(46+44*Math.floor(slot/3)) : 30)));
         u.order = null;
         u.path = [];
       }
@@ -3607,6 +3900,8 @@
           e.rangedAim = null;
           e.frozen = false;
           delete e.rogueDustCoverUntil;
+          // Keep both sides wounded across the underground link.
+          if (linked && (z.id === "mine" || z.id === "supply-highlands")) continue;
           if (e.hp > 0 && !e.surrendered && e.hpTarget == null) {
             if (!((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort))
               Object.assign(e, e.home);
@@ -3617,7 +3912,9 @@
         }
       }
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
+      if (!linked) this.stageArrivalPosts(this.zone());
       this.activatePending();
+      if (zone==='mine') this.standDownRiders();
       this.discover('arrival');
       const dungeonLore = R.dungeonLore?.[zone],
         loreKey = this.definition().id + ':dungeon-lore:' + zone;
@@ -3648,11 +3945,30 @@
       this.syncTreasuryRecovery(this.zone());
       return true;
     }
+    masonPassageLocked() {
+      return this.zoneId === 'vale' && !this.peace && this.s.mode !== 'developer' &&
+        !this.s.discovered['vale:mason-spared'];
+    }
+    masonOfferPending() {
+      const f = this.s.discovered;
+      return this.zoneId === 'vale' && !!f['vale:mason-spared'] &&
+        !f['vale:mason-coach'] && !f['vale:mason-refused'];
+    }
+    answerMason(accept) {
+      if (!this.masonOfferPending() || typeof accept !== 'boolean') return false;
+      this.s.discovered[accept ? 'vale:mason-coach' : 'vale:mason-refused'] = true;
+      return true;
+    }
     travel(direction, options = null) {
       if (this.isDungeon() || ![1, -1].includes(direction)) return false;
       const i = this.regionIndex(),
         j = i + direction;
       if (j < 0 || j >= D.regions.length) return false;
+      const coach = options?.masonCoach === true;
+      if (direction === 1 && this.masonPassageLocked()) return false;
+      if (coach && (this.zoneId !== 'vale' || direction !== 1 || options.workPassage ||
+          !this.s.discovered['vale:mason-coach'] || this.s.discovered['march:mason-arrived']))
+        return false;
       const edge = direction === 1 ? D.regions[i].id : D.regions[j].id;
       if (this.s.mode !== 'developer' && direction < 0 && !this.s.tickets[edge]) return false;
       const departureReason = this.lanternFerryReason(direction);
@@ -3662,7 +3978,7 @@
       }
       const work = options?.workPassage ? this.passageWorkQuote(direction) : null;
       if (options?.workPassage && !work) return false;
-      const fare = work ? work.payment : this.travelFare(i, direction);
+      const fare = coach ? 0 : work ? work.payment : this.travelFare(i, direction);
       if (this.hero.gold < fare) {
         this.say('Not enough crowns.');
         return false;
@@ -3677,9 +3993,20 @@
         effectCount = this.effects.length,
         from = D.regions[i].id,
         to = D.regions[j].id,
-        arrival = R.travelArrivals?.[from + '>' + to] || null;
+        arrival = coach ? {x:2160,y:2540} : R.travelArrivals?.[from + '>' + to] || null;
       try {
+        if (coach) {
+          this.s.clock = 0;
+          if (this.s.mode === 'nightmare' && !this.peace)
+            this.s.nightmareIntroRemaining = R.dayCycle.twilightSeconds;
+        }
         if (!this.enter(to, arrival)) throw Error('Invalid destination');
+        if (coach) {
+          this.s.discovered['march:mason-arrived'] = true;
+          const vale = this.s.zones.vale;
+          vale.enemies = vale.enemies.filter(e => e.captainProfile !== 'vale-mason' || e.summon);
+          this.updateNight();
+        }
         this.payTravelFare(fare);
         if (direction === 1 && this.s.mode !== 'developer') {
           delete this.s.recovery[edge];
@@ -3763,6 +4090,14 @@
         return true;
       }
       switch (npc.kind) {
+        case 'barracks':
+          return npc.progress < 4 && this.assignBuilder(npc.id);
+        case 'orchard-reading': {
+          const record = this.visibleNPCs().find(n => n.id === npc.id && n.orchardRecord);
+          if (!record || dist(record,this.hero) > 115) return false;
+          this.s.discovered['vale:orchard-read:' + record.orchardRecord] = true;
+          return true;
+        }
         case 'scene-detail': {
           const descriptor = R.narrativeSceneInspections?.[this.zoneId]?.find(
             (item) => item.id === npc.id && item.narrativeId === npc.narrativeId,
@@ -3906,11 +4241,39 @@
         case 'landmark': {
           const first = !this.s.discovered[this.definition().id + ':' + npc.id];
           this.discover(npc.id);
-          this.say(this.siteDescription(npc));
+          if (!this.hasSiteReading(npc.id)) this.say(this.siteDescription(npc));
           if (first) this.announceLandmark(npc);
           return true;
         }
         case 'exit': {
+          if (this.zoneId === 'abyss' && npc.passage === 'abyss') {
+            const gate = R.dungeonArchitecture.abyss.passages.find(p => p.id === npc.id);
+            if (!gate || dist(this.hero, gate) > 115 || !this.clearSegment(this.hero, gate, 0)) return false;
+            // Intra-zone travel must not run enter(), which clears summons and combat.
+            const to = gate.landing;
+            Object.assign(this.hero, to, {order:null, path:[]});
+            let slot = 0;
+            for (const u of this.activeParty()) {
+              this.clearCompanionJudgment(u);
+              const dx = (slot++ % 3 - 1) * 25;
+              const p = this.safe(to.x+dx+22, to.y-dx+22);
+              Object.assign(u, p, {order:null, path:[]});
+            }
+            return true;
+          }
+          if (npc.passage) {
+            const door=this.dispatchDoors().find(n=>n.id===npc.id);
+            if(door){
+              if(dist(door,this.hero)>115 || !this.clearSegment(this.hero,door,12))return false;
+              if(door.landing)return this.enter('mine',door.landing);
+              const site=this.ironrootPosts().find(p=>p.id===npc.destination);
+              return !!site && this.enter('highlands',{x:site.x+40,y:site.y+55,dispatch:true});
+            }
+            const stair = this.ironrootPassage() || this.orchardStair();
+            if (!stair || stair.id !== npc.id || dist(stair, this.hero) > 115) return false;
+            if (this.ironrootPassage() && !this.clearSegment(this.hero,stair,12)) return false;
+            return this.enter(stair.passage, stair.landing);
+          }
           const room = this.supplyRoom(),
             side = this.sideDungeon();
           if (side) {
@@ -3924,10 +4287,10 @@
               entrance = this.s.zones[region]?.npcs.find(
                 (n) => n.kind === 'dungeon' && n.family === this.zoneId,
               );
-            return this.enter(region, entrance && { x: entrance.x + 45, y: entrance.y + 35 });
+            return this.enter(region, entrance && { x: entrance.x + 45, y: entrance.y + 35, relocatedExit: this.zoneId });
           }
           const entrance = this.s.zones[room.region]?.npcs.find((n) => n.id === 'supply-entrance');
-          return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40 });
+          return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40, relocatedExit: this.zoneId });
         }
         case 'dungeon':
           if (npc.treasury && npc.mini && !this.peace) {
@@ -3940,7 +4303,7 @@
           // Post-coronation Rest works even at a fountain consumed long ago.
           if (this.peace)
             return this.completeFinalRest('fountain', npc) || this.s.finalRestCompleted;
-          if (this.refugeThreat()) {
+          if (this.recoveryThreat()) {
             this.say('Cannot use the preparation fountain during nearby combat.');
             return false;
           }
@@ -4079,13 +4442,15 @@
       if (board?.active && !board.paid &&
           board.boardOpened &&
           board.mapOpened && board.navigationUsed &&
-          this.s.criticalCodices?.['side-vale-cellars'] === true)
-        this.completeTutorialQuest(board, 'quest-tutorial-board');
+          this.s.criticalCodices?.['side-vale-cellars'] === true &&
+          this.completeTutorialQuest(board, 'quest-tutorial-board'))
+        this.s.discovered['npe:v1:cellarReturn'] = true;
       const gather = this.s.quests['quest-tutorial-gather'];
       if (gather?.active && !gather.paid && gather.gatherStarted && gather.gatherDeposited)
         this.completeTutorialQuest(gather, 'quest-tutorial-gather');
     }
     recordBoardTutorialStep(step) {
+      if (this.zoneId !== 'vale') return false;
       if (this.tutorialSkipped()) return false;
       if (!['boardOpened', 'mapOpened', 'navigationUsed'].includes(step))
         return false;
@@ -4146,19 +4511,25 @@
       return [
         onboarding,
         ...D.quests.map((q, i) => {
-          const rule = R.quests[i],
+          const id = this.questId(i), card = R.questCards[id],
+            estate = id === 'quest-5' && this.s.discovered?.['greenwood:estate-survey-v2'],
+            revised = R.regionalObjectives[i],
+            legacy = revised && !this.s.discovered?.['quests:regional-objectives-v2'],
+            rule = estate ? R.estateSurvey : R.quests[i],
             room = rule.kind === 'bundles' ? R.supplyRooms.find((r) => r.region === q[0]) : null;
           return {
-            id: this.questId(i),
+            id,
             region: q[0],
-            name: q[1],
-            objective: q[2],
+            name: card ? card.title[0] : q[1],
             gold: q[3],
             xp: q[4],
             index: i % 6,
             ...rule,
+            secondary: rule.kind !== 'rescue' && !rule.requiresRescues,
+            ...(!legacy && revised),
             target: room ? room.count : rule.target,
             objective:
+              card && !legacy && (id !== 'quest-5' || estate) ? card.goal[0] :
               (room ? room.objective : q[2]) + (rule.clear ? (room ? '; clear courtyard guardians' : '; clear compound guards') : ''),
           };
         }),
@@ -4169,14 +4540,15 @@
         if (!this.s.quests[q.id]) {
           const alreadyBuilt = q.kind === 'barracks' && this.hasCompletedBarracks();
           this.s.quests[q.id] = {
-            active: !alreadyBuilt,
+            active: !q.secondary && !alreadyBuilt,
             count: alreadyBuilt ? 1 : 0,
             done: alreadyBuilt,
             paid: alreadyBuilt,
           };
         }
         const p = this.s.quests[q.id];
-        if (!p.closedByPeace && !p.paid) p.active = !(q.tutorial && this.tutorialSkipped());
+        if (!q.secondary && !p.closedByPeace && !p.paid)
+          p.active = !(q.tutorial && this.tutorialSkipped());
       }
       for (const q of this.additionalTutorialDefs())
         this.s.quests[q.id] ??= { active: false, count: 0, done: false, paid: false };
@@ -4186,8 +4558,12 @@
     }
     accept(id) {
       const q = this.questDefs().find((q) => q.id === id);
-      if (!q) return false;
-      this.initializeQuests();
+      if (!q?.secondary || q.region !== this.zoneId) return false;
+      const p = this.s.quests[id];
+      if (!p || p.active || p.paid || p.done || p.closedByPeace) return false;
+      p.active = true;
+      this.event('quest', { id, accepted: true });
+      // Kills, surrenders, discoveries and supplies are recorded even before acceptance.
       this.checkQuests();
       return true;
     }
@@ -4196,7 +4572,7 @@
       this.initializeQuests();
       for (const q of this.questDefs()) {
         const p = this.s.quests[q.id];
-        if (p.closedByPeace || (q.tutorial && this.tutorialSkipped())) continue;
+        if (p.closedByPeace || (q.secondary && !p.active) || (q.tutorial && this.tutorialSkipped())) continue;
         if (!p.done) {
           const seen = (id) => this.s.discovered[q.region + ':' + id];
           p.done =
@@ -4205,7 +4581,7 @@
               : q.kind === 'rescue'
                 ? !!this.s.rescued[q.target] && (!q.clear || this.miniCleared(q.clear, q.region))
                 : q.kind === 'patrol'
-                  ? p.count >= q.target
+                  ? p.count >= q.target && (!q.crossing || !!seen(q.crossing))
                   : q.kind === 'bundles'
                     ? (!q.clear || this.peace || this.miniCleared(q.clear,q.region)) && Array.from({ length: q.target }, (_, j) => j).every((j) =>
                         seen('bundle-' + j),
@@ -4215,7 +4591,7 @@
                       : q.kind === 'night'
                         ? p.count >= q.target && q.sites.every(seen)
                         : q.kind === 'sites'
-                          ? q.sites.filter(seen).length >= (q.minSites || q.sites.length) &&
+                          ? (!q.anchor || !!seen(q.anchor)) && q.sites.filter(seen).length >= (q.minSites || q.sites.length) &&
                             (!q.requiresRescues ||
                               q.requiresRescues.every((id) => this.s.rescued[id]))
                           : false;
@@ -4233,6 +4609,12 @@
       return this.payQuest(q, p);
     }
 
+    enemyAttackDamage(e) {
+      // Keep the additive attack bonus out of healing and inherited summon scaling.
+      return e.aggro && e.captainProfile === 'supply-highlands'
+        ? e.damage + (disgorgement.get(e) || 0)
+        : e.damage;
+    }
     engage(e, forced = true, spreadPack = true) {
       if (this.awaitsHeroAttack(e)) return false;
       if (e.aggro || e.neutral || e.returning || e.thornReturn || e.cinderReturn) return false;
@@ -4243,6 +4625,9 @@
         e.routeAge = 0;
       }
       e.aggro = true;
+      if (e.roomCaptain && e.captainProfile === 'supply-highlands' &&
+          !e.summon && !e.developerSummon && this.zoneId === 'supply-highlands')
+        disgorgement.set(e, Math.floor(this.hero.gold / 50));
       if (this.thornPatroller(e)) e.thornFightAnchor = { x: e.x, y: e.y };
       if (this.cinderPatroller(e)) e.cinderFightAnchor = { x: e.x, y: e.y };
       if (e.veraEscort) e.veraFightAnchor = { x: e.x, y: e.y };
@@ -4313,10 +4698,12 @@
         z.props = z.props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.clearEncounterUnits();
       this.tacticalClearRogueRegroup();
+      this._utilityEffects = new WeakMap();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
       this._withers = new WeakMap();
+      this._cragHaste = this._cragWards = null;
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4483,8 +4870,48 @@
         this.s.late[family] = true;
       return true;
     }
+    surrenderSideDungeon(speaker) {
+      const z = this.zone();
+      z.sideCleared = true;
+      z.sideSpeaker = speaker.id;
+      this.resetDungeonWaves(z);
+      speaker.hp = 1;
+      // Settle the whole fight before another rolling HP bar reaches zero.
+      for (const e of z.enemies) {
+        if (e.hp <= 0 || e.neutral) continue;
+        if (e.summon || e.developerSummon) {
+          this.cancelEncounter(e);
+          this.clearEncounterState(e);
+          e.hp = 0;
+          e.deathPaid = true;
+          continue;
+        }
+        this.neutralizeSurrender(e);
+        this.clearEncounterState(e);
+      }
+      this.event('enemySurrender', { actor: speaker.id, species: speaker.species, form: speaker.form });
+    }
     kill(e) {
       if (e.deathPaid) return;
+      this._cragHaste?.delete(e);
+      this._cragWards?.delete(e);
+      if (this.sideDungeon() && !e.neutral && !e.summon && !e.developerSummon &&
+          e.type === 'mob' && !this.liveZone().sideCleared &&
+          (this.liveZone().sideXpLeft === 0 || this.liveZone().sideGoldLeft === 0)) {
+        this.surrenderSideDungeon(e);
+        return;
+      }
+      if (e.captainProfile === 'vale-mason' && e.fieldCaptain && !e.summon &&
+          !e.developerSummon && this.zoneId === 'vale' && this.s.mode !== 'arena') {
+        e.hp = 1;
+        delete e.hpTarget;
+        this.s.discovered['vale:mason-spared'] = true;
+        delete e.mohsTier;
+        delete e.pack; // No Treasury and no offscreen pack renewal.
+        this.settleSurrender(e);
+        this.awardCompanionMastery(1);
+        return;
+      }
       if (e.family === 'mine' && e.type === 'boss')
         this.zone().props = this.zone().props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.tacticalClearThreat(e);
@@ -4496,6 +4923,7 @@
       delete e.dizzyDebt;
       delete e.controlRolls;
       this.clearConcussion(e);
+      this._utilityEffects?.delete(e);
       this._wards?.delete(e);
       delete e.rogueDustCoverUntil;
       const victoryLevel = this.hero.level;
@@ -4541,6 +4969,8 @@
           });
         return;
       }
+      const atlasId = this.atlasIdentity(e);
+      if (atlasId && this.s.mode !== 'arena') this.s.discovered['atlas:' + atlasId] = true;
       this.s.statistics.kills++;
       // One hero-involved monster kill ends the Vale's opening protection,
       // even while the hero is still level 1. A hit alone does not unlock it.
@@ -4568,10 +4998,10 @@
           p &&
           !p.closedByPeace &&
           !p.done &&
-          ((q.kind === 'patrol' && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
+          ((q.kind === 'patrol' && this.patrolCredit(q, e) && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
             (q.kind === 'night' && e.species === 'wraith' && e.nightOnly && this.night()))
         )
-          p.count++;
+          p.count = Math.min(q.target, p.count + 1);
       }
       this.checkQuests();
       if ((e.captain || e.roomCaptain) && !e.summon)
@@ -4599,6 +5029,8 @@
           this.s.time - (e.fightStart || this.s.time),
         );
         if (e.form === 'normal') this.s.keys[e.family] = true;
+        if (e.family === 'cindermaw' && e.pack === R.cinderInspection.escortPack)
+          this.releaseCinderPack(this.liveZone());
         if (b.kind === 'dungeon') {
           if (e.form === 'normal' && !(e.family in this.s.earlyRoll)) {
             this.s.earlyRoll[e.family] = this.random() < 1 / 3;
@@ -4650,6 +5082,7 @@
         if (e.form === 'true') delete this.s.pending[e.family];
         else if (this.s.pending[e.family]) e.respawn = 0;
       }
+      if (e.form === 'ringleader') this.resolveSideDungeon();
       if (this.thornPatroller(e)) {
         const n = this.thornCaptive();
         // The same Mira waits at her last physical position, never at a cloned cage.
@@ -4697,23 +5130,35 @@
         this.s.streak = { key: null, count: 0 };
         return;
       }
-      const key = e.family || e.species;
-      if (this.s.streak.key !== key) this.s.streak = { key, count: 1 };
-      else this.s.streak.count++;
+      const species = e.family || e.species;
+      const key = this.isDungeon() ? this.zoneId + ':' + species : species;
+      if (this.s.streak.key !== key) {
+        // Keep only the first combat profile. The second kill still owns the
+        // spawn site, encounter flags, delay and the only population roll.
+        const first = {};
+        for (const field of [
+          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp', 'ranged',
+          'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'meleeBalanceVersion',
+        ]) {
+          if (e[field] !== undefined) first[field] = e[field];
+        }
+        this.s.streak = { key, count: 1, first };
+      } else this.s.streak.count++;
       if (this.s.streak.count < 2) return;
+      const first = this.s.streak.first;
       this.s.streak = { key: null, count: 0 };
       if (this.s.pending[key]) return;
-      if (e.type === 'boss' && this.boss(e.family).kind !== 'field') return;
-      if (e.family === 'darklord' && this.s.true.darklord) return;
+      const count = this.random() < 0.5 ? 2 : 1;
       this.s.pending[key] = {
-        kind: e.type === 'boss' ? 'field' : 'mob',
-        count: e.type === 'boss' ? 1 : this.random() < 0.5 ? 2 : 1,
+        kind: 'mob',
+        count,
+        ...(count === 2 && first && !!first.ranged !== !!e.ranged ? { first } : {}),
         zone: this.s.zone,
         base: clone(e),
-        delay: e.type === 'boss' ? 5 : 2,
+        delay: 2,
         ...(e.nightOnly ? { nightBonus: this.multipliers() } : {}),
       };
-      this.event('eliteWarning', { family: key });
+      this.event('eliteWarning', { family: species });
     }
     returnGuardians(id) {
       const z = this.zone();
@@ -4744,6 +5189,8 @@
           );
         e.guard = true;
         e.awakenedGuard = true;
+        if(id==='mine' && g.mountedCrownRider)
+          Object.assign(e,{mountedCrownRider:true,crownTroop:true,crownAncestry:'wolf'});
         e.pack = id + '-awakened-' + g.pack;
         if (g.role) e.forcedRole = g.role;
         this.configureEnemy(e, j);
@@ -4753,6 +5200,7 @@
       this.guardianPopulation(z);
       z.guardRewardsVersion = 0;
       this.guardianRewards(z);
+      if(id==='mine') this.standDownRiders();
       this.say('The guardians have returned at level ' + this.s.awakeningLevel + '.');
     }
     activatePending() {
@@ -4871,7 +5319,10 @@
           if (
             p &&
             !p.done &&
-            (['patrol', 'night', 'escort'].includes(q.kind) ||
+            // Leave an earned patrol or night notice available after peace.
+            // Crossings and shore visits are still possible without enemies.
+            (((q.kind === 'patrol' || q.kind === 'night') && p.count < q.target) ||
+              q.kind === 'escort' ||
               (q.kind === 'rescue' && q.target === 'thorn' && !this.s.rescued.thorn) ||
               (q.kind === 'rescue' && q.clear && !this.miniCleared(q.clear, q.region)))
           ) {
@@ -4886,6 +5337,10 @@
     makeHabitat(z) {
       if (z.habitat) return;
       z.habitat = true;
+      if (z.sideCleared && z.enemies.some(e => e.surrendered)) {
+        z.enemies = z.enemies.filter(e => e.surrendered);
+        return;
+      }
       z.enemies = [];
       if (this.supplyRoom(z.id)) return;
       const i = this.regionIndex(z.id),
@@ -4948,7 +5403,7 @@
       const escort = this.zone().escort;
       if (escort?.hpTarget != null) this.rollHp(escort, dt);
       if (this._waterball && !this.activeWaterball()) this._waterball = null;
-      if (this.hero.silenceField) this.syncSilencedCompanionCharges();
+      if (this._companionCharges?.size) this.syncSilencedCompanionCharges();
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
           this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -5153,19 +5608,24 @@
         const [tx, ty] = D.towns[this.regionIndex()];
         if (dist(h, { x: tx, y: ty }) < this.townSafetyRadius('healing')) {
           this.setRefuge(this.s.zone, 'rest');
-          if (!this.refugeThreat()) this.healHp(h, 8 * dt);
+          if (!this.recoveryThreat()) this.healHp(h, 8 * dt);
         }
         for (const n of z.npcs.filter((n) => n.kind === 'landmark' || n.sideDungeon))
           if (dist(h, n) < 120) {
             const first = !this.s.discovered[this.definition().id + ':' + n.id];
             this.discover(n.id);
             if (first) {
-              this.say(this.siteDescription(n));
+              if (!this.hasSiteReading(n.id)) this.say(this.siteDescription(n));
               this.announceLandmark(n);
             }
           }
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
+        if (z.id === 'vale' && this.s.discovered['greenwood:estate-survey-v2'] &&
+            !this.s.quests['quest-5']?.paid && !this.s.quests['quest-5']?.closedByPeace) {
+          for (const point of this.estateApproaches())
+            if (!this.s.discovered['vale:' + point.id] && dist(h, point) < 110) this.discover(point.id);
+        }
         const minor = this.minorRefugePoint();
         // Burned Hamlet's visible doorway and its recovery point are distinct.
         // Reaching the building counts for exploration without moving the refuge.
@@ -5237,6 +5697,7 @@
       this.updatePacks(dt);
       enemyMark?.('packsEnd');
       enemyMark?.('reinforcementsStart');
+      this.updateIronrootDispatch(z);
       this.updateGuardianReinforcements(dt);
       enemyMark?.('reinforcementsEnd');
       performanceMark?.('enemyExtraEnd');
@@ -5314,7 +5775,7 @@
       return true;
     }
     idleWanderProfile(e) {
-      if (e?.fieldCaptain) return null;
+      if (e?.fieldCaptain) return e.captainProfile === 'vale-mason' ? R.idleWander.ordinary : null;
       if (e?.type === 'boss') return R.idleWander.boss;
       if (e?.captain || e?.roomCaptain) return R.idleWander.captain;
       if (e?.form === 'ringleader') return R.idleWander.ringleader;
@@ -5325,7 +5786,8 @@
       return R.idleWander.ordinary;
     }
     updateIdleWander(e, dt) {
-      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 || e.fieldCaptain) return false;
+      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 ||
+          (e.fieldCaptain && e.captainProfile !== 'vale-mason')) return false;
       if (e.family === 'mine' && e.type === 'boss' && this.s.zone === 'mine') {
         const anchors = [
             [1120, 1010],
@@ -5411,6 +5873,47 @@
       e.idleWanderWait = 1.2;
       return true;
     }
+    grantCragHaste(unit, seconds) {
+      this._cragHaste ??= new WeakMap();
+      this._cragHaste.set(unit, Math.max(this._cragHaste.get(unit) || 0, this.s.time + seconds));
+    }
+    cragWardHP(e) {
+      const layers = this._cragWards?.get(e);
+      return layers ? layers.reduce((hp, l) => hp + (l.until > this.s.time ? l.hp : 0), 0) : 0;
+    }
+    grantCragWard(e, source, count, seconds) {
+      if (!count || e.hpTarget === 0 || e.hp <= 0) return;
+      const cfg = R.roomCaptains['supply-highlands'];
+      const hp = e.maxHp * Math.min(cfg.wardCap, count * cfg.wardPerUnit);
+      this._cragWards ??= new WeakMap();
+      // One layer per source. New Margin Calls cannot extend the phase ward.
+      const layers = (this._cragWards.get(e) || []).filter(l =>
+        l.until > this.s.time && l.hp > 0 && l.source !== source);
+      layers.push({source, hp, until: this.s.time + seconds});
+      this._cragWards.set(e, layers.sort((a,b) => a.until - b.until));
+    }
+    absorbCragWard(e, amount) {
+      for (const layer of this._cragWards?.get(e) || []) {
+        if (layer.until <= this.s.time || layer.hp <= 0) continue;
+        const spent = Math.min(amount, layer.hp);
+        amount -= spent;
+        layer.hp -= spent;
+        if (amount <= 0) break;
+      }
+      return amount;
+    }
+    liquidateTreasury(e, phase) {
+      // One census, before any attack or later reinforcement wave can change it.
+      const guards = this.zone().enemies.filter(u => u !== e && (u.roomGuard || u.reinforcement) &&
+        !u.roomCaptain && !u.summon && !u.developerSummon && !u.neutral && !u.surrendered &&
+        u.hp > 0 && u.hpTarget !== 0);
+      this.grantCragWard(e, 'liquidation', guards.length, phase.wardSeconds);
+      for (const u of guards) {
+        this.grantCragHaste(u, phase.overtimeSeconds);
+        u.returning = 0;
+        if (!u.aggro) this.engage(u, true, false);
+      }
+    }
     triggerCaptainPhase(e) {
       const profile = this.captainProfile(e),
         phase = profile?.phase;
@@ -5418,38 +5921,77 @@
       e.captainPhase = true;
       e.captainPhaseMove = 1;
       e.captainAttackRate = 1;
-      if (phase.kind === 'scramble') {
+      if (phase.kind === 'polish') {
+        // High Polish shortens the recovery already in progress. Keep full warnings.
+        e.cd = Math.min(e.cd, 1);
+      } else if (phase.kind === 'scramble') {
         e.captainPhaseMove = 1.28;
         e.captainAttackRate = 0.8;
         e.pursuitBurst = Math.max(e.pursuitBurst || 0, 2.4);
         e.cd = Math.min(e.cd, 0.15);
-        e.specialCd = 0;
       } else if (phase.kind === 'molt') {
         // Wither affects only the healing component of Elastic Rebound.
         this.healHp(e, this.outgoingHeal(e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
-        e.specialCd = 0;
       } else if (phase.kind === 'howl') {
+        if (e.captainProfile === 'supply-highlands' && e.hpTarget !== 0 && !this.peace)
+          this.liquidateTreasury(e, phase);
         e.captainPhaseMove = 1.35;
         e.captainAttackRate = 0.75;
         e.cd = Math.min(e.cd, 0.15);
-        e.specialCd = 0;
       } else if (phase.kind === 'carapace') {
         if (e.captainProfile === 'supply-crown') this.cleanseEnemyNegativeConditions(e);
         e.captainReflect = 8;
         e.captainAttackRate = 0.85;
-        e.specialCd = 0;
         if (profile.summon) this.summonCaptainAdds(e, profile.summon);
       } else if (phase.kind === 'overtime') {
         e.captainPhaseMove = 1.15;
         e.captainAttackRate = 0.8;
-        e.specialCd = 0;
         e.captainOvertimeCd = 12;
         this.captainOvertimeRecruit(e);
       }
       this.say(e.name + ' uses ' + phase.name + '.');
       this.event('captainPhase', { profile: e.captainProfile, name: phase.name });
       return true;
+    }
+    // Separate from the Frontier overseer's pack-wide Mandatory Overtime.
+    // The deadline also latches the threshold through healing for this encounter.
+    startMasonOvertime(e) {
+      const cfg = R.roomCaptains['vale-mason'].overtime;
+      if (!e.aggro || e.returning || e.neutral || e.hp <= 0 || e.hpTarget === 0 ||
+          e.telegraph || e.motion || e.rangedAim || this.peace) return false;
+      if (e.masonCallAt == null || this.s.time + 1e-8 < e.masonCallAt ||
+          this.mageSilenceActive(e) || this.rogueEnemySilenced(e)) return false;
+      e.masonCallAt = this.s.time + cfg.cooldown;
+      e.telegraph = { kind: 'formation', masonCall: true, captainProfile: 'vale-mason',
+        name: 'Overtime', timer: cfg.warning, total: cfg.warning, knocks: 0 };
+      return true;
+    }
+    releaseMasonOvertime(e) {
+      if (!e.aggro || e.neutral || e.returning || e.hp <= 0 || e.hpTarget === 0 || this.peace) return;
+      const cfg = R.roomCaptains['vale-mason'].overtime;
+      // Only at release. Native Ringleaders need not carry a pack ID.
+      const crew = this.zone().enemies.filter(u =>
+        u !== e && u.species === 'skeleton' && u.type === 'mob' &&
+        (u.form === 'normal' || u.form === 'ringleader') &&
+        u.hp > 0 && u.hpTarget !== 0 && !u.deathPaid && !u.neutral && !u.returning &&
+        !u.aggro && !u.captain && !u.roomCaptain && !u.guard && !u.mini && !u.site &&
+        !u.nightOnly && !u.summon && !u.developerSummon && !u.reinforcement &&
+        dist(e,u) <= cfg.radius && !this.awaitsHeroAttack(u)
+      ).sort((a,b) => dist(e,a)-dist(e,b) || this.idOrder(a,b));
+      const chosen = crew.slice(0,cfg.cap);
+      if (!chosen.some(u => u.ranged)) {
+        const bow = crew.find(u => u.ranged);
+        if (bow) chosen[chosen.length-1] = bow;
+      }
+      for (const u of chosen) {
+        this.engage(u, true, false); // No pack propagation beyond the three responders.
+        if (!u.aggro) continue;
+        this._masonCrew ??= new WeakMap();
+        this._masonCrew.set(u, {owner:e, until:this.s.time + cfg.boost});
+        u.path = [];
+        u.routeAge = 0;
+      }
     }
     captainOvertimeRecruit(e) {
       const candidates = this.zone()
@@ -5576,10 +6118,53 @@
             x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
           }) >= 160);
     }
+    // Ground seams use the same frozen capsules for warnings, AI, blocks and damage.
+    masonLines(a) {
+      const {x, y, angle} = a;
+      const seam = (fromX, fromY, x, y, halfWidth) => ({fromX, fromY, x, y, halfWidth});
+      if (a.index === 0) {
+        // Freeze both rows at windup. Keep a walkable channel even at melee range.
+        const d = Math.hypot(x-a.fromX, y-a.fromY), c = Math.cos(angle), s = Math.sin(angle);
+        return [28, Math.max(94, d*0.7)].map((back, i) => {
+          const offset = i ? 36 : -36;
+          const cx = x-back*c-offset*s, cy = y-back*s+offset*c;
+          return seam(cx+96*s,cy-96*c,cx-96*s,cy+96*c,34);
+        });
+      }
+      if (a.index === 1)
+        return [seam(a.fromX,a.fromY,x+55*Math.cos(angle),y+55*Math.sin(angle),22)];
+      // Cut the specimen along three planes. Each actor can be hit just once.
+      return [0, 1, 2].map(i => {
+        const axis = angle + i*Math.PI/3, dx = 132*Math.cos(axis), dy = 132*Math.sin(axis);
+        return seam(x-dx,y-dy,x+dx,y+dy,14);
+      });
+    }
+    enemyTargetStrategy(target) {
+      // Explicit actor classes override formation roles. Charm uses the same roles as troops.
+      if (['paladin', 'mage', 'ranger', 'rogue'].includes(target.class)) return target.class;
+      return target.shadowStep || this.companyRanged(target) ? 'ranger' : 'paladin';
+    }
+    // Called once at the end of a captain plan, including its last charge leg.
+    // Tactical moves, basics and support have their own clocks.
+    finishCaptainSpecial(e, attack) {
+      const rematch = R.rematchAdaptation.captain[Math.min(2, e.rematchTier || 0)];
+      const scale = e.captainProfile === 'supply-crown' ? 1 : rematch.cooldownScale;
+      e.cd = attack.recovery * (e.captainAttackRate || 1) * scale;
+    }
     startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
       if (!plans.length) return false;
+      // Alternate only committed specials. Keep Shadow Step and mortal-control targeting intact.
+      const mason = e.captainProfile === 'vale-mason';
+      if (mason && !e.masonNormalTurn && target !== this.hero && !target.shadowStep &&
+          !withdrawal && target.hpTarget !== 0 && this.hero.hp > 0 && this.hero.hpTarget !== 0 &&
+          dist(e, this.hero) < profile.specialRange &&
+          this.tacticalRogueLeashAllows(e, this.hero, this.enemyTargetTerritory(e)) &&
+          (this.isDungeon() || dist(this.hero, {
+            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+          }) >= this.townSafetyRadius('disengage')) && this.line(e, this.hero))
+        target = this.hero;
       const summonCfg = profile.summon,
         owned = this.captainOwnedSummons(e).length,
         d = dist(e, target),
@@ -5596,8 +6181,13 @@
               return d <= (x.plan.radius || R.bossAreaGeometry.captainDefaultConeRadius) + 25;
             return true;
           }),
-        available = eligible.filter((x) => x.index !== e.lastCaptainAttack),
-        weighted = [];
+        // Circle marks can redirect to the hero even while another actor holds aggro.
+        circleTarget = target !== this.hero && !target.shadowStep &&
+          eligible.some(x => x.plan.kind === 'circle') && this.hero.hp > 0 &&
+          dist(e, this.hero) < profile.specialRange && this.line(e, this.hero) ? this.hero : target,
+        weights = profile.targetWeights[this.enemyTargetStrategy(target)],
+        circleWeights = circleTarget === target ? weights :
+          profile.targetWeights[this.enemyTargetStrategy(circleTarget)];
       let chosen = null;
       if (summonCfg?.opening && !e.captainOpeningSummon && owned === 0 && (e.summonCd || 0) <= 0) {
         const opening = eligible.find((x) => x.plan.kind === 'summon');
@@ -5607,18 +6197,16 @@
         }
       }
       if (!chosen) {
-        for (const x of available.length ? available : eligible) {
-          let weight = 1;
-          if (x.plan.kind === 'summon') weight += 1.5 + (summonCfg.cap || 3) - owned;
-          if (x.plan.kind === 'cone' && d < 170) weight += 1.4;
-          if (x.plan.kind === 'line' && d > 140) weight += 1.2;
-          if (x.plan.kind === 'circle' && d > 180) weight += 1;
-          weighted.push({ ...x, weight });
+        if (!eligible.length) return false;
+        let total = 0;
+        for (const x of eligible) {
+          const row = x.plan.kind === 'circle' ? circleWeights : weights;
+          x.weight = row[x.index];
+          total += x.weight;
         }
-        if (!weighted.length) return false;
-        let roll = this.random() * weighted.reduce((n, x) => n + x.weight, 0);
-        chosen = weighted[0];
-        for (const x of weighted) {
+        let roll = this.random() * total;
+        chosen = eligible[0];
+        for (const x of eligible) {
           roll -= x.weight;
           if (roll <= 0) {
             chosen = x;
@@ -5635,14 +6223,9 @@
         rematch = R.rematchAdaptation.captain[Math.min(2, e.rematchTier || 0)],
         baseWarning = anonymousCast ? 0.9 : plan.warning,
         attackWarning = baseWarning > 0
-          ? Math.max(R.rematchAdaptation.captainWarningFloor, baseWarning * rematch.warningScale)
+          ? R.rematchWarning(plan, baseWarning, { ...rematch, warningFloor: R.rematchAdaptation.captainWarningFloor })
           : 0,
-        markHero =
-          !target.shadowStep && plan.kind === 'circle' &&
-          this.hero.hp > 0 &&
-          dist(e, this.hero) < profile.specialRange &&
-          this.line(e, this.hero),
-        actualTarget = markHero ? this.hero : target,
+        actualTarget = plan.kind === 'circle' ? circleTarget : target,
         angle = Math.atan2(actualTarget.y - e.y, actualTarget.x - e.x),
         center = ['cone', 'sector', 'ring'].includes(plan.kind)
           ? { x: e.x, y: e.y }
@@ -5667,6 +6250,7 @@
               : R.bossAreaGeometry.captainDefaultOtherRadius),
           sequence: [],
         };
+      if (e.captainProfile === 'vale-mason') a.arenaLines = this.masonLines(a);
       if (plan.tracking) {
         a.shotNumber = 1;
         a.targetId = target === this.hero ? 'hero' : target.id;
@@ -5717,18 +6301,11 @@
       const sequence = [...(a.sequence || [])];
       delete a.sequence;
       if (!this.prepareAttackSequence(e, a, sequence)) return false;
+      if (mason) e.masonNormalTurn = !e.masonNormalTurn;
       e.lastCaptainAttack = index;
       e.sequence = sequence;
       e.telegraph = a;
-      if (e.dizzyDebt) delete e.dizzyDebt.specialCd;
-      e.specialCd =
-        profile.specialCooldown *
-        (e.captainPhase
-          ? e.captainProfile === 'supply-highlands'
-            ? e.captainAttackRate
-            : 0.82
-          : 1) *
-        rematch.cooldownScale;
+      if (e.dizzyDebt) delete e.dizzyDebt.cd;
       this.event(
         'warning',
         anonymousCast
@@ -5745,7 +6322,7 @@
       const captain = e.captain || e.roomCaptain;
       const boss = e.type === 'boss';
       if (!captain && !boss && !e.nightOnly) return false;
-      if ((boss ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
+      if ((boss || captain ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
       const range = captain ? (this.captainProfile(e)?.specialRange || 420) :
         boss ? R.bossCadence.specialRange : e.species === 'wraith'
           ? R.nightEnemyCombat.wraith.radius : R.nightEnemyCombat.stalker.approachRange;
@@ -6017,15 +6594,14 @@
         if (!allowance.victims.size) this._tacticalScatterLeash.delete(actor);
       }
     }
-    tacticalBeginScatter(actor, unit, push) {
+    tacticalBeginScatter(actor, unit, push, duration = 0.6) {
       if (!unit || unit.hp <= 0 || !Number.isFinite(push) || push <= 0) return false;
       const key = unit === this.hero ? 'hero' : unit.id,
         distance = Math.max(1, dist(actor, unit)),
         direction =
           distance > 1
             ? { x: (unit.x - actor.x) / distance, y: (unit.y - actor.y) / distance }
-            : { x: 1, y: 0 },
-        duration = 0.6;
+            : { x: 1, y: 0 };
       if (!this._tacticalScatter) this._tacticalScatter = new Map();
       this._tacticalScatter.set(key, {
         zone: this.zoneId,
@@ -6102,6 +6678,7 @@
       if (
         e.type !== 'boss' ||
         this.roamingBoss(e) ||
+        (e.family === 'abyss' && e.form === 'normal' && !this.zone().abyssStage) ||
         this.s.keys[e.family] ||
         this.s.rescued[e.family]
       )
@@ -6109,6 +6686,9 @@
       return this.zone().npcs.find((n) => n.kind === 'cage' && n.family === e.family) || null;
     }
     tacticalRogueLeashAllows(e, target, territory) {
+      const foreman = this._masonCrew?.get(e)?.owner;
+      if (foreman?.aggro && foreman.masonCallAt != null && !foreman.neutral && !foreman.returning && foreman.hp > 0 &&
+          dist(e,foreman) <= 1000 && dist(target,foreman) <= 700 && target.hp > 0) return true;
       const response = this._tacticalCinderResponses?.get(e?.id);
       if (response?.joined && response.zone === this.zoneId) {
         const owner = this.zone().enemies.find((u) => u.id === response.owner);
@@ -6519,6 +7099,10 @@
       tacticalRogueRouteSearches.delete(e);
       return false;
     }
+    patrolCredit(q, e) {
+      return !q.species || (this.zoneId === q.region && e.species === q.species &&
+        !e.guard && !e.summon && !e.developerSummon && !e.owner);
+    }
     tacticalFieldSurrenderEligible(e) {
       if (e?.hpTarget === 0) return false;
       // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
@@ -6539,6 +7123,9 @@
         e.neutral || e.surrendered || e.deathPaid || !e.heroParticipated ||
         !this.tacticalRogueWounded(e) || !this.tacticalRogueOutnumbered(e)
       ) return false;
+      return this.settleSurrender(e);
+    }
+    neutralizeSurrender(e) {
       // This is a resolved encounter, not a death or an HP-restoring reset.
       this.tacticalClearThreat(e);
       this.clearEnemyUnderFire(e);
@@ -6549,6 +7136,9 @@
       this.cancelEncounter(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
+      delete e.hpTarget;
+      delete e.hpRollLeftAt;
       e.surrendered = true;
       e.neutral = true;
       e.deathPaid = true; // existing once-per-life reward receipt
@@ -6559,6 +7149,7 @@
       delete e.dizzyDebt;
       delete e.controlRolls;
       this.clearConcussion(e);
+      this._utilityEffects?.delete(e);
       this._wards?.delete(e);
       delete e.hybridSelfHeal;
       delete e.hybridSelfHealCd;
@@ -6570,18 +7161,21 @@
       if (this.s.heroTarget === e.id) this.s.heroTarget = null;
       if (this.manualHeroTargetId === e.id) this.manualHeroTargetId = null;
       if (this.hero.order?.id === e.id) this.hero.order = null;
+    }
+    settleSurrender(e) {
+      this.neutralizeSurrender(e);
       this.s.valeFieldAwakened = true;
       this.awardEnemyReward(e);
       for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
         const p = this.s.quests[q.id];
-        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol') p.count++;
+        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol' && this.patrolCredit(q, e)) p.count = Math.min(q.target, p.count + 1);
       }
       this.checkQuests();
       // Do not count a surrender as a kill, or create a kill-streak wave.
       this.s.streak = { key: null, count: 0 };
       const text = e.name + ' · Surrendered';
       this.say(text);
-      this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
+      if (e.captainProfile !== 'vale-mason') this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
       this.event('enemySurrender', { actor: e.id, species: e.species, form: e.form });
       return true;
     }
@@ -6944,7 +7538,7 @@
     }
     // Tactical one-action repertoire: each species keeps its basic maneuver;
     // elite signatures are authored for the species AND its actual combat role.
-    tacticalRogueMove(e, fallback, fromRegroupAnchor = false) {
+    tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
       if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
@@ -7009,15 +7603,16 @@
                 .sort((a, b) => dist(e, a) - dist(e, b))
             : [],
         isSignature =
-          !!signature &&
+          !wedgeDue && !!signature &&
           wantsSignature &&
           (!['scatter', 'sweep'].includes(signature.effect) || closeTargets.length > 0),
-        chosenProfile = isSignature
+        chosenProfile = wedgeDue ? namedBasic : isSignature
           ? signature
           : e.mountedCrownRider && crownDoctrineSpecies !== 'crownguard'
             ? {
                 ...basic,
                 name: e.ranged ? 'Crown Direwolf Archer Dash' : 'Crown Direwolf Lance Dash',
+                coefficient: R.maneuverDamage[e.ranged ? 'Crown Direwolf Archer Dash' : 'Crown Direwolf Lance Dash'],
                 style: 'dash',
                 radius: R.enemyRogueGeometry.mountedCrownRiderDashRadius,
               }
@@ -7030,7 +7625,7 @@
             ? (ranged && profiles.ranged[crownDoctrineSpecies]) || profiles.ordinary
             : chosenProfile,
         target =
-          isSignature && closeTargets.length
+          wedgeDue ? fallback : isSignature && closeTargets.length
             ? closeTargets.includes(threat)
               ? threat
               : closeTargets[0]
@@ -7046,7 +7641,7 @@
           !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
       if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       const effect = isSignature ? profile.effect : null,
-        centered = effect === 'scatter' || effect === 'sweep',
+        centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
           profile.warning || (e.type === 'boss' ? 1.05 : e.captain || e.roomCaptain ? 0.95 : 0.75),
         radius =
@@ -7060,13 +7655,13 @@
         rogueMove: true,
         rogueSignature: isSignature,
         defensiveCover: coveringRetreat,
-        // Elite basic/signature Rogue actions show only a mobile actor cast,
-        // while ordinary non-guardian monsters keep their original footprint.
-        mobileRogueCast:
+        // Wedge fixes its circle and splitting axis at the start of the cast.
+        ...(profile.wedge ? { wedge: true } : {}),
+        mobileRogueCast: !profile.wedge && (
           e.type === 'boss' ||
           !!(e.captain || e.roomCaptain || e.fieldCaptain || e.guard) ||
           tier === 'guardian' ||
-          tier === 'ringleader',
+          tier === 'ringleader'),
         anonymousCast: !!(isSignature && profile.anonymousCast),
         kind: profile.style === 'slab' ? 'line' : effect === 'sweep' ? 'cone' : 'circle',
         name: profile.name,
@@ -7128,7 +7723,8 @@
         Math.max(this._tacticalRogueNext.get(e.id) || 0, this.s.time + cfg.moveCooldownSeconds),
       );
       if (e.crownTroop && e.crownAncestry) e.crownRogueTurn = ((e.crownRogueTurn || 0) + 1) % 2;
-      if (!isSignature && namedBasic && speciesBasic)
+      if (profile.wedge) e.masonSpecials = 0;
+      if (!wedgeDue && !isSignature && namedBasic && speciesBasic)
         e.rogueBasicTurn = ((e.rogueBasicTurn || 0) + 1) % 2;
       return true;
     }
@@ -7291,6 +7887,7 @@
           u.returning = 0;
           this.clearEncounterState(u);
           u.cd = 0.25;
+          delete z.packTimers[u.id];
           u.noProgress = 0;
         }
         this._tacticalCinderResponses.set(u.id, {
@@ -7319,7 +7916,7 @@
         if (response.owner !== e.id || !response.joined || response.zone !== this.zoneId) continue;
         const u = z.enemies.find((unit) => unit.id === id);
         if (!u || u.hp <= 0 || u.neutral || u.returning || dist(u, e) > cfg.radius) continue;
-        u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
+        this.tacticalRallyRecipient(u, move);
         u.cd = Math.min(u.cd || 0, 0.5);
       }
       // Magical personnel retain independent ownership and cannot use up any
@@ -7331,7 +7928,7 @@
           dist(u, e) <= R.tacticalFoundation.supportRadius &&
           this.line(e, u)
         ) {
-          u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
+          this.tacticalRallyRecipient(u, move);
           u.cd = Math.min(u.cd || 0, 0.5);
         }
       return true;
@@ -7440,6 +8037,7 @@
           u.motion = null;
           u.sequence = [];
           u.cd = 0.25;
+          delete z.packTimers[u.id];
           u.noProgress = 0;
           if (dist(u, e) <= R.tacticalFoundation.supportRadius && this.line(e, u))
             this.engage(u, true, false);
@@ -7456,7 +8054,7 @@
         if (!u.aggro && dist(u, e) <= R.tacticalFoundation.supportRadius && this.line(e, u))
           this.engage(u, true, false);
         if (u.aggro) {
-          u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
+          this.tacticalRallyRecipient(u, move);
           u.cd = Math.min(u.cd || 0, 0.5);
         }
       }
@@ -7474,7 +8072,7 @@
             !this.line(e, u)
           )
             continue;
-          u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
+          this.tacticalRallyRecipient(u, move);
           u.cd = Math.min(u.cd || 0, 0.5);
         }
       return true;
@@ -7527,6 +8125,7 @@
           .sort((a, b) => dist(a.home, e) - dist(b.home, e) || a.id.localeCompare(b.id));
         let revived = 0;
         for (const u of available.slice(0, Math.max(0, move.reinforceCap - existing.length))) {
+          this._cragHaste?.delete(u);
           Object.assign(u, u.home);
           u.hp = u.baseHp;
           u.maxHp = u.baseHp;
@@ -7540,8 +8139,8 @@
           u.aggro = false;
           u.frenzy = false;
           u.cd = 0.5;
-          u.pursuitBurst = Math.max(u.pursuitBurst || 0, move.rallySeconds);
-          if (u.pack) delete z.packTimers[u.pack];
+          this.tacticalRallyRecipient(u, move);
+          if (u.pack) delete z.packTimers[u.id];
           if (dist(u, e) <= R.tacticalFoundation.supportRadius && this.line(e, u))
             this.engage(u, true, false);
           revived++;
@@ -7553,7 +8152,7 @@
       }
       // Distant existing spawns occupy their posts, not automatic combat aggro.
       for (const ally of live()) {
-        ally.pursuitBurst = Math.max(ally.pursuitBurst || 0, move.rallySeconds);
+        this.tacticalRallyRecipient(ally, move);
         if (ally.aggro) ally.cd = Math.min(ally.cd || 0, 0.5);
       }
       return true;
@@ -7604,16 +8203,36 @@
         }
       }
       // The same release owns damage and each existing secondary effect.
+      const spec = R.tacticalUtility[move.name];
       const criticalReceipt = move.criticalExecution || this.worldCriticalAction(
-        e, move.rogueSignature ? 'world/rogue/signature' : 'world/rogue/basic',
+        e, 'world/rogue/' + (spec ? spec.lever + '/' : '') + (move.rogueSignature ? 'signature' : 'basic'),
       );
+      const utility = this.tacticalCritical(spec, criticalReceipt);
       const push = distance => this.worldSecondary(criticalReceipt, distance, 'pushDistance');
-      if (criticalReceipt?.critical) move = {
+      if (!utility && criticalReceipt?.critical) move = {
         ...move,
         rallySeconds: this.worldSecondary(criticalReceipt, move.rallySeconds, 'hasteDuration'),
         blinds: this.worldSecondary(criticalReceipt, move.blinds, 'wardDuration'),
       };
-      if (!move.rogueSignature) {
+      if (utility?.rally) move = { ...move, rallySeconds: utility.rally };
+      if (utility?.interrupt) return this.tacticalInterrupt(e, move, utility, false, criticalReceipt);
+      if (utility) {
+        this.tacticalSelf(e, utility, false);
+        if (utility.root || utility.silence || utility.weaken || utility.wither ||
+            utility.slow || utility.dizzy || utility.scatter || utility.push) {
+          const single = move.mobileRogueCast && !move.rogueSignature;
+          const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+          for (const unit of single ? [target] : this.combatTargets(true)) {
+            if (!unit || unit.hp <= 0 || dist(unit, move) > move.radius || !this.line(e, unit)) continue;
+            if (this.hitParty(unit, 0, 0, e.id, false, { utility: true, control: true,
+                shape: single ? 'single' : 'area', criticalExecution: criticalReceipt }))
+              this.tacticalEffect(e, unit, utility, false, move.push);
+            if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                this.s.challenge.pending || this.s.challenge.gameOver) return;
+          }
+        }
+      }
+      if (!move.rogueSignature && !utility) {
         // The slab is a physical lane: dodging the originally marked target
         // must not cancel contact with other party members still inside it.
         if (e.family === 'mine' && move.style === 'slab') {
@@ -7630,7 +8249,6 @@
               !this.line(e, unit)
             )
               continue;
-            const destination = { x: unit.x + side * push(100), y: unit.y };
             const landed = this.hitParty(
               unit,
               this.worldCriticalDamage(
@@ -7651,16 +8269,31 @@
             )
               return;
             if (lineContact.blocked) break;
-            if (landed && unit.hp > 0 && this.clearSegment(unit, destination, 12))
-              this.move(unit, destination, push(280), 0.42);
+            if (landed && unit.hp > 0) {
+              this.ordinaryKnockback(e, unit, push(100), false, {
+                terrainImpact: true, pushFrom: { x: unit.x - side, y: unit.y },
+              });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
+            }
           }
           return;
         }
         // Ordinary ground-marked basics cover the entire fixed warning circle.
         // Actor-only elite basics retain their targeted, reach-limited contract.
-        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(
-          (unit) => unit && unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit),
-        );
+        // Measure the two sides during the existing area check. A target on
+        // the split goes to the less crowded side, including single-file parties.
+        const nx = move.wedge ? -Math.sin(move.angle) : 0;
+        const ny = move.wedge ? Math.cos(move.angle) : 0;
+        let balance = 0;
+        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(unit => {
+          if (!unit || !(unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit))) return false;
+          if (move.wedge) {
+            const lateral = (unit.x - move.x) * nx + (unit.y - move.y) * ny;
+            if (Math.abs(lateral) >= 1e-7) balance += Math.sign(lateral);
+          }
+          return true;
+        });
         if (!victims.length) return;
         const contactTarget = victims.includes(target) ? target : victims[0];
         const startingHero = this.hero,
@@ -7706,13 +8339,16 @@
           )
             return;
           if (victim.hp <= 0) continue;
-          if (move.style === 'shove') {
-            const d = Math.max(1, dist(e, victim)),
-              point = {
-                x: victim.x + ((victim.x - e.x) / d) * push(55),
-                y: victim.y + ((victim.y - e.y) / d) * push(55),
-              };
-            this.move(victim, point, push(220), 0.25);
+          if (move.wedge) {
+            const lateral = (victim.x - move.x) * nx + (victim.y - move.y) * ny;
+            const axial = Math.abs(lateral) < 1e-7;
+            const side = axial ? (balance >= 0 ? -1 : 1) : Math.sign(lateral);
+            if (axial) balance += side;
+            this.ordinaryKnockback(e, victim, move.push, false, {
+              terrainImpact: true, pushFrom: { x: victim.x - nx * side, y: victim.y - ny * side },
+            });
+          } else if (move.style === 'shove') {
+            this.ordinaryKnockback(e, victim, push(55), false, { terrainImpact: true });
           } else {
             this.applyRogueSlow(
               victim,
@@ -7722,6 +8358,9 @@
               move.name,
             );
           }
+          if (this.hero !== startingHero || this.zoneId !== startingZone ||
+              this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
+              this.s.challenge.gameOver) return;
         }
         if (!landedAny) return;
         if (move.blinds > 0) {
@@ -7763,8 +8402,7 @@
       const startingHero = this.hero,
         startingZone = this.zoneId,
         startingDeaths = this.s.statistics.deaths;
-      for (const unit of this.combatTargets(true).filter(inside)) {
-        const knockbackReceipt = {};
+      if (!utility) for (const unit of this.combatTargets(true).filter(inside)) {
         if (
           !this.hitParty(
             unit,
@@ -7775,7 +8413,7 @@
             0,
             e.id,
             false,
-            { shape: 'area', control: true, criticalExecution: criticalReceipt, knockbackReceipt },
+            { shape: 'area', control: true, criticalExecution: criticalReceipt },
           )
         )
           continue;
@@ -7795,7 +8433,7 @@
         } else if (move.effect === 'scatter' || move.effect === 'sweep') {
           const seconds = e.type === 'boss' ? 3 : e.captain || e.roomCaptain || e.form === 'ringleader' ? 2 : 1.5;
           this.ordinaryKnockback(e, unit, push(move.push || 110), false,
-            { damage: knockbackReceipt.damage, seconds: this.worldSecondary(criticalReceipt, seconds, 'slowDuration') });
+            { terrainImpact: true, seconds: this.worldSecondary(criticalReceipt, seconds, 'slowDuration') });
           if (this.hero !== startingHero || this.zoneId !== startingZone ||
               this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
               this.s.challenge.gameOver) return;
@@ -7817,9 +8455,20 @@
             !this.line(e, ally)
           )
             continue;
-          ally.pursuitBurst = Math.max(ally.pursuitBurst || 0, move.rallySeconds);
+          this.tacticalRallyRecipient(ally, move);
           ally.cd = Math.min(ally.cd || 0, 0.5);
+          if (ally.basicCd > 0.5) ally.basicCd = 0.5;
         }
+      }
+      if (utility && target?.hp > 0 && move.style === 'dash' && !move.defensiveCover && dist(e, target) > 95)
+        this.move(e, target, 300, .25, 65);
+      if (utility && move.retreat && target?.hp > 0) {
+        const gap = Math.max(1, dist(e, target));
+        const goal = { x: e.x + (e.x - target.x) * move.retreat / gap,
+          y: e.y + (e.y - target.y) * move.retreat / gap };
+        const radius = this.tacticalDefenderTerritory(e);
+        if (this.clearSegment(e, goal, 12) && (!move.defensiveCover || !radius ||
+            dist(goal, this.tacticalDefenderPost(e)) < radius - 25)) this.move(e, goal, 350, .35);
       }
       if (move.sidestep > 0 && target?.hp > 0) {
         const d = Math.max(1, dist(e, target)),
@@ -7867,6 +8516,9 @@
         e.motion ||
         e.rangedAim ||
         this.tacticalRogueRegroup(e) ||
+        // A called worker must get its short approach before it can anchor back
+        // at its old post. Normal attacks, healing and movement remain available.
+        this._masonCrew?.get(e)?.until > this.s.time ||
         this.hawkRetreatLocked(e, 'regroup') ||
         (!newWound && (this._tacticalRogueNext?.get(e.id) || 0) > this.s.time) ||
         (!newWound &&
@@ -7912,7 +8564,7 @@
       return (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
         this.mountedMovementFactor(e) * this.nightTempo() *
         (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
-        (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
+        this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
     }
     // Only ordinary, nonsummoned melee and melee Ringleaders receive the
     // validated short native recovery. Captain Overtime already grants
@@ -7972,7 +8624,7 @@
     // Use the same native decision at release and in the AI. Only already
     // engaged pursuers can be fooled. Do not enlist a new enemy or ally.
     enemyInitialTarget(e, z) {
-      const candidates = this.combatTargets();
+      const candidates = this.combatTargets().filter(u => !this.tacticalHidden(u));
       // Keeper focuses available archers, the healers, within normal combat reach.
       const ridgeOwner = e.summon
         ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
@@ -8130,18 +8782,61 @@
           y: e.y,
         });
       }
-      // Keep the old shot-to-shot interval, with all time paid after launch.
+      // Immediate shots pay only the basic cooldown. Only legacy aims have elapsed time.
       const recovery = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
-      const extra = pace.recoveryExtension *
-        (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
-        (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
       const tempo = nightTempo * (1 + aura.basicFrequencyPercent);
-      e.cd = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
+      e[this.enemyBasicClock(e)] = Math.max(0, (recovery + elapsed) / tempo - elapsed);
       e.noProgress = 0;
     }
 
     updateEnemies(dt, beforeEscape = null) {
       return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt, beforeEscape));
+    }
+    // Keep actors on legal ground in saves. The renderer interpolates the
+    // airborne pose for the two non-targetable crossings.
+    abyssSceneryOnly(e) {
+      // Keep ordered save slots. The painter owns the school gear, hearth,
+      // heraldry and launch. Omit loose camp props from the workshop road.
+      return this.abyssAirborne(e) || (e.decorative &&
+        ['decor-2','decor-7','decor-12','decor-22','decor-23','decor-25',
+          'decor-28','decor-37'].includes(e.id));
+    }
+    abyssAirborne(e) {
+      if (e?.family !== 'abyss' || e.type !== 'boss' || this.zoneId !== 'abyss') return false;
+      const stage = this.zone().abyssStage;
+      return stage === 'intercept' || stage === 'carry';
+    }
+    abyssInterception(z, e, dt) {
+      if (e.form !== 'normal' || this.peace || this.s.keys.abyss || this.s.rescued.abyss ||
+          e.hp <= 0 || e.neutral || z.abyssStage === 'final') return false;
+      const { interception: spec, space } = R.dungeonArchitecture.abyss;
+      const eren = z.npcs.find(n => n.id === 'cage-abyss');
+      if (!eren) return false;
+      if (!z.abyssStage) {
+        if (e.hpTarget == null && dist(this.hero, eren) > 360) return true;
+        z.abyssStage = 'intercept';
+      } else if (z.abyssStage === 'works') {
+        if (e.hp > Math.ceil(e.maxHp * spec.threshold)) return false;
+        z.abyssStage = 'carry';
+      }
+      if (!this.abyssAirborne(e)) return false;
+      if (!z.abyssElapsed) {
+        Object.assign(e, { aggro:false, returning:false, motion:null, telegraph:null,
+          rangedAim:null, sequence:[], noProgress:0 });
+        delete e.path;
+        this.tacticalDropDustTarget(e, true);
+      }
+      z.abyssElapsed = (z.abyssElapsed || 0) + dt;
+      if (z.abyssElapsed >= spec.duration) {
+        const returning = z.abyssStage === 'carry';
+        const point = returning ? space.boss : spec.landing;
+        Object.assign(e, point, { home:{ ...point } });
+        delete z.abyssElapsed;
+        z.abyssStage = returning ? 'final' : 'works';
+        if (returning) Object.assign(eren, spec.release);
+        else if (dist(this.hero, e) < 600) this.engage(e, true, false);
+      }
+      return true;
     }
     updateEnemyFrame(dt, beforeEscape) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
@@ -8176,6 +8871,8 @@
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {
+        if (z.id === 'abyss' && e.type === 'boss' && e.family === 'abyss' &&
+            z.abyssStage !== 'works' && this.abyssInterception(z, e, dt)) continue;
         if (e.hpTarget != null && !e.neutral) {
           // Settle time away on the owning map so kills never pay in another region.
           const elapsed = e.hpRollLeftAt == null ? dt : Math.max(dt, this.s.time - e.hpRollLeftAt);
@@ -8184,6 +8881,10 @@
           if (this.zone() !== z || this.s.statistics.deaths !== deaths) return;
           if (e.hp <= 0) continue;
         }
+        // Check visible HP after damage settles and before a Raider's heal tick
+        // can lift Veyrith back above the extraction threshold.
+        if (z.abyssStage === 'works' && e.type === 'boss' && e.family === 'abyss' &&
+            this.abyssInterception(z, e, dt)) continue;
         const engaged = e.aggro;
         if (observe && e.hp > 0 && !e.neutral && !e.returning) {
           if (engaged) fighting = true;
@@ -8343,8 +9044,12 @@
           e.hp = e.maxHp * ratio;
           e.damage = e.baseDamage * m.damage;
         }
+        const basicClock = this.enemyBasicClock(e);
+        if (basicClock === 'basicCd')
+          e.basicCd = this.controlTick(e, basicClock, e.basicCd, recovery, ordinary);
         e.cd = this.controlTick(e, 'cd', e.cd, recovery, ordinary);
-        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
+        if (!e.captain && !e.roomCaptain)
+          e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
         e.summonCd = Math.max(0, (e.summonCd || 0) - ordinary);
         if (e.family === 'crypt' && e.type === 'boss') {
           e.anastylosis = Math.max(0, (e.anastylosis || 0) - dt);
@@ -8365,6 +9070,7 @@
         }
         e.quotaOvertime = Math.max(0, (e.quotaOvertime || 0) - dt);
         if (!e.quotaOvertime) delete e.quotaTarget;
+        if (this._tacticalScatter?.has(e.id) && this.tacticalAdvanceScatter(e, dt)) continue;
         if (this.concussionActive(e) && !e.telegraph && !e.rangedAim) {
           // Hold position. Only a reserved critical can begin a new action.
           // Interrupted telegraphs were retired by applyConcussion.
@@ -8376,11 +9082,11 @@
               const gap = dist(e, victim), ranged = this.enemyRanged(e) &&
                 !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
               if ((e.captain || e.roomCaptain) && !this.mageSilenceActive(e) &&
-                  gap < (this.captainProfile(e)?.specialRange || 420) && !e.specialCd &&
-                  this.reserveControlRoll(e, 'specialCd') && this.startCaptainAttack(e, victim))
+                  gap < (this.captainProfile(e)?.specialRange || 420) && !e.cd &&
+                  this.reserveControlRoll(e, 'cd') && this.startCaptainAttack(e, victim))
                 continue;
-              if (!e.cd && gap <= (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) &&
-                  (!ranged || this.enemyRangedLine(e, victim)) && this.reserveControlRoll(e, 'cd'))
+              if (!e[basicClock] && gap <= (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) &&
+                  (!ranged || this.enemyRangedLine(e, victim)) && this.reserveControlRoll(e, basicClock))
                 this.enemyStartBasic(e, victim, ranged);
             }
           }
@@ -8415,13 +9121,16 @@
           e.ashCloud.expires > this.s.time
         )
           for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
-        if (e.fieldCaptain && e.captainPhase && e.aggro && e.hp > 0) {
+        if (e.fieldCaptain && e.captainProfile === 'frontier-overseer' && e.captainPhase && e.aggro && e.hp > 0) {
           e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
             this.captainOvertimeRecruit(e);
             e.captainOvertimeCd = 12;
           }
         }
+        if (e.captainProfile === 'vale-mason' && e.aggro && !e.returning &&
+            e.masonCallAt == null && e.hp <= e.maxHp * R.roomCaptains['vale-mason'].overtime.threshold)
+          e.masonCallAt = this.s.time;
         if (e.captain || e.roomCaptain) this.triggerCaptainPhase(e);
         if (
           e.form === 'ringleader' &&
@@ -8431,7 +9140,7 @@
           e.frenzy = true;
           e.cd = Math.min(e.cd, 0.2);
           e.specialCd *= 0.65;
-          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyRecoveryExtension;
+          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.legacyAimFrenzyMultiplier;
           this.event('eliteFrenzy', { species: e.species });
         }
         if (
@@ -8499,7 +9208,8 @@
         if (this.s.statistics.deaths !== deaths) return;
         if (cinderAdvanced) continue;
         if (this.updateCinderResponse(e, dt)) continue;
-        const partyTargets = this.combatTargets(true),
+        if (e.dispatchOrder && this.rideToFight(e,dt)) continue;
+        const partyTargets = this.combatTargets(true).filter(u => !this.tacticalHidden(u)),
           candidates = partyTargets.filter(u => u.hpTarget !== 0);
         // Keeper focuses available archers, the healers, within normal combat reach.
         const ridgeOwner = e.summon
@@ -8558,8 +9268,10 @@
           (this.enemySupportHeal(e) || this.enemySupportApproach(e, dt))
         )
           continue;
-        if (!e.aggro && e.fieldCaptain) this.updateCaptainPatrol(e, dt);
-        else if (
+        if (!e.aggro && e.fieldCaptain) {
+          if (e.captainProfile === 'frontier-overseer') this.updateCaptainPatrol(e, dt);
+          else if (e.captainProfile === 'vale-mason') this.updateIdleWander(e, dt);
+        } else if (
           !e.aggro &&
           !e.veraEscort &&
           !this.updateThornPatrol(e, dt) &&
@@ -8633,7 +9345,7 @@
                 ? this.hero
                 : this.activeLivingParty().find((unit) => unit.id === alert.source);
             if (
-              attacker?.hp > 0 && attacker.hpTarget !== 0 &&
+              attacker?.hp > 0 && attacker.hpTarget !== 0 && !this.tacticalHidden(attacker) &&
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
               (this.isDungeon() ||
@@ -8662,10 +9374,17 @@
           this.disengage(e, dt);
           continue;
         }
-        const mobilityReset = this.fieldBossMobilityReset(e, target, dt);
-        if (mobilityReset) {
-          this.disengage(e, dt, mobilityReset);
-          continue;
+        // An eligible basic and a special can both release on this frame.
+        // Reuse the lawful combat target without touching any committed aim.
+        const leader = basicClock === 'basicCd';
+        // Ordinary actors retain their normal decisions outside warnings.
+        // During a warning their cd still belongs to the basic attack.
+        if ((leader || e.telegraph) && !e[basicClock]) {
+          const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+          this.enemyParallelBasic(e, target);
+          if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+              this.s.challenge.pending || this.s.challenge.gameOver) return;
+          if (e.hp <= 0 || e.returning || e.neutral) continue;
         }
         if (this.enemyHybridSelfHeal(e)) continue;
         if (this.enemySupportHeal(e)) continue;
@@ -8684,6 +9403,7 @@
           this.startBossRecovery(e)
         )
           continue;
+        if (e.masonCallAt != null && this.startMasonOvertime(e)) continue;
         // Native pursuit and existing Rogue tactics retain their own cadence.
         if (!this.mageSilenceActive(e) && this.tacticalAutoRogue(e, target)) continue;
         const covering = !!(e.telegraph?.withdrawal || e.rangedAim?.withdrawal),
@@ -8692,6 +9412,7 @@
           escapeCover = regroup?.phase === 'escape' && !!e.telegraph?.rogueMove;
         if (
           regroup &&
+          (leader || !e.telegraph) &&
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
@@ -8724,7 +9445,7 @@
         }
         if (e.telegraph) {
           if (
-            e.telegraph.rogueMove &&
+            leader && e.telegraph.rogueMove &&
             e.telegraph.mobileRogueCast &&
             !['extended', 'escape'].includes(this.tacticalRogueRegroup(e)?.phase)
           ) {
@@ -8777,6 +9498,17 @@
           }
           e.telegraph.timer -= dt;
           e.noProgress = 0;
+          if (e.telegraph.masonCall) {
+            const a = e.telegraph;
+            if (a.knocks < 3 && a.total - a.timer + 1e-8 >= (a.knocks + .5) * a.total / 3)
+              this.effects.push({type:'masonKnock', source:e.id, captain:e.captainProfile,
+                x:e.x, y:e.y, strike:++a.knocks});
+            if (a.timer <= 1e-8) {
+              e.telegraph = null;
+              this.releaseMasonOvertime(e);
+            }
+            continue;
+          }
           if (e.telegraph.timer <= 0) {
             const a = e.telegraph;
             const hero = this.hero,
@@ -8785,6 +9517,8 @@
             this.resolveAttack(e);
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (a.captainSkill && e.captainProfile === 'vale-mason')
+              e.masonSpecials = Math.min(2, (e.masonSpecials || 0) + 1);
             e.telegraph = e.motion ? null : this.advanceQueuedAttack(e);
             if (e.family === 'mine' && a.index !== 1 && e.telegraph?.index === 1)
               this.prepareMineWorksPreview(e);
@@ -8796,14 +9530,9 @@
                   : { family: e.family },
               );
             if (!e.telegraph && !e.motion) {
-              e.cd =
-                a.recovery *
-                (e.type === 'boss'
-                  ? R.bossCadence.specialRecoveryMultiplier
-                  : e.captainAttackRate || 1);
-              if (!a.rogueMove)
-                e.basicDue =
-                  e.type === 'boss' && e.attackIndex % R.bossCadence.skillsPerBasic === 0;
+              if (a.captainSkill) this.finishCaptainSpecial(e, a);
+              else if (e.type === 'boss')
+                e.cd = a.recovery * R.bossCadence.specialRecoveryMultiplier;
               if (a.opening)
                 e.open = e.form === 'true' && e.family === 'citadel' ? a.opening / 2 : a.opening;
             }
@@ -8819,7 +9548,7 @@
             const pending = e.rangedAim;
             e.rangedAim = null;
             this.releaseEnemyRangedBasic(e, pending, nightTempo,
-              pending.total ?? R.rangedEnemyCombat.recoveryExtension);
+              pending.total ?? R.rangedEnemyCombat.legacyAimSeconds);
           }
           e.noProgress = 0;
           continue;
@@ -8841,13 +9570,21 @@
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
         let opportunity = false;
         if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
+        // Regrouping normally selects Repointing. Give Wedge a real melee opening
+        // between specials, using the distance and visibility already computed.
+        const wedgeDue = e.masonSpecials === 2 && e.captainProfile === 'vale-mason' && visible &&
+          d <= R.tacticalFoundation.rogueMoves.captains['vale-mason'].radius &&
+          !this.mageSilenceActive(e) && !this.rogueEnemySilenced(e);
+        if (wedgeDue && e.cd <= 0 && this.tacticalRogueMove(e, target, false, true)) continue;
+        // A fast repeat can otherwise restart recovery forever. Reserve only the
+        // remaining melee recovery, and release immediately if the target leaves.
         if (
-          (e.captain || e.roomCaptain) &&
+          (e.captain || e.roomCaptain) && !(wedgeDue && e.cd > 0) &&
           !this.mageSilenceActive(e) &&
-          this.ordinaryReady(e, 'specialCd') &&
+          this.ordinaryReady(e, 'cd') &&
           visible &&
           d < (this.captainProfile(e)?.specialRange || 420) &&
-          this.startCaptainAttack(e, target, false, e.specialCd > 0)
+          this.startCaptainAttack(e, target, false, e.cd > 0)
         ) {
           opportunity = true;
         } else if (
@@ -8856,7 +9593,6 @@
           this.ordinaryReady(e, 'cd') &&
           d < R.bossCadence.specialRange &&
           visible &&
-          (!e.basicDue || d > 200) &&
           this.startAttack(e, scriptedBossTarget, null, false, e.cd > 0)
         ) {
           opportunity = true;
@@ -8881,10 +9617,15 @@
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
         if (!opportunity && e.hybrid && visible)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
-        if (!opportunity && d <= range && e.cd <= 0 && firingLine) {
+        if (!opportunity && basicClock === 'cd' && d <= range && e.cd <= 0 && firingLine) {
           this.enemyStartBasic(e, target, ranged);
           opportunity = true;
         }
+        // Reuse the real attack decision and line test. Committed actions
+        // above own their ticks, so they cannot charge an escape timer.
+        if ((e.fieldCaptain || e.type === 'boss') &&
+            this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
+              nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
           if (target === this.hero)
             this.tryEnemyMovementBurst(e, visible && d > range);
@@ -8899,7 +9640,7 @@
               (e.captainPursuit > 0 ? 1.2 : 1) *
               (e.quotaOvertime > 0 ? 1.15 : 1) *
               (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
-              (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1) *
+              this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1) *
               nightTempo,
             dt,
             visible ? range - 8 : 0,
@@ -8927,7 +9668,7 @@
           const alert = this.enemyUnderFireAlert(e);
           const attacker = alert?.source === 'hero' ? this.hero :
             this.activeLivingParty().find((unit) => unit.id === alert?.source);
-          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 && attacker.hpTarget !== 0 &&
+          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 && attacker.hpTarget !== 0 && !this.tacticalHidden(attacker) &&
               dist(attacker, e) <= 480 &&
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
@@ -8965,11 +9706,15 @@
         delete e.rogueDustCoverUntil;
         this.cancelEncounter(e);
         this.clearConcussion(e);
+        this._utilityEffects?.delete(e);
         this._wards?.delete(e);
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');
-        this.event('reset');
+        this.event('reset', {}, {
+          source: e.id, x: e.x, y: e.y,
+          leader: e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain || e.form === 'ringleader',
+        });
         // A paint-only receipt: do not add coordinates or a new event type
         // to persisted gameplay statistics for an ordinary enemy reset.
         this.effects.push({ type: 'resetCue', zone: this.zoneId, x: e.x, y: e.y });
@@ -9049,6 +9794,8 @@
     // Shared post-return combat reset: ordinary leashes and emergency rescue
     // must retire identical cooldowns, boss phases and summon flags.
     finishDisengage(e) {
+      this._cragHaste?.delete(e);
+      this._cragWards?.delete(e);
       this.clearEnemyUnderFire(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
@@ -9118,10 +9865,17 @@
       delete e.idleWanderTarget;
       this.clearMageSuppression(e);
       e.idleWanderWait = 1.5;
-      e.specialCd = e.captain || e.roomCaptain ? 1.25 : e.nightOnly ? 1.5 : 0;
+      if (e.captain || e.roomCaptain) {
+        e.cd = 0;
+        if (e.controlRolls) delete e.controlRolls.cd;
+        if (e.dizzyDebt) delete e.dizzyDebt.cd;
+      }
+      e.specialCd = e.nightOnly ? 1.5 : 0;
       e.summonCd = 0;
       e.sabotageCd = 0;
       delete e.mireLowestHpRatio;
+      delete e.masonSpecials;
+      delete e.mohsTier;
       if (e.hookedVictim) {
         const held =
           e.hookedVictim === 'hero' ? this.hero : this.s.party.find((u) => u.id === e.hookedVictim);
@@ -9209,7 +9963,18 @@
         }
       return null;
     }
+    resolveSideDungeon() {
+      if (!this.sideDungeon()) return;
+      const z = this.zone();
+      // Called only on a resolved leader. An empty wave list at entry is not a win.
+      if (z.sideCleared || z.enemies.some(e => e.form === 'ringleader' && e.hp > 0 &&
+          !e.surrendered && !e.neutral) || Object.values(this.s.pending).some(p =>
+          p.zone === z.id && p.kind === 'mob' && !p.active)) return;
+      z.sideCleared = true;
+      this.emptyDungeonDefenders();
+    }
     updateElites(dt) {
+      if (this.liveZone().sideCleared) return;
       for (const [key, p] of Object.entries(this.s.pending)) {
         if (p.kind === 'dungeon' || p.zone !== this.s.zone || p.active) continue;
         p.delay -= dt;
@@ -9244,20 +10009,24 @@
             points.push(point);
           }
         if (points.length !== p.count) continue;
-        for (const point of points) {
+        // Old saves can already be within one spawn of the population limit.
+        if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
+        for (const [index, point] of points.entries()) {
+          const profile = index === 0 && p.kind === 'mob' && p.count === 2 && p.first
+            ? p.first : p.base;
           const e =
             p.kind === 'field'
               ? this.bossEnemy(this.boss(key), 'true', point)
               : this.makeEnemy(
                   {
-                    species: key,
-                    name: p.base.name + ' Ringleader',
-                    icon: p.base.icon,
+                    species: p.base.family || p.base.species,
+                    name: profile.name + ' Ringleader',
+                    icon: profile.icon,
                     form: 'ringleader',
-                    hp: p.base.baseHp * R.ringleaderScaling.hp,
-                    damage: p.base.baseDamage * R.ringleaderScaling.damage,
-                    level: p.base.level + 2,
-                    ...this.ringleaderRewards(p.base),
+                    hp: profile.baseHp * R.ringleaderScaling.hp,
+                    damage: profile.baseDamage * R.ringleaderScaling.damage,
+                    level: profile.level + 2,
+                    ...this.ringleaderRewards(profile),
                   },
                   point,
                 );
@@ -9276,6 +10045,9 @@
             'shotSpeed',
             'projectileStyle',
             'meleeBalanceVersion',
+          ])
+            if (profile[f] !== undefined) e[f] = profile[f];
+          for (const f of [
             'guardianBalanceVersion',
             'nightBalanceVersion',
             'reinforcement',
@@ -9328,8 +10100,13 @@
               e.hp > 0 && !e.surrendered &&
               (e.eliteKey === key || (p.kind === 'field' && e.family === key && e.form === 'true')),
           )
-        )
+        ) {
           delete this.s.pending[key];
+          if (p.kind === 'mob') {
+            this.retireSpentRingleaders(this.zone(), key);
+            this.resolveSideDungeon();
+          }
+        }
       // Resolved generated leaders may leave the world after the party has
       // moved well away. Keep their white flag while near; never accumulate
       // an additional indefinite neutral population on top of old v4 corpses.
@@ -9341,31 +10118,19 @@
           party.some((u) => dist(u, e) <= 750));
       }
     }
-    retireSpentReinforcements(z) {
-      // Native corpses still anchor respawns and specialist revivals. Only
-      // paid, ordinary dungeon reinforcement deaths are candidates for retirement.
-      if (!dungeonIds.includes(z.id)) return 0;
-      const disposable = (e) =>
-        e.reinforcement === true &&
-        e.guard &&
-        e.type === 'mob' &&
-        e.form === 'normal' &&
-        e.hp <= 0 &&
-        e.deathPaid &&
-        !e.neutral &&
-        !e.summon &&
-        !e.captain &&
-        !e.roomCaptain &&
-        !e.family &&
-        !e.owner &&
-        !(e.respawn > 0) &&
-        !e.supportHeal && !e.areaHeal;
-      if (!z.enemies.some(disposable)) return 0;
-      const commander = z.enemies.some(
-        (e) =>
-          (e.type === 'boss' && e.family === 'ridge') ||
-          ['supply-highlands', 'frontier-overseer'].includes(e.captainProfile),
-      );
+    retireSpentRingleaders(z, key) {
+      // Only generated, fully paid leaders from a resolved cohort. Preserve
+      // the newer surrender policy, pack anchors and any live references.
+      const spent = e => e.type === 'mob' && e.form === 'ringleader' &&
+        e.eliteKey === key && e.hp <= 0 && e.deathPaid === true &&
+        !e.surrendered && !e.neutral && !e.summon && !e.developerSummon &&
+        !e.captain && !e.roomCaptain && !e.fieldCaptain && !e.family &&
+        !e.owner && !(e.respawn > 0) && !e.supportHeal && !e.areaHeal;
+      if (!z.enemies.some(spent)) return;
+      const referenced = this.referencedEnemyIds(z);
+      z.enemies = z.enemies.filter(e => !spent(e) || referenced.has(e.id));
+    }
+    referencedEnemyIds(z) {
       const referenced = new Set();
       const retain = (v) => {
         if (typeof v === 'string') referenced.add(v);
@@ -9389,6 +10154,34 @@
         retain(u.telegraph?.targetId);
         retain(u.rangedAim?.targetId);
       }
+      return referenced;
+    }
+    retireSpentReinforcements(z) {
+      // Native corpses still anchor respawns and specialist revivals. Only
+      // paid, ordinary dungeon reinforcement deaths are candidates for retirement.
+      if (!dungeonIds.includes(z.id) && !this.supplyRoom(z.id) && !this.sideDungeon(z.id)) return 0;
+      const disposable = (e) =>
+        e.reinforcement === true &&
+        (e.guard || e.sideDungeon) &&
+        e.type === 'mob' &&
+        e.form === 'normal' &&
+        e.hp <= 0 &&
+        e.deathPaid &&
+        !e.neutral &&
+        !e.summon &&
+        !e.captain &&
+        !e.roomCaptain &&
+        !e.family &&
+        !e.owner &&
+        !(e.respawn > 0) &&
+        !e.supportHeal && !e.areaHeal;
+      if (!z.enemies.some(disposable)) return 0;
+      const commander = z.enemies.some(
+        (e) =>
+          (e.type === 'boss' && e.family === 'ridge') ||
+          ['supply-highlands', 'frontier-overseer'].includes(e.captainProfile),
+      );
+      const referenced = this.referencedEnemyIds(z);
       const count = z.enemies.length;
       z.enemies = z.enemies.filter(
         (e) =>
@@ -9398,64 +10191,210 @@
       );
       return count - z.enemies.length;
     }
+    reinforcementSites(z, boss, guards, fallback = false) {
+      const cfg = R.dungeonReinforcement,
+        focus = (boss?.aggro && boss) || guards.find(e => e.aggro) || boss || this.hero,
+        size = this.zoneSize(z.id),
+        x = fallback ? 0 : this.random(), y = fallback ? 0 : this.random(),
+        grid = cfg.fallbackGrid,
+        count = fallback ? grid * grid : cfg.placementSamples,
+        sites = [];
+      // A random offset and two irrational strides spread a small batch across
+      // the room. Roster positions select profiles, never the search area.
+      // On a complete miss, check cell centers against the current layout.
+      for (let n = 0; n < count; n++) {
+        const p = fallback
+          ? { x: size * (n % grid + 0.5) / grid, y: size * (Math.floor(n / grid) + 0.5) / grid }
+          : { x: size * ((x + n * 0.754877666) % 1), y: size * ((y + n * 0.569840296) % 1) };
+        if (dist(p, this.hero) < cfg.spawnDistance ||
+            (boss && dist(p, boss) < cfg.leaderDistance) ||
+            this.blocked(p.x, p.y, z.id, R.actorContactRadii.normal)) continue;
+        sites.push({ p, distance: dist(p, focus) });
+      }
+      sites.sort((a, b) => a.distance - b.distance);
+      return { sites, focus };
+    }
+    // Dispatches are transient like summoned help. Only post readiness and
+    // the existing captain victory survive an exit, save or recovery.
+    updateIronrootDispatch(z) {
+      if (z.id !== 'highlands') return;
+      const cfg=R.ironrootDispatch, now=this.s.time;
+      if (now < (this._dispatchCheck || 0)) return;
+      this._dispatchCheck=now+.5;
+      const squads=new Set();
+      const closed=this.peace || this.cragDefeated();
+      if(z.enemies.some(e=>e.dispatchOrder)){
+        z.enemies=z.enemies.filter(e=>{
+          if(!e.dispatchOrder)return true;
+          if(closed || e.hp<=0 || e.returning || e.neutral || !e.aggro)return false;
+          squads.add(e.pack);
+          return true;
+        });
+      }
+      const combat=e=>e.hp>0 && e.hpTarget!==0 && !e.summon && !e.neutral &&
+        !e.returning && e.aggro && !this.inTownProtection(e);
+      if(closed || this.hero.hp<=0 || this.inTownProtection() ||
+          squads.size>=cfg.maxSquads || !z.enemies.some(combat)){
+        this._dispatchCall=null;
+        return;
+      }
+      if(this._dispatchCall){
+        const {source,post,release}=this._dispatchCall;
+        if(!z.enemies.includes(source) || !combat(source) || dist(source,post)>cfg.radius){
+          this._dispatchCall=null;
+          return;
+        }
+        if(now<release)return;
+        this._dispatchCall=null;
+        if(this.sendIronrootSquad(z,post,source))
+          z.packTimers['dispatch:'+post.id]=now+cfg.cooldown;
+        return;
+      }
+      const posts=this.ironrootPosts();
+      let nearest=cfg.radius;
+      for(const source of z.enemies){
+        if(!combat(source))continue;
+        for(const post of posts){
+          const d=dist(source,post);
+          if(d>nearest || (z.packTimers['dispatch:'+post.id]||0)>now)continue;
+          nearest=d;
+          this._dispatchCall={source,post,release:now+cfg.delay};
+        }
+      }
+    }
+    sendIronrootSquad(z,post,source) {
+      const targets=[this.hero,...this.activeLivingParty()];
+      const points=[],bearing=Math.atan2(source.y-post.y,source.x-post.x);
+      for(const radius of [105,165,215]){
+        for(let i=0;i<12 && points.length<3;i++){
+          const a=bearing+Math.ceil(i/2)*(i%2?-1:1)*Math.PI/6;
+          const p={x:post.x+radius*Math.cos(a),y:post.y+radius*Math.sin(a)};
+          if(this.blocked(p.x,p.y,z.id,25) || this.inTownProtection(p) ||
+            targets.some(u=>dist(p,u)<210) || points.some(q=>dist(p,q)<60) ||
+            z.enemies.some(e=>e.hp>0 && dist(e,p)<55))continue;
+          points.push(p);
+        }
+        if(points.length===3)break;
+      }
+      if(points.length!==3)return false;
+      const pack='ironroot-response-'+this.s.nextId;
+      for(const [i,p] of points.entries()){
+        const spec=this.dungeonGuardBlueprint('mine',i===2?1:0);
+        const rider=this.makeEnemy({species:spec.sp[0],icon:spec.sp[2],name:spec.name,
+          level:7,hp:275,damage:23,gold:0,xp:0},p);
+        Object.assign(rider,{pack,forcedRole:spec.role,mountedCrownRider:true,
+          crownTroop:true,crownAncestry:'wolf'});
+        this.configureEnemy(rider,i);
+        rider.summon=true;
+        rider.dispatchOrder={x:source.x,y:source.y,expires:this.s.time+16,joined:false};
+        z.enemies.push(rider);
+        this.engage(rider,true,false);
+      }
+      return true;
+    }
+    rideToFight(e,dt) {
+      const call=e.dispatchOrder;
+      if(!call || call.joined || e.returning)return false;
+      const contact=this.combatTargets(true).some(u=>u.hp>0 && !this.inTownProtection(u) &&
+        dist(u,e)<this.enemyAcquisitionRange(e) && this.enemyRangedLine(e,u));
+      if(contact){
+        call.joined=true;
+        e.home={x:e.x,y:e.y};
+        delete e.path;
+        return false;
+      }
+      if(this.s.time>=call.expires || dist(e,call)<35){
+        e.returning=true;
+        return true;
+      }
+      this.follow(e,call,158*this.mountedMovementFactor(e),dt,24);
+      return true;
+    }
     updateGuardianReinforcements(dt) {
-      if (this.peace || !dungeonIds.includes(this.s.zone)) return;
+      if (this.peace || !this.isDungeon()) return;
       const z = this.zone();
+      if (z.sideCleared) return;
       this.retireSpentReinforcements(z);
-      const boss = z.enemies.find((e) => e.type === 'boss' && e.hp > 0 && !e.neutral),
+      const main = dungeonIds.includes(z.id),
+        side = this.sideDungeon(),
+        boss = z.enemies.find(e => (e.type === 'boss' || e.roomCaptain) && e.hp > 0 && !e.neutral),
         cfg = R.dungeonReinforcement;
-      if (!boss) {
+      if (!boss && !side) {
         z.guardianReinforcementTimer = 0;
         return;
       }
-      const region = this.definition(),
-        original = this.dungeonGuardCount(z.id),
+      // The authored roster supplies both the posts and the already scaled profiles.
+      const native = main ? null : z.enemies.filter(e =>
+          (side ? e.sideDungeon : e.roomGuard) && !e.roomCaptain && !e.summon &&
+          !e.reinforcement && e.form === 'normal' && !e.neutral),
+        remaining = z.id==='mine' && this.cragDefeated()
+          ? R.dungeonGuardFormations.mine.flatMap((p,i)=>p.mountedCrownRider?[]:[i]) : null,
+        original = remaining?.length ?? (main ? this.dungeonGuardCount(z.id) : native.length),
         target = Math.ceil(original * cfg.targetFraction),
-        formation = R.dungeonGuardFormations?.[z.id] || null,
-        postCount = formation?.length || R.guardPosts.length,
-        aliveGuards = () => z.enemies.filter((e) => e.guard && e.hp > 0 && !e.neutral);
-      let alive = aliveGuards().length;
+        postCount = native?.length ?? R.dungeonGuardFormations?.[z.id]?.length ?? R.guardPosts.length,
+        aliveGuards = z.enemies.filter(e => e !== boss && e.hp > 0 && !e.neutral &&
+          (e.guard || (side && (e.sideDungeon || e.form === 'ringleader'))));
+      const alive = aliveGuards.length;
       if (alive >= target) {
         z.guardianReinforcementTimer = 0;
         return;
       }
-      if (z.enemies.filter((e) => e.hp > 0 && !e.neutral && e.aggro).length >= cfg.engagedLimit)
-        return;
       z.guardianReinforcementTimer = (z.guardianReinforcementTimer || 0) + dt;
-      if (z.guardianReinforcementTimer < cfg.delay) return;
-      const min = boss.aggro ? cfg.bossMinGroup : cfg.minGroup,
-        max = boss.aggro ? cfg.bossMaxGroup : cfg.maxGroup,
+      if (z.guardianReinforcementTimer + 1e-9 < cfg.delay) return;
+      const min = boss?.aggro ? cfg.bossMinGroup : cfg.minGroup,
+        max = boss?.aggro ? cfg.bossMaxGroup : cfg.maxGroup,
         wanted = Math.min(
           target - alive,
           original - alive,
           min + Math.floor(this.random() * (max - min + 1)),
         ),
         points = [],
-        targets = this.combatTargets(),
-        start = (z.guardianReinforcementWave || 0) * 4;
-      for (let j = 0; j < wanted; j++) {
-        let chosen = null;
-        for (let n = 0; n < postCount; n++) {
-          const index = (start + j + n) % postCount,
-            g = this.dungeonGuardBlueprint(z.id, index),
-            p = this.safe(g.x, g.y, z.id);
-          if (
-            targets.some((u) => dist(p, u) < cfg.spawnDistance) ||
-            dist(p, boss) < 180 ||
-            aliveGuards().some((e) => dist(p, e) < 90) ||
-            points.some((q) => dist(p, q.p) < 100)
-          )
-            continue;
-          chosen = { p, index, g };
-          break;
+        start = (z.guardianReinforcementWave || 0) * 4,
+        profiles = Array.from({ length: wanted }, (_, j) => {
+          const index = remaining ? remaining[(start+j)%remaining.length] : (start + j) % postCount,
+            g = native ? native[index] : this.dungeonGuardBlueprint(z.id, index),
+            radius = this.actorRadius(native ? g : {
+              species: g.sp[0], mountedCrownRider: g.mountedCrownRider,
+            });
+          return { index, g, radius };
+        });
+      // Prefer a clear approach to the fight. A clear segment to a reachable
+      // native home also proves connectivity without a full path search.
+      const homes = z.enemies.filter(e => !e.reinforcement && !e.summon &&
+        e.form === 'normal' && (e.guard || e.sideDungeon || e.roomGuard) && e.home);
+      for (const fallback of [false, true]) {
+        const { sites, focus } = this.reinforcementSites(z, boss, aliveGuards, fallback);
+        for (const direct of [true, false]) {
+          for (const site of sites) {
+            if (points.length >= wanted) break;
+            if (site.used) continue;
+            const { index, g, radius } = profiles[points.length], p = site.p;
+            if (this.blocked(p.x, p.y, z.id, radius)) continue;
+            // Only try the nearest post on fallback, even in a packed room.
+            const anchor = direct ? focus : homes.reduce((best, e) =>
+              !best || dist(e.home, p) < dist(best, p) ? e.home : best, null);
+            if (!anchor || !this.clearSegment(anchor, p, radius)) continue;
+            site.used = true;
+            points.push({ p, index, g });
+          }
         }
-        if (!chosen) break;
-        points.push(chosen);
+        if (points.length) break;
       }
-      if (!points.length) return;
+      if (!points.length) {
+        // Reuse the saved wave clock. A full defense or encounter reset still cancels the retry.
+        z.guardianReinforcementTimer = cfg.delay - cfg.blockedRetry;
+        return;
+      }
       const i = this.regionIndex(),
-        awakened = boss.form === 'true' && this.s.phase === 'awakening' && this.s.awakeningLevel;
+        awakened = boss?.form === 'true' && this.s.phase === 'awakening' && this.s.awakeningLevel;
       for (const { p, index, g } of points) {
+        if (native) {
+          const e = this.freshDungeonDefender(native[index], p, true);
+          e.reinforcement = true;
+          e.pack = z.id + '-reinforcement-' + (z.guardianReinforcementWave || 0);
+          z.enemies.push(e);
+          continue;
+        }
         const pack = Math.floor(index / 2),
           sp = g.sp,
           level = awakened ? this.s.awakeningLevel : Math.max(1, i * 3 + (pack % 2) + 1),
@@ -9480,60 +10419,80 @@
           );
         e.guard = true;
         e.reinforcement = true;
+        if(z.id==='mine' && g.mountedCrownRider)
+          Object.assign(e,{mountedCrownRider:true,crownTroop:true,crownAncestry:'wolf'});
         e.pack = z.id + '-reinforcement-' + (z.guardianReinforcementWave || 0);
         if (g.role) e.forcedRole = g.role;
         if (awakened) e.awakenedGuard = true;
         this.configureEnemy(e, index);
         z.enemies.push(e);
       }
-      this.guardianPopulation(z);
+      if (main) this.guardianPopulation(z);
       z.guardianReinforcementWave = (z.guardianReinforcementWave || 0) + 1;
       z.guardianReinforcementTimer = 0;
       this.say('Dungeon guardians reinforce their posts.');
     }
+    ordinaryRespawnPoint(e, z) {
+      // The authored home never moves. Sample a disc, with bounded work even
+      // when the hero, terrain or other residents obstruct the entire post.
+      const home = e.home, radius = this.actorRadius(e);
+      const spread = 150, clearance = 350;
+      if (dist(home, this.hero) < clearance - spread) return null;
+      const angle = this.random() * Math.PI * 2;
+      const offset = this.random();
+      for (let i = 0; i < 12; i++) {
+        const direction = angle + i * 2.399963229728653, // golden angle
+          distance = spread * Math.sqrt((offset + i * 5 / 12) % 1),
+          p = { x: home.x + distance * Math.cos(direction),
+            y: home.y + distance * Math.sin(direction) };
+        if (dist(p, this.hero) < clearance || this.blocked(p.x, p.y, z.id, radius)) continue;
+        if (z.enemies.some(u => u !== e && u.hp > 0 && dist(p, u) < radius + this.actorRadius(u)))
+          continue;
+        if (this.clearSegment(home, p, radius)) return p;
+      }
+      return null;
+    }
     updatePacks(dt) {
-      if (this.peace) return;
-      const z = this.zone();
-      for (const pack of new Set(z.enemies.filter((e) => e.pack && !e.guard).map((e) => e.pack))) {
-        const members = z.enemies.filter((e) => e.pack === pack);
-        if (
-          members.some((e) => e.hp > 0 && !e.surrendered) ||
-          members.some((e) =>
-            [this.hero, ...this.activeLivingParty()].some((u) =>
-              dist(e.home, u) < 350 || (e.surrendered && dist(e, u) < 750)),
-          )
-        ) {
-          delete z.packTimers[pack];
+      if (this.peace || this.isDungeon() || this.s.mode === 'arena') return;
+      const z = this.zone(), timers = z.packTimers;
+      for (const e of z.enemies) {
+        if (!e.pack || e.type !== 'mob' || e.form !== 'normal' || e.guard || e.captain ||
+            e.roomCaptain || e.fieldCaptain || e.summon || e.developerSummon || e.nightOnly ||
+            e.reinforcement || e.arenaFixture) continue;
+        // Split legacy pack progress once, without sharing any future clocks.
+        if (timers[e.pack] != null) {
+          for (const u of z.enemies)
+            if (u.pack === e.pack && (u.hp <= 0 || u.surrendered))
+              timers[u.id] ??= Math.min(60, timers[e.pack]);
+          delete timers[e.pack];
+        }
+        if (e.hp > 0 && !e.surrendered) {
+          if (timers[e.id] != null) delete timers[e.id];
           continue;
         }
-        z.packTimers[pack] = (z.packTimers[pack] || 0) + dt;
-        if (z.packTimers[pack] >= 60 && !members.some(e => e.hpTarget != null)) {
-          for (const e of members) {
-            // The ordinary offscreen pack renewal represents a new encounter;
-            // the old surrender is never revoked while the party is nearby.
-            if (e.surrendered) {
-              delete e.surrendered;
-              e.neutral = false;
-            }
-            Object.assign(e, e.home);
-            e.hp = e.baseHp;
-            e.maxHp = e.baseHp;
-            e.deathPaid = false;
-            e.heroParticipated = false;
-            e.aggro = false;
-            if (e.captain || e.roomCaptain) {
-              e.captainPhase = false;
-              e.captainPhaseMove = 1;
-              e.captainAttackRate = 1;
-              e.captainGuard = 0;
-              e.captainReflect = 0;
-              e.captainPursuit = 0;
-              e.captainOvertimeCd = 0;
-              e.specialCd = 1.25;
-            }
-          }
-          delete z.packTimers[pack];
+        const elapsed = (timers[e.id] || 0) + dt;
+        if (elapsed < 60 - 1e-9) {
+          timers[e.id] = elapsed;
+          continue;
         }
+        // Retry blocked ordinary returns after 0.25 simulation seconds.
+        timers[e.id] = 60 - 0.25;
+        // Only this actor's unresolved HP roll can delay its own return.
+        if (e.hpTarget != null) continue;
+        // Keep the white flag visible until the party has left the surrendered
+        // actor. Ordinary placement itself only measures the hero.
+        if (e.surrendered && (dist(e, this.hero) < 750 ||
+            this.activeLivingParty().some(u => dist(e, u) < 750))) continue;
+        const point = this.ordinaryRespawnPoint(e, z);
+        if (!point) continue;
+        delete timers[e.id];
+        delete e.surrendered;
+        e.neutral = false;
+        e.deathPaid = false;
+        e.path = [];
+        e.routeAge = 0;
+        Object.assign(e, point);
+        this.finishDisengage(e);
       }
     }
     traps() {
@@ -9575,7 +10534,7 @@
       return posts.map(({ x, y, kind, index, miniId }) => {
         const p = this.safe(x, y),
           cycleLength = tune?.cycle || 8,
-          warningTime = tune?.warning || 1.5,
+          warningTime = Math.min(R.warningLimit, tune?.warning ?? 1.5),
           activeTime = tune?.active || 0.6,
           offset = tune?.offset || 1.35,
           elapsed = z.clock + index * offset,

@@ -1,17 +1,32 @@
 # Regional art review for PR 968
 
+## Overworld entrances
+
+[Issue #1091](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1091) and [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) cover 14 overworld entrances. Greenwood sets the scale. Sunken Archive, Mirejaw’s Treasury, Ridge Tyrant’s Treasury, Abyss Bastion, Citadel of Ashes and Cindermaw’s Treasury have new silhouettes. The other eight keep their profiles with local detail or label adjustments. The Bastion switchback suggests the climb to the flight academy.
+
+The Citadel gate is on the northern military road at (1930,590). The three existing guard pairs cover the western flank, road and gate. Ridge Tyrant’s Treasury moves clear of its neighbor to (2210,290). The town and interiors are unchanged. Keep the original generation anchors for historical scenery. Use the live dungeon NPC for navigation and returns. A blocked legacy plot can retain its old door.
+
+Run `node tests/entrance-relocation.test.cjs` for both modes. Append the absolute path to a dev.408 checkout for raw and packed legacy save checks. The quest checks cover the Treasury caches, Tovan and the final fortress gate.
+
+## Four Dark Crown corrections · 26 December 2026 · dev.360 candidate
+
+The owner approved opening the residential plots in Crownwatch and Ash Refuge. Remove the entire southern Ash beast roost wall and the separate checkpoint with both towers and its dedicated road spur. Preserve the actual fortress-gate quest landmark, the road to it, access after both rescues and Cindermaw’s separate compound. Keep the Ravine overlook and Orc road fort exactly as in dev.357. This replaces the earlier six-site proposal.
+
+The open sites retain their existing combat areas and 200-unit margin. No removed props provide projectile cover. Expand earlier v5 scenery against the original Crown layout before applying revision 3. Check with `node tests/regional-wall-revision.test.cjs` alongside the regional, fortification and save-update tests.
+
+### Outdoor furnishings · v0.9.2 scope
+
+#8 used the existing map for staged encounters. It did not add beds. #25 added outdoor domestic props including a bunk to the Dark Lord’s field cluster. When Cindermaw became the field boss, [7bb8799e](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/7bb8799e) carried the cluster into the final court. #80 and #85 gave fortress logistics its own bunk and table. #968 moved them to the roadside while leaving the logistics bay behind. The Citadel already has a barracks bay and Cindermaw’s Treasury has an ash den. Remove freestanding decorative bed frames in the Ashen Frontier and Dark Crown only. Existing v5 references expand against their original layout before revision 4 removes the bunks. Remove the isolated table by the Crown water tower and the duplicate map table at the Frontier inspection yard. Keep the map beside the tent, the final court command table, bedrolls, nests, tents and indoor furnishings. Revisit other domestic props, additional interiors and any expansion or consolidation of outdoor sites during individual regional passes. No combat rebalance is included.
+
 ## Part A · individual release · 23 December 2026
 
-The approved game changes stop at [aaabcbef](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/aaabcbef9bcf4c1d2e7ee00a4824a08388a7740c). Prepare #968 on #977. The review handoff for [Part B, issue #980](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/980) starts with Reed Beasts. Part B is separate from the broader deferred redesign in #973.
+Part A shipped in dev.334. [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md) followed in dev.335. The earlier preparation sequence is complete.
 
 The owner rejected the Mirejaw and Mireling character preview. Leave the existing boss, Mirelings, spitters, guards, Direjaw, equipment and cage position intact. The accepted Watchhouse and Treasury interiors and all 11 regional supply crates with bags stay in Part A. Earlier instructions excluding the targeted Treasury work are superseded. No new placement, dialogue, combat or art changes are authorized by this checkpoint.
 
-### Release order
+### Historical integration evidence
 
-- The original #978 at 6a941a7f descended from 21b4e6f7 on #968. Take Part A once, then only the Greenwood changes since that common ancestor. Preserve Gardener Hamlet, both cellar destinations, garden and workshop access, courtyard clearance for the Treasury and the separate Mira rescue rules in #977. Preserve discovery, cooldowns, existing occupants and saved exits.
-- A local three-way comparison found one overlapping edit at the start of `draw` in `src/prototype/visuals.js`. Keep the Greenwood garden asset return, the numbered supply bundle return excluding currency recovery, and the Watchhouse exit return before the existing port artwork. Discarding either side drops approved work.
-- #975 was canceled. Preserve the current main release history and rebuild metadata for each individual release.
-- The six applicable workflows passed at aaabcbef. This covers Part A alone. After reconciliation check the changed routes, courtyard and rescue objectives, old saves, book access and regional pickups on the integrated branches. Gameplay CI is manual. Device and uninterrupted campaign acceptance are separate.
+[Original branch comparison](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a8cb632060c2b21198a18667300d2fb823862b3a/docs/REGIONAL_ART_968.md#release-order) · #975 was canceled.
 
 ## Approved regional scope
 
@@ -20,7 +35,7 @@ The owner approved these revisions for PR #968. They supersede earlier preview r
 - Greenwood keeps the timber gate aligned with the stockade and the outdoor beds beside Thornfang’s homestead. Keep the puppy beds and adult bedding in the same local materials.
 - Flooded Marches keeps full-height walls, a lit lighthouse and a separate small textile store with space between them. Lantern Wraiths trade fine fabrics privately. No outdoor library, bench or waterside cargo box. Keep the shore open for combat. Three crocodiles defend the northern clearing. Four Wraiths still guard night departures. The narrower dock connects to the boardwalk with 20 extra units of interaction reach on the Marches side.
 - Ironroot keeps the ferry clerk and desk clear of neighboring structures, coherent tiled roofs, the coastal beacon, relocated mine, secured tribute and an expanded mint. Preserve the distinction between a forge and a domestic hearth.
-- Frontier and Dark Crown retain regional walls, larger camps, fitted tents, taller towers and aligned gates. Keep the protected oasis clear of the orrery. Use the crowned profile on Dark Lord heraldry.
+- Frontier and Dark Crown retain regional walls, larger camps, fitted tents, taller towers and aligned gates. Keep the protected oasis clear of the orrery. Use the crowned profile on existing Dark Lord shields and banners. Keep ordinary wall sections and repeating towers plain. Preserve the two small pennants and central shield at Mirejaw’s gate without a third flag. This corrects the extra heraldry introduced in #968.
 - Part A had 21 outdoor defenses. With #978 the Treasury courtyard adds a third Greenwood perimeter for 22 total. All use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. The initial Dark Crown layout reached 540. Replanting against the finished roads produced 534 in the final reference run.
 
 ### Verification

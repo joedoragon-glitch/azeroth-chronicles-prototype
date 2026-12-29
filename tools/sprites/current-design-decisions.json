@@ -276,8 +276,9 @@
       "selectedRepresentation": "procedural"
     },
     "prop:dead-tree:frontier": {
-      "traits": "Current procedural fallback includes signs of recovery/new shoots. Registered raster remains selected; any future replacement must reconcile regrowth with the current procedural design, without claiming an unselected gallery switch.",
+      "traits": "Frontier selects procedural burned trees with varying recovery stages. Retain the historic raster for provenance.",
       "decisionDocuments": [
+        "docs/ASHEN_FRONTIER_OCCUPATION_LAYOUT.md",
         "docs/FRONTIER_REACH_REGROUP_20261020.md",
         "docs/FRONTIER_TOWN_RIVER_20261020.md"
       ],
@@ -285,7 +286,7 @@
         "tools/sprites/design-handoffs/approved-art-decoration-dead-tree.json",
         "tools/sprites/design-handoffs/frontier-burned-tree-shoots-20261020.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural"
     },
     "boss:citadel": {
       "traits": "Marshal Veyra: selected ivory/gold parade armor, blonde crop, blue almond eyes and shaped lips; compact armored spear arm/inward spear; continuous violet skirt with short ivory plates over it. Preserve normal/TRUE identity and existing TRUE crown/halo/glints; rejected extended arm and leg-like skirt divisions must not return.",

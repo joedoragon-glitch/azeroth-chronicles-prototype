@@ -61,6 +61,13 @@
         if (this.zoneId !== 'vale' || this.peace || !e || e.neutral || e.hp <= 0) return false;
         const thorn = this.openingThornOwner(e);
         if (thorn) return !this.s.thornHeroInitiated && (thorn === e || !e.introHeroProvoked);
+        // The first bell must be able to engage a real field enemy. Derive
+        // this from the Captain's briefing so Continue works without a fake
+        // kill. Thornfang and his opening encounter keep the rule above.
+        if (!this.s.valeFieldAwakened && this.hero.class === 'rogue' &&
+            this.s.discovered['npe:v1:guidedSequence'] &&
+            this.s.quests['quest-barracks']?.captainBriefed && !this.tutorialSkipped())
+          return false;
         return !this.s.valeFieldAwakened && !e.introHeroProvoked;
       }
       admitOpeningHeroAttack(e) {

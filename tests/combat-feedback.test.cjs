@@ -5,8 +5,14 @@ const arena=()=>{const c=new C('normal','paladin',()=>.9);c.enter('crypt');c.zon
 const c=arena(),e=c.makeEnemy({species:'goblin',name:'Target',level:1,hp:1000,damage:8,gold:1,xp:1},{x:540,y:500});c.zone().enemies.push(e);
 c.effects=[];c.engage(e,true);c.enemyStartBasic(e,c.hero,false);
 const enemyMelee=c.effects.find(e=>e.type==='melee');assert(enemyMelee);assert.equal(enemyMelee.actor,'enemy');assert.equal(enemyMelee.species,'goblin');
-c.effects=[];e.cd=10;c.s.party=[c.unit('soldier',530,500)];c.updateParty(.1);
+c.effects=[];e.cd=10;c.s.party=[c.unit('soldier',530,500)];
+// Exercise a landed basic swing, not a blockable Power Strike.
+c.s.party[0].skill1Cd=c.s.party[0].skill2Cd=10;
+c.updateParty(.1);
 const soldierMelee=c.effects.find(e=>e.type==='melee');assert(soldierMelee);assert.equal(soldierMelee.actor,'companion');assert.equal(soldierMelee.role,'soldier');assert.equal(soldierMelee.weapon,'sword');
+const basicFx = require("../src/prototype/combat-visuals").queue(c.effects, c);
+assert.equal(basicFx.filter(f => f.type === "impact" && f.soldierSword).length, 1);
+assert.equal(basicFx.filter(f => f.type === "swing").length, 1);
 c.effects=[];c.hero.immune=10;c.hitParty(c.hero,10);assert(!c.effects.some(e=>e.type==='melee'));
 console.log('PASS landed companion and enemy melee attacks retain actor/weapon identity');
 

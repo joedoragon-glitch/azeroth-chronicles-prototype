@@ -149,89 +149,6 @@
     "Veyra me puso a ayudar a preparar a los reclutas para sus ejercicios. Ha convertido a goblins, ogros y humanos en un verdadero ejército permanente. Detecta una formación torcida tan rápido como un mal corte de pelo; se nota que no ha olvidado su antiguo oficio de cosmetóloga. Respeto su talento. Lo habría admirado más desde casa."
   ]
 };
-  // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
-  const questLore = {
-  "Roads Under Threat": [
-    "The tracks between Millhaven and the farms are no longer entirely safe.",
-    "Los caminos entre Millhaven y las granjas ya no son del todo seguros."
-  ],
-  "Stolen Stores": [
-    "Scornfang's crews are carefully moving and preserving parts of the old Forest Crypt for the winter retreat. Millhaven's carters also want their seized supplies back.",
-    "Las cuadrillas de Scornfang trasladan y conservan con cuidado partes de la vieja Cripta del Bosque para la residencia invernal. Los carreteros de Millhaven también quieren recuperar las provisiones que les han quitado."
-  ],
-  "Keeping Trade Open": [
-    "The mill crossing links orchard wagons to Millhaven's working road.",
-    "El puente del molino conecta los carros del huerto con el camino comercial de Millhaven."
-  ],
-  "Who Owns the Woods?": [
-    "Farms, woodland creatures and the Crown's unfinished estate all share Greenwood's paths.",
-    "Granjas, criaturas del bosque y la residencia inacabada de la Corona comparten los caminos de Greenwood."
-  ],
-  "Unsafe Crossings": [
-    "Raised roads keep the fishing settlements connected, but the wetlands around them are dangerous.",
-    "Los caminos elevados comunican los pueblos pesqueros, pero las marismas que los rodean son peligrosas."
-  ],
-  "Hidden Provisions": [
-    "Direjaw controls the guards at Mirejaw's supply landing. Fisher crews want the provisions held beyond it.",
-    "Direjaw manda sobre los guardias del embarcadero de Mirejaw. Los pescadores quieren recuperar las provisiones retenidas allí."
-  ],
-  "Shadows After Sundown": [
-    "At Lantern Shore, some lights belong to neither boats nor villages.",
-    "En Lantern Shore, algunas luces no pertenecen a barcos ni a aldeas."
-  ],
-  "Beyond the Main Road": [
-    "Reedport, Fisher Camp and Mirejaw's marsh territory do not all answer to the same authority.",
-    "Reedport, Fisher Camp y el territorio de Mirejaw no responden todos a la misma autoridad."
-  ],
-  "Ore Workers at Risk": [
-    "Ironroot's working mines depend on dangerous roads through wolf country.",
-    "Las minas activas de Ironroot dependen de caminos peligrosos que atraviesan territorio de lobos."
-  ],
-  "The Master's Reserve": [
-    "Crag Tyrant keeps the Master of Coin's private Treasury, with paid riders guarding its stores.",
-    "Crag Tyrant custodia el Tesoro privado del Maestro de la Moneda, protegido por jinetes a sueldo."
-  ],
-  "Whose Mountain?": [
-    "The Crown claims Ironroot's silver and copper, but people still live and work on those slopes.",
-    "La Corona reclama la plata y el cobre de Ironroot, pero hay familias que viven y trabajan en esas laderas."
-  ],
-  "Follow the Crowns": [
-    "Silver and copper travel from separate ore workings to Stonecross, where the Dark Lord's portrait is struck on crowns.",
-    "La plata y el cobre llegan de minas distintas a Stonecross, donde se acuñan coronas con el retrato del Dark Lord."
-  ],
-  "An Army Needs Supplies": [
-    "Cinder Warlord inspects the Frontier's convoys and work crews for the military governor; the rebuilt roads have a price.",
-    "Cinder Warlord inspecciona los convoyes y cuadrillas de la Frontera en nombre del gobernador militar; reconstruir los caminos tiene un precio."
-  ],
-  "Roads Still Contested": [
-    "The army keeps the Frontier's repaired crossings open, but fighting has not ended.",
-    "El ejército mantiene abiertos los pasos reparados de la Frontera, pero la lucha no ha terminado."
-  ],
-  "Rebuilding Under Guard": [
-    "New gardens and pale saplings grow beside burned homes. Reconstruction continues under military orders.",
-    "Nuevos huertos y árboles jóvenes crecen junto a casas quemadas. La reconstrucción continúa bajo órdenes militares."
-  ],
-  "A Different Kind of Flight": [
-    "Emberwatch's civilian dragon passage is not Veyrith's unfinished military air project.",
-    "El transporte civil en dragón de Emberwatch no es el proyecto militar aéreo, aún inacabado, de Veyrith."
-  ],
-  "Hostile Ground": [
-    "The Crown's roads connect homes and workshops despite lava channels and Ash-beast territory.",
-    "Los caminos de la Corona conectan casas y talleres pese a los ríos de lava y los territorios de las bestias de ceniza."
-  ],
-  "Dreadmaw's Duty": [
-    "Dreadmaw handles food production and distribution across the provinces, and shares Treasury authority with Cindermaw.",
-    "Dreadmaw organiza la producción y distribución de alimentos entre las provincias y comparte la autoridad del Tesoro con Cindermaw."
-  ],
-  "The Machinery of Rule": [
-    "Crownwatch's public heat, roads and workshops function beside guarded gates, taxes and compulsory work.",
-    "La calefacción pública, los caminos y los talleres de Crownwatch funcionan junto a puertas vigiladas, impuestos y trabajos obligatorios."
-  ],
-  "Ready for the Dark Lord": [
-    "The final fortress lies beyond the Crown's military and ministerial strongholds.",
-    "La fortaleza final se alza tras los bastiones militares y ministeriales de la Corona."
-  ]
-};
   const travelBriefings = {
     march: [
       'The wagon stops at Reedport. Fishing keeps the Marches fed, and raised roads carry people and goods between the villages. Stick to those roads around the lake and give Mirejaw’s marsh island a wide berth.',
@@ -256,6 +173,8 @@
     translate = text => text,
     isPhone = () => false,
     onSpecialistIntroduction = () => {},
+    onQuestAccepted = () => {},
+    onRefugeRest = () => {},
     Campaign,
     D,
     action,
@@ -282,14 +201,18 @@
         current = owner.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
       if (!current || zone !== 'vale' || owner.interactionDistance(current) > 115)
         return closeMenu();
-      const reason = owner.refugeThreat()
+      const showHelp = current.id !== 'minor' ||
+        (!owner.tutorialSkipped() && !owner.s.discovered['vale:refuge-help:minor']);
+      const reason = owner.recoveryThreat()
         ? 'End nearby combat first.'
         : owner.s.restCooldown > 0 && !owner.peace
           ? 'Rest ready in ' + Math.ceil(owner.s.restCooldown) + 's.'
           : '';
       openMenu(
         current.name,
-        'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
+        !showHelp ? '' : getLanguage() === 'es'
+          ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nPuedes recuperar a los caídos con el capitán o en el cuartel.'
+          : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
         [
           action(
             'Rest now',
@@ -299,13 +222,15 @@
               const target = game.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
               if (target && game.interact(target)) {
                 game.acknowledgeRefuge(target);
+                onRefugeRest();
                 closeMenu();
               } else refugeIntro(site);
             },
             reason || 'Heal and set your recovery point.',
             !!reason,
           ),
-          action(
+          ...(current.id === 'minor' ? reading('minor', () => refugeIntro(current)) : []),
+          ...(showHelp ? [action(
             'Got it',
             () => {
               const game = getGame();
@@ -313,7 +238,7 @@
               closeMenu();
             },
             'Close without resting.',
-          ),
+          )] : []),
         ],
       );
     }
@@ -332,8 +257,49 @@
       onSpecialistIntroduction();
       return entry[getLanguage() === 'es' ? 1 : 0];
     }
+    const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
+    function reading(key, back) {
+      const game = getGame(), notes = Campaign.rules.regionalNotes[game.zoneId];
+      if (notes?.[key]) {
+        const noteAction = note => {
+          const title = localPair(note.title || Campaign.rules.questCards[note.quest].title);
+          return action(localPair(['Read', 'Leer']) + ' · ' + title,
+            () => openMenu(title, localPair(note.body), [], back));
+        };
+        const actions = [noteAction(notes[key])];
+        if (key === 'supply-entrance' && notes.accounts && game.s.rescued.cindermaw)
+          actions.push(noteAction(notes.accounts));
+        return actions;
+      }
+      if (game.zoneId === 'march') {
+        const note = Campaign.rules.marchReadings[key];
+        return note ? [action(localPair(note.title), () => openMenu(localPair(note.title), localPair(note.body), [], back))] : [];
+      }
+      const entry = Campaign.rules.greenwoodReadings[key];
+      if (getGame().zoneId !== 'vale' || !entry) return [];
+      const title = key === 'minor'
+        ? localPair(['Gardener’s House', 'Casa del jardinero'])
+        : localPair(Campaign.rules.greenwoodCards[entry.quest].title);
+      const label = key === 'outbound' ? localPair(['Fine cloth', 'Tela fina']) :
+        key === 'board' ? localPair(['In the margin', 'Al margen']) :
+        localPair(['Read', 'Leer']) + ' · ' + title;
+      return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
+    }
+    function specialistReading(n, back) {
+      const pair = Campaign.rules.questFollowups[n.family];
+      if (!pair || !getGame().s.rescued[n.family]) return [];
+      const title = localPair({
+        crypt: ['The skeletons', 'Los esqueletos'],
+        archive: ['Preparation tonics', 'Tónicos de preparación'],
+        abyss: ['The launch platform', 'La plataforma de despegue'],
+      }[n.family]);
+      return [action(localPair(['Read', 'Leer']) + ' · ' + title,
+        () => openMenu(title, localPair(pair), [], back))];
+    }
     function questStory(q) {
-      return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
+      const card = Campaign.rules.questCards[q.id];
+      if (card) return localPair(card.story);
+      return '';
     }
     function dungeonEntranceMenu(ref, back = closeMenu) {
       const game = getGame(),
@@ -395,6 +361,8 @@
               !!reason,
             ),
           ]),
+          ...reading(entrance.id === 'entrance' ? 'crypt-exterior' : entrance.id,
+            () => dungeonEntranceMenu(entrance, back)),
         ],
         back,
       );
@@ -404,6 +372,15 @@
         i = game.regionIndex(),
         target = D.regions[i + n.direction];
       if (!target) return;
+      const es = getLanguage() === 'es';
+      if (n.id === 'mason-coach') {
+        return openMenu(n.name, es
+          ? 'El Lifebuilder te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
+          : 'The Lifebuilder will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
+          [action(es ? 'Viajar a Lantern Shore' : 'Ride to Lantern Shore',
+            () => sceneTransitionTo('march', target.name, () => getGame().travel(1, {masonCoach:true})))]);
+      }
+      const locked = n.direction === 1 && game.masonPassageLocked();
       const cost = game.travelFare(i, n.direction),
         work = game.passageWorkQuote(n.direction),
         departureReason = game.lanternFerryReason(n.direction),
@@ -422,7 +399,8 @@
           !!departureReason || game.hero.gold < cost,
         ),
       ];
-      if (work)
+      if (locked) actions.length = 0;
+      if (!locked && work)
         actions.push(
           action(
             'Work for passage · pay ' + work.payment + ' crowns',
@@ -436,12 +414,26 @@
             !!departureReason,
           ),
         );
+      // A local conversation stays optional and follows both travel choices.
+      if (game.zoneId === 'vale' && n.id === 'outbound') {
+        const es = getLanguage() === 'es';
+        const question = es ? '¿Y por qué paran tan lejos de Millhaven?' : 'Why stop so far from Millhaven?';
+        actions.push(action(question, () => openMenu(n.name, es
+          ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Lifebuilder nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.'
+          : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.',
+          [], () => transport(n))));
+      }
+      if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',
+        es ? 'Con esta carreta puedes salir de Greenwood. ¿Y después qué? Ni siquiera sabes dónde tiene el Señor Oscuro a los demás especialistas.\n\nQuizás el capitán de los esqueletos que anda por aquí lo sepa.'
+           : 'This wagon can get you out of Greenwood. Then what? You don’t even know where the Dark Lord is keeping the other specialists.\n\nMaybe that skeleton captain nearby knows.',
+        [...actions, ...reading(n.id, () => transport(n))]);
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;
       openMenu(
         n.name,
-        (briefing ? briefing + '\n\n' : '') +
+        (game.zoneId === 'vale' && n.id === 'outbound' ? approvedNarrative.C05[getLanguage() === 'es' ? 'es' : 'en'] + '\n' : '') +
+          (briefing ? briefing + '\n\n' : '') +
           (ferryPassage ? ferryPassage + '\n\n' : '') +
           (game.s.mode === 'developer'
             ? 'FREE — Developer Mode. Travel has no fare or return-ticket requirement.'
@@ -451,7 +443,7 @@
               (work
                 ? ' Both local specialists are rescued: the crew will accept help with their supplies for the fare shortfall.'
                 : '')),
-        actions,
+        [...actions, ...reading(n.id, () => transport(n))],
       );
     }
     function expeditionSupportActions(n, refresh) {
@@ -896,7 +888,11 @@
       openMenu(
         'Using skills',
         {
-          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
+          summary: getGame().s.mode === 'developer'
+            ? (getLanguage() === 'es'
+                ? 'Pulsa Ataque básico para cada golpe. Las habilidades normales están abajo y las cargadas arriba.'
+                : 'Press Basic attack for each strike. Normal skills are below and charged skills above.')
+            : isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
             'Click below for normal skills or above for charged skills. Hover for details. Click the description to open the Skill journal. You can also tap a skill key for normal or hold and release it for charged.',
           sections: [
             {
@@ -1008,6 +1004,110 @@
         back,
       );
     }
+    const maneuverNamesEs = {
+      "Desperate Feint": "Finta desesperada",
+      "Flanking Snap": "Dentellada de flanco",
+      "Blinding Dust": "Polvo cegador",
+      "Fading Grasp": "Presa espectral",
+      "Shadow Sidestep": "Paso lateral sombrío",
+      "Bog Tangle": "Enredo del pantano",
+      "Shield Reposition": "Recolocación del escudo",
+      "Cinder Feint": "Finta de ceniza",
+      "Covering Howl": "Aullido de cobertura",
+      "Bowguard Withdrawal": "Retirada del arquero",
+      "Spectral Backstep": "Paso atrás espectral",
+      "Shadow Screen": "Cortina de sombras",
+      "Shielded Backstep": "Retroceso con escudo",
+      "Break Turn": "Viraje evasivo",
+      "Guardian Covering Withdrawal": "Retirada cubierta del guardián",
+      "Covering Withdrawal": "Retirada cubierta",
+      "Gang Boss Smoke Trick": "Truco de humo del cabecilla",
+      "Graveveil Retreat": "Retirada bajo el velo sepulcral",
+      "Broodbank Coil": "Espiral de la ribera",
+      "Alpha Covering Howl": "Aullido de cobertura del alfa",
+      "Slingmaster Split Screen": "Cortina dividida del hondero",
+      "Spectral Withdrawal": "Retirada espectral",
+      "Dusktrail Screen": "Cortina del ocaso",
+      "Reedbank Mudscreen": "Cortina de barro del juncal",
+      "Crosswind": "Viento cruzado",
+      "Cinder Spitter Smokecloud": "Nube de humo del escupidor de ceniza",
+      "Repointing": "Rejuntado",
+      "Impoundment": "Incautación",
+      "Emergency Egress": "Salida de emergencia",
+      "Pullout Resistance": "Resistencia al arranque",
+      "Grout Curtain": "Cortina de inyección",
+      "Crag Tyrant’s Shoulder Feint": "Finta de hombro de Crag Tyrant",
+      "Crag Tyrant’s Paid Screen": "Cobertura a sueldo de Crag Tyrant",
+      "Dreadmaw’s Ash Snare": "Trampa de ceniza de Dreadmaw",
+      "Dreadmaw’s Idol Defiance": "Desafío del ídolo de Dreadmaw",
+      "Cinder Warlord’s Flank Order": "Orden de flanqueo de Cinder Warlord",
+      "Cinder Warlord’s Rearguard Order": "Orden de retaguardia de Cinder Warlord",
+      "Break Contact": "Romper el contacto",
+      "Crowd Dispersal": "Dispersión de la multitud",
+      "Pressure Grouting": "Inyección a presión",
+      "Matric Suction": "Succión matricial",
+      "Drowned Keeper’s Floodgate Turn": "Giro de compuerta del Guardián Ahogado",
+      "Ridge Tyrant’s Stone Feint": "Finta de piedra de Ridge Tyrant",
+      "Ridge Tyrant’s Payroll Screen": "Cobertura de nómina de Ridge Tyrant",
+      "Ashen Warlord’s Flank Command": "Orden de flanqueo del Señor de la Guerra de Ceniza",
+      "Ashen Warlord’s Shielded Withdrawal": "Retirada protegida del Señor de la Guerra de Ceniza",
+      "Ash Sentinel’s Guard Pivot": "Giro defensivo de Veyra",
+      "Cindermaw’s Broodscreen Roar": "Rugido protector de Cindermaw",
+      "Writ of Restraint": "Mandato de restricción",
+      "Dark Lord’s Crown Decree": "Decreto de la Corona del Señor Oscuro",
+      "Broodscreen Roar": "Rugido protector",
+      "Flank Command": "Orden de flanqueo"
+    };
+    // Both the field guide and individual Charmed ability pages read live rules.
+    function maneuverText(spec, friendly, es) {
+      const t = (en, spanish) => es ? spanish : en;
+      const sec = n => (es ? String(n).replace('.', ',') : n) + ' s';
+      const pct = n => Math.round(n * 100) + (es ? ' %' : '%');
+      const effects = [];
+      const add = (en, spanish, seconds) => effects.push(t(en, spanish) + (seconds ? ' · ' + sec(seconds) : ''));
+      if (spec.root) add('Root', 'Inmovilización', spec.root);
+      if (spec.silence) add('Silence', 'Silencio', spec.silence);
+      if (spec.slow) add('Slow', 'Ralentización', spec.slow);
+      if (spec.dizzy) add('Dizzy', 'Mareo', spec.dizzy + Campaign.rules.cooldownBalance.slowDurationBonusSeconds);
+      if (spec.weaken) add('Weaken ×' + spec.weaken, 'Debilitamiento ×' + spec.weaken, spec.seconds);
+      if (spec.wither) add('Wither reduces healing received by ' + pct(spec.wither),
+        'Marchitamiento reduce la curación recibida un ' + pct(spec.wither), spec.seconds);
+      if (spec.cover) add('Dust cover hides the caster from direct attacks', 'La cobertura de polvo impide apuntar al lanzador', spec.cover);
+      if (spec.haste) add('Haste +' + pct(spec.haste), 'Celeridad +' + pct(spec.haste), spec.seconds);
+      if (spec.ward) add('Ward absorbs ' + pct(spec.ward), 'Barrera del ' + pct(spec.ward), spec.wardSeconds || spec.seconds);
+      if (spec.push) add(spec.lateral ? 'Sideways push' : 'Push', spec.lateral ? 'Empujón lateral' : 'Empujón');
+      if (spec.push) {
+        add('A ' + spec.push + '-unit push deals 100% of the caster’s basic attack per ' +
+          Campaign.rules.terrainUnitsPerBasic + ' units blocked by solid terrain. Partial distances count.',
+          'Empuje de ' + spec.push + ' unidades. Cada ' + Campaign.rules.terrainUnitsPerBasic +
+          ' unidades de empuje que impida el terreno sólido causan un 100 % del ataque básico del lanzador. El daño es proporcional.');
+        if (spec.impactConcussion) add('Concussion on collision', 'Conmoción al chocar', spec.impactConcussion);
+      }
+      if (spec.scatter) add('Forced scatter', 'Dispersión forzada', spec.scatter);
+      if (spec.interrupt) add('Interrupts one unfinished preparation within ' + spec.interrupt + ' units of the target',
+        'Interrumpe una sola preparación en un radio de ' + spec.interrupt + ' unidades alrededor del objetivo');
+      if (spec.rally) {
+        const r = Campaign.rules.tacticalUtilityRally;
+        if (friendly) add('Nearby companions gain ' + pct(r.move) + ' movement speed and ' + pct(r.attack) + ' basic attack speed',
+          'Los compañeros cercanos ganan un ' + pct(r.move) + ' de velocidad de movimiento y un ' + pct(r.attack) + ' de velocidad de ataque básico', spec.rally);
+        else add('Rallies supporting troops', 'Arenga a las tropas de apoyo', spec.rally);
+      }
+      if (spec.guard) add('Ward for responding troops ' + pct(spec.guard), 'Barrera del ' + pct(spec.guard) + ' para las tropas que acudan', spec.rally);
+      const bonus = {
+        retry: ['recovery after a successful interrupt', 'la recuperación tras una interrupción efectiva'],
+        root: ['Root', 'la inmovilización'], silence: ['Silence', 'el silencio'],
+        cover: ['Dust cover', 'la cobertura de polvo'], rally: ['Rally', 'la arenga'],
+        dizzy: ['Dizzy', 'el mareo'], slow: ['Slow', 'la ralentización'],
+        seconds: spec.weaken ? ['Weaken', 'el debilitamiento'] : spec.wither ? ['Wither', 'el marchitamiento']
+          : spec.haste ? ['Haste', 'la celeridad'] : ['Ward', 'la barrera'],
+      }[spec.enhanced];
+      if (bonus) add('A critical extends ' + bonus[0], 'Un crítico prolonga ' + bonus[1]);
+      return effects.join(' · ');
+    }
+    function maneuverIcon(spec) {
+      for (const key of ['interrupt','root','silence','scatter','cover','ward','haste','dizzy','slow','weaken','wither','rally'])
+        if (spec[key]) return key;
+    }
     function combatConditions(back = closeMenu) {
       const es = getLanguage() === 'es';
       const Archive = typeof PrototypeArchive !== 'undefined' ? PrototypeArchive : require('./archive.js');
@@ -1020,10 +1120,14 @@
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
         ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
         ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
-        entry('∅', 'Silence'),
+        entry('', 'Silence'),
         entry('◌', 'Wither'),
-        ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
-        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
+        ['', 'Root', 'Inmovilización', 'You cannot move. You can still attack, heal and use skills.', 'No puedes moverte. Puedes atacar, curar y usar habilidades.'],
+        entry('', 'Concussion'),
+        entry('', 'Armorbreaker'),
+        ['', 'Forced scatter', 'Dispersión forzada', 'You move away from the caster briefly.', 'Te alejas brevemente de quien usó la habilidad.'],
+        ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Damage or a feint can interrupt an unfinished charge. You can retry shortly.', 'El daño o una finta pueden interrumpir una carga en curso. Podrás intentarlo de nuevo en breve.'],
+        ['↓', 'Weaken', 'Debilitamiento', 'Each stack reduces damage dealt and healing given by 10%.', 'Cada acumulación reduce un 10 % el daño que infliges y la curación que proporcionas.'],
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
         ['◈', 'Skill Block', 'Bloqueo de habilidades', 'Blocking reduces damage by 75% and stops linked effects. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. Critical hits bypass the block.', 'Bloquear reduce el daño un 75 % e impide los efectos del golpe. Un bloqueo detiene un ataque en línea recta o una embestida. En un cono o círculo, solo protege a quien bloquea. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
@@ -1033,19 +1137,88 @@
         ['⬡', 'Shields and wards', 'Escudos y protecciones', 'Reduce incoming damage. You can still get hurt.', 'Reducen el daño que recibes. Aún pueden herirte.'],
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],
-        ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
+        ['≋', 'Dust cover', 'Cobertura de polvo', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
         ['↧', 'Shadow Pin', 'Sombra clavada', 'A pinned enemy cannot move or be selected by Silver Thread. It can still attack, cast, heal and grant auras.', 'Un enemigo inmovilizado no puede moverse ni ser elegido por Hilo de plata. Puede atacar, usar habilidades, curar y otorgar auras.'],
         ['⌁', 'Abduction', 'Secuestro', 'Bound enemies can fight but lose leader auras and cannot grant them. Allies cannot start healing them, even in an area. Self-healing, ongoing treatments, regeneration and life steal continue.', 'Los enemigos atados pueden luchar, pero no reciben ni otorgan auras de liderazgo. Sus aliados no pueden iniciar curaciones sobre ellos, ni siquiera en área. Se conservan la autocuración, los tratamientos en curso, la regeneración y el robo de vida.'],
-        ['Ⅱ', 'Tired', 'Cansancio', 'Each successful Silver Thread cast adds one stack, up to two. Your next binding lasts 3 s at one stack or 1 s at two. Damage stays the same. Both clear together when combat ends or after 12 s without a new binding.', 'Cada uso exitoso de Hilo de plata suma un nivel, hasta dos. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. El daño se mantiene. Ambos niveles desaparecen al salir del combate o tras 12 s sin atar a otro enemigo.'],
-        ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
+        ...(Campaign.rules.heroTactics.ranger.thread.tiredEnabled ? [['Ⅱ', 'Tired', 'Cansancio', 'Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both. Damage stays the same.', 'Cada vez que atas a uno o varios enemigos, sumas un nivel de Cansancio, hasta dos. Con un nivel, el siguiente vínculo dura el 75% de lo habitual. Con dos, dura el 50%. Cada nivel dura 10 s. Al salir del combate, desaparecen ambos. El daño se mantiene.']] : []),
+        ['↠', 'Displacement', 'Desplazamiento', 'When solid terrain stops a damaging push or Implosion, every 50 units of lost movement adds one basic attack. Losing 25 adds half. Resistance shortens movement first. Shield Reposition, Crosswind and Floodgate Turn deal only this impact damage.', 'En los empujones con daño e Implosión, cada 50 unidades de desplazamiento que impida el terreno sólido añaden un ataque básico. Si impide 25, añaden la mitad. La resistencia acorta primero el desplazamiento. Recolocación del escudo, Viento cruzado y Giro de compuerta solo infligen este daño por impacto.'],
         ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
+      const icons = { Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
+        Concussion:'concussion', Armorbreaker:'armorbreak', 'Forced scatter':'scatter',
+        'Interrupted charges':'interrupt', Weaken:'weaken', Fracture:'fracture', 'Skill Block':'block',
+        Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',
+        'Shields and wards':'ward', Immunity:'immunity', 'Dust cover':'cover', 'Shadow Pin':'root',
+        Abduction:'bind', Tired:'tired', Displacement:'push' };
+      const direct = es ? 'Daño directo de las maniobras' : 'Direct maneuver damage';
+      const guide = es ? 'Maniobras sin daño directo' : 'Maneuvers without direct damage';
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
-          ({ title: icon + '  ' + (es ? name : en), text: es ? detail : brief })),
-      }, [], back, { view: 'field-reference' });
+          ({ title: (icon && !icons[en] ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
+            condition: icons[en] })),
+      }, [action(guide, () => openMenu(guide, {
+        sections: Object.entries(Campaign.rules.tacticalUtility).map(([name, spec]) => ({
+          title: es ? maneuverNamesEs[name] : name, condition: maneuverIcon(spec),
+          text: maneuverText(spec, ['Broodscreen Roar','Flank Command'].includes(name), es),
+        })),
+      }, [], () => combatConditions(back), { view: 'field-reference' })), action(direct, () => {
+        const spanish = {
+          'Bone Hook': 'Gancho de hueso',
+          'Disengaging Shot': 'Disparo de retirada',
+          'Battle Shove': 'Empujón de combate',
+          'Rockside Slam': 'Golpe de roca',
+          'Retreating Bog Spit': 'Escupitajo de retirada',
+          'Reed Spit Screen': 'Cortina de saliva de los juncos',
+          'Cinder Spit Screen': 'Cortina de ascuas',
+          'Retreating Axe': 'Hachazo de retirada',
+          'Covering Stone': 'Pedrada de cobertura',
+          'Alpha Crossbite': 'Mordida cruzada del alfa',
+          'Ossuary Rattle': 'Traqueteo del osario',
+          'Nightclaw Reversal': 'Contraataque de garra nocturna',
+          'Reedquake Kick': 'Patada sísmica de los juncos',
+          'Bow Captain Shoulder Break': 'Rompehombros del capitán de arqueros',
+          'Shieldwall Counterturn': 'Giro del muro de escudos',
+          'Ashmane Backlash': 'Revancha de crin cenicienta',
+          'Warband Shoulder Drive': 'Carga de hombro de la partida de guerra',
+          'Boulderhand Sweep': 'Barrido de mano pétrea',
+          'Bone Archer Pinning Volley': 'Salva de contención del arquero de hueso',
+          'Broodspit Barrage': 'Lluvia de saliva de la camada',
+          'Veteran Archer Denial Shot': 'Disparo de contención del arquero veterano',
+          'Crown Volley Screen': 'Salva de cobertura de la Corona',
+          'Axe Thrower Crossfire': 'Fuego cruzado de hachas',
+          'Stone Thrower Denial': 'Pedrada de contención',
+          'Crown Direwolf Archer Dash': 'Embestida del arquero montado de la Corona',
+          'Crown Direwolf Lance Dash': 'Carga del lancero montado de la Corona',
+          'Wedge': 'Cuña',
+          'Disarticulation': 'Desarticulación',
+          'Drowned Keeper’s Undertow': 'Resaca del Guardián Ahogado',
+          'Garun’s Lateral Load Transfer': 'Transferencia lateral de carga de Garun',
+          'Abyss Dragon’s High Yo-Yo': 'Yo-yo alto del dragón del abismo',
+          'Ash Sentinel’s Reversal': 'Contraataque del centinela de ceniza',
+          'Cindermaw’s Ember Hook': 'Gancho de ascuas de Cindermaw',
+          'Rotational Slump': 'Deslizamiento rotacional',
+          'Garun’s Passive Earth Pressure': 'Empuje pasivo de tierras de Garun',
+          'Abyss Dragon’s Wingover': 'Viraje del dragón del abismo',
+          'Dust Entrainment': 'Arrastre de polvo',
+          'Sand Boil': 'Ebullición de arena',
+          'Mud Pumping': 'Bombeo de lodo',
+          'Bad Deal': 'Mal negocio',
+          'Soul Drain': 'Drenaje de alma',
+          'Territorial Shove': 'Empujón territorial',
+          'Captain Reversal': 'Contraataque del capitán',
+          'Battlefield Reversal': 'Contraataque en el campo de batalla',
+          'TRUE Countermaneuver': 'Contramaniobra TRUE',
+        };
+        openMenu(direct, {
+          sections: Object.entries(Campaign.rules.maneuverDamage).map(([name, factor]) => ({
+            title: es ? spanish[name] : name,
+            text: Math.round(factor * 100) + (es ? '% del ataque básico' : '% of a basic attack') +
+              (name === 'Mud Pumping' ? (es ? ' · Solo el impacto inicial' : ' · Initial impact only') : ''),
+          })),
+        }, [], () => combatConditions(back), { view: 'field-reference' });
+      })], back, { view: 'field-reference' });
     }
     function skillBook(back = closeMenu) {
       const game = getGame(),
@@ -1081,10 +1254,18 @@
             () => combatConditions(() => skillBook(back)),
             'Slow, Dizzy, Silence, interruption and protection',
           ),
-          action('Companion combat skills', () => companionSkills(() => skillBook(back))),
+          ...companionReference(game, () => skillBook(back)),
         ],
         back,
       );
+    }
+    function companyTroops(g) {
+      return new Set(g.activeLivingParty().filter(u => !u.charmOrigin).map(u => u.type));
+    }
+    function companionReference(g, back) {
+      const troops = companyTroops(g);
+      return troops.has('archer') || troops.has('soldier')
+        ? [action('Companion combat skills', () => companionSkills(back))] : [];
     }
     function companionSkills(back) {
       const g = getGame(), es = getLanguage() === 'es';
@@ -1093,24 +1274,30 @@
       const rank = (es ? 'Expedición ' : 'Expedition ') + v.expeditionRank + ' · ';
       const time = skill => ' · ' + skill.cooldown + ' s';
       const power = x => Math.round(x * 100) + '%';
-      const locked = ready ? '' : es ? ' · Bloqueada' : ' · Locked';
+      const troops = companyTroops(g);
+      const veteran = g.s.expeditionRank >= v.expeditionRank;
       openMenu('Companion combat skills', {
         sections: [
-          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros usan estas habilidades por su cuenta. El daño se compara con un ataque básico.'
-          : 'Companions use these skills automatically. Damage is relative to one basic attack.' },
-          { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
+          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
+          : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
+          troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
-              '. ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
-              power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' },
-          { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
-            text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
-              rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
-              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' },
-          { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second) + locked,
+              '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
+              power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
+          troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
+            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
+              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
+          troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
+            text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
+              (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
+              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },
+          troops.has('archer') && { title: es ? 'Ranger · Curación' : 'Ranger · Heal',
+            text: es ? 'Cura por su cuenta a un miembro herido del grupo.' : 'Automatically heals a wounded party member.' },
+          ready && troops.has('soldier') && { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second),
             text: power(second.soldier.multiplier) + (es ? ' a cada enemigo en un cono frontal.' : ' to each enemy in a forward cone.') },
-          { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second) + locked,
+          ready && troops.has('archer') && { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second),
             text: power(second.archer.multiplier) + (es ? ' por impacto contra enemigos en línea.' : ' per hit against enemies in a line.') },
-        ],
+        ].filter(Boolean),
         note: ready ? '' : es ? 'Aprende tu segunda habilidad para desbloquear las de tus compañeros.'
           : 'Learn your second skill to unlock theirs.',
       }, [], back, { view: 'field-reference' });
@@ -1284,7 +1471,7 @@
             es
               ? 'Aquí puedes entregar el tributo que recuperen tus compañeros a cambio de coronas. Para enviarlos a recoger tributo, primero tendrás que rescatar a Mira y aprender el rango 2 de Expedición.'
               : 'Here you can exchange the tribute your companions recover for crowns. Before you can send them to collect tribute, you will need to rescue Mira and learn Expedition Rank 2.',
-            [inventoryLink],
+            [inventoryLink, ...(g.s.quests['quest-tutorial-board']?.paid ? reading(n.id, () => supplier(n, back)) : [])],
             back,
             { view: 'npc-service-catalog' },
           );
@@ -1293,7 +1480,7 @@
         openMenu(
           n.name,
           'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.',
-          [inventoryLink, barracksGatherAction(n, () => supplier(n, back))],
+          [inventoryLink, barracksGatherAction(n, () => supplier(n, back)), ...reading(n.id, () => supplier(n, back))],
           back,
           { view: 'npc-service-catalog' },
         );
@@ -1332,7 +1519,7 @@
             },
             healRank >= 2
               ? 'Restores 150 HP over five seconds to one target · hero has priority · maximum training'
-              : '60 → 150 HP over five seconds to one target · same 10s per-Ranger Heal cooldown',
+              : '60 → 150 HP over five seconds to one target · same ' + Campaign.rules.rangerSupport.cooldown + 's per-Ranger Heal cooldown',
             healRank >= 2 || getGame().hero.gold < healCost,
           ),
           ...(manaEnabled
@@ -1347,7 +1534,7 @@
                   },
                   manaRank >= 2
                     ? 'Restores 100 MP over five seconds to the hero · maximum training'
-                    : '40 → 100 MP over five seconds · same 10s per-Ranger Mana Recovery cooldown',
+                    : '40 → 100 MP over five seconds · same ' + Campaign.rules.rangerSupport.cooldown + 's per-Ranger Mana Recovery cooldown',
                   manaRank >= 2 || getGame().hero.gold < manaCost,
                 ),
               ]
@@ -1383,6 +1570,7 @@
               : 'No spent training points to refund',
             !spentTalents || getGame().hero.gold < respecCost,
           ),
+          ...specialistReading(n, () => supplier(n, back)),
         ],
         back,
         { view: 'npc-service-catalog' },
@@ -1573,6 +1761,7 @@
                 'Optional · cosmetic · free',
             ),
           ),
+          ...specialistReading(n, () => smith(n, back)),
           ...(supportActions.length
             ? [{ kind: 'section', label: 'Expedition support' }, ...supportActions]
             : []),
@@ -2181,11 +2370,17 @@
       );
     }
     function barracksLaborMenu(b, back) {
+      const place = n => {
+        const name = n.siteName || n.name;
+        return getLanguage() === 'es'
+          ? Campaign.rules.siteNamesEs[getGame().zoneId]?.[n.site] || translate(name)
+          : name;
+      };
       const nodes = getGame().visibleResourceNodes(),
         hidden = getGame().hiddenTributeNodes(),
         actions = nodes.map((n) =>
           action(
-            'Recover Dark Lord Tribute · ' + (n.siteName || n.name),
+            translate('Recover Dark Lord Tribute') + ' · ' + place(n),
             () => {
               if (getGame().gather(n.id)) closeMenu();
             },
@@ -2196,11 +2391,16 @@
             !getGame().availableGatherers().length,
           ),
         );
-      if (getGame().zoneId === 'highlands') {
+      if (Campaign.rules.physicalScouting.includes(getGame().zoneId) && b.kind !== 'barracks') {
+        if (hidden.length) actions.push(action(
+          localPair(['Search from a completed Barracks', 'Busca desde un cuartel terminado']),
+          () => {}, localPair(['Escort your companions to uncover hidden tribute.',
+            'Escolta a tus compañeros para encontrar el tributo oculto.']), true));
+      } else if (Campaign.rules.physicalScouting.includes(getGame().zoneId)) {
         for (const n of hidden)
           actions.push(
             action(
-              'Search ' + n.siteName,
+              localPair(['Search ', 'Investigar ']) + place(n),
               () => {
                 if (getGame().scoutTribute(n.id, b.id)) closeMenu();
                 else barracksLaborMenu(b, back);
@@ -2348,9 +2548,17 @@
       const potency = (multiplier, growth) => {
         const value = (n) => (g.companionAttackDamage(u) * multiplier *
           (1 + n * growth)).toFixed(1);
-        return 'Damage before defenses/critical: ' + value(tier) +
+        const percent = u.charmOrigin ? Math.round(multiplier * 100) : null;
+        if (percent !== null && getLanguage() === 'es')
+          return percent + '% del ataque básico · Daño antes de defensas y críticos ' + value(tier) +
+            (tier < 3 ? ' → ' + value(nextTier) + ' al subir de maestría' : ' · Maestría máxima');
+        return (percent === null ? '' : percent + '% of a basic attack · ') +
+          'Damage before defenses/critical: ' + value(tier) +
           (tier < 3 ? ' → ' + value(nextTier) + ' at next Mastery' : ' · max Mastery');
       };
+      const impactNote = getLanguage() === 'es'
+        ? ' · Choque contra terreno sólido — 100 % del ataque básico por cada 50 unidades de empuje impedidas'
+        : ' · Terrain impact deals 100% of a basic attack per 50 units of blocked movement';
       const detail = (def) =>
         (def.shape === 'single' || def.shape === 'target'
           ? 'one target' : def.shape || 'one target') +
@@ -2360,8 +2568,9 @@
         (def.cap ? ' · at most ' + def.cap + ' targets' : '') +
         (def.slow ? ' · Slow ' +
           Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + 's' : '') +
-        (def.push ? ' · shove up to ' +
-          Math.min(45, def.push + tier * mastery.pushUnitsPerTier) + ' units' : '') +
+        (def.push ? (getLanguage() === 'es' ? ' · Empuje de ' : ' · Push of ') +
+          (def.push + tier * mastery.pushUnitsPerTier) +
+          (getLanguage() === 'es' ? ' unidades' : ' units') + impactNote : '') +
         (def.siphon ? ' · siphon ' +
           ((def.siphon + tier * mastery.siphonFractionPerTier) * 100).toFixed(1) +
           '% of actual HP damage' : '') +
@@ -2379,7 +2588,7 @@
         };
         const effect = descriptions[profile.effect || profile.style] ||
           'A distinctive single-target combat maneuver';
-        return effect + (profile.blinds ? ' and provides a brief defensive ward' : '');
+        return effect + (profile.style === 'shove' || ['scatter','sweep'].includes(profile.effect) ? impactNote : '') + (profile.blinds ? ' and provides a brief defensive ward' : '');
       };
       // An ability page is a readable index, not a wall of dim disabled buttons.
       // Tapping a read-only skill reveals its source-derived details; no action
@@ -2412,12 +2621,27 @@
           nativeLock = allowed ? '' : 'Only Rogue companions or Orin-trained companions can execute Charmed skills',
           eliteLock = elite ? '' : combatGate +
             (!allowed ? ' Orin training is required after non-Rogue Succession.' : '');
-        if (native)
+        const utilityEntry = (def, label, cooldown, lock) => {
+          const spec = R.tacticalUtility[def?.name];
+          if (!spec) return false;
+          const es = getLanguage() === 'es';
+          const movement = def.style === 'withdraw' || def.effect === 'pivot'
+            ? (es ? 'Retrocede. ' : 'Steps back. ') : def.style === 'dash' || def.dash
+              ? (es ? 'Se desplaza. ' : 'Repositions. ') : '';
+          const count = def.cap || 1;
+          entry(label + ' · ' + (es ? maneuverNamesEs[def.name] : def.name),
+            (es ? 'Sin daño directo. ' : 'No direct damage. ') + movement + maneuverText(spec, true, es) +
+            (count > 1 ? (es ? ' · Hasta ' + count + ' objetivos' : ' · Up to ' + count + ' targets') : '') +
+            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown).toFixed(2)) + ' s', lock);
+          return true;
+        };
+        const spanish = getLanguage() === 'es';
+        if (native && !utilityEntry(native, spanish ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
           entry('Native · ' + native.name,
             friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
-              potency(cfg.basicDamageMultiplier, mastery.nativeDamagePerTier),
+              potency(native.coefficient, mastery.nativeDamagePerTier),
             nativeLock);
-        if (signature)
+        if (signature && !utilityEntry(signature, spanish ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
           entry('Ringleader signature · ' + signature.name,
             friendlyMove(signature) +
               ' · up to ' + (['scatter','sweep'].includes(signature.effect)
@@ -2425,9 +2649,9 @@
               (['scatter','sweep'].includes(signature.effect) && signature.radius
                 ? ' · radius ' + signature.radius : '') + ' · ' +
               Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
-              potency(cfg.signatureDamageMultiplier, mastery.nativeDamagePerTier),
+              potency(signature.coefficient, mastery.nativeDamagePerTier),
             eliteLock);
-        if (heritage)
+        if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
           entry('Third heritage · ' + heritage.name,
             detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
               potency(heritage.multiplier,
@@ -2860,7 +3084,7 @@
         'Operations',
         'Quests and resource gathering.',
         [
-          action('Local objectives', () => quests(true, returnHere)),
+          action('Local objectives', () => quests('local', returnHere)),
           ...(!progressiveBarracks() || (getGame().s.expeditionRank || 1) >= 2 ?
             [barracksGatherAction(b, returnHere)] : []),
           ...(b.full
@@ -2958,7 +3182,7 @@
         },
         stock
           ? 'Consumes one · +10% maximum HP until rest or defeat'
-          : 'None owned · Buy one here or from Neri',
+          : localPair(Campaign.rules.questFollowups.archive),
       );
     }
     function barracksMenu(ref, back = closeMenu) {
@@ -3243,7 +3467,6 @@
       // A non-Charmed pet must not masquerade as Rogue's first lawful Charm.
       const showPracticed = practiced && (!rogue || charmReady);
       const guided = game.guidedTownTourActive();
-      const visit = game.tutorialTownVisit();
       const es = getLanguage() === 'es';
       const say = (en, spanish) => es ? spanish : en;
       const welcome = say(
@@ -3272,13 +3495,9 @@
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
         '¿Qué le pasó a tu compañero? Aquí puedes recuperar a un aliado caído, o puedes buscarte otro ahí fuera.',
       );
-      const acknowledgement = say(
-        'Good. Try to keep your company together out there.',
-        'Bien. Procura mantener unida a tu compañía ahí fuera.',
-      );
       const recallFeedback = say(
-        'Orders cancelled. Companions stay close and defend without chasing for up to five seconds. Press Recall again to cancel early; the button shows when it is active.',
-        'Órdenes canceladas. Tus compañeros se mantienen cerca y se defienden sin perseguir durante un máximo de cinco segundos. Pulsa Reagrupar otra vez para cancelar antes; el botón muestra cuándo está activo.',
+        'Orders cancelled. Your companions fall back to you. For up to five seconds they can fight off nearby enemies without chasing them. Use that time to retreat.',
+        'Órdenes canceladas. Tus compañeros vuelven a tu lado. Durante un máximo de cinco segundos se defienden sin perseguir a los enemigos. Aprovecha ese tiempo para retirarte.',
       );
       const tourExplanation = say(
         'Before you venture any farther, you should get to know Millhaven. Pay a visit to the Quest Board, the Supplies and the Refuge. You’ll probably find yourself coming back to them quite often.',
@@ -3290,8 +3509,7 @@
       // native skill forms, never after an early Recall or a legacy skip.
       if (step === 'return-captain') game.s.discovered['npe:v1:recallBriefed'] = true;
       const description = showPracticed
-        ? [recalledNow || !guided ? acknowledgement : '', recalledNow || !guided ? recallFeedback : '',
-            guided && visit ? tourExplanation : ''].filter(Boolean).join('\n\n') || acknowledgement
+        ? recalledNow || !guided ? recallFeedback : tourExplanation
         : rogue && !charmReady
           ? charmOwned ? rogueRecovery : rogueWelcome
           : fieldPractice
@@ -3309,7 +3527,10 @@
             ? [
                 action('Continue', () => {
                   if (getGame().hasAnyBarracks()) closeMenu();
-                  else if (guided && getGame().tutorialTownVisit()) closeMenu();
+                  else if (guided && getGame().tutorialTownVisit()) {
+                    if (recalledNow) companionBasics(back);
+                    else closeMenu();
+                  }
                   else {
                     getGame().briefBarracks();
                     barracksBasics(back);
@@ -3317,15 +3538,13 @@
                 }),
               ]
             : []),
-          ...(guided ? [action(say('Captain services', 'Servicios del capitán'), () => townRecruitmentMenu(back))] : []),
-          ...captainExtras(() => companionBasics(back)),
           ...(game.captainRecoveryAssistanceAvailable()
             ? [captainAssistanceAction(back)]
+            : showPracticed ? []
             : fieldPractice
-            ? [action(say('Warm up outside town', 'Calentar fuera del pueblo'), closeMenu),
-               action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
+            ? [action(say('Warm up outside town', 'Calentar fuera del pueblo'), closeMenu, '', false, true)]
             : canPractice
-            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
+            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)), '', false, true)]
             : [action(
                 rogue
                   ? charmOwned ? 'Recover or Charm a companion' : 'Find your first companion'
@@ -3337,6 +3556,8 @@
                     : 'Leave town and try to charm a monster.'
                   : 'Recall needs a living active companion.',
               )]),
+          ...(guided ? [action(say('Captain services', 'Servicios del capitán'), () => townRecruitmentMenu(back))] : []),
+          ...captainExtras(() => companionBasics(back)),
         ],
         back,
       );
@@ -3349,7 +3570,7 @@
           : `You’ll need somewhere to rest and recover when you’re far from town. I’ve got some camp gear to spare. Take it, and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
       if (g.guidedBarracksSite()) {
         const site = g.questDestination('quest-barracks');
-        return openMenu('Meet your company', offer + '\n\n' +
+        return openMenu(es ? 'Tu primer cuartel' : 'Your first Barracks', offer + '\n\n' +
           (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
               : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
           [action(es ? 'Ver ruta a la curva' : 'Show route to the bend',
@@ -3357,20 +3578,20 @@
            action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
       }
       openMenu(
-        'Meet your company',
+        es ? 'Tu primer cuartel' : 'Your first Barracks',
         offer + '\n\n' + (es
-          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino. Curar heridas cuesta 30 coronas.'
-          : 'Leave town. Find clear, safe ground off the road. Treat wounds costs 30 crowns.'),
+          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.'
+          : 'Leave town. Find clear, safe ground off the road.'),
         [action("Let's go", closeMenu)],
         back,
       );
     }
     function captainExtras(back) {
       const g = getGame(), es = getLanguage() === 'es';
-      const items = [action('Companion combat skills', () => companionSkills(back))];
+      const items = companionReference(g, back);
       if (g.hero.level >= 2)
         items.push(action('Talents', () => talents(back), '', false, !!g.s.discovered['npe:v1:talentPending']));
-      if (g.definition().id === 'vale' && !g.tutorialSkipped() &&
+      if (g.zoneId === 'vale' && !g.tutorialSkipped() &&
           ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather'].some(id => !g.s.quests[id]?.paid)) {
         const label = es ? 'Omitir tutorial' : 'Skip tutorial';
         items.push(action(label, () => openMenu(label,
@@ -3390,10 +3611,10 @@
           getGame().definition().town + ' Captain',
           'Rogues do not hire Soldiers or Rangers. Charm eligible monsters in battle. The Captain can treat party wounds for 30 crowns or recover fallen companions.',
           [
-            ...captainExtras(reopen),
             ...otherRecruitmentCancellation(null, reopen),
             careChoice('recovery', null, reopen),
             careChoice('treatment', null, reopen),
+            ...captainExtras(reopen),
           ],
           back,
         );
@@ -3403,8 +3624,7 @@
         (getGame().s.expeditionRank || 1) < 2 || getGame().rosterCount() >= 3;
       const actions = [
         ...(getGame().captainRecoveryAssistanceAvailable() ? [captainAssistanceAction(back)] : []),
-        ...captainExtras(reopen),
-        ...(!getGame().tutorialSkipped() ? [action('Companion basics', () => companionBasics(reopen), 'Roles and Recall.')] : []),
+        ...(getGame().zoneId === 'vale' && !getGame().tutorialSkipped() ? [action('Companion basics', () => companionBasics(reopen), 'Roles and Recall.')] : []),
         ...((getGame().s.expeditionRank || 1) < 2
           ? [
               action(
@@ -3433,6 +3653,7 @@
           .map(([type, label]) => recruitmentChoice(type, label, null, reopen)),
         careChoice('recovery', null, reopen),
         careChoice('treatment', null, reopen),
+        ...captainExtras(reopen),
       ];
       openMenu(
         getGame().definition().town + ' Captain',
@@ -3445,6 +3666,7 @@
     function partyMenu(back = closeMenu) {
       const g = getGame(),
         tutorial = g.s.quests['quest-barracks'];
+      if (g.zoneId !== 'vale') return townRecruitmentMenu(back);
       // After the last town stop, go straight to the Captain's assignment.
       if (g.guidedTownTourActive() && g.tutorialStage() === 'brief-barracks') {
         g.briefBarracks();
@@ -3628,6 +3850,8 @@
             q.name,
             () => {
               const destination = getGame().questDestination(q.id);
+              const meeting = q.target === 'thorn' && destination?.thornReport &&
+                game.s.discovered['npe:v1:observerIntro'] && !game.tutorialSkipped();
               openMenu(
                 q.name,
                 [briefing, freed ? null : objective, progress]
@@ -3635,8 +3859,9 @@
                 [
                   action(getLanguage() === 'es' ? 'Ver en el mapa' : 'Show on map',
                     () => showMap(returnHere, q.id), '', !destination),
-                  action('Track quest', () => storyNavigate(destination, q.name, q.id), '', !destination),
-                  action('Navigate', () => storyNavigate(destination, q.name), '', !destination),
+                  action('Track quest', () => storyNavigate(destination, q.name, q.id),
+                    meeting ? translate(destination.name) : '', !destination, !!meeting),
+                  ...(meeting ? [] : [action('Navigate', () => storyNavigate(destination, q.name), '', !destination)]),
                 ],
                 returnHere,
                 { view: 'quest-detail', layout: 'choices' },
@@ -3674,8 +3899,8 @@
         // The final approach is a Main Story milestone, not a Side Quest.
         // Put its one-line world clue at its actual presentation point.
         const approachLore = questStory(finalApproach);
-        present(summary + '\n' + finalApproach.name +
-          (approachLore ? '\n' + approachLore : ''), [
+        present(summary + '\n' + translate(finalApproach.name) + '\n' + approachLore + '\n' +
+          localPair(Campaign.rules.questCards[finalApproach.id].goal), [
           ...mainStory,
           guideAction(finalApproach.name, gate),
         ]);
@@ -3715,10 +3940,50 @@
         back,
       );
     }
-    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false) {
+    function regionalCard(q, completed, back, atBoard) {
+      const game = getGame(), card = Campaign.rules.questCards[q.id];
+      const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
+      const resolved = game.s.quests[q.id]?.closedByPeace;
+      const summary = resolved ? localPair(['Resolved by peace', 'Resuelta por la paz']) : reward;
+      const goal = q.objective === card.goal[0] ? localPair(card.goal) : translate(q.objective);
+      const progress = translate(game.questProgress(q, undefined, getLanguage()));
+      const siteChecklist = q.id === 'quest-5' && !q.minSites;
+      const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
+      const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
+      const receipt = game.s.quests[q.id];
+      const local = !completed && atBoard === true && game.zoneId === q.region;
+      const offered = !completed && q.secondary && !receipt?.active && !receipt?.paid && !resolved;
+      const state = offered ? localPair(['Available', 'Disponible'])
+        : receipt?.paid ? localPair(['Reward received', 'Recompensa recibida'])
+        : localPair(['Active', 'Activa']);
+      const notice = [(offered ? '' : '✓ ') + state + ' · ' + summary, questStory(q),
+        [instruction, receipt?.paid ? '' : progress].filter(Boolean).join('\n')].join('\n\n');
+      const row = action(title, () => {
+        if (local && offered) {
+          if (game.accept(q.id)) onQuestAccepted();
+          return back();
+        }
+        const target = !completed && !offered && game.questDestination(q.id);
+        const actions = completed || offered ? [] : [
+          action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
+          action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
+        ];
+        const detail = local ? [instruction, progress] : [
+          questStory(q), ...(completed ? [] : [instruction, progress]), summary,
+          ...(offered ? [localPair(['Accept this quest at the local quest board.', 'Acepta esta misión en el tablón de la región.'])] : []),
+        ];
+        openMenu(title, detail.join('\n\n'), actions, back, { view:'quest-detail', layout:'choices', handwritten });
+      }, completed ? summary : local ? notice : state + ' · ' + goal + '\n' + summary,
+      local && !!receipt?.paid);
+      row.uiWide = local;
+      if (local && offered) row.saveCampaign = false; // onQuestAccepted saves before redraw.
+      row.handwritten = handwritten;
+      return row;
+    }
+    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
-        const returnHere = () => quests(atBoard, back, false, false, browse);
+        const returnHere = () => quests(atBoard, back, false, false, browse, introduction);
         storyJournal(back, (summary, objectives) => {
           const g = getGame(),
             tutorials = g.activeTutorialQuests(),
@@ -3726,11 +3991,23 @@
             guided = !browse && g.s.discovered['npe:v1:guidedSequence'] && !g.tutorialSkipped() &&
               g.zoneId === 'vale' && !g.peace && tutorials.some(q => ['barracks', 'tutorial-board'].includes(q.kind)),
             cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
+          const observer = introduction && g.s.discovered['npe:v1:observerIntro'];
+          const stores = g.s.quests['quest-2'];
+          const featureStores = introduction && stores && !stores.paid && !stores.closedByPeace;
+          if (observer) {
+            const teacher = objectives.find(row => row.label === 'A Teacher Taken');
+            if (teacher) teacher.tutorialHighlight = true;
+          }
+          const intro = introduction ? (es
+            ? 'Historia principal · Mira y Borin' + (observer ? '\nEl observador del camino occidental sigue el rastro de Thornfang. Pregúntale por Mira.' : '')
+            : 'Main Story · Mira and Borin' + (observer ? '\nThe Western road observer keeps track of Thornfang. Ask him about Mira.' : '')) : '';
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            guided || atBoard ? '' : summary,
+            featureStores && atBoard && !stores.active && !guided
+              ? intro + '\n' + localPair(['Select First in Line to accept it.', 'Elige Los primeros de la cola para aceptar la misión.'])
+              : intro || (guided || atBoard ? '' : summary),
             [
-              ...tutorials.map((tutorial) =>
+              ...tutorials.filter(q => !cellar || q.kind === 'tutorial-board').map((tutorial) =>
                 action(
                   tutorial.name + activeSuffix,
                   () => {
@@ -3750,17 +4027,21 @@
                     ? es ? 'Lee el encargo y localiza las bodegas en el mapa.'
                          : 'Read the notice and find the Cellars on your map.'
                     : g.questProgress(tutorial),
+                  false, cellar && tutorial.kind === 'tutorial-board',
                 ),
               ),
-              ...(guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
+              ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
+                ...(featureStores ? [regionalCard(g.questDefs().find(q => q.id === 'quest-2'),
+                  false, returnHere, atBoard)] : []),
                 action(
                   'Side Quests',
                   () => quests(atBoard, returnHere, false, true),
                   'Optional tasks, exploration and extra rewards.',
                 ),
                 action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(atBoard && !introduction ? reading('board', returnHere) : []),
                 ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
               ]),
             ],
@@ -3771,7 +4052,6 @@
         return;
       }
       const game = getGame(),
-        returnHere = () => quests(atBoard, back, completed, sideQuests),
         // Paid teaching chapters belong in Completed quests just like the
         // original Barracks tutorial. Keep active side-quest lists unchanged.
         local = (completed
@@ -3780,20 +4060,25 @@
           .filter(
             (q) =>
               (!atBoard || q.region === game.definition().id) &&
-              (completed || (!q.tutorial && q.kind !== 'rescue' && !q.requiresRescues)) &&
+              (completed || q.secondary) &&
               (completed
                 ? game.s.quests[q.id]?.paid || game.s.quests[q.id]?.closedByPeace
                 : !game.s.quests[q.id]?.paid && !game.s.quests[q.id]?.closedByPeace),
           );
-      openMenu(
+      // Keep this visit's rows stable, including immediate payouts. A fresh
+      // visit moves those receipts to Completed quests as usual.
+      const returnHere = () => openMenu(
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
-          : 'Tap a quest to track it. Rewards arrive automatically.',
+          : atBoard === true
+            ? localPair(['Select an available notice to accept it. What you’ve already done counts.', 'Elige un aviso disponible para aceptar la misión. Lo que ya hiciste cuenta.'])
+            : localPair(['Accept quests at the local quest board. Rewards arrive automatically.', 'Acepta las misiones en el tablón de cada región. Recibirás las recompensas automáticamente.']),
         [
-          ...local.map((q) =>
-            action(
-              q.name + (completed ? ' · Complete' : activeSuffix),
+          ...local.map((q) => Campaign.rules.questCards[q.id]
+            ? regionalCard(q, completed, returnHere, atBoard)
+            : action(
+              translate(q.name) + (completed ? '' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);
                 if (destination) storyNavigate(destination, q.name, q.id);
@@ -3804,7 +4089,10 @@
                       : 'No destination is currently available. ' + q.objective,
                   );
               },
-              (questStory(q) ? questStory(q) + '\n' : '') + q.objective +
+              completed ? (game.s.quests[q.id]?.closedByPeace ? translate(game.questProgress(q))
+                : q.tutorial ? 'Tutorial'
+                : q.gold + (getLanguage() === 'es' ? ' coronas · ' : ' crowns · ') + q.xp + ' XP')
+              : (questStory(q) ? questStory(q) + '\n' : '') + q.objective +
                 ' · ' +
                 (q.tutorial ? 'Tutorial' : q.gold + ' crowns / ' + q.xp + ' XP') +
                 ' · ' +
@@ -3823,8 +4111,9 @@
             : []),
         ],
         back,
-        { view: 'quest-list', layout: 'choices' },
+        { view: atBoard && !completed ? 'quest-notices' : 'quest-list', layout: 'choices' },
       );
+      returnHere();
     }
     return {
       refugeIntro,
@@ -3848,7 +4137,279 @@
       announcements,
     };
   }
-  const api = { create };
+  // Static habitat portraits. All rendering and placement happens at map open/resize.
+  function monsterAtlas({ game, host, add, button, local, phone, clearCard, sync, visuals }) {
+    const populations = game.atlasPopulations();
+    const layer = add(host, 'div', 'atlas-fauna');
+    const buttons = [];
+    let tip, active, occupied;
+    const unknown = local('Unidentified', 'Sin identificar');
+    const instruction = local('Defeat it to identify it.', 'Derrótalo para identificarlo.');
+    const species = {
+      goblin: ['Goblin', 'Goblin'],
+      skeleton: ['Skeleton', 'Esqueleto'],
+      mireling: ['Mireling', 'Mireling'],
+      reedbeast: ['Reed beast', 'Bestia del juncal'],
+      wolf: ['Wolf', 'Lobo'],
+      ogre: ['Ogre', 'Ogro'],
+      archer: ['Raider', 'Saqueador'],
+      orc: ['Orc', 'Orco'],
+      ashbeast: ['Ash beast', 'Bestia de ceniza'],
+      crownguard: ['Crown guard', 'Guardia de la Corona'],
+      wraith: ['Wraith', 'Espectro'],
+      stalker: ['Stalker', 'Acechador'],
+    };
+    const ranged = {
+      goblin: 'Hondero goblin',
+      skeleton: 'Arquero esqueleto',
+      mireling: 'Mireling escupidor',
+      reedbeast: 'Bestia escupidora',
+      wolf: 'Arquero montado',
+      ogre: 'Ogro lanzapiedras',
+      orc: 'Orco lanzahachas',
+      archer: 'Arquero saqueador',
+      ashbeast: 'Bestia escupidora de ceniza',
+      crownguard: 'Tirador de la Corona',
+    };
+    const leader = (e) => e.type === 'boss' || e.captainProfile;
+    function name(e, short = false) {
+      if (leader(e)) return e.name;
+      const pair = species[e.species] || [e.name, e.name];
+      const ancestry = e.crownAncestry;
+      if (ancestry) {
+        const noun =
+          {
+            goblin: 'goblin',
+            orc: 'orco',
+            ogre: 'ogro',
+            archer: 'arquero',
+            crownguard: 'con escudo',
+            wolf: 'montado',
+          }[ancestry] || '';
+        if (ancestry === 'wolf')
+          return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+        if (short) return local(e.name.replace(/ (guard|marksman)$/i, ''), 'Guardia ' + noun);
+        return local(e.name, (e.ranged ? 'Tirador ' : 'Guardia ') + noun);
+      }
+      if (short) return local(...pair);
+      if (e.species === 'wolf' && e.mountedCrownRider)
+        return local(e.name, e.ranged ? 'Arquero montado' : 'Lancero montado');
+      const es = (e.ranged && ranged[e.species]) || pair[1];
+      const guard =
+        e.species === 'reedbeast' || e.species === 'ashbeast' ? ' guardiana' : ' guardián';
+      return local(e.name, es + (e.guard ? guard : ''));
+    }
+    function details(face) {
+      if (!face.known) return [unknown, instruction];
+      const e = face.e;
+      const role =
+        e.type === 'boss'
+          ? local('Boss', 'Jefe')
+          : e.captainProfile
+            ? local('Captain', 'Capitán')
+            : e.ranged
+              ? local('Ranged', 'A distancia')
+              : local('Melee', 'Cuerpo a cuerpo');
+      return [name(e), local('Level ', 'Nivel ') + face.level + ' · ' + role];
+    }
+    function portrait(b, face, large) {
+      const c = add(b, 'canvas', '');
+      c.width = c.height = 144;
+      const ctx = c.getContext('2d'),
+        e = face.e;
+      ctx.translate(72, 72);
+      ctx.scale(3.6, 3.6);
+      ctx.fillStyle = face.known ? (e.ranged ? '#324555' : '#422d38') : '#191523';
+      ctx.fillRect(-20, -20, 40, 40);
+      if (!face.known) {
+        ctx.fillStyle = '#f3eada';
+        ctx.font = 'bold 25px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('?', 0, 9);
+        return;
+      }
+      // Face centers in the native procedural art's coordinate system.
+      // Non-humanoids are often drawn far to the right of their ground anchor.
+      const framing = {
+        thorn: [-23, 21, 0.79],
+        crypt: [0, 32, 0.71],
+        mire: [-29, 5, 0.68],
+        archive: [0, 29, 0.72],
+        ridge: [0, 25, 0.62],
+        mine: [0, 28, 0.62],
+        warlord: [0, 25, 0.64],
+        abyss: [-24, 26, 0.7],
+        cindermaw: [0, 14, 0.64],
+        citadel: [0, 27, 0.65],
+        'supply-vale': [0, 29, 0.84],
+        'supply-march': [-25, 3, 0.76],
+        'supply-highlands': [0, 23, 0.72],
+        'supply-crown': [0, 11, 0.72],
+        'frontier-overseer': [0, 24, 0.72],
+        mireling: [-23, 4, 0.94],
+        reedbeast: [0, 11, 0.87],
+        wolf: [-18, 14, 0.98],
+        mounted: [0, 31, 0.67],
+        ashbeast: [0, 10, 0.88],
+      };
+      const [dx, dy, z] =
+        framing[e.captainProfile || e.family || (e.mountedCrownRider ? 'mounted' : e.species)] ||
+        (large ? [0, 18, 0.55] : [0, 24, 0.88]);
+      ctx.translate(dx, dy);
+      ctx.scale(z, z);
+      visuals.draw(
+        ctx,
+        { ...e, motion: null, telegraph: null, aggro: false, hp: e.maxHp },
+        { x: 0, y: 0 },
+        game.regionIndex(),
+      );
+    }
+    function close() {
+      tip?.remove();
+      active?.setAttribute('aria-expanded', 'false');
+      active = tip = null;
+    }
+    const overlaps = (p, q) =>
+      Math.abs(p.x - q.x) < (p.w + q.w) / 2 + 2 && Math.abs(p.y - q.y) < (p.h + q.h) / 2 + 2;
+    function reveal(b, face) {
+      const same = b === active;
+      close();
+      if (same) return;
+      clearCard();
+      active = b;
+      b.setAttribute('aria-expanded', 'true');
+      tip = add(layer, 'div', 'atlas-fact');
+      tip.setAttribute('role', 'status');
+      const [title, body] = details(face);
+      add(tip, 'strong', '', title);
+      add(tip, 'span', '', body);
+      const w = tip.offsetWidth,
+        h = tip.offsetHeight;
+      const x = b.offsetLeft,
+        y = b.offsetTop,
+        W = layer.clientWidth,
+        H = layer.clientHeight;
+      const options = [
+        [0, -h / 2 - 32],
+        [0, h / 2 + 32],
+        [w / 2 + 32, 0],
+        [-w / 2 - 32, 0],
+      ]
+        .map(([dx, dy]) => ({
+          x: Math.min(W - w / 2 - 3, Math.max(w / 2 + 3, x + dx)),
+          y: y + dy,
+          w,
+          h,
+        }))
+        .filter((p) => p.y > h / 2 && p.y < H - h / 2 && !overlaps(p, { x, y, w: 40, h: 40 }));
+      const score = (p) => occupied.reduce((s, q) => s + (overlaps(p, q) ? q.weight || 1 : 0), 0);
+      const pos = options.sort((a, b) => score(a) - score(b))[0] || { x: W / 2, y: H / 2 };
+      tip.style.left = pos.x + 'px';
+      tip.style.top = pos.y + 'px';
+      sync(b);
+      b.focus({ preventScroll: true });
+    }
+    function layout(project, reserved) {
+      close();
+      buttons.length = 0;
+      layer.replaceChildren();
+      occupied = reserved.map((p) => ({ ...p, weight: 10 }));
+      const W = layer.clientWidth,
+        H = layer.clientHeight;
+      for (const pack of populations) {
+        const paired = pack.faces.length > 1;
+        const known = pack.faces.filter((f) => f.known);
+        let caption;
+        if (!phone && known.length) {
+          caption = add(layer, 'div', 'atlas-species', name(known[0].e, true));
+          const levels = known.flatMap((f) => f.level.split('–').map(Number));
+          const lo = Math.min(...levels),
+            hi = Math.max(...levels);
+          add(caption, 'b', '', local('Lv. ', 'Nv. ') + lo + (hi > lo ? '–' + hi : ''));
+        }
+        const w = Math.max(paired ? 82 : 50, caption ? caption.offsetWidth + 4 : 0);
+        const h = (paired ? 62 : 54) + (caption ? 30 : 0);
+        const center = project(pack);
+        let pos;
+        // Honor towns, goals and player first. Search outward in rings; no per-frame work.
+        for (let radius = 0; radius <= Math.max(W, H) && !pos; radius += 16) {
+          const count = radius ? Math.ceil((2 * Math.PI * radius) / 16) : 1;
+          for (let i = 0; i < count; i++) {
+            const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+            const x = Math.round(center.x + Math.cos(angle) * radius);
+            const y = Math.round(center.y + Math.sin(angle) * radius);
+            const p = { x, y, w, h };
+            if (
+              x < w / 2 ||
+              x > W - w / 2 ||
+              y < h / 2 ||
+              y > H - h / 2 ||
+              occupied.some((q) => overlaps(p, q))
+            )
+              continue;
+            pos = p;
+            break;
+          }
+        }
+        if (!pos) {
+          caption?.remove();
+          continue;
+        }
+        occupied.push(pos);
+        const cy = pos.y - (caption ? 15 : 0);
+        if (caption) {
+          caption.style.left = pos.x + 'px';
+          caption.style.top = cy + 32 + 'px';
+        }
+        for (const face of pack.faces) {
+          const e = face.e,
+            side = paired ? (e.ranged ? 1 : -1) : 0;
+          const b = button(layer, 'atlas-face', '', () => reveal(b, face));
+          buttons.push(b);
+          b.style.left = pos.x + side * 18 + 'px';
+          b.style.top = cy + side * 8 + 'px';
+          b.setAttribute('aria-label', details(face).join(' · '));
+          b.setAttribute('aria-expanded', 'false');
+          const large = !!leader(e);
+          b.classList.toggle('leader', large);
+          b.classList.toggle('unknown', !face.known);
+          portrait(b, face, large);
+          if (!face.known) continue;
+          if (large)
+            add(b, 'span', e.captainProfile ? 'captain' : 'boss', e.captainProfile ? '◆' : '♛');
+          else {
+            const badge = add(b, 'span', e.ranged ? 'ranged' : 'melee');
+            const icon = add(badge, 'canvas', '');
+            icon.width = icon.height = 48;
+            const ctx = icon.getContext('2d');
+            ctx.translate(24, 24);
+            ctx.scale(3, 3);
+            ctx.rotate(0.72);
+            ctx.strokeStyle = '#ffd783';
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.stroke(
+              new Path2D(
+                e.ranged
+                  ? 'M-3 -5Q5 0 -3 5ZM-5 0H5M3 -2L5 0L3 2'
+                  : 'M0 5V-5L1 -3V1H-1V-3L0 -5M-3 2H3',
+              ),
+            );
+          }
+        }
+      }
+    }
+    return {
+      layout,
+      close,
+      buttons,
+      get active() {
+        return active;
+      },
+    };
+  }
+
+  const api = { create, monsterAtlas };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeMenus = api;
 })(typeof window !== 'undefined' ? window : globalThis);

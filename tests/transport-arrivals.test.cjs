@@ -21,6 +21,7 @@ for (let i = 0; i < regionIds.length - 1; i++) {
     const from = regionIds[sourceIndex], to = regionIds[sourceIndex + direction];
     const c = new C();
     c.enter(from);
+    if (from === 'vale') c.s.discovered['vale:mason-spared'] = true;
     c.hero.gold = 100000;
     c.s.tickets[regionIds[i]] = true;
     const before = c.hero.gold;
@@ -53,13 +54,14 @@ for (const to of regionIds.slice(0, -1)) {
 
 // Old saves without the new layout version migrate on zone access without wiping enemies.
 const c = new C();
+c.sceneryReferenceRevision = 4;
+c.enter('frontier');
 const beforeCount = c.zone().enemies.length;
 const snapshot = c.snapshot();
-for (const z of Object.values(snapshot.zones)) {
-  delete z.destinationLayoutVersion;
-  delete z.travelSafetyVersion;
-}
+delete snapshot.zones.frontier.destinationLayoutVersion;
+delete snapshot.zones.frontier.travelSafetyVersion;
 const loaded = C.restore(snapshot);
 assert.equal(loaded.zone().enemies.length, beforeCount, 'travel migrations preserve population');
-assert(loaded.zone().travelSafetyVersion === 2);
+assert.equal(loaded.zone().travelSafetyVersion, 2);
+assert.equal(loaded.zone().npcs.find(n => n.id === 'outbound').y, 2240);
 console.log('PASS all regional directions, Crown transit, safe landings and save migration');

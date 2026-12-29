@@ -53,27 +53,46 @@
         n.workKind = 'smith';
         n.context =
           'Vera is the paid but captive chief field engineer. Her guarded mobile forge travels on Cindermaw’s ministerial inspections. She repairs nearby Ash-beast defensive equipment, but cannot leave until freed.';
-        if (z.cinderInspectionVersion === 1) return;
-        // Designate existing ordinary residents once; no new troop or changed
-        // home, species, reward, population or respawn identity.
-        const home = this.fieldCenter(4);
-        const guards = z.enemies
-          .filter(
-            (u) =>
-              u.hp > 0 &&
-              u.type === 'mob' &&
-              u.species === 'ashbeast' &&
-              !u.summon &&
-              !u.guard &&
-              !u.mini &&
-              !u.strongholdResident,
-          )
-          .sort((a, b) => dist(a, home) - dist(b, home) || this.idOrder(a, b))
-          .slice(0, R.cinderInspection.guardCap);
-        n.escortGuardIds = guards.map((u) => u.id);
-        for (const u of guards) u.veraEscort = true;
-        for (const e of z.enemies) if (isMinister(e)) e.home = { ...home };
-        z.cinderInspectionVersion = 1;
+        const cfg = R.cinderInspection;
+        if (z.cinderInspectionVersion === 2) {
+          if (!this.veraHeld()) this.releaseCinderPack(z);
+          return;
+        }
+        const minister = z.enemies.find(e => isMinister(e) && !e.developerSummon);
+        if (!minister) return;
+        if (!z.cinderInspectionVersion) minister.home = { ...this.fieldCenter(4) };
+        // A saved roster is authoritative, even if a member is dead or absent.
+        // Fresh maps use the authored melee and Cinder Spitter slots, never
+        // proximity, live HP, or the order in which the regions were visited.
+        const resident = u => u.type === 'mob' && u.form === 'normal' &&
+          u.species === 'ashbeast' && !u.summon && !u.guard && !u.mini &&
+          !u.strongholdResident && !u.nightOnly;
+        if (!Array.isArray(n.escortGuardIds)) {
+          const slots = z.enemies.filter(u => u.pack === cfg.reservePack && resident(u));
+          n.escortGuardIds = cfg.escortSlots.map(i => slots[i]?.id).filter(Boolean);
+        }
+        if (this.veraHeld() && minister.hp > 0) {
+          minister.pack = cfg.escortPack;
+          for (const u of z.enemies) {
+            if (!resident(u) || !n.escortGuardIds.includes(u.id)) continue;
+            if (u.pack !== cfg.escortPack) u.veraHomePack = u.pack;
+            if ((u.hp <= 0 || u.surrendered) && z.packTimers[u.pack] != null)
+              z.packTimers[u.id] ??= Math.min(60, z.packTimers[u.pack]);
+            u.pack = cfg.escortPack;
+            u.veraEscort = true;
+          }
+        }
+        z.cinderInspectionVersion = 2;
+      }
+      releaseCinderPack(z) {
+        // Existing movement returns survivors on foot. Restore membership
+        // even for a fallen escort whose individual return clock is running.
+        for (const u of z.enemies) {
+          if (u.pack !== R.cinderInspection.escortPack) continue;
+          if (u.veraHomePack) u.pack = u.veraHomePack;
+          else delete u.pack;
+          delete u.veraHomePack;
+        }
       }
       cinderInspectionStops() {
         return R.cinderInspection.stops.map((p) => ({ ...p, ...this.safe(p.x, p.y, 'crown') }));
@@ -469,19 +488,18 @@
         }
         return marks;
       }
-      bossAttackWeights(e, target = this.hero, allowRepeat = false) {
-        if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target, allowRepeat);
+      bossAttackWeights(e, target = this.hero) {
+        if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target);
         const plans = R.attacks.cindermaw,
-          d = dist(e, target),
+          scores = this.bossSkillScores(e),
           wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),
           cap = this.bossSummonCap(e);
         const weights = plans.map((p, i) => {
           if (decisions.get(e)?.helpOnly && p.kind !== 'summon') return 0;
           if (this.magePlanSuppressed(e, p)) return 0;
-          if (!allowRepeat && e.lastAttackIndex === i) return 0;
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;
-          const offensiveTarget = [1, 3].includes(i) && this.enemyTauntTargetAllowed(e)
+          const offensiveTarget = i === 1 || i === 3
             ? this.bossAttackTarget(e, target, i) : target;
           if (i === 1 && !this.clearSegment(e, offensiveTarget, 15)) return 0;
           if (i === 3 && !this.cinderPlan(e, offensiveTarget, 'cinderSealPlan')) return 0;
@@ -490,15 +508,12 @@
             (!this.cinderAllies(e, p.radius).length || (e.cinderProtectionCd || 0) > 0)
           )
             return 0;
-          if (i === 4 && (!wounded || !this.cinderHealthiest(e))) return 0;
+          const victim = i === 4 ? wounded && this.cinderHealthiest(e) : offensiveTarget;
+          if (!victim) return 0;
           if (i === 5 && !this.cinderPlan(e, target, 'cinderDelegatePlan').length) return 0;
           if (i === 6 && (this.bossOwnedSummons(e).length >= cap || (e.summonCd || 0) > 0))
             return 0;
-          let weight = i === 6 ? 2 + Math.max(0, cap - this.bossOwnedSummons(e).length) : 1;
-          if (i === 4 && wounded) weight *= 2.4;
-          if (d <= 180 && [0, 1, 2, 5].includes(i)) weight *= 1.8;
-          if (d > 230 && [0, 3, 4, 6].includes(i)) weight *= 1.8;
-          return weight;
+          return scores[this.enemyTargetStrategy(victim)][i];
         });
         // Do this last so a suspended route never repeats the Cordon scan.
         if (weights[0] && !this.cinderPlan(e, target, 'cinderGapPlan')) weights[0] = 0;

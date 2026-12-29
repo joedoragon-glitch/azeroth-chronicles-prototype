@@ -10,7 +10,7 @@ for (const cls of ['paladin','mage','ranger'])
       c.zone().enemies=[e]; c.engage(e);
       Object.assign(c.hero,{hp:1,immune:0,slow:0}); c.hero.order=null; e.damage=1500;
       if(kind==='board'){
-        e.board={x:e.home.x,y:e.home.y,size:112,beat:0,phase:'warn',timer:0.01};
+        e.board={...c.sentinelBoardPlan(e),beat:0,phase:'warn',timer:0.01};
         const tile=c.sentinelBoardCells(e).find(cell=>cell.selected);
         Object.assign(c.hero,{x:tile.x,y:tile.y}); c.sentinelUpdateBoard(e,0.05);
       }else if(kind==='canister'){
@@ -22,6 +22,7 @@ for (const cls of ['paladin','mage','ranger'])
         e.telegraph=c.buildBossAttack(e,2,c.hero).first;
         c.resolveAttack(e); c.advanceMotion(e,0.1);
       }
+      c.rollHp(c.hero,0.1);
       assert.equal(c.s.statistics.deaths,1,cls+'/'+succession+'/'+kind);
       assert.equal(c.s.projectiles.length,0,'no orphan pellets');
       assert.equal(c.s.hazards.length,0,'no orphan hazards');

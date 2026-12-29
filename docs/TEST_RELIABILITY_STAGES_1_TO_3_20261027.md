@@ -15,7 +15,7 @@ The game remains a **multi-file GitHub Pages/PWA**, with the current runtime as 
 - Current operating policy: [AGENTS.md](../AGENTS.md); focused suite ownership: [`.github/scripts/focused-ci.cjs`](../.github/scripts/focused-ci.cjs) and [`tests/ci-focus-policy.test.cjs`](../tests/ci-focus-policy.test.cjs).
 - Existing change workflow: [`docs/MECHANIC_DEVELOPMENT.md`](MECHANIC_DEVELOPMENT.md). Earlier diagnosis: [`AUDIT_INTEGRATION_REPAIRS_DEV175.md`](AUDIT_INTEGRATION_REPAIRS_DEV175.md).
 - Predecessor documentation plan, *not independent current authorization*: [`DOCUMENTATION_GOVERNANCE_DEEP_AUDIT_20261025.md`](DOCUMENTATION_GOVERNANCE_DEEP_AUDIT_20261025.md), Track B T0–T5. This PR implements a bounded portion instead of recreating its registry.
-- Ordinary PRs execute relevant focused checks and the non-deploying reproducible build gate. Full suite and broad browser matrices remain explicitly opt-in.
+- Current guidance is in [the testing policy](MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior). Routine focused testing is local. GitHub focused checks are manual.
 
 ## Evidence ledger (historical, keep exact refs)
 
@@ -85,9 +85,9 @@ Record results as **passed / failed / not run / needs further verification** wit
 
 **Stage 5 — Lean pre-CI development procedure (proposed, not approved for implementation).** Before candidate publication: verify changed contracts, native preconditions, original affected suites, expected-value review and exact build on current base; avoid duplicate checking of unchanged results. Measure repeat failures and diagnostic overhead. Reassess scope and necessity after Stage 1–3.
 
-## Handoff for another session
+## Historical handoff for stages 1–3
 
-Open this PR and read this document; recheck `main`, PR branch head and CI. Then inspect changed `focused-ci.cjs`, policy tests, selected fixture helpers and original tests. Continue on **this PR**, not a parallel test map. Read audit notes at document end or PR comments for exact remaining work. Do not interpret this document as approval to merge, deploy, alter gameplay or run the manual full suite. Never use a previous task approval for a future stage.
+The original instruction to resume the implementation PR applied only to this audit. The Stage 5 proposal is historical. Follow the [current failure workflow](MECHANIC_DEVELOPMENT.md#when-a-test-fails) in the owning change. This record grants no permission for further work, certification or deployment.
 
 ## Stage 1–3 implementation and independent post-implementation audit
 

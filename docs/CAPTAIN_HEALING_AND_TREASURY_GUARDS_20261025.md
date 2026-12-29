@@ -1,6 +1,6 @@
 # Captain healing and Treasury ranged support — decision and implementation record
 
-> Historical decision record. Under #976 and the owner’s #981 recovery decision, ordinary ranged guards and Ringleaders use one 7s single-target cooldown for all ranks within 400 units. They treat an engaged captain below 70% and retain the idle captain gate at 90% or less. Captain recipients still recover half their missing HP. A Ringleader’s independent 400-unit group heal can also restore 10% max. The original captain caster and personal recovery rules below remain in effect. Historical measurements below used the former 350-unit guard range.
+> Historical decision record. Under #976 and the owner’s #981 recovery decision, ordinary ranged guards and Ringleaders use one 7s single-target cooldown for all ranks within 400 units. They treat an engaged captain below 70% and retain the idle captain gate at 90% or less. Captain recipients still recover half their missing HP. A Ringleader’s independent 400-unit group heal can also restore 10% max. From dev.361, captain self-healing and the restriction on treating another leader each use 7s instead of the historical 10s below. Self and ally clocks remain independent. Boss support also uses 7s. Historical measurements below used the former 350-unit guard range.
 
 **Date:** 25 October 2026  
 **Working branch:** `feature/captain-healing-independent-idle-20261025`  

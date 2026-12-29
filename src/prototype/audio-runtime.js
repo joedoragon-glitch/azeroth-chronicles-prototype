@@ -3,6 +3,55 @@
   'use strict';
   function install(Audio, catalog) {
     class Owner {
+      // Check wall time independently of the audio clock, only in active scenes.
+      monitorPlayback(wall = root.performance?.now() ?? Date.now()) {
+        const ctx = this.ctx;
+        if (!ctx || this.paused || root.document?.hidden || this.settings.muted ||
+            !this.settings.master || ctx.state === 'closed') {
+          this.clockSample = null;
+          return;
+        }
+        const last = this.clockSample;
+        if (last && wall - last.wall < 500) return;
+        const now = ctx.currentTime;
+        const stalled = last && wall - last.wall < 2000 && now === last.time;
+        const since = stalled ? last.since : wall;
+        this.clockSample = { wall, time: now, since };
+        if (!stalled) this.clockAttempts = 0;
+        this.reapFinished(now);
+        const score = this.recordedScore;
+        const history = this.playbackHistory ??= [];
+        history.push({
+          wall, time: now, state: ctx.state, stalledMs: wall - since,
+          expected: score?.voices.map(v => v.id) || [],
+          live: score?.voices.filter(v => this.voices.has(v)).map(v => [v.id, v.targetGain]) || [],
+          count: this.voices.size, ...this.voiceStats,
+        });
+        if (history.length > 24) history.shift();
+        if (wall - since < 2000 || this.clockRecovery || (this.clockAttempts || 0) >= 2 ||
+            wall - since < (this.clockAttempts ? 7000 : 2000)) return;
+        this.clockAttempts = (this.clockAttempts || 0) + 1;
+        this.countAudio('clockRetries');
+        // A running-but-frozen context needs a real state transition. A blocked
+        // resume remains eligible for the existing user gesture unlock path.
+        const valid = () => ctx === this.ctx && !this.paused && !root.document?.hidden;
+        const job = Promise.resolve().then(async () => {
+          if (!valid()) return;
+          if (ctx.state === 'running') await ctx.suspend();
+          if (!valid()) return;
+          await ctx.resume();
+          if (ctx !== this.ctx) return;
+          if (this.paused || root.document?.hidden) await ctx.suspend();
+          else this.next = ctx.currentTime + 0.06;
+        }).catch(() => this.countAudio('resumeFailures')).finally(() => {
+          if (this.clockRecovery === job) this.clockRecovery = null;
+        });
+        this.clockRecovery = job;
+      }
+      countAudio(key) {
+        const stats = this.voiceStats ??= {};
+        stats[key] = (stats[key] || 0) + 1;
+      }
       status() {
         return {
           state: this.ctx?.state || 'locked',
@@ -14,6 +63,15 @@
             : null,
           voices: this.voices.size,
           maxVoices: 64,
+          playback: {
+            hidden: !!root.document?.hidden, pendingResume: !!this.clockRecovery,
+            lastReplacement: this.lastReplacement,
+            stats: { ...this.voiceStats }, history: this.playbackHistory?.slice() || [],
+            sources: [...this.voices].map(v => ({
+              bus: v.bus, id: v.id || v.reason, priority: v.priority,
+              age: this.ctx.currentTime - v.at, expectedEnd: v.ends,
+            })),
+          },
           scores: this.scores.length,
           ambienceLayers:
             (this.noise ? 1 : 0) +
@@ -95,6 +153,7 @@
       setPaused(paused) {
         if (this.paused === paused) return;
         this.paused = paused;
+        this.clockSample = null;
         if (paused) {
           this.recordingEpoch = (this.recordingEpoch || 0) + 1;
           this.recordedRequest = (this.recordedRequest || 0) + 1;
@@ -121,6 +180,7 @@
         if (this.optimizationMode && bus === 'ambience') return;
         const priority = this.sourcePriority ?? (bus === 'music' ? 0 : bus === 'interface' ? 3 : 1);
         if (!this.ctx || !this.reserveVoice(priority)) return;
+        if (bus === 'effects') volume *= this.eventLevel ?? 1;
         const osc = this.ctx.createOscillator(),
           gain = this.ctx.createGain();
         osc.type = type;
@@ -132,7 +192,7 @@
         if (bus === 'music' && !this.score) this.transitionScore(this.cue || { id: 'vale' });
         gain.connect(bus === 'music' ? this.score.node : this.buses[bus]);
         const v = { osc, gain, bus, priority, score: bus === 'music' ? this.score : null };
-        this.voices.add(v);
+        this.trackVoice(v, at, at + duration + 0.05);
         osc.onended = () => {
           osc.disconnect();
           gain.disconnect();
@@ -154,6 +214,7 @@
         if (this.optimizationMode && bus === 'ambience') return;
         const priority = this.sourcePriority ?? 1;
         if (!this.ctx || !this.buses?.[bus] || !this.reserveVoice(priority)) return;
+        if (bus === 'effects') volume *= this.eventLevel ?? 1;
         const length = Math.max(8, Math.floor(this.ctx.sampleRate * duration)),
           buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate),
           data = buffer.getChannelData(0);
@@ -190,7 +251,7 @@
         filter.connect(gain);
         gain.connect(this.buses[bus]);
         const voice = { osc: source, filter, gain, bus, score: null, priority };
-        this.voices.add(voice);
+        this.trackVoice(voice, at, at + duration + 0.02);
         source.onended = () => {
           source.disconnect();
           filter.disconnect();
@@ -201,6 +262,7 @@
         source.stop(at + duration + 0.02);
       }
       sweep(fromMidi, toMidi, at, duration = 0.1, volume = 0.04, type = 'triangle') {
+        volume *= this.eventLevel ?? 1;
         const priority = this.sourcePriority ?? 1;
         if (!this.ctx || !this.reserveVoice(priority)) return;
         const osc = this.ctx.createOscillator(),
@@ -215,7 +277,7 @@
         osc.connect(gain);
         gain.connect(this.buses.effects);
         const v = { osc, gain, bus: 'effects', score: null, priority };
-        this.voices.add(v);
+        this.trackVoice(v, at, at + duration + 0.03);
         osc.onended = () => {
           osc.disconnect();
           gain.disconnect();
@@ -225,6 +287,8 @@
         osc.stop(at + duration + 0.03);
       }
       dispose() {
+        this.clockRecovery = this.clockSample = this.playbackHistory = this.voiceStats = null;
+        this.attention = this.lastReplacement = null;
         this.stopEnvironment();
         this.environmentError = null;
         for (const node of Object.values(this.studio || {})) node.disconnect();

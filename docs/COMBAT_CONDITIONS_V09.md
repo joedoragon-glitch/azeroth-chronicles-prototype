@@ -1,5 +1,107 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Shared direct damage
+
+dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.
+
+Damage criticals multiply the new impact by 1.08, 1.20 or 1.40. Charmed heritage retains its existing control critical where applicable. Dust Entrainment and Mud Pumping add 0.20, 0.50 or 1.00 seconds of Slow. Disarticulation and Reversal multiply push distance by 1.08, 1.18 or 1.30. Terrain damage still depends only on blocked displacement. Mud Pumping changes only its initial contact, leaving the hazard at 25% per tick. Repeated strikes and zero-damage utility retain their existing rules.
+
+## Tactical maneuvers
+
+Published in dev.404 on 28 December 2026 via [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero direct damage. These rules supersede legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.
+
+- Match the action on both sides. Five moves retain Slow, including Reedbank Mudscreen. Crosswind and Floodgate Turn cause Dizzy even against ordinary targets. Rank alone does not decide the condition.
+- Blinding Dust excludes the caster from direct targeting for 2 seconds. Area attacks still connect. Smokecloud also applies Weaken for 4 seconds. Skill Block can stop the hostile effect independently of the caster benefit. Allied Rally gives other nearby companions +15% movement and +8% basic attack speed without spawning reinforcements.
+- Interrupts search 80 units around the aim point for one eligible unfinished preparation. Only cancellation incurs 0.5 seconds of recovery. Idle targets, completed casts and blocked attempts incur none.
+- Root and Silence may refresh without a new lockout or diminishing returns. Watch consecutive applications in mixed groups during playtesting. Also check the readability of simultaneous badges on phones.
+
+### Terrain impact
+
+All damaging knockback skills, including the inward pull of Implosion, and the three pushes below use one rule. Apply displacement resistance first. On physical collision, multiply the caster’s ordinary basic attack power by the remaining blocked distance divided by 50. Partial distances count continuously. A wall blocking 25 units adds half a basic attack. Blocking 150 units adds three. The original caster retains credit for sideways movement and pulls. Ordinary outgoing reductions including Weaken and Slow apply. There is no primary-hit multiplier, separate critical roll, second armor minimum or per-skill impact cap.
+
+| Maneuver | Push distance | Immediate impact without resistance | Concussion on collision |
+|---|---:|---:|---:|
+| Shield Reposition | 55 | 110% | 0.75 s |
+| Crosswind | 90 | 180% | None |
+| Drowned Keeper’s Floodgate Turn | 100 sideways | 200% | 1.5 s |
+
+The three maneuvers above cause neither injury nor Concussion in open ground. Damaging skills retain their own direct hits and existing Concussion triggers, durations, resistance and recovery grace. Block and immunity prevent the push. Invisible encounter boundaries, forced scatter, grabs, continuous tethers, the Rogue’s control-only shove and environmental traps do not earn this impact damage.
+
+The shared resolver also handles hostile shoves, Wedge, the slab, Double Refraction, Crypt and Ridge pushes and Crag’s Bad Deal. Bad Deal retains 3 seconds of Dizzy and adds no Concussion. Direction comes from the skill, including off-center bursts. Test close walls in narrow rooms during playtesting.
+
+Each critical extends one primary duration. Values below are added seconds. A composite uses the first applicable effect in the order interrupt, Silence, Root, Rally, cover, Wither, Weaken, Dizzy, Slow, Haste, ward. A guard attached to Rally follows its window.
+
+| Effect | I | II | III |
+|---|---:|---:|---:|
+| Successful interrupt recovery | 0.10 | 0.20 | 0.30 |
+| Root or Silence | 0.15 | 0.35 | 0.65 |
+| Dust cover | 0.15 | 0.30 | 0.50 |
+| Slow, Dizzy, Weaken or Wither | 0.20 | 0.50 | 1.00 |
+| Rally, Haste or ward | 0.30 | 0.75 | 1.40 |
+
+Run `node tests/tactical-utility.test.cjs` for the release matrix, paired critical calculations, block, targeting, refresh, guide and icon checks. `node tests/rogue-charm-heritage-night.test.cjs` exercises Charmed casts. These are synthetic checks. Encounter balance and device acceptance remain open.
+
+## Combat warning ceiling
+
+From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.
+
+## Basic attacks during skill preparation
+
+Bosses and captains use a continuous basic attack cooldown. A melee swing or ranged shot can coincide with a special starting or landing. Preparation, chained stages, interruptions and special recovery preserve the basic clock. A basic leaves the special clock alone. The previous fourth-special scheduling rule is retired.
+
+The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules. Bosses and captains retain their explicitly mobile casts and covering withdrawals.
+
+For other enemies, including guardians and Ringleaders, an active warning holds voluntary movement. They can still use a ready basic against their current legal target. The actor-only cast bar still uses live reach at release. A fixed ground mark stays fixed. Charged companion and pet skills likewise allow ordinary attacks on their intended target while they hold position. They keep their original charge deadline and interruption checks.
+
+The hold ends at release or interruption. It never extends through projectile travel, recovery or cooldown. The skill itself can still move its caster on release. Instant skills, hero controls and damage coefficients are unchanged.
+
+For regular monsters, guardians and Ringleaders, completing a maneuver leaves the remaining basic cooldown intact. The old 0.80 s or 1.05 s recovery no longer replaces it. Tactical starts remain at least two seconds apart per actor. That limit applies only to tactical maneuvers. Night skills and heals use their own timers. Wraith withdrawal still checks basic readiness before starting Soul Drain (tracked separately in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982#issuecomment-8175677779)). Explicit control effects can still delay actions.
+
+Hostile ranged basics fire immediately and use a 1.15 s base interval from dev.407. A frenzied Ringleader uses 0.69 s before night and leadership bonuses. Projectile flight, friendly ranged timing and melee intervals are unchanged.
+
+## Boss and captain special selection
+
+The [encounter tables and review procedure](ENCOUNTER_SKILL_SELECTION.md#regional-rollout) cover standard, TRUE and Awakened fights. An eligible special can repeat. Each candidate uses the class of its intended target after redirection, with melee and ranged party roles mapped to Paladin and Ranger. Only legal choices enter the draw. A repeated move must still pass its cooldown, range, phase, suppression and encounter checks. Scripted openers, combos, summons outside the draw and independent basic attacks keep their own rules.
+
+## Greenwood wall collision (#1040)
+
+Greenwood wall segments block sight and projectile paths within 11 units of their center line. This covers the gap between sight samples spaced up to 20 units apart. Walking clearance, wall art and hostile garrison firing privileges stay unchanged. A manual skill can still queue an approach without spending mana or starting recovery. Run `node tests/friendly-wall-release.test.cjs` for the Skeleton Watch wall and gate cases.
+
+## Lifebuilder at the Greenwood wagon
+
+From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+
+| Skill | Warning | Damage | Counterplay |
+| --- | --- | --- | --- |
+| Setting Out | 1.25 s | 160% | Leave both gold strips before the stones rise. Move around either end before shooting. |
+| Double Refraction | 1.25 s | 110% | Sidestep the cyan lane. Its two rays represent one hit. A normal unblocked hit applies 1.25 s of Dizzy including the shared captain bonus and pushes the victim up to 100 units away from the Lifebuilder. |
+| Perfect Cleavage | 1.25 s | 210% | Move into a gap between the three violet seams or leave the marked area. An unblocked hit roots the victim for 1.5 seconds. |
+
+The Lifebuilder can repeat any eligible special. He makes one weighted draw per selection using the actor he actually aims at, after target redirection. If a move is unavailable, the remaining moves retain their relative weights. High Polish keeps the same probabilities.
+
+| Target strategy | Setting Out | Double Refraction | Perfect Cleavage |
+| --- | ---: | ---: | ---: |
+| Paladin, Soldier, melee pet or melee Charm | 30% | 20% | 50% |
+| Mage | 40% | 35% | 25% |
+| Ranger, Archer, ranged pet or ranged Charm | 45% | 20% | 35% |
+| Rogue | 30% | 30% | 40% |
+
+An actor's explicit class takes precedence. Cleavage pressures close formations, barricades slow a direct approach, and Refraction puts skill recovery at risk. After two completed specials, a visible target within Wedge reach gives him time to finish melee recovery before the next special. Leaving that range releases the reservation. See [the encounter review procedure](ENCOUNTER_SKILL_SELECTION.md) for tests and scope.
+
+Setting Out marks two staggered rows together. Each gold strip shows the impact area and the inset stones mark the narrower barricade. After the strike, rising stones push the hero and companions in their footprint directly away from the Lifebuilder, just far enough to clear the rows (up to 52 units). If the outward path is blocked or the unit cannot move, the row leaves room for them. The stones block movement for three seconds even on a dodge. The hero and companions can still target enemies through the stones. A projectile that crosses a standing row is spent, including a piercing arrow. Its cooldown continues. Shots through gaps, enemy fire, Hawk Interception and Arrow Rain still get through. The stones deal no further damage. Each row keeps its longest clear section at release. Occupants, existing barricades and terrain can shorten or prevent construction. Surrender, disengagement and reload clear the stones.
+
+Line blocks still protect allies behind the blocker on impact. High Polish caps any remaining recovery at one second on activation. Warnings stay intact. The [captain recovery rule](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) has no recurring interval. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Fragments remain passable.
+
+### Overtime / Horas extra
+
+At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.25-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
+
+At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, dying, summoned and site-bound units stay out. A cleared area produces an empty call. Ordinary respawns can answer later.
+
+Responders retain their roles and abilities. They have 30% extra movement speed for three seconds and postpone regrouping during that approach. They can fight near their displaced foreman beyond their usual home leash. Their original home positions stay intact. The call, boost and temporary leash do not survive encounter reset or save restoration. The Frontier overseer's Mandatory Overtime remains independent.
+
+## Earlier changes
+
 > **22 December 2026 · #965** — The [shared combat decisions](DECISIONS.md) supersede older descriptions of Slow as a cooldown penalty, continued cooldown recovery during Concussion and damage-only Weaken. Earlier dated candidate notes below record their original scope.
 
 > **15 December 2026 — historical #934 overlay, Part One subsequently integrated through #959:** Consult the [current workstream index](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for verified implementation status, binding decisions and outstanding validation. Dreadmaw and Cindermaw have specifically approved cleanse interactions; the [encounter decision record](HERO_SKILL_RANK_BALANCE_20261214.md#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) owns those mechanics. Historical entries describe their dated baseline, not independent authorization or current candidate task instructions.
@@ -8,6 +110,7 @@
 
 See the [combat decisions](DECISIONS.md), [volley geometry](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) and [charged feedback](AUDIO_SFX_STAGE_CONTRAST_AUDIT_20261116.md). Apply #965 eligibility at contact. #911 orders straight contacts before terrain. Arcs test only the landing spot. Directional volleys remain straight. #910's extra success burst is retired.
 
+[Conditions and healing](#vocabulary-not-every-side-effect-is-a-status-ailment) · [Block](#skill-block--23-december-2026-playtest-in-992). Use the December rules for current behavior. The October and November checks below describe the builds tested.
 
 ## Earlier decisions and evidence
 
@@ -40,7 +143,7 @@ existing procedural/sprite graphics remain canonical. The current implementation
 verification and publication state is recorded in [Development state](DEVELOPMENT_STATE.md).
 This historical register does not independently authorize a new testing cycle.
 
-## Status-effects completion candidate · 31 October 2026
+## Historical status-effects completion candidate · 31 October 2026
 
 The implementation follow-up to [audit PR #700](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/700)
 and [issue #702](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/702)
@@ -48,14 +151,14 @@ makes Charmed ranged-support `charmSupportCd` and hybrid enemy `hybridSelfHealCd
 eligible for the **existing** Slow hit-time cooldown debt. Their already-slowed
 per-tick recovery remains unchanged. Ready actions never gain debt; no saved
 state or tuning value is introduced. This is an **unmerged, unpublished candidate**
-until verified otherwise.
+at that checkpoint. For current recovery use Dizzy, including its stack limits. Slow no longer adds debt.
 
 The shared Canvas status layer (also used above PixiJS/WebGL2) presents Mage
 and Rogue Hush Silence, Slow with finite/compact stack-number display, Taunt,
 Rogue Wither, Fracture and Weaken. Hero and living active companions receive
 world Slow cues, complementing the existing HUD duration. Fracture and Weaken
 have deliberately different silhouettes. At four or more enemy conditions,
-the first two rows historically prioritized Silence and Slow; draft #934 preserves the highest-priority existing marker and an active Weaken count when overflowing. The third remains the
+the first two rows historically prioritized Silence and Slow. The #934 change preserves the highest-priority existing marker and an active Weaken count when overflowing. The third remains the
 existing `+N` count for the conditions hidden beyond the first two. The
 24-enemy budget, target/boss priority, and absence of icons for instant
 shoves, projectiles or other non-status events are retained.
@@ -67,7 +170,7 @@ effects and protected boss phases continue under their original rules.
 Its independent temporary producer remains in an unsaved WeakMap. Test pixels
 on actual phones before claiming device readability.
 
-## Current update and where players learn it · 15 October 2026
+## October tutorial and vocabulary · 15 October 2026
 
 PR #308 now includes the complete hero Skills 1–8 and audiovisual sources, Slow
 cooldown recovery, charged damage interruption, enemy healing and boss passives.
@@ -78,7 +181,7 @@ does not certify a fresh whole-game audit. The historical v0.9 findings
 below retain their original context; the current table supersedes older hero
 immunity, Haste and missing-Silence statements.
 
-**Skill Block player-learning candidate (draft PR [#772](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/772), 3 November 2026):** The existing quick Combat conditions guide gains one shared Skill Block explanation without requiring the Keeper. A pact-qualified Keeper can optionally reveal live single/area, Ranger, Rogue, night and allied companion figures through **Show me the figures**; Controls distinguishes obstructed red aim from on-impact Skill Block. The Canvas/Pixi overlay uses **Blocked! / ¡Bloqueado!** from the active language. These learning additions **passed the exact implementation-head focused CI (#41644175055) and targeted PWA/Pixi browser checks** but remain **unmerged, unpublished and device-unverified** pending owner authorization; #760's original block probabilities and combat resolver are unchanged.
+**Historical Skill Block player-learning candidate (draft PR [#772](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/772), 3 November 2026):** The existing quick Combat conditions guide gains one shared Skill Block explanation without requiring the Keeper. A pact-qualified Keeper can optionally reveal live single/area, Ranger, Rogue, night and allied companion figures through **Show me the figures**; Controls distinguishes obstructed red aim from on-impact Skill Block. The Canvas/Pixi overlay uses **Blocked! / ¡Bloqueado!** from the active language. These learning additions **passed the exact implementation-head focused CI (#41644175055) and targeted PWA/Pixi browser checks** and were merged through #772. Use the December block rules below for current mitigation.
 
 Players can use **Hero skills → Combat conditions** (Adventure, either Barracks,
 or a teacher's Review hero skills), or **Controls → Combat conditions**. That
@@ -92,24 +195,24 @@ and observed healer profiles are reconciled without long compulsory NPC lectures
 
 | Canonical concept | Representation and current behavior | Authors / entry points |
 | --- | --- | --- |
-| **Slow** | Slows movement and reduces ordinary outgoing damage by 10 percentage points per stack, down to zero. Unlimited stacks. Use the authored duration before resistance. No cooldown penalty. | `applySlow`, `slowDamageFactor` |
-| **Dizzy** | Slows movement and recovery. Add 0.25 seconds before resistance. Cap at four stacks on the party and six on enemies. Additional hits refresh duration without extra debt. Calls for help ignore Dizzy. | `applyDizzy`, `cooldownRecoveryElapsed`, `controlTick` |
+| **Slow** | Slows movement and reduces ordinary outgoing damage by 10 percentage points per stack, down to zero. Unlimited stacks. Use the authored duration before resistance. No cooldown penalty. Critical damage bypasses the reduction. | `applySlow`, `slowDamageFactor` |
+| **Dizzy** | Slows movement and recovery. Add 0.25 seconds before resistance. Cap at four stacks on the party and six on enemies. Additional hits refresh duration without extra debt. Calls for help ignore Dizzy. Critical executions bypass the recovery penalty and Slow damage reduction. Neither bypasses Silence. | `applyDizzy`, `cooldownRecoveryElapsed`, `controlTick` |
 | **Haste** (timed self-buff) | `hero.haste` speeds the hero's movement to 125% for Mage and 130% for Ranger Shadow Step during direct input and ordered following. Vaulting Shot moves the Ranger without granting haste. It is not an attack-rate or cooldown buff. | `hero-combat.js`, `engine.js` |
 | **Damage immunity / guard** (timed defensive condition) | `unit.immune` blocks `hitParty` damage and **on-hit conditions**. A Soldier's automatic survival guard grants 2.5s while active. The hero overhaul removes the old Paladin/Mage Skill 4 and shared Skill 8 immunity; Paladin stance/wards reduce damage instead. Reapplication does not shorten longer remaining protection. Immunity does not change collision or environmental impassability. | `hero-combat.js`, `party.js`, `combat.js` |
-| **Silence** (field-based skill restriction) | Mage Skill 3 charged creates a fixed, zone-bound field for 2–4.1s by rank. Enemies and companions inside cannot activate special skills for the full field duration. The caster is affected only during the first 0.75s after release while inside the field; afterward the caster can use specials even inside it. Movement and ordinary attacks remain possible. Pending enemy telegraphs wait; unfinished companion charged skills cannot release. Existing projectiles, committed motion and ongoing healing continue. Cooldowns recover normally apart from any independent Slow. It ends on leaving/expiry and is not an on-hit status that damage immunity prevents. | `mageSilenceActive`, hero/shared combat, `updateEnemies`, party special/support activation |
-| **Charged interruption** (cancellation event) | During the authored interruptible preparation (0.65s baseline, with longer selected hero slot 7/8 preparations in draft #934), cumulative actual HP loss after mitigation cancels at max(6 HP, 7% max HP); lethal damage prevents release. Zero-loss/immunity/mana-only/other-actor hits do not contribute. Completed preparation cannot be retroactively interrupted. No full skill cooldown is paid; 0.5s charged retry recovery applies. Mage Spell Interrupt separately cancels one current enemy warning/aim, preserving later queued attacks. | `recordPartyChargeDamage`, shared transient maps/active clock, shell and post-damage companion completion |
+| **Silence** (field-based skill restriction) | Charged Mage Skill 3 creates a zone-bound field for 2–4.1 seconds by rank before critical modifiers. Enemies inside are silenced throughout. The Mage and every party member, including pets, share one 0.75-second deadline from release. Leaving ends exposure. Reentry never restarts the timer. No new skills or heals while silenced. Defer unfinished preparations. Movement, ordinary attacks, launched projectiles and ongoing healing continue. Dizzy can separately impair cooldown recovery. | [Part Two](HERO_SKILLS_PART_TWO_20261219.md), `mageSilenceActive` in [hero-combat.js](../src/prototype/hero-combat.js) |
+| **Charged interruption** (cancellation event) | During the authored interruptible preparation (0.65s baseline, with longer selected hero slot 7/8 preparations in #934), cumulative actual HP loss after mitigation cancels at max(6 HP, 7% max HP); lethal damage prevents release. Zero-loss/immunity/mana-only/other-actor hits do not contribute. Completed preparation cannot be retroactively interrupted. No full skill cooldown is paid; 0.5s charged retry recovery applies. Mage Spell Interrupt separately cancels one current enemy warning/aim, preserving later queued attacks. | `recordPartyChargeDamage`, shared transient maps/active clock, shell and post-damage companion completion |
 | **Weaken** | Reduces outgoing damage and healing by 10% per independently expiring stack, up to seven. Commit scheduled healing at release. Recipient Wither applies at delivery. | `applyWeaken`, `weakenFactor`, `outgoingHeal`, `healHp` |
 | **Fracture** (incoming-damage vulnerability) | Mage Fracture, Rupture and charged Cataclysm add their distinct active percentages once per hit (up to +95% at Rank 8); each has its own expiry and refresh. Skill 4 forms recover independently. Applies to hero and companion damage. Encounter reset and v4 snapshots strip live effects. It does not slow, silence or itself interrupt. | `fractureEnemy`, `damage` |
-| **Taunt** (target preference) | Implemented #934 candidate: Judgment / Grand Judgment draw newly selected eligible ordinary and offensive special attacks toward a living lawful Paladin. Boss durations fixed 3s/4s; committed attacks and fixed/victim-specific mechanics remain native. Implemented #934 amendment: Cindermaw Horizontal Fiscal Equalisation cancels existing Taunt on successful commitment while retaining native healthiest-target selection. No ongoing immunity. | hero tactics, shared targeting and boss special selection |
-| **Shield Stance / ward** (mitigation buffs) | Implemented #934 candidate (controlled regression evidence, integrated acceptance pending): preserve armor ordering, apply musical protection first, then distinct live magical wards multiplicatively in application order (independent expiry, same-source refresh), then applicable physical defense. All protective songs use musical-first precedence within their authored effect scope. Applies to all lawful actors. Stance lasts 8s, disables Skill 1, reduces other outgoing damage to 60%, and starts its 6s base cooldown on end. New Slow duration and new cooldown debt are reduced by 35%–70% according to rank; existing effects and debt are unchanged. Ward protects nearby living recipients for its authored duration. Neither grants immunity. | `hero-combat.js`, `hitParty`, `engine.js` |
-| **Companion Rally** (timed allied buff) | Charged Ranger Skill 4 gives nearby living companions 15–27% movement and 8–20% ordinary attack speed by rank for 4–5.4s. Rallied allies follow the Ranger’s eligible target. No dash, faster special preparation or special/heal cooldown recovery. No recipient means no full cooldown. Slow remains independent. | hero tactics, party Rally helpers |
-| **Dust cover** (temporary direct-target exclusion) | `enemy.rogueDustCoverUntil` is an absolute encounter-clock deadline. Affected Goblins cannot be *directly selected or homed onto* until it expires, and existing direct orders/locks/projectiles are dropped. They **remain vulnerable to area attacks**. This is neither invisibility nor total invulnerability. | Blinding Dust tactical maneuvers; `tacticalDirectTargetable` / `tacticalDropDustTarget` in `combat.js` |
+| **Taunt** (target preference) | Judgment / Grand Judgment draw newly selected eligible ordinary and offensive special attacks toward a living lawful Paladin. Boss durations fixed 3s/4s; committed attacks and fixed/victim-specific mechanics remain native. Implemented #934 amendment: Cindermaw Horizontal Fiscal Equalisation cancels existing Taunt on successful commitment while retaining native healthiest-target selection. No ongoing immunity. | hero tactics, shared targeting and boss special selection |
+| **Shield Stance / ward** (mitigation buffs) | Preserve armor ordering, apply musical protection first, then distinct live magical wards multiplicatively in application order (independent expiry, same-source refresh), then applicable physical defense. All protective songs use musical-first precedence within their authored effect scope. Applies to all lawful actors. Stance lasts 8s, disables Skill 1, reduces other outgoing damage to 60%, and starts its 6s base cooldown on end. New Slow duration and new Dizzy debt are reduced by 35%–70% according to rank; existing effects and debt are unchanged. Ward protects nearby living recipients for its authored duration. Neither grants immunity. | `hero-combat.js`, `hitParty`, `engine.js` |
+| **Companion Rally** (timed allied buff) | Rally uses the companion command after Sela teaches it. The six Ranger training levels map to power ranks 1–8 through rangerPowerRank in progression.js. Its internal ID is charged slot 4. It gives nearby living companions 15–27% movement and 8–20% ordinary attack speed by rank for 4–5.4s. Rallied allies follow the Ranger’s eligible target. No dash, faster special preparation or special/heal cooldown recovery. No recipient means no full cooldown. Slow remains independent. | hero tactics, party Rally helpers |
+| **Dust cover** (temporary direct-target exclusion) | `enemy.rogueDustCoverUntil` is an absolute encounter-clock deadline. Hostile cover drops direct target locks. Allied cover uses the temporary `cover` status. Both prevent direct targeting and **remain vulnerable to area attacks**. This is neither invisibility nor total invulnerability. | Blinding Dust and other cover maneuvers, `tacticalHidden`, `tacticalDirectTargetable`, `tacticalDropDustTarget` in `combat.js` |
 | **Forced scatter** (timed control override) | Thornfang's Packbreaker Howl moves the struck hero/companions outward during a transient **0.6s** control override. Direct hero input, manual orders and companion AI cannot cancel it during that interval; world collision and bounded boss leash exceptions still apply. No saved status is created. | `tacticalBeginScatter` / `tacticalAdvanceScatter`, `engine.js` |
-| **Shove / sweep** (instant displacement) | Ordinary hero, hostile and companion shove/scatter/sweep hits share collision-safe displacement with no hidden speed-time cap; preserve encounter leashes for hostile targets. Shield Stance reduces newly received ordinary pushes by 35%–70%. Eligible ordinary knockbacks inflict Concussion for 1.5–2.9s by hero skill rank, or authored enemy/companion durations; active effects do not refresh and grant 1.5s post-recovery grace. In draft #934 a full cleanse removes Concussion without discarding recovery grace (early recovery starts normal grace). Cooldowns pause. Active treatments continue. Movement stops and only already-ready critical actions can proceed. Boss recipients are provisionally exempt from this hard control. Solid terrain can add up to 50% of primary actual HP loss proportional to obstructed distance and residual shield force, but encounter policy limits do not. Both are transient/no new save fields. Thornfang's special forced scatter remains distinct from ordinary knockback and Concussion. | Rogue move and signature resolvers, `engine.js` |
+| **Shove / sweep** (instant displacement) | Ordinary hero, hostile and companion shove/scatter/sweep hits share collision-safe displacement with no hidden speed-time cap; preserve encounter leashes for hostile targets. Shield Stance reduces newly received ordinary pushes by 35%–70%. Eligible ordinary knockbacks inflict Concussion for 1.5–2.9s by hero skill rank, or authored enemy/companion durations; active effects do not refresh and grant 1.5s post-recovery grace. Since #934 a full cleanse removes Concussion without discarding recovery grace (early recovery starts normal grace). Cooldowns pause. Active treatments continue. Movement stops and only already-ready critical actions can proceed. Boss recipients are provisionally exempt from this hard control. Solid terrain adds one basic attack per 50 blocked units after resistance for qualifying skills. See [Terrain impact](#terrain-impact). Both are transient/no new save fields. Thornfang's special forced scatter remains distinct from ordinary knockback and Concussion. | Rogue move and signature resolvers, `engine.js` |
 | **Charge / leap / pursuit / withdrawal** (actor motion) | An enemy moves along a marked trajectory or repositions/retreats; charge contact can deal damage. These are movement actions by the **attacker**, not automatically knockback or paralysis of the target. | `boss-combat.js`, `engine.js`, `rules.js` |
 | **HP siphon** (damage-dependent recovery) | Cinder Spitters, eligible supernatural boss attacks and Wraiths regain **15% of HP actually removed**, after mitigation, immunity and overkill. Each successfully hit living party member contributes; healing cannot exceed attacker max HP. This is not a persistent status on the victim. | `hitParty` in `combat.js`; `ashFeeding` and `vitalitySiphon` rules |
 | **Independent self-recovery** (warned heal action) | Abyss Dragon's Ember Renewal heals 8% max HP; Ash Sentinel's Ash Reforge heals 10%, when below 60% HP, on their 24s/28s independent cooldowns. They are not damage or siphon effects. | `bossRecovery` and `boss-combat.js` |
-| **Ranger Heal / recovery over time** (support effect) | Ranger healing can restore the hero or wounded **living** active companions over its duration; it cannot revive fallen units. Ranger hero Skill 3 treats one eligible patient on tap or eligible party members in range when charged. One primary treatment per patient can coexist with lingering care. Paladin/Mage Skill 3 are shield/interrupt instead. | `party.js`, `hero-combat.js` |
+| **Ranger Heal / recovery over time** (support effect) | Ranger healing can restore the hero or wounded **living** active companions over its duration; it cannot revive fallen units. Field Treatment automatically selects one eligible patient. Party Heal is the manual charged form (MASS / GRUPO, default L) and treats eligible party members in range. H commands a companion healer separately. One primary treatment per patient can coexist with lingering care. Paladin/Mage Skill 3 are shield/interrupt instead. | `party.js`, `hero-combat.js` |
 | **Enemy support healing** (#976) | Ordinary ranged healers choose one patient, including themselves, within 400. A single 7s cooldown covers every rank. Over 5s they restore 75% of the initial deficit to regulars and Ringleaders, half the deficit to captains, or a scaled 5% of max to bosses. Ranged Ringleaders also pulse 10% max over 5s within 400 on an independent 8s clock. Silence blocks casting. Dizzy affects readiness. Hybrid Recovery and authored captain/boss casts stay independent. | `enemySupportHeal`, `advanceEnemySupportHeal`, `enemySupportHealing` |
 | **Patches, traps, rings and other hazards** (world effect) | Warned geometry can deal direct or periodic damage; certain patches add on-hit Slow. A hazard has its own timer, geometry and hit/tick accounting: it is **not itself** a status condition. | `boss-combat.js`, `combat.js`, `engine.js` |
 | **Rally, summon, phase guard, frenzy, threat and burst compression** (AI/encounter modifiers) | Tactical rally changes engaged defenders' pursuit; summons add actors; captain/boss guards and frenzy adjust combat parameters; threat and burst compression affect AI and damage. These are **not** debuffs on the hero. | `engine.js`, `boss-combat.js`, `combat.js`, `rules.js` |
@@ -123,11 +226,11 @@ source caused the state change.
 
 | Source family | Resolved effects and exclusions | Owner |
 | --- | --- | --- |
-| Hero skills | Mage Frost and Ranger Arrow Rain apply Slow. Shadow Pin roots even during fatal HP drain while visible HP remains. Mage Skill 3 interrupts or creates a bilateral field with brief caster-only recovery; Skill 4 Fracture/Rupture and charged Skill 8 Cataclysm increase damage received additively. Paladin Weakens, taunts and protects through stance/wards; implemented #934 repertoire revision restricts Weaken to both Skill 2 forms and charged Skill 5, replaces charged Skill 7 Weaken with radial knockback, and removes charged Skill 8 Weaken; the approved universal layered hierarchy above supersedes historical nonstacking policy. Ranger Skill 4 owns Shadow Step/Rally, Skill 6 repels on tap or vaults on charge, and Skill 3 heals **living** actors. No reworked Skill 8 grants immunity. Other attacks can damage or cleave without applying a condition. | `hero-combat.js` / `combat.js` |
+| Hero skills | Mage Frost and Ranger Arrow Rain apply Slow. Shadow Pin roots even during fatal HP drain while visible HP remains. Mage Skill 3 interrupts or creates a bilateral field with a shared 0.75-second friendly window; Skill 4 Fracture/Rupture and charged Skill 8 Cataclysm increase damage received additively. Paladin Weakens, taunts and protects through stance/wards; implemented #934 repertoire revision restricts Weaken to both Skill 2 forms and charged Skill 5, replaces charged Skill 7 Weaken with radial knockback, and removes charged Skill 8 Weaken; the approved universal layered hierarchy above supersedes historical nonstacking policy. Ranger Skill 4 owns Shadow Step and the separately taught Rally command, Skill 6 repels on tap or vaults on charge, and Skill 3 heals **living** actors. No reworked Skill 8 grants immunity. Other attacks can damage or cleave without applying a condition. | `hero-combat.js` / `combat.js` |
 | Companion actions | Soldier survival guard briefly makes the Soldier immune; Ranger party support applies a timed Heal. Power Strike, Triple Shot, Holy Cleave and Piercing Volley are damage/area skills, **not automatic stuns, blinds or roots**. Doctrine and Recall are commands, not status ailments. | `party.js` / `rules.js` |
-| Ordinary/ranged enemies | Reedbeast and Mireling spitters apply timed Slow on successful projectile contact. Ash-beast cinder attacks can feed HP to the attacking spitter; spectral Wraith projectiles may siphon HP. All ordinary tactical rogue manoeuvres require actual contact and retain the authored snare/shove/withdraw behaviors. | `engine.js` / `combat.js` |
+| Ordinary/ranged enemies | Reedbeast and Mireling spitters apply timed Slow on successful projectile contact. Ash-beast cinder attacks can feed HP to the attacking spitter; spectral Wraith projectiles may siphon HP. For the 50 tactical maneuvers, hostile effects require successful contact. Caster protection resolves independently. See [Tactical maneuvers](#tactical-maneuvers). | `engine.js` / `combat.js` |
 | Night encounters | Wraith Soul Drain hits an area, adds Slow and siphons actual lost HP in cooldown-only mode. Stalker Shadow Pounce moves the attacker to a warned landing location and can Slow on successful area impact; it does **not** automatically force the victim to move. | `engine.js` / `boss-combat.js` |
-| Boss/captain attacks | The authored slow attacks and puddles add the same timed Slow as other sources; charge and landing move the **attacker**; summons add enemies; phase defense and tactical rally alter combat behavior. Normal/TRUE variants use the existing profiles. | `rules.js` / `boss-combat.js` |
+| Boss/captain attacks | Outside the move-specific tactical table, hostile control routed through applyHostileControl uses Dizzy for Ringleaders, captains and bosses, including qualifying patches. Regular sources use Slow. Check the actual caster and resolver even when the field is named slow. Charges and landings move the **attacker**; summons add enemies; phase defense and tactical rally alter combat behavior. Normal/TRUE variants use the existing profiles. | `rules.js` / `boss-combat.js` |
 | **Dungeon trap: spikes** | Warned radial puncture; a valid hit applies brief **Slow** (35% of region's seal duration) and secondary HP damage once per unit per cycle. No Bleed or Stun. | `dungeonTraps` / `updateTraps` |
 | **Dungeon trap: jet** | Warned flame lane; a valid hit attempts **collision-safe perpendicular knockback** out of the jet lane and applies secondary HP damage, but no Burning/Slow state. | `dungeonTraps` / `updateTraps` |
 | **Dungeon trap: seal** | Warned radial hit causing HP damage **and timed Slow** if the hit is valid. No hard root, silence or disable. | `dungeonTraps` / `updateTraps` |
@@ -183,7 +286,7 @@ Slow their movement, force displacement, prevent attacks, or prevent
 target selection. If the actual condition is not visually legible, log an
 **effect-feedback/UI finding** separately from the implementation bug.
 The current renderer has immunity/haste/support cues plus true-state hero
-status glyphs and a compact Slow movement/recovery HUD badge. Silence and charged
+status glyphs and a compact Slow HUD badge. Silence and charged
 interruption have distinct cues. Their readability, seal warning-versus-active
 phases, knockback direction and Goblin dust expiry remain deferred desktop/phone
 acceptance checks; source implementation is not visual certification.
@@ -193,7 +296,7 @@ acceptance checks; source implementation is not visual certification.
 - **`slow`** may be a *boolean* on an attack/hazard, a *number of seconds* on an actual unit, or a duration in a charged Mage skill definition. **`slowDuration`**, **`slowSeconds`**, and **`projectileSlow`** are authored duration settings, not separate statuses. Call `applySlow(unit, seconds)` at resolution; do not assign an on-hit Slow from presentation events.
 - **`immune`** is remaining protection time. It does not make an actor disappear from targeting or grant passage through solid geometry.
 - **`blinds`** configures the *caster's dust-cover window*; the target is not given an accuracy debuff. Naming this "blind" to players would be misleading without that distinction.
-- **`scatter`**, **`sweep`**, **`shove`**, **`dash`**, **`pivot`**, **`withdraw`**, **`bind`**, **`rally`** and **`snare`** are tactical move/effect identifiers. A `bind` currently slows rather than roots or silences; a `dash` repositions the enemy rather than disabling the victim.
+- **`scatter`**, **`sweep`**, **`shove`**, **`dash`**, **`pivot`**, **`withdraw`**, **`bind`**, **`rally`** and **`snare`** are tactical move/effect identifiers. Read the named maneuver in `tacticalUtility` before inferring a condition from its movement style. A maneuver can protect its caster, affect opponents or do both.
 - **`manaDrain`** is a **legacy, dormant authoring field** in cooldown-only mode (`resourceMode.manaEnabled = false`). Do not strip it: historical MP mode must remain reversible. The active siphon logic is based on real HP loss, not mana loss. See `COOLDOWN_ONLY_COMBAT_MIGRATION.md`.
 
 ## Author direction — condition-first environmental traps (10 October 2026)
@@ -209,7 +312,7 @@ does not silently approve additional named ailments or a new damage balance.
 | --- | --- | --- |
 | Rising **spikes** | Brief injury **Slow** on valid contact (35% of region's seal Slow), secondary HP damage | Verify movement impairment reads as a puncture effect. No Bleed/Root/Stun. |
 | Long lane of erupting **flame jets** | **Perpendicular blast movement** toward a clear lane if unobstructed, secondary HP damage | Improve blast cue and assess safe landings under crowding. No Burning status. |
-| Diamond-shaped **magical seal** | Longer regional **Slow** (2.5–3.5 s), secondary HP damage | Clarify that movement and skill recovery are impaired without interrupting a cast. Do not turn a slowing seal into a hard Root. |
+| Diamond-shaped **magical seal** | Longer regional **Slow** (2.5–3.5 s), secondary HP damage | Clarify that movement and ordinary outgoing damage are impaired without interrupting a cast. Do not turn a slowing seal into a hard Root. |
 
 The mappings are **implemented on this branch** as a playtest balance proposal.
 The author specifically set Citadel warning at 0.8 s, requested proportionally
@@ -231,12 +334,12 @@ the visual similarity of different hazard shapes.
 
 Status-first trap revisions on this branch are an explicitly bounded
 gameplay change for v0.9 rather than an undocumented housekeeping fix. Existing trap warning, layout, safe routes, party survivability
-and v4 saves are release constraints.
+and v5 save continuity are release constraints.
 
 ## Global conditions contract
 
 1. A condition with on-hit semantics is applied **only after the hit succeeds**, not merely because its telegraph overlaps a target. Immunity blocks both damage and the on-hit condition. Lethally struck companions must not retain a fresh Slow.
-2. Timed Slow stacking is `Math.max(remaining, newDuration)`; a shorter reapplication never cancels a longer one. Durations are finite, positive seconds. Status timers count down in active simulation, not while the game is paused.
+2. Each valid Slow adds one stack. All stacks share an expiry. The duration is `Math.max(remaining, newDuration)`; a shorter reapplication never cancels a longer one. Durations are finite, positive seconds. Status timers count down in active simulation, not while the game is paused.
 3. Separate **damage eligibility**, **target eligibility**, **movement control** and **collision**. Dust blocks direct targeting but not AoE. Thornfang scatter temporarily overrides orders but preserves collisions. Immunity blocks on-hit damage/debuffs but not map geometry.
 4. Temporary tactical maps, dust cover and scatter do **not** persist across zone return, defeat or save restore. Existing v4 keys and legacy mana fields remain compatible. Recovery, heal cooldowns, and character training are separate persistence concerns.
 5. Live balance is authored in `rules.js` or its existing subsystem table. Do not change slow strengths, class skills, warning lengths, boss healing amounts or chase rules incidentally while fixing condition bookkeeping.
@@ -250,17 +353,17 @@ and v4 saves are release constraints.
 - **Already intentional:** Goblin dust does not prevent AoE; enemy charges are attacker movement; all enemies have role-appropriate tactical moves/signatures; Thornfang scatter temporarily overrides hero/AI controls, but ordinary shove does not.
 - **Already intentional:** MP drain is dormant, active Wraith/supernatural/cinder siphon is HP-based, and Dragon/Sentinel use independent recovery skills. No retune is authorized.
 
-## Historical v0.9 validation scope · current shared gate still deferred
+## Historical v0.9 validation scope
 
-The new `tests/combat-conditions.test.cjs` covers Slow/immunity interaction across Normal and Nightmare immediate areas, recurring hazards, seals, duration stacking, companion death, defensive buff refresh, and dust-vs-AoE. The existing `rogue-integration`, `cooldown-healing-contract`, `dungeon-pressure`, `targeting`, `rts`, `cooldown-only` and browser suites remain required.
+The original `tests/combat-conditions.test.cjs` covers Slow/immunity interaction across Normal and Nightmare immediate areas, recurring hazards, seals, duration stacking, companion death, defensive buff refresh, and dust-vs-AoE. The existing `rogue-integration`, `cooldown-healing-contract`, `dungeon-pressure`, `targeting`, `rts`, `cooldown-only` and browser suites belonged to that historical plan. Use [current focused checks](../AGENTS.md) for new work.
 
-Before claiming **v0.9 certified**, run the exact-head format/build/check/test gates, then desktop Chromium, phone Chromium/WebKit, old-v4-save reload/import, PWA upgrade/offline, and a manual representative Normal/Nightmare/TRUE encounter pass: Mage frost/Silence/Fracture, Ranger Haste/Rally, Paladin stance/ward/Weaken/taunt, Soldier guard, spitter projectiles, Wraith siphon, boss slow patches, Goblin dust, knockback/scatter near walls, and trap seals. Verify hostile/status feedback remains legible at gameplay scale and on phone. Automated tests are evidence, not a substitute for practical control and clarity checks.
+The older certification plan included desktop Chromium, phone Chromium/WebKit, existing-v5-save reload/import, PWA upgrade/offline, and a manual representative Normal/Nightmare/TRUE encounter pass: Mage frost/Silence/Fracture, Ranger Haste/Rally, Paladin stance/ward/Weaken/taunt, Soldier guard, spitter projectiles, Wraith siphon, boss slow patches, Goblin dust, knockback/scatter near walls, and trap seals. Verify hostile/status feedback remains legible at gameplay scale and on phone. Automated tests are evidence, not a substitute for practical control and clarity checks.
 
-**Not currently authored as generalized conditions:** mind control, hard root, fear or universal stealth. Concussion is the explicitly authored short hard-control exception. Silence and Paladin enemy taunt are now explicitly authored above; ordinary slowing seals still do not silence or hard-root. Do not promise testers these effects solely because an attack name implies them. New conditions should first define target types, application eligibility, timer/stack rules, immunity interaction, UI/audio notice, save lifecycle and regression coverage.
+**Earlier general condition inventory before Shadow Pin:** mind control, hard root, fear or universal stealth. Concussion is the explicitly authored short hard-control exception. Silence and Paladin enemy taunt are now explicitly authored above; ordinary slowing seals still do not silence or hard-root. Do not promise testers these effects solely because an attack name implies them. New conditions should first define target types, application eligibility, timer/stack rules, immunity interaction, UI/audio notice, save lifecycle and regression coverage.
 
 ## Skill Block — 23 December 2026 playtest in #992
 
-**#970 candidate · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
+**#970 published · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
 
 **Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
 

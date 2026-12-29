@@ -226,10 +226,27 @@
     if (!inFrame) pump();
     return true;
   }
+  const frontierScenery = new Set(['frontier-patched-house','frontier-workshop','regrowth-birch','regrowth-willow',
+    'dead-tree','burned-log','ash-patch','wagon-wheel','frontier-palisade','patched-fence','barricade','command-tent',
+    'pioneer-brush','pioneer-grasses','dry-scrub','battlefield-poppies']);
+  function frontierRefuge(e, region) {
+    return region === 3 && e?.renderKind === 'npc' && e.kind === 'rest' &&
+      (e.id === 'rest' || e.id === 'minor');
+  }
   function definitionFor(e, region = 0, rescued = false) {
+    if (e?.furnishingZone==='mine' || e?.furnishingZone==='side-crown-foundry') return null;
+    if (e?.kind==='dungeon' && e.family==='side-crown-foundry') return null;
+    if (region===3 && e?.kind==='dungeon' && e.family==='side-frontier-shrine') return null;
+    if (frontierRefuge(e, region)) return null;
+    if (region===3 && e?.renderKind==='prop' && (e.id?.startsWith('frontier-landing-') ||
+        e.id==='world-life-habitat-13' || e.id==='frontier-layout-bastion-cordon-39' ||
+        e.structure==='checkpoint-standard' || e.structure==='frontier-civic-fountain' || e.structure==='frontier-grain-silo')) return null;
+    if (e?.renderKind === 'prop' && e.structure === 'garden' && !e.furnishingZone) return null;
+    if (region === 3 && e?.renderKind === 'prop' &&
+        (frontierScenery.has(e.structure) || (!e.structure && e.icon === '🌳'))) return null;
     if (
       !e ||
-      e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
+      e.lockedOrchard || e.passage || e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
       (e.structure === 'watchpost' && region >= 3) || e.icon === '⛵' ||
       ['stonewall','sleep-roll','lean-to','crown-wall','highland-wall'].includes(e.structure) ||
       e?.highlandsNature ||
@@ -239,6 +256,8 @@
       e?.greenwoodInteriorAsset ||
       e?.miningFacility ||
       e?.treasuryBoss === 'ridge' ||
+      e?.id === 'mason-coach' || e?.id === 'mason-guide' ||
+      e?.captainProfile === 'vale-mason' ||
       e?.captainProfile === 'supply-highlands'
     )
       return null;
@@ -789,6 +808,7 @@
   }
 
   function height(e, region = 0, rescued = false, fallback = 54) {
+    if (frontierRefuge(e, region)) return 112;
     const found = definitionFor(e, region, rescued);
     if (!found) return fallback;
     const entry = found.entry,

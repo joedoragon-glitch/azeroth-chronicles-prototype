@@ -52,7 +52,7 @@ const storage = {
 };
 const profile = Persistence.create({ storage, Campaign });
 const defaults = { activeMode: 'normal', nightmareUnlocked: false, audio: {} };
-values.set('azeroth-v4-profile', JSON.stringify({
+values.set('azeroth-v5-profile', JSON.stringify({
   ...defaults, rogueCriticalLevels: { normal: 3, nightmare: 1, developer: 3 },
 }));
 const loaded = profile.loadProfile(defaults);

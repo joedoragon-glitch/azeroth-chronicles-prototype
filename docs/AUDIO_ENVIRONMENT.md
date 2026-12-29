@@ -1,8 +1,42 @@
-# Environmental sound · v0.8.93
+# Environmental sound
 
-**Current release status (31 October 2026):** Environmental expansion [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744) has **merged**, and current dev.250 source includes 34 environmental recordings, with 22 rules covering 19 locations. The pre-merge #727 certification/source-work paragraphs below are historical checkpoints, **not pending integration work**. Owner listening/device acceptance is still separate; sound patch #751 preserves all environmental files and routing while limiting faraway-combat ducking.
+## Flooded Marches
 
-**#727 exact technical acceptance checkpoint (unmerged dev.249):** [full no-deploy 147-sound game+Sound Library, 44.1/48-kHz, offline and owner A/B integration #41249125642](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41249125642) and four focused/Chromium/signal/PWA checks linked from [current development state](DEVELOPMENT_STATE.md) passed at source head `0b7abec7`. All 16 registered new beds are auditionable alone and in the standalone Game Sound Library's current scene mixer; 19 locations and two explicit Treasury reuses are covered. Owner by-ear and physical-device acceptance remain unverified, and this does not merge, publish or re-master anything.
+[Source ledger and exact hashes](../tools/audio/marches-revisions.json) · [Music decisions](AUDIO_SOUND_PASS.md#flooded-marches) · [Listening links](AUDIO_PHASE9_FIRST_LISTEN.md#flooded-marches)
+
+All five mono recordings loop from 0 to 72 seconds. Do not add the historical 150 ms handles. Existing fades, local gains, combat multiplier .45 and boss multiplier .25 remain. Scheduled details are separate from these files.
+
+| Location | Recording and gain | Listen for |
+| --- | --- | --- |
+| Day, including Reedport and Fisher Camp | study-march-day-727 · .36 | Low waves and reeds under trade. Check the splash around 51 s with scheduled water and settlement activity. |
+| Lantern Shore at night | study-march-night-727 · .33 | A low distant call. Preserve the quiet around the Wraith melody. The old motor-like rise and high call were removed. |
+| Sunken Archive | studio-archive-restoration-727 · .33 | Paper around 11–14, 28 and 59 s under the Keeper’s piano. Check the separate drip event. |
+| Drowned Watchhouse | studio-drowned-watchhouse-727 · .28 | Nest rustle and drops around 18 and 23 s above the waterline. Keep the room quiet under guard pressure. |
+| Mirejaw’s Treasury | studio-mirejaw-guarded-wet-store-727 · .30 | Croaks at 12–22 s, handling at 34 s and water near 42 s. |
+
+Credit SIBDLP environmental studio and OpenAI Sound on every Marches composite. Day uses Thimras. Night uses project env-marsh-night. Archive uses env-archive, Thimras and stephan. Watchhouse and Treasury use Thimras and Ksd5 / Siddharth Patil with env-cellar and env-home respectively. Original CC0 licenses apply to source material. Preserve composite credits in the manifest.
+
+For reproduction, check out the ledger’s music and environment study commits separately. The [music study](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1094) uses the unrevised score. Follow the [environment study](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1095) adapter only for its offline comparison with that score. Never install padded copies or add parts twice. Use `MARCHES_ONLY=1 node tests/environment-727-stage6-browser.test.cjs` and repeat with `ENV727_FORCE_SAMPLE_RATE=48000`. Run `node tools/audio/environment-727-stage6-lab.cjs --materialize` with the source base in local Git history.
+
+## Greenwood
+
+Greenwood uses five distinct 72-second mono loops. The existing day (.36), night (.33), Crypt (.30) and Cellars (.30) IDs now play updated audio. Scornfang’s Treasury uses `studio-scornfang-office` at .30. The Cellars keep the household and hearth sounds. The office has paper and sliding wood. Each new file runs from zero to 72 seconds without the old 150 ms handles. Combat and boss multipliers remain .45 and .25.
+
+[Reviewed sources and SHA-256 values](../tools/audio/greenwood-interiors.json) identify the four musical revisions and five environmental mixes. For a fresh render use the pinned music study checkout, which already includes the original base recordings. Run `python tools/audio/greenwood-review.py /tmp/greenwood` with an empty destination, NumPy, SciPy and FFmpeg. Applying it to revised files would double the added parts. Use the five original MP3s from the pinned environment study under `tools/audio/greenwood-1074`. The review adapter was for offline comparisons only. The day recording derives from Thimras’s CC0 woodland. The other four incorporate generated OpenAI Sound details for this project. Preserve those credits when distributing the game. The original source licenses do not confer a blanket CC0 dedication on the mixed recordings.
+
+### Local details and verification
+
+Bird calls, night insects and other scheduled details use the same nearby enemy count as the regional score and background. An engaged ordinary hostile within 700 units suppresses a due detail. Beyond that distance, the usual 18–36 second spacing applies even if the enemy is still pursuing someone. Boss suppression remains separate. Scenes without distance information retain the total engagement count.
+
+Run `node tools/audio/environment-727-stage6-lab.cjs --preflight` for source verification. With FFprobe and the [pinned base](../tools/audio/greenwood-interiors.json) available in local Git history, `--materialize` writes `test-results/greenwood-audio-integration.json`. It compares the reviewed changes against that base and separates historical studies from active routes. The dev.248 trial workflow and its listening pack belong to the historical revision and cannot validate this build.
+
+## Historical checkpoints
+
+The dated studies below document earlier builds through the end of the October audit. Their proposed routes, review gates and handoffs are historical. For changes use the [current catalog](../assets/audio/manifest.json), [authoring instructions](#author-or-replace-a-bed) and [playback rules](AUDIO_PLAYBACK.md). The two Greenwood audio workstreams completed their delegated listening. A personal audition is optional.
+
+**Release checkpoint (31 October 2026):** Environmental expansion [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744) has **merged**, and dev.250 source included 34 environmental recordings, with 22 rules covering 19 locations. The pre-merge #727 certification/source-work paragraphs below are historical checkpoints, **not pending integration work**. Owner listening/device acceptance is still separate; sound patch #751 preserves all environmental files and routing while limiting faraway-combat ducking.
+
+**#727 exact technical acceptance checkpoint (unmerged dev.249):** [full no-deploy 147-sound game+Sound Library, 44.1/48-kHz, offline and owner A/B integration #41249125642](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41249125642) and four focused/Chromium/signal/PWA checks recorded in the [October 31 ledger](DEVELOPMENT_STATE_ARCHIVE_THROUGH_20261223_DEV347.md) passed at source head `0b7abec7`. All 16 registered new beds are auditionable alone and in the standalone Game Sound Library's current scene mixer; 19 locations and two explicit Treasury reuses are covered. Owner by-ear and physical-device acceptance remain unverified, and this does not merge, publish or re-master anything.
 
 **#727 source-registration intent — dev.249 unmerged PR #744 (31 October 2026):** All 16 SHA-locked Stage2–5 original-source 72-second environmental MP3s are now proposed for permanent registration under their exact IDs; the 14 original sound beds and 4 previously registered Stage1 sources remain physically and digitally intact. All 19 playable zones resolve to an authored modern bed (21 location/day-night contexts), with 22 first-match rules. Scornfang Treasury deliberately reuses the newly recorded *Old Orchard Cellars* source; Ridge Tyrant Treasury deliberately reuses the earlier newly recorded *Old Signal Keep* Highland interior source. Neither is falsely advertised as an independently authored Treasury master; both are now routed off old `env-home`. The new physical masters and the retained original beds appear in the standalone **Game Sound Library** under Environment, individually playable, and the library scene mixer routes the exact live game selection. A second Crown enclosed-wind alternative is audible in the library but **not** automatically selected in the game. The 83 score IDs, 30 recorded effects and warnings are unchanged. Runtime decoded cache may use 128 MiB during crossfades while trimming released recordings toward 96 MiB. **Implemented in unmerged source; not yet published, owner-heard or device-verified.** See [master #727](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/727) and [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744).
 
@@ -257,7 +291,7 @@ These prototypes retain some regional midrange while the previously trialed `env
 
 ## Author or replace a bed
 
-`assets/audio/manifest.json` remains the runtime authoring source. `director.environment` contains:
+`assets/audio/manifest.json` remains the runtime authoring source. This excerpt from `director.environment` shows one of the 22 ordered rules.
 
 ```json
 {
@@ -265,7 +299,7 @@ These prototypes retain some regional midrange while the previously trialed `env
   "bossGain": 0.25,
   "detailGap": [18, 36],
   "rules": [
-    {"id": "archive", "when": {"zone": "archive"}, "asset": "env-archive", "gain": 0.33, "fade": 2.5}
+    {"id": "archive", "when": {"zone": "archive"}, "asset": "studio-archive-restoration-727", "gain": 0.33, "fade": 2.5}
   ]
 }
 ```
@@ -290,8 +324,8 @@ Bounds are illustrative for a new file. Registration marks the replacement as im
 
 ## Lifecycle and release
 
-Rapid scene changes cancel stale starts; a departing bed fades out even while the next file loads. Active and outgoing buffers use the shared pinned decoded LRU cache (96 MiB default under the 31 October 2026 PR #712 budget revision), source limits and cleanup. Pause freezes the context and resumes the same active loop. Catalog replacement stops old sources and reloads the same scene; invalid replacement leaves playback untouched. Failed loads use the original synthesized background without retrying every frame. Environmental diagnostics are separate from music errors in `recordingStatus()`.
+Rapid scene changes cancel stale starts; a departing bed fades out even while the next file loads. Active and outgoing buffers stay pinned in the [shared decoded cache](../src/prototype/audio-assets.js). The default limit is 128 MiB. When buffers are released the cache trims toward 96 MiB. Pause freezes the context and resumes the same active loop. Catalog replacement stops old sources and reloads the same scene; invalid replacement leaves playback untouched. Failed loads use the original synthesized background without retrying every frame. Environmental diagnostics are separate from music errors in `recordingStatus()`.
 
-The 14 beds contributed approximately 3.9 MiB in the original release. **Historical original baseline:** 127 catalog assets (83 music, 14 ambience, 30 effects), approximately 24.5 MiB of encoded audio. **PR #711 source-integrated candidate:** 131 assets (83 music, 18 ambience, 30 effects), adding 4,633,524 bytes of physical MP3s while preserving the former 14. The 256 MiB source-package limit still applies; the 96 MiB decoded cache is separate. Chromium desktop/phone-emulated traversal passed the memory gate (maximum observed 84.80 MiB / 96 MiB) but was not a physical-iPhone test. Decoding stays lazy. All registered files join the versioned offline cache. Desktop and phone use the same environmental owner; the phone profile reduces ambience and retains mono compatibility. The listening room can audition individual beds and full contextual scenes without loading app/persistence or touching campaign saves. Replaying an audition replaces its previous recording instead of stacking loops.
+The original 14 beds contributed approximately 3.9 MiB in the original release. **Historical original baseline:** 127 catalog assets (83 music, 14 ambience, 30 effects), approximately 24.5 MiB of encoded audio. **PR #711 source-integrated candidate:** 131 assets (83 music, 18 ambience, 30 effects), adding 4,633,524 bytes of physical MP3s while preserving the former 14. The encoded package limit remains 256 MiB. The following 96 MiB measurement predates the current decoded budget. Chromium desktop/phone-emulated traversal passed the memory gate (maximum observed 84.80 MiB / 96 MiB) but was not a physical-iPhone test. Decoding stays lazy. All registered files join the versioned offline cache. Desktop and phone use the same environmental owner; the phone profile reduces ambience and retains mono compatibility. The listening room can audition individual beds and full contextual scenes without loading app/persistence or touching campaign saves. Replaying an audition replaces its previous recording instead of stacking loops.
 
-Release follows `AUDIO_AUTHORING.md`: bump version, regenerate entries/service worker, run catalog/format/build checks, regression tests and desktop/phone audio/offline browser checks before publishing.
+Follow the [release and resource contracts](AUDIO_AUTHORING.md#replacement-release-and-resource-contracts). Keep candidate validation, publication and physical-device uptake separate.

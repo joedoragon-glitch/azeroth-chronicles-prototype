@@ -47,6 +47,21 @@ const copy = (v) => structuredClone(v),
   // Derive the promoted IDs from the versioned source ledger, then require
   // their exact manifest provenance rather than loosening the assertion.
   const promotion = require('../tools/audio/environment-727-production-routing.json');
+  const joint = require('../tools/audio/regional-revisions.cjs');
+  for (const [id, revision] of Object.entries({...joint.music, ...joint.environment})) {
+    const asset = production.assets[id];
+    const bytes = fs.readFileSync(path.resolve(__dirname, '..', asset.src));
+    assert.equal(require('crypto').createHash('sha256').update(bytes).digest('hex'), revision.sha256, id);
+    assert.equal(asset.sha256, revision.sha256, id);
+    if (joint.environment[id]) {
+      assert.deepEqual(asset.loop, {start:0,end:72});
+      assert.equal(production.director.environment.rules.find(x => x.id === revision.rule).asset, id);
+      if (revision.detail) {
+        assert.match(asset.credits.author, /OpenAI Sound/);
+        assert.notEqual(asset.credits.license, 'CC0-1.0');
+      }
+    }
+  }
   const importedEnvironment = new Set([
     'env-highlands-autumn','env-frontier-recovery',
     'env-signal-occupied','env-shrine-occupied',
@@ -58,7 +73,10 @@ const copy = (v) => structuredClone(v),
     Object.entries(production.assets).every(
       ([id,a]) =>
         a.generationGuide &&
-        (importedEnvironment.has(id)
+        (joint.music[id] ? a.kind === 'music' && a.managedBy === 'approved-masters' &&
+          a.sourceScore === (require('../tools/audio/marches-revisions.json').music[id] ? 'tools/audio/marches-revisions.json' : 'tools/audio/greenwood-interiors.json')
+        : joint.environment[id] ? a.kind === 'ambience' && a.creationMethod === 'imported-recording'
+        : importedEnvironment.has(id)
           ? a.kind==='ambience' && a.creationMethod==='imported-recording' &&
             a.managedBy===undefined &&
             a.credits?.author?.includes('SIBDLP') &&
@@ -74,7 +92,7 @@ const copy = (v) => structuredClone(v),
                   ? 'sfx-phase1-original-hybrid'
                   : 'score-book')),
     ),
-    'Preserve provenance for 30 phase-one effects, original score and all 20 source-authored environmental recordings',
+    'Preserve provenance for 30 phase-one effects, original score and all 21 source-authored environmental recordings',
   );
   assert(
     Object.keys(production.director.events).every((key) => production.director.eventGuides[key]),

@@ -54,7 +54,7 @@ for (const kind of ['estate-hearth', 'estate-rug', 'estate-lounge'])
     kind + ' is included in the estate',
   );
 assert.equal(rules('archive')[4].sabotage, true);
-assert.equal(rules('archive')[4].warning, 1.5);
+assert.equal(rules('archive')[4].warning, 1.25);
 assert.equal(rules('ridge')[1].cargo, true);
 assert.equal(rules('ridge')[1].kind, 'line');
 assert.equal(rules('mire')[0].kind, 'cone');

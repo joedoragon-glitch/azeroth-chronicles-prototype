@@ -290,7 +290,7 @@
             : R.balance.companions.petSecondCooldown,
         );
         u.skillGlobalCd = R.companionSkills.globalCooldown;
-        u.cd = Math.max(u.cd, 0.5);
+        if (slot === 1) u.cd = Math.max(u.cd, 0.5);
         this.petSkillEvent(u, target, slot, 0, 'release');
         if (!projectile && hits)
           this.petSkillContact(u, target, slot, hits, criticalReceipt);
@@ -304,9 +304,10 @@
         const tier = this.companionMasteryTier(u),
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
+        const care = def.allyHeal ? { cast: {}, source: u.id } : null;
         if (u.hp > 0 && def.heal) {
           const restored = this.healHp(u, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')));
-          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
+          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' }, care);
         }
         if (def.allyHeal) {
           // Account for remaining shared Heal before choosing an instant
@@ -327,7 +328,7 @@
               fromY: u.y,
               target: ally === this.hero ? 'hero' : ally.id,
               resource: 'health',
-            });
+            }, care);
           }
         }
         if (u.hp > 0 && def.ward) {
@@ -524,33 +525,20 @@
           this.slowMovementFactor(u) *
           this.mireBogMovementFactor(u) *
           this.ashMovementFactor(u);
-        if (ranged && d < cfg.petRetreatRange) {
-          const reach = Math.min(cfg.petBasicRange, def.first.range, def.second.range);
+        const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
+          skillReach = Math.min(cfg.petBasicRange, def.first.range, def.second.range),
+          reach = !ranged ? cfg.petMeleeBasicRange :
+            midline && dist(this.hero, target) > R.rogueFormation.preferred + skillReach
+              ? cfg.petBasicRange : skillReach;
+        if ((ranged && d < cfg.petRetreatRange) || d > reach || !visible) {
+          const point = midline &&
+            this.rogueCombatPoint(u, target, living, reach, ranged ? cfg.petRetreatRange : 0);
           this.follow(
             u,
-            this.petCombatPoint(u, target, living, reach),
+            point || (ranged ? this.petCombatPoint(u, target, living, reach) : target),
             speed,
             dt,
-            cfg.petFollowStop,
-          );
-        } else if (
-          d > (ranged ? Math.min(cfg.petBasicRange, def.first.range, def.second.range) : cfg.petMeleeBasicRange) ||
-          !visible
-        ) {
-          // Pet-specific destination; shared navigation still owns collision and movement.
-          this.follow(
-            u,
-            ranged
-              ? this.petCombatPoint(
-                  u,
-                  target,
-                  living,
-                  Math.min(cfg.petBasicRange, def.first.range, def.second.range),
-                )
-              : target,
-            speed,
-            dt,
-            ranged ? cfg.petFollowStop : visible ? 55 : 0,
+            point ? this.rogueApproachStop(point, target, reach) : ranged ? cfg.petFollowStop : visible ? 55 : 0,
           );
         }
         // A shorter second skill must not suppress an otherwise usable first/basic.

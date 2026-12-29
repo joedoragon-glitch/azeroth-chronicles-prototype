@@ -22,6 +22,7 @@
     'supply-march': [48, 43],
     'supply-highlands': [43, 38],
     'supply-crown': [52, 64],
+    'vale-mason': [62, 61], // Lifebinder's falling semitone
     'frontier-overseer': [50, 45],
     wraith: [73, 68],
     stalker: [47, 42],
@@ -35,6 +36,7 @@
     archer: [55, 50],
     crownguard: [55, 50],
     ashbeast: [44, 56],
+    hatchling: [64, 71],
   });
   const textures = Object.freeze({
     steel: [1800, 52, 36],
@@ -160,7 +162,7 @@
           this.duck(e.stage === 'travel' ? 0.3 : 0.24);
         }
         const previous = this.sourcePriority;
-        this.sourcePriority = warning ? 3 : important ? 2 : 1;
+        this.sourcePriority = Math.max(previous ?? 1, warning ? 3 : important ? 2 : 1);
         try {
           const details = {
             ...e,
@@ -241,6 +243,34 @@
         const g = d.geometry || {};
         // The warning and recorded foundation keep their original scheduling.
         // Only a release receives the long material tail, never each victim.
+        if (g.wedge) {
+          // Hammer head, then a short dry split. One pair per cast even on a miss.
+          this.sweep(60, 37, now, 0.10, 0.066, 'triangle');
+          this.noiseBurst(now + 0.075, 0.135, 0.064, 'bandpass', 2350, 1.1, 'effects', 'rake');
+          return true;
+        }
+        if (d.accent === 'vale-mason' && d.action === 'line') {
+          // A mallet seats the row together. The heaviest blow also splits crystal.
+          const glass = d.material === 'spectral';
+          if (g.index === 2) {
+            this.sweep(64, 39, now, 0.14, 0.072, 'triangle');
+            // A short brittle snap with two inharmonic resonances, once per fracture.
+            this.noiseBurst(now, 0.046, 0.058, 'highpass', 3350, 0.8, 'effects', 'fall');
+            this.tone(91, now, 0.13, 0.034, 'sine', 'effects', 0.002);
+            this.tone(98.4, now + 0.018, 0.20, 0.017, 'sine', 'effects', 0.002);
+            return true;
+          }
+          if (!glass) this.sweep(55, 38, now, 0.09, 0.055, 'triangle');
+          const count = glass ? 2 : 3;
+          for (let i=0; i<count; i++) {
+            const at = now + i * (glass ? 0.058 : 0.024);
+            this.noiseBurst(at, glass ? 0.032 : 0.055, glass ? 0.019 : 0.047,
+              'bandpass', glass ? 3600 : 580, 1.3, 'effects', 'fall');
+            this.tone(glass ? 87-i*0.65 : 44+i%2, at, glass ? 0.22 : 0.095,
+              0.032, glass ? 'sine' : 'triangle', 'effects', 0.003);
+          }
+          return true;
+        }
         const voice = releaseTimbre(d, g);
         if (
           this.encounterGesture?.(
@@ -366,6 +396,8 @@
             0.004,
           );
         } else if (impact || spawn) {
+          // The ground has its own material sound. Reserve the contact accent for a hit.
+          if (impact && d.accent === 'vale-mason' && (d.action === 'line' || d.geometry?.wedge) && !d.contact) return;
           const pitch = personalities[d.personality];
           if (pitch) this.tone(pitch, now + 0.01, 0.065, 0.017, 'triangle', 'effects', 0.003);
         }

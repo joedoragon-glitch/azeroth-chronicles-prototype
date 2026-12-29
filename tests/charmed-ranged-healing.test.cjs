@@ -18,13 +18,14 @@ try {
     g.zone().enemies = [];
     g.zone().props = [];
     g.zone().buildings = [];
-    Object.assign(g.hero, { x: 500, y: 500, order: null, gold: 10000 });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null, gold: 10000 });
+    assert(!g.inMillhavenSanctuary() && !g.blocked(g.hero.x, g.hero.y));
     return g;
   }
   function charm(g, species, ranged) {
     const foe = g.makeEnemy(
       { species, name: species, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 585, y: 500 },
+      { x: 585, y: 1200 },
     );
     foe.ranged = ranged;
     foe.aggro = true;
@@ -82,10 +83,12 @@ try {
   goblin.charmSupportCd = 0;
   g.autoRangerSupport();
   assert.equal(g.hero.supportEffects[0].remaining, 150, 'Neri upgrade affects Slinger');
-  assert.equal(goblin.charmSupportCd, 10);
+  assert.equal(goblin.charmSupportCd, 7);
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   const copied = restored.s.party.find((u) => u.id === goblin.id);
-  assert.equal(copied.charmSupportCd, 10, 'heal cooldown survives save/restore');
+  assert.equal(copied.charmSupportCd, 7, 'heal cooldown survives save/restore');
+  goblin.charmSupportCd = 9.5; // In-flight cooldown from a pre-change save.
+  assert.equal(Campaign.restore(g.snapshot(), () => 0.9).s.party.find(u => u.id === goblin.id).charmSupportCd, 9.5);
   assert.equal(restored.hero.supportEffects[0].remaining, 150,
     'active upgraded healing persists through save/restore');
 
@@ -122,7 +125,7 @@ try {
   g.mageSilenceActive = (unit) => unit === other || oldSilence.call(g, unit);
   assert.equal(g.charmedRangedSupport(other), false, 'Silence prevents cast');
   g.mageSilenceActive = oldSilence;
-  const forgery = g.unit('archer', 510, 500);
+  const forgery = g.unit('archer', 510, 1200);
   forgery.charmOrigin = { ...goblin.charmOrigin };
   forgery.active = true;
   g.s.party.push(forgery);

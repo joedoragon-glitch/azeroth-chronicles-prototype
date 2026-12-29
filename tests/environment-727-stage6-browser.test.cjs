@@ -30,7 +30,7 @@ const cases=[
   {zone:'mine',mode:'exploration',score:'place-mine',bed:'studio-colossus-mine-727'},
   {zone:'abyss',mode:'exploration',score:'place-abyss',bed:'studio-abyss-flight-hall-727'},
   {zone:'citadel',mode:'exploration',score:'place-citadel',bed:'studio-citadel-command-727'},
-  {zone:'supply-vale',mode:'exploration',score:'interior-supply-vale',bed:'studio-orchard-cellars-727'},
+  {zone:'supply-vale',mode:'exploration',score:'interior-supply-vale',bed:'studio-scornfang-office'},
   {zone:'supply-march',mode:'exploration',score:'interior-supply-march',bed:'studio-mirejaw-guarded-wet-store-727'},
   {zone:'supply-highlands',mode:'exploration',score:'interior-supply-highlands',bed:'env-signal-occupied'},
   {zone:'supply-crown',mode:'exploration',score:'interior-supply-crown',bed:'studio-cindermaw-roost-vault-727'},
@@ -40,7 +40,11 @@ const cases=[
   {zone:'side-frontier-shrine',mode:'exploration',score:'interior-side-frontier-shrine',bed:'env-shrine-occupied'},
   {zone:'side-crown-foundry',mode:'exploration',score:'interior-side-crown-foundry',bed:'studio-ruined-foundry-727'},
 ];
-const sampledCases=forcedRate ? cases.filter(x=>['vale','march','highlands','crypt','mine','supply-march','supply-crown','side-crown-foundry'].includes(x.zone)) : cases;
+const sampledCases=process.env.MARCHES_ONLY==='1'
+  ? cases.filter(x=>['march','archive','side-march-watchhouse','supply-march'].includes(x.zone))
+  : process.env.GREENWOOD_ONLY==='1'
+  ? cases.filter(x=>['vale','crypt','side-vale-cellars','supply-vale'].includes(x.zone))
+  : forcedRate ? cases.filter(x=>['vale','march','highlands','crypt','mine','supply-march','supply-crown','side-crown-foundry'].includes(x.zone)) : cases;
 const server=http.createServer((req,res)=>{
   const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const rel=name.startsWith(prefix)?name.slice(prefix.length):null;
@@ -68,7 +72,7 @@ const server=http.createServer((req,res)=>{
       });
       const page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));
-      await page.addInitScript(()=>localStorage.setItem('audio-audit-709-sentinel','untouched'));
+      await page.addInitScript(()=>{localStorage.setItem('audio-audit-709-sentinel','untouched');localStorage.setItem('azeroth-display-language-v1','en')});
       if(forcedRate)await page.addInitScript(rate=>{
         const Native=globalThis.AudioContext || globalThis.webkitAudioContext;
         class AudioContext extends Native {
@@ -77,7 +81,7 @@ const server=http.createServer((req,res)=>{
         globalThis.AudioContext=AudioContext;
       },forcedRate);
       try{
-        await page.goto('http://127.0.0.1:'+server.address().port+prefix+(phone?'phone.html':'index.html'));
+        await page.goto('http://127.0.0.1:'+server.address().port+prefix+(phone?'phone-game.html':'index.html'));
         await page.waitForFunction(()=>!!window.Prototype?.audio && !!window.Campaign &&
           !!document.querySelector('#title-screen:not([hidden])') &&
           !document.querySelector('#startup-update:not([hidden])'),null,{timeout:30000});
@@ -104,7 +108,7 @@ const server=http.createServer((req,res)=>{
             const original=a.describe(g,{started:true});
             if(JSON.stringify(g.s)!==before)throw Error('Audio description mutated campaign');
             const scene={...original,night:mode==='night',peace:false,engaged:0,boss:null,
-              settlement:null,situation:'exploration',started:true,gameOver:false};
+              millhavenTown:false,estateApproach:false,nearbyEngaged:0,settlement:null,situation:'exploration',started:true,gameOver:false};
             a.context=scene;
             a.updateProduction(scene);
             return {zone:scene.zone,region:scene.region,interior:scene.interior,
@@ -148,7 +152,7 @@ const server=http.createServer((req,res)=>{
           assert.equal(result.context,'running');
           if(forcedRate){
             assert.equal(result.envRate,forcedRate,'Ambient buffer must actually decode at forced 48 kHz');
-            assert.equal(result.musicRate,forcedRate,'Current dev248 score must actually decode at forced 48 kHz');
+            assert.equal(result.musicRate,forcedRate,'Current score must actually decode at forced 48 kHz');
           }
           assert(result.envDuration>24 && result.peak>0.001,'real decoded bed non-silence');
           assert(result.recordingCache && result.recordingCache.decodedBudget===128*1024*1024,
@@ -162,10 +166,11 @@ const server=http.createServer((req,res)=>{
           assert(result.envRate>=32000 && result.musicRate>=32000);
           assert.equal(result.loop,true);
           const newRecording=['env-highlands-autumn','env-frontier-recovery','env-signal-occupied','env-shrine-occupied'].includes(x.bed) || x.bed.startsWith('study-') || x.bed.startsWith('studio-');
-          const expectedEnd=newRecording ? 72.15 : 24.15;
+          const start=require('../tools/audio/regional-revisions.cjs').environment[x.bed] ? 0 : .15;
+          const expectedEnd=start+(newRecording ? 72 : 24);
           if(newRecording)assert(result.envDecodedBytes>8*1024*1024 && result.envDecodedBytes<16*1024*1024,
             'real 72-second environmental MP3 must decode to an expected bounded mono PCM buffer');
-          assert(Math.abs(result.loopStart-0.15)<0.001 && Math.abs(result.loopEnd-expectedEnd)<0.001,
+          assert(Math.abs(result.loopStart-start)<0.001 && Math.abs(result.loopEnd-expectedEnd)<0.001,
             x.zone+' must decode and start the actual '+expectedEnd+'-second source loop');
           assert(result.environmentVoices<=2,'environment must not accumulate voices');
           assert(result.voiceCount<=64 && result.voiceCount>=2,'bounded music and environment');

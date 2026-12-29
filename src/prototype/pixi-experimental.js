@@ -113,7 +113,11 @@
       .map(project);
     function add(entities, kind) {
       for (const entity of entities || []) {
+        if (game.zoneId === 'abyss' && game.abyssSceneryOnly(entity)) continue;
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        if(kind==='prop' && game.zoneId==='frontier' && root.PrototypeVisuals?.frontierGroundDetail?.(entity))continue;
+        // The Watchhouse wall already includes its door. Keep the NPC for labels and interaction.
+        if (kind === 'npc' && entity.kind === 'exit' && entity.watchExit) continue;
         // drawEstateGround paints these once. They intentionally have no actor bitmap.
         if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
           continue;
@@ -162,7 +166,9 @@
     }
     if (game.s.mode !== 'arena') {
       add(zone.props, 'prop');
+      if (game.zoneId === 'mine') add(root.PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(root.PrototypeVisuals?.archiveArt?.extras, 'prop');
+      if (game.zoneId === 'highlands') add(root.PrototypeVisuals?.caravanScenery, 'prop');
     }
     // Same permanent civic features included by the Canvas depth sorter.
     if (
@@ -382,6 +388,10 @@
       trace.proceduralReadbackMs =
         (trace.proceduralReadbackMs || 0) + Math.max(0, readClock() - readbackAt);
     const alphaScanAt = trace ? readClock() : 0;
+    // Filter candidates during the existing alpha scan. Unique images need
+    // no second readback, and the fingerprint never decides equality.
+    const rgba = new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
+    let fingerprint = 0;
     let left = width,
       top = width,
       right = -1,
@@ -389,6 +399,7 @@
     for (let y = 0; y < readHeight; y++)
       for (let x = 0; x < readWidth; x++) {
         if (data[(y * readWidth + x) * 4 + 3] > 0) {
+          fingerprint = (Math.imul(fingerprint, 31) + rgba[y * readWidth + x]) | 0;
           left = Math.min(left, x + readLeft);
           right = Math.max(right, x + readLeft);
           top = Math.min(top, y + readTop);
@@ -423,6 +434,7 @@
       trace.proceduralCropMs = (trace.proceduralCropMs || 0) + Math.max(0, readClock() - cropAt);
     return {
       image,
+      fingerprint,
       dx: left / density - center.x,
       dy: top / density - center.y,
       logicalWidth: image.width / density,
@@ -450,6 +462,7 @@
       predictiveIdle = null,
       predictiveRunning = false,
       predictionAnchor = null,
+      skipNextPrediction = false,
       backing = null,
       basePosition = null,
       baseZone = null,
@@ -462,6 +475,9 @@
       lastFailure = null;
     let silhouetteFrames = null;
     const baked = new Map(),
+      imageAliases = new Map(),
+      imageGroups = new Map(),
+      previousImages = new Map(),
       loaded = new Set();
     // Prefer retained graphics over repeated CPU bakes during play.
     // This is an emergency allocation guard, not an eager eviction target.
@@ -470,8 +486,14 @@
       : 1024 * 1024 * 1024;
     const trimAt = proceduralBudget;
     const trimTo = Math.floor(proceduralBudget * 0.9);
-    let imageBytes = 0,
+    let sharedMonsterRevisions = 0,
+      imageBytes = 0,
       disposed = false,
+      boundGame = null,
+      campaignSerial = 0,
+      reuses = 0,
+      arrivalPending = false,
+      retryUploads = false,
       baseGame = null,
       bakeZone = null,
       actorFrameNumber = 0,
@@ -482,6 +504,16 @@
       preparationBakes = 0,
       predictiveBakes = 0,
       liveBakes = 0,
+      coveredDrawBakes = 0,
+      liveNpcBakes = 0,
+      liveEnemyBakes = 0,
+      liveSummonBakes = 0,
+      liveSceneryBakes = 0,
+      predictiveScans = 0,
+      predictiveCandidates = 0,
+      predictiveEmptyScans = 0,
+      predictiveBackoffSkips = 0,
+      predictiveCombatSkips = 0,
       predictiveCombatStops = 0,
       proceduralCacheHits = 0,
       sharedProceduralHits = 0,
@@ -514,8 +546,8 @@
       proceduralGpuPrepared = 0,
       gpuPreparationMs = 0,
       gpuPreparationBatches = 0;
-    let cancelGpuPreparation = null,
-      deviceGraphics = null;
+    const gpuCancellations = new Set();
+    let deviceGraphics = null;
     // One portrait-stamped Crown coin texture, reused for every visible drop.
     const crownLootTextureId = 'pixi-world-crown-loot';
     let crownLootTexture = null,
@@ -564,7 +596,7 @@
       const cancelled = new Promise((resolve) => {
         cancel = () => resolve(false);
       });
-      cancelGpuPreparation = cancel;
+      gpuCancellations.add(cancel);
       try {
         const upload = app.renderer.prepare.upload(textures);
         const completed = await Promise.race([Promise.resolve(upload).then(() => true), cancelled]);
@@ -576,7 +608,7 @@
         else proceduralGpuPrepared += textures.length;
         return true;
       } finally {
-        if (cancelGpuPreparation === cancel) cancelGpuPreparation = null;
+        gpuCancellations.delete(cancel);
       }
     }
     function noteFailure(type, stage, error) {
@@ -702,6 +734,8 @@
       });
       for (const [src, texture] of originals) scene.registerTexture(src, texture);
       for (const body of baked.values()) scene.registerTexture(body.id, body.texture);
+      for (const group of previousImages.values())
+        for (const body of group) scene.registerTexture(body.id, body.texture);
       if (game().s.mode !== 'arena') createBackgroundPainter();
       bakedZoom = null;
       drawBackground();
@@ -709,7 +743,53 @@
     function game() {
       return getGame();
     }
+    // Actor IDs are local to a Campaign. A new game can have an enemy-1
+    // with different artwork. Keep only candidate textures, never ID bindings.
+    function discardPrevious() {
+      for (const group of previousImages.values()) {
+        for (const body of group) {
+          scene?.unregisterTexture(body.id);
+          body.texture.destroy?.(true);
+          imageBytes -= body.bytes;
+          proceduralEvictions++;
+        }
+      }
+      previousImages.clear();
+    }
+    function changeCampaign(current) {
+      cancelWork();
+      scene.syncActors([]);
+      adapter.reset?.();
+      silhouetteFrames = null;
+      canvasRenderer.setSilhouetteFrames?.(null);
+      for (const body of baked.values()) {
+        if (body.imageKey) {
+          body.aliases.clear();
+          if (!previousImages.has(body.imageKey)) previousImages.set(body.imageKey, new Set());
+          previousImages.get(body.imageKey).add(body);
+        } else {
+          scene.unregisterTexture(body.id);
+          body.texture.destroy?.(true);
+          imageBytes -= body.bytes;
+          proceduralEvictions++;
+        }
+      }
+      baked.clear();
+      imageAliases.clear();
+      imageGroups.clear();
+      sharedMonsterRevisions = 0;
+      terrainAtlas = null;
+      baseGame = basePosition = baseZone = bakeZone = null;
+      boundGame = current;
+      campaignSerial++;
+      skipNextPrediction = false;
+      // The backing texture still points at the old painter's canvas.
+      backing?.destroy?.(false);
+      backing = null;
+      createBackgroundPainter();
+    }
     function clearBakes(keepLoaded = false) {
+      discardPrevious();
       // Remove actor references before destroying their GPU source textures.
       if (scene && baked.size) {
         scene.syncActors([]);
@@ -718,10 +798,15 @@
       proceduralEvictions += baked.size;
       for (const body of baked.values()) body.texture.destroy?.(true);
       baked.clear();
+      imageAliases.clear();
+      sharedMonsterRevisions = 0;
+      imageGroups.clear();
+      skipNextPrediction = false;
       imageBytes = 0;
       bakeZone = null;
       if (!keepLoaded) loaded.clear();
     }
+    const liveSamples = [];
     function revisionFor(entity, visual, key, current, zoom) {
       const shared = sharedDecorationKey(visual);
       if (shared !== null)
@@ -758,6 +843,52 @@
         (barracksStage ? ':' + barracksStage : '')
       );
     }
+    // Keep independent revisions and transforms. Only complete single-image
+    // artwork of the same render kind can share a texture across actors.
+    function imagePixels(image) {
+      const { data } = image.getContext('2d').getImageData(0, 0, image.width, image.height);
+      return new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
+    }
+    function matchImage(kind, body, revision, protectedRevisions) {
+      const { image, dx, dy, logicalWidth, logicalHeight, fingerprint } = body;
+      const key = [
+        kind, image.width, image.height, dx, dy, logicalWidth, logicalHeight, fingerprint,
+      ].join(':');
+      body.imageKey = key;
+      body.imageKind = kind;
+      let pixels;
+      // The hash only narrows the search. Verify every RGBA pixel, even on collisions.
+      for (const owner of imageGroups.get(key) || []) {
+        const cached = baked.get(owner);
+        pixels ??= imagePixels(image);
+        const other = imagePixels(cached.image);
+        if (!pixels.every((pixel, i) => pixel === other[i])) continue;
+        imageAliases.set(revision, owner);
+        cached.aliases.add(revision);
+        if (kind === 'enemy') sharedMonsterRevisions++;
+        protectedRevisions?.add(owner);
+        return cached;
+      }
+      // Adopt an already uploaded source only after the new painter has
+      // independently proved equality. Unclaimed sources expire at reveal.
+      const previous = previousImages.get(key);
+      if (previous) {
+        pixels ??= imagePixels(image);
+        for (const cached of previous) {
+          const other = imagePixels(cached.image);
+          if (!pixels.every((pixel, i) => pixel === other[i])) continue;
+          previous.delete(cached);
+          if (!previous.size) previousImages.delete(key);
+          if (!imageGroups.has(key)) imageGroups.set(key, new Set());
+          imageGroups.get(key).add(revision);
+          cached.lastUsedFrame = actorFrameNumber;
+          baked.set(revision, cached);
+          reuses++;
+          return cached;
+        }
+      }
+      return null;
+    }
     function evictUnused(protectedRevisions, bytesNeeded) {
       if (bytesNeeded <= 0) return 0;
       // Caller must have already synchronized the actor scene (or cleared
@@ -770,6 +901,13 @@
         if (freed >= bytesNeeded) break;
         scene.unregisterTexture(body.id);
         body.texture.destroy?.(true);
+        if (body.imageKey) {
+          if (body.imageKind === 'enemy') sharedMonsterRevisions -= body.aliases.size;
+          for (const alias of body.aliases) imageAliases.delete(alias);
+          const owners = imageGroups.get(body.imageKey);
+          owners.delete(revision);
+          if (!owners.size) imageGroups.delete(body.imageKey);
+        }
         baked.delete(revision);
         imageBytes -= body.bytes;
         freed += body.bytes;
@@ -816,6 +954,20 @@
       const found = terrainAtlas.zones.get(current.zoneId);
       return found?.signature === terrainSignature(current) ? found : null;
     }
+    // Only covered scenes use this clock. Give the paused game most of a
+    // 60 Hz frame, backing off when the previous paint took too long.
+    function loadingSlice() {
+      let start = measureNow(), budget = 12;
+      return {
+        due: () => typeof requestAnimationFrame === 'function' && measureNow() - start >= budget,
+        async yieldFrame() {
+          await new Promise((done) => requestAnimationFrame(done));
+          const now = measureNow();
+          budget = now - start > 28 ? Math.max(6, budget - 2) : Math.min(12, budget + 1);
+          start = now;
+        },
+      };
+    }
     async function prepareTerrainTiles(epoch, progress) {
       const current = game();
       if (current.s.mode === 'arena' || !current.zoneSize?.()) {
@@ -841,7 +993,9 @@
       const minX = -size * 0.76 * zoom - gutter,
         minY = -gutter,
         columns = Math.ceil((size * 1.52 * zoom + 2 * gutter) / REGION_TILE),
-        rows = Math.ceil((size * 0.54 * zoom + 2 * gutter) / REGION_TILE);
+        // The cutaway ends at the near parapet. Do not cache an empty
+        // bottom row that can echo the preceding tile on WebGL.
+        rows = Math.ceil((size * 0.54 * zoom + (["side-crown-foundry", "mine"].includes(zoneId) ? 1 : 2) * gutter) / REGION_TILE);
       progress?.('started', { completed: 0, total: columns * rows });
       const tiles = new Map(),
         viewportTile = { width: REGION_TILE, height: REGION_TILE };
@@ -870,6 +1024,7 @@
       });
       painter.setGroundReuse?.(false);
       painter.setOptimizationMode(!!options.getOptimizationMode());
+      const slice = loadingSlice();
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < columns; x++) {
           if (
@@ -897,8 +1052,7 @@
               prepared: finished,
               total: rows * columns,
             });
-          if ((x + columns * y) % 2 === 1 && typeof requestAnimationFrame === 'function')
-            await new Promise((done) => requestAnimationFrame(done));
+          if (slice.due()) await slice.yieldFrame();
         }
       if (epoch !== contextEpoch || current.zoneId !== zoneId || current !== game()) return false;
       terrainAtlas.zones.set(zoneId, {
@@ -1257,10 +1411,11 @@
       detach = null,
       trace = null,
     ) {
-      if (baked.has(revision)) {
+      const owner = imageAliases.get(revision) || revision;
+      if (baked.has(owner)) {
         proceduralCacheHits++;
         if (revision.includes(':shared-decor:')) sharedProceduralHits++;
-        return baked.get(revision);
+        return baked.get(owner);
       }
       const started = measureNow();
       const body = bake(painted, current, backingRatio * zoom, trace, trace ? measureNow : null);
@@ -1269,30 +1424,59 @@
           (trace.proceduralRasterMs || 0) + Math.max(0, measureNow() - started);
       }
       if (!body) return null;
-      const bytes = body.image.width * body.image.height * 4;
-      if (imageBytes + bytes > proceduralBudget && detach) {
-        detach();
-        evictUnused(protectedRevisions, imageBytes + bytes - trimTo);
+      const kind = painted.renderKind;
+      const match =
+        (kind === 'enemy' || kind === 'prop' || kind === 'npc' ||
+          kind === 'node' || kind === 'building') &&
+        !body.ambientParts.length &&
+        painted._ambientPart == null &&
+        matchImage(kind, body, revision, protectedRevisions);
+      if (!match) {
+        const bytes = body.image.width * body.image.height * 4;
+        if (imageBytes + bytes > proceduralBudget && detach) {
+          detach();
+          evictUnused(protectedRevisions, imageBytes + bytes - trimTo);
+        }
+        if (imageBytes + bytes > proceduralBudget) {
+          if (!detach) return null;
+          throw Error('Visible procedural artwork exceeds Pixi image budget');
+        }
+        const id = 'pixi-procedural:' + campaignSerial + ':' + revision;
+        const textureStarted = trace ? measureNow() : 0;
+        const texture = root.PIXI.Texture.from(body.image);
+        texture.source.scaleMode = 'nearest';
+        scene.registerTexture(id, texture);
+        if (trace)
+          trace.proceduralRegisterMs =
+            (trace.proceduralRegisterMs || 0) + Math.max(0, measureNow() - textureStarted);
+        imageBytes += bytes;
+        if (body.imageKey) {
+          if (!imageGroups.has(body.imageKey)) imageGroups.set(body.imageKey, new Set());
+          imageGroups.get(body.imageKey).add(revision);
+          body.aliases = new Set();
+        }
+        baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
       }
-      if (imageBytes + bytes > proceduralBudget) {
-        if (!detach) return null;
-        throw Error('Visible procedural artwork exceeds Pixi image budget');
-      }
-      const id = 'pixi-procedural:' + revision;
-      const textureStarted = trace ? measureNow() : 0;
-      const texture = root.PIXI.Texture.from(body.image);
-      texture.source.scaleMode = 'nearest';
-      scene.registerTexture(id, texture);
-      if (trace)
-        trace.proceduralRegisterMs =
-          (trace.proceduralRegisterMs || 0) + Math.max(0, measureNow() - textureStarted);
-      imageBytes += bytes;
-      baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
+      // Count actual CPU paints even when an identical texture already exists.
       proceduralBakes++;
       if (source === 'preparation') preparationBakes++;
       else if (source === 'predictive') predictiveBakes++;
-      else liveBakes++;
+      else if (source === 'covered') coveredDrawBakes++;
+      else {
+        liveBakes++;
+        if (painted.renderKind === 'npc') liveNpcBakes++;
+        else if (painted.renderKind === 'enemy') {
+          liveEnemyBakes++;
+          if (painted.summon) liveSummonBakes++;
+        } else if (painted.renderKind === 'prop') liveSceneryBakes++;
+      }
       const elapsed = Math.max(0, measureNow() - started);
+      if (source === 'live') {
+        if (liveSamples.length >= 16) liveSamples.shift();
+        liveSamples.push({ zone: current.zoneId, kind: painted.renderKind,
+          art: painted.presentation || painted.species || painted.structure || painted.kind || painted.renderKind,
+          summon: !!painted.summon, zoom, ratio: backingRatio, ms: elapsed });
+      }
       syncProceduralBakeMs += elapsed;
       maxProceduralBakeMs = Math.max(maxProceduralBakeMs, elapsed);
       for (const part of body.ambientParts || []) {
@@ -1309,7 +1493,7 @@
           trace,
         );
       }
-      return baked.get(revision);
+      return match || baked.get(revision);
     }
     // Match the optional-work gate proposed in #876, including after
     // cooperative yields. Required region preparation runs even in combat.
@@ -1338,7 +1522,7 @@
         }
       }
     }
-    async function warmNeighborhood(epoch, arrival = false, heading = null, progress) {
+    async function warmNeighborhood(epoch, arrival = false, heading = null, progress, pipeline) {
       const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const current = game(),
         zoom = platform.cameraZoom || 1;
@@ -1406,6 +1590,8 @@
           }
           return distance(a.point) - distance(b.point);
         });
+      if (!arrival) predictiveCandidates += fringe.length;
+      const slice = arrival && loadingSlice();
       let prepared = 0, examined = 0, limited = false,
         steps = 0;
       for (const { entity, visual, point, key } of warmCandidates(fringe, current, arrival)) {
@@ -1432,7 +1618,7 @@
         if (chosen.supported) continue; // Canonical sprites already preloaded.
         if (chosen.reason !== 'original-game-procedural-art') continue;
         const revision = revisionFor(entity, visual, key, current, zoom);
-        if (baked.has(revision)) continue;
+        if (baked.has(revision) || imageAliases.has(revision)) continue;
         // The warm-up never evicts current-frame art to make room.
         const cached = ensureProcedural(
           painted,
@@ -1444,8 +1630,11 @@
         if (!cached) continue;
         prepared++;
         if (prepared % 8 === 0) progress?.('started', { examined, completed: prepared });
-        if (++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
-          await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (arrival ? slice.due() : ++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
+          if (arrival) {
+            pipeline.submit();
+            await slice.yieldFrame();
+          } else await new Promise((resolve) => requestAnimationFrame(resolve));
           if (epoch !== contextEpoch || game() !== current || current.zoneId !== originZone)
             return false;
           if (!arrival && predictiveFightActive(current)) {
@@ -1489,13 +1678,24 @@
         predictionAnchor.zoom !== pose.zoom
       ) {
         predictionAnchor = pose;
+        skipNextPrediction = false;
         return;
       }
       const heading = { x: pose.x - predictionAnchor.x, y: pose.y - predictionAnchor.y };
       if (Math.hypot(heading.x, heading.y) < 180 || predictiveIdle !== null || predictiveRunning)
         return;
-      if (predictiveFightActive(current)) return;
       predictionAnchor = pose;
+      // An empty pass earns just one skipped opportunity. Never infer that a
+      // region stays unchanged from object counts or a list of known assets.
+      if (skipNextPrediction) {
+        skipNextPrediction = false;
+        predictiveBackoffSkips++;
+        return;
+      }
+      if (predictiveFightActive(current)) {
+        predictiveCombatSkips++;
+        return;
+      }
       const epoch = contextEpoch;
       predictiveIdle = root.requestIdleCallback(async () => {
         predictiveIdle = null;
@@ -1504,11 +1704,13 @@
           !active ||
           game() !== current ||
           current.zoneId !== pose.zone ||
+          options.isLoading?.() ||
           predictiveFightActive(current)
         )
           return;
         predictiveRunning = true;
         try {
+          predictiveScans++;
           const before = new Set(baked.keys());
           const priorBakes = predictiveBakes;
           if (
@@ -1518,7 +1720,11 @@
             predictiveFightActive(current)
           )
             return;
-          if (predictiveBakes === priorBakes) return;
+          if (predictiveBakes === priorBakes) {
+            predictiveEmptyScans++;
+            skipNextPrediction = true;
+            return;
+          }
           const fresh = [...baked]
             .filter(([key]) => !before.has(key))
             .map(([, body]) => body.texture);
@@ -1546,30 +1752,114 @@
         },
       };
     }
+    // Pixi 8.22 uses a shared PrepareBase setting. Hold the higher limit only
+    // while the screen is covered. Disposal must restore it even if RAF stops.
+    async function prepareRegion(epoch, log, activation) {
+      const current = game(), zone = current.zoneId, zoom = platform.cameraZoom,
+        valid = () => epoch === contextEpoch && current === game() && current.zoneId === zone &&
+          platform.cameraZoom === zoom && !root.document?.hidden && (activation || active);
+      if (!(await prepareTerrainTiles(epoch, log.start('region-terrain-preparation'))) || !valid())
+        return false;
+      const base = root.PIXI.PrepareBase;
+      const previous = base?.uploadsPerFrame;
+      const restore = () => {
+        if (gpuCancellations.delete(restore) && base) base.uploadsPerFrame = previous;
+      };
+      // Activation includes the first painted scene. Travel retains the parent
+      // cache, so only queue newly created textures (including ambient parts).
+      const seen = new Set();
+      if (!activation && !retryUploads) {
+        for (const body of baked.values()) seen.add(body.texture);
+        for (const group of previousImages.values())
+          for (const body of group) seen.add(body.texture);
+      }
+      let scanned = -1;
+      let pending = null, failure = null, total = 0;
+      const pipeline = {
+        submit() {
+          if (pending || failure || !valid() || scanned === baked.size) return;
+          scanned = baked.size;
+          const batch = [];
+          for (const body of baked.values()) {
+            if (seen.has(body.texture)) continue;
+            seen.add(body.texture);
+            batch.push(body.texture);
+          }
+          if (!batch.length) return;
+          total += batch.length;
+          // One in-flight upload at a time. While the ticker drains it the
+          // next CPU slice can paint more artwork. Join both before reveal.
+          pending = prepareGpuTextures(epoch, batch, 'procedural')
+            .then((ok) => { if (!ok) failure = Error('Region upload cancelled'); })
+            .catch((error) => { failure = error; })
+            .finally(() => { pending = null; });
+        },
+      };
+      try {
+        if (base && Number.isFinite(previous)) {
+          gpuCancellations.add(restore);
+          base.uploadsPerFrame = Math.max(previous, 8);
+        }
+        pipeline.submit();
+        if (!(await warmNeighborhood(epoch, true, null, log.start('region-art-preparation'), pipeline)) ||
+            !valid()) return false;
+        // This stage is the remaining wait only, not the overlapping upload time.
+        log.start('gpu-procedural-upload');
+        if (pending) await pending;
+        pipeline.submit();
+        if (pending) await pending;
+        if (!valid()) return false;
+        if (failure) throw failure;
+        skipNextPrediction = false;
+        predictionAnchor = null;
+        log.end('ready', { total, completed: total });
+        return true;
+      } finally {
+        restore();
+      }
+    }
+    async function prepareDestination(epoch, log, activation) {
+      const current = game(), zone = current.zoneId;
+      while (epoch === contextEpoch && current === game() && current.zoneId === zone &&
+             !root.document?.hidden) {
+        syncViewport();
+        syncResolution();
+        const { width, height } = viewport;
+        const zoom = platform.cameraZoom;
+        const ready = await prepareRegion(epoch, log, activation);
+        if (epoch !== contextEpoch || current !== game() || current.zoneId !== zone ||
+            root.document?.hidden) return false;
+        if (zoom === platform.cameraZoom && width === viewport.width &&
+            height === viewport.height && Math.abs(effectiveRatio() - backingRatio) < 0.001)
+          return ready;
+        // A rotation changes the target, not the health of the GPU. Only
+        // retry under cover and never replay the campaign/travel action.
+        retryUploads = !ready;
+      }
+      return false;
+    }
     async function warmArrival() {
       if (!active || !scene || !app || root.document?.hidden) return false;
-      const epoch = contextEpoch,
-        current = game();
-      const before = new Set(baked.keys());
       const log = preparationLog('arrival');
+      let epoch = contextEpoch;
       try {
-        if (!(await prepareTerrainTiles(epoch, log.start('region-terrain-preparation')))) return false;
-        if (!(await warmNeighborhood(epoch, true, null, log.start('region-art-preparation')))) return false;
-        if (epoch !== contextEpoch || current !== game() || !active) return false;
-        // CPU procedural bakes alone do not make near-enemy WebGL frames ready.
-        // Upload only the fresh textures; existing GPU sources remain reusable.
-        const fresh = [...baked]
-          .filter(([key]) => !before.has(key))
-          .map(([, body]) => body.texture);
-        log.start('gpu-procedural-upload', { total: fresh.length });
-        const ready = await prepareGpuTextures(epoch, fresh, 'procedural');
-        if (ready) log.end('ready', { completed: fresh.length });
+        if (boundGame !== game()) changeCampaign(game());
+        epoch = contextEpoch;
+        arrivalPending = true;
+        const ready = await prepareDestination(epoch, log, false);
+        if (epoch !== contextEpoch || boundGame !== game()) return false;
+        retryUploads = !ready;
         return ready;
       } catch (error) {
+        if (epoch !== contextEpoch) return false;
         log.end('failed');
         noteFailure('arrival-preparation-failed', 'nearby-enemies', error);
         return false;
       } finally {
+        if (epoch === contextEpoch) {
+          arrivalPending = false;
+          discardPrevious();
+        }
         log.end('stopped');
       }
     }
@@ -1654,7 +1944,7 @@
       const protectedRevisions = new Set();
       for (const { entity, visual, key } of visible) {
         const revision = revisionFor(entity, visual, key, current, zoom);
-        protectedRevisions.add(revision);
+        protectedRevisions.add(imageAliases.get(revision) || revision);
         for (const part of baked.get(revision)?.ambientParts || [])
           protectedRevisions.add(revision + ':ambient:' + part.index);
       }
@@ -1877,6 +2167,7 @@
         },
         {width:viewport.width/zoom,height:viewport.height/zoom},
         measureNow() / 1000,
+        current.zone().props,
       );
       scene.syncLiquidMotion(lines, zoom);
     }
@@ -1899,17 +2190,22 @@
             ? 1
             : 0
           : (phase.darkness ?? (current.night() ? 1 : 0));
+      const indoor = !!(current.isDungeon() || current.supplyRoom());
       const lights = [];
-      if (darkness > 0) {
-        for (const p of z.props) {
+      const indoorVale = indoor && region === 0;
+      if (darkness > 0 || indoorVale) {
+        for (const source of root.PrototypeVisuals.atmosphereScenery?.(z) || z.props) {
+          const p = root.PrototypeVisuals.atmosphereProp?.(source, current.zoneId) || source;
           const projected = project(p);
           const fixtures = root.PrototypeVisuals.lightingFixtures?.(p, projected, zoom, region) || [];
+          const pane = !indoor && root.PrototypeVisuals.homeWindow?.(p, projected, zoom, region);
+          if (pane) fixtures.push(pane);
           if (fixtures.length) {
             lights.push(...fixtures.filter((lamp) => lamp.lit !== false));
             continue;
           }
           const kind = root.PrototypeRenderer.nightLightKind(String(p.structure || ''));
-          if (kind) lights.push({ ...projected, kind, id: p.id });
+          if (kind) lights.push({ ...projected, kind, structure: p.structure, id: p.id });
         }
         for (const b of z.buildings)
           if (b.progress >= 4)
@@ -1947,7 +2243,7 @@
         String(a.id).localeCompare(String(b.id));
       // Match Canvas source priority: at most eight carried lights followed
       // by the nearest authored civic lights, within the existing 36-light
-      // GPU command budget. Daylight keeps only Wraith glass's tiny bloom.
+      // source budget. Greenwood interiors also keep their fires by day.
       const local = [
         ...carriedLanterns.filter(nearby).sort(byDistance).slice(0, 8),
         ...lights.filter(nearby).sort(byDistance).slice(0, 44),
@@ -1955,7 +2251,6 @@
         .slice(0, 36)
         .map((p) => ({ ...p, x: p.x / zoom, y: p.y / zoom }));
       const hero = project(current.hero);
-      const indoor = !!(current.isDungeon() || current.supplyRoom());
       const peaceBlend = current.peace ? (phase.phase === 'victory-sunrise' ? phase.progress || 0 : 1) : 0;
       const heat = region === 4 && !indoor && darkness > 0
         ? root.PrototypeVisuals.lavaGlows((point) => {
@@ -1963,8 +2258,11 @@
             return { x: p.x / zoom, y: p.y / zoom };
           }, { width: viewport.width / zoom, height: viewport.height / zoom }, darkness)
         : [];
-      const lamps = heat.concat(root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
-        darkness, indoor, peaceBlend,
+      const lightTime = canvasRenderer.lightTime?.();
+      const pools = indoorVale ? root.PrototypeVisuals.greenwoodInteriorGlows(local,darkness,lightTime) : heat;
+      const generic = indoorVale ? local.filter(p=>p.kind==='carried-lantern') : local;
+      const lamps = pools.concat(root.AzerothNativeWebGLCore.lampGlowCommands(generic, region, {
+        darkness, indoor, peaceBlend, lightTime,
         hero: { x: hero.x / zoom, y: hero.y / zoom },
       })).map((p) => ({
         ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom,
@@ -1978,15 +2276,16 @@
         warmth: phase.warmth || 0,
         phase: phase.phase || 'day',
       });
-      // Canvas's atmospheric motes use logical world-viewport dimensions,
+      // Project live scenery to logical Canvas coordinates,
       // then get enlarged by the current camera zoom on the final surface.
-      // They continue drifting even when the player/camera is stationary.
+      // Presentation time keeps the motion independent of camera travel.
       const zoomedWidth = viewport.width / zoom,
         zoomedHeight = viewport.height / zoom;
       const motes =
         options.getAtmosphericParticles?.() === false
           ? []
           : root.PrototypeVisuals.atmosphereMotes({
+              zone: z, size: current.zoneSize?.(), screen: project, scale: zoom,
               width: zoomedWidth,
               height: zoomedHeight,
               region,
@@ -2040,11 +2339,16 @@
       // A second opt-in trial must release the previous GPU context and scene.
       if (app) disposeResources();
       const thisEpoch = ++contextEpoch;
+      const current = game();
+      let initializing = null;
+      const valid = () => thisEpoch === contextEpoch && current === game() && !disposed;
+      boundGame = current;
       const log = preparationLog('activation');
       let stage = 'library-load';
       log.start(stage);
       try {
         const PIXI = await loadPixi();
+        if (!valid()) return false;
         stage = 'prepare-plugin';
         requireValue(
           PIXI.PrepareSystem && PIXI.extensions?.add,
@@ -2064,8 +2368,11 @@
             root.AzerothNativeWebGLCore,
           'PixiJS scene modules not loaded',
         );
-        app = new PIXI.Application();
-        await app.init({
+        // Keep init local so cancellation cannot destroy a half-initialized
+        // app or let an older continuation mutate the next WebGL context.
+        const instance = new PIXI.Application();
+        initializing = instance;
+        await instance.init({
           width: viewport.width,
           height: viewport.height,
           preference: ['webgl'],
@@ -2076,6 +2383,12 @@
           antialias: false,
           background: 0x0c1913,
         });
+        initializing = null;
+        if (!valid()) {
+          instance.destroy(true);
+          return false;
+        }
+        app = instance;
         stage = 'webgl2-context';
         const actualContext = app.canvas.getContext('webgl2');
         requireValue(actualContext, 'WebGL2 context not available');
@@ -2091,7 +2404,7 @@
         worldCanvas.parentNode.insertBefore(app.canvas, worldCanvas);
         app.canvas.addEventListener('webglcontextlost', (event) => {
           event.preventDefault();
-          if (thisEpoch !== contextEpoch) return;
+          if (app !== instance) return;
           active = false;
           options.onFailure(noteFailure('context-loss', 'webglcontextlost', 'WebGL context lost'));
         });
@@ -2116,9 +2429,11 @@
         stage = 'sprite-manifest';
         log.start(stage);
         const response = await fetch('./assets/sprites/manifest.json');
+        if (!valid()) return false;
         requireValue(response.ok, 'Original sprite manifest unavailable');
         const manifest = await response.json(),
           urls = new Set();
+        if (!valid()) return false;
         function collect(value) {
           if (!value || typeof value !== 'object') return;
           if (
@@ -2150,6 +2465,7 @@
             let texture;
             try {
               texture = await PIXI.Assets.load(src);
+              if (!valid()) return;
               requireValue(texture?.source, 'Approved sprite decode failed: ' + src);
             } catch (error) {
               pending.delete(src);
@@ -2166,11 +2482,15 @@
               pendingFiles: [...pending].slice(0, 4) });
           }),
         );
+        if (!valid()) return false;
         startupSpritePreloadMs = Math.max(0, measureNow() - preloadStarted);
         stage = 'gpu-approved-upload';
         log.start(stage, { total: approvedTextures.length });
         if (!(await prepareGpuTextures(thisEpoch, approvedTextures, 'approved'))) return false;
         log.end('ready', { completed: approvedTextures.length });
+        stage = 'region-preparation';
+        if (!(await prepareDestination(thisEpoch, log, true)) || !valid()) return false;
+        retryUploads = false;
         stage = 'first-scene';
         log.start(stage);
         const firstSceneStarted = measureNow();
@@ -2180,29 +2500,11 @@
         syncAtmosphere();
         scene.draw();
         startupFirstSceneMs = Math.max(0, measureNow() - firstSceneStarted);
-        // Any Pixi activation (not only a later native zone transition) must
-        // preload the complete currently admitted region while the renderer
-        // guard still presents its preparation panel. warmArrival() reuses
-        // these same tiles rather than painting a second copy on Continue.
-        stage = 'region-terrain-preparation';
-        if (!(await prepareTerrainTiles(thisEpoch, log.start(stage)))) return false;
-        stage = 'region-art-preparation';
-        if (!(await warmNeighborhood(thisEpoch, true, null, log.start(stage)))) return false;
-        stage = 'gpu-procedural-upload';
-        const batchSize = baked.size;
-        log.start(stage, { total: batchSize });
-        if (
-          !(await prepareGpuTextures(
-            thisEpoch,
-            [...baked.values()].map((body) => body.texture),
-            'procedural',
-          ))
-        )
-          return false;
-        if (thisEpoch !== contextEpoch) return false;
-        log.end('ready', { completed: batchSize });
+        log.end('ready');
         return true;
       } catch (error) {
+        if (initializing?.renderer) initializing.destroy(true);
+        if (!valid()) return false;
         log.end('failed', { reason: stage });
         noteFailure(
           stage === 'webgl2-context' ? 'context-unavailable' : 'preparation-failed',
@@ -2222,6 +2524,12 @@
       let stage = 'active-check';
       try {
         if (!active || !scene) throw Error('Inactive PixiJS renderer');
+        // A viewport rebuild can repaint the background. Validate ownership
+        // first so that resize cannot mask an out-of-band campaign change.
+        if (boundGame !== game()) {
+          stage = 'background';
+          throw Error('Campaign changed; reset to Canvas before switching again');
+        }
         // #783: the normal-mode recorder is explicitly opt-in. Keep the
         // existing developer percentile cadence independent of that capture.
         const capture = options.getDiagnosticRecording?.() === true;
@@ -2255,7 +2563,8 @@
         syncBackground();
         if (record) record('background');
         stage = 'actors';
-        actorFrame(capture ? row : null);
+        const covered = !!options.isLoading?.();
+        actorFrame(capture ? row : null, covered ? 'covered' : 'live');
         if (record) record('actors');
         stage = 'liquid';
         syncLiquidMotion();
@@ -2267,7 +2576,7 @@
         scene.draw();
         if (record) record('scene');
         stage = 'predictive-preparation';
-        queuePredictiveWarm(game());
+        if (!covered) queuePredictiveWarm(game());
         if (record) record('predictive');
         if (developerSample && row) {
           drawCpuSamples.push(row);
@@ -2311,7 +2620,10 @@
       }
     }
     function activate() {
-      requireValue(app?.canvas && scene, 'PixiJS scene not prepared');
+      requireValue(
+        app?.canvas && scene && boundGame === game() && baseGame === boundGame,
+        'PixiJS scene not prepared',
+      );
       app.canvas.style.display = 'block';
       active = true;
       canvasRenderer.setSilhouetteFrames?.(silhouetteFrames);
@@ -2323,14 +2635,22 @@
       silhouetteFrames = null;
       if (app?.renderer && app.canvas) app.canvas.style.display = 'none';
     }
-    function disposeResources() {
+    function cancelWork() {
       dropBackgroundLookahead(true);
       if (predictiveIdle !== null) root.cancelIdleCallback?.(predictiveIdle);
       predictiveIdle = null;
       predictionAnchor = null;
       ++contextEpoch; // Cancel any asynchronous neighborhood preparation.
-      cancelGpuPreparation?.();
-      cancelGpuPreparation = null;
+      for (const cancel of gpuCancellations) cancel();
+      gpuCancellations.clear();
+      if (arrivalPending) retryUploads = true;
+      arrivalPending = false;
+      discardPrevious();
+    }
+    function disposeResources() {
+      cancelWork();
+      boundGame = null;
+      retryUploads = false;
       deactivate();
       releaseCrownLootTexture();
       scene?.destroy?.();
@@ -2370,6 +2690,9 @@
     return Object.freeze({
       prepare,
       warmArrival,
+      cancelArrival() {
+        if (active && arrivalPending) cancelWork();
+      },
       draw,
       activate,
       deactivate,
@@ -2379,6 +2702,9 @@
       failureDetails: () => lastFailure,
       status: () => ({
         active,
+        campaignRebinds: campaignSerial,
+        campaignTextureReuses: reuses,
+        campaignBound: !!boundGame && boundGame === game() && baseGame === boundGame,
         lastError,
         deviceGraphics,
         // Actual Pixi scene counters; Canvas overlay counters are separate.
@@ -2387,12 +2713,26 @@
         loadedTextures: loaded.size,
         proceduralBytes: imageBytes,
         proceduralTextures: baked.size,
+        sharedMonsterRevisions,
+        sharedRegionalRevisions: imageAliases.size - sharedMonsterRevisions,
         proceduralEvictions,
         proceduralCacheEvictions,
         proceduralBakes,
         preparationBakes,
         predictiveBakes,
         liveBakes,
+        coveredDrawBakes,
+        liveNpcBakes,
+        liveEnemyBakes,
+        liveSummonBakes,
+        liveSceneryBakes,
+        predictiveScans,
+        predictiveCandidates,
+        predictiveEmptyScans,
+        predictiveBackoffSkips,
+        predictiveCombatSkips,
+        predictiveIdleAvailable: typeof root.requestIdleCallback === 'function',
+        recentLiveArtwork: liveSamples.slice(),
         predictiveCombatStops,
         proceduralCacheHits,
         sharedProceduralHits,

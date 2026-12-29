@@ -125,7 +125,8 @@ function audit(options = {}) {
   for (const key of guards)
     if (!declared.has(key)) throw Error('Current guard lacks an exact generation decision: ' + key);
   for (const entity of observed.values())
-    if (entity.captain && !declared.has(entity.key))
+    if (entity.captain && !declared.has(entity.key) &&
+        !catalog.some(c => c.status === 'procedural' && c.declaredKey === entity.key))
       throw Error('Current captain lacks an exact generation decision: ' + entity.key);
   for (const region of C.data.regions)
     if (!declared.has('building:barracks:' + region.id + ':full'))

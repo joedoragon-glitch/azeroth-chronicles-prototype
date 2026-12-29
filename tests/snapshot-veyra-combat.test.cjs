@@ -59,13 +59,13 @@ Object.assign(c.hero, { x: threatened.x, y: threatened.y });
 c.sentinelUpdateBoard(boss, 0.8);
 assert.equal(c.hero.hp, 100000, 'the glowing square is only a warning');
 c.sentinelUpdateBoard(boss, 0.7);
-assert(c.hero.hp < 100000, 'marked square strikes after warning');
-const afterHit = c.hero.hp;
+assert(c.targetHp(c.hero) < 100000, 'marked square strikes after warning');
+const afterHit = c.targetHp(c.hero);
 boss.board = { ...boss.board, beat: 0, phase: 'warn', timer: 1.45 };
 const refuge = c.sentinelBoardCells(boss).find(cell => !cell.selected);
 Object.assign(c.hero, { x: refuge.x, y: refuge.y });
 c.sentinelUpdateBoard(boss, 1.46);
-assert.equal(c.hero.hp, afterHit, 'unmarked square is safe');
+assert.equal(c.targetHp(c.hero), afterHit, 'unmarked square is safe');
 // The fully warned maneuver physically completes all five legs, not five recasts.
 boss.telegraph = c.buildBossAttack(boss, 2, c.hero).first;
 c.resolveAttack(boss);
@@ -113,7 +113,7 @@ assert(shotgun.s.projectiles.every(p => p.damage === shooter.damage / 9));
 assert(shotgun.s.projectiles.every(p => p.speed * p.life <= canister.radius),
   'no canister pellet may outrun the rendered fan warning');
 for (let n = 0; n < 85; n++) shotgun.updateProjectiles(.016);
-assert(100000 - shotgun.hero.hp <= shooter.damage + 0.01,
+assert(100000 - shotgun.targetHp(shotgun.hero) <= shooter.damage + 0.01,
   'even all nine pellets cannot exceed one unarmored boss strike');
 console.log('PASS Sentinel mechanics');
 console.log('PASS ' + require('./helpers/canister-boundaries.cjs')() + ' native canister phase/form warning, fort-flight, edge-contact and step boundaries');

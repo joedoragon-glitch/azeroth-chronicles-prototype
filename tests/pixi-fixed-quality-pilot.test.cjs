@@ -102,6 +102,7 @@ game.enter('crypt');
 const canvas = { width: 900, height: 600 };
 const gradient = () => ({ addColorStop() {} });
 const ctx = new Proxy({
+  getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
   canvas, measureText: text => ({ width: String(text).length * 6 }),
   createLinearGradient: gradient, createRadialGradient: gradient,
 }, { get: (obj, key) => key in obj ? obj[key] : () => {} });

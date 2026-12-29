@@ -317,8 +317,8 @@
     const ctx = audio.ctx, now = ctx.currentTime;
     const quiet = now - audio.lastWarning < .4 ? .4 : 1;
     function play(name, level = 1) {
-      if (audio.voices.size > 38 || !audio.reserveVoice(1) ||
-          !audio.allowSfx('ranger:' + name, now, name === 'through' ? .018 : name === 'shower' ? .22 : .065)) return;
+      if (!audio.allowSfx('ranger:' + name, now, name === 'through' ? .018 : name === 'shower' ? .22 : .065) ||
+          !audio.reserveVoice(audio.sourcePriority ?? 2)) return;
       const cache = audio.rangerBuffers ??= new Map();
       if (!cache.has(name)) cache.set(name, forge(ctx, name === 'cancel' ? name : 'r:' + name));
       const osc = ctx.createBufferSource(), gain = ctx.createGain();
@@ -329,8 +329,8 @@
       if (name === 'heart' && osc.playbackRate) osc.playbackRate.value = 1 - .19 * (e.wound || 0);
       osc.connect(gain);
       gain.connect(audio.buses.effects);
-      const voice = { osc, gain, bus: 'effects', score: null, priority: 1 };
-      audio.voices.add(voice);
+      const voice = { osc, gain, bus: 'effects', score: null, priority: audio.sourcePriority ?? 2 };
+      audio.trackVoice(voice, now, now + osc.buffer.duration / (osc.playbackRate?.value || 1));
       osc.onended = () => {
         osc.disconnect();
         gain.disconnect();
@@ -388,8 +388,8 @@
     const ctx = audio.ctx, now = ctx.currentTime;
     const quiet = now - audio.lastWarning < .4 ? .4 : 1;
     return function play(name, level = 1, delay = 0) {
-      if (audio.voices.size > 38 || !audio.reserveVoice(1) ||
-          (!delay && !audio.allowSfx(owner + ':' + name, now, .045))) return;
+      if ((!delay && !audio.allowSfx(owner + ':' + name, now, .045)) ||
+          !audio.reserveVoice(audio.sourcePriority ?? 2)) return;
       const cache = audio[owner + 'Buffers'] ??= new Map();
       if (!cache.has(name)) cache.set(name, forge(ctx, name));
       const osc = ctx.createBufferSource(), gain = ctx.createGain();
@@ -397,8 +397,8 @@
       gain.gain.value = level * quiet * (owner === 'mage' ? .62 : 1);
       osc.connect(gain);
       gain.connect(audio.buses.effects);
-      const voice = { osc, gain, bus: 'effects', score: null, priority: 1 };
-      audio.voices.add(voice);
+      const voice = { osc, gain, bus: 'effects', score: null, priority: audio.sourcePriority ?? 2 };
+      audio.trackVoice(voice, now + delay, now + delay + osc.buffer.duration / (osc.playbackRate?.value || 1));
       osc.onended = () => {
         osc.disconnect();
         gain.disconnect();
@@ -566,15 +566,14 @@
           // short, separated high-metallic rattles with tiny inharmonic ticks.
           // Only genuine gameplay release receipts sound; never enemy-by-enemy.
           const now = this.ctx.currentTime;
-          if (!this.allowSfx('rogue:' + e.type + ':' + (e.form || 'auto'), now, 0.075) ||
-            this.voices.size > 38) return true;
+          if (!this.allowSfx('rogue:' + e.type + ':' + (e.form || 'auto'), now, 0.075)) return true;
           const basic = e.type === 'rogueBellBasic',
             emphatic = e.form === 'charged' || (basic && e.combo === 3),
             quiet = now - this.lastWarning < 0.4 ? 0.4 : 1,
             weight = (emphatic ? 1.08 : 0.88) * quiet,
             ticks = emphatic ? 3 : 2,
             prior = this.sourcePriority;
-          this.sourcePriority = 1;
+          this.sourcePriority ??= 2;
           try {
             for (let i = 0; i < ticks; i++) {
               const at = now + (i === 0 ? 0 : i === 1 ? 0.037 : 0.082);
@@ -596,7 +595,7 @@
             (e.type === 'heroHawk' || e.type === 'heroSkillCast')) {
           if (e.type === 'heroSkillCast' || e.phase === 'flight') return true;
           const now = this.ctx.currentTime;
-          if (this.voices.size > 38 || !this.allowSfx('countermand:' + e.phase, now, .07)) return true;
+          if (!this.allowSfx('countermand:' + e.phase, now, .07)) return true;
           const level = now - this.lastWarning < .4 ? .4 : 1;
           if (e.phase === 'impact') {
             this.sweep(93, 74, now, .34, .024 * level, 'sine');
@@ -624,11 +623,10 @@
             )
           )
             return true;
-          if (this.voices.size > 38) return true;
           const now = this.ctx.currentTime,
             quiet = now - this.lastWarning < 0.4 ? 0.4 : 1,
             old = this.sourcePriority;
-          this.sourcePriority = 1;
+          this.sourcePriority ??= 2;
           try {
             const phase =
               e.type === 'heroSkillArea'
@@ -677,7 +675,7 @@
         }
         if (e.type === 'shadowPin') {
           const now = this.ctx.currentTime;
-          if (this.allowSfx(e.type, now, .1) && this.voices.size < 38) {
+          if (this.allowSfx(e.type, now, .1)) {
             const level = now - this.lastWarning < .4 ? .4 : 1;
             this.noiseBurst(now, .055, .03 * level, 'bandpass', 790, .9);
             this.sweep(66, 42, now, .13, .026 * level, 'triangle');
@@ -687,7 +685,7 @@
         }
         if (e.type === 'threadBind' || e.type === 'threadSnap') {
           const now = this.ctx.currentTime, snap = e.type === 'threadSnap';
-          if (!this.allowSfx(e.type, now, .09) || this.voices.size > 38) return true;
+          if (!this.allowSfx(e.type, now, .09)) return true;
           const volume = now - this.lastWarning < .4 ? .4 : 1;
           this.tone(snap ? 81 : 74, now, snap ? .14 : .34, .024 * volume, 'triangle', 'effects', .003);
           this.tone(snap ? 74 : 81, now + .034, .25, .016 * volume, 'sine', 'effects', .006);
@@ -730,7 +728,6 @@
         )
           return true;
         // Reserve headroom before the existing 60/64 shared voice ceilings.
-        if (this.voices.size > 38) return true;
         if (now - (this.heroSoundWindow || -Infinity) > 0.25) {
           this.heroSoundWindow = now;
           this.heroSoundCount = 0;
@@ -740,7 +737,7 @@
         const quiet = now - this.lastWarning < 0.4 ? 0.4 : 1,
           weight = (event.charged ? 1.12 : 0.88) * quiet,
           previous = this.sourcePriority;
-        this.sourcePriority = 1;
+        this.sourcePriority ??= 2;
         try {
           if (sphere || (area && e.water)) {
             if (sphere) {

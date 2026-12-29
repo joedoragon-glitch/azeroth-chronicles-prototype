@@ -221,7 +221,9 @@ for(const opts of [
     }
     return result;
   };
-  for(let tick=0;tick<500;tick++){
+  // The wall detour takes 31.2s at current patrol speed including planning.
+  // Keep the route, work, collision and arrival assertions below.
+  for(let tick=0;tick<700;tick++){
     const before=probes;
     g.tick(.05,{x:0,y:0});
     peak=Math.max(peak,probes-before);

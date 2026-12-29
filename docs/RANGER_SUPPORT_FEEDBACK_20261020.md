@@ -1,4 +1,18 @@
-# Ranger Heal feedback — dev.119
+# Shared health recovery · #989
+
+Ordinary allied recovery uses a segmented green ring and three rising crosses for 0.55 seconds. Charmed ranged casters are the exception. Ranger Field Treatment and mana retain their dedicated art. Shared Heal still allows one primary treatment per patient.
+
+## Creature healing approved for #989
+
+The caster glows and announces the skill once for up to 1.2 seconds in the selected language, including group casts. Each patient carries the skill animation until its actual treatment ends. Omit connecting lines, crosses, extra badges and persistent names for these casts. The 75% review speed applies only to videos.
+
+The shared Canvas and Pixi overlay reads the active support, area and hybrid clocks. A captain treating an ordinary ally normally takes three seconds. Ordinary support generally takes five. Independent Hybrid Recovery takes three. Clock changes, early termination and movement follow the live patient. When treatments overlap, show a single silhouette in order of single-target, area and self-recovery. All clocks continue independently. Cap the display at 32 recipients. Reduced motion holds the pose and fades it out.
+
+Use the named skill from the rules for the twelve species, three captains and five bosses. A Ringleader repeats its species artwork on each group recipient. Hybrid Recovery has its own design. Dedicated boss mechanics remain separate. A lawful Charmed companion supplies the original species and caster ID for shared Heal. Its treatment remains allied. The visual association is transient and adds no required field to a v4 save. A resumed in-progress allied effect without that association finishes without replaying the cast.
+
+Preserve the [faction and movement safeguards](PR313_ENEMY_HEALING_20261016.md). The [design handoff](../tools/sprites/design-handoffs/enemy-support-healing.json) tracks the current direction. The [five additional combat cues](../tools/combat-feedback/README.md) are implemented in the same release.
+
+## Historical Ranger Heal feedback — dev.119
 
 Fixes the minor message defect from the [support recipient audit](SUPPORT_RECIPIENT_AUDIT_20261020.md). If otherwise-ready Rangers are inside Mage Silence, manual Heal now says **“Ranger cannot use Heal while silenced.”** It no longer claims a zero-second cooldown. The same reason handling applies to the retained legacy Mana Recovery label when that resource mode is enabled.
 

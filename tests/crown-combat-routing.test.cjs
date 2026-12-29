@@ -36,10 +36,14 @@ for (const held of [true, false]) {
   const { g, z, boss, modes } = scene();
   const guards = z.enemies.filter((u) => u.veraEscort);
   assert.equal(guards.length, 2);
-  const pack = z.enemies.filter((u) => !u.veraEscort && u.pack === guards[0].pack);
+  const pack = z.enemies.filter((u) => !u.veraEscort && u.pack === guards[0].veraHomePack);
   assert(pack.length > 1);
   g.s.mercyTime = 0;
-  g.s.rescued.cindermaw = !held;
+  if (!held) {
+    g.s.keys.cindermaw = true;
+    g.releaseCinderPack(z);
+    g.s.rescued.cindermaw = true;
+  }
   g.engage(pack[0], true);
   assert(pack.every((u) => u.aggro));
   assert(!boss.aggro);
@@ -55,6 +59,15 @@ for (const held of [true, false]) {
 }
 {
   const { g, boss, modes } = scene();
+  // Exercise the seal route regardless of the incidental combat RNG.
+  // Still run the complete planner and require seals to be legal.
+  const weights = g.bossAttackWeights;
+  g.bossAttackWeights = function (e, target) {
+    const options = weights.call(this, e, target);
+    if (e !== boss) return options;
+    assert(options[3] > 0);
+    return options.map((weight, i) => i === 3 ? weight : 0);
+  };
   let scans = 0;
   const gaps = g.cinderGapPlan;
   g.cinderGapPlan = function (...args) {
@@ -72,8 +85,8 @@ for (const dt of [0.05, 0.1]) {
   g.engage(boss);
   assert(g.tacticalRogueMove(boss, g.hero, true));
   const warning = boss.telegraph;
-  assert.equal(warning.total, 1.5);
-  const steps = Math.round(1.5 / dt);
+  assert.equal(warning.total, 1.25);
+  const steps = Math.ceil(warning.total / dt);
   for (let n = 1; n < steps; n++) {
     g.tick(dt, { x: 0, y: 0 });
     assert.equal(boss.telegraph, warning);
@@ -131,7 +144,7 @@ for (const [member, x, y] of [[0, 2195, 1310], [1, 2095, 1660], [2, 2505, 1690]]
   Object.assign(g.hero, { x, y });
   const guards = z.enemies.filter((u) => u.veraEscort);
   const group = [boss, ...guards], target = group[member];
-  const former = z.enemies.filter((u) => u.pack === guards[0].pack && !u.veraEscort);
+  const former = z.enemies.filter((u) => u.pack === guards[0].veraHomePack && !u.veraEscort);
   assert(former.length && group.every((u) => !u.aggro));
   assert(g.cast(1, target.id));
   assert(g.s.projectiles.some((p) => p.target === target.id));

@@ -233,10 +233,12 @@ function menu(app, label) {
     sandbox.AzerothPixiSceneBridge = sandbox.AzerothGpuSpriteAdapter = { create: () => ({}) };
     sandbox.AzerothNativeWebGLCore = {};
     vm.runInContext(fs.readFileSync('src/prototype/pixi-experimental.js', 'utf8'), sandbox);
+    // A real entry keeps one Campaign identity until the next admission.
+    const arena = { zoneId: 'arena', s: { mode: 'arena' } };
     const pixi = sandbox.PrototypePixiExperimental.create({
       worldCanvas: { width: 400, parentNode: { insertBefore() {} } },
       viewport: { width: 400, height: 300 }, canvasRenderer: {},
-      getGame: () => ({ zoneId: 'arena', s: { mode: 'arena' } }),
+      getGame: () => arena,
       onLoadingStage: j.loading,
     });
     assert.equal(await pixi.prepare(), false);

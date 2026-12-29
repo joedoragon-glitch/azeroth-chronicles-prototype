@@ -13,7 +13,7 @@ const root=path.resolve(__dirname,'..');
 const sampleRate=16000,fftSize=2048;
 const bands=[0,125,250,500,1000,2000,4000,8000];
 const jobs=Object.entries(manifest.assets).filter(([,a])=>a.kind==='ambience');
-assert.equal(jobs.length,34);
+assert.equal(jobs.length,35);
 const sourceLedgers=[
  'environment-727-outdoor-studies.json',
  'environment-727-outdoor-expansion.json',
@@ -67,7 +67,8 @@ for(const [id,a] of jobs){
   };
   const study=regional.studies.find(b=>b.id===registeredStudio[id]);
   const candidate=promoted.get(id);
-  const bookEntry=book.cues.find(b=>b.id===id) ||
+  const revised=require('../tools/audio/regional-revisions.cjs').environment[id];
+  const bookEntry=(revised && {layers:[revised.source],details:revised.detail?[revised.detail]:[]}) || book.cues.find(b=>b.id===id) ||
     (study && {layers:[{recordedField:true},{proceduralAir:true}],details:study.events}) ||
     (candidate && {layers:[{recordedField:true},{proceduralAir:true},
        ...(candidate.secondarySource?[{secondaryField:true}]:[])],
@@ -96,7 +97,7 @@ for(const [id,a] of jobs){
   let spectrum=new Float64Array(fftSize/2+1);
   const positions=[1,3,5,7,9,11,13,15,17,19,21,23];
   for(const second of positions){
-    const start=Math.round((second+0.15)*sampleRate);
+    const start=Math.round((second+a.loop.start)*sampleRate);
     const s=fftPowerFromPcm(pcm,start);
     for(let k=1;k<s.length;k++)spectrum[k]+=s[k];
   }
@@ -136,5 +137,5 @@ for(let i=0;i<data.length;i++)for(let j=i+1;j<data.length;j++){
 }
 similarities.sort((a,b)=>b.spectralBandCosine-a.spectralBandCosine);
 console.log('A2_MOST_SPECTRALLY_SIMILAR '+JSON.stringify(similarities.slice(0,12)));
-console.log('PASS #709 A2 physical-source spectral engineering: 34/34 real MP3s (14 original + 4 Stage1 + 16 promoted new), 24-second comparable analysis windows, 561 pairwise broad-band contrasts');
-console.log('A2_LIMIT all 20 newer 72-second sources are sampled only over their first 24 seconds here; averaged broad frequency bands and 1-second envelope cannot determine sound identity, timbral plausibility, synthetic/codec artifacts by ear, or aesthetic acceptance; high cosine is only a homogeneity INVESTIGATION FLAG');
+console.log('PASS #709 A2 physical-source spectral engineering: 35/35 real MP3s (14 original + 4 Stage1 + 7 unchanged + 10 regional), 24-second comparable analysis windows, 595 pairwise broad-band contrasts');
+console.log('A2_LIMIT all 21 newer 72-second sources are sampled only over their first 24 seconds here; averaged broad frequency bands and 1-second envelope cannot determine sound identity, timbral plausibility, synthetic/codec artifacts by ear, or aesthetic acceptance; high cosine is only a homogeneity INVESTIGATION FLAG');

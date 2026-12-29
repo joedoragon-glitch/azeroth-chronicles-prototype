@@ -61,6 +61,7 @@ const scripts = [
     'material-contract',
     'materials',
     'build-info',
+    'save-layout',
     'persistence',
     'platform',
     'input',

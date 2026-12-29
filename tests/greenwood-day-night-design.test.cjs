@@ -108,11 +108,13 @@ for (let region = 0; region < 5; region++) {
   }
 }
 const motes = Visuals.atmosphereMotes({
+  ...require('./atmosphere-fixture.cjs'),
   width: 960, height: 540, region: 0, darkness: 1, time: 7,
 });
-assert.equal(motes.length, 14);
-assert.deepEqual(motes[0].rgb, [221, 216, 187], 'night pollen is subtle warm ivory');
+assert.equal(motes.length, 28);
+assert.deepEqual(motes[0].rgb, [247, 255, 152], 'fireflies replace pollen at night');
 assert.equal(Visuals.atmosphereMotes({
+  ...require('./atmosphere-fixture.cjs'),
   width: 960, height: 540, region: 0, darkness: 1, time: 7, optimized: true,
 }).length, 0);
 

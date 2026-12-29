@@ -3,6 +3,12 @@
   'use strict';
   // Archive prose belongs to the Keeper; shared encounter briefs are not dialogue.
   // Keeper history: verbatim EN manuscript passages; ES is paired in Narration.approved.
+  const cragTechniques = [
+    ["Hostile Takeover charges for 125% damage. A hit applies Weaken for 4s and gives Crag 25% movement Haste for 3s. Block the charge to stop him.", "Adquisición hostil carga e inflige un 125% de daño. Si acierta, aplica Debilitar durante 4s y otorga a Crag un 25% de Celeridad durante 3s. Bloquea la carga para detenerlo."],
+    ["Margin Call marks 5 circles for 100% damage. Wither cuts healing by 30% for 5s. Each target hit shields Crag for 3% of his maximum HP, up to 15% for 6s.", "Llamada de margen marca 5 círculos e inflige un 100% de daño. Marchitamiento reduce la curación un 30% durante 5s. Por cada objetivo alcanzado, Crag obtiene un escudo del 3% de sus PV máximos, hasta un 15% durante 6s."],
+    ["Bad Deal hits all around Crag for 100% damage, inflicts Dizzy for 3s and pushes you back up to 100 units. Every 50 units blocked by solid terrain add one basic attack of damage.", "Mal negocio inflige un 100% de daño a todos a su alrededor, provoca Mareo durante 3s y te empuja hasta 100 unidades. Cada 50 unidades que impida el terreno sólido añaden el daño de un ataque básico."],
+    ["At 55% HP, Hostile Liquidation speeds Crag up. Emergency Liquidation grants a separate 10s shield worth 3% of his maximum HP per surviving guard, up to 15%. Compulsory Overtime sends those guards into battle with 6s of Haste. Later arrivals grant no extra shielding.", "Al llegar al 55% de PV, Liquidación hostil acelera a Crag. Liquidación de emergencia le da un escudo independiente de 10s que absorbe un 3% de sus PV máximos por guardia vivo, hasta un 15%. Horas extra obligatorias envía a esos guardias al combate con 6s de Celeridad. Los refuerzos posteriores no aumentan el escudo."],
+  ];
   const keeperHistories = {
     thorn:
       "Thornfang trained as a Crown wilderness scout in professional canine handling, recall, scent work and pack welfare. He patrols the approaches to the Dark Lord's winter estate. Mira has accompanied these patrols as a paid instructor, though her service came without the freedom to leave. When a fight breaks off, he leads his pack toward the den. His tracks remain visible along the woodland paths.",
@@ -21,13 +27,14 @@
     citadel:
       'Veyra guarded the coastal roads before joining our company. She trained Goblins, Ogres, Humans and other irregular troops to drill together, maintain their equipment and take pride in their uniforms. Even as marshal, she still trains Crown soldiers herself. She still practices cosmetology; in her view, something useful should also look right. Garun shares her interest in design. I have heard their conversations on workmanship and proportion at length. She is loyal to the Dark Lord and wary of politics. Yet if his throne stood empty, her officers and disciplined garrisons could put the provinces under her command. I doubt she would enjoy governing them; a military administration might nevertheless be the result.',
     cindermaw:
-      'The Dark Lord appointed Cindermaw because he could organize Ash beasts and administer territory. Crownwatch, Ash Refuge, the Ruined Foundry, roads and supply lines fall under his ministry. These services provide food and shelter and employ paid workers. Some specialists serve by conscription, not choice. Cindermaw co-manages the Treasury with Dreadmaw, who guards its Inner Vault. The Treasury accounts record Vera’s wages as Master Smith and the restrictions imposed on her while captive. Those wages did not give her permission to leave.',
+      'The Dark Lord appointed Cindermaw because he could organize Ash beasts and administer territory. Crownwatch, Ash Refuge, the Crown Foundry, roads and supply lines fall under his ministry. These services provide food and shelter and employ paid workers. Some specialists serve by conscription, not choice. Cindermaw co-manages the Treasury with Dreadmaw, who guards its Inner Vault. The Treasury accounts record Vera’s wages as Master Smith and the restrictions imposed on her while captive. Those wages did not give her permission to leave.',
     darklord:
       'I traveled with the Dark Lord through victories that some towns celebrated and others mourned. There came a day when the last command from outside never received a successor. He made his own decisions then. Rival peoples began trading under his peace, and Crown roads now link more of the realm. Those roads also carry soldiers, tax revenues and specialists pressed into paid service.\nHe says, ‘Freedom has a price.’ I wrote that down. The accounts record wages for posts whose occupants cannot freely refuse the assignment.',
   };
   const keeperOffices = {
     'supply-crown':
       "Cindermaw's devoted disciple administers crops, livestock, meat, dairy, poultry, fisheries and their distribution across all five Crown provinces. He co-manages the whole Treasury with the Interior ministry and guards its Inner Vault. Ridge Tyrant oversees coin and accounts. I keep the records. The Lantern Wraiths have grown fond of Dreadmaw, and he returns their affection.",
+    'vale-mason': "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.",
     'supply-vale':
       "Scornfang is Thornfang's Goblin disciple and Greenwood's Superintendent of Reclamation. He oversees decommissioning, remediation, salvage and relocation for the estate works. His authority belongs to that local office. The materials he recovers find their way into the estate's construction accounts. His Treasury is his reclamation office and private household, with receiving, cataloguing, equipment and guarded stores.",
     'supply-highlands':
@@ -42,7 +49,7 @@
     frontier:
       'Reports from the Ashen Frontier describe red poppies on disturbed earth and pale-trunk saplings rising among cooled ash and old blast scars. Gardens are returning beside damaged walls; the ravine and old battle sites remain scarred. Emberwatch and Burned Hamlet rebuild under the Warlord’s rule. The repaired crossings carry food and trade, while inspections and taxes remain enforced. Specialists pressed into Crown service receive wages, but cannot refuse their appointments. The Ruined Shrine barracks, the forts, the night Stalkers’ hold and the guarded route to Abyss Bastion remain parts of that occupation.',
     crown:
-      "Crownwatch maintains homes, guarded transport and roads. The Citadel, Cindermaw's ministry and the barracks enforce Crown authority. Near the lava channels, heat exchangers and insulated flues carry volcanic warmth to glass and ceramic kilns, drying rooms, public baths and rooms used in winter. The Ruined Foundry and the fortress roads employ paid crews. At the Crystal Deposit, workers extract valuable crystals and prepare them for shipment. These are all part of the Crown's functioning economy. The records also list taxes and wages paid to specialists conscripted into posts they cannot refuse.",
+      "Crownwatch maintains homes, guarded transport and roads. The Citadel, Cindermaw's ministry and the barracks enforce Crown authority. Near the lava channels, heat exchangers and insulated flues carry volcanic warmth to glass and ceramic kilns, drying rooms, public baths and rooms used in winter. The Crown Foundry and the fortress roads employ paid crews. At the Crystal Deposit, workers extract valuable crystals and prepare them for shipment. These are all part of the Crown's functioning economy. The records also list taxes and wages paid to specialists conscripted into posts they cannot refuse.",
   };
   // Shared short definitions feed the optional quick reference; the third field
   // is expanded only by the Keeper's existing "Show me the figures" path.
@@ -119,7 +126,7 @@
       ],
       [
         "Dizzy",
-        "You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.",
+        "You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.",
         "The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.",
       ],
       [
@@ -129,7 +136,7 @@
       ],
       [
         'Silence',
-        'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.',
+        'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.',
         'The Mage’s Silence Field stays where cast for ' +
           R.heroTactics.mage.silence.duration +
           '–' +
@@ -156,8 +163,8 @@
       ],
       [
         'Wither',
-        'Wither deals damage over time based on enemy maximum HP and reduces healing received.',
-        'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.',
+        'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.',
+        'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.',
       ],
       [
         'Concussion',
@@ -187,7 +194,7 @@
       [
         'Dust and displacement',
         'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.',
-        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
+        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Damaging knockbacks and Implosion add 100% of the caster’s basic attack per 50 units of movement blocked by solid terrain after resistance. A blocked distance of 25 units adds 50%. Shield Reposition, Crosswind and Floodgate Turn use the same rule and deal no direct damage. Only Shield Reposition and Floodgate Turn cause Concussion on impact among these three. Invisible encounter limits and forced scatter cause no impact damage. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
       ],
       [
         'Healing in battle',
@@ -342,6 +349,7 @@
           's. With living field companions, at least two distinct attackers must contribute.',
       },
       captainPassives = {
+        'vale-mason': 'Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
         'supply-vale':
           'Prolonged Exposure: regular Dizzy +' +
           pc(g.prolongedExposure.normal - 1) +
@@ -363,7 +371,8 @@
           pc(p.captains['supply-highlands'].selfReduction) +
           ' with living nearby Treasury guards; guards deal +' +
           pc(p.captains['supply-highlands'].guardDamage) +
-          '.',
+          '. Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.' +
+          '\n' + cragTechniques.map(pair => pair[0]).join('\n'),
         'frontier-overseer':
           'Escalating Enforcement: ' +
           pc(p.captains['frontier-overseer'].perHitReduction) +
@@ -547,7 +556,7 @@
         8: 'Tap Waterball: take 40–61% less damage for 5–8.5s while moving and attacking. Damage and Concussion cannot interrupt preparation. Water jets apply Dizzy per hit, including intercepted hits. Charge Arcane Cataclysm: hit up to 7 foes with brief 25–39% vulnerability.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap if the enemy moves toward you by less than 50% of the intended pull distance for 1.5 s straight. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Arrow Volley fires automatically with the next basic shot when ready. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Automatically treat one wounded patient over 5 s. Anyone below 30% health takes priority. If you and an ally are both below 30%, you heal first. Each lingering tick restores 5% of the original treatment once per second. Use Party Heal to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
         4: 'Sela teaches Companion Rally separately. Tap Rally to focus nearby companions on your target and speed up movement and basic attacks. Hold for 0.35 s to Recall.',
@@ -718,7 +727,7 @@
             percent(R.companionSkills.veteran.soldierWard) +
             '% ward for ' +
             R.companionSkills.veteran.soldierWardSeconds +
-            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
+            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
             R.companionSkills.veteran.coveringRange +
             ' units; only the first arrow applies ' +
             slowDuration(R.companionSkills.veteran.coveringSlow) +
@@ -797,6 +806,7 @@
       topics: [
         ['Cindermaw — Interior and Welfare', keeperHistories.cindermaw],
         ['Dreadmaw — Agriculture', keeperOffices['supply-crown']],
+        ['Lifebuilder — Merchant wagon', keeperOffices['vale-mason']],
         ['Scornfang — Reclamation', keeperOffices['supply-vale']],
         ['Ridge Tyrant — Master of Coin', keeperHistories.ridge],
         ['Crag Tyrant — Treasury captain', keeperOffices['supply-highlands']],
@@ -858,6 +868,7 @@
                               ogre: 'Ogre wardens',
                               orc: 'Orc guards',
                               ashbeast: 'Ash beasts',
+                              hatchling: 'dragon hatchlings',
                             }[a.species] || 'reinforcements')
                       : a.persistent
                         ? ' — leaves danger on the ground'
@@ -906,6 +917,9 @@
                     '.',
                 )
                 .join('\n') +
+              (boss.id === 'abyss'
+                ? '\n\nScramble Order calls up to three dragon hatchlings. They use Talon Strike up close and spit fire from a distance with Strafing Fire. Break Turn covers their retreat. Wingman heals an ally and Hybrid Recovery heals the hatchling. TRUE Veyrith commands four hatchlings and two Ringleaders. Watch for Crosswind and Formation Recovery when the Ringleaders join the fight.'
+                : '') +
               ((!mana || boss.id === 'darklord') && recovery
                 ? '\n\n' +
                   recovery.name +
@@ -986,7 +1000,7 @@
                         ' · HP ' +
                         number(e.maxHp) +
                         ' · damage ' +
-                        number(e.damage) +
+                        number(game.enemyAttackDamage(e)) +
                         (role === 'captain' && captainPassives[e.captainProfile]
                           ? '\nPassive — ' + captainPassives[e.captainProfile]
                           : '') +
@@ -1129,8 +1143,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. Un bloqueo solo detiene ese brazo durante ese pulso. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike foes in a broad line until an obstacle or a block stops it.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a los enemigos en una línea ancha hasta que un obstáculo o un bloqueo detenga el rayo.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Secuestro bloquea nuevas curas de aliados e impide recibir u otorgar auras de liderazgo. Para repetir la habilidad necesitas otros objetivos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen tras 0,35 s de arrastre obstruido. Cada uso exitoso añade un nivel de Cansancio. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. Sal del combate o pasa 12 s sin atar a nadie para recuperarte. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap if the enemy moves toward you by less than 50% of the intended pull distance for 1.5 s straight. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Secuestro bloquea nuevas curas de aliados e impide recibir u otorgar auras de liderazgo. Para repetir la habilidad necesitas otros objetivos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen si durante 1,5 s seguidos el enemigo avanza hacia ti menos de la mitad de lo que tiras de él. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1266,6 +1280,8 @@
     'A Ranger’s care': 'Los cuidados de un explorador',
     'Cindermaw — Interior and Welfare': 'Cindermaw — Interior y Bienestar',
     'Dreadmaw — Agriculture': 'Dreadmaw — Agricultura',
+    'Lifebuilder — Merchant wagon': 'Lifebuilder — Carreta de mercaderes',
+    "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.": "Me encontré al discípulo del Lifebinder junto a la carreta. Le pregunté cuántas esmeraldas llevaba en aquella caja. Se ofendió. «Malaquita. ¿Tú tienes idea de lo que habría costado eso?». Cometí el error de preguntarle cuánto había costado la malaquita.",
     'Scornfang — Reclamation': 'Scornfang — Recuperación',
     'Ridge Tyrant — Master of Coin': 'Ridge Tyrant — Maestro de la Moneda',
     'Crag Tyrant — Treasury captain': 'Crag Tyrant — capitán del Tesoro',
@@ -1302,14 +1318,14 @@
       'Golpear todos a la vez puede causar menos daño del esperado. Los impactos de tu compañía se acumulan por enemigo, así que otro atacante no evita esa reducción. Reserva la descarga más fuerte para una oportunidad clara.',
     'Move and recover skill cooldowns more slowly, including skills used while already slowed.':
       'El movimiento y la recuperación de las habilidades se ralentizan, incluso si la habilidad se utiliza bajo ese efecto.',
-    'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.':
-      'Los enemigos dentro del campo no pueden iniciar habilidades especiales. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Quienes estén libres para actuar pueden moverse y usar ataques normales.',
+    'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.':
+      'El silencio impide iniciar habilidades especiales y curas. Puedes moverte y usar ataques normales. Cada maniobra indica su duración. En el Campo de silencio, la maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
-    'Wither deals damage over time based on enemy maximum HP and reduces healing received.':
-      'El marchitamiento causa daño con el tiempo según los PV máximos del enemigo y reduce la curación recibida.',
-    'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.':
-      'Cada aplicación inflige su propio daño durante toda su duración. La reducción de la curación se suma hasta un máximo del 100 %.',
+    'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.':
+      'Marchitamiento reduce la curación recibida. Presa espectral y Trampa de ceniza lo causan sin infligir daño.',
+    'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.':
+      'Las variantes que infligen daño lo aplican por separado a lo largo del tiempo. La reducción de la curación se suma hasta un máximo del 100 %.',
     'During Concussion, cooldowns pause. You can still use a critical action if it is already ready. Bosses are immune. Waterball protects preparation.':
       'La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla. Los jefes son inmunes. Bola de Agua protege la preparación.',
     'Concussion cannot be reapplied during its effect or for 1.5 seconds after recovery.':
@@ -1327,7 +1343,7 @@
     'Healing restores living actors; it does not revive fallen companions. Some enemies can heal their allies too.':
       'La curación recupera a quienes siguen vivos; no resucita a los compañeros caídos. Algunos enemigos también curan a sus aliados.',
     'At Expedition Rank 4, troop training deepens: Soldiers protect themselves after a successful Power Strike; Rangers cover a close retreat with Triple Shot.':
-      'En el rango 4 de Expedición, las tropas mejoran sus técnicas: los soldados se protegen tras un Golpe de Poder acertado y los exploradores cubren una retirada cercana con Disparo Triple.',
+      'En el rango 4 de Expedición, las tropas mejoran sus técnicas: si aciertan con Golpe potente, los soldados se protegen. Los Rangers pueden usar Disparo triple al retirarse de un enemigo cercano.',
     'Each TRUE boss victory permanently unlocks a miniature companion in Barracks → Company → Boss pet collection. Each pet replaces a normal companion slot; no pet summons or performs labor.':
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
     'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Paladin basic block for melee companions only (base chance plus growth), Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
@@ -1608,8 +1624,8 @@
       'La dispersión forzada de Thornfang anula brevemente las órdenes de movimiento;',
     ],
     [
-      'ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
-      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos que no sean críticos, interrumpen la preparación incompleta y detienen la recuperación de las habilidades. Los tratamientos en curso continúan. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
+      'ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Damaging knockbacks and Implosion add 100% of the caster’s basic attack per 50 units of movement blocked by solid terrain after resistance. A blocked distance of 25 units adds 50%. Shield Reposition, Crosswind and Floodgate Turn use the same rule and deal no direct damage. Only Shield Reposition and Floodgate Turn cause Concussion on impact among these three. Invisible encounter limits and forced scatter cause no impact damage. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
+      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos que no sean críticos, interrumpen la preparación incompleta y detienen la recuperación de las habilidades. Los tratamientos en curso continúan. No se renueva mientras está activa y concede 1,5 s de protección al terminar. Los empujones con daño e Implosión añaden un 100 % del ataque básico del lanzador por cada 50 unidades de desplazamiento que impida el terreno sólido tras aplicar la resistencia. Si impide 25 unidades, añaden un 50 %. Recolocación del escudo, Viento cruzado y Giro de compuerta siguen la misma regla y no infligen daño directo. De las tres, solo Recolocación del escudo y Giro de compuerta causan Conmoción al chocar. Los límites invisibles del encuentro y la dispersión forzada no causan daño por impacto. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
     ],
     [
       'Ground warning shapes show the affected area, while their label follows the caster;',
@@ -2010,11 +2026,11 @@
       'Ringleaders, captains and bosses have distinct basic maneuvers and stronger situational tricks. Watch the cast progress while they move: these are choices, not an automatic pair of attacks. Some commanders rally living troops or refill nearby defeated guard posts; their usual summoned creatures remain separate.',
       'Cabecillas, capitanes y jefes tienen maniobras básicas propias y recursos situacionales más potentes. Observa la preparación mientras se mueven: son decisiones, no una pareja automática de ataques. Algunos mandos reúnen tropas vivas o reponen puestos cercanos de guardias derrotados; sus criaturas invocadas habituales siguen siendo independientes.',
     ],
-    ['Power Strike grants a self-only ', 'Golpe de Poder concede solo al soldado una barrera del '],
+    ['Power Strike grants a self-only ', 'Golpe potente concede solo al soldado una barrera del '],
     ['% ward for ', '% durante '],
     [
-      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
-      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2.5 segundos con la mitad de salud o menos, con 14 segundos de recuperación. Un explorador puede usar Disparo Triple si está listo antes de retirarse de un enemigo situado a menos de ',
+      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
+      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 12 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
     ],
     [' units; only the first arrow applies ', ' unidades; solo la primera flecha aplica '],
     [
@@ -2122,9 +2138,16 @@
     ['s cooldown.', ' s de reutilización.'],
     ['Prolonged Exposure: regular Dizzy +', 'Exposición Prolongada: Mareo regular +'],
     [', phase +', ', en fase +'],
+    ['Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
+      'Dureza de Mohs. La malaquita le da un 4% de protección. Al quedarle un 75%, un 50% y un 25% de vida añade cuarzo, corindón y diamante. Así llega al 11%, al 20% y al 30% de protección. Aunque lo curen, conserva lo ganado hasta que se reinicie el combate. Los ataques perforantes ignoran esta protección.'],
     ['Strain Hardening: ', 'Endurecimiento por Esfuerzo: '],
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
     [', refreshed for ', ', renovada durante '],
+    [
+      'Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
+      '«Devolución de ganancias ilícitas» otorga a Crag +1 de daño por cada 50 coronas que lleves cuando entre en combate. La bonificación se mantiene durante la pelea. Conservas tus coronas.',
+    ],
+    ...cragTechniques,
     ['Hazard Pay: ', 'Pago por Riesgo: '],
     [' base protection plus ', ' de protección básica más '],
     [
@@ -2301,7 +2324,7 @@
       ["You move more slowly and deal 10% less damage per stack. Your cooldowns run normally.", "Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Tus habilidades se recuperan a la velocidad habitual."],
       ["There is no stack limit. At ten stacks you deal no ordinary damage, but you can still heal, defend and inflict conditions. Critical attacks ignore the damage penalty. Each hit keeps the longer remaining duration.", "No hay límite de acumulaciones. Con diez, tus ataques normales dejan de hacer daño. Aún puedes curar, defenderte y causar efectos. Los críticos ignoran la reducción de daño. Cada golpe conserva la mayor duración restante."],
       ["Dizzy", "Mareo"],
-      ["You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Los cabecillas, capitanes y jefes causan Mareo en lugar de Ralentización."],
+      ["You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Fíjate en la maniobra. Viento cruzado causa Mareo y Cortina de barro del juncal causa Ralentización, incluso si la usa un cabecilla."],
       ["The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.", "La primera acumulación reduce la velocidad de recuperación al 65 % en tu grupo y al 85 % en los enemigos. Cada impacto suma 0,25 s a la duración base. Cada acumulación nueva añade el 35 % de esa duración a las acciones que se recuperan en tu grupo y el 15 % en los enemigos. Ese tiempo adicional se mantiene al terminar el Mareo. A partir de cuatro acumulaciones en tu grupo o seis en los enemigos, los impactos solo renuevan la duración. El Mareo no retrasa las llamadas de auxilio ni las invocaciones."],
       ["Critical actions and control", "Críticos y control"],
       ["A critical skill or basic attack can be ready at its usual time despite Dizzy. During Concussion, cooldowns pause. You can still use a critical action if it is already ready.", "Un ataque básico o una habilidad crítica puede estar disponible a la hora habitual incluso con Mareo. La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla."],

@@ -80,8 +80,8 @@
     {
       kind: 'narration',
       id: 'C24',
-      text: "Behind Emberwatch, the civilian dragon landing offers passage to Dark Crown. Abyss Bastion's dragons belong to the military project, not the passenger route.",
-      es: "Detrás de Emberwatch está el embarcadero de dragones civiles con servicio a Dark Crown. Los dragones de Abyss Bastion pertenecen al proyecto militar, no a esa ruta de pasajeros.",
+      text: "If you’re flying to Dark Crown, cross the southern bridge. You’ll find the dragon rider just beyond it. The army keeps its own dragons at Abyss Bastion.",
+      es: "Si vas a volar a Dark Crown, cruza el puente sur. Del otro lado te espera el jinete. El ejército tiene sus propios dragones en Abyss Bastion.",
     }, // 24
     null, // 25
     null, // 26
@@ -145,8 +145,8 @@
       "es": "En Ashen Frontier, las familias reconstruyen casas junto a caminos reparados por el ejército ocupante. Por allí circulan mercancías bajo control del Ashen Warlord y su inspector."
     },
     "C24": {
-      "en": "Behind Emberwatch, the civilian dragon landing offers passage to Dark Crown. Abyss Bastion's dragons belong to the military project, not the passenger route.",
-      "es": "Detrás de Emberwatch está el embarcadero de dragones civiles con servicio a Dark Crown. Los dragones de Abyss Bastion pertenecen al proyecto militar, no a esa ruta de pasajeros."
+      "en": "If you’re flying to Dark Crown, cross the southern bridge. You’ll find the dragon rider just beyond it. The army keeps its own dragons at Abyss Bastion.",
+      "es": "Si vas a volar a Dark Crown, cruza el puente sur. Del otro lado te espera el jinete. El ejército tiene sus propios dragones en Abyss Bastion."
     },
     "C29": {
       "en": "Rations enter Crownwatch under Cindermaw’s seal. The Crown also pays specialists drafted into service. The wages are real; refusing the assignment is another matter.",
@@ -205,12 +205,12 @@
       "es": "Los orcos usan el antiguo santuario como cuartel, pero conservan y cuidan su mobiliario ritual. Cocinan, hacen prácticas militares y juegan junto a los objetos que quedan. Entre los papeles hay memorandos con el nombre de Scornfang: alguien de fuera de la región parece haberse interesado por conservar el lugar."
     },
     "I05": {
-      "en": "The foundry's walls are damaged, but the forge is working. Crown soldiers eat and sleep near the repair benches, with weapons and equipment on racks between duties.",
-      "es": "Las paredes de la fundición están dañadas, pero la forja sigue funcionando. Los soldados de la Corona comen y duermen junto a los bancos de reparación; entre sus tareas, dejan armas y equipo en los armeros."
+      "en": "Warm air escapes the foundry flues. Inside, Crownguards defend the furnaces and the finished stock.",
+      "es": "De los respiraderos de la fundición sale aire caliente. Dentro, los guardias de la Corona defienden los hornos y las mercancías terminadas."
     },
     "L01": {
-      "en": "Bedrolls lie around the Goblin camp's cookfire. Crates, provisions and raiding supplies occupy the nearby shelter; the place is lived in between excursions.",
-      "es": "Alrededor de la hoguera del campamento goblin hay mantas para dormir. Bajo el cobertizo guardan cajas, provisiones y objetos de sus incursiones. Aquí también viven cuando no están fuera."
+      "en": "The goblins came here for a paying job. Their families settled in the old fruit cellars, right next to the place they were going to work.",
+      "es": "Los goblins vinieron a trabajar por un sueldo. Sus familias se instalaron en las antiguas bodegas de los huertos, al lado mismo de donde iban a trabajar."
     },
     "L02": {
       "en": "Muddy nests and wallows cover this bank. Tracks run between the water and feeding ground; the Mire creatures use the place as a home, not merely as an ambush point.",
@@ -233,8 +233,8 @@
       "es": "Antes de viajar con nuestra compañía, Veyra vigilaba los caminos de la costa. Enseñó a goblins, ogros, humanos y otras tropas irregulares a marchar juntos, cuidar el equipo y llevar el uniforme con orgullo. Aun siendo mariscal, sigue instruyendo personalmente a soldados de la Corona. Sigue ejerciendo la cosmetología y sostiene que lo útil también debe tener buen aspecto. Garun comparte su interés por el diseño; he escuchado sus discusiones sobre materiales y proporciones durante horas. Es leal al Dark Lord y desconfía de la política. Si el trono quedara vacío, sus oficiales y guarniciones disciplinadas podrían poner las provincias a sus órdenes. Dudo que disfrutara gobernándolas; aun así, podría terminar imponiéndose una administración militar."
     },
     "K04": {
-      "en": "The Dark Lord appointed Cindermaw because he could organize Ash beasts and administer territory. Crownwatch, Ash Refuge, the Ruined Foundry, roads and supply lines fall under his ministry. These services provide food and shelter and employ paid workers. Some specialists serve by conscription, not choice. Cindermaw co-manages the Treasury with Dreadmaw, who guards its Inner Vault. The Treasury accounts record Vera’s wages as Master Smith and the restrictions imposed on her while captive. Those wages did not give her permission to leave.",
-      "es": "El Dark Lord nombró a Cindermaw por su capacidad para organizar a las bestias de ceniza y administrar territorios. Crownwatch, Ash Refuge, la Fundición en Ruinas, las carreteras y los suministros dependen de su ministerio. Estos servicios proporcionan alimentos y alojamiento y emplean personal remunerado. Algunos especialistas sirven por reclutamiento forzoso, no por elección propia. Cindermaw comparte la administración del Tesoro con Dreadmaw, guardián de la cámara interior. Las cuentas del Tesoro registran el sueldo de Vera como maestra herrera y las restricciones que le impusieron durante su cautiverio. Cobrar no le daba permiso para marcharse."
+      "en": "The Dark Lord appointed Cindermaw because he could organize Ash beasts and administer territory. Crownwatch, Ash Refuge, the Crown Foundry, roads and supply lines fall under his ministry. These services provide food and shelter and employ paid workers. Some specialists serve by conscription, not choice. Cindermaw co-manages the Treasury with Dreadmaw, who guards its Inner Vault. The Treasury accounts record Vera’s wages as Master Smith and the restrictions imposed on her while captive. Those wages did not give her permission to leave.",
+      "es": "El Dark Lord nombró a Cindermaw por su capacidad para organizar a las bestias de ceniza y administrar territorios. Crownwatch, Ash Refuge, la Fundición de la Corona, las carreteras y los suministros dependen de su ministerio. Estos servicios proporcionan alimentos y alojamiento y emplean personal remunerado. Algunos especialistas sirven por reclutamiento forzoso, no por elección propia. Cindermaw comparte la administración del Tesoro con Dreadmaw, guardián de la cámara interior. Las cuentas del Tesoro registran el sueldo de Vera como maestra herrera y las restricciones que le impusieron durante su cautiverio. Cobrar no le daba permiso para marcharse."
     },
     "K05": {
       "en": "My records list fish shipments from Reedport, wages paid in Ironroot, Crown taxes and guarded transfers of specialists conscripted into paid service. All travel along the roads the Crown maintains.",
@@ -285,8 +285,8 @@
       "es": "Los informes de Ashen Frontier mencionan amapolas rojas en tierra removida y árboles jóvenes, de tronco claro, entre la ceniza fría y las marcas de antiguas explosiones. Hay huertos junto a muros dañados; el barranco y los viejos campos de batalla siguen mostrando las heridas. Emberwatch y Burned Hamlet se reconstruyen bajo el gobierno del Warlord. Por los pasos reparados circulan comida y mercancías; siguen las inspecciones y los impuestos. Los especialistas reclutados a la fuerza reciben salario, pero no pueden rechazar su destino. El cuartel de Ruined Shrine, los fuertes, el refugio de los Stalkers nocturnos y la ruta vigilada a Abyss Bastion pertenecen a la misma ocupación."
     },
     "R04": {
-      "en": "Crownwatch maintains homes, guarded transport and roads. The Citadel, Cindermaw's ministry and the barracks enforce Crown authority. Near the lava channels, heat exchangers and insulated flues carry volcanic warmth to glass and ceramic kilns, drying rooms, public baths and rooms used in winter. The Ruined Foundry and the fortress roads employ paid crews. At the Crystal Deposit, workers extract valuable crystals and prepare them for shipment. These are all part of the Crown's functioning economy. The records also list taxes and wages paid to specialists conscripted into posts they cannot refuse.",
-      "es": "Crownwatch mantiene viviendas, transporte vigilado y caminos. La Ciudadela, el ministerio de Cindermaw y los cuarteles hacen cumplir la autoridad de la Corona. Cerca de los cauces de lava, intercambiadores y conductos aislados llevan calor a hornos de vidrio y cerámica, secaderos, baños públicos y salas usadas en invierno. La Fundición en Ruinas y los caminos de la fortaleza emplean cuadrillas remuneradas. En el Yacimiento de Cristales, los trabajadores extraen cristales valiosos y preparan los cargamentos. Todo forma parte de la economía de la Corona. Los registros consignan también impuestos y salarios de especialistas reclutados a la fuerza para puestos que no pueden rechazar."
+      "en": "Crownwatch maintains homes, guarded transport and roads. The Citadel, Cindermaw's ministry and the barracks enforce Crown authority. Near the lava channels, heat exchangers and insulated flues carry volcanic warmth to glass and ceramic kilns, drying rooms, public baths and rooms used in winter. The Crown Foundry and the fortress roads employ paid crews. At the Crystal Deposit, workers extract valuable crystals and prepare them for shipment. These are all part of the Crown's functioning economy. The records also list taxes and wages paid to specialists conscripted into posts they cannot refuse.",
+      "es": "Crownwatch mantiene viviendas, transporte vigilado y caminos. La Ciudadela, el ministerio de Cindermaw y los cuarteles hacen cumplir la autoridad de la Corona. Cerca de los cauces de lava, intercambiadores y conductos aislados llevan calor a hornos de vidrio y cerámica, secaderos, baños públicos y salas usadas en invierno. La Fundición de la Corona y los caminos de la fortaleza emplean cuadrillas remuneradas. En el Yacimiento de Cristales, los trabajadores extraen cristales valiosos y preparan los cargamentos. Todo forma parte de la economía de la Corona. Los registros consignan también impuestos y salarios de especialistas reclutados a la fuerza para puestos que no pueden rechazar."
     },
     "R05": {
       "en": "Reedport and Fisher Camp live by fishing, while Mirejaw, Reed Beasts and night Wraiths occupy their own parts of Flooded Marches. I keep the Archive's records and serve on the council; I fish when my duties allow. I drowned long before the flood now threatening these shelves, and I still do not know what caused the later disaster. Neri can preserve the damaged books; those removed from the water and the supplies outside show how much work remains.",

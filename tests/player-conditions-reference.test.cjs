@@ -18,7 +18,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert.equal(topics.filter((t) => t[0] === 'Skill Block').length, 1);
   assert(block[1].includes('75%') && block[2].includes('75%'));
   for (const entry of block.slice(1)) assert(Archive.translateArchive(entry).includes("75 %"));
-  assert(block[1].includes('Each target in an area attack checks separately'));
+  assert(block[1].includes('In a cone or circle, it protects only the blocker'));
   assert(block[1].includes('Critical skill hits cannot be blocked'));
   assert(!block[1].includes('20%'), 'short guide never forces advanced figures');
   for (const part of ['20%', '30%', '15%', '25%', '0%', '+5', '25% / 35%', '20% / 30%'])
@@ -85,7 +85,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     assert(!JSON.stringify(sections).includes('65%'));
     const entry = sections.find(s => s.title.includes(lang === 'es' ? 'Bloqueo de habilidades' : 'Skill Block'));
     assert(entry.text.includes(lang === 'es' ? '75 %' : '75%'));
-    assert.equal(opened.actions.length, 0);
+    assert.deepEqual(opened.actions.map(a => a.label), [lang === 'es' ? 'Maniobras sin daño directo' : 'Maneuvers without direct damage']);
     opened.back();
     assert.equal(opened.title, 'Skill journal');
   }

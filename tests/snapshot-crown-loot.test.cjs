@@ -55,7 +55,7 @@ for (const mode of ['normal', 'nightmare'])
     assert.equal(c.s.loot[0].gold, amount);
     assert(!('crowns' in c.s.loot[0]), 'no incompatible new save key');
     const restored = Campaign.restore(c.snapshot());
-    assert.equal(restored.s.version, 4);
+    assert.equal(restored.s.version, 5);
     assert.equal(restored.s.loot[0].gold, amount, 'old loot value restores');
     const prior = restored.hero.gold;
     restored.tick(0.05);

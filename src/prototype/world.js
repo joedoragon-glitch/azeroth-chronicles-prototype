@@ -193,7 +193,7 @@
           ["enemy-97",{"x":785,"y":3050,"home":{"x":785,"y":3050}},"ogre",{"x":845,"y":2990},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-98",{"x":912,"y":2985,"home":{"x":912,"y":2985}},"ogre",{"x":915,"y":2915},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-99",{"x":987,"y":3070,"home":{"x":987,"y":3070}},"ogre",{"x":1020,"y":2945},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
-          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-1","ogre-hearth-fort"],
+          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
           ["enemy-117",{"x":2815,"y":2410,"home":{"x":2815,"y":2410}},"wolf",{"x":2850,"y":2580},"highlands-pack-10",null],
           ["enemy-118",{"x":2630,"y":2480,"home":{"x":2630,"y":2480}},"wolf",{"x":2733.8076988438497,"y":2567.1933942673036},"highlands-pack-10",null],
           ["enemy-119",{"x":2750,"y":2540,"home":{"x":2750,"y":2540}},"wolf",{"x":2794.5251836948037,"y":2605.189869886345},"highlands-pack-10",null],
@@ -454,7 +454,7 @@
           ["enemy-36",{"x":1770,"y":414,"home":{"x":1770,"y":414}},"orc",{"x":1745,"y":400},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-37",{"x":1800,"y":336,"home":{"x":1800,"y":336}},"orc",{"x":1815,"y":325},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-38",{"x":1930,"y":348,"home":{"x":1930,"y":348}},"orc",{"x":1920,"y":355},"stronghold-orc-road-fort-0","orc-road-fort"],
-          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-1","orc-road-fort"],
+          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-0","orc-road-fort"],
           ["enemy-40",{"x":2290,"y":1520,"home":{"x":2290,"y":1520}},"archer",{"x":2350,"y":1550},"field-warlord-guard-pair-0",null],
           ["enemy-41",{"x":2360,"y":1680,"home":{"x":2360,"y":1680}},"archer",{"x":2350,"y":1625},"field-warlord-guard-pair-0",null],
           ["enemy-42",{"x":2575,"y":1510,"home":{"x":2575,"y":1510}},"archer",{"x":2670,"y":1650},"field-warlord-guard-pair-1",null],
@@ -679,8 +679,8 @@
           ["enemy-66",{"x":1820,"y":3350,"home":{"x":1820,"y":3350}},"ashbeast",{"x":1485,"y":3240},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-67",{"x":2020,"y":3290,"home":{"x":2020,"y":3290}},"ashbeast",{"x":1555,"y":3165},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
           ["enemy-68",{"x":2110,"y":3435,"home":{"x":2110,"y":3435}},"ashbeast",{"x":1660,"y":3195},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
-          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-1","ashbeast-roost-hold"],
-          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-1","crown-field-barracks-hold"],
+          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
           ["enemy-72",{"x":3332,"y":1815,"home":{"x":3332,"y":1815}},"crownguard",{"x":3275,"y":1800},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-73",{"x":3340,"y":1715,"home":{"x":3340,"y":1715}},"crownguard",{"x":3345,"y":1725},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
           ["enemy-74",{"x":3410,"y":1850,"home":{"x":3410,"y":1850}},"crownguard",{"x":3450,"y":1755},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
@@ -994,9 +994,764 @@
         Object.assign(unit, game.safe(unit.x, unit.y, z.id));
     }
   }
+  // Move only the two decorative posts whose feet still straddle paving at 75%.
+  // Visited v4 regions skip the original outdoor pass, so finish them here too.
+  function finishFrontierPosts(z) {
+    if (z.id !== 'frontier' || z.regionalWorks !== 1) return z;
+    for (const p of z.props) {
+      if (p.structure !== 'watchpost' || !p.decorative || p.r) continue;
+      if (p.id === 'frontier-layout-route-inspection-spur-55') p.x = 2700;
+      if (p.id === 'frontier-layout-roadworks-yard-22') Object.assign(p, { x: 1310, y: 580 });
+    }
+    z.regionalWorks = 2;
+    return z;
+  }
+  const tributeTargets = {
+    march: { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] },
+    frontier: { 'convoy-tribute': [1880, 2140], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
+    crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
+  };
+  // These four Crown sites are open. The separate fortress-gate quest
+  // landmark, combat districts and all resident identities stay in place.
+  function openCrownSites(z, game) {
+    if (z.id !== 'crown' || !z.regionalWorks || z.regionalWorks >= 3 || game.sceneryReferenceRevision < 3) return;
+    z.props = z.props.filter(p =>
+      p.belt !== 'settlement-major-8' &&
+      p.belt !== 'settlement-minor-5' &&
+      p.belt !== 'stronghold-ashbeast-roost-hold-wall-' &&
+      p.belt !== 'crown-layout-fortress-approach-14' &&
+      p.id !== 'crown-layout-fortress-approach-15'
+    );
+    // Only remove the old checkpoint spur. Keep the through road and
+    // the final approach to the actual fortress quest landmark.
+    z.roads = z.roads.filter(path => !(path.length === 2 &&
+      path[0].x === 3225 && path[0].y === 2780 &&
+      path[1].x === 3015 && path[1].y === 2780));
+    z.regionalWorks = 3;
+  }
+  // Exterior posts are independent of room clearance. Keep the existing pack
+  // ID (including any individual return clocks) and the guardian reward class.
+  const exteriorPosts = {
+    march: [
+      ['field-mire-guard-pair-0', 'entrance', [[359,2491],[302,2548]]],
+      ['field-mire-guard-pair-1', 'supply-entrance', [[2589,661],[2471,627]]],
+      ['march-pack-9', 'supply-entrance', [[2871,379],[2837,261],[2928,322]]],
+    ],
+    highlands: [
+      ['field-ridge-guard-pair-1', 'entrance', [[3102,3085],[3223,3098]]],
+      ['highlands-pack-6', 'supply-entrance', [[1985,407],[1911,437],[1890,330],[1985,253]]],
+    ],
+    frontier: [
+      ['field-warlord-guard-pair-3', null, [[1385,1027],[1341,1091]]],
+      ['frontier-pack-13', 'entrance', [[2672,3033],[2593,2915],[2619,3086],[2523,2943]]],
+    ],
+    crown: [
+      ['field-cindermaw-guard-pair-1', 'entrance', [[2400,820],[2507,841]]],
+      ['field-cindermaw-guard-pair-2', 'entrance', [[1993,932],[2142,842]]],
+      ['field-cindermaw-guard-pair-3', 'entrance', [[2840,1100],[2807,932]]],
+    ],
+  };
+  // Keep old v5 scenery references reproducible. Move complete formations once,
+  // preserving active fights and each soldier's independent return clock.
+  function arrangeEmberwatch(z, game) {
+    const convoy = z.npcs.find(n => n.id === 'convoy');
+    const stations = [
+      ['frontier-pack-2', [[1680,840],[1740,870],[1810,930],[1750,1000]]],
+      ['frontier-pack-4', [[1870,1370],[1940,1390],[1960,1460],[1880,1490]]],
+      ['frontier-pack-7', [[1710,1740],[1810,1780]]],
+      ['field-warlord-guard-pair-3', [[1590,1060],[1640,1130]]],
+    ];
+    const free = (x,y) => !game.blocked(x,y,z.id,24) &&
+      !z.buildings.some(b => Math.hypot(x-b.x,y-b.y)<(b.r||32)+30);
+    const plots = {
+      'aesthetic-town-115':[145,810],
+      'frontier-layout-roadworks-yard-21':[230,1150],
+      'frontier-layout-emberwatch-livelihood-6':[560,1340],
+      'frontier-layout-roadworks-yard-23':[969,738],
+      'aesthetic-hamlet-8':[150,282],
+      'frontier-poppy-2':[112,630],
+      'aesthetic-nature-45':[950,290],
+      'aesthetic-nature-44':[1110,258],
+      'world-life-civilian-2':[287,938],
+      'aesthetic-town-1':[990,840],
+      'aesthetic-town-5':[923,716],
+      'aesthetic-town-6':[933,1110],
+      'aesthetic-town-4':[750,940],
+      'world-life-civilian-0':[762,700],
+      'world-life-civilian-1':[588,810],
+    };
+    for(const p of z.props){
+      const xy=plots[p.id];
+      if(xy && !p.r && free(...xy)) [p.x,p.y]=xy;
+    }
+    for(const [pack,points] of stations){
+      const group=z.enemies.filter(e=>e.pack===pack && e.type==='mob' && e.form==='normal' &&
+        !e.summon && e.home).sort((a,b)=>game.idOrder(a,b));
+      if(group.length!==points.length || !points.every(pt=>free(...pt)))continue;
+      if(pack==='frontier-pack-2'){
+        if(!convoy || !free(1710,930))continue;
+        Object.assign(convoy,{x:1710,y:930});
+        const cart=z.props.find(p=>p.id==='frontier-layout-roadworks-yard-17');
+        if(cart && !cart.r)Object.assign(cart,{x:1660,y:960});
+      }
+      group.forEach((e,i)=>{
+        const idle=e.hp>0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y)<1;
+        const [x,y]=points[i];
+        e.home={x,y};
+        if(idle){
+          Object.assign(e,e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    const bend=z.roads.find(r=>r[0]?.x===1170 && r[0].y===350 && r.at(-1).y===1625);
+    if(bend)bend.splice(1,bend.length-2,{x:1170,y:1270},{x:1050,y:1390},{x:1050,y:1625});
+    for(const path of z.footpaths || []){
+      const start=path[0];
+      if(start?.x===1170 && start.y===350 && path.at(-1).x===1200)start.x=1200;
+    }
+    const north=z.roads.find(r=>r[0]?.x===155 && r[0].y===350 && r.at(-1).x===1170);
+    if(north)north.push({x:1200,y:350});
+    z.regionalWorks=6;
+  }
+  function arrangeFrontierRoost(z,game) {
+    const fort='raider-drill-redoubt', prefix='stronghold-'+fort+'-wall-';
+    const ring=z.props.filter(p=>p.id.startsWith(prefix));
+    const occupied=[...z.buildings,...z.enemies.filter(e=>e.hp>0)];
+    if(game.s.zone===z.id)occupied.push(game.hero,...game.s.party);
+    // The two gate towers stay on the approach. Move the entire eastern
+    // return together or keep the original enclosure if a save occupies it.
+    const east=ring.filter(p=>p.x===3200);
+    const posts=[[3200,800],[3250,800],[3200,1100],[3250,1100]];
+    const targets=[...posts,...east.map(p=>[3300,p.y])];
+    if(ring.length===22 && east.length===7 &&
+       targets.every(([x,y])=>!occupied.some(u=>Math.hypot(u.x-x,u.y-y)<(u.r||24)+30))){
+      for(const p of east)p.x=3300;
+      posts.forEach(([x,y],i)=>z.props.push({id:prefix+(22+i),x,y,r:26,
+        structure:'stockade',stronghold:fort,strongholdDefenseStyle:'fort',fortCorner:false}));
+    }
+
+    // The old forest fringe grew through the two adjacent stone corners.
+    // Retire only those stems and the spare detached road barriers.
+    const retired=new Set(['frontier-layout-route-north-ravine-works-54',
+      'frontier-layout-inspection-yard-30','recovery-heat-frontier-41',
+      'world-life-habitat-14','world-life-habitat-15','world-life-habitat-17',
+      'aesthetic-nature-87','aesthetic-nature-98','recovery-heat-frontier-48']);
+    z.props=z.props.filter(p=>!retired.has(p.id) &&
+      !(p.id.startsWith('forest-1-') && p.x>2030 && p.x<2280 && p.y>1720 && p.y<1950));
+    const plots={
+      'world-life-habitat-13':[2460,390,'roost'],
+      'regime-banner-frontier-4':[2980,180,'royal-flight-standard'],
+      'frontier-layout-route-inspection-spur-55':[2450,990],
+      'frontier-layout-route-inspection-spur-56':[3060,1520],
+      'frontier-layout-inspection-yard-31':[3190,1510],
+      'frontier-layout-inspection-yard-27':[3270,1650],
+      'frontier-layout-inspection-yard-29':[3110,1720],
+      'recovery-heat-frontier-39':[2240,1080],
+      'recovery-heat-frontier-42':[2350,245],
+      'recovery-heat-frontier-43':[3290,1820],
+      'stronghold-raider-drill-redoubt-prop-0':[2930,1180,'stacked-lumber'],
+      'stronghold-raider-drill-redoubt-prop-1':[3180,1180,'repair-brace'],
+      'stronghold-raider-drill-redoubt-prop-2':[3190,870],
+      'stronghold-raider-drill-redoubt-prop-3':[2985,1010],
+      'stronghold-raider-drill-redoubt-prop-4':[3200,1015],
+      'world-life-field-18':[2320,1430],
+      'world-life-field-20':[2480,1730],
+      'world-life-field-22':[2760,1410],
+      'frontier-poppy-16':[2770,1190],
+      'aesthetic-nature-93':[2540,120],
+      'aesthetic-nature-94':[2360,560],
+    };
+    for(const p of z.props){
+      const plot=plots[p.id];
+      if(!plot || p.r)continue;
+      [p.x,p.y]=plot;
+      if(plot[2])p.structure=plot[2];
+    }
+    // Use existing flight equipment at the transport stop, with an open
+    // landing lane. These are scenery only, never a second transport NPC.
+    for(const [structure,x,y] of [
+      ['egg-cradle',2630,470],['warm-brazier',2540,535],
+      ['flight-harness-station',2850,410],['supply-stack',2790,285],
+      ['royal-launch-platform',2840,160],['stacked-lumber',2680,125],
+    ]){
+      const id='frontier-landing-'+structure;
+      if(!z.props.some(p=>p.id===id))z.props.push({id,x,y,r:0,structure,decorative:true});
+    }
+    // Step the sentry back from the arch without changing the rescue or gate.
+    const sentry=z.enemies.find(e=>e.pack==='field-warlord-guard-pair-0' &&
+      e.home?.x===2290 && e.home.y===1520);
+    if(sentry && !game.blocked(2360,1560,z.id,24) &&
+        !z.buildings.some(b=>Math.hypot(b.x-2360,b.y-1560)<(b.r||32)+28)){
+      const idle=sentry.hp>0 && !sentry.neutral && !sentry.aggro && !sentry.returning &&
+        !sentry.motion && !sentry.telegraph && Math.hypot(sentry.x-2290,sentry.y-1520)<1;
+      sentry.home={x:2360,y:1560};
+      if(idle){
+        Object.assign(sentry,sentry.home);
+        delete sentry.path;
+        delete sentry.idleWanderTarget;
+      }
+    }
+    z.regionalWorks=7;
+  }
+  function clearFrontierCrossroads(z) {
+    // Move the rebuilding tools to the actual Burned Hamlet. Keep poppies
+    // and all interactive sites, including the shrine and the night hold.
+    const plots = {
+      'frontier-layout-burned-hamlet-recovery-8':[235,2820],
+      'frontier-layout-burned-hamlet-recovery-11':[245,2980],
+      'frontier-layout-burned-hamlet-recovery-12':[325,2100],
+      'frontier-layout-burned-hamlet-recovery-14':[580,2550],
+      'frontier-layout-burned-hamlet-recovery-15':[290,2870],
+      'frontier-layout-burned-hamlet-recovery-16':[340,3030],
+      'frontier-layout-route-convoy-service-47':[565,3070],
+      'recovery-heat-frontier-13':[170,2240],
+      'recovery-heat-frontier-17':[180,3040],
+      'recovery-heat-frontier-24':[285,3170],
+      'recovery-heat-frontier-27':[1170,3040],
+      'recovery-heat-frontier-28':[1750,3110],
+      'frontier-layout-checkpoint-support-32':[2140,2740],
+      'frontier-layout-checkpoint-support-33':[2180,3020],
+      'frontier-layout-route-checkpoint-logistics-61':[2290,2760],
+      'recovery-heat-frontier-32':[1920,3140],
+      'recovery-heat-frontier-33':[2120,3180],
+      'stronghold-stalker-cinder-hold-prop-3':[2000,2210],
+      'stronghold-stalker-cinder-hold-prop-4':[2050,2300],
+    };
+    const retired = new Set([
+      'frontier-layout-route-checkpoint-logistics-59','frontier-layout-burned-hamlet-recovery-13',
+      'stronghold-stalker-cinder-hold-prop-1','recovery-heat-frontier-25',
+      'aesthetic-nature-40','aesthetic-nature-52','aesthetic-nature-59','aesthetic-nature-91',
+      'aesthetic-bank-114','aesthetic-bank-113','aesthetic-nature-55',
+      'aesthetic-bank-112','aesthetic-nature-70','aesthetic-nature-78',
+      'aesthetic-nature-56','aesthetic-nature-36','recovery-heat-frontier-16',
+      'forest-0-40',
+    ]);
+    z.props=z.props.filter(p=>!retired.has(p.id));
+    for(const p of z.props){
+      const pos=plots[p.id];
+      if(pos && !p.r)[p.x,p.y]=pos;
+    }
+    z.regionalWorks=8;
+  }
+  function uniteFrontierGarrison(z,game){
+    const belt='mini-occupation-wall-', walls=[];
+    const add=(x,y,works,r=26)=>walls.push({id:belt+walls.length,belt,structure:'stonewall',
+      x,y,r,works,...(!r?{decorative:true}:{})});
+    function course(x,y,X,Y){
+      const length=Math.hypot(X-x,Y-y),count=Math.ceil(length/50);
+      for(let i=0;i<count;i++){
+        const t=(i+.5)/count;
+        add(x+t*(X-x),y+t*(Y-y),{length:length/count+1,flip:x===X,h:38,d:11});
+      }
+    }
+    course(1620,80,3310,80);
+    course(3310,80,3310,1810);
+    course(1620,80,1620,675);
+    course(1620,825,1620,1810);
+    course(1620,1810,2900,1810);
+    course(3050,1810,3310,1810);
+    for(const x of [1620,2170,2740,3310])for(const y of [80,1810])
+      add(x,y,{tower:true,roof:true,scale:.91});
+    for(const x of [1620,3310])for(const y of [510,1180,1540])
+      add(x,y,{tower:true,roof:true,scale:.85});
+    add(2975,1810,{gate:true,flip:true,piers:true,half:75},0);
+    const moves={
+      'field-warlord-guard-pair-3':[85,-10],'frontier-pack-7':[0,-75],
+      'frontier-pack-9':[225,-220],'frontier-pack-6':[-260,-1370]
+    };
+    const occupied=[...z.buildings];
+    if(game.s.zone===z.id)occupied.push(game.hero,...game.s.party);
+    const changes=[];
+    for(const e of z.enemies){
+      const offset=moves[e.pack],h=e.home;
+      if(!offset||!h){if(e.hp>0)occupied.push(e);continue;}
+      const idle=!e.aggro&&!e.returning&&!e.motion&&!e.telegraph&&Math.hypot(e.x-h.x,e.y-h.y)<1;
+      if(!idle && e.hp>0)occupied.push(e);
+      const home=e.pack==='field-warlord-guard-pair-3' && h.x===1640
+        ? {x:1680,y:1080} : {x:h.x+offset[0],y:h.y+offset[1]};
+      changes.push([e,home,idle]);
+    }
+    const clear=(x,y,r)=>!occupied.some(u=>u&&Math.hypot(u.x-x,u.y-y)<r+(u.r||24));
+    // Never insert masonry over a saved party, active encounter or paid camp.
+    // The landing remains reachable on either layout.
+    const port=z.npcs.find(p=>p.id==='outbound');
+    const [x,y]=game.constructor.data.ports[3];
+    Object.assign(port,{x,y});
+    const cross=z.roads.find(r=>r[0]?.x===2225&&r[0].y===1590);
+    const landing=z.roads.find(r=>r.at(-1)?.x===1815 && r.at(-1).y===2160);
+    if(landing)landing.splice(1,1,{x,y:2160},{x,y});
+    else z.roads.push([{x:1770,y:2160},{x,y:2160},{x,y}]);
+    z.regionalWorks=13;
+    if(!landing || !cross || walls.some(p=>p.r&&!clear(p.x,p.y,p.r))){
+      z.props=z.props.filter(p=>!p.id.startsWith('stronghold-stalker-cinder-hold-prop-'));
+      return;
+    }
+    z.perimeters=[{id:belt,x:1620,y:80,X:3310,Y:1810}];
+    const retired=new Set(['aesthetic-nature-69','aesthetic-nature-77','world-life-habitat-13',
+      'owner-occupied-light-stalker-cinder-hold','recovery-heat-frontier-18','aesthetic-bank-110']);
+    z.props=z.props.filter(p=>!p.belt && p.structure!=='stockade' &&
+      !p.id.startsWith('stronghold-stalker-cinder-hold-')&&!retired.has(p.id));
+    z.props.push(...walls);
+    const plots={
+      'frontier-landing-flight-harness-station':[2070,2450],
+      'frontier-landing-supply-stack':[1700,1990],
+      'frontier-landing-egg-cradle':[2850,335],
+      'frontier-landing-warm-brazier':[2780,455],
+      'frontier-landing-royal-launch-platform':[3050,260],
+      'regime-banner-frontier-4':[2940,185],
+      'settlement-minor-3':[2110,2050],'settlement-minor-1':[1670,2490],
+      'stronghold-orc-road-fort-prop-0':[1750,290],
+      'stronghold-orc-road-fort-prop-6':[1700,635],
+      'recovery-heat-frontier-43':[3180,1750]
+    };
+    for(const p of z.props){
+      const pt=plots[p.id];
+      if(pt&&(!p.r||clear(...pt,p.r)))[p.x,p.y]=pt;
+    }
+    for(const [structure,u,v] of [
+      ['royal-flight-standard',2140,1140],['command-tent',2230,560],
+      ['command-tent',2250,330],['supply-stack',2080,500],['weapon-rack',2360,420],
+      ['training-dummy',2890,1020],['training-dummy',2790,1020],['training-dummy',2690,1020],
+      ['frontier-civic-fountain',1780,2330]
+    ]){
+      const r=structure==='frontier-civic-fountain'?45:0;
+      if(!r||clear(u,v,r))z.props.push({id:'frontier-yard-'+u+'-'+v,structure,x:u,y:v,r,decorative:!r});
+    }
+    const npc=id=>z.npcs.find(p=>p.id===id);
+    Object.assign(npc('mini-field-warlord'),{x:1620,y:750,works:{gate:true,flip:false,piers:true,half:75}});
+    Object.assign(npc('checkpoint'),{x:1650,y:750});
+    Object.assign(npc('overlook'),{x:2470,y:290});
+    for(const n of z.nodes){
+      if(n.tributeId==='overlook-cache')Object.assign(n,{x:2380,y:250});
+      if(n.tributeId==='convoy-tribute')Object.assign(n,{x:2040,y:1070});
+    }
+    for(const [e,home,idle] of changes){
+      if(z.buildings.some(b=>Math.hypot(b.x-home.x,b.y-home.y)<(b.r||32)+25))continue;
+      e.home=home;
+      if(idle){Object.assign(e,home);delete e.path;delete e.idleWanderTarget;}
+    }
+    cross.splice(1,cross.length-1,{x:1875,y:1590});
+    z.roads.push([{x:1595,y:2160},{x:1595,y:1925},{x:2570,y:1925},{x:2665,y:2020},{x:2665,y:2275}]);
+  }
+  function connectFrontierRoads(z,game){
+    const points=(...pairs)=>pairs.map(([x,y])=>({x,y}));
+    // Match the authored approaches by both endpoints. Retain the saved network
+    // when a player building occupies its proposed replacement.
+    const routes=z.roads.slice();
+    let conflict=false;
+    const change=(key,...lines)=>{
+      const i=routes.findIndex(r=>r.length &&
+        [r[0].x,r[0].y,r.at(-1).x,r.at(-1).y].join(',')===key);
+      if(i<0){conflict=true;return;}
+      if(lines.some(r=>r.some((p,j)=>j && z.buildings.some(b=>
+        game.distanceToSegment(b,r[j-1],p)<(b.r||32)+42)))){conflict=true;return;}
+      routes.splice(i,1,...lines);
+    };
+    // The main road alongside Cinder Hold meets the deck at right angles.
+    // The short road beyond the junction serves the interior court.
+    change('2225,1590,1580,2160',points([2225,1590],[1830,1590],[1595,1825],[1595,2160]));
+    change('1125,1625,1770,2160',
+      points([1125,1625],[1275,1625],[1275,2160],[1595,2160]),
+      points([1595,2160],[1815,2160]));
+    // The Bastion approach continues to the entrance. Fork only for a destination.
+    change('2975,2475,3000,2480');
+    change('2975,2625,3250,3195',
+      points([2975,2625],[2975,2710],[2930,2740]),
+      points([2975,2625],[3135,2690],[3230,2830],[3230,3040],[3035,3140]));
+    change('2975,2575,2375,3175',
+      points([2975,2575],[2975,2625]),
+      points([2975,2625],[2375,2625],[2375,3095]));
+    change('2975,2275,2717,2334',points([2975,2275],[2665,2275]));
+    change('2975,1590,2975,1350',points([2975,1590],[2975,1395],[3100,1395]));
+    change('2975,1590,3080,1625',points([2975,1590],[3205,1590]));
+    // Keep the roost road straight through the junction. Serve the two drill
+    // yards from separate lanes and bring the convoy lane back to the checkpoint.
+    change('1170,750,2130,1590',
+      points([1170,750],[1875,750],[2575,725]),
+      points([2575,725],[2575,1180],[2450,1250],[2230,1250],[2130,1340],[2130,1590]),
+      points([3075,635],[3075,900]));
+    change('1875,502,1875,1250',points([1875,502],[1875,1590]));
+    // Eliminate the tiny L-shaped jog on the hamlet road and tie the market
+    // lanes to the carriage stop instead of leaving two unconnected stubs.
+    change('1075,1725,475,1925',points([1075,1725],[450,1725],[450,1925]));
+    change('475,1925,425,2825',points([450,1925],[425,2100],[425,2825]));
+    change('450,1450,260,1690',points([450,1450],[450,1725],[260,1725]));
+    change('155,350,1200,350',points([155,500],[155,350],[1170,350],[1200,350]));
+    z.regionalWorks=12;
+    if(conflict)return;
+    const shoulders={
+      'aesthetic-bank-110':[1670,1860], 'aesthetic-nature-24':[790,1820],
+      'aesthetic-nature-28':[555,1995], 'aesthetic-nature-31':[250,2760],
+      'recovery-heat-frontier-36':[3140,3210], 'regional-handoff-1':[260,2625]
+    };
+    for(const p of z.props)if(!p.r && shoulders[p.id])[p.x,p.y]=shoulders[p.id];
+    z.roads=routes;
+    for(const path of z.footpaths||[]){
+      if(path[0]?.y===1690 && path[0].x<400)path[0].y=1725;
+    }
+  }
+  function finishFrontierSouth(z,game) {
+    // Keep the refuge and its defeat return stable. Use the empty southern
+    // spur for the shrine, retaining the old door on occupied saved plots.
+    const shrine=z.npcs.find(n=>n.id==='shrine' && n.family==='side-frontier-shrine');
+    const clear=(x,y)=>!game.blocked(x,y,z.id,26) &&
+      !z.buildings.some(b=>Math.hypot(b.x-x,b.y-y)<(b.r||32)+65);
+    const move=shrine && clear(425,3210) && clear(470,3245);
+    if(move){
+      Object.assign(shrine,{x:425,y:3210});
+      const spur=z.roads.find(r=>r.at(-1)?.x===425 && r.at(-1).y===3025);
+      if(spur)spur.push({x:425,y:3170});
+    }
+    const plots={
+      'frontier-layout-checkpoint-support-38':[2240,2680],
+      'frontier-layout-checkpoint-support-37':[2140,2875],
+      'frontier-layout-bastion-cordon-39':[2980,3140],
+      'frontier-layout-bastion-cordon-41':[3110,3030],
+      'frontier-layout-bastion-cordon-46':[2810,2800],
+      'frontier-layout-route-bastion-cordon-65':[2960,3260],
+      'recovery-heat-frontier-35':[2700,3280],
+    };
+    if(move){
+      plots['side-entrance-side-frontier-shrine-0']=[365,3260];
+      plots['side-entrance-side-frontier-shrine-2']=[535,3200];
+    }
+    const retired=new Set([
+      'frontier-layout-route-checkpoint-logistics-61','frontier-layout-route-checkpoint-logistics-62',
+      'frontier-layout-route-bastion-cordon-63','frontier-layout-route-bastion-cordon-64',
+      'frontier-layout-route-bastion-cordon-66','frontier-layout-bastion-cordon-44',
+      'regime-banner-frontier-3','recovery-heat-frontier-34',
+    ]);
+    z.props=z.props.filter(p=>p.structure!=='bone-pile' && !retired.has(p.id));
+    for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+    z.regionalWorks=9;
+  }
+  function placeExteriorPosts(z, game) {
+    const posts = exteriorPosts[z.id];
+    if (!posts || !z.regionalWorks || z.exteriorPostsVersion) return;
+    // Resolve the final pre-transfer roster once. New gate distances must
+    // never reassign an archer or retrain a neighboring soldier on reload.
+    if (z.id === 'crown' || z.id === 'frontier') game.crownMilitaryRoster(z);
+    for (const [pack, site, positions] of posts) {
+      const anchor = site ? z.npcs.find(n => n.id === site) :
+        z.enemies.find(e => e.fieldCaptain)?.home;
+      if (!anchor) continue;
+      const members = z.enemies.filter(e => e.pack === pack && e.type === 'mob' &&
+        e.form === 'normal' && !e.summon && !e.stronghold && !e.nightOnly && e.home)
+        .sort((a,b) => game.idOrder(a,b));
+      if (members.length !== positions.length) continue;
+      // Resolve the entire formation before changing duties. Leave it at its
+      // original post if player construction prevents a safe placement.
+      const homes = [];
+      for (const [x,y] of positions) {
+        const point = [[0,0],[70,0],[-70,0],[0,70],[0,-70],[70,70],[-70,-70],[70,-70],[-70,70]]
+          .map(([dx,dy]) => ({x:x+dx,y:y+dy}))
+          .find(p => Math.hypot(p.x-anchor.x, p.y-anchor.y) <= 500 &&
+            !game.blocked(p.x,p.y,z.id,24) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x,p.y-b.y) < (b.r || 32) + 28) &&
+            !z.npcs.some(n => Math.hypot(p.x-n.x,p.y-n.y) < 75) &&
+            !homes.some(h => Math.hypot(p.x-h.x,p.y-h.y) < 55) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x,p.y-e.home.y) < 55));
+        if (!point) break;
+        homes.push(point);
+      }
+      if (homes.length !== members.length) continue;
+      members.forEach((e,i) => {
+        const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro && !e.returning &&
+          !e.motion && !e.telegraph && Math.hypot(e.x-e.home.x,e.y-e.home.y) < 1;
+        e.home = homes[i];
+        delete e.mini;
+        // Ordinary patrols keep their surrender and reinforcement eligibility.
+        if (e.guard) {
+          if (site) e.site = site;
+          else delete e.site;
+        }
+        if (idle) {
+          Object.assign(e, e.home);
+          delete e.path;
+          delete e.idleWanderTarget;
+        }
+      });
+    }
+    z.exteriorPostsVersion = 1;
+  }
+  // Apply after the established layouts and formations. Historical v5 reference
+  // generation must still produce the original ordered geometry and scenery.
+  function exteriorDistrict(z, game) {
+    if (game.sceneryReferenceRevision == null && z.regionalWorks && z.exteriorPostsVersion === 1) {
+      if (z.id === 'march') {
+        z.roads.push([
+          { x: 2520, y: 520 },
+          { x: 2640, y: 625 },
+          { x: 2760, y: 556 },
+        ]);
+        z.exteriorPostsVersion = 2;
+      }
+      if (z.id === 'frontier') {
+        const flag = z.props.find((p) => p.id === 'frontier-layout-bastion-cordon-46' && !p.r);
+        if (flag) Object.assign(flag, { x: 2790, y: 2855 });
+        z.exteriorPostsVersion = 2;
+      }
+    }
+    if (
+      game.sceneryReferenceRevision != null ||
+      z.exteriorPostsVersion >= 2 ||
+      !z.regionalWorks ||
+      (z.id !== 'crown' && z.id !== 'highlands')
+    )
+      return;
+    const crown = z.id === 'crown';
+    const n = z.npcs.find((n) => n.family === (crown ? 'citadel' : 'supply-highlands') && n.kind === 'dungeon');
+    if (!n) return;
+    // A blocked legacy plot retains its current door permanently. Avoid repeated scans on zone reads.
+    z.exteriorPostsVersion = 2;
+    const [x, y] = crown ? [1930, 590] : [2210, 290];
+    const clear = (x, y, r) =>
+      !game.blocked(x, y, z.id, r) && !z.buildings.some((b) => Math.hypot(x - b.x, y - b.y) < (b.r || 32) + r);
+    // Keep the previous functional placement on an occupied legacy plot.
+    if (!clear(x, y, 28) || !clear(x + 45, y + 35, 19)) return;
+    if (!crown) {
+      // Keep a marginal existing Treasury camp in range on older saves.
+      if (z.buildings.some(b => b.dungeonEntrance === n.family &&
+          Math.hypot(b.x-x,b.y-y) > game.constructor.rules.dungeonCamp.builtRadius)) return;
+      Object.assign(n, { x, y });
+      return;
+    }
+    // Keep the western flank and military road outside passive detection
+    // from the return tile. Only the gate pair should greet a returning party.
+    const pair = [];
+    const posts = [];
+    for (const [index, marks] of [
+      [1, [[1500,720], [1560,850]]],
+      [2, [[1920,1060], [2110,1020]]],
+      [3, [[2050,410], [2095,515]]],
+    ]) {
+      const members = z.enemies.filter(e => e.pack === 'field-cindermaw-guard-pair-' + index &&
+        e.guard && e.site === 'entrance' && e.home && e.form === 'normal' && !e.summon)
+        .sort((a,b) => game.idOrder(a,b));
+      for (const [i, e] of members.entries()) {
+        if (!marks[i]) return;
+        const [a,b] = marks[i];
+        if (!clear(a,b,25) || z.enemies.some(other => other !== e && other.home &&
+            Math.hypot(a-other.home.x,b-other.home.y) < 55)) return;
+        pair.push(e);
+        posts.push(marks[i]);
+      }
+    }
+    const moves = [];
+    for (const b of z.buildings) {
+      if (b.kind !== 'barracks' || b.dungeonEntrance !== n.family || Math.hypot(x - b.x, y - b.y) <= game.constructor.rules.dungeonCamp.builtRadius)
+        continue;
+      const site = [
+        [1870, 820],
+        [1950, 550],
+        [1780, 920],
+        [1880, 405],
+        [2020, 345],
+      ].find(
+        ([a, d]) =>
+          clear(a, d, 55) &&
+          moves.every((m) => Math.hypot(a - m.x, d - m.y) > 115) &&
+          posts.every(([u, v]) => Math.hypot(a - u, d - v) > 78),
+      );
+      if (!site) return;
+      moves.push({ b, x: site[0], y: site[1] });
+    }
+    for (const m of moves) Object.assign(m.b, { x: m.x, y: m.y });
+    Object.assign(n, { x, y });
+    pair.forEach((e, i) => {
+      const idle =
+        e.hp > 0 &&
+        !e.aggro &&
+        !e.returning &&
+        !e.motion &&
+        !e.telegraph &&
+        !e.neutral &&
+        !e.surrendered &&
+        Math.hypot(e.x - e.home.x, e.y - e.home.y) < 1;
+      e.home = { x: posts[i][0], y: posts[i][1] };
+      if (idle) {
+        Object.assign(e, e.home);
+        delete e.path;
+        delete e.idleWanderTarget;
+      }
+    });
+    // Military road, west of the existing walled command yard.
+    z.roads.push([
+      { x: 1970, y: 983 },
+      { x: 1970, y: 628 },
+    ]);
+    for (const p of z.props) {
+      if (p.r) continue;
+      if (p.id === 'aesthetic-nature-87') Object.assign(p, { x: 2190, y: 465 });
+      if (p.id === 'aesthetic-nature-76') Object.assign(p, { x: 1750, y: 345 });
+    }
+  }
+
   function finishOutdoor(z, game) {
+    finishRegionalWorks(z, game);
+    if (z.id === 'march' && z.watchhousePondVersion === 2 && z.regionalWorks) {
+      // The pond pass moved the door but left its two residents at the old shore.
+      const watch = z.npcs.find(n => n.id === 'watch');
+      if (watch && watch.x === 1450 && watch.y === 878) {
+        const posts = [[-100,122],[100,122],[-150,72],[150,72],[-100,-78],[-150,-78]]
+          .map(([dx,dy]) => ({ x: watch.x + dx, y: watch.y + dy }))
+          .filter(p => !game.blocked(p.x, p.y, z.id, 22) &&
+            !z.buildings.some(b => Math.hypot(p.x-b.x, p.y-b.y) < (b.r || 32) + 22) &&
+            !z.enemies.some(e => e.home && Math.hypot(p.x-e.home.x, p.y-e.home.y) < 45));
+        for (const e of z.enemies) {
+          if (e.site !== 'watch' || e.pack !== 'march-pack-2' || e.guard || e.mini ||
+              e.summon || e.form !== 'normal' || !e.home ||
+              Math.hypot(e.home.x-2600, e.home.y-1720) > 180) continue;
+          const post = posts.shift();
+          if (!post) break;
+          const idle = e.hp > 0 && !e.neutral && !e.surrendered && !e.aggro &&
+            !e.motion && !e.telegraph && !e.returning && Math.hypot(e.x-e.home.x, e.y-e.home.y) < 1;
+          e.home = post;
+          if (idle) {
+            Object.assign(e, post);
+            delete e.path;
+            delete e.idleWanderTarget;
+          }
+        }
+        z.watchhousePondVersion = 3;
+      }
+    }
+    openCrownSites(z, game);
+    placeExteriorPosts(z, game);
+    exteriorDistrict(z,game);
+    // The shared bunk artwork is a furnished bed. Leave field bedrolls,
+    // shelters, den bedding and every interior furnishing alone.
+    if ((z.id === 'frontier' || z.id === 'crown') && z.regionalWorks &&
+        z.regionalWorks < 4 && (game.sceneryReferenceRevision ?? 4) >= 4) {
+      // One map remains at the inspection post. The Crown logistics
+      // table was left by the water tower, far from the supply bay.
+      const spareTable = z.id === 'crown'
+        ? 'crown-layout-fortress-logistics-13'
+        : 'frontier-layout-inspection-yard-26';
+      z.props = z.props.filter(p => !p.decorative || p.r ||
+        (p.structure !== 'bunk' && !(p.id === spareTable && p.structure === 'war-table')));
+      z.regionalWorks = 4;
+    }
+    if (z.id === 'frontier' && z.regionalWorks === 4 && (game.sceneryReferenceRevision ?? 5) >= 5) {
+      const hamlet = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+      const rider = z.npcs.find(n => n.id === 'outbound' && n.kind === 'transport');
+      const post = z.props.find(p => p.id === 'frontier-layout-emberwatch-livelihood-5');
+      if (hamlet && rider && post) {
+        Object.assign(hamlet, { x: 528, y: 2762, servicePoint: { x: 425, y: 2760 } });
+        // NPC refresh reapplies the saved town plan after load and specialist rescues.
+        z.frontierTownPlacements ||= { ...game.constructor.rules.frontierSceneLayout.npcs };
+        z.frontierTownPlacements.minor = [hamlet.x, hamlet.y];
+        if (game.s.refugeSite?.zone === 'frontier' && game.s.refugeSite.id === 'minor')
+          Object.assign(game.s.refugeSite, hamlet.servicePoint);
+        Object.assign(post, { x: 1060, y: 1090 });
+        z.props = z.props.filter(p => p.id !== 'frontier-layout-route-convoy-service-50');
+        // Reuse the two old doorstep paths, preserving other authored approaches.
+        for (const path of z.footpaths || []) {
+          if (path.length !== 2) continue;
+          const [start, end] = path;
+          if (start.x === 1170 && start.y === 1140 && end.x === 1140 && end.y === 1140)
+            Object.assign(end, { x: 1100, y: 1130 });
+          if (start.x === 1300 && start.y === 1000 && end.x === 1145 && end.y === 1145) {
+            Object.assign(start, { x: 568, y: 2825 });
+            Object.assign(end, { x: 568, y: 2802 });
+          }
+        }
+        const [x, y] = [3100,360]; // Historical revision 5 landing.
+        const spur = z.roads.find(path => path.at(-1)?.x === 3100 && path.at(-1).y === 500);
+        if (spur) spur.push({ x, y });
+        Object.assign(rider, { x, y });
+        z.regionalWorks = 5;
+      }
+    }
+    if(z.id==='frontier' && z.regionalWorks===5 && (game.sceneryReferenceRevision ?? 6)>=6){
+      arrangeEmberwatch(z,game);
+      const tribute=z.nodes.find(n=>n.tributeId==='convoy-tribute');
+      if(tribute && z.lateTributeVersion===1){
+        Object.assign(tribute,game.safe(...tributeTargets.frontier[tribute.tributeId],z.id));
+        for(const u of game.s.party)if(u.order?.id===tribute.id){
+          delete u.order.journey;
+          game.clearGatheringIntent(u);
+        }
+      }
+    }
+    if(z.id==='frontier' && z.regionalWorks===6 && (game.sceneryReferenceRevision ?? 7)>=7)
+      arrangeFrontierRoost(z,game);
+    if(z.id==='frontier' && z.regionalWorks===7 && (game.sceneryReferenceRevision ?? 8)>=8)
+      clearFrontierCrossroads(z);
+    if(z.id==='frontier' && z.regionalWorks===8 && (game.sceneryReferenceRevision ?? 9)>=9)
+      finishFrontierSouth(z,game);
+    if(z.id==='frontier' && z.regionalWorks===9 && (game.sceneryReferenceRevision ?? 10)>=10){
+      // Move only loose, nonblocking equipment. Keep identities for old save deltas.
+      const plots={
+        'frontier-layout-burned-hamlet-recovery-10':[319,1130],
+        'frontier-layout-emberwatch-livelihood-2':[605,995],
+        'frontier-layout-emberwatch-livelihood-4':[520,1000],
+        'frontier-layout-roadworks-yard-17':[560,180],
+        'frontier-layout-route-north-ravine-works-51':[325,290],
+        'frontier-layout-roadworks-yard-18':[993,250],
+        'frontier-layout-roadworks-yard-20':[1055,265],
+        'aesthetic-hamlet-12':[967,1360],
+        'regional-handoff-1':[695,1560],
+        'aesthetic-nature-15':[350,1520],
+        'aesthetic-nature-24':[800,1705],
+        'aesthetic-nature-35':[870,1660],
+        'aesthetic-nature-43':[955,60],
+        'aesthetic-nature-45':[1265,470],
+        'aesthetic-nature-25':[345,1125],
+        'aesthetic-bank-109':[1595,1730],
+        'aesthetic-bank-104':[1600,387],
+        'aesthetic-bank-108':[1610,1514],
+        'aesthetic-bank-107':[1270,1473],
+        'aesthetic-bank-106':[1290,1259]
+      };
+      for(const p of z.props)if(!p.r && plots[p.id])[p.x,p.y]=plots[p.id];
+      z.regionalWorks=10;
+    }
+    if(z.id==='frontier' && z.regionalWorks===10 && (game.sceneryReferenceRevision ?? 11)>=11){
+      // Clear the new beds and keep household washing beside the cottages.
+      const yards={
+        'regional-handoff-1':[277,2625],
+        'aesthetic-hamlet-12':[866,1293],
+        'aesthetic-nature-39':[1100,2870],
+        'frontier-layout-burned-hamlet-recovery-14':[804,2570],
+        'frontier-layout-burned-hamlet-recovery-11':[655,2930],
+        'recovery-heat-frontier-23':[533,2515]
+      };
+      for(const p of z.props)if(!p.r && yards[p.id])[p.x,p.y]=yards[p.id];
+      z.regionalWorks=11;
+    }
+    if(z.id==='frontier' && z.regionalWorks===11 && (game.sceneryReferenceRevision ?? 12)>=12)
+      connectFrontierRoads(z,game);
+    if(z.id==='frontier' && z.regionalWorks===12 && (game.sceneryReferenceRevision ?? 13)>=13)
+      uniteFrontierGarrison(z,game);
+    const targets = tributeTargets[z.id];
+    const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
+    if (!targets || z[revision] === 1) return z;
+    // The coastal and crossing passes can move the same sources. Place them last.
+    // A deferred scenery upgrade must still allow searches in the meantime.
+    for (const n of z.nodes) {
+      if (!n.tribute) continue;
+      if (n.hidden) n.concealedTribute = true;
+      if (!z.regionalWorks || !Object.hasOwn(targets, n.tributeId)) continue;
+      const [x, y] = z.id==='frontier' && z.perimeters?.[0]?.id==='mini-occupation-wall-' && n.tributeId==='convoy-tribute'
+        ? [2040,1070] : z.id==='frontier' && z.regionalWorks<6 && n.tributeId==='convoy-tribute'
+        ? [1010,650] : targets[n.tributeId];
+      Object.assign(n, game.safe(x, y, z.id));
+      for (const u of game.s.party) {
+        if (u.order?.id !== n.id) continue;
+        delete u.order.journey;
+        game.clearGatheringIntent(u);
+      }
+    }
+    if (z.regionalWorks && z.nodes.length === 4) z[revision] = 1;
+    return z;
+  }
+  function finishRegionalWorks(z, game) {
     finishWatchhouse(z, game);
-    if (z.id === 'march' && z.watchhousePondVersion !== 2) {
+    if (z.id === 'march' && (z.watchhousePondVersion ?? 0) < 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
       if (watch) {
         Object.assign(watch, { x: 1450, y: 878 });
@@ -1009,7 +1764,8 @@
     }
     const plan = outdoorWorks[z.id];
     if (z.id === 'vale' && game.constructor.rules.greenwoodLayout?.version !== 2) return z;
-    if (!plan || z.regionalWorks || !Array.isArray(z.props)) return z;
+    if (!plan || !Array.isArray(z.props)) return z;
+    if (z.regionalWorks) return finishFrontierPosts(z);
     const copy = value => JSON.parse(JSON.stringify(value));
     const removed = new Set(plan.props.remove);
     const edits = new Map(plan.props.edit);
@@ -1022,7 +1778,10 @@
     const assignments = [];
     const actors = new Set(z.enemies);
     for (const [, change, species, home, pack, hold] of plan.enemies.edit) {
-      const actor = [...actors].find(e => e.species === species &&
+      // Frontier posts originally authored for bowmen can now hold infantry.
+      const actor = [...actors].find(e => (e.species === species ||
+        (z.id === 'frontier' && species === 'archer' && e.forcedRole === 'melee' &&
+          ['orc', 'ogre'].includes(e.species))) &&
         (e.pack || null) === pack && (e.stronghold || null) === hold &&
         e.home && home && Math.hypot(e.home.x-home.x,e.home.y-home.y)<1);
       if (!actor) continue;
@@ -1058,7 +1817,6 @@
       z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[485,669]};
     }
     for (const node of z.nodes || []) {
-      if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
       if (node.id === 'tribute-highlands-ogre-cache') Object.assign(node,{x:3020,y:2135});
       if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
     }
@@ -1070,7 +1828,7 @@
       game.crownHabitat(z);
     }
     z.regionalWorks = 1;
-    return z;
+    return finishFrontierPosts(z);
   }
   // Keep the original generation anchor so a transport move cannot
   // reroll houses, forest obstacles and coastal sites on fresh campaigns.
@@ -1326,10 +2084,131 @@
     [1040, 380, 840, 380, 5, 231.62],
   ];
   function install(Campaign, { D, R, dungeonIds, classes }) {
+    // Preserve historical scenery, road and enemy generation before the final move.
+    const generationPorts = D.ports.map((p, i) => D.regions[i].id === 'frontier' ? [3100, 500] : p);
     // Roster lookups are frequent during AI/render observation. Homes are
     // normally fixed; reuse their geometric distance, never the mutable roster
     // eligibility/order/roles. Reassignment of a home invalidates immediately.
     const crownPostDistances = new WeakMap();
+    // Native enemy order is saved, including dead slots. Never regroup the
+    // survivors or use absolute enemy IDs (which depend on discovery order).
+    const mixedFields = new WeakSet();
+    const fieldRanks = new Map();
+    const nativeTypes = new Map(D.species.flat().map(row => [row[0], row]));
+    for (const [family, pairs] of Object.entries({
+      thorn: [1], mire: [0, 1, 2], ridge: [1, 3], warlord: [0, 1, 2, 3, 4],
+    })) {
+      for (const pair of pairs) fieldRanks.set('field-' + family + '-guard-pair-' + pair,
+        [family === 'warlord' ? 'orc' : 'melee', null]);
+    }
+    // null preserves the original local marksman, including hybrid profiles.
+    fieldRanks.set('stronghold-raider-drill-redoubt-0', ['orc', null, null, null]);
+    fieldRanks.set('frontier-pack-7', ['orc', null]);
+    fieldRanks.set('frontier-pack-9', ['orc', 'orc', 'orc', null]);
+    const shield = { ancestry: 'crownguard' }, orc = { ancestry: 'orc' },
+      ogre = { ancestry: 'ogre' }, archer = { ancestry: 'archer', ranged: true };
+    const mounted = { ancestry: 'wolf', ranged: true };
+    const orcMarksman = { ancestry: 'orc', ranged: true };
+    const goblinMarksman = { ancestry: 'goblin', ranged: true };
+    fieldRanks.set('frontier-pack-11', [orc, orc, mounted, mounted]);
+    fieldRanks.set('frontier-pack-13', [orc, orc, ogre, archer]);
+    for (const pair of [3, 5]) fieldRanks.set('field-cindermaw-guard-pair-' + pair, [shield, orcMarksman]);
+    const shieldMarksman = { ancestry: 'crownguard', ranged: true };
+    fieldRanks.set('stronghold-crown-field-barracks-hold-0', [shield, shield, shieldMarksman, shieldMarksman]);
+    fieldRanks.set('stronghold-crown-toll-redoubt-0', [shield, shield, goblinMarksman]);
+    fieldRanks.set('crown-pack-9', [shield, shield, ogre, { ancestry: 'ogre', ranged: true }, archer]);
+    fieldRanks.set('crown-pack-11', [orc, orc, { ancestry: 'goblin' }, goblinMarksman, archer]);
+
+    // Foundry posts use the same Crown ranks as the capital. Keep native
+    // pack IDs and saved slot order, including fallen soldiers. The first
+    // four slots also seed a mixed relief wave.
+    fieldRanks.set('side-crown-foundry-pack-0', [shield, orc, archer]);
+    fieldRanks.set('side-crown-foundry-pack-1', [shieldMarksman, orc, ogre]);
+    fieldRanks.set('side-crown-foundry-pack-2', [shield, goblinMarksman, orcMarksman]);
+    fieldRanks.set('side-crown-foundry-pack-3', [ogre, shieldMarksman, archer]);
+    fieldRanks.set('side-crown-foundry-pack-4', [{ ancestry: 'goblin' }, orcMarksman]);
+
+    function militaryLabel(e) {
+      if (e.mountedCrownRider && e.ranged) return 'Crown direwolf mounted archer';
+      return 'Crown ' + (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
+        (e.ranged ? ' marksman' : ' guard');
+    }
+    function fieldFormations(game, z) {
+      if (mixedFields.has(z) || game.peace) return;
+      mixedFields.add(z);
+      const slots = new Map();
+      for (const e of z.enemies) {
+        const ranks = fieldRanks.get(e.pack);
+        if (!ranks) {
+          // Restored riders keep their posts even when roster selection is
+          // skipped after the Ironroot relocation.
+          if (e.crownTroop && e.forcedRole) reconcileFieldScaling(game, z, e);
+          continue;
+        }
+        if (e.form !== 'normal' || e.summon || e.type !== 'mob') continue;
+        const i = slots.get(e.pack) || 0;
+        slots.set(e.pack, i + 1);
+        const rank = ranks[i];
+        if (!rank || (e.neutral && !e.surrendered)) continue;
+        if (typeof rank === 'string') {
+          const species = rank === 'melee' ? e.species : rank;
+          [e.species, e.name, e.icon] = nativeTypes.get(species);
+          if (e.guard) e.name += ' guardian';
+        } else {
+          // Frontier troops use their real species. Capital troops retain
+          // the regional Crown soldier type with its established ancestry.
+          if (z.id === 'frontier') [e.species, , e.icon] = nativeTypes.get(rank.ancestry);
+          e.crownTroop = true;
+          e.crownAncestry = rank.ancestry;
+          if (rank === mounted) e.mountedCrownRider = true;
+        }
+        e.forcedRole = rank.ranged ? 'ranged' : 'melee';
+        // A surrendered slot stays neutral until its own return timer expires.
+        const neutral = e.neutral;
+        try {
+          e.neutral = false;
+          reconcileMilitaryRole(game, z, e, i);
+        } finally {
+          e.neutral = neutral;
+        }
+        if (e.crownTroop) e.name = militaryLabel(e);
+        if (!e.ranged) {
+          e.rangedAim = null;
+          delete e.projectileSlow;
+          delete e.hybridSelfHeal;
+          delete e.hybridSelfHealCd;
+        }
+        reconcileFieldScaling(game, z, e);
+      }
+    }
+    // Older saves may already have one or both ordinary multipliers. Undo
+    // them in reverse assignment order before applying the final role once.
+    function reconcileFieldScaling(game, z, e) {
+      if (e.guard || e.hybrid || e.summon || e.form !== 'normal' || e.type !== 'mob') return;
+      if (!(e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) return;
+      const region = game.regionIndex(z.id);
+      const hp = e.baseHp, damage = e.baseDamage;
+      const scales = [
+        ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
+        ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
+      ];
+      const [role, scale] = scales[e.ranged ? 1 : 0];
+      // Ironroot wolves started as melee. Crown soldiers started as ranged.
+      if (e.mountedCrownRider && z.id === 'highlands') scales.reverse();
+      for (const [key, previous] of scales) {
+        if (!e[key]) continue;
+        e.baseHp = Math.round(e.baseHp / previous.hp);
+        e.baseDamage = Math.round(e.baseDamage / previous.damage);
+        delete e[key];
+      }
+      e.baseHp = Math.round(e.baseHp * scale.hp);
+      e.baseDamage = Math.round(e.baseDamage * scale.damage);
+      e[role] = 1;
+      if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
+      e.maxHp = (e.maxHp / hp) * e.baseHp;
+      e.hp = (e.hp / hp) * e.baseHp;
+      e.damage = (e.damage / damage) * e.baseDamage;
+    }
     const crownLineages = ['crownguard', 'goblin', 'orc', 'archer', 'ogre'];
     const crownAnchors = {
       highlands: [
@@ -1350,7 +2229,7 @@
         [3200, 2860],
       ],
     };
-    function reconcileMilitaryRole(game, e, index) {
+    function reconcileMilitaryRole(game, z, e, index) {
       // Reapply only when configureEnemy's exact forced-role outputs differ.
       if (e.type !== 'mob' || e.summon || e.neutral) return;
       if (
@@ -1373,6 +2252,8 @@
       )
         return;
       game.configureEnemy(e, index);
+      // Later layout changes can also switch a distance-selected post.
+      reconcileFieldScaling(game, z, e);
     }
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
@@ -1399,32 +2280,195 @@
         });
         return true;
       }
-      dungeonSpaceLayout(z) {
-        const space = R.dungeonSpace?.[z.id];
-        if (!space || z.dungeonSpaceVersion === space.version) return;
-        // Existing objects keep their IDs, wounds, deaths and progression. Only
-        // spatial coordinates change; attack radii and encounter tuning do not.
-        const moved = new Set(),
-          move = (p) => {
+      citadelFixtures(z) {
+        z.props = z.props.filter(p=>!/^decor-\d+$|^owner-occupied-light-citadel-/.test(p.id));
+        for(const p of R.citadelPlan.fixtures) z.props.push({...p});
+      }
+      migrateCitadel(z,space) {
+        // Move existing records once, before restore validates their positions.
+        // Never rebuild the roster here. A cleared floor stays cleared.
+        this.citadelFixtures(z);
+        delete z.ownerOccupiedEnvironmentVersion;
+        const move = (p,target) => {
+          if(!p)return;
+          if(!target){
+            try { target=this.safe(p.x*space.scale,p.y*space.scale,z.id); }
+            catch { target=space.exit; }
+          }
+          p.x=target.x;p.y=target.y;
+          delete p.path;delete p.pathTarget;delete p.idleWanderTarget;
+        };
+        const native=z.enemies.filter(e=>e.guard&&e.form==='normal'&&!e.summon&&
+          !e.reinforcement&&!e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+        for(const e of z.enemies){
+          const boss=e.family==='citadel'&&e.type==='boss';
+          const post=boss?space.boss:R.dungeonGuardFormations.citadel[native.indexOf(e)];
+          move(e,post);
+          e.home={x:e.x,y:e.y};
+          if(boss&&e.board){
+            // Preserve the saved beat on the largest legal court at command.
+            for(const size of [112,96,80,64]){
+              const board={...e.board,...space.boss,size};
+              if(this.sentinelValidBoard(e,board,z.id)){e.board=board;break}
+            }
+          }
+        }
+        for(const n of z.npcs)move(n,n.kind==='cage'?space.captive:
+          n.id==='veyra-private-quarters'?{x:2028,y:2580}:space[n.kind]);
+        for(const p of [...z.nodes,...z.buildings])move(p);
+        for(const p of this.s.loot||[])if(p.zone===z.id)move(p);
+        for(const [id,w] of Object.entries(this.s.pending||{})){
+          if((id===z.id||w.zone===z.id)&&w.base){
+            move(w.base,w.base.type==='boss'?space.boss:null);
+            w.base.home={x:w.base.x,y:w.base.y};
+          }
+        }
+        if(this.s.zone===z.id){
+          const entry=Math.hypot(this.hero.x-120,this.hero.y-140)<140;
+          move(this.hero,entry?space.exit:null);
+          for(const [i,u] of this.activeParty().entries())
+            move(u,this.safe(this.hero.x+35*(i%3-1),this.hero.y+40+35*Math.floor(i/3),z.id));
+        }
+        z.dungeonSpaceVersion=space.version;
+      }
+      migrateLookout(z,space) {
+        const plan=R.dungeonArchitecture.abyss;
+        // Draft floor v2 has the same landmarks. Preserve the interception
+        // stage, carried worker, living defenders and their distinct homes.
+        if (z.dungeonSpaceVersion === 2) {
+          const moved = new Set();
+          const resize = p => {
             if (!p || moved.has(p)) return;
             moved.add(p);
             p.x *= space.scale;
             p.y *= space.scale;
-            if (p.home) move(p.home);
             delete p.path;
             delete p.pathTarget;
+            delete p.idleWanderTarget;
+            if (p.home) resize(p.home);
           };
-        for (const p of [...z.enemies, ...z.npcs, ...z.props, ...z.nodes, ...z.buildings]) move(p);
-        for (const p of z.props) {
-          const index = /^decor-(\d+)$/.exec(p.id || '')?.[1],
-            row = index === undefined ? null : R.dungeonDecor[z.id]?.[Number(index)];
-          if (row) [p.x, p.y] = row;
+          for (const list of [z.enemies,z.npcs,z.props,z.nodes,z.buildings])
+            for (const p of list) resize(p);
+          for (const p of this.s.loot || []) if (p.zone === z.id) resize(p);
+          for (const [id,w] of Object.entries(this.s.pending || {}))
+            if (id === z.id || w.zone === z.id) resize(w.base);
+          if (this.s.zone === z.id) {
+            resize(this.hero);
+            for (const u of this.activeParty()) resize(u);
+          }
+          z.dungeonSpaceVersion = space.version;
+          return;
         }
-        for (const p of this.s.loot || []) if (p.zone === z.id) move(p);
-        for (const [id, pending] of Object.entries(this.s.pending || {}))
-          if (id === z.id && pending.base) move(pending.base);
-        if (this.s.zone === z.id) for (const p of [this.hero, ...this.activeParty()]) move(p);
-        z.dungeonSpaceVersion = space.version;
+        // Transfer progress by destination, never by a uniform scale across
+        // the new gorge. Keep nearby party members on the same rim.
+        const oldScale=z.dungeonSpaceVersion===1 ? 1 : 1.1;
+        const landmarks=[
+          [120,140,1460,3260],[400,430,-90,800],[740,570,690,1180],
+          [1122,676,983,1550],[748,1188,-944,1750],[949,1095,-710,2150],
+          [1320,1397,-915,2300],[1276,1221,411,2840],[1440,925,0,2750],
+        ];
+        const relocate=p=>{
+          const x=p.x*oldScale,y=p.y*oldScale;
+          const distance=([a,b])=>(a-x)**2+(b-y)**2;
+          const [a,b,u,v]=landmarks.reduce((best,l)=>distance(l)<distance(best)?l:best);
+          const origin=plan.world(u,v);
+          const offset={x:origin.x+x-a,y:origin.y+y-b};
+          return plan.contains(offset.x,offset.y,42)?offset:origin;
+        };
+        const move=(p,target)=>{
+          if(!p)return;
+          const {x,y}=target||relocate(p);
+          p.x=x;p.y=y;
+          delete p.path;delete p.pathTarget;delete p.idleWanderTarget;
+        };
+        const native=z.enemies.filter(e=>e.guard&&e.form==='normal'&&!e.summon&&
+          !e.reinforcement&&!e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+        for(const e of z.enemies){
+          const post=e.family==='abyss'&&e.type==='boss'?space.boss:
+            R.dungeonGuardFormations.abyss[native.indexOf(e)];
+          move(e,post);
+          e.home={x:e.x,y:e.y};
+        }
+        for(const n of z.npcs)move(n,n.kind==='cage'?space.captive:space[n.kind]);
+        z.props=z.props.filter(p=>!p.id?.startsWith('owner-occupied-light-abyss-'));
+        delete z.ownerOccupiedEnvironmentVersion;
+        for(const p of z.props){
+          const row=R.dungeonDecor.abyss[/^decor-(\d+)$/.exec(p.id)?.[1]];
+          move(p,row?{x:row[0],y:row[1]}:null);
+        }
+        for(const p of [...z.nodes,...z.buildings])move(p);
+        for(const p of this.s.loot||[])if(p.zone===z.id)move(p);
+        for(const [id,w] of Object.entries(this.s.pending||{})){
+          if((id===z.id||w.zone===z.id)&&w.base){
+            move(w.base,w.base.type==='boss'?space.boss:null);
+            w.base.home={x:w.base.x,y:w.base.y};
+          }
+        }
+        if(this.s.zone===z.id){
+          move(this.hero);
+          for(const [i,u] of this.activeParty().entries()){
+            const x=this.hero.x+35*(i%3-1),y=this.hero.y+40+35*Math.floor(i/3);
+            move(u,plan.contains(x,y,24)?{x,y}:this.hero);
+          }
+        }
+        z.dungeonSpaceVersion=space.version;
+      }
+      dungeonSpaceLayout(z) {
+        const space = R.dungeonSpace?.[z.id];
+        if (!space || z.dungeonSpaceVersion === space.version) return;
+        if (z.id === 'mine') {
+          // Preserve identities, progression and any legal in-flight positions.
+          z.props = z.props.filter(p=>!p.ownerPracticalLight);
+          delete z.ownerOccupiedEnvironmentVersion;
+          for(const [j,[x,y,structure]] of R.dungeonDecor.mine.entries()){
+            const p=z.props.find(p=>p.id==='decor-'+j);
+            if(p)Object.assign(p,{x,y,structure});
+          }
+          const relocate = (p,r=15) => {
+            if (!p) return;
+            delete p.path;
+            delete p.pathTarget;
+            delete p.idleWanderTarget;
+            if(!this.blocked(p.x,p.y,z.id,r))return;
+            for(let d=20;d<=360;d+=20)for(let i=0;i<16;i++){
+              const x=p.x+d*Math.cos(i*Math.PI/8),y=p.y+d*Math.sin(i*Math.PI/8);
+              if(!this.blocked(x,y,z.id,r)){Object.assign(p,{x,y});return}
+            }
+            Object.assign(p,space.exit);
+          };
+          // A complete old roster has stable ID order. Partial rosters retain
+          // their own legal positions until the normal entry staging pass.
+          const native=z.enemies.filter(e=>e.guard && e.form==='normal' &&
+            !e.summon && !e.reinforcement && !e.awakenedGuard).sort((a,b)=>this.idOrder(a,b));
+          const posts=R.dungeonGuardFormations.mine;
+          if(native.length===posts.length)for(const [i,e] of native.entries()){
+            const {x,y}=posts[i];
+            e.home={x,y};
+            if(e.hp>0 && !e.surrendered && !e.aggro && !e.returning &&
+              !e.telegraph && !e.motion && e.hpTarget==null &&
+              (this.s.zone!==z.id || Math.hypot(this.hero.x-x,this.hero.y-y)>100))
+              Object.assign(e,{x,y});
+          }
+          for(const e of z.enemies){
+            relocate(e,this.actorRadius(e));
+            relocate(e.home,this.actorRadius(e));
+          }
+          for(const p of [...z.nodes,...z.buildings])relocate(p);
+          for(const p of this.s.loot||[])if(p.zone===z.id)relocate(p);
+          for(const [id,w] of Object.entries(this.s.pending||{})){
+            if((id===z.id||w.zone===z.id)&&w.base){
+              relocate(w.base);
+              relocate(w.base.home);
+            }
+          }
+          if(this.s.zone===z.id){
+            for(const u of [this.hero,...this.activeParty()])relocate(u,this.actorRadius(u));
+          }
+          z.dungeonSpaceVersion=space.version;
+          return;
+        }
+        if(z.id==='citadel')return this.migrateCitadel(z,space);
+        if(z.id==='abyss')return this.migrateLookout(z,space);
       }
       dungeonBossHome(id = this.s.zone) {
         return (
@@ -1490,6 +2534,10 @@
             .sort((a, b) => this.idOrder(a, b));
           for (const index of cfg.guards) {
             const post = (R.dungeonGuardFormations[z.id] || R.treasuryGuardFormations[z.id])[index];
+            if(z.id==='mine'){
+              if(guards.length!==R.dungeonGuardFormations.mine.length)continue;
+              guards[index].pack='mine-'+post.group;
+            }
             place(guards[index], { x: post.x, y: post.y });
           }
         }
@@ -1958,68 +3006,48 @@
       // crownSceneLayout version or displace roads, services or old scenery.
       // Local industrial footpaths join the REAL heatwork placements,
       // not nominal coordinates. No original roads or lava gaps change.
-      // Environmental civilian work scenes, never replacement enemies.
+      // Restore the working floor once, before pruning legacy scenery.
       // New sites have their own versioned IDs; old side-decor, loot, traps,
       // guards and entry/exit keep their exact historical identities.
-      crownFoundryProduction(z) {
-        if (z.id !== 'side-crown-foundry' || z.crownFoundryProductionVersion === 2) return;
-        // Upgrade saved draft fixtures in place, preserving their positions and IDs.
-        for (const prop of z.props) {
-          if (!prop.crownFoundryWorker) continue;
-          delete prop.crownFoundryWorker;
-          prop.crownFoundryEquipment = true;
+      foundryFloor(z) {
+        if (z.id !== 'side-crown-foundry' || z.sideDungeonVersion === 2) return;
+        const plan=this.sideDungeon(z.id);
+        const exit=z.npcs.find(n=>n.sideExit);
+        if(exit) exit.name='Leave the Crown Foundry';
+        const book=z.npcs.find(n=>n.sideCodex===z.id);
+        if(book) {
+          const {x,y}=R.criticalCodices[z.id];
+          Object.assign(book,{x,y});
         }
-        const cfg = R.sideDungeons.find((s) => s.id === z.id);
-        if (!cfg) return;
-        const before = this.s.zone;
-        this.s.zone = z.id;
-        try {
-          for (const [role, x, y, structure, action] of R.crownFoundryStations || []) {
-            const id = 'crown-foundry-work-' + role;
-            if (z.props.some((p) => p.id === id)) continue;
-            let chosen = null;
-            for (const radius of [0, 32, 64, 90]) {
-              for (let j = 0; j < (radius ? 12 : 1); j++) {
-                const angle = (j * Math.PI) / 6,
-                  p = { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
-                if (
-                  p.x < 95 ||
-                  p.y < 100 ||
-                  p.x > cfg.size - 90 ||
-                  p.y > cfg.size - 90 ||
-                  this.blocked(p.x, p.y, z.id, 16, true) ||
-                  cfg.traps.some(([tx, ty]) => dist(p, { x: tx, y: ty }) < 105) ||
-                  z.npcs.some((n) => dist(n, p) < 95) ||
-                  z.props.some((q) => q.r > 0 && dist(q, p) < q.r + 45) ||
-                  z.props.some((q) => q.crownFoundryEquipment && dist(q, p) < 110) ||
-                  z.enemies.some((e) => e.hp > 0 && dist(e.home || e, p) < 46)
-                )
-                  continue;
-                chosen = p;
-                break;
-              }
-              if (chosen) break;
-            }
-            if (!chosen) continue;
-            z.props.push({
-              id,
-              ...chosen,
-              r: 0,
-              decorative: true,
-              structure,
-              crownFoundryEquipment: true,
-              crownFoundryRole: action,
-            });
-          }
-          z.crownFoundryProductionVersion = 2;
-        } finally {
-          this.s.zone = before;
+        // Preserve saved loot and encounter state. Replace only authored fixtures.
+        z.props=z.props.filter(p=>!(/^(side-decor-|side-wall-|crown-foundry-work-|owner-occupied-light-side-crown-foundry-)/.test(p.id)));
+        for(const [i,[x,y,r]] of plan.walls.entries())
+          z.props.push({id:'side-wall-'+i,x,y,r,structure:'pillar',sideDungeon:z.id,householdPartition:'foundry'});
+        for(const [i,[x,y,structure]] of [...plan.decor,...plan.fittings].entries()){
+          const r=structure==='crown-banner'?0:structure==='bunk'?30:35;
+          z.props.push({id:'side-decor-'+i,x,y,structure,r,decorative:!r});
         }
+        for(const [role,x,y,structure,action] of R.crownFoundryStations){
+          const r=role==='furnace'?76:role==='forming'?56:42;
+          z.props.push({id:'crown-foundry-work-'+role,x,y,r,structure,
+            crownFoundryEquipment:true,crownFoundryRole:action});
+        }
+        for(const [i,[x,y]] of [[455,450],[900,1090],[1470,910],[105,1210]].entries())
+          z.props.push({id:'owner-occupied-light-side-crown-foundry-'+i,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+        z.crownFoundryProductionVersion=2;
+        // Authored sconces replace older generated cell lamps, on both save paths.
+        z.ownerOccupiedEnvironmentVersion=2;
+        z.ownerOccupiedLightingAudit=z.props.filter(p=>p.ownerPracticalLight).map(p=>({id:p.id,status:"placed"}));
+        z.sideDungeonVersion=2;
+        // Only the first migration stages incumbents. Later reloads retain
+        // their encounter state and use the normal arrival path on re-entry.
+        this.stageArrivalPosts(z);
       }
-      // Re-purpose only this side dungeon's original exterior decorations.
-      // Same IDs and world coordinates, including old v4 campaign saves.
+      // Keep the single entrance, its identity and the adjacent service road.
       crownFoundryExterior(z) {
-        if (z.id !== 'crown' || z.crownFoundryExteriorVersion === 1) return;
+        if (z.id !== 'crown' || z.crownFoundryExteriorVersion === 2) return;
+        const gate=z.npcs.find(n=>n.id==='foundry');
+        if(gate) Object.assign(gate,{name:this.sideDungeon('side-crown-foundry').name,icon:'⚒️'});
         const themes = [
           'crown-foundry-yard-loading',
           'crown-foundry-yard-flue',
@@ -2030,9 +3058,10 @@
           if (!p) continue;
           p.structure = structure;
           p.crownFoundryExterior = true;
+          [p.x,p.y] = [[2050,2745],[1630,2835],[1740,2780]][i];
           p.decorative = true;
         }
-        z.crownFoundryExteriorVersion = 1;
+        z.crownFoundryExteriorVersion = 2;
       }
       crownIndustrialCirculation(z) {
         if (z.id !== 'crown' || z.crownIndustrialVersion === 1) return;
@@ -2672,7 +3701,7 @@
           destinations = [
             D.minors[i],
             [field.x, field.y],
-            D.ports[i],
+            generationPorts[i],
             ...(R.travelArrivalStands?.[z.id]
               ? z.id === 'march' ? [[priorMarchStand.x, priorMarchStand.y]] : [[R.travelArrivalStands[z.id].x, R.travelArrivalStands[z.id].y]]
               : []),
@@ -3014,7 +4043,27 @@
         return best;
       }
       ownerOccupiedEnvironment(z) {
-        if (z.ownerOccupiedEnvironmentVersion === 2) return;
+        const version = z.id === 'abyss' ? 3 : 2;
+        if (z.ownerOccupiedEnvironmentVersion === version) return;
+        // Offset across the isometric view so the guard doesn't hide the post.
+        const placeLantern = (p) => {
+          if (p.ownerPracticalLight && !this.blocked(p.x - 34, p.y + 34, z.id, 12, true)) {
+            p.x -= 34;
+            p.y += 34;
+          }
+        };
+        if (z.id === 'abyss') {
+          // Preserve ordered prop identities and guard post locations on old saves.
+          for (const p of z.props)
+            if (p.structure === 'torch') {
+              p.structure = 'hurricane-lantern';
+              placeLantern(p);
+            }
+          if (z.ownerOccupiedEnvironmentVersion === 2) {
+            z.ownerOccupiedEnvironmentVersion = version;
+            return;
+          }
+        }
         const interior =
           dungeonIds.includes(z.id) || this.supplyRoom(z.id) || this.sideDungeon(z.id);
         const fire =
@@ -3056,12 +4105,24 @@
               structure,
               ownerPracticalLight: true,
             });
+            if (structure === 'hurricane-lantern') placeLantern(z.props[z.props.length - 1]);
             audit.push({ id, status: 'placed' });
             return;
           }
           audit.push({ id, status: 'unresolved' });
         };
-        if (interior) {
+        if (z.id === 'mine') {
+          // Keep the dev.399 ordered save reference independent of patrols.
+          for (const [key,x,y] of [
+            ['1:1',612,438],['2:0',825,359],['2:2',959,715],['3:0',1250,245],
+            ['3:1',1200,521],['3:2',1254,656],['0:3',241,1119],['2:3',691,1063],['3:3',1042,1203],
+          ]) {
+            const id='owner-occupied-light-mine-'+key;
+            if (!z.props.some(p=>p.id===id))
+              z.props.push({id,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+            audit.push({id,status:'placed'});
+          }
+        } else if (interior) {
           const cells = new Map();
           for (const e of z.enemies.filter((e) => !e.summon)) {
             const home = e.home || e,
@@ -3072,7 +4133,7 @@
             putLight(
               'owner-occupied-light-' + z.id + '-' + key,
               home,
-              /crypt|cellar/.test(z.id) ? 'warm-brazier' : 'torch',
+              z.id === 'abyss' ? 'hurricane-lantern' : /crypt|cellar/.test(z.id) ? 'warm-brazier' : 'torch',
             );
         } else {
           for (const plan of R.creatureStrongholds.filter((p) => p.region === z.id)) {
@@ -3144,7 +4205,7 @@
           }
         }
         z.ownerOccupiedLightingAudit = audit;
-        z.ownerOccupiedEnvironmentVersion = 2;
+        z.ownerOccupiedEnvironmentVersion = version;
       }
       environmentCoherence(z) {
         if (
@@ -4618,7 +5679,7 @@
           this.millhavenOnboardingLayout(z);
           this.greenwoodOnboardingClearance(z);
           this.interiorCoherence(z);
-          this.crownFoundryProduction(z);
+          this.foundryFloor(z);
           this.defenderEncounterLayout(z);
           this.frontierEdgeRedistribution(z);
           this.frontierSceneComposition(z);
@@ -4739,7 +5800,6 @@
                 e.captainMentor = captainProfile.mentor;
                 e.captainVisualIdol = captainProfile.visualIdol || captainProfile.mentor;
                 e.visualScale = captainProfile.visualScale || 1.16;
-                e.specialCd = 1.25;
                 e.roomCaptainVersion = 1;
               }
               this.configureEnemy(e, j);
@@ -4813,22 +5873,22 @@
                     level: Math.max(1, i * 3 + (pack % 2) + 1),
                     hp: 65 + i * 105,
                     damage: 7 + i * 8,
-                    gold: this.regionalEnemyRewards(i).gold,
-                    xp: this.regionalEnemyRewards(i).xp,
                   },
                   p,
                 );
               e.pack = side.id + '-pack-' + pack;
               e.sideDungeon = true;
               this.configureEnemy(e, j);
+              Object.assign(e, this.sideResidentRewards(z.id, e));
               z.enemies.push(e);
             }
+            if (z.id === 'side-crown-foundry') fieldFormations(this, z);
             this.ordinaryMeleePopulation(z);
             this.ordinaryRangedPopulation(z);
           }
           z.sideDungeonVersion = 1;
           this.interiorCoherence(z);
-          this.crownFoundryProduction(z);
+          this.foundryFloor(z);
           this.defenderEncounterLayout(z);
           this.ownerOccupiedEnvironment(z);
           finishWatchhouse(z, this);
@@ -4862,8 +5922,7 @@
               id: 'fountain',
               name: 'Preparation fountain',
               kind: 'fountain',
-              x: 430,
-              y: 370,
+              ...R.dungeonSpace.citadel.fountain,
               icon: '⛲',
             });
         } else {
@@ -4897,7 +5956,7 @@
             { id: 'rest', name: r.town + ' Refuge', kind: 'rest', x, y, icon: '🏠' },
             { id: 'minor', name: r.minor, kind: 'rest', x: minor[0], y: minor[1], icon: '🏡' },
           );
-          const [px, py] = D.ports[i],
+          const [px, py] = generationPorts[i],
             outboundIcon = ['🐎', '⛵', '🐫', '🐉'][i] || '🛣️',
             returnIcon = ['', '🐎', '⛵', '🐫', '🐉'][i] || '🛣️';
           if (i < D.regions.length - 1)
@@ -4952,7 +6011,7 @@
               icon: '📦',
             });
           }
-          const landmarks = [...D.entrances[i], ...D.ports[i]];
+          const landmarks = [...D.entrances[i], ...generationPorts[i]];
           for (let j = 0; j < 3; j++) {
             const p = this.safe(
               j === 0 ? minor[0] + 150 : j === 1 ? fx - 150 : ex - 180,
@@ -5122,7 +6181,7 @@
           };
           move('entrance', D.entrances[i]);
           // Highlands retains its inbound ferry and original distant outbound caravan.
-          if (z.id !== 'march') move('outbound', D.ports[i]);
+          if (z.id !== 'march') move('outbound', z.regionalWorks >= 5 ? D.ports[i] : generationPorts[i]);
           const rearStand = z.id === 'march' ? priorMarchStand : R.travelArrivalStands?.[z.id];
           if (rearStand) move('return', [rearStand.x, rearStand.y]);
           if (z.id === 'crown') {
@@ -6200,15 +7259,11 @@
       // Only visual/doctrine metadata and readable names change: never HP,
       // damage, level, rewards, spawn count, home or saved enemy identity.
       crownMilitaryRoster(z) {
-        if (this.peace) return;
+        if (this.peace || z.exteriorPostsVersion) return;
         // Ironroot's relocation preserves the already assigned soldiery. New
         // distances must not recruit another native Wolf into a mounted slot.
         if (z.id === 'highlands' && z.appalachianVersion) return;
         const lineages = crownLineages;
-        const label = (e) =>
-          'Crown ' +
-          (e.crownAncestry === 'crownguard' ? 'shield' : e.crownAncestry) +
-          (e.ranged ? ' marksman' : ' guard');
         if (z.id === 'citadel') {
           const native = z.enemies
             .filter((e) => e.guard && e.form === 'normal' && !e.reinforcement)
@@ -6217,7 +7272,7 @@
             if (e.species !== 'crownguard') continue;
             e.crownTroop = true;
             e.crownAncestry = lineages[j % lineages.length];
-            e.name = label(e);
+            e.name = militaryLabel(e);
           }
           return;
         }
@@ -6260,7 +7315,7 @@
             e.crownAncestry = 'wolf';
             e.name = j % 2 ? 'Crown direwolf mounted archer' : 'Crown direwolf lance patrol';
             e.forcedRole = j % 2 ? 'ranged' : 'melee';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
             // Military posts use the no-farm contract while retaining the
             // original Wolf HP, damage, level and patrol/quest identity.
             e.gold = 0;
@@ -6286,21 +7341,25 @@
                 : !e.guard &&
                   !e.mini &&
                   !e.strongholdResident &&
-                  ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species)) &&
+                  // A mounted Frontier post still consumes its existing roster slot.
+                  ((z.id === 'frontier' && e.mountedCrownRider) ||
+                    ['crownguard', 'goblin', 'orc', 'archer', 'ogre'].includes(e.species))) &&
               distance(e) < (z.id === 'crown' ? 1550 : 880),
           )
           .sort((a, b) => distance(a) - distance(b) || this.idOrder(a, b))
           .slice(0, quota);
         for (const [j, e] of soldiers.entries()) {
+          // Keep the same distance slots for neighboring posts.
+          if (fieldRanks.has(e.pack)) continue;
           e.crownTroop = true;
           e.crownAncestry = e.species === 'crownguard' ? lineages[j % lineages.length] : e.species;
           if (z.id === 'crown') {
             // Existing open-capital troops had all defaulted to archery;
             // half now screen the rest with shields without stat inflation.
             e.forcedRole = j % 2 === 0 ? 'melee' : 'ranged';
-            reconcileMilitaryRole(this, e, j);
+            reconcileMilitaryRole(this, z, e, j);
           }
-          e.name = label(e);
+          e.name = militaryLabel(e);
         }
       }
       // Sparse state heraldry is decorative and avoids road obstructions.
@@ -6400,6 +7459,7 @@
           return;
         }
         if (this.sideDungeon(z.id)) {
+          if (z.id === 'side-crown-foundry' && !z.sideCleared) fieldFormations(this, z);
           this.combatPopulation(z);
           this.ordinaryMeleePopulation(z);
           this.ordinaryRangedPopulation(z);
@@ -6477,6 +7537,9 @@
         this.creatureStrongholds(z);
         this.frontierOccupationLayout(z);
         this.darkCrownLayout(z);
+        // Determine both distance-selected and authored posts before scaling.
+        this.crownMilitaryRoster(z);
+        fieldFormations(this, z);
         this.ordinaryMeleePopulation(z);
         this.ordinaryRangedPopulation(z);
         this.guardianPopulation(z);
@@ -6488,7 +7551,6 @@
         this.regionalHandoffLife(z);
         this.greenwoodCountryLife(z);
         this.ironrootLivelihood(z);
-        this.crownMilitaryRoster(z);
         this.regimeHeraldry(z);
         this.recoveryAndThermalLife(z);
         this.roadsideLanternLife(z);
@@ -6817,6 +7879,7 @@
         if (z.id === 'crown') this.arrangeRoost(z);
         this.repairRegionalJunctions(z);
         if (z.id === 'frontier') {
+          if(z.regionalWorks>=7)return;
           // The generic 85-unit road buffer can omit the three NW posts.
           // The road at y=725 leaves room for its half-width and the posts.
           const stronghold = 'raider-drill-redoubt';
@@ -6885,7 +7948,7 @@
             const landmark = z.npcs.find((n) => n.id === site.site),
               plan = R.tributePlans.highlands.find((p) => p.id === site.id),
               point = this.safe(site.x, site.y, z.id);
-            if (node.amount < plan.amount || this.s.party.some((u) => u.order?.id === node.id))
+            if (node.amount < (node.legacyCapacity ?? plan.amount) || this.s.party.some((u) => u.order?.id === node.id))
               this.s.discovered['highlands:tribute:' + node.tributeId] = true;
             Object.assign(node, point, {
               site: site.site,
@@ -7410,6 +8473,10 @@
         }
       }
       creatureStrongholdCenter(z, cfg) {
+        if(z.id==='frontier' && z.regionalWorks>=13 && cfg.id==='stalker-cinder-hold'){
+          const site=z.npcs.find(n=>n.id==='overlook');
+          if(site)return {x:site.x,y:site.y};
+        }
         if (z.id === "vale" && z.greenwoodCompoundRevision === 1) {
           if(cfg.id === "goblin-road-fort") return {x:2150,y:1335};
           if(cfg.id === "skeleton-watch") return {x:2715,y:2620};
@@ -7667,7 +8734,11 @@
                   !e.captain &&
                   !e.roomCaptain &&
                   !e.sideDungeon &&
-                  e.species === cfg.species &&
+                  // Rebuilding the Redoubt must keep its infantry slot and
+                  // must not enlist an extra archer from another patrol.
+                  (e.stronghold === 'raider-drill-redoubt'
+                    ? cfg.id === e.stronghold
+                    : e.species === cfg.species) &&
                   !occupied.has(e.id),
               )
               .sort(
@@ -7691,7 +8762,7 @@
               if (e.hp > 0 && !e.aggro) Object.assign(e, p);
               e.stronghold = cfg.id;
               e.strongholdResident = true;
-              e.pack = 'stronghold-' + cfg.id + '-' + Math.floor(j / 3);
+              e.pack = 'stronghold-' + cfg.id + '-0';
               if (cfg.site) e.site = cfg.site;
               occupied.add(e.id);
             }
@@ -7737,7 +8808,7 @@
                 family: cfg.id,
                 sideDungeon: true,
                 ...p,
-                icon: '🏚️',
+                icon: cfg.site==='foundry'?'⚒️':'🏚️',
               };
             if (n) Object.assign(n, data);
             else {
@@ -8004,7 +9075,7 @@
         // saves keep IDs, depletion, discovery, orders and cargo unchanged.
         if (
           z.id !== 'vale' ||
-          z.tributeFortPlacementVersion === 1 ||
+          z.tributeFortPlacementVersion === 2 ||
           R.greenwoodLayout?.version !== 2 ||
           z.greenwoodRedesignScene !== R.greenwoodLayout.sceneVersion
         )
@@ -8014,6 +9085,10 @@
           const marker = z.npcs.find((n) => n.id === source.site),
             node = z.nodes.find((n) => n.id === 'tribute-vale-' + source.id);
           if (!marker || !node) return; // No partial migration marker.
+          if (source.hidden) node.concealedTribute = true;
+          // Existing camps and mill platforms have already been placed.
+          if (z.tributeFortPlacementVersion === 1 &&
+              source.id !== 'orchard-stores' && source.id !== 'bridge-toll') continue;
           const [dx, dy] = source.offset,
             target = z.greenwoodCompoundRevision === 1 && source.id==='woodland-cache' ? {x:2110,y:1455} : this.safe(marker.x + dx, marker.y + dy, z.id);
           if (Math.hypot(target.x - node.x, target.y - node.y) > 1) moved.add(node.id);
@@ -8028,7 +9103,7 @@
             delete u.order.journey;
             this.clearGatheringIntent(u);
           }
-        z.tributeFortPlacementVersion = 1;
+        z.tributeFortPlacementVersion = 2;
       }
       resourceDeposits(z) {
         if (
@@ -8039,7 +9114,7 @@
         )
           return;
         const plan = R.tributePlans?.[z.id] || [],
-          total = R.tributeTotal || 640,
+          total = D.regions[this.regionIndex(z.id)].resource,
           legacyNodes = (z.nodes || []).filter((n) => !n.tribute),
           legacyRemaining = legacyNodes.reduce((sum, n) => sum + (Number(n.amount) || 0), 0),
           legacyCap = R.legacyResourceTotals?.[z.id] || 0,

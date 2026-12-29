@@ -49,7 +49,7 @@ function fixture() {
     'obsolete ranged 10% bonus is removed');
   assert.equal(C.rules.balance.fortifications.rangeMultiplier, 1.3);
   for (const [species, legacyShotRange] of profiles) {
-    Object.assign(e, { species, ranged: true, x: 3400 });
+    Object.assign(e, { species, ranged: true, x: 1200 });
     if (legacyShotRange === null) delete e.shotRange;
     else e.shotRange = legacyShotRange;
     assert.equal(g.enemyFort(e), null, species + ': outside native fort');
@@ -60,7 +60,7 @@ function fixture() {
     assert.equal(g.enemyRangedRange(e), 416, species + ': garrison basic');
     assert.equal(g.enemyAcquisitionRange(e), 416, species + ': garrison detection');
   }
-  Object.assign(e, { species: 'goblin', ranged: true, hybrid: true, shotRange: 750, x: 3400 });
+  Object.assign(e, { species: 'goblin', ranged: true, hybrid: true, shotRange: 750, x: 1200 });
   assert.equal(g.enemyRangedRange(e), 320, 'hybrid old shotRange cannot alter basics');
   assert.equal(g.enemyAcquisitionRange(e), 320, 'hybrid actual detection equals basic');
   Object.assign(e, { ranged: false, shotRange: 900, species: 'skeleton' });
@@ -79,7 +79,7 @@ function fixture() {
     balance.enemyRangedBasicRange = 340;
     assert.equal(g.enemyRangedRange(e), 442, 'fortified basic follows configured distance');
     assert.equal(g.enemyAcquisitionRange(e), 442, 'fortified detection follows basic distance');
-    e.x = 3400;
+    e.x = 1200;
     assert.equal(g.enemyRangedRange(e), 340);
     assert.equal(g.enemyAcquisitionRange(e), 340);
     balance.enemyRangedBasicRange = 280;
@@ -129,7 +129,9 @@ function fixture() {
   const regions = [...new Set(C.rules.creatureStrongholds.map((p) => p.region))];
   assert.deepEqual(regions, ['vale', 'march', 'highlands', 'frontier', 'crown']);
   function checkPerimeter(area) {
-    assert(area.props.size, area.id + ' has physical walls');
+    if (area.zone === 'crown' && ['ashbeast-roost-hold', 'fortress-approach'].includes(area.id))
+      assert.equal(area.props.size, 0, area.id + ' retains area bonuses without wall cover');
+    else assert(area.props.size, area.id + ' has physical walls');
     const xs = area.wallBoundary.map(p => p[0]), ys = area.wallBoundary.map(p => p[1]);
     assert.deepEqual(area.points[0], [Math.min(...xs)-apron, Math.min(...ys)-apron]);
     assert.deepEqual(area.points[2], [Math.max(...xs)+apron, Math.max(...ys)+apron]);
@@ -138,6 +140,12 @@ function fixture() {
   for (const region of regions) {
     const g = world(region), zone = g.zone(), areas = g.fortAreas();
     for (const plan of C.rules.creatureStrongholds.filter((p) => p.region === region)) {
+      if(region==='frontier'){
+        assert.deepEqual(areas.map(a=>a.id),['field-warlord']);
+        assert(!zone.props.some(p=>p.stronghold===plan.id && p.r));
+        holds++;
+        continue;
+      }
       const area = areas.find((p) => p.id === plan.id);
       assert(area, plan.id + ': native defended footprint is registered');
       if (area.wallBoundary && area.points.length === 4) {
@@ -324,7 +332,7 @@ for (const id of [
   assert(areas.length > 0, id);
   for (const plan of C.rules.creatureStrongholds.filter((p) => p.region === id))
     assert(
-      areas.some((f) => f.id === plan.id),
+      areas.some((f) => f.id === (id==='frontier'?'field-warlord':plan.id)),
       plan.id,
     );
   // Layouts need not invent a field- prefixed fort. Register every real
@@ -343,9 +351,9 @@ for (const id of [
 }
 {
   const { g, e } = fixture();
-  assert.equal(g.enemyFort(e).id, 'raider-drill-redoubt');
+  assert.equal(g.enemyFort(e).id, 'field-warlord');
   assert(Math.abs(g.enemyRangedRange(e) - 416) < 1e-8);
-  assert(!g.line(e, g.hero), 'ordinary sight blocked by stockade');
+  assert(!g.line(e, g.hero), 'ordinary sight blocked by the east curtain');
   assert(g.enemyRangedLine(e, g.hero));
   assert(!g.clearSegment(e, g.hero), 'movement still blocked');
   g.updateEnemies(0.01);
@@ -355,10 +363,10 @@ for (const id of [
   assert(g.fortProjectileLift(p) > 0);
   const start = g.targetHp(g.hero);
   for (let i = 0; i < 100 && g.s.projectiles.length; i++) g.updateProjectiles(0.02);
-  assert(g.targetHp(g.hero) < start, 'shot crosses stockade and damages hero');
+  assert(g.targetHp(g.hero) < start, 'shot crosses the east curtain and damages hero');
   assert(!g.s.projectiles.length);
   // Position derived fresh on every use: no stale fort bonus when walking out.
-  e.x = 3400;
+  e.x = 1200;
   assert.equal(g.enemyFort(e), null);
   assert(Math.abs(g.enemyRangedRange(e) - 320) < 1e-8);
 }
@@ -398,10 +406,10 @@ for (const type of ['mob', 'boss']) {
   if (type === 'boss') Object.assign(e, { type: 'boss', family: 'thorn' });
   const hp = g.targetHp(e);
   assert(g.damage(e, 100));
-  e.x = 3400;
+  e.x = 1200;
   e.y = 950;
   e.home = { x: e.x, y: e.y };
-  g.hero.x = 3420;
+  g.hero.x = 1220;
   g.hero.y = 950;
   const outside = g.targetHp(e);
   assert(g.damage(e, 100));
@@ -425,7 +433,7 @@ for (const type of ['mob', 'boss']) {
 }
 {
   const { g, e } = fixture();
-  e.x = 3400;
+  e.x = 1200;
   const p = { source: 'enemy', sourceId: e.id, x: e.x, y: e.y, speed: 300, life: 2 };
   g.prepareFortProjectile(p, e);
   assert(!p.fortId, 'outside launches never gain wall permissions');
@@ -443,8 +451,16 @@ for (const type of ['mob', 'boss']) {
 for (const id of ['abyss', 'citadel']) {
   const g = world(id);
   const a = C.rules.dungeonArchitecture[id];
-  const w = a.partitions[0];
   const area = g.fortAreas()[0];
+  if (id === 'abyss') {
+    // R2 has a natural drop and solid rock instead of low interior baffles.
+    assert(g.fortShotBlocked(a.world(0, 1650), area), 'no shooting across the basin');
+    assert(g.fortShotBlocked(a.world(530, 2540), area), 'royal cave wall');
+    assert(!g.fortShotBlocked(a.world(0, 2150), area), 'bridge deck is open');
+    assert(g.fortShotBlocked({ x: 20, y: 20 }, area), 'boundary remains solid');
+    continue;
+  }
+  const w = a.partitions[0];
   let found = false;
   for (let x = w.x1 + 1; x < w.x2; x += 8)
     for (let y = w.y1 + 1; y < w.y2; y += 8) {
@@ -612,7 +628,7 @@ console.log(
   const ordinary = { ...special, speed: 280, life: 2.8 };
   delete ordinary.fortBaseSpeed;
   delete ordinary.fortBaseLife;
-  e.x = 3400;
+  e.x = 1200;
   g.prepareFortProjectile(ordinary, e);
   assert.equal(ordinary.speed, 280, 'outside-fort speed unchanged');
 }

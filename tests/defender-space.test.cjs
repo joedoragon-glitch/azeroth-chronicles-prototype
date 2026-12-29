@@ -35,7 +35,8 @@ for (const id of C.dungeonIds) {
       'forts remain',
     );
     const watch = z.enemies.filter((e) => /entry-watch|intake-watch/.test(e.pack));
-    const approach = id === 'abyss' ? { x: 330, y: 360 } : { x: 330, y: 340 };
+    const approach = id === 'abyss' ? { x: 340, y: 470 } : { x: 450, y: 360 };
+    assert(watch.length > 0 && !g.blocked(approach.x, approach.y, id, 16));
     assert(
       watch.every(
         (e) => dist(e, approach) < g.enemyAcquisitionRange(e) && g.enemyRangedLine(e, approach),

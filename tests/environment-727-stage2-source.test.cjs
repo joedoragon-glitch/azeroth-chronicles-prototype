@@ -15,7 +15,7 @@ assert.equal(book.studies.length, 2, 'Only two daytime field comparisons are aut
 assert.equal(original.cues.length, 14, 'All 14 physical original beds remain present');
 assert.equal(
   Object.values(manifest.assets).filter((item) => item.kind === 'ambience').length,
-  34,
+  35,
   "16 Stage2–5 new masters must be registered in the game's environment catalog",
 );
 assert.equal(manifest.director.environment.rules.length, 22);
@@ -55,7 +55,7 @@ for (const cue of book.studies) {
   assert(manifest.assets[cue.referenceBed]?.managedBy === 'environment-book');
   assert.equal(manifest.director.environment.rules.find((r) => r.id === cue.region)?.asset, cue.id);
   assert.equal(manifest.assets[cue.id]?.kind, 'ambience');
-  assert.equal(manifest.assets[cue.id].sha256,book.encodedPreviews.outputs.find(x=>x.id===cue.id).sha256);
+  assert.equal(manifest.assets[cue.id].sha256,require('../tools/audio/regional-revisions.cjs').environment[cue.id]?.sha256 ?? book.encodedPreviews.outputs.find(x=>x.id===cue.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',cue.id+'.mp3')));
   assert(Array.isArray(cue.events) && cue.events.length === 0, 'No surprise permanent fauna/oneshots');
 }

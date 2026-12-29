@@ -69,6 +69,7 @@ for (const mode of [
   if (mode === 'death') {
     g.hero.hp = 5;
     g.hitParty(g.hero, 999999, 0, null, true);
+    g.rollHp(g.hero, 5); // Complete the lethal roll before asserting defeat.
   }
   if (mode === 'zone') assert(g.enter('march'));
   if (mode === 'rest') ranger.active = false;
@@ -94,7 +95,7 @@ console.log(
   ranger.healCd = 0;
   assert(g.resolveQueuedRangerHeal());
   assert.equal(heals(g).length, 1);
-  assert.equal(ranger.healCd, 10);
+  assert.equal(ranger.healCd, 7);
 }
 for (const covered of [false, true]) {
   const { g, ranger } = scene();
@@ -130,7 +131,7 @@ for (const covered of [false, true]) {
   other.healCd = 0;
   assert(g.resolveQueuedRangerHeal());
   assert.equal(ranger.healCd, 0.2);
-  assert.equal(other.healCd, 10);
+  assert.equal(other.healCd, 7);
   assert.equal(heals(g).length, 1);
 }
 {

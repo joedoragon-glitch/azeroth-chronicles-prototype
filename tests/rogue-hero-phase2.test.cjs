@@ -71,15 +71,15 @@ try {
   assert.equal(g.s.projectiles.length, 0, 'no projectile actor');
   const realHit = g.effects.find(e => e.type === 'hit');
   // Engagement legitimately scales the opponent to its fighting max HP.
-  // A real hit must reduce that MAX; pre-engagement HP is not comparable.
-  assert(enemies[0].hp < enemies[0].maxHp, JSON.stringify({
+  // The HP target changes immediately. The visible bar drains over time.
+  assert(g.targetHp(enemies[0]) < enemies[0].maxHp, JSON.stringify({
     reason: 'primary took real damage', before: originalHP[0], after: enemies[0].hp,
     landed: g.effects.find(e => e.type === 'rogueBellBasic')?.landed,
     hit: realHit, hero: { x: g.hero.x, y: g.hero.y, hp: g.hero.hp },
     enemy: { id: enemies[0].id, x: enemies[0].x, y: enemies[0].y,
       home: enemies[0].home, aggro: enemies[0].aggro, returning: enemies[0].returning },
   }));
-  assert.equal(enemies.slice(1).filter((e) => e.hp < e.maxHp).length, 2,
+  assert.equal(enemies.slice(1).filter((e) => g.targetHp(e) < e.maxHp).length, 2,
     'normal release contacts exactly two legal secondaries');
   const firstCue = g.effects.find(e => e.type === 'rogueBellBasic');
   assert.equal(firstCue.instrument, 'suspended-jingle-bell');
@@ -123,7 +123,7 @@ try {
   assert(m.companionBasicAttackDamage(ally) > baseline, 'friendly mirror actually changes basics');
   assert.equal(m.companionAttackDamage(ally), originalSpecial, 'special attacks not buffed');
   assert.equal(m.cast(1, foes[0].id), false, 'tap respects cooldown');
-  m.hero.cd[0] = 0;
+  assert(m.skillReady(1, true));
   assert(m.cast(1, foes[0].id, true), 'charged Skill 1 available at level one');
   assert(m.hero.chargedCd[0] > m.hero.cd[0], 'charged recovery distinct');
   assert.equal(m.cast(1, foes[0].id, true), false, 'charge respects longer cooldown');
@@ -153,6 +153,7 @@ try {
   const survival = fresh().g;
   survival.hero.hp = 8;
   assert(survival.hitParty(survival.hero, 1000), 'first lethal hit lands');
+  survival.rollHp(survival.hero, 5);
   assert.equal(survival.hero.hp, 1, 'Endure at 1 HP');
   assert.equal(survival.hero.rogueEndureUsed, true);
   assert.equal(survival.hero.rogueEndureUntil, survival.s.time + 2);
@@ -169,6 +170,7 @@ try {
   survival.s.time += 2.1;
   const deathsBefore = survival.s.statistics.deaths;
   assert(survival.hitParty(survival.hero, 1000));
+  survival.rollHp(survival.hero, 5);
   assert.equal(survival.s.statistics.deaths, deathsBefore + 1, 'no endless retrigger');
   assert.equal(survival.hero.rogueEndureUsed, false, 'standard recovery starts a new life');
   assert.equal(survival.hero.rogueEndureUntil, undefined);
@@ -293,6 +295,7 @@ try {
   const unluckyCharmKills = unluckyCharm.s.statistics.kills;
   assert(unluckyCharm.cast(1, unluckyCharmFoe.id, false, null, true));
   assert.equal(unluckyCharm.s.party.length, 0);
+  unluckyCharm.rollHp(unluckyCharmFoe, 5, true);
   assert.equal(unluckyCharmFoe.hp, 0);
   assert.equal(unluckyCharm.s.statistics.kills, unluckyCharmKills + 1);
   assert.equal(unluckyCharm.s.rogueCharmRng, 1013904223);
@@ -306,61 +309,21 @@ try {
   assert.equal(charmAshMissFoe.hp, 1);
   assert.equal(charmAshMiss.s.party.length, 0);
   assert.equal(charmAshMiss.s.rogueCharmRng, 12345);
-  assert.equal(charmAshMiss.s.rogueCharmFailures, 0);
-
-  // Seed zero naturally produces eight consecutive samples above 12%.
-  // Run the actual basic/damage path, changing targets and retaining pity.
-  const pity = fresh(2), pityGame = pity.g;
-  pityGame.s.rogueCharmRng = 0;
+  // Seed zero misses through hit fourteen. Splash must never draw again.
+  const {g: solo, enemies: targets} = fresh(2);
+  solo.s.rogueCharmRng = 0;
   let expectedRng = 0;
-  for (let i = 1; i <= 7; i++) {
-    const target = pity.enemies[i % 2];
-    pityGame.hero.basicCd = 0;
-    assert(pityGame.cast(1, target.id, false, null, true));
+  for (let i = 1; i <= 8; i++) {
+    solo.hero.basicCd = 0;
+    assert(solo.cast(1, targets[i % 2].id, false, null, true));
     expectedRng = (Math.imul(expectedRng, 1664525) + 1013904223) >>> 0;
-    assert.equal(pityGame.s.rogueCharmRng, expectedRng);
-    assert.equal(pityGame.s.rogueCharmFailures, i);
-    assert.equal(pityGame.s.party.length, 0);
+    assert.equal(solo.s.rogueCharmRng, expectedRng);
+    assert.equal(solo.s.party.length, 0);
   }
-  const pitySave = pityGame.snapshot();
-  const pityReload = Campaign.restore(pitySave, () => 0.9);
-  assert.equal(pityReload.s.rogueCharmFailures, 7);
-  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
-  // Use a fresh lawful enemy after restoring, even if the normal restore
-  // resets encounter positioning. A protected target cannot consume pity.
-  const guaranteed = pityReload.makeEnemy(
-    { species: 'goblin', name: 'Pity witness', level: 1, hp: 10000,
-      damage: 0, gold: 0, xp: 0 },
-    { x: pityReload.hero.x + 85, y: pityReload.hero.y },
-  );
-  guaranteed.aggro = true;
-  guaranteed.returning = false;
-  guaranteed.hp = 1;
-  pityReload.zone().enemies = [guaranteed];
-  guaranteed.captain = true;
-  assert.equal(pityReload.rogueCharmAttempt(guaranteed, 1, pityReload.zoneId), false);
-  assert.equal(pityReload.s.rogueCharmFailures, 7);
-  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
-  guaranteed.captain = false;
-  pityReload.hero.basicCd = 0;
-  assert(pityReload.cast(1, guaranteed.id, false, null, true));
-  assert.equal(pityReload.s.party.length, 1, 'eighth otherwise failed roll converts');
-  assert.equal(guaranteed.hp, 1, 'pity precedes lethal damage');
-  assert.equal(pityReload.s.rogueCharmFailures, 0);
-  assert.equal(pityReload.s.rogueCharmRng, 2748932008);
-  assert.doesNotThrow(() => Campaign.validate(pityReload.snapshot()));
-  const legacyPity = structuredClone(pitySave);
-  delete legacyPity.rogueCharmFailures;
-  assert.equal(Campaign.validate(legacyPity).rogueCharmFailures, 0);
+  const legacy = solo.snapshot();
   for (const invalid of [-1, 8, 1.5, '7', null]) {
-    const invalidPity = structuredClone(pitySave);
-    invalidPity.rogueCharmFailures = invalid;
-    assert.throws(() => Campaign.validate(invalidPity), /Invalid Charm failure counter/);
+    assert.throws(() => Campaign.validate({...legacy, rogueCharmFailures: invalid}), /Invalid Charm failure counter/);
   }
-  const luckyPity = fresh().g;
-  luckyPity.s.rogueCharmFailures = 4;
-  capture(luckyPity);
-  assert.equal(luckyPity.s.rogueCharmFailures, 0, 'ordinary success resets pity');
 
   for (const [rankIndex, cap] of [3, 4, 4, 5, 6, 7].entries()) {
     const g = fresh(1).g;
@@ -500,7 +463,7 @@ try {
   assert(splash.cast(1, splashFoes[0].id, false, null, true));
   assert.equal(splash.s.party.length, 1, 'one primary admits at most one ally');
   assert.equal(splash.effects.filter((e) => e.type === 'rogueCharm').length, 1);
-  assert.equal(splashFoes.slice(1).filter((e) => e.hp < e.maxHp).length, 2,
+  assert.equal(splashFoes.slice(1).filter((e) => splash.targetHp(e) < e.maxHp).length, 2,
     'real splash damages other targets but never charms them');
   assert(splash.zone().enemies.includes(splashFoes[1]));
   assert(splash.zone().enemies.includes(splashFoes[2]));

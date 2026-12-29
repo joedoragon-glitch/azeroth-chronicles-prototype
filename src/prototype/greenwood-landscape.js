@@ -398,8 +398,27 @@
     return cfg;
   }
   function install(C, { D, R }) {
+    // Reconcile once per materialized zone, after the four camp defenders
+    // have been assigned. Historical kills and queued elites keep their identity.
+    const wagonRosters = new WeakSet();
     class Landscape {
-      greenwoodCompoundFinish(z) { return relocateGardenerHamlet(this, relocateCompounds(this,z)); }
+      greenwoodCompoundFinish(z) {
+        z = relocateGardenerHamlet(this, relocateCompounds(this, z));
+        if (z.id !== 'vale' || wagonRosters.has(z)) return z;
+        const [species, name, icon] = D.species[0].find(([id]) => id === 'skeleton');
+        for (const e of z.enemies) {
+          if (e.pack !== 'vale-pack-6' && e.pack !== 'vale-pack-10') continue;
+          if (e.type !== 'mob' || e.form !== 'normal' || e.species !== 'goblin' ||
+              e.summon || e.guard || e.captain || e.neutral) continue;
+          Object.assign(e, { species, name, icon });
+          if (e.ranged) {
+            Object.assign(e, R.rangedProfiles.skeleton);
+            e.name += ' ' + e.variant;
+          }
+        }
+        wagonRosters.add(z);
+        return z;
+      }
       // A one-time exterior-only correction for fresh Vale and saved scene-5
       // campaigns. Repositions the existing dungeon entrance and construction
       // props without regenerating terrain, bosses, player camps or paid state.
@@ -3804,8 +3823,8 @@ const pos={
 for(const [id,[x,y]] of Object.entries(pos))move(z.props,id,x,y);
 move(z.npcs,'supply-entrance',205,2840);
 move(z.npcs,'goblin-camp',2260,1480);
-station('stronghold-goblin-road-fort-1', [[2160,1480]]);
-station('stronghold-goblin-road-fort-0', [[2010,1340],[2180,1220],[2220,1370]]);
+// The former solo sentry is first in native ID order.
+station('stronghold-goblin-road-fort-0', [[2160,1480],[2010,1340],[2180,1220],[2220,1370]]);
 // Gate and outside camping gear stay as part of the existing site, along with unrelated field encounter.
 move(z.nodes,"tribute-vale-woodland-cache",2110,1455);
 // Expand old treasury yard south/east: keep west gate and north alignment.

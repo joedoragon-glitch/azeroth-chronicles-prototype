@@ -50,7 +50,7 @@ for (const mode of ['normal', 'nightmare'])
     }
     const finisher = c.buildBossAttack(lord, 4, c.hero).first;
     assert(finisher.anonymousCast);
-    assert.equal(finisher.timer, 1.5);
+    assert.equal(finisher.timer, 1.25);
     assert(renderCast(finisher).some((x) =>
       x.key === 'fillText' && x.args[0] === 'Preparing…'));
     const visible = c.buildBossAttack(lord, 1, c.hero).first;

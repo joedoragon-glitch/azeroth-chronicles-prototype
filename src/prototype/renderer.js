@@ -252,7 +252,7 @@
     const lanterns = /(?:^|[-_])(?:lantern|grave-lamp)(?:$|[-_])/i;
     const thermal =
       /^(?:geothermal-heat-intake|crown-glass-kiln|crown-ceramic-kiln|heat-distribution-post|heated-drying-shed|heated-washhouse|thermal-flue)$/;
-    // Domestic glass is intentionally dark at night; actual facade lamps
+    // Domestic panes use homeWindow instead of a generic roof glow. Lamps
     // are enumerated from the canonical drawings by lightingFixtures().
     return domestic.test(structure)
       ? null
@@ -521,6 +521,733 @@
     };
   }
 
+  // Abyss Bastion, Lookout Mountain study. Coordinates in this painter use
+  // unzoomed projected pixels. The engine's floor and gaps own traversal.
+  const hatcheryCenter = 1812, aerieCenter = 865;
+  function drawLookout(c, plan, visuals) {
+    let seed = 1060;
+    const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+    const pick = colors => colors[Math.floor(rand()*colors.length)];
+    const ink = '#392e30';
+    function path(points) {
+      c.beginPath();
+      for (const [i,[x,y]] of points.entries()) i ? c.lineTo(x,y) : c.moveTo(x,y);
+    }
+    function stroke(points,color,width=1) {
+      path(points); c.strokeStyle=color; c.lineWidth=width; c.stroke();
+    }
+    function poly(points,color,edge) {
+      path(points); c.closePath(); c.fillStyle=color; c.fill();
+      if(edge){ c.lineWidth=1; c.strokeStyle=edge; c.stroke(); }
+    }
+    function dot(x,y,w,h,color) {
+      c.fillStyle=color; c.beginPath(); c.ellipse(x,y,w,h,0,0,Math.PI*2); c.fill();
+    }
+    function wash(a,b,colors) {
+      const g=c.createLinearGradient(0,a,0,b);
+      colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
+      return g;
+    }
+    function timber(a,b,w=6) {
+      stroke([a,b],ink,w+2);
+      stroke([a,b],'#926044',w);
+      stroke([a,b],'#dda66b',1);
+    }
+    function grove(x,y,r) {
+      const colors=pick([['#233f39','#406049','#64804b','#9ca857'],
+        ['#293f37','#586840','#879446','#b0b859'],
+        ['#333e32','#61693b','#87873f','#bea355']]);
+      stroke([[x,y],[x-1,y-r*1.45]],'#46332b',Math.max(2,r*.24));
+      for(let i=0;i<9;i++){
+        const a=x+Math.sin(i*5)*r*.68,b=y-r*(.8+i/8)+rand()*5;
+        stroke([[x,y-r*.55],[a,b]],'#392e28',2);
+        dot(a,b,r*.62,r*.54,colors[0]);
+        for(let j=0;j<4;j++){
+          const u=a+(rand()-.5)*r*.88,v=b-rand()*r*.55;
+          dot(u,v,r*.29,r*.25,colors[1]);
+          dot(u,v-r*.13,r*.23,r*.16,colors[2]);
+          if(j%2)dot(u-2,v-r*.23,r*.11,r*.08,colors[3]);
+        }
+      }
+    }
+    // Small shelves of broken stone, with a shadow where the rock meets turf.
+    function outcrop(x,y,r){
+      dot(x+2,y+1,r*1.34,r*.36,'#30292261');
+      const left=[x-r,y-r*.27],top=[x-r*.49,y-r*.84],tip=[x+r*.56,y-r*.66];
+      const edge=[x+r,y-r*.28],lip=[x+r*.18,y-r*.38];
+      poly([left,top,tip,edge,[x+r*.68,y],[x-r*.42,y+r*.07]],'#584739');
+      poly([left,top,tip,lip],'#a78560');
+      poly([left,lip,[x+r*.12,y],[x-r*.42,y+r*.07]],'#836449');
+      stroke([left,top,tip],'#d5b17599',1.8);
+    }
+    function scree(x,y,size){
+      for(let j=0;j<13;j++){
+        const a=x+(rand()-.5)*size*2.5,b=y+(rand()-.5)*size*.57;
+        const r=size*(.09+rand()*.22);
+        if(j%3===0)outcrop(a,b,r);
+        else {
+          dot(a,b,r,r*.54,pick(['#606137','#727544','#4b5b36']));
+          dot(a-1,b-r*.33,r*.73,r*.32,'#cfba667a');
+        }
+      }
+    }
+    function falls(x,y,h,w) {
+      dot(x,y,w*1.7,13,'#456e68');
+      for(let j=0;j<24;j++){
+        const u=x+(rand()-.5)*w;
+        stroke([[u,y-h],[u-2,y-h*.78],[u+3,y-h*.47],[u+rand()*9,y]],pick(['#88bdba','#b5dcd6','#689898','#d9eee0']),w/14);
+        dot(u+rand()*w-w/2,y-rand()*9,4+rand()*8,2+rand()*5,'#dcf5e9aa');
+      }
+    }
+    const xy=([u,v])=>[u*1.52,v*.54];
+    const rim=plan.crag.map(xy), [floor,basin]=plan.contours.map(loop=>loop.map(xy));
+    // Painting a local change must not re-seed the rest of the mountain.
+    function detail(draw){
+      const saved=seed;
+      draw();
+      seed=saved;
+    }
+    const move=(points,dx,dy)=>points.map(([x,y])=>[x+dx,y+dy]);
+    const route=(points,color,w)=>stroke(points.map(xy),color,w);
+    c.lineJoin='round';
+    c.lineCap='round';
+    // Long wooded ridges continue behind the playable rim.
+    c.fillStyle=wash(-280,1910,['#bcd5ce','#f4dfb1','#789696','#567979','#324e50']);
+    c.fillRect(-2800,-600,5600,3200);
+    for(let j=0;j<6;j++){
+      const layer=[];
+      for(let x=-2800;x<=2800;x+=10){
+        const y=-124+j*124+50*Math.cos(x/167+j*2)+28*Math.sin(x/63)+rand()*9;
+        layer.push([x,y]);
+      }
+      poly([...layer,[2800,2600],[-2800,2600]],wash(j*124-159,j*124+115,
+        [['#9eb8b2','#809c9e','#67878a','#56767a','#466865','#284d48'][j],'#a3b5a0']));
+    }
+    // Vary the bedding planes across each face rather than stacking blocks.
+    function face(edge,height,shade=0,sideWalls){
+      const bands=Math.ceil(height/30);
+      let prev=edge;
+      for(let i=1;i<=bands;i++){
+        const next=edge.map(([x,y],k)=>[x+Math.sin(i*.8+k)*9,y+height*i/bands+rand()*8]);
+        bed(prev,next);
+        if(sideWalls)detail(()=>{
+          // Each stratum turns out from the jamb and dies into the shelf.
+          for(const [side,wing] of sideWalls.entries()){
+            if(!wing.length)continue;
+            const layer=(step,row)=>{
+              // Stop each bed at the foot of the slope. Compressing every
+              // layer into the narrow end made the rock look pleated.
+              const points=wing.map(([x,y,depth],k)=>{
+                const drop=Math.min(depth,step*height/bands);
+                return [x+5*Math.sin(k+step)*Math.sin(Math.PI*drop/depth),y+drop];
+              });
+              return side?[row[row.length-1],...points]:[...points,row[0]];
+            };
+            const top=layer(i-1,prev),base=layer(i,next);
+            // Omit any fully buried segments, including their ink outlines.
+            const buried=k=>top[k][1]===base[k][1];
+            if(side){
+              while(top.length>2 && buried(top.length-2)){top.pop();base.pop();}
+            }else{
+              while(top.length>2 && buried(1)){top.shift();base.shift();}
+            }
+            bed(top,base);
+          }
+        });
+        prev=next;
+      }
+      const outline=sideWalls?[
+        ...sideWalls[0],...edge,...sideWalls[1],
+        ...sideWalls[1].slice().reverse().map(([x,y,d])=>[x,y+d]),
+        ...prev.reverse(),...sideWalls[0].slice().reverse().map(([x,y,d])=>[x,y+d])
+      ]:[...edge,...prev.reverse()];
+      poly(outline,wash(edge[0][1],edge[0][1]+height,
+        [shade?'#362c3866':'#41323a14','#2c242e50','#152f36cd']));
+      if(sideWalls)detail(()=>{
+        for(const wing of sideWalls){
+          if(!wing.length)continue;
+          stroke(wing.map(([x,y,d])=>[x,y+d]),'#3f342a45',13);
+          for(const [x,y,d] of wing)scree(x,y+d,28+rand()*18);
+        }
+      });
+      function bed(prev,next){
+        poly([...prev,...next.slice().reverse()],pick(['#9a7559','#ba8963','#856049','#926e59','#ad805d']));
+        for(let j=1;j<prev.length;j++){
+          const [a,b]=prev[j-1],[d,e]=prev[j],n=Math.ceil(Math.abs(a-d)/65);
+          for(let k=0;k<n;k++){
+            const t=(k+rand()*.6)/n,x=a+(d-a)*t,y=b+(e-b)*t;
+            stroke([[x,y+2],[x-5,y+12],[x+1,y+27]],'#37263061',2);
+            if(rand()<.6)stroke([[x+3,y+7],[x+31,y+7+(e-b)*28/((Math.abs(d-a)<28)?1000:d-a)]],'#f9cf9670',1.6);
+          }
+        }
+        stroke(prev,'#4d3930',3);
+        stroke(move(prev,0,3),'#e5b57a',2);
+      }
+    }
+    function forest(x,y,w,h,n,scale){
+      for(let i=0;i<n;i++){
+        const u=x+rand()*w,v=y+h*i/n;
+        const r=(14+rand()*24)*scale;
+        const tone=pick(['#47613d','#526c41','#385948','#77733b','#3d5d40','#8a7338']);
+        dot(u,v,r*1.12,r,'#203f37');
+        for(let j=0;j<9;j++){
+          const a=u+(rand()-.5)*r*1.67,b=v-rand()*r;
+          dot(a,b,r*.43,r*.45,tone);
+          dot(a-3,b-r*.23,r*.29,r*.18,'#dfcf625e');
+        }
+      }
+    }
+    // Downstream walls frame the water instead of ending at a floating edge.
+    for(const s of [-1,1]){
+      for(let i=0;i<3;i++){
+        const x=s*(2450-i*420), y=520+i*320;
+        face([[x-590,y+95],[x-271,y+45],[x-158,y+51],[x+70,y-18],[x+360,y+57],[x+615,y+139]],560,true);
+        forest(x-630,y-165,1270,246,430,1.35);
+      }
+    }
+    c.fillStyle=wash(260,1440,['#334a4300','#34534ec9','#304e43']);
+    c.fillRect(-2800,260,5600,2300);
+    forest(-2670,830,5340,1500,4000,1.2);
+    // The far rim, including the escarpment above the two branches.
+    for(let i=0;i<rim.length;i++){
+      const [x,y]=rim[i],[X,Y]=rim[(i+1)%rim.length];
+      if(X<x || i>23)continue;
+      const n=Math.ceil(Math.hypot(X-x,Y-y)/50);
+      for(let j=0;j<=n;j++){
+        const a=x+(X-x)*j/n,b=y+(Y-y)*j/n;
+        const h=90+rand()*85+48*Math.sin(a/105);
+        face([[a-65,b-h],[a-24,b-h-9],[a+56,b-h+5]],h+38,true);
+        forest(a-54,b-h-45,96,52,12,.93);
+      }
+    }
+    // Exposed foreground and hanging sides of the gorge.
+    function escarpment(edge,h){
+      for(let j=1;j<edge.length;j++){
+        const a=edge[j-1],b=edge[j];
+        const dx=b[0]-a[0],dy=b[1]-a[1];
+        const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/68));
+        const points=Array.from({length:n+1},(_,i)=>[a[0]+dx*i/n,a[1]+dy*i/n+(i&&i<n?rand()*9:0)]);
+        face(points,h,j%3===0);
+        for(let i=0;i<n;i++){
+          const [x,y]=points[i];
+          if(rand()<.64){
+            const ledge=y+h*.65+rand()*72;
+            c.save();
+            c.beginPath();c.rect(Math.min(a[0],b[0])-5, y, Math.abs(dx)+10,h);c.clip();
+            forest(x-22,ledge,63,43,5,.76);
+            c.restore();
+            if(i>0 && Math.abs(dx)>90)detail(()=>{
+              const base=ledge+37;
+              stroke([[x-18,base],[x+34,base-4]],'#65523e',7);
+              grove(x+6,base,15);
+              for(let j=0;j<5;j++){
+                const u=x+j*8-9;
+                stroke([[u,base],[u-3,base+18],[u-4,base+22+rand()*35]],'#485632',3);
+              }
+            });
+          }
+        }
+      }
+    }
+    // The bridge itself is excluded from every vertical rock face.
+    const left=rim.slice(46).concat([rim[0]]);
+    // Recessed valley-side strata under the two spurs.
+    face([[-1960,1000],[-1600,1020],[-1350,1200],[-1150,1290],[-900,1280]],655,true);
+    face([[-110,1580],[270,1470],[728,1520],[1010,1500],[1180,1410]],648,true);
+    escarpment(left,590);
+    escarpment(rim.slice(22,46),560);
+    escarpment(basin.slice(1).concat([basin[0]]),462);
+    const water=[[0,1804],[-51,1890],[0,2015],[-50,2280],[-170,2410],[-365,2490],
+      [-460,2685],[-453,2980],[-642,3380],[-1030,3670],[-1210,4010],[-1580,4700]];
+    route(water,'#475b47',172); route(water,'#828365',130);
+    route(water,'#91bb9f',99); route(water,'#357676',86);
+    route(water,'#275d69',56);
+    for(let j=1;j<water.length;j++){
+      const [a,b]=xy(water[j-1]),[d,e]=xy(water[j]);
+      for(let k=0;k<35;k++){
+        const t=rand(), x=a+(d-a)*t,y=b+(e-b)*t;
+        dot(x+rand()*70-35,y,4+rand()*10,1.8,'#ceecd970');
+        for(const side of [-1,1]){
+          const u=x+side*(83+rand()*95);
+          dot(u,y,28,18,'#344f42');
+          dot(u,y-7,18,13,pick(['#65854c','#567751','#8f8b48']));
+        }
+      }
+    }
+    // River disappears into mist beyond the ledges.
+    c.fillStyle=wash(1400,2240,['#a3c2ba00','#a3c2ba44','#a3c2baee']);
+    c.fillRect(-2800,1400,5600,1200);
+    for(let i=0;i<125;i++){
+      const a=rand()*Math.PI*2,x=Math.sin(a)*166,y=953+Math.cos(a)*55;
+      if(y>985&&Math.abs(x)<80)continue;
+      const r=10+rand()*32;
+      dot(x,y,r,r*.53,'#4c5140');
+      dot(x,y-6,r*.86,r*.4,pick(['#8f8465','#777454','#617345']));
+    }
+    for(let j=0;j<34;j++)dot(rand()*190-95,940+rand()*35,41+rand()*18,19,'#45847e');
+    dot(0,959,110,34,'#387d7d');
+    // Continuous grass, scree, and worn trails clipped to the collision rings.
+    c.save();c.beginPath();
+    for(const loop of [floor,basin]){
+      loop.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+    }
+    c.clip('evenodd');
+    c.fillStyle=wash(165,1750,['#839153','#a7995c','#839053','#a17e56']);
+    c.fillRect(-2200,0,4800,2000);
+    for(let i=0;i<5800;i++){
+      dot(rand()*4200-2100,rand()*1800,12+rand()*88,4+rand()*26,
+        pick(['#4e613638','#72753f47','#f1c97933','#694e3825','#43603940']));
+    }
+    // The hill and plateau share a surface and a single outer lip.
+    detail(()=>{
+      for(let i=0;i<880;i++){
+        dot(2100+rand()*460,900+rand()*1100,12+rand()*88,4+rand()*26,
+          pick(['#4e613638','#72753f47','#f1c97933','#694e3825','#43603940']));
+      }
+      const slope=c.createRadialGradient(2310,1870,95,2310,1870,1040);
+      slope.addColorStop(0,'#2e4a36a1');slope.addColorStop(1,'#384f3400');
+      c.fillStyle=slope;c.fillRect(1250,800,1360,1200);
+    });
+    for(const loop of [floor,basin]){
+      stroke([...loop,loop[0]],'#575b342d',62);
+      stroke([...loop,loop[0]],'#ae99592a',35);
+      stroke([...loop,loop[0]],'#edd09865',5);
+    }
+    const roads=[
+      [[0,390],[-35,623],[12,800],[-379,940],[-590,1120],[-861,1365],[-902,1580],[-973,1820],[-855,2080],[-921,2325],[-997,2360]],
+      [[12,800],[389,929],[706,1160],[833,1250],[883,1350],[907,1480],[894,1610],[838,1775],[711,1964],[533,2150]],
+      [[-856,2110],[-487,2150],[321,2150],[533,2150]],
+      [[414,2790],[196,2780],[0,2740]],
+      [[-920,1647],[-1117,1770],[-1170,1790]]
+    ];
+    // Round the trail at the survey points and paint the junction in
+    // the same passes as the ridge road, so neither has a cap at the fork.
+    function bend(points){
+      const guide=points.map(xy),curve=[guide[0]];
+      for(let i=1;i<guide.length-1;i++){
+        const a=guide[i-1],b=guide[i],d=guide[i+1];
+        for(let j=0;j<12;j++){
+          const t=j/12;
+          curve.push(b.map((p,k)=>p+((a[k]-p)*(1-t)**2+(d[k]-p)*t*t)/2));
+        }
+      }
+      curve.push(guide[guide.length-1]);
+      return curve;
+    }
+    const trail=bend(plan.trail);
+    const spur=bend([[894,1610],[929,1682],[997,1734],[1050,1728],[1125,1650]]);
+    for(const [color,width] of [['#64463766',78],['#bb935e',66],['#d3b47b88',40]]){
+      for(const road of roads)route(road,color,width);
+      stroke(trail,color,width*.78);
+      stroke(spur,color,width*.82);
+    }
+    detail(()=>{
+      for(const road of [trail,spur])for(let i=1;i<road.length;i++){
+        const [x,y]=road[i-1],[a,b]=road[i],len=Math.hypot(a-x,b-y);
+        if(len<.01)continue;
+        for(let j=0;j<len*.64;j++){
+          const t=rand(),offset=(j%2?1:-1)*(21+rand()*15);
+          const u=x+(a-x)*t-(b-y)*offset/len,v=y+(b-y)*t+(a-x)*offset/len;
+          dot(u,v,2+rand()*8,1+rand()*3,pick(['#92723d70','#c4a06a99','#7e803f75']));
+          if(j%6===0)dot(u,v-2,2+rand()*2,1.5,'#ead29799');
+        }
+      }
+      for(let i=0;i<1400;i++){
+        const x=2100+rand()*420,y=1000+rand()*942;
+        dot(x,y,rand()*6+.5,rand()*2+.4,pick(['#523a323b','#f8d58c55','#3739274d']));
+      }
+    });
+    for(let i=0;i<23000;i++){
+      const x=rand()*4200-2100,y=rand()*1840;
+      dot(x,y,rand()*6+.5,rand()*2+.4,pick(['#523a323b','#f8d58c55','#3739274d']));
+      if(i%5===0)stroke([[x-4,y-5],[x,y],[x+3,y-7]],'#455b38a9',1.5);
+    }
+    // Eroded lips and pockets of brush where the road skirts the drop.
+    for(const ring of [rim,basin]) {
+      for(let k=0;k<ring.length;k++){
+        const [a,b]=ring[k],[x,y]=ring[(k+1)%ring.length];
+        if(Math.abs(x-a)>900)continue;
+        // Retain the R2 seed sequence but omit the obsolete edge across the hill.
+        const joined=ring===rim && (k===25 || k===26);
+        for(let j=0;j<72;j++){
+          const t=rand(),u=a+(x-a)*t+rand()*56-28,v=b+(y-b)*t+rand()*29-14;
+          const r=rand()*7+1,h=rand()*3+1,color=pick(['#56443588','#ceae77','#7c7243','#606938']);
+          if(!joined)dot(u,v,r,h,color);
+          if(rand()<.36&&!joined)stroke([[u-4,v-7],[u,v],[u+3,v-6]],'#526034',2);
+        }
+      }
+    }
+    // The shallow stream between falls.
+    const run=[[123,525],[101,633],[100,776],[98,842],[106,928],[65,994],[22,1030],[0,1160]];
+    route(run,'#49654f',61);route(run,'#83b6a2',47);route(run,'#418985',34);
+    for(let j=0;j<13;j++)timber([95+j*10,394],[96+j*10,474],9);
+    for(const y of [394,474]){
+      timber([92,y],[220,y],6);
+      for(const x of [94,155,218])timber([x,y],[x,y-19],5);
+      timber([92,y-19],[220,y-19],4);
+    }
+    for(let j=0;j<42;j++){
+      const a=rand()*Math.PI*2,x=184+Math.sin(a)*46,y=292+Math.cos(a)*23;
+      if(y>300&&x<199)continue;
+      dot(x,y,15,9,'#435040');dot(x,y-6,12,6,'#9a8a64');
+    }
+    dot(183,291,38,20,'#68a59b');
+    grove(216,285,28);
+    for(let i=0;i<44;i++)dot(178+rand()*49-25,293+rand()*10,rand()*9,1,'#d4e6bd99');
+    c.restore();
+    falls(0,954,334,60);
+    for(const side of [-1,1]){
+      for(let j=0;j<4;j++){
+        const x=side*(148+j*95),y=686+j*42;
+        forest(x-36,y,72,18,7,.55);
+        for(let v=0;v<7;v++){
+          const u=x+rand()*51-25;
+          stroke([[u,y],[u-5,y+17],[u-8,y+27+rand()*46]],'#4a613b',3);
+        }
+      }
+    }
+    for(let i=0;i<36;i++){
+      const x=rand()*490-245;
+      if(Math.abs(x)>60)grove(x,967+rand()*39,13+rand()*15);
+    }
+    for(let j=0;j<110;j++)dot((rand()-.5)*177,955-rand()*43,rand()*21,rand()*12,'#edffef59');
+    // Suspension crossing between the high rims.
+    function bridge(x,end,y,width){
+      // Anchored suspension cables, with hangers ending at the deck.
+      for(const a of [x+22,end-22]){
+        timber([a,y],[a,y-144],14);
+        timber([a-39,y-1],[a,y-75],8);
+        timber([a+39,y-1],[a,y-75],8);
+        timber([a-15,y-140],[a+15,y-140],9);
+        stroke([[a,y-136],[a+(a<0?-106:106),y+5]],ink,4);
+      }
+      const cable=[];
+      for(let i=0;i<=24;i++){
+        const a=x+22+(end-x-44)*i/24,b=y-39-97*((i-12)/12)**2;
+        cable.push([a,b]);stroke([[a,b],[a,y]],ink,2.7);
+      }
+      stroke(cable,ink,6);stroke(cable,'#c39664',2);
+      for(let a=x;a<end-20;a+=74) {
+        timber([a,y+width],[a+37,y+width+24],5);
+        timber([a+37,y+width+24],[a+74,y+width],5);
+      }
+      timber([x+30,y+width+24],[end-15,y+width+24],7);
+      for(let a=x;a<end;a+=12){
+        c.fillStyle=pick(['#ba8553','#ad784a','#c49660','#986643']);c.fillRect(a,y,12,width);
+        stroke([[a,y],[a,y+width]],'#49332d',1.6);
+        stroke([[a+2,y],[a+2,y+width]],'#efc185',1);
+      }
+      for(const b of [y,y+width]){
+        timber([x,b],[end,b],9);
+        for(let a=x;a<end;a+=99){
+          const next=Math.min(end,a+99);
+          timber([a,b+5],[a,b-34],7);
+          stroke([[a,b-29],[(a+next)/2,b-19],[next,b-29]],ink,3);
+        }
+      }
+    }
+    bridge(-774,480,1107,108);
+    // The same right-facing insignia as the free-standing Crown standards.
+    function standard(x,y,w,h){
+      const l=x-w/2,r=x+w/2;
+      poly([[l,y],[r,y],[r,y+h-w*.4],[x,y+h],[l,y+h-w*.4]],'#62506f','#dfb664');
+      stroke([[l+3,y+3],[l+3,y+h-w*.47],[x,y+h-4],[r-3,y+h-w*.47],[r-3,y+3]],'#c4ad7d',1.4);
+      c.save();c.translate(x,y+h*.42);c.scale(w/22,w/22);
+      visuals.drawDarkLordProfile(c,true);c.restore();
+    }
+    function shed(x,y,w,h,side,roof,job) {
+      // Stone piers support a boarded workshop and an open loading bay.
+      const p=(u,v,z=0)=>[x+side*(u-v),y+.355*(u+v)-z];
+      for(const [u,v] of [[w,0],[w,74],[0,74],[w*.5,74]]){
+        const [a,b]=p(u,v);
+        for(let i=0;i<3;i++){
+          c.fillStyle=i%2?'#74604b':'#a09070';c.fillRect(a-11,b+i*4,22,4);
+        }
+      }
+      poly([p(0,74),p(w,74),p(w,74,-10),p(0,74,-10)],'#594231',ink);
+      for(const v of [76,83,90])timber(p(0,v,76-v),p(w*.45,v,76-v),7);
+      poly([p(0,0),p(w,0),p(w,74),p(0,74)],'#694c36',ink);
+      poly([p(0,0),p(w,0),p(w,0,h),p(0,0,h)],'#4f372a',ink);
+      poly([p(0,0),p(0,74),p(0,74,h),p(0,0,h)],'#755138',ink);
+      for(let j=0;j<w;j+=10) stroke([p(j,0),p(j,0,h)],'#af764c',2);
+      for(let j=0;j<74;j+=9)stroke([p(0,j),p(0,j,h)],'#cb905e');
+      for(let j=0;j<74;j+=10) stroke([p(0,j),p(w,j)],'#af7b54');
+      for(const a of [24,w-38]){
+        poly([p(a,8,14),p(a+18,8,14),p(a+18,8,37),p(a,8,37)],'#ffc565','#34252b');
+        stroke([p(a+9,8,14),p(a+9,8,37)],ink,2);
+        stroke([p(a,8,26),p(a+18,8,26)],ink,2);
+      }
+      // Distinct silhouettes for the harness rack, chart desk and feed bay.
+      if (job==='planning') {
+        poly([p(49,18,22),p(w-26,18,22),p(w-26,51,22),p(49,51,22)],'#dac58f',ink);
+        for(const j of [49,w-26])timber(p(j,51),p(j,51,22),4);
+        stroke([p(57,36,22),p(70,30,22),p(82,41,22),p(124,26,22)],'#944838',2);
+      } else if(job==='harness'){
+        for(const j of [26,68,110]){
+          timber(p(j,41),p(j,41,31),4);
+          const [a,b]=p(j,41,31);
+          dot(a,b,14,6,'#462b26');dot(a,b-3,12,5,'#af6841');
+          stroke([[a-7,b],[a-4,b+16],[a+5,b+15],[a+7,b]],'#e2b16b',2);
+        }
+      } else {
+        for(const j of [25,63,96]){
+          const [a,b]=p(j,38);
+          dot(a,b,14,5,'#44382b');
+          dot(a,b-10,12,13,'#baa070');
+          dot(a,b-21,6,3,'#e1bf84');
+          stroke([[a-5,b-18],[a+5,b-18]],ink,2);
+        }
+      }
+      const end=w*.5;
+      poly([p(end,74),p(w,74),p(w,74,h),p(end,74,h)],'#96613e',ink);
+      for(let j=6;j<h;j+=7)stroke([p(end,74,j),p(w,74,j)],'#ce9660',2);
+      for(const u of [end+14,w-37]){
+        poly([p(u,75,22),p(u+24,75,22),p(u+24,75,52),p(u,75,52)],'#352e30',ink);
+        for(const i of [3,13])for(const j of [26,39])
+          poly([p(u+i,76,j),p(u+i+8,76,j),p(u+i+8,76,j+11),p(u+i,76,j+11)],'#f4bb68');
+        timber(p(u-4,76,21),p(u+28,76,21),4);
+      }
+      poly([p(w,0),p(w,74),p(w,74,h),p(w,0,h)],'#694331',ink);
+      for(let j=2;j<74;j+=7)stroke([p(w,j),p(w,j,h)],'#bd8452',2);
+      for(const j of [0,74])timber(p(w,j),p(w,j,h),7);
+      timber(p(w,0,3),p(w,74,h-3),6);
+      for(const u of [0,w*.5,w]){
+        timber(p(u,74),p(u,74,h),6);
+        timber(p(u,74,h-24),p(u===w?u-24:u+24,74,h),4);
+      }
+      timber(p(w,0),p(w,0,h));
+      for(const v of [-6,82]){
+        poly([p(-8,38,h+35),p(w+9,38,h+35),p(w+9,v,h),p(-8,v,h)],roof,ink);
+        for(let j=-8;j<w+9;j+=9)stroke([p(j,38,h+35),p(j,v,h)],'#efbc815e',2);
+        timber(p(-8,v,h),p(w+9,v,h),4);
+      }
+      poly([p(w,0,h),p(w,38,h+34),p(w,74,h)],'#714735',ink);
+      timber(p(-9,38,h+35),p(w+10,38,h+35),5);
+      timber(p(w,0,h),p(w,74,h),5);
+      // One small house standard attached to the lintel, clear of the stairs.
+      const [a,b]=p(w*.5,78,h-6);
+      timber([a-16,b],[a+16,b],4);
+      standard(a,b,27,46);
+      if(job==='planning'){
+        const [u,v]=p(w*.25,86,30);
+        poly([[u-20,v],[u+12,v-9],[u+25,v],[u-9,v+11]],'#dbc381',ink);
+        stroke([[u-11,v+2],[u-1,v-2],[u+5,v],[u+12,v-5]],'#884c36',2);
+      }
+      if(job==='forge'){
+        const [f,g]=p(w*.7,29,h+8);
+        for(let i=0;i<10;i++){
+          c.fillStyle=i%2?'#7e6554':'#9f8064';c.fillRect(f-14,g-i*8,28,8);
+        }
+        c.fillStyle=ink;c.fillRect(f-19,g-80,38,9);
+        poly([[x-13,y+42],[x+44,y+42],[x+34,y+55],[x+13,y+56],[x+7,y+71],[x-7,y+71]],'#424649',ink);
+      }
+    }
+    function hollow(x,y,w,h,sideWalls){
+      const cap=[];
+      for(let j=-7;j<=7;j++)cap.push([x+w*j/14,y-h-21*Math.cos(j*.29)-rand()*14]);
+      // Seat the two passage mouths on the walking surface. Preserve the
+      // rock flanks, but cut away the bed that would cross the doorway.
+      if(sideWalls){
+        dot(x,y+4,w*.54,31,'#33252738');
+        c.save();
+        const [end,lip,depth]=sideWalls[0].at(-1);
+        c.beginPath();c.rect(x-w*2,y-h-120,w*4,h+320);
+        c.moveTo(end-14,y+180);
+        c.lineTo(end-14,lip+depth);
+        c.lineTo(x-w*.42,y+2);
+        c.lineTo(x-w*.34,y-2);
+        c.lineTo(x+w*.34,y-2);
+        c.lineTo(x+w*.42,y+5);
+        c.lineTo(x+w*.51,y+24);
+        c.lineTo(x+w*.51,y+180);
+        c.closePath();c.clip('evenodd');
+      }
+      face(cap,h+40,true,sideWalls);
+      if(sideWalls)c.restore();
+      const arc=[[x-w*.41,y],[x-w*.36,y-h*.55],[x-w*.23,y-h*.82],[x+w*.06,y-h*.87],[x+w*.29,y-h*.75],[x+w*.4,y-h*.38],[x+w*.41,y]];
+      stroke(arc,'#cb9762',16);stroke(arc,'#4a322c',9);
+      poly(arc,wash(y-h*.75,y,['#181a22','#33292b','#6b4936']));
+      if(sideWalls){
+        const light=wash(y-20,y+33,['#ad815100','#b88f576e','#c3995900']);
+        dot(x,y+4,w*.39,29,light);
+        detail(()=>{
+          for(let i=0;i<85;i++){
+            const u=x+(rand()-.5)*w*.78,v=y-3+rand()*20;
+            dot(u,v,1+rand()*5,1+rand()*1.5,pick(['#d1a47061','#513c364b']));
+          }
+        });
+      }
+      forest(x-w/2,y-h-84,w,47,32,.81);
+      for(const sign of [-1,1]){
+        const u=x+sign*w*.3;
+        timber([u,y+4],[u,y-.57*h],10);
+        timber([u,y-.28*h],[u-sign*35,y-.57*h]);
+        dot(u,y-37,19,24,'#ffc05135');dot(u,y-37,5,9,'#ffd577');
+      }
+      timber([x-w*.36,y-.57*h],[x+w*.36,y-.57*h],13);
+    }
+    // The creek emerges from trees above the original north shelter.
+    detail(()=>{
+      face([[-398,109],[-324,44],[-245,16],[-162,-4],[-75,-24],[74,-29],[205,-23],[311,30],[388,76]],114,true);
+      forest(-307,-46,555,60,96,.94);
+    });
+    hollow(0,208,326,152);
+    detail(()=>{
+      // A single drop from under the canopy to the head of the upper stream.
+      for(const [x,y] of [[168,43],[193,35],[220,45],[237,66]])grove(x,y,26);
+      stroke([[196,57],[195,70],[195,264],[186,285]],'#437d79',33);
+      for(let j=0;j<32;j++){
+        const u=(rand()-.5)*29;
+        stroke([[196+u*.7,57+rand()*12],[196+u*.83,77],[194+u,218],[190+u*1.22,283]],
+          pick(['#6fa3a2','#98cbc7','#c2e6dc','#ecf3de']),2+rand()*2);
+        dot(188+u*1.78,285-rand()*8,3+rand()*8,2+rand()*5,'#e5ffed9f');
+      }
+    });
+    shed(-345,300,221,84,-1,'#974e36','harness');
+    shed(354,289,204,81,1,'#525565','planning');
+    shed(-1620,790,194,75,-1,'#8f5434','feed');
+    shed(-1640,1136,198,96,-1,'#56636a','forge');
+    // The hatchery wall recesses into the wooded shoulder. The spur
+    // bends around its foot to reach the open threshold.
+    hollow(hatcheryCenter,904,367,211,[
+      [[1454,813,20],[1465,773,65],[1483,759,90],[1489,721,131],
+        [1516,701,158],[1542,665,196],[1581,669,204],[1605,691,191]],
+      [[2016,692,195],[2048,721,146],[2081,751,66],[2096,790,18]]
+    ]);
+    detail(()=>{
+      forest(1462,580,175,113,54,.87);
+      for(const [x,y,r] of [[1453,824,17],[1471,799,23],[1496,756,24],[1518,733,34],
+        [1542,689,30],[1606,700,29],[2011,769,41],[2041,850,37],[2016,919,38]])
+        grove(x,y,r);
+      for(const [x,y,r] of [[1461,832,23],[1493,848,19],[1524,862,14],[1597,878,17],
+        [1621,883,14],[1644,887,10],[1991,932,21]]){
+        outcrop(x,y,r);scree(x,y,r);
+      }
+    });
+    dot(1826,906,128,39,'#b28658');
+    for(let j=0;j<24;j++){
+      const a=j*Math.PI/23,x=1826+129*Math.cos(a),y=898+42*Math.sin(a);
+      dot(x,y,11,7,'#4b3a36');dot(x,y-4,11,6,'#d0b586');
+    }
+    // A low workshop hearth and stacked timber beside the prisoner.
+    for(let i=0;i<4;i++)timber([-1664,1262-i*6],[-1600,1285-i*6],6);
+    dot(-1530,1320,31,12,'#594435');
+    for(let i=0;i<12;i++)dot(-1530+27*Math.sin(i*.524),1318+9*Math.cos(i*.524),7,5,'#a79177');
+    for(let i=0;i<9;i++)dot(-1543+rand()*25,1316-rand()*11,6,9,pick(['#e87331','#ffd571']));
+    // The royal roost faces the unfinished cantilever, with enough
+    // open rock in front for the dragon to unfold both wings.
+    // The high bridge lands at x=480. Only wrap its abutment. Keep
+    // the ravine between that footing and the lower launch exposed.
+    hollow(aerieCenter,1451,417,191,[
+      [[423,1274,22],[440,1235,67],[454,1218,102],[495,1220,104],[525,1210,127],
+        [571,1219,136],[591,1216,166],[626,1243,200]],
+      [[1112,1263,173],[1143,1278,138],[1170,1308,121],[1221,1340,113],
+        [1253,1355,131],[1287,1404,115],[1327,1444,66],[1341,1474,24]]
+    ]);
+    detail(()=>{
+      for(const [x,y] of [[468,1223],[539,1219],[611,1240],[1106,1261],[1186,1316],[1308,1422]]){
+        forest(x-31,y-16,62,22,8,.54);
+        for(let j=0;j<6;j++)stroke([[x+j*4,y],[x-6+j*4,y+18+rand()*38]],'#465738',2.6);
+      }
+      for(const [x,y,r] of [[431,1297,17],[452,1309,20],[465,1325,18],[489,1327,12],[635,1444,22],
+        [666,1480,16],[1087,1484,23],[1291,1521,20],[1334,1513,25]]){
+        outcrop(x,y,r);scree(x,y,r);
+      }
+    });
+    for(const x of [729,995])standard(x,1337,38,94);
+    {
+      const x=625,y=1540,r=204;
+      dot(x,y,r,r*.34,'#9f754544');
+      for(const k of [1,.89]){
+        c.strokeStyle='#ebcb93ae';c.lineWidth=3;c.beginPath();c.ellipse(x,y,r*k,r*.34*k,0,0,Math.PI*2);c.stroke();
+      }
+    }
+    // Fit the launch to the ledge. The bracing terminates in the rock
+    // below the deck, clear of the bridge above it.
+    detail(()=>{
+      for(const y of [1427,1536]){
+        timber([-172,y],[-172,y+86],14);
+        timber([-308,y],[-172,y+86],11);
+        timber([-238,y],[-172,y+42],8);
+        timber([-315,y],[110,y],13);
+      }
+      for(let x=-186;x<110;x+=12){
+        c.fillStyle=pick(['#b88050','#c39258','#a8754a']);c.fillRect(x,1422,12,118);
+        stroke([[x,1422],[x,1540]],ink,1.6);
+      }
+      for(let x=-308;x< -186;x+=36)timber([x,1425],[x,1540],8);
+      for(const y of [1422,1540]){
+        timber([-313,y],[115,y],10);
+        for(let x=-186;x<107;x+=58){
+          timber([x,y],[x,y-27],6);
+          dot(x,y,3,3,ink);
+        }
+        timber([-186,y-27],[104,y-27],5);
+      }
+      for(let j=0;j<4;j++)timber([110+j*8,1442],[110+j*8,1520],8);
+      timber([-130,1422],[-130,1300],13);
+      timber([-244,1323],[-96,1323],10);
+      timber([-130,1382],[-191,1323],8);
+      stroke([[-130,1300],[-242,1323],[-242,1400],[-237,1405],[-230,1398]],ink,3);
+      dot(-242,1323,9,9,ink);dot(-242,1323,5,5,'#d5a36a');
+      // A windsock marks the exposed ridge.
+      timber([1030,592],[1030,482],6);
+      for(let j=0;j<6;j++){
+        const x=1030+j*14,y=482+j*3;
+        poly([[x,y],[x+14,y+3],[x+14,y+30-j*3],[x,y+30-j*3]],j%2?'#efcd91':'#aa4733',ink);
+      }
+    });
+    // Irregular tree line follows the ridge rather than lining every road.
+    for(const [j,p] of rim.entries()){
+      if(j===0||j>23||j===16||j===14||j===11||Math.abs(p[0])<212||j===13||j===15||j===18||j===6||j===5)continue;
+      for(let i=0;i<6;i++)grove(p[0]+rand()*100-50,p[1]-rand()*34,16+rand()*28);
+    }
+    for(const [x,y] of [[-1220,819],[-1050,752],[-920,984],[-1910,980],[-1640,1410],
+      [1245,1085],[1488,846],[1232,1300],[634,207],[1718,690],[295,1614],[-954,1263]]){
+      for(let i=0;i<5;i++)grove(x+rand()*90,y+rand()*36,14+rand()*19);
+    }
+    // Shade the bases of the near cliffs with receding forest.
+    forest(-1970,1580,810,320,220,1.18);
+    forest(-150,1870,1220,260,220,1.06);
+    // Outcrops turn the two cliff ends into the shoulders of Ascension Hill.
+    detail(()=>{
+      // The mature canopy wraps the end of the exposed ledge above the
+      // track. Below it, short stone shelves descend into the treetops.
+      forest(2060,864,112,155,52,1.1);
+      forest(2027,1010,134,122,61,1.06);
+      forest(1940,1081,127,87,32,.91);
+      forest(2080,1110,155,127,46,1.12);
+      forest(1566,1380,108,95,34,.79);
+      forest(1607,1260,67,91,19,.61);
+      for(const [x,y,r] of [[1836,1054,35],[1816,1093,23],[1794,1115,16],
+        [1668,1224,31],[1693,1270,23],[1704,1339,19],[1736,1440,34],[1867,1598,23]]){
+        outcrop(x,y,r);scree(x,y+3,r);
+      }
+      for(const [x,y,r] of [[1845,1057,34],[1873,1091,29],[1816,1087,19],
+        [1618,1257,20],[1641,1305,29],[1688,1321,20],[1693,1402,41],[1735,1458,30],
+        [1906,1258,26],[1990,1388,28],[1800,1538,36],[1931,1680,34]])
+        grove(x,y,r);
+    });
+    for(const [x,y,w,h,n] of [[1848,1103,166,73,39],[1953,1165,376,350,151],
+      [2160,1450,347,160,80],[2284,1601,258,313,115],[1360,1650,364,255,121],[1125,1910,457,235,119],[1702,1930,415,241,112],
+      [1586,1476,190,236,83],[1744,1628,178,194,80],[1886,1782,180,181,81]])
+      forest(x,y,w,h,n,1.04);
+    for(const [x,y] of [[1537,1541],[1631,1451],[1827,1630],[1999,1875],
+      [1950,1197],[2053,1320],[2151,1487],[2336,1718]])grove(x,y,28+rand()*14);
+    forest(1500,1900,365,158,104,1.15);
+    c.fillStyle=wash(1750,2110,['#9db5b000','#a5c2b6cb']);
+    c.fillRect(-2700,1750,5400,640);
+    for(const side of [-1,1]){
+      const fade=c.createLinearGradient(side*2450,0,side*2690,0);
+      fade.addColorStop(0,'#a5c2b600');fade.addColorStop(1,'#a5c2b6');
+      c.fillStyle=fade;c.fillRect(side*2450,-500,side*550,3000);
+    }
+    for(const [y,h] of [[-120,-350],[1940,410]]){
+      c.fillStyle=wash(y,y+h,['#a5c2b600','#a5c2b6']);
+      c.fillRect(-2700,y,5400,h);
+    }
+  }
+
   function create({
     canvas: viewport,
     ctx,
@@ -545,6 +1272,7 @@
       (typeof require === 'function' ? require('./ground-cache.js') : null),
     now = () => performance.now(),
     getBlockLabel = () => 'Blocked!',
+    passageLabel = n => n.name,
   }) {
     // Draw in unzoomed presentation units, preserving one transform for the
     // world, artwork and effects. Public coordinates remain CSS pixels.
@@ -681,6 +1409,7 @@
         : '';
     }
     function labelHeight(e) {
+      if(e.kind==="dungeon")return PrototypeVisuals.height(e);
       // This long, pitched granary fills the upper native phone viewport.
       // Place its name *on* the roof instead of pushing the label offscreen
       // above the building. Canvas and Pixi use the same projected anchor.
@@ -692,6 +1421,7 @@
       return e.hp > 0 && !!e.aggro && !e.returning;
     }
     function worldLabelVisible(e) {
+      if (e.lockedOrchard || e.orchardRecord) return false;
       if (e.renderKind === 'enemy') return enemyHudVisible(e);
       if (e.renderKind === 'npc' || e.renderKind === 'building' || sceneryPlaceName(e))
         return Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= 220;
@@ -715,8 +1445,28 @@
         y2: Math.min(size - 1, Math.floor(Math.max(...corners.map((p) => p.y)) / 80) * 80),
       };
     }
+    let lookout;
+    function canyonBackdrop() {
+      if (!lookout) {
+        const surface = document.createElement('canvas');
+        surface.width = 4050;
+        surface.height = 2160;
+        const c = surface.getContext('2d');
+        if (!c || typeof c.createLinearGradient !== 'function') return false;
+        c.scale(.75,.75);
+        c.translate(2700, 500);
+        drawLookout(c, Campaign.rules.dungeonArchitecture.abyss, PrototypeVisuals);
+        lookout = surface;
+      }
+      ctx.fillStyle = '#a5c2b6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const scale = Campaign.rules.dungeonArchitecture.abyss.space.scale;
+      ctx.drawImage(lookout, origin.x - 2700*scale, origin.y - 500*scale, 5400*scale, 2880*scale);
+      return true;
+    }
     function draw() {
       game = getGame();
+      if (game.zoneId !== 'abyss') lookout = null;
       if (effectRecorder && renderLayer !== 'background') effectRecorder.draw(game);
       phaseSample = ++drawCount % 12 === 0 ? {} : null;
       phaseAt = phaseSample ? now() : 0;
@@ -808,7 +1558,38 @@
         actorFacingMemory.get(game.hero)?.side || 1, game._threads?.size ? rangerBodyPosition() : null);
     }
     let bowRelease = null;
+    function phaseAnchor(id) {
+      const owner = game.zone().enemies.find(e => e.id === id);
+      if (!owner || owner.neutral) return null;
+      const p = visualPosition({ ...owner, renderKind: 'enemy', spriteIdentity: owner }, screen(owner));
+      return { ...p, side: actorFacingMemory.get(owner)?.side || 1, scale: owner.visualScale || 1.16 };
+    }
+    function drawAbyssCrossing() {
+      if (game.zoneId !== 'abyss') return;
+      const z = game.zone(), carry = z.abyssStage === 'carry';
+      if (!carry && z.abyssStage !== 'intercept') return;
+      const dragon = z.enemies.find(e => game.abyssAirborne(e));
+      if (!dragon) return;
+      const { space, interception } = Campaign.rules.dungeonArchitecture.abyss;
+      const to = carry ? space.boss : interception.landing;
+      const t = Math.min(1, (z.abyssElapsed || 0) / interception.duration);
+      const u = t*t*(3-2*t), lift = Math.sin(t*Math.PI);
+      const p = screen({ x:dragon.x+(to.x-dragon.x)*u, y:dragon.y+(to.y-dragon.y)*u });
+      p.y -= lift * (325 + 6*Math.sin(t*22));
+      if (carry) {
+        const worker = z.npcs.find(n => n.id === 'cage-abyss');
+        const drop = screen(interception.release);
+        const a = Math.min(1,t*8), b = Math.max(0, t*8-7);
+        const start = screen(worker);
+        sprite({ ...worker, kind:'smith', renderKind:'npc' }, {
+          x:start.x*(1-a)+(p.x+27)*(a-b)+drop.x*b,
+          y:start.y*(1-a)+(p.y+59)*(a-b)+drop.y*b
+        }, ctx, false, true);
+      }
+      sprite({ ...dragon, renderKind:'enemy', flightFacing:carry ? 1 : -1 }, p, ctx, false, true);
+    }
     function paintedFacing(e) {
+      if (e.flightFacing) return e.flightFacing;
       // Neri turns toward actual bookcases while restoring pages; the other
       // NPCs keep their existing neutral presentation and combat AI is untouched.
       if (e.renderKind === 'npc' && e.presentation === 'archive-restorer')
@@ -936,6 +1717,7 @@
             'orc',
             'ogre',
             'ashbeast',
+            'hatchling',
             'mireling',
             'wolf',
             'kobold',
@@ -1158,10 +1940,14 @@
         /^(?:furrow-plot|garden|meadow|floor|paving|rune|path|road|ash-patch)$/.test(structure));
       const littlePlant = e.greenwoodNature === 'understory' ||
         /(?:^|[-_])(?:wildflowers|flowers|grass|poppies|reeds|cattails|ferns|shrubs|bush)(?:$|[-_])/i.test(structure);
-      if (littlePlant) { rx = 7; ry = 2; }
+      const frontierPlant = e.renderKind==='prop' && game.regionIndex()===3 &&
+        (e.icon==='🌳' || /^(regrowth-|pioneer-|dead-tree|dry-scrub|burned-log|battlefield-poppies)/.test(structure));
+      if (littlePlant || (frontierPlant && /brush|grasses|scrub|log/.test(structure))) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+      const frontierFixture = e.renderKind==='prop' && game.regionIndex()===3 &&
+        /^(watchpost|checkpoint-standard|royal-flight-standard|laundry|replacement-stakes|crown-banner|banner|frontier-grain-silo|frontier-patched-house|frontier-workshop|frontier-civic-fountain)$/.test(structure);
+      const selfGrounded = frontierFixture || e.works?.gate || e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
@@ -1172,7 +1958,7 @@
       // Reading the existing daylight phase adds no saved state or new clock.
       const darkness = !game.isDungeon?.() ? game.daylightPhase?.().darkness || 0 : 0;
       const shadowOpacity = Math.round(16 * (e.greenwoodWall || e.marchSpan || e.marchRail || flatGround || selfGrounded ? 0 :
-        treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
+        frontierPlant ? (ry===2 ? .12 : .32) : treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
         (1 - 0.72 * darkness)) / 16;
       const type = e.renderKind,
         important =
@@ -1264,6 +2050,7 @@
       brush.restore();
     }
     function healthPlate(e, p, renderKind = e.renderKind) {
+      if (renderKind === 'enemy' && e.type === 'boss' && e.form === 'true') drawTrueBadge(ctx, e, p);
       const y = p.y - spriteHeight(e),
         w = e.type === 'boss' ? 54 : e.captain || e.roomCaptain ? 50 : 42,
         left = p.x - w / 2;
@@ -1893,24 +2680,15 @@
         const pos = screen(actor);
         if (pos.x < -28 || pos.x > canvas.width + 28 || pos.y < -80 || pos.y > canvas.height + 80)
           continue;
-        const x = Math.max(16, Math.min(canvas.width - 16, pos.x)),
-          y = Math.max(30, Math.min(canvas.height - 30, pos.y - spriteHeight(actor) - 33));
-        ctx.globalAlpha = Math.min(1, cue.life / 0.25);
-        ctx.fillStyle = '#172b2a';
-        ctx.strokeStyle = '#fff2b1';
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(x - 5, y - 6.5);
-        ctx.lineTo(x + 5, y - 6.5);
-        ctx.lineTo(x + 5, y + 4);
-        ctx.lineTo(x, y + 8);
-        ctx.lineTo(x - 5, y + 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff4bb';
-        ctx.font = 'bold 10.5px system-ui';
-        ctx.fillText('!', x, y + 3.5);
+        // A critical healer can also be announcing a skill above its head.
+        const announcing = visualFx.some(f => f.authored && f.source === cue.source && f.life > 0);
+        const height = combatActorHeight(actor) + (announcing ? 19 : 0);
+        const center = {
+          x: Math.max(18, Math.min(canvas.width - 18, pos.x)),
+          y: Math.max(30, Math.min(canvas.height - 30, pos.y - height - 33)),
+        };
+        PrototypeCombatVisuals.combatFeedback(ctx, 'critical', center, cue.life / .7,
+          reducedMotion());
         cue.drawn = true;
       }
       ctx.restore();
@@ -1967,12 +2745,19 @@
         ctx.stroke();
       }
     }
+    // Both render paths pass raw simulation actors to combat painters.
+    // Resolve the same sprite family and dimensions as the visible body.
+    function combatActorHeight(actor) {
+      const kind = actor === game.hero ? 'hero' : game.s.party.includes(actor) ? 'ally' : 'enemy';
+      return spriteHeight(presentEntity(actor, kind));
+    }
     function drawVisualFx() {
+      let announced;
       for (const f of visualFx) {
         const a = Math.max(0, f.life / f.max),
           p = screen(f),
           grow = reducedMotion() ? 0.5 : 1 - a;
-        if (f.type === 'enemyVfx') continue;
+        if (f.type === 'enemyVfx' || f.type === 'mohs') continue;
         if (
           f.type === 'basicComboFinisher' &&
           heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() })
@@ -2024,33 +2809,25 @@
           // A restrained ground-level break/settle, not a teleport spell.
           // Both renderers use this same overlay; no simulation or reset clock
           // depends on whether the effect is drawn (including frame skipping).
-          const dust = (q, arrival) => {
-            ctx.globalAlpha = a * (arrival ? 0.82 : 0.58);
-            ctx.strokeStyle = arrival ? '#d4c5a4' : '#aeb4a0';
-            ctx.lineWidth = arrival ? 1.8 : 1.3;
+          const arrival = f.type === 'resetArrival';
+          if (arrival) PrototypeCombatVisuals.recoveryFeedback(ctx, p, true, grow, a, reducedMotion());
+          // Retain the original departure trace at the former position.
+          const q = arrival ? screen({ x: f.fromX, y: f.fromY }) : p;
+          ctx.globalAlpha = a * 0.58;
+          ctx.strokeStyle = '#aeb4a0';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y + 9, 14 + grow * 8, 5 + grow * 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ded1b4';
+          ctx.lineWidth = 1;
+          for (const side of [-1, 1]) {
+            const drift = reducedMotion() ? 0 : grow * 7;
             ctx.beginPath();
-            ctx.ellipse(
-              q.x,
-              q.y + 9,
-              14 + grow * (arrival ? 13 : 8),
-              5 + grow * 3,
-              0,
-              0,
-              Math.PI * 2,
-            );
+            ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
+            ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
             ctx.stroke();
-            ctx.strokeStyle = '#ded1b4';
-            ctx.lineWidth = 1;
-            for (const side of [-1, 1]) {
-              const drift = reducedMotion() ? 0 : grow * 7;
-              ctx.beginPath();
-              ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
-              ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
-              ctx.stroke();
-            }
-          };
-          dust(p, f.type === 'resetArrival');
-          if (f.type === 'resetArrival') dust(screen({ x: f.fromX, y: f.fromY }), false);
+          }
         } else if (f.type === 'charmHeritage') {
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
@@ -2062,7 +2839,9 @@
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
-          PrototypeCombatVisuals.contact(ctx, screen, f);
+          PrototypeCombatVisuals.contact(ctx, screen, f, reducedMotion());
+        } else if (f.type === 'impact' && f.soldierSword) {
+          PrototypeCombatVisuals.combatFeedback(ctx, 'sword', p, a, reducedMotion());
         } else if (f.type === 'impact') {
           const flash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 15);
           flash.addColorStop(0, 'rgba(255,247,205,.75)');
@@ -2078,40 +2857,35 @@
             ctx.lineTo(p.x + Math.cos(an) * (13 + grow * 5), p.y + Math.sin(an) * (13 + grow * 5));
             ctx.stroke();
           }
-        } else if (f.type === 'hurt') {
-          ctx.strokeStyle = '#f08b78';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 8 + grow * 12, -0.2, Math.PI * 1.35);
-          ctx.stroke();
-          ctx.globalAlpha = a * 0.65;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(p.x - 8 - grow * 5, p.y - 9);
-          ctx.lineTo(p.x + 9 + grow * 4, p.y + 6);
-          ctx.stroke();
         } else if (f.type === 'chargeInterrupted') {
-          PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f);
+          const actor = f.target === 'hero' ? game.hero : game.s.party.find(u => u.id === f.target);
+          if (actor && actor.hp > 0 && actor.active !== false)
+            PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f, actor,
+              combatActorHeight(actor), reducedMotion());
         } else if (f.type === 'heal') {
-          if (f.actor === 'enemy' && f.resource !== 'mana') {
-            const recipient = game
-              .zone()
-              .enemies.find((u) => u.id === f.target && game.enemyHealingActor?.(u));
-            if (recipient) {
-              const caster = game.zone().enemies.find((u) => u.id === f.source);
-              PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
-                ...f,
-                x: recipient.x,
-                y: recipient.y,
-                fromX: caster?.x ?? f.fromX,
-                fromY: caster?.y ?? f.fromY,
-              });
+          if ((f.actor === 'enemy' || f.authored) && f.resource !== 'mana') {
+            const hostile = f.actor === 'enemy';
+            const roster = hostile ? game.zone().enemies : game.s.party;
+            const recipient = !hostile && f.target === 'hero' ? game.hero :
+              roster.find(u => u.id === f.target);
+            const caster = roster.find(u => u.id === f.source);
+            if (recipient?.hp > 0 && caster?.hp > 0 &&
+                (hostile ? game.enemyHealingActor?.(recipient) && game.enemyHealingActor?.(caster)
+                  : caster.active !== false && caster.charmOrigin?.species === f.charmSpecies)) {
+              // A group cast emits one event per patient. Announce it only once.
+              announced ||= new Set();
+              if (!announced.has(caster)) {
+                announced.add(caster);
+                PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
+                  ...f, x: recipient.x, y: recipient.y, fromX: caster.x, fromY: caster.y,
+                }, caster, combatActorHeight);
+              }
             }
+          } else if (f.resource !== 'mana') {
+            PrototypeCombatVisuals.recoveryFeedback(ctx, p, false, grow, a, reducedMotion());
           } else {
-            const mana = f.resource === 'mana',
-              c = mana ? '#9fcfff' : '#a9e7b0';
-            ctx.strokeStyle = c;
-            ctx.fillStyle = c;
+            ctx.strokeStyle = '#9fcfff';
+            ctx.fillStyle = '#9fcfff';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(p.x, p.y + 7, 20 + grow * 13, 8 + grow * 4, 0, 0, Math.PI * 2);
@@ -2126,17 +2900,8 @@
                 y = p.y - 8 - grow * (12 + j * 3) + Math.sin(angle) * 3;
               ctx.globalAlpha = a * 0.75;
               ctx.beginPath();
-              ctx.arc(x, y, mana ? 1.8 : 2.1, 0, Math.PI * 2);
+              ctx.arc(x, y, 1.8, 0, Math.PI * 2);
               ctx.fill();
-              if (!mana && j < 3) {
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(x - 3, y);
-                ctx.lineTo(x + 3, y);
-                ctx.moveTo(x, y - 3);
-                ctx.lineTo(x, y + 3);
-                ctx.stroke();
-              }
             }
           }
         } else if (f.type === 'swing') {
@@ -2591,6 +3356,13 @@
           ? { ambientTime: (PrototypeSprites?.timeMs?.() ?? now()) / 1000 }
           : {}),
       };
+      if (e.id === 'cage-abyss') {
+        if (game.zone().abyssStage === 'final') visual.kind = 'smith';
+        else Object.assign(visual, { presentation:'workstation', workKind:'smith' });
+      }
+      if (renderKind === 'npc' && e.passage) visual.name = passageLabel(e);
+      if (renderKind === 'prop' && game.zoneId === 'abyss' && e.structure === 'banner')
+        visual.structure = 'crown-banner';
       if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
       if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(
@@ -2668,7 +3440,9 @@
       const entities = [];
       function add(list, renderKind) {
         for (const e of list) {
+          if (game.zoneId === 'abyss' && game.abyssSceneryOnly(e)) continue;
           stats.entitiesConsidered++;
+          if(renderKind==='prop' && game.zoneId==='frontier' && PrototypeVisuals.frontierGroundDetail(e))continue;
           if (renderKind === 'enemy' && e.hp <= 0) continue;
           // Keep culling cheap; resolve and scale sprite artwork only for
           // visible entities, just as the original Canvas renderer did.
@@ -2699,7 +3473,9 @@
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'mine') add(PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
+      if (game.zoneId === 'highlands') add(PrototypeVisuals.caravanScenery || [], 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.
       if (
         game.s.mode !== 'arena' &&
@@ -2741,81 +3517,36 @@
       stats.entitiesDrawn = entities.length;
       return entities;
     }
-    function drawCombatName(ctx, e, p, slot) {
-      const isTrueBoss = e.renderKind === 'enemy' && e.type === 'boss' && e.form === 'true',
-        isCaptain = e.renderKind === 'enemy' && (e.captain || e.roomCaptain);
-      ctx.font = charmedCompanion(e)
-        ? 'bold 10px system-ui'
-        : isTrueBoss
-          ? 'bold 12px system-ui'
-          : e.type === 'boss' || isCaptain
-            ? 'bold 11px system-ui'
-            : '10px system-ui';
-      ctx.fillStyle = charmedCompanion(e)
-        ? '#99efcf'
-        : isTrueBoss
-          ? '#ffe08a'
-          : e.type === 'boss'
-            ? '#ead58c'
-            : isCaptain
-              ? '#d9b981'
-              : e.form === 'ringleader'
-                ? '#d7bd9b'
-                : e.renderKind === 'enemy'
-                  ? '#f8cebd'
-                  : '#dcebcf';
+    function drawAllyName(ctx, e, slot) {
+      const label = companionWorldLabel(e);
+      ctx.font = charmedCompanion(e) ? 'bold 10px system-ui' : '10px system-ui';
+      ctx.fillStyle = charmedCompanion(e) ? '#99efcf' : '#dcebcf';
       ctx.shadowColor = '#091510';
-      ctx.shadowBlur = isTrueBoss ? 5 : isCaptain ? 4 : 3;
-      const label =
-        e.renderKind === 'enemy'
-          ? isTrueBoss
-            ? (e.family === 'crypt'
-                ? 'Lifebinder TRUE'
-                : 'TRUE · ' + e.name.replace(/^TRUE\s+|\s+TRUE$/g, '')) +
-              ' · Lv ' +
-              e.level
-            : (e.estateAttendant
-                ? (e.trueSummon ? 'TRUE ' : '') +
-                  'Attendant' +
-                  (e.trueSummonRole === 'captain' ? ' Ringleader' : '')
-                : e.name) +
-              ' · Lv ' +
-              e.level
-          : e.renderKind === 'ally'
-            ? companionWorldLabel(e)
-            : '';
-      if (slot && namedCompanion(e)) {
-        drawNamedCompanionLabel(label, slot);
-      } else if (slot) {
-        if (e.renderKind === 'enemy' && (e.type === 'boss' || isCaptain)) {
-          ctx.fillStyle = e.type === 'boss' ? '#302915c9' : '#382b20b8';
-          ctx.fillRect(slot.x - slot.width / 2 - 3, slot.y - 12, slot.width + 6, 16);
-          ctx.fillStyle = e.type === 'boss' ? '#ead58c' : '#d9b981';
-        }
-        ctx.fillText(label, slot.x, slot.y, slot.width);
-      }
-      if (isTrueBoss) {
-        const w = ctx.measureText('TRUE').width + 12,
-          y = p.y - spriteHeight(e) - 25;
-        ctx.fillStyle = '#3a2d12dd';
-        ctx.fillRect(p.x - w / 2, y - 11, w, 15);
-        ctx.strokeStyle = '#ffe08a';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(p.x - w / 2, y - 11, w, 15);
-        ctx.fillStyle = '#fff1b4';
-        ctx.font = 'bold 9px system-ui';
-        ctx.fillText('TRUE', p.x, y);
-      }
+      ctx.shadowBlur = 3;
+      if (slot && namedCompanion(e)) drawNamedCompanionLabel(label, slot);
+      else if (slot) ctx.fillText(label, slot.x, slot.y, slot.width);
       ctx.shadowBlur = 0;
+    }
+    function drawTrueBadge(ctx, e, p) {
+      ctx.save();
+      ctx.font = 'bold 9px system-ui';
+      ctx.textAlign = 'center';
+      const w = ctx.measureText('TRUE').width + 12, y = p.y - spriteHeight(e) - 25;
+      ctx.fillStyle = '#3a2d12dd';
+      ctx.fillRect(p.x - w / 2, y - 11, w, 15);
+      ctx.strokeStyle = '#ffe08a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x - w / 2, y - 11, w, 15);
+      ctx.fillStyle = '#fff1b4';
+      ctx.fillText('TRUE', p.x, y);
+      ctx.restore();
     }
     function drawPixiNameplates(townCue) {
       const zone = game.zone(),
         records = [];
       const add = (list, kind) => {
         for (const entity of list || []) {
-          // Avoid creating a presented actor and a projected nameplate
-          // for idle hostiles, including undiscovered bosses.
-          if (entity.interactionOnly || (kind === 'enemy' && !enemyHudVisible(entity))) continue;
+          if (entity.interactionOnly) continue;
           const e = presentEntity(entity, kind);
           if (e.presentation === 'scout-tracks') continue;
           if (kind === 'npc' && millhavenCue(e, townCue)) townCue.point = screen(e);
@@ -2860,24 +3591,14 @@
       add(game.visibleNPCs(), 'npc');
       add(game.visibleResourceNodes(), 'node');
       add(zone.buildings, 'building');
-      add(zone.enemies, 'enemy');
       add(game.activeLivingParty(), 'ally');
       const priority = (r) =>
         r.kind === 'npc'
           ? 0
           : r.kind === 'prop'
             ? 0.5
-            : r.kind === 'enemy' && (r.e.type === 'boss' || r.e.captain || r.e.roomCaptain)
-            ? 1
-            : r.kind === 'ally' && namedCompanion(r.e)
-              ? 1.5
-              : r.kind === 'ally'
-                ? 2
-                : r.kind === 'enemy'
-                  ? 3
-                  : r.kind === 'building'
-                    ? 4
-                    : 5;
+            : r.kind === 'ally' && namedCompanion(r.e) ? 1.5
+            : r.kind === 'ally' ? 2 : r.kind === 'building' ? 4 : 5;
       const claimed = [];
       ctx.save();
       ctx.textAlign = 'center';
@@ -2918,7 +3639,7 @@
           }
         if (slot) {
           ctx.shadowColor = '#07140e';
-          ctx.shadowBlur = kind === 'enemy' ? 3 : 4;
+          ctx.shadowBlur = 4;
           if (kind === 'npc' || kind === 'prop') {
             ctx.font = 'bold 11px system-ui';
             ctx.fillStyle = '#ffe4a2';
@@ -2938,12 +3659,9 @@
               ctx.fillStyle = charmedCompanion(e) ? '#99efcf' : '#dcebcf';
               ctx.fillText(name, slot.x, slot.y, slot.width);
             }
-          } else if (kind === 'enemy') {
-            drawCombatName(ctx, e, p, slot);
           }
           ctx.shadowBlur = 0;
         }
-        if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
       }
       ctx.restore();
     }
@@ -3102,6 +3820,7 @@
         const overlayVisible = collectVisibleEntities();
         if (overlayMark) overlayMark('occlusionCandidates');
         if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(overlayVisible, overlayStages);
+        drawAbyssCrossing();
         if (overlayMark) overlayMark('occlusionMasks');
         if (overlayStages) {
           // Per-draw denominators: an expensive zero-mask draw falsifies the
@@ -3111,14 +3830,14 @@
           overlayStages.occlusionMaskPixels = stats.outlineMaskPixels;
           overlayStages.occlusionVisibleEntities = overlayVisible.length;
         }
-        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+        PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
         drawCriticalCues();
       drawBlockCues();
@@ -3144,112 +3863,116 @@
           Campaign.dungeonIds.includes(game.zoneId) ||
           !!Campaign.rules?.treasuryArchitecture?.[game.zoneId];
       if (game.s.mode !== 'arena') {
-        ctx.save();
-        if (authoredFloor) {
-          PrototypeVisuals.dungeonFloorPath(ctx, screen, game.zoneId, size);
-          ctx.clip();
-        } else if (!dungeon && !room && ['highlands', 'frontier', 'crown'].includes(game.zoneId)) {
-          // Edge tiles straddle their anchors. Clip them to the same map boundary
-          // as the channel, so a final half-tile cannot cap its open mouth.
-          ctx.beginPath();
-          for (const [j, q] of [
-            { x: 0, y: 0 },
-            { x: size, y: 0 },
-            { x: size, y: size },
-            { x: 0, y: size },
-          ].entries()) {
-            const p = screen(q);
-            if (j) ctx.lineTo(p.x, p.y);
-            else ctx.moveTo(p.x, p.y);
+        if (game.zoneId === 'abyss' && typeof document !== 'undefined' && canyonBackdrop()) {
+          finishPhase('floor');
+        } else {
+          ctx.save();
+          if (authoredFloor) {
+            PrototypeVisuals.dungeonFloorPath(ctx, screen, game.zoneId, size);
+            ctx.clip();
+          } else if (!dungeon && !room && ['highlands', 'frontier', 'crown'].includes(game.zoneId)) {
+            // Edge tiles straddle their anchors. Clip them to the same map boundary
+            // as the channel, so a final half-tile cannot cap its open mouth.
+            ctx.beginPath();
+            for (const [j, q] of [
+              { x: 0, y: 0 },
+              { x: size, y: 0 },
+              { x: size, y: size },
+              { x: 0, y: size },
+            ].entries()) {
+              const p = screen(q);
+              if (j) ctx.lineTo(p.x, p.y);
+              else ctx.moveTo(p.x, p.y);
+            }
+            ctx.closePath();
+            ctx.clip();
           }
-          ctx.closePath();
-          ctx.clip();
-        }
-        const bounds = tileBounds(size);
-        const paintFloor = (target, o, width, height) => {
-          const b = tileBounds(size, width, height, o);
-          for (let x = b.x1; x <= b.x2; x += 80)
-            for (let y = b.y1; y <= b.y2; y += 80) {
-              const p = iso(x, y);
-              p.x += o.x;
-              p.y += o.y;
-              if (p.x < -160 || p.x > width + 160 || p.y < -100 || p.y > height + 100) continue;
+          const bounds = tileBounds(size);
+          const paintFloor = (target, o, width, height) => {
+            const b = tileBounds(size, width, height, o);
+            for (let x = b.x1; x <= b.x2; x += 80)
+              for (let y = b.y1; y <= b.y2; y += 80) {
+                const p = iso(x, y);
+                p.x += o.x;
+                p.y += o.y;
+                if (p.x < -160 || p.x > width + 160 || p.y < -100 || p.y > height + 100) continue;
+                PrototypeVisuals.floor(
+                  target,
+                  p,
+                  x,
+                  y,
+                  i,
+                  false,
+                  '',
+                  false,
+                  optimized ? null : PrototypeMaterials,
+                );
+                stats.floorTilesPainted++;
+              }
+          };
+          let reused = false;
+          const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
+          if (interior) {
+            // Keep the authored clip on the destination. The cached surface and
+            // direct fallback share world coordinates and exclude actors and walls.
+            const paint = (target, anchor) => {
+              PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
+              stats.floorTilesPainted++;
+            };
+            const cached = cacheGround && groundCache?.draw(ctx, {
+              width: canvas.width,
+              height: canvas.height,
+              origin,
+              scene: z,
+              revision: 'furnished-' + game.zoneId,
+              paint,
+            });
+            if (!cached) paint(ctx, origin);
+          } else if (cacheGround && !dungeon && !room && groundCache) {
+            const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
+            reused = groundCache.draw(ctx, {
+              width: canvas.width,
+              height: canvas.height,
+              origin,
+              scene: z,
+              revision: i === 4 && root.PrototypeDarkCrownLandscape
+                ? 'crown-landscape-' + root.PrototypeDarkCrownLandscape.PAINT_REVISION
+                : optimized
+                  ? 'optimization-procedural-v1'
+                  : PrototypeMaterials?.surfaceRevision?.(key) || 'procedural',
+              paint: paintFloor,
+            });
+          } else groundCache?.clear();
+          if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
+            for (let y = bounds.y1; y <= bounds.y2; y += 80) {
+              stats.tileCandidates++;
+              const p = screen({ x, y });
+              if (p.x < -160 || p.x > canvas.width + 160 || p.y < -100 || p.y > canvas.height + 100)
+                continue;
+              const blocked =
+                dungeon &&
+                !authoredFloor &&
+                game.blocked(x + 40, y + 40, game.zoneId, 0) &&
+                !z.props.some((q) => Math.hypot(x + 40 - q.x, y + 40 - q.y) < q.r);
+              stats.tilesDrawn++;
+              if (reused) continue;
+              stats.floorTilesPainted++;
               PrototypeVisuals.floor(
-                target,
+                ctx,
                 p,
                 x,
                 y,
                 i,
-                false,
-                '',
-                false,
+                room,
+                room ? game.zoneId : dungeon ? game.zoneId : '',
+                blocked,
                 optimized ? null : PrototypeMaterials,
               );
-              stats.floorTilesPainted++;
             }
-        };
-        let reused = false;
-        const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
-        if (interior) {
-          // Keep the authored clip on the destination. The cached surface and
-          // direct fallback share world coordinates and exclude actors and walls.
-          const paint = (target, anchor) => {
-            PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
-            stats.floorTilesPainted++;
-          };
-          const cached = cacheGround && groundCache?.draw(ctx, {
-            width: canvas.width,
-            height: canvas.height,
-            origin,
-            scene: z,
-            revision: 'furnished-' + game.zoneId,
-            paint,
-          });
-          if (!cached) paint(ctx, origin);
-        } else if (cacheGround && !dungeon && !room && groundCache) {
-          const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
-          reused = groundCache.draw(ctx, {
-            width: canvas.width,
-            height: canvas.height,
-            origin,
-            scene: z,
-            revision: i === 4 && root.PrototypeDarkCrownLandscape
-              ? 'crown-landscape-' + root.PrototypeDarkCrownLandscape.PAINT_REVISION
-              : optimized
-                ? 'optimization-procedural-v1'
-                : PrototypeMaterials?.surfaceRevision?.(key) || 'procedural',
-            paint: paintFloor,
-          });
-        } else groundCache?.clear();
-        if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
-          for (let y = bounds.y1; y <= bounds.y2; y += 80) {
-            stats.tileCandidates++;
-            const p = screen({ x, y });
-            if (p.x < -160 || p.x > canvas.width + 160 || p.y < -100 || p.y > canvas.height + 100)
-              continue;
-            const blocked =
-              dungeon &&
-              !authoredFloor &&
-              game.blocked(x + 40, y + 40, game.zoneId, 0) &&
-              !z.props.some((q) => Math.hypot(x + 40 - q.x, y + 40 - q.y) < q.r);
-            stats.tilesDrawn++;
-            if (reused) continue;
-            stats.floorTilesPainted++;
-            PrototypeVisuals.floor(
-              ctx,
-              p,
-              x,
-              y,
-              i,
-              room,
-              room ? game.zoneId : dungeon ? game.zoneId : '',
-              blocked,
-              optimized ? null : PrototypeMaterials,
-            );
-          }
-        ctx.restore();
-        finishPhase('floor');
-        if (authoredFloor) PrototypeVisuals.dungeonArchitecture(ctx, screen, game.zoneId, size);
+          ctx.restore();
+          finishPhase('floor');
+          if (authoredFloor) PrototypeVisuals.dungeonArchitecture(ctx, screen, game.zoneId, size);
+        }
         // Optional #294 viewport integration is disabled: exact art parity was
         // restored, but paired controls did not establish a reliable speed gain.
         if (!game.isDungeon())
@@ -3300,8 +4023,7 @@
       finishPhase('terrain');
       if (renderLayer === 'background') return;
       const entities = collectVisibleEntities();
-      // Reserve nameplates once in screen space, with interactable NPCs and
-      // bosses first. Entity draw/depth order must not decide which nearby
+      // Reserve nameplates once in screen space, with interactable NPCs first. Entity draw/depth order must not decide which nearby
       // title wins when two names would occupy the same pixels.
       const labelSlots = new Map();
       const claimedLabels = [];
@@ -3315,7 +4037,6 @@
               : e.name || '';
         if (e.renderKind === 'building') return e.name || 'Barracks';
         if (e.renderKind === 'node') return 'Dark Lord Tribute';
-        if (e.renderKind === 'enemy') return e.name || '';
         if (e.renderKind === 'ally') return companionWorldLabel(e);
         return '';
       };
@@ -3324,22 +4045,11 @@
           ? 0
           : sceneryPlaceName(e)
             ? 0.5
-            : e.renderKind === 'enemy' && e.type === 'boss'
-            ? 1
-            : e.renderKind === 'enemy' && (e.captain || e.roomCaptain)
-              ? 1.5
-              : e.renderKind === 'ally' && namedCompanion(e)
-                ? 1.75
-                : e.renderKind === 'ally'
-                  ? 2
-                  : e.renderKind === 'enemy'
-                    ? 3
-                    : e.renderKind === 'building'
-                      ? 4
-                      : 5;
+            : e.renderKind === 'ally' && namedCompanion(e) ? 1.75
+            : e.renderKind === 'ally' ? 2 : e.renderKind === 'building' ? 4 : 5;
       for (const e of entities.slice().sort((a, b) => labelPriority(a) - labelPriority(b))) {
         if (
-          (!['npc', 'enemy', 'ally', 'building', 'node'].includes(e.renderKind) &&
+          (!['npc', 'ally', 'building', 'node'].includes(e.renderKind) &&
             !sceneryPlaceName(e)) ||
           e.presentation === 'scout-tracks' ||
           !worldLabelVisible(e)
@@ -3348,6 +4058,10 @@
         const name = labelText(e);
         if (!name) continue;
         const anchor = screen(e);
+        // The interactable points are left of the doorways, under the flags.
+        // Center the Canvas label between the jambs without moving the target.
+        if (e.passage === 'abyss')
+          anchor.x = offset().x + (e.id === 'abyss-ascent' ? aerieCenter : hatcheryCenter);
         if (
           anchor.x < -40 ||
           anchor.x > canvas.width + 40 ||
@@ -3441,9 +4155,7 @@
         if (['enemy', 'ally', 'hero'].includes(e.renderKind)) {
           const visibleCombat = e.renderKind !== 'enemy' || worldLabelVisible(e);
           if (visibleCombat && !e.neutral) healthPlate(e, p);
-          if (visibleCombat) {
-            drawCombatName(ctx, e, p, labelSlots.get(e));
-          }
+          if (e.renderKind === 'ally') drawAllyName(ctx, e, labelSlots.get(e));
         }
         if (e.renderKind === 'npc') {
           const label = !e.thornFootprint && worldLabelVisible(e),
@@ -3526,15 +4238,18 @@
       // no generated actors, blockers, saved flags or combat visibility changes.
       const nightNow = game.night(),
         daylight = !dungeon && !room ? game.daylightPhase?.() : null;
-      const nightSources = !(daylight ? daylight.darkness > 0 : nightNow)
+      const localSources = !(i === 0 && (dungeon || room)) && !(daylight ? daylight.darkness > 0 : nightNow)
         ? []
         : [
-            ...z.props.flatMap((prop) => {
+            ...(PrototypeVisuals.atmosphereScenery?.(z) || z.props).flatMap((source) => {
+              const prop = PrototypeVisuals.atmosphereProp?.(source, game.zoneId) || source;
               const projected = screen(prop);
               const fixtures = PrototypeVisuals.lightingFixtures?.(prop, projected, 1, game.regionIndex()) || [];
+              const pane = !dungeon && !room && PrototypeVisuals.homeWindow?.(prop, projected, 1, i);
+              if (pane) fixtures.push(pane);
               if (fixtures.length) return fixtures;
               const kind = nightLightKind(String(prop.structure || ''));
-              return kind ? [{ ...projected, kind, id: prop.id }] : [];
+              return kind ? [{ ...projected, kind, structure: prop.structure, id: prop.id }] : [];
             }),
             ...z.buildings.flatMap((b) =>
               b.progress >= 4 ? PrototypeVisuals.lightingFixtures?.(b, screen(b), 1, game.regionIndex()) || [] : [],
@@ -3580,7 +4295,9 @@
         )
         .slice(0, 8);
       PrototypeVisuals.atmosphere(ctx, canvas, i, {
+        zone: z, size,
         screen,
+        lightTime: lightTime(),
         night: nightNow,
         daylight,
         peace: game.peace,
@@ -3588,7 +4305,7 @@
         room,
         optimized,
         hero: screen(game.hero),
-        lights: [...carriedLanterns, ...nightSources],
+        lights: [...carriedLanterns, ...localSources],
       });
       // Original Canvas composition retained; GPU places this field below actors.
       for (const cloud of ashCloudPresentation(game, screen)) {
@@ -3604,15 +4321,16 @@
       }
       PrototypeEnemyVfxArt?.ground(ctx, screen, game, visualFx, effectRecorder);
       if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(entities);
+      drawAbyssCrossing();
       // Critical outlines and transient effects retain contrast through the night grade.
-      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
+      PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder, phaseAnchor);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
       drawCriticalCues();
       drawBlockCues();
@@ -3622,8 +4340,9 @@
       drawPausePresentation();
       finishPhase('effects');
     }
+    function lightTime() { return reducedMotion() ? null : now()/1000; }
     return {
-      draw,
+      lightTime, draw,
       setOverlaySubpassProfiling(enabled) {
         overlaySubpassEnabled = !!enabled;
         if (!overlaySubpassEnabled) overlaySubpassLast = null;
@@ -3682,11 +4401,14 @@
           const score = Math.hypot(dx, dy + height * 0.4);
           if (contacts && kind === 'enemy') contacts.push({ e, score });
           if (score < best) {
-            hit = { kind, id: e.id };
+            hit = { kind: kind === 'building' ? 'npc' : kind, id: e.id };
             best = score;
           }
         };
         for (const n of game.visibleNPCs()) consider(n, 'npc');
+        if (game.s.mode !== 'arena')
+          for (const b of game.zone().buildings)
+            if (b.kind === 'barracks' && b.progress < 4) consider(b, 'building');
         for (const e of game.zone().enemies) consider(e, 'enemy');
         // Never expand the hit boxes, override an NPC, or move a direct
         // center hit. Only a near tie in screen pixels merits a second look.

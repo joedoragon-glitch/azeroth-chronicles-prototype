@@ -33,6 +33,9 @@
     weakenDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
     vulnerabilityDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
     tauntDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
+    rootDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([.15, .35, .65]) }),
+    coverDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([.15, .30, .50]) }),
+    interruptRecovery: Object.freeze({ operation: 'addSeconds', values: Object.freeze([.10, .20, .30]) }),
     silenceDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.15, 0.35, 0.65]) }),
     hasteDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.30, 0.75, 1.40]) }),
     wardDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.30, 0.75, 1.40]) }),
@@ -121,6 +124,14 @@
   // Captured enemies retain both hostile Rogue critical-DAMAGE outcomes;
   // allied ownership uses the party stream, one roll per skill activation,
   // with the same level-1 +8% damage effect as World Rogue maneuvers.
+  // Retain the final basic/signature segment for reserved control rolls.
+  for (const lever of ['slowDuration', 'rootDuration', 'silenceDuration', 'witherDuration',
+    'weakenDuration', 'coverDuration', 'wardDuration', 'hasteDuration', 'interruptRecovery']) {
+    for (const slot of ['basic','signature']) {
+      register('world/rogue/' + lever + '/' + slot, 'world', lever);
+      register('charm/rogue/' + lever + '/' + slot, 'companion', lever);
+    }
+  }
   register('charm/rogue/basic', 'companion', 'damage');
   register('charm/rogue/signature', 'companion', 'damage');
   // One independent Companion-domain draw per native night or heritage cast.
@@ -130,9 +141,9 @@
   register('charm/night/stalker-pounce', 'companion', 'damage');
   for (const [species, lever] of Object.entries({
     goblin: 'slowDuration', skeleton: 'pushDistance', mireling: 'damage',
-    reedbeast: 'slowDuration', wolf: 'pushDistance', ogre: 'damage',
-    orc: 'damage', archer: 'damage', ashbeast: 'pushDistance',
-    crownguard: 'pushDistance', wraith: 'slowDuration', stalker: 'damage',
+    reedbeast: 'slowDuration', wolf: 'weakenDuration', ogre: 'damage',
+    orc: 'hasteDuration', archer: 'damage', ashbeast: 'hasteDuration',
+    crownguard: 'pushDistance', wraith: 'rootDuration', stalker: 'hasteDuration',
   }))
     register('charm/heritage/' + species, 'companion', lever);
 
@@ -154,6 +165,7 @@
   register('world/captain/supply-vale/2', 'world', 'damage');
   register('world/captain/supply-march/1', 'world', 'damage');
   register('world/captain/supply-highlands/2', 'world', 'damage');
+  for (const index of [0, 1, 2]) register('world/captain/vale-mason/' + index, 'world', 'damage');
   register('world/captain/frontier-overseer/0', 'world', 'damage');
   // Scornfang's 4-shot tracking salvo is one original activation.
   register('world/captain/supply-vale/3', 'world', 'damage');

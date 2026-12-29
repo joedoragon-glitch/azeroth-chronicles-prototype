@@ -25,23 +25,26 @@ function harness(g) {
 {
   const g = fresh();
   const { m, last } = harness(g);
+  assert.equal(g.questDefs().filter(q => q.secondary).length, 19);
   for (const region of C.data.regions) {
     g.enter(region.id);
     m.quests(true, () => {}, false, true);
-    const entries = last().actions.filter(a => typeof a?.label === 'string' &&
-      a.label.endsWith(' · ACTIVE') && a.label !== 'Completed quests · ACTIVE');
-    const regional = C.data.quests.filter(q => q[0] === region.id &&
-      q[1] !== 'Ready for the Dark Lord' &&
-      !['Defeat Thornfang; free Mira','Defeat Lifebinder; free Borin',
-         'Defeat Mirejaw; free Sela','Defeat Drowned Keeper; free Neri',
-         'Defeat Ridge Tyrant; free Orin','Defeat Stone Colossus; free Dara',
-         'Defeat Ashen Warlord; free Lyss','Defeat Abyss Dragon; free Eren',
-         'Defeat Ash Sentinel; free Tovan','Defeat Cindermaw; free Vera'].includes(q[2]));
+    const entries = last().actions;
+    const regional = g.questDefs().filter(q => q.region === region.id && q.secondary);
+    assert(regional.length, 'every region offers secondary quests');
     for (const q of regional) {
-      const item = entries.find(a => a.label.startsWith(q[1] + ' · '));
-      assert(item, 'side quest remains visible: ' + q[1]);
-      assert(item.description.includes('\n'), 'lore appears before objective: ' + q[1]);
-      assert(item.description.includes('crowns /'), 'original reward remains visible: ' + q[1]);
+      const card = C.rules.questCards[q.id];
+      const item = entries.find(a => a.label === card.title[0]);
+      assert(item, 'local side quest remains visible: ' + q.id);
+      assert(item.description.startsWith('Available · '), q.id + ' waits for local acceptance');
+      assert(item.description.includes(card.story[0]), q.id);
+      assert(item.description.includes(q.gold + ' crowns · ' + q.xp + ' XP'), q.id);
+      assert(!g.s.quests[q.id].active);
+      item.fn();
+      assert(g.s.quests[q.id].active || g.s.quests[q.id].paid);
+      assert.equal(last().name, 'Side Quests');
+      assert(last().actions.find(a => a.label === item.label).description.startsWith('✓ '));
+      assert(!last().actions.some(a => a.label === 'Accept quest'));
     }
   }
   for (const place of ['crypt','archive','mine','abyss','citadel',
@@ -71,7 +74,7 @@ function harness(g) {
   assert.equal(h.last().description, 'Choose your training.');
   assert.equal(h.calls.length, 1);
   const restored = C.restore(g.snapshot());
-  assert(restored.s.discovered['specialist:introduction:thorn'], 'introduction survives v4 round-trip');
+  assert(restored.s.discovered['specialist:introduction:thorn'], 'introduction survives save round-trip');
 }
 
 {
@@ -119,7 +122,7 @@ function harness(g) {
   g.treasuryCaptainDefeated(captain);
   assert.equal(recovery.captainVictories, 1);
   // The native 120-second return is not skipped; move outside the
-  // authored 700-unit safety clearance before checking the timer.
+  // authored 500-unit safety clearance before checking the timer.
   Object.assign(g.hero, { x: 0, y: 0 });
   g.s.time = recovery.respawnAt + 1;
   g.syncTreasuryRecovery(zone);
@@ -167,7 +170,7 @@ function harness(g) {
   assert.equal(third.gold, first.gold);
   assert.equal(third.xp, first.xp);
   assert.equal(C.restore(g.snapshot()).s.treasuryRecovery.vale.captainVictories, 3,
-    'capped history survives v4 save/restore');
+    'capped history survives save/restore');
 }
 
 {

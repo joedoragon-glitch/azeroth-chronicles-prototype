@@ -1,10 +1,10 @@
 # Developing and verifying a game change
 
-**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Workflow coordination updated 16 December 2026
+**So I Became the Dark Lord's Problem** · Engineering workflow
 
 **What this page is for:** A practical workflow for changing mechanics, AI, companions, menus, navigation, saves, graphics, audio and other game systems **without repeating old work or creating unverified releases**. It guides implementation and evidence, but **is not permission to start a historical task**.
 
-**The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → run relevant original regressions → reconcile documentation → record the tested commit → merge/publish **only when authorized**.
+**The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → reconcile affected documentation → run relevant original regressions → record the tested commit → merge/publish **only when authorized**.
 
 ## 1. Know which source to trust
 
@@ -23,7 +23,7 @@ When records disagree, **investigate the exact conflict**. Do not automatically 
 The owner works in a ChatGPT Project with **multiple separate conversations dividing labor**. An ordinary chat may handle exploration, planning, auditing, owner feedback, documentation or a small authorized change; **Work mode** is suited to substantial multi-step implementation and verification when available. These are practical assignments, **not fixed permission classes**: either conversation must check its actual tools, current instructions and scope. A chat's memory, transcript or proposed plan is not a live repository status register. **GitHub is the durable coordination surface.**
 
 **At the start of each new or resumed conversation:**
-1. Read the Project objective and current [agent policy](../AGENTS.md), then inspect the actual `main` SHA/build, [development state](DEVELOPMENT_STATE.md), and the applicable current issue, PR and design/source documents. **Check open branches/PRs and existing evidence before accepting a task as unstarted.** Use current main for governing policy and verified publication facts; use the owning PR and its current branch feature contract for unpublished work, accepted owner decisions, and branch-local evidence. Resolve genuine contradictions against the latest explicit owner decision. Do not copy main's published-state ledger over an unpublished candidate or infer that a documentation cleanup changes the approved workstream scope. Consult the closed [historical roadmap #192](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/192) and earlier PRs only when relevant to the assigned task. Documentation integrated into source does not itself prove player-facing publication.
+1. Read the Project objective and current [agent policy](../AGENTS.md), then inspect the actual `main` SHA/build, [development state](DEVELOPMENT_STATE.md), and the applicable current issue, PR and design/source documents. **Check open branches/PRs and existing evidence before accepting a task as unstarted.** Use current main for governing policy and verified publication facts; use the owning PR and its current branch feature contract for unpublished work, accepted owner decisions, and branch-local evidence. Apply the latest explicit owner decision when it settles the exact conflict. If PRs still prescribe conflicting rules, show Joel both rules, their concrete consequences and a recommendation. Wait for his decision before combining them, even in a local experiment. Record the decision and its scope in the owning PR. Do not copy main's published-state ledger over an unpublished candidate or infer that a documentation cleanup changes the approved workstream scope. Consult the closed [historical roadmap #192](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/192) and earlier PRs only when relevant to the assigned task. Documentation integrated into source does not itself prove player-facing publication.
 2. **Take one bounded, owner-authorized outcome** (a defect, region/route investigation, save review, focused validation, or clearly related set of changes). Identify its existing owning GitHub issue/PR, intended behavior, relevant dependencies and excluded work. Put a brief *current scope / in progress / next action* note in that existing record only when it helps avoid collisions; it is a coordination pointer, **not an exclusive lock or evidence that an ended chat is still running**.
 3. **Coordinate before overlapping edits.** Distinct independent workstreams use their own branches and coherent PRs. Sequential chats may continue the *same* issue, branch and PR after verifying its head. If another branch/PR touches the same file, gameplay owner, save path, or dependent test, compare actual diffs and dependencies before changing it. Agree on non-overlapping ownership through the existing GitHub records, or pause the conflicting edit; never silently race, force-push, overwrite a newer head, or merge parallel candidates speculatively. Keep save integrity and progression dependencies ahead of downstream release planning.
 4. **Work autonomously within the assigned scope.** Read the actual source, reproduce, make narrow corrections, run relevant allowed checks and maintain affected docs. Record factual status with exact SHA and run links; a separate chat's claim of `PASS` is not proof for a changed head. Do not start a broad suite, make a release, or contact testers without the required authorization.
@@ -42,7 +42,7 @@ Before editing:
 2. **Identify the owning source.** Find the real resolver, state owner, manifest/authoring source and relevant original tests. Do not edit generated assets as though they were authoring files.
 3. **Write a brief acceptance contract** in the existing PR/issue: intended player result, at least one important refusal/failure case, affected systems and behavior that must remain intact. Keep changes within the owner's approved scope.
 
-Example: a proposed Rogue Charm correction must inspect the **currently playable** Rogue combat, companion and v4 save paths. It must not restart an old Rogue Phase 3 work order. This example is guidance, not authorization to change Rogue.
+Example: a proposed Rogue Charm correction must inspect the **currently playable** Rogue combat, companion and v5 save paths. It must not restart an old Rogue Phase 3 work order. This example is guidance, not authorization to change Rogue.
 
 ## 3. Implement through the real game, including its boundaries
 
@@ -53,7 +53,7 @@ Make the **smallest coherent working change**, not an isolated demonstration tha
 | **Happy path** | Does the actual player input reach the resolver and produce the expected outcome? |
 | **Refusal/cancellation** | What if the target disappears, action is ineligible, attack is interrupted or the player cancels? Are costs/state still correct? |
 | **Deaths and transitions** | Does it survive hero/companion death, target defeat, encounter reset, zone exit/reentry and pause/resume? |
-| **Persistence** | Does v4 save/reload preserve intended state and clear temporary state, including older backups when relevant? |
+| **Persistence** | Does the supported format preserve intended state and clear transient state? Check the [published v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). Round-trip existing v5 progress after content changes. Reject pre-v5 imports without replacing a current run. |
 | **Related systems** | Do other classes, AI, controls, UI, sound, renderer fallback and resource budgets still behave correctly? |
 
 Apply only relevant rows; an audio listening-room change, for instance, needs browser audio unlock, stop/replay, offline behavior and **no campaign-save access**, not a full combat matrix.
@@ -64,7 +64,7 @@ Apply only relevant rows; an audio listening-room change, for instance, needs br
 
 **CI (continuous integration)** runs automated checks on commits. A **PR (pull request)** is proposed work, not proof of merge or publication.
 
-- **Find the original regression suites.** Map changed modules and behavior through [the maintained focused selector](../.github/scripts/focused-ci.cjs). Extend the affected *existing* tests with positive and negative cases, rather than replacing them with a new test that only proves its own helper. Cross-system changes may require save, targeting, companion or browser checks as well.
+- **Decide what needs coverage.** Use the [focused selector](../.github/scripts/focused-ci.cjs) to find existing checks. Add or extend a regression when a meaningful mechanic, confirmed bug, save-integrity risk or progression risk lacks adequate coverage. Exercise the actual game path. Minor adjustments do not require a new test by default.
 - **Use independently justified expectations.** Derive damage/timing/requirements from the approved decision, not the implementation being tested. Preserve historical fixtures; review an explicit source-linked delta rather than regenerating expectations from runtime.
 - **Verify the lifecycle.** Test refusal, interrupted/invalid states, death, reset and persistence where applicable. Distinguish quick source tests from browser, visual, listening, long-session and real-device results.
 - **Test the final relevant candidate.** Use focused checks, the locked formatter and a reproducible build. Don't default to `npm run test:quick` (which is not mechanic-specific), a full-game matrix, or repeated runs of unchanged successful checks.
@@ -84,13 +84,13 @@ Use the actual PR base ref or commit. The preview compares the branch from its m
 
 ### When a test fails
 
-Compare the failure with approved behavior and the smallest relevant source or gameplay example. Keep the original failure evidence in the existing run or PR. Use the following rules in every workstream.
+Compare the failure with approved behavior and the smallest relevant source or gameplay example. Keep the original failure evidence in the existing run or PR. Use the following rules in every workstream. Retire obsolete checks as encountered in the owning change. Defer a general repository-wide cleanup until functional completion.
 
-- **Superseded requirement.** Delete the obsolete test. For a mixed case, remove only the obsolete assertion. If a current requirement needs coverage, test it directly. For example, drop an outdated three-class count while keeping checks that every supported class can save and reload.
+- **Superseded requirement.** When an established owner decision clearly replaces an expectation, retire that expectation autonomously. Delete a whole test only if nothing independently valid remains. For example, drop an outdated class count while preserving save and reload coverage for each supported class.
 - **Duplicate.** Verify another case covers the same behavior, conditions and failure modes before removing the duplicate. Update any affected selectors or test lists.
 - **Invalid setup.** Repair the fixture when the behavior still matters. Move a combat setup outside sanctuary if needed and keep the hit assertion.
-- **Real regression.** Fix the game and keep the check. Protect v4 saves, migration, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
-- **Uncertain cause.** Investigate briefly. Preserve unresolved checks and distinguish infrastructure failures from game defects. Flag material risks at the affected decision or release gate.
+- **Real regression.** Fix the game and keep the check. Protect v5 saves, one-time transition safeguards, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
+- **Uncertain cause or intent.** Investigate the smallest reproduction. If gameplay intent remains ambiguous, keep the check. Present Joel with both rules, a concrete consequence and a recommendation. Wait for his decision before combining rules, even locally. Record the decision and its scope in the owning PR. Distinguish infrastructure failures from gameplay defects.
 
 Briefly identify the superseding decision or equivalent coverage in the same change. Run the smallest relevant remaining checks together. Continue independent design work during validation. A passing replacement cannot by itself explain an earlier failure. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.
 
@@ -102,7 +102,7 @@ The owner approved a **fitness-for-play** standard for this single-player action
 
 The same philosophy can inform *future* actor optimizations, but a map guide is not an enemy, escort, companion, summon, pet or charmed creature. For each actual system, retain meaningful pursuit/attack/formation/escort behavior, wall collision and route reliability, plus fairness and accessibility. A route that looks less elegant is acceptable; a boss trapped behind scenery or an escort that cannot reach its objective is not. Lowering an assertion is justified only after verifying it tested an unnecessary ideal, not a real gameplay contract. Preserve targeted original regressions and treat changed behavior explicitly.
 
-Measure representative native costs, practical frame-time behavior, and regression risk rather than optimizing every historical theoretical path case. **No blanket project-wide collision rewrite or new performance sweep is authorized by this standard.** Earlier companion/boss/pet/charms audits are deliberately deferred to a separate scoped workstream; current Report #40 only covers the optional guide change shipped through [#908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908), with device acceptance tracked in [issue #886](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/886). Existing broad-test, merge, Pages/PWA and owner-device gates remain in force.
+Measure representative native costs, practical frame-time behavior, and regression risk rather than optimizing every historical theoretical path case. **No blanket project-wide collision rewrite or new performance sweep is authorized by this standard.** Report #40 and #886 concern the #908 guide checkpoint. Since then #1000 changed combat routing and escort behavior, and #1001 made map navigation advisory. A guide preview cannot establish escort arrival or device acceptance. Existing broad-test, merge, Pages/PWA and owner-device gates remain in force.
 
 ### Phase gate triage: genuine blocker or independent follow-up?
 
@@ -121,6 +121,8 @@ This is the **default for every multi-stage development plan**, not a soundtrack
 **Examples across the game:** An unobserved long-audio-cache transition concern is Phase 7 QA until real evidence proves a current blocker; an actual broken required score renderer blocks its pilot phase. A visual seam in Greenwood Vale intended as flagship polish may be a required visual blocker, while a noncritical aesthetic enhancement outside the approved stage can be a later issue. An unrelated historical CI failure should not stop a navigation phase if the current original navigation regressions pass and the independence is documented. These are classification examples, never advance waivers.
 
 ## 5. Keep the documentation and change together
+
+Write current instructions in the guide that owns the behavior. A player should be able to follow the English and Spanish guides without knowing a PR number. Use the [public communication guide](COMMUNICATION_STYLE.md) for those pages. Put build evidence in [Development state](DEVELOPMENT_STATE.md#publication-history) and unfinished work in the owning PR. Check links into the changed section and superseded handoffs.
 
 Per [AGENTS.md](../AGENTS.md#standing-documentation-ownership--part-of-every-change-28-october-2026), the implementer owns documentation **throughout development**, not during an unrelated future audit.
 

@@ -23,7 +23,7 @@ assert.deepEqual(Object.keys(revisions).sort(),
   ['action-vale', 'night-vale', 'place-vale', 'settlement-vale']);
 const thorn = require('../tools/audio/thornfang-revisions.json').revisions;
 assert.deepEqual(Object.keys(thorn).sort(), ['boss-thorn', 'boss-thorn-true']);
-const currentRevisions = {...revisions, ...thorn, ...require('../tools/audio/title-town-revisions.json')};
+const currentRevisions = {...revisions, ...thorn, ...require('../tools/audio/regional-revisions.cjs').music, ...require('../tools/audio/title-town-revisions.json')};
 for (const {id, sha256} of evidence.recordings) {
   if (currentRevisions[id]) assert.equal(currentRevisions[id].previous, sha256, id);
   assert.equal(manifest.assets[id].sha256, currentRevisions[id]?.sha256 || sha256, id);
@@ -305,7 +305,7 @@ async function main() {
     await context.close();
 
     // Separate focused offline run in the *same* Chromium process. This uses
-    // the actual new 149-asset PWA service worker and a completely fresh
+    // the actual new 150-asset PWA service worker and a completely fresh
     // browser cache: no mocked network or synthetic audio fixtures.
     const offlineContext = await browser.newContext({viewport:{width:1024,height:800},
       serviceWorkers:'allow'});
@@ -356,7 +356,7 @@ async function main() {
     });
     assert.equal(cachedAudio.version,'azeroth-app-v'+require('../package.json').version,
       'the offline soundtrack must belong to this exact draft build');
-    assert.equal(cachedAudio.audio,150, 'all 149 recordings plus manifest must be cached');
+    assert.equal(cachedAudio.audio,151, 'all 150 recordings plus manifest must be cached');
     assert(cachedAudio.complete>180,'game must have its offline scripts/assets as well');
     await offlineContext.setOffline(true);
     await offlinePage.reload({waitUntil:'domcontentloaded',timeout:30000});
@@ -379,7 +379,7 @@ async function main() {
     assert(Object.values(off.loaded).every(x=>x.duration>20 && x.channels>=1));
     assert(off.cache.decodedBytes<=off.cache.decodedBudget);
     assert.equal(off.audioError,null);
-    console.log('PASS Phase7 single-Chromium offline real PWA: 149 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
+    console.log('PASS Phase7 single-Chromium offline real PWA: 150 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
     console.log(JSON.stringify({cachedAudio,offline:off,heard:false,deviceVerified:false}));
     await offlineContext.close();
   } finally {

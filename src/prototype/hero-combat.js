@@ -1,7 +1,11 @@
-/* Hero profession skills and basic combos. Rules remain authoritative for all three classes. */
+/* Hero profession skills and basic combos. Rules remain authoritative for all four classes. */
 (function (root) {
   'use strict';
   function install(Campaign, { R }) {
+    // Private intent for one player-requested basic. Preserve the usual
+    // basic cooldown, targeting, combo and critical paths without enabling
+    // the automatic movement loop in Developer mode.
+    const developerTap = Symbol('developer basic');
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
@@ -151,10 +155,13 @@
       }
       silverThreadSpec(rank, tired = 0) {
         return { count: 1 + Math.floor((rank - 1) / 2),
-          seconds: tired >= 2 ? 1 : tired === 1 ? 3 : 3 + .5 * (rank - 1) };
+          seconds: (3 + .5 * (rank - 1)) * R.heroTactics.ranger.thread.durationByStacks[tired] };
       }
       tiredStacks() {
-        return this._tired?.until > this.s.time ? this._tired.stacks : 0;
+        if (!R.heroTactics.ranger.thread.tiredEnabled || !this._tired) return 0;
+        let count = 0;
+        for (const expiry of this._tired) if (expiry > this.s.time + 1e-8) count++;
+        return count;
       }
       isAbducted(unit) {
         return !!this._threads?.has(unit);
@@ -347,7 +354,7 @@
         if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
         const { rank, excluded, length } = p.thread;
         if (this.shadowPinned(primary) || excluded.includes(primary.id)) return;
-        const tired = this.tiredStacks(), { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
+        const { count, seconds } = this.silverThreadSpec(rank, R.heroTactics.ranger.thread.tiredEnabled ? p.thread.tired : 0);
         const priority = e => this.enemyHealProfile(e) ? 0 :
           this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
         const nearby = count === 1 ? [] : this.zone().enemies
@@ -371,7 +378,12 @@
         }
         if (!threads.size) return;
         this._threads = threads;
-        this._tired = { stacks: Math.min(2, tired + 1), until: this.s.time + 12 };
+        if (R.heroTactics.ranger.thread.tiredEnabled) {
+          // One expiry per successful group. At the cap neither timer restarts.
+          const active = this._tired?.filter(expiry => expiry > this.s.time + 1e-8) || [];
+          if (active.length < 2) active.push(this.s.time + R.heroTactics.ranger.thread.tiredSeconds);
+          this._tired = active;
+        }
         this.event('threadBind', { actor: 'hero', class: 'ranger', slot: 1, x: point.x, y: point.y, count: threads.size });
       }
       snapThread(e) {
@@ -408,12 +420,13 @@
         const at = d => ({ x: h.x + v.dx * d, y: h.y + v.dy * d });
         // Clip against the same full-width terrain as walking, without axis sliding.
         let length = step;
-        if (!this.clearSegment(h, at(step))) {
+        const clear = p => !this.masonRooted(h) && !this.barricadeCrossing(h,p) && this.clearSegment(h,p);
+        if (!clear(at(step))) {
           let hi = step;
           length = 0;
           while (hi - length > .1) {
             const mid = (length + hi) / 2;
-            if (this.clearSegment(h, at(mid))) length = mid;
+            if (clear(at(mid))) length = mid;
             else hi = mid;
           }
         }
@@ -461,8 +474,14 @@
             }
             const step = Math.min(over, cap, Math.max(0, delta) + (t.blocked ? cap : 0));
             this.move(e, h, step, 1);
-            t.blocked = dist(e, h) > d - step + .01 ? t.blocked + dt : 0;
-            if (!vaulting && t.blocked >= .35 - 1e-8) { this.snapThread(e); continue; }
+            // Count only progress toward the Ranger. Sliding sideways cannot clear a snag.
+            const cfg = R.heroTactics.ranger.thread;
+            const progress = d - dist(e, h);
+            t.blocked = progress + 1e-8 < step * cfg.minimumProgress ? t.blocked + dt : 0;
+            if (!vaulting && t.blocked + 1e-8 >= cfg.obstructionSeconds) {
+              this.snapThread(e);
+              continue;
+            }
           } else if (over <= 1e-6) t.blocked = 0;
           t.x = e.x;
           t.y = e.y;
@@ -497,6 +516,7 @@
           : original;
       }
       mageSilenceActive(unit) {
+        if (this.tacticalStatus(unit, 'silence')) return true;
         const field = this.hero.silenceField;
         return (
           !!field &&
@@ -560,10 +580,9 @@
         const changed = () => this.hero !== hero || this.zoneId !== zone ||
           this.s.statistics.deaths !== deaths || hero.hp <= 0 || this.peace;
         for (const enemy of victims) {
-          const receipt = {};
           if (this.damage(enemy, damage, 'hero', {
-            area: true, control: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt: receipt,
-          })) hits.push({ enemy, receipt, x: enemy.x, y: enemy.y });
+            area: true, control: true, skillShape: 'area', criticalExecution: criticalReceipt,
+          })) hits.push({ enemy, x: enemy.x, y: enemy.y });
           if (changed()) return true;
         }
         this.event('spell', {
@@ -572,7 +591,7 @@
           contacts: hits.map(({ enemy, x, y }) => ({ target: enemy.id, x, y })),
         });
         const seconds = this.heroConcussionSeconds(rank);
-        for (const { enemy, receipt } of hits) {
+        for (const { enemy } of hits) {
           if (enemy.hp <= 0 || !this.zone().enemies.includes(enemy)) continue;
           const gap = dist(enemy, center);
           // The center and already clustered enemies have no inward travel left.
@@ -584,7 +603,7 @@
             this.criticalHeroValue(criticalReceipt, gap * cfg.pullFraction, 'pushDistance'));
           const fromX = enemy.x, fromY = enemy.y;
           if (this.ordinaryKnockback(hero, enemy, distance, true,
-              { damage: receipt.damage, seconds, pullTo: center }) && !changed())
+              { terrainImpact: true, seconds, pullTo: center }) && !changed())
             this.event('heroDisplace', {
               actor: 'hero', class: 'mage', slot: 5, effect: 'implosion',
               fromX, fromY, x: enemy.x, y: enemy.y, target: enemy.id,
@@ -652,10 +671,10 @@
         e.fractureFraction = state.fraction;
         e.fractureUntil = state.until;
       }
-      shieldPush(e, push, rank = 1, receipt = null) {
+      shieldPush(e, push, rank = 1, terrainImpact = true, releaseFactor) {
         const from = { x: e.x, y: e.y };
         if (!this.ordinaryKnockback(this.hero, e, push, true,
-          { damage: receipt?.damage || 0, seconds: this.heroConcussionSeconds(rank) })) return false;
+          { terrainImpact, releaseFactor, seconds: this.heroConcussionSeconds(rank) })) return false;
         this.event('heroDisplace', {
           actor: 'hero', class: this.hero.class, x: e.x, y: e.y,
           fromX: from.x, fromY: from.y, target: e.id,
@@ -832,8 +851,10 @@
             );
           } else if (!plan) {
             const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
-            enemy.cd = Math.max(enemy.cd || 0, recovery);
-            enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
+            if (this.enemyBasicClock(enemy) === 'basicCd')
+              enemy.cd = Math.max(enemy.cd || 0, recovery);
+            if (!enemy.captain && !enemy.roomCaptain)
+              enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
           }
         } else if (enemy.rangedAim) {
           enemy.rangedAim = null;
@@ -1145,11 +1166,10 @@
                     : Infinity,
               )
           : [];
-        const knockbackReceipt = {};
         const deal = (enemy, amount, area = false, piercing = false) =>
           this.damage(enemy, amount, 'hero', {
             area, control: !!(cfg.push || cfg.slow || cfg.weaken || cfg.antiHeal), skillShape: area ? 'area' : 'single',
-            criticalExecution: criticalReceipt, knockbackReceipt,
+            criticalExecution: criticalReceipt,
             ...(piercing ? { piercing: true } : {}),
             ...(encountersAtStart ? { encountersAtStart } : {}),
           });
@@ -1215,7 +1235,7 @@
               contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt, 'wave');
               if (hero.class === 'mage' && enemy.hp > 0)
-                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
+                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank);
               hits++;
             }
           }
@@ -1229,7 +1249,7 @@
               .enemies.filter((e) => eligible(e, hero, cfg.radius + cfg.radiusStep * steps))
               .sort((a, b) => this.idOrder(a, b))) {
               if (deal(enemy, power * cfg.damage * scale, true)) {
-                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
+                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank);
                 hits++;
               }
             }
@@ -1268,7 +1288,7 @@
               if (deal(enemy, power * cfg.damage * scale, true)) {
                 contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
                 if (hero.class === 'paladin' && enemy.hp > 0)
-                  this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank, knockbackReceipt);
+                  this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank);
                 hits++;
               }
             pulse(hero.class === 'paladin' ? 'oath-strike' : 'sigil-storm', hits);
@@ -1423,9 +1443,9 @@
         // Approved independent forms, including both Mage chain spells.
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7 || slot === 8;
-          case 'mage': return [2, 3, 4, 5, 6, 7, 8].includes(slot);
+          case 'mage': return [1, 2, 3, 4, 5, 6, 7, 8].includes(slot);
           case 'ranger': return [1, 2, 3, 4, 5, 6, 7, 8].includes(slot);
-          case 'rogue': return slot === 3 || slot === 5 || slot === 8;
+          case 'rogue': return slot === 1 || slot === 3 || slot === 5 || slot === 8;
           default: return false;
         }
       }
@@ -2491,8 +2511,8 @@
           dist(u, h) <= form.radius && this.line(h, u));
         // Recall remains under player/timer control during all offense.
         this.engage(primary);
-        h.cd[0] = this.skillCooldown(1, false);
         if (charged) h.chargedCd[0] = this.skillCooldown(1, true);
+        else h.cd[0] = this.skillCooldown(1, false);
         this.s.heroTarget = primary.id;
         const criticalReceipt = this.rogueCriticalRelease(charged ? '1-charged' : '1-tap'),
           seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'rogueSongDuration'),
@@ -2634,7 +2654,8 @@
             const warning = e.telegraph || e.rangedAim;
             if (warning && this.interruptEnemyAction(e, warning)) {
               e.cd = Math.max(e.cd || 0, effectForm.debt);
-              e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
+              if (!e.captain && !e.roomCaptain)
+                e.specialCd = Math.max(e.specialCd || 0, effectForm.debt);
             }
             // Hush blocks new eligible non-boss specials only; it never
             // erases protected boss phases or ordinary basic attacks.
@@ -2646,7 +2667,7 @@
           if (slot === 7) {
             // Existing collision/legal-arena push; already executing a
             // scripted charge is never overridden.
-            if (e.hp > 0) this.shieldPush(e, effectForm.push, rank);
+            if (e.hp > 0) this.shieldPush(e, effectForm.push, rank, false);
             this.applyWeaken(e, this.rogueWeakenStacks(effectForm.weakenFraction), effectForm.weaken);
           }
           if (slot === 6) {
@@ -2692,7 +2713,7 @@
           e.awakenedGuard || e.captain || e.roomCaptain || e.fieldCaptain ||
           e.summon || e.owner || e.reinforcement || (e.nightOnly && !nightSpecies) ||
           e.crownTroop || e.mountedCrownRider || e.veraEscort || e.family ||
-          this.s.mode === 'arena' || this.s.mode === 'developer'
+          this.s.mode === 'arena' || e.developerSummon
         ) return null;
         const authored = Campaign.data.species.flat().find((row) => row[0] === e.species) ||
           (nightSpecies ? [e.species, e.species === 'wraith' ? 'Lantern wraith' : 'Ash stalker'] : null);
@@ -2741,14 +2762,7 @@
           : (Math.imul(this.s.nextId, 747796405) + 2891336453) >>> 0;
         const next = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         this.s.rogueCharmRng = next;
-        // Fixed 12% for the first seven eligible failures; the eighth
-        // attempt is guaranteed. Consume exactly one independent sample even
-        // on pity, and persist only consecutive failures (0–7).
-        const failures = this.s.rogueCharmFailures ?? 0;
-        if (failures < 7 && next / 4294967296 >= 0.12) {
-          this.s.rogueCharmFailures = failures + 1;
-          return false;
-        }
+        if (next / 4294967296 >= R.rogueHeroFoundation.charm.chance) return false;
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
         // Naming is automatic in both active-group and reserve admissions.
@@ -2762,7 +2776,7 @@
         u.damage = friendly.damage;
         u.maxHp = this.companionMaxHp(u);
         this.restoreFullHp(u);
-        u.active = this.activeParty().length < this.expeditionPartyCap();
+        u.active = this.admitNewCharm(u);
         // No kill() call: no XP, loot, quests, streaks or death rewards.
         // Retire every active target pointer/order before detaching the foe.
         // The existing dust-cover helper already centralizes this cleanup.
@@ -2782,7 +2796,8 @@
         this.s.party.push(u);
         this.s.charmCaptures ??= {};
         this.s.charmCaptures[u.id] = { ...profile };
-        this.s.rogueCharmFailures = 0;
+        const d = this.s.discovered;
+        if (d['npe:v1:guidedSequence']) d['npe:v1:firstCharm'] = true;
         // The lawful receipt now exists. Capture at night gets the same live
         // passive immediately; the bonus expires at dawn without saved flags.
         this.syncMonsterNightStats(u);
@@ -2797,23 +2812,32 @@
         return true;
       }
       // Rogue automatic basic: only the primary may try Charm before HP loss.
-      castRogueBasic(targetId = null) {
+      developerBasicTarget(e) {
+        return this.s.mode === 'developer' && e.type === 'mob' && !e.captain &&
+          !e.fieldCaptain && !e.roomCaptain && !e.returning && e.hpTarget !== 0 &&
+          !this.openingThornOwner(e);
+      }
+      castDeveloperBasic() {
+        if (this.s.mode !== 'developer' || this.townBlocksOffense(this.hero) || this.partyChargeState(this.hero) ||
+            this.hero.order?.type === 'skill-approach') return false;
+        return this.cast(1, null, false, null, developerTap);
+      }
+      castRogueBasic(targetId = null, intent = null) {
         const cfg = R.rogueHeroFoundation.basic;
         if (
-          this.hero.class !== 'rogue' || this.s.mode === 'developer' ||
+          this.hero.class !== 'rogue' || (this.s.mode === 'developer' && intent !== developerTap) ||
           this.peace || this.hero.hp <= 0 || !this.hero.skills[0] ||
           (this.hero.basicCd || 0) > 0 ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
           (this.concussionActive(this.hero) && !this.hero.controlRolls?.basicCd?.critical) || this.tacticalScatterState(this.hero) ||
-          this.hero.deathRollHeld || this.hero.keeperHeld ||
-          this.hero.order?.type === 'skill-approach'
+          this.hero.deathRollHeld || this.hero.keeperHeld
         ) return false;
         const selected = this.selectedHeroTarget(),
           preferred = targetId ?? selected?.id ?? this.basicComboTargetId ?? this.s.heroTarget,
           eligible = this.zone().enemies.filter((e) =>
             e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
-            this.automaticHeroTargetAllowed(e) && !this.attackResetProtected(e) &&
-            this.tacticalDirectTargetable(e) &&
+            (this.automaticHeroTargetAllowed(e) || (intent === developerTap && this.developerBasicTarget(e))) &&
+            !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
             dist(e, this.hero) <= cfg.range && this.line(this.hero, e),
           ),
           canCoverNearby = this.automaticBasicNearbyFallbackAllowed(selected, cfg.range, targetId),
@@ -2823,6 +2847,7 @@
                 dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b))[0]
               : null);
         if (!primary) return false;
+        if (intent === developerTap) this.admitOpeningHeroAttack(primary);
         // Recall remains under player/timer control during all offense.
         this.engage(primary);
         const combo = this.nextBasicCombo(primary.id),
@@ -2879,9 +2904,8 @@
         return true;
       }
       castMovementBasic() {
-        // A released skill owns its approach. Passive covering fire must not
-        // replace the queued charged/ordinary command with Skill 1.
-        if (this.hero.order?.type === 'skill-approach') return false;
+        // Automatic targeting is range-limited and cannot issue a pursuit.
+        // Leave any pending skill approach in charge of movement and release.
         return this.cast(1, null, false, null, true);
       }
       rushDestination(target, spacing = 100) {
@@ -2955,6 +2979,9 @@
           : false;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
+        const requestedBasic = automatic === developerTap && this.s.mode === 'developer' &&
+          slot === 1 && !charged;
+        if (requestedBasic) automatic = true;
         if (this.hero.class === 'ranger' && (slot === 5 || (slot === 7 && !charged) ||
             (slot === 2 && charged) || (slot === 3 && !charged && !automatic))) return false;
         if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
@@ -2983,13 +3010,13 @@
               return this.approachSkillTarget(target, slot, charged, encountersAtStart);
           }
           if (slot === 1)
-            return automatic && !charged ? this.castRogueBasic(targetId)
+            return automatic && !charged ? this.castRogueBasic(targetId, requestedBasic ? developerTap : null)
               : !automatic ? this.castRogueSkill1(targetId, !!charged, encountersAtStart)
               : false;
           return !automatic ? this.castRoguePerformance(slot, targetId, !!charged, encountersAtStart) : false;
         }
         if (!implementedHeroCombatClasses.has(this.hero.class)) return false;
-        if (this.s.mode === 'developer' && slot === 1 && automatic) return false;
+        if (this.s.mode === 'developer' && slot === 1 && automatic && !requestedBasic) return false;
         const i = slot - 1,
           rank = this.skillFormRank(slot, charged),
           isCharged = !!charged && slot >= 1 && slot <= 8,
@@ -3073,7 +3100,8 @@
               !e.neutral &&
               (!vault || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
-              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
+              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e) ||
+                (requestedBasic && this.developerBasicTarget(e))) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
                 (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
               !this.attackResetProtected(e) &&
@@ -3204,6 +3232,7 @@
         // Manual skills and automatic basics have no authority to toggle
         // the player's timed Recall command; each retains its own cooldown.
         if (automatic && slot === 1) {
+          if (requestedBasic) this.admitOpeningHeroAttack(target);
           this.hero.basicCd = this.basicSkillCooldown();
         } else if (slot === 3 && this.hero.class === 'paladin' && !isCharged) {
           this.hero.cd[i] = 0; // Shield Stance begins recovery when lowered.
@@ -3217,7 +3246,8 @@
             this.hero[reactiveHawk === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] = this.skillCooldown(1, true);
           else if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
-        if (!reactiveHawk && target && requiresTarget && !assistedCross)
+        if (!reactiveHawk && target && requiresTarget && !assistedCross &&
+            !(automatic && this.hero.order?.type === 'skill-approach'))
           this.s.heroTarget = selected?.id || (target.hpTarget === 0 ? null : target.id);
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
@@ -3555,17 +3585,16 @@
                 )
                 .sort((a, b) => this.idOrder(a, b))) {
                 const elite = enemy.type === 'boss' || enemy.captain || enemy.roomCaptain;
-                const knockbackReceipt = {};
                 if (
                   this.damage(
                     enemy,
                     power * cfg.bash.damage * scale * (elite ? cfg.bash.eliteDamage : 1),
                     'hero',
                     { area: true, control: true, encountersAtStart,
-                      skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
+                      skillShape: 'area', criticalExecution: criticalReceipt },
                   )
                 ) {
-                  if (enemy.hp > 0) this.shieldPush(enemy, push, rank, knockbackReceipt);
+                  if (enemy.hp > 0) this.shieldPush(enemy, push, rank);
                   hits++;
                 }
               }
@@ -3866,12 +3895,11 @@
                 this.idOrder(a, b),
             )
             .slice(0, areaLimit)) {
-            const knockbackReceipt = {};
             const landed = this.damage(e, this.criticalHeroValue(
               this.hero.class !== 'mage' ? criticalReceipt : null,
               (slot === 7 ? power * 6 : power * 2.3) * scale, 'damage',
             ), 'hero', {
-              area: true, control: slot === 5 && this.hero.class === 'mage', skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt,
+              area: true, control: slot === 5 && this.hero.class === 'mage', skillShape: 'area', criticalExecution: criticalReceipt,
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
           }

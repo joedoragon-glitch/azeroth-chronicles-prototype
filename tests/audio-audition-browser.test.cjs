@@ -126,9 +126,9 @@ const root = path.resolve(__dirname, '..'),
         assert.equal(await page.locator('#shared-listening').isVisible(), false);
         assert.equal(await page.evaluate(() => AudioAudition.audio.ctx), null);
         assert.equal(await page.locator('#boss option').count(), 12);
-        assert.equal(await page.locator('#recording option').count(), 149);
+        assert.equal(await page.locator('#recording option').count(), 150);
         assert.equal(await page.locator('#library-grid .sound-card').count(), 24);
-        assert((await page.locator('#result-count').textContent()).includes('149 matching'));
+        assert((await page.locator('#result-count').textContent()).includes('150 matching'));
         // Compact, direct phase-one category navigation. Use the same sound
         // browser and mixer, never a second player or mixed music catalog.
         assert.equal(await page.locator('#effect-filters').isVisible(), false);
@@ -186,11 +186,11 @@ const root = path.resolve(__dirname, '..'),
         assert.equal(await page.locator('#effect-stage-compare').isVisible(), false);
         assert.equal(await page.locator('#effect-filters').isVisible(), false);
         await page.locator('#kind').selectOption('ambience');
-        assert.equal(await page.locator('#recording option').count(), 34);
+        assert.equal(await page.locator('#recording option').count(), 35);
         assert.equal(await page.locator('#library-grid .sound-card').count(), 24);
         assert.equal(await page.locator('#show-more').isVisible(),true);
         await press('#show-more');
-        assert.equal(await page.locator('#library-grid .sound-card').count(),34);
+        assert.equal(await page.locator('#library-grid .sound-card').count(),35);
         await page.locator('#search').fill('Old Signal Keep');
         assert((await page.locator('#recording option').count()) >= 1);
         await press('#reset-library');
@@ -208,7 +208,7 @@ const root = path.resolve(__dirname, '..'),
         assert.equal(await page.locator('#recording').inputValue(), 'millhaven-chamber');
         assert.equal(await page.locator('#library-grid .sound-card .tag').first().textContent(), 'Owner-approved theme arrangement');
         await press('#reset-library');
-        assert((await page.locator('#catalog-count').textContent()).includes('149 registered'));
+        assert((await page.locator('#catalog-count').textContent()).includes('150 registered'));
         assert.equal(await page.locator('#advanced').getAttribute('open'), null);
         await page.locator('#advanced').evaluate((el) => { el.open = true; });
         await page.locator('#source').selectOption('diagnostic');
@@ -286,7 +286,7 @@ const root = path.resolve(__dirname, '..'),
         await page.waitForFunction(
           () =>
             AudioAudition.audio.recordingManifest &&
-            Object.keys(AudioAudition.audio.recordingManifest.assets).length === 149,
+            Object.keys(AudioAudition.audio.recordingManifest.assets).length === 150,
         );
         // Both previous Treasury gaps must play their selected modern bed
         // *in the normal standalone Sound Library scene mixer*, alongside
@@ -294,7 +294,7 @@ const root = path.resolve(__dirname, '..'),
         await page.locator('#boss').selectOption('');
         await page.locator('#new-score').check();
         for(const [zone,bed,score] of [
-          ['supply-vale','studio-orchard-cellars-727','interior-supply-vale'],
+          ['supply-vale','studio-scornfang-office','interior-supply-vale'],
           ['supply-highlands','env-signal-occupied','interior-supply-highlands'],
         ]){
           await page.locator('#place').selectOption(zone);
@@ -335,7 +335,7 @@ const root = path.resolve(__dirname, '..'),
         await page.locator('#guide-event').selectOption('');
 
         if (!phone) {
-          console.log('Audition browser: decoding all 149 production recordings');
+          console.log('Audition browser: decoding all 150 production recordings');
           const decoded = await page.evaluate(async () => {
             const a = AudioAudition.audio,
               output = [];
@@ -371,7 +371,7 @@ const root = path.resolve(__dirname, '..'),
 
         await page.locator('#kind').selectOption('ambience');
         // A source-verified new bed must play independently in the Game Sound Library.
-        assert.equal(await page.locator('#recording option').count(),34);
+        assert.equal(await page.locator('#recording option').count(),35);
         await page.locator('#recording').selectOption('study-march-day-727');
         assert((await page.locator('#recording-info').textContent()).includes('Flooded Marches'));
         await press('#record-play');
@@ -379,7 +379,7 @@ const root = path.resolve(__dirname, '..'),
           v.id==='study-march-day-727'&&v.recorded&&v.bus==='ambience'));
         const ambienceSeconds=await page.evaluate(()=>[...AudioAudition.audio.voices].find(v=>
           v.id==='study-march-day-727')?.item.buffer.duration);
-        assert(ambienceSeconds>72,'New 72-second environmental recording must truly decode in Sound Library');
+        assert.equal(ambienceSeconds,72,'Marches day uses the full 72-second buffer without handles');
         await page.locator('#recording').selectOption('env-marsh-day');
         assert((await page.locator('#guide-text').inputValue()).includes('shallow water'));
         assert(

@@ -484,11 +484,11 @@ function openForwardTravel(app) {
       .find((button) => button.textContent.startsWith('Normal'));
     assert(option && !option.disabled);
     option.click();
-    const saved = app.storage.get('azeroth-v4-normal');
+    const saved = app.storage.get('azeroth-v5-normal');
     await flush();
     assert.equal(warmCalls, 0, 'selecting a save must not start idle title preparation');
     assert.equal(app.scope.Prototype.started, false);
-    assert.equal(app.storage.get('azeroth-v4-normal'), saved,
+    assert.equal(app.storage.get('azeroth-v5-normal'), saved,
       'title-only warming cannot rewrite campaign data');
     app.elements.get('title-continue').click();
     await flush();

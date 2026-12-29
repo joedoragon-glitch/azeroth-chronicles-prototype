@@ -8,7 +8,7 @@ This feature is deliberately separate from ordinary-monster fort placement and t
 
 ## Regional arrival behavior
 
-Travel destinations are resolved to the physical transport object used for that connection, not the major-town center. The legacy Marches–Highlands ferry still uses its authored Reedport and Stonecross dock arrivals. The Vale merchant wagon, Highlands pack caravan and Frontier inbound caravan/dragon landing are stationed on their settlements' rear approaches. Crown's Frontier return platform is still a distinct regional hub vehicle.
+Travel destinations are resolved to the physical transport object used for that connection, not the major-town center. The legacy Marches–Highlands ferry still uses its authored Reedport and Stonecross dock arrivals. The inbound caravan stops behind Emberwatch. The civilian dragon departs for Dark Crown from (2010, 2240) across the southern bridge. Both return options from Dark Crown land at (2105, 2265). Crown's Frontier return platform is still a distinct regional hub vehicle.
 
 The adjacent-region travel and Crown quick-travel systems share the same destination landing mapping. Arrival uses `safe()` before placing the hero and companions; failed paid travel still rolls back its fare and state. Transport NPC IDs and existing travel ticket semantics stay compatible.
 
@@ -61,10 +61,12 @@ After the initial v0.8.105 values shown above, the user requested stronger compr
 
 ## Outbound geography restoration · 9 October 2026
 
+Historical coordinates below predate Frontier revision 13. Use the current destinations above.
+
 After player review, the v0.8.105 move of three **outbound** travel NPCs into settlement approaches was identified as a regression. Their original authored destinations are Greenwood merchant wagon (2450, 650), Ironroot outbound pack caravan (3100, 500) and Ashen Frontier civilian outbound dragon roost (3100, 500). Keep the Marches ferry at its harbor. The incoming transport from a previous region and its **arrival** point behind Reedport/Emberwatch or at Stonecross ferry remain separate from an outbound departure. Transport IDs, fares, Crown links and safe landings are retained.
 
 This correction restores the outer-area roads and regenerates existing authored region-specific roadside and wilderness dressing on saved games. It does not invent new transport systems, modify boss/monster content or reset progression. The one-time environment/road migrations are scoped to the three previously relocated departures. Earlier source PR #147 remains available as a historical explanation, not a mandate to keep an unintended placement.
 
-### Remote dragon and Raider territorial fort coexistence
+### Historical dragon and Raider separation before #1068
 
 The restored Frontier dragon departure at (3100, 500) and the newer ordinary Raider drill redoubt now occupy separate nearby locations; the redoubt shifts south to (3050, 950) with a v7 old-save migration. The original dragon NPC must not be relocated to town again to solve this spatial conflict. This retains the Crown-to-Frontier arrival breathing room and existing Raider population and death states.

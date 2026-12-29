@@ -1,6 +1,8 @@
 # Hero balance, Part Three — Ranger
 
-**23 December 2026 · Standalone draft #970 against main after #991.** Joel accepted the Ranger review corrections and bilingual teaching pass. Candidate dev.338 integrates main through #991. No merge or publication authorization. #975 is canceled. Its dated probes below describe historical evidence only. No prior validation transfers to the new head. Earned progression and device acceptance remain open.
+[Current Ranger playtest](DECISIONS.md#ranger-playtest) · Five normal and five charged buttons remain under evaluation for Ranger only.
+
+**Historical Ranger design · [#970 published in dev.338](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51299551351).** Joel accepted the Ranger corrections and bilingual teaching pass. #975 was canceled. For the subsequent five-slot rows, automatic Field Treatment and Volley, equipment techniques, individual training and save conversion, follow [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) and the [dev.344 record](DEVELOPMENT_STATE_ARCHIVE_THROUGH_20261223_DEV347.md#23-december-2026--999-ranger-playtest--dev344-published). Earlier controls, ranks and tests below describe the original release. They do not establish current device acceptance or earned progression.
 
 [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959 and [Part Two](HERO_SKILLS_PART_TWO_20261219.md) through #957. Keep the shared queue, touch controls and Mage changes. [Rogue](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) remains a separate review. Do not reopen accepted Ranger art or merge unrelated effects work.
 
@@ -40,11 +42,13 @@ Replaces Rapid Arrows on tap. Keep automatic aiming unchanged. The one physical 
 
 Ranks 1–2, 3–4, 5–6 and 7–8 bind up to one, two, three and four enemies respectively. Choose additional eligible targets in clear sight within 180 of the impact, even beyond the primary range. Prefer healers, then leaders, then others, nearest in each category. No chaining. A valid recast snaps the prior group and excludes its members from the next group. An explicitly bound target cannot redirect the cast or spend its cooldown.
 
-Each line begins at cast distance for the intended primary or at binding distance for other victims. Only the Ranger closing in shortens it. Enemies may close and fight, creating slack, but cannot run beyond the tether. Outside Vaulting Shot, moving away draws a taut line at base speed plus permanent talent and passive gains, retaining penalties. The cord can span obstacles. Bodies use normal collision. After 0.35 s of continuous obstruction only the affected line snaps. Only Stone Colossus resists dragging. Its line snaps on an ordinary pull or at the end of Vaulting Shot. No reverse pull. Preserve protected resets, death, town and travel cleanup without a damage payout.
+Each line begins at cast distance for the intended primary or at binding distance for other victims. Only the Ranger closing in shortens it. Enemies may close and fight, creating slack, but cannot run beyond the tether. Outside Vaulting Shot, moving away draws a taut line at base speed plus permanent talent and passive gains, retaining penalties. The cord can span obstacles. Bodies use normal collision. From the dev.365 release (#1024), only the affected line snaps after 1.5 consecutive seconds below 50% of the requested pull distance toward the Ranger. Reaching 50% or regaining slack resets that line’s timer. Only Stone Colossus resists dragging. Its line snaps on an ordinary pull or at the end of Vaulting Shot. No reverse pull. Preserve protected resets, death, town and travel cleanup without a damage payout.
 
-Abduction excludes new allied targeted and area heals. Self-healing, prior treatments, regeneration and life steal continue. Suppress both receiving and granting leader auras. The conditional integration hook was tested locally with #951 aura logic (35e552a4), including restoration for both roles within a cached frame. Recheck after integration. Keep #965 rolling HP protections when combining.
+Abduction excludes new allied targeted and area heals. Self-healing, prior treatments, regeneration and life steal continue. Suppress both receiving and granting leader auras. The conditional integration hook was tested locally with #951 aura logic (35e552a4), including restoration for both roles within a cached frame. Both #951 and #965 are now on main. Preserve aura restoration and rolling HP when changing the binding logic.
 
-Use the Tired count at release. Rested binds last 3–6.5 s (+0.5 per rank), one stack allows 3 s, two allow 1 s. The same duration covers dragging. Each successful group adds one stack, capped at two, even without dragging. Clear together on combat exit or after 12 s without a successful bind. Show the count above the Ranger. Consider Tired for other demonstrated repeat-cast problems after testing. No other skill uses it here.
+**#1002 playtest** — Silver Thread grants no Tired stacks. Every successful bind uses the full duration for its level, including recasts. Target exclusions, early breaks, dragging and damage are unchanged.
+
+**Disabled comparison rule** — With `heroTactics.ranger.thread.tiredEnabled` enabled, use the Tired count at release. Across six lesson levels, rested binds last 3–6.5 s (+0.7 per level). One stack keeps 75% of that duration and two keep 50%. The same duration covers dragging. Each successful group adds one stack, capped at two, even without dragging. Each stack expires 10 s after it is earned. At the cap, a bind refreshes neither stack. Combat exit clears both. Show the count above the Ranger. Consider Tired for other demonstrated repeat-cast problems after testing. No other skill uses it here.
 
 Controlled checks covered moving and stationary aim, impact, secondary priority and exclusion, snap damage, recasts, Tired, dragging, obstruction, town cleanup, healing and Colossus. Canvas and audio-event checks cover the sagging line, snap, reduced motion and paired rising/falling notes. English and Spanish learning surfaces updated. In-motion visual and listening acceptance, physical devices and earned progression remain open.
 
@@ -219,17 +223,17 @@ Keep manual choices and the shared acquisition rules. Shadow Pin prefers unpinne
 
 Skill Block follows #992. A successful block prevents 75% of damage and all linked conditions, including Shadow Pin and Arrow Rain Slow. Earlier draft probes predate that change.
 
-## Current handoff
+## Integration notes for the dev.338 release
 
 Keep the main enemy update and aura cache, immediate hostile ranged release, protection for mortal targets, and straight directional volleys. Preserve Shadow Step against immediate shots. Apply Armorbreaker once to effective armor. Suppress both sides of leadership during Abduction, including in a cached frame.
 
 Use one primary treatment per patient including companion Heal. Lingering payments and Paladin oaths remain independent. Check Last Breath after mitigation before committing lethal destination HP. Keep both rolling and treatment validation on v4 restore. Keep the current mobile layout.
 
-Run the Ranger integration check with rolling HP enabled. Inspect the final Journal, instructor, upgrade and Archive in both languages. Keep any future #967 policy review separate until the individual release series finishes.
+The individual rollout ended with #970. The [policy review](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/967) is separate from Ranger work.
 
 ### Piercing Arrow and Skill Block · approved 23 December
 
-**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+**#970 published · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
 
 **Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
 

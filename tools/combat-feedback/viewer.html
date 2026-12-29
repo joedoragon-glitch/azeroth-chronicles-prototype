@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Greenwood • Combat feedback</title>
+<style>
+*{box-sizing:border-box}body{background:#101b1b;color:#fcf2d9;margin:auto;max-width:1030px;padding:22px;font:16px system-ui}small,h4{color:#e7c47d;letter-spacing:.13em;font:bold 12px system-ui}h1{font:32px Georgia;margin:10px 0 18px}nav,section,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{background:#203232;color:#eff3e8;padding:10px 13px;font:bold 14px system-ui;border:1px solid #3c5452;border-radius:8px;cursor:pointer}button.active{color:#132720;background:#bce0c5}figure{flex:1;margin:0;min-width:min(340px,100%)}canvas{width:100%;height:auto;display:block;border-radius:6px}h4{margin:17px 0 9px}footer{margin:18px 0}input{flex:1;min-width:90px;accent-color:#b7debb}p{line-height:1.5;color:#b7cac6}strong{color:#f7e7c0}#right{color:#a7dfbc}@media(max-width:680px){body{padding:10px}h1{font-size:24px}button,select{font-size:12px;padding:8px}h4{margin:5px 0}nav{margin-bottom:12px}}
+</style>
+<small>GREENWOOD &nbsp; / &nbsp; CANVAS &nbsp; / &nbsp; 1×</small><h1>Combat feedback</h1><nav id=nav></nav>
+<section><figure><h4>BEFORE · CHECKOUT</h4><canvas width=480 height=272></canvas></figure><figure><h4 id=right>AFTER</h4><canvas width=480 height=272></canvas></figure></section>
+<footer><button id=play>Pause</button><select aria-label="Playback speed" id=speed><option value="1">Normal speed</option><option value=".333333">⅓ speed</option><option value=".16">⅙ speed</option></select><input type=range aria-label="Frame" id=seek min=0 max=37 value=0><button id=step>+1 frame</button><select aria-label="Pass" id=pass><option value=1>Pass 2</option><option value=2>Pass 1</option></select></footer>
+<strong id=note></strong><p>Staged at 30 FPS using the checkout’s Canvas artwork. Actors are held still to isolate feedback. Compare at 480 × 272 per panel for original pixel size. Blocking remains text only.</p>
+<script>
+const sets=DATA_HERE,[names,subs]=[["Critical release", "Interrupted charge", "Sword contact", "Arrow contact", "Pocket Keeper impact"], ["The exclamation mark stays above the attacker.", "The warning clears the Mage’s face and health bar.", "The Soldier’s swing stays intact. Sparks follow the cut.", "Slivers scatter back along the incoming shaft.", "A water burst follows the pet’s existing projectile."]],cs=[...document.querySelectorAll('canvas')].map(c=>c.getContext('2d'))
+let idx=0,t=0,on=true,last=0
+function img(src){const i=new Image();i.src=src;return i}
+const sheets=sets.map(img)
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);nav.append(b)})
+function choose(i){idx=i;t=0;[...nav.children].forEach((b,j)=>b.classList.toggle('active',j===idx));right.textContent='AFTER · '+pass.selectedOptions[0].text.toUpperCase();note.textContent=subs[i]}
+choose(0)
+function run(v){on=v;play.textContent=on?'Pause':'Play'}
+play.onclick=()=>run(!on);step.onclick=()=>{run(false);t=(Math.floor(t)+1)%38};seek.oninput=()=>{run(false);t=+seek.value};pass.onchange=()=>{let old=t;choose(idx);t=old}
+function tick(time){if(on)t=(t+Math.min(60,time-last)*.03*Number(speed.value))%38;last=time;let k=Math.floor(t)-9;seek.value=k+9;k=k< -5||k>22?23:k<0?29+k:k
+const sheet=sheets[idx]
+if(sheet.complete && sheet.naturalWidth) cs.forEach((c,j)=>{
+  c.drawImage(sheet,j ? Number(pass.value)*480 : 0,k*272,480,272,0,0,480,272)
+})
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+</script>

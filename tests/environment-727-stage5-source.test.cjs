@@ -20,8 +20,8 @@ for (const d of ledger.decisions) assert.equal(d.referenceBed,'env-home');
 assert.equal(ledger.hardConstraints.originalHomeRetainedForAllFour,true);
 assert.equal(manifest.director.environment.rules.find(x=>x.id==='homes').when.interior,'treasury');
 
-assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 34);
-assert.equal(Object.keys(manifest.assets).length,147);
+assert.equal(Object.values(manifest.assets).filter(x=>x.kind==='ambience').length, 35);
+assert.equal(Object.keys(manifest.assets).length,150);
 assert.equal(manifest.director.environment.rules.length,22);
 assert.equal(Object.keys(manifest.director.places).length,19);
 assert.equal(ledger.hardConstraints.registered,false);
@@ -55,7 +55,7 @@ for (const [sceneId, region] of [
 ]) {
   const original = production.environmentCue({zone:sceneId,region,interior:'treasury',
     started:true,gameOver:false,night:false,situation:'world'});
-  const expected={'supply-vale':'studio-orchard-cellars-727','supply-march':'studio-mirejaw-guarded-wet-store-727','supply-highlands':'env-signal-occupied','supply-crown':'studio-cindermaw-roost-vault-727'};
+  const expected={'supply-vale':'studio-scornfang-office','supply-march':'studio-mirejaw-guarded-wet-store-727','supply-highlands':'env-signal-occupied','supply-crown':'studio-cindermaw-roost-vault-727'};
   assert.equal(original.asset,expected[sceneId],'Treasury missing new source (dedicated or intentional reuse): '+sceneId);
 }
 for (const c of ledger.studies) {
@@ -66,7 +66,7 @@ for (const c of ledger.studies) {
   assert(c.fieldGain>0 && c.windGain>0);
   assert.equal(manifest.assets[c.referenceBed].managedBy,'environment-book');
   assert.equal(manifest.assets[c.id]?.kind,'ambience');
-  assert.equal(manifest.assets[c.id].sha256,ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
+  assert.equal(manifest.assets[c.id].sha256,require('../tools/audio/regional-revisions.cjs').environment[c.id]?.sha256 ?? ledger.encodedPreviewEvidence.outputs.find(x=>x.id===c.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',c.id+'.mp3')));
   assert.equal(manifest.director.environment.rules.find(x=>x.id==='homes').asset,'env-home',
     'Existing shared Treasury rule must not change');

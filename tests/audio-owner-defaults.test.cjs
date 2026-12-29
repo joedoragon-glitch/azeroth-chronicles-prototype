@@ -49,6 +49,38 @@ enemy.x = campaign.hero.x + 200;
 scene = director.describe(campaign, { started: true });
 assert(scene.nearbyEngaged >= 1, 'nearby fighting still raises local combat audio');
 
+// Use the campaign's actual proximity observation. Distant activity must not
+// silence a due detail while the local music and background remain calm.
+const details = require('./helpers/audio-context.cjs').audio();
+details.enableProduction();
+details.cue = { id: 'vale' };
+const detailTones = [];
+details.tone = (pitch) => detailTones.push(pitch);
+details.playSoundEvent = () => false;
+const observe = distance => {
+  enemy.x = campaign.hero.x + distance;
+  return { ...director.describe(campaign, { started: true }), settlement: null, night: false };
+};
+const near = observe(700);
+const far = observe(701);
+assert.equal(near.nearbyEngaged, 1);
+assert.equal(far.nearbyEngaged, 0);
+assert.equal(far.engaged, 1);
+for (const blocked of [near, { ...far, nearbyEngaged: undefined }, { ...far, boss: { family: 'thorn' } }]) {
+  details.nextSceneDetail = 0;
+  details.sceneDetails(blocked);
+  assert.deepEqual(detailTones, []);
+}
+details.nextSceneDetail = 0;
+details.sceneDetails(far);
+assert.deepEqual(detailTones, [88, 93], 'far enemy must allow local bird call');
+details.sceneDetails(far);
+assert.equal(detailTones.length, 2, 'keep the ordinary detail interval');
+details.nextSceneDetail = 0;
+details.sceneDetails({ ...far, night: true });
+assert.deepEqual(detailTones.slice(2), [95, 95, 95], 'far enemy must allow night insects');
+details.dispose();
+
 // A saved hero in Millhaven must never make the title synthesize the
 // Greenwood melody while the dedicated title MP3 is being fetched/decoded.
 const { audio: fakeAudio } = require('./helpers/audio-context.cjs');

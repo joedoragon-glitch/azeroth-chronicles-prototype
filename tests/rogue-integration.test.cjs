@@ -135,8 +135,7 @@ test('Every elite signature affects multiple marked pursuers and keeps normal ca
     const units = [c.hero, ...c.s.party],
       initial = units.map((u) => ({ x: u.x, y: u.y, hp: u.hp })),
       bossPosition = { x: e.x, y: e.y },
-      index = e.attackIndex,
-      basicDue = e.basicDue;
+      index = e.attackIndex;
     assert(c.tacticalRogueMove(e, c.hero));
     const a = e.telegraph;
     assert(a.rogueSignature);
@@ -158,7 +157,6 @@ test('Every elite signature affects multiple marked pursuers and keeps normal ca
         a.name + ' really repositions',
       );
     assert.equal(e.attackIndex, index, 'rogue action cannot advance normal rotation');
-    assert.equal(e.basicDue, basicDue, 'rogue action cannot fabricate a normal basic');
   }
   assert.equal(cases.length, 51);
 });

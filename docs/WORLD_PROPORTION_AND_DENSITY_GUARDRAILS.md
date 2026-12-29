@@ -1,14 +1,20 @@
 # World proportion, edge-space and encounter-density guardrails
 
-> **Current-use boundary — 19 October 2026:** Apply this contract with [current development state](DEVELOPMENT_STATE.md). Dated verification/rollout sections retain their historical scope; they do not authorize work during the break.
+## Regional scale decisions
 
-Status: **authorized layout and sprite-production policy; geometry changes pending measured audit**. Added 9 October 2026 from Joel's instructions. This is not a claim that world bounds or individual placements have already been changed or tested.
+Compare structures against the visible character at equivalent zoom, allowing for local purpose, occupants and lore. Compact house exteriors can represent larger interiors. For the solitary Greenwood shelter by the gate, use the two matching goblin camp lean-tos as the size reference. Keep the larger camp landmark distinct. Retain the large ogre shelter. Preserve the bathhouse size, the Ministry’s civic role and the single boarding point at each end of the Ironroot caravan. [Placement and verification](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md).
+
+**v0.9.2 scope.** The oversized review closed with [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008). Undersized assets remain deferred. Physical-device acceptance is tracked in [development state](DEVELOPMENT_STATE.md).
+
+## October 2026 layout reference
+
+The following criteria document the earlier sprite and layout review. Use them when a change to a footprint or map boundary is separately in scope. The old enlargement range is historical. Keep the [current camera and phone baselines](CAMERA_SPRITE_TARGETS.md).
 
 ## Scope and intent
 
-Before the general 150% sprite adaptation proceeds, audit and proportionally enlarge, when justified, houses and workshops; dwellings, caves, dungeons, treasuries and other entrances to playable interior spaces; every tree including the Abandoned Orchard; zone-transition transports; and Dark Lord occupation and oppressive structures (forts, watchposts, gates, towers, barracks, prisons, shrines and strongholds).
+The original 150% art review considered houses and workshops; dwellings, caves, dungeons, treasuries and other entrances to playable interior spaces; every tree including the Abandoned Orchard; zone-transition transports; and Dark Lord occupation and oppressive structures (forts, watchposts, gates, towers, barracks, prisons, shrines and strongholds).
 
-A **25–50% increase in world-space display dimensions** is the initial *review range*, **not** a universal multiplier or instruction to scale gameplay units or the camera again. Select per-object targets from actual in-game proportion to the hero, plausibility, affordance, contextual appearance and silhouette. Bigger structures must receive meaningful, readable detail; never just enlarge the old 100% processed export. Keep the accepted procedural identity while rebuilding from untouched original generated artwork per [SPRITE_ORIGINAL_MASTER_EXPORT_POLICY.md](SPRITE_ORIGINAL_MASTER_EXPORT_POLICY.md). Trees should retain species, canopy and rooted grounding; doors and transport boarding points should remain visually and mechanically legible.
+A **25–50% increase in world-space display dimensions** was the initial *review range*, **not** a universal multiplier or instruction to scale gameplay units or the camera again. Select per-object targets from actual in-game proportion to the hero, plausibility, affordance, contextual appearance and silhouette. Bigger structures must receive meaningful, readable detail; never just enlarge the old 100% processed export. Keep the accepted procedural identity while rebuilding from untouched original generated artwork per [SPRITE_ORIGINAL_MASTER_EXPORT_POLICY.md](SPRITE_ORIGINAL_MASTER_EXPORT_POLICY.md). Trees should retain species, canopy and rooted grounding; doors and transport boarding points should remain visually and mechanically legible.
 
 ## Layout order of operations
 
@@ -43,14 +49,14 @@ For any proposed expansion, capture before/after evidence:
 - Spawn/home locations, ordinary-pack counts, unique groups and boss/guard sites unchanged or explicitly reconciled.
 - Representative route lengths and travel times from settlement to main quest, orchard, transports, dungeons, entrances and hostile territories, plus pack contacts on those routes.
 - Nearest-enemy distances and encounter-gap distributions along common paths, patrol separation, aggro/retreat opportunities and combat visibility at 150%.
-- Screenshots at minimum supported portrait, landscape and desktop viewports showing structure/hero proportion, legibility and an uncluttered travel corridor.
+- Screenshots at supported landscape phone and desktop viewports, including the sideways phone frame when held upright showing structure/hero proportion, legibility and an uncluttered travel corridor.
 - Saved-game reload/migration, all zone exits/arrivals, roads around new footprints, collision and performance checks.
 
 **Reject or revise** an expansion if meaningful encounter pacing or traversal degrades versus baseline. Prefer smaller boundary changes, local relocation, preserving established encounter positions and removing low-value props over extra monster production.
 
 ## Change control and completion
 
-The proportion-and-density audit **precedes** final adaptation of affected structures, trees, transports and hostile architecture; integrate its chosen target sizes into the sprite contracts and approval/evidence journal. Treat this as prior authorization for carefully justified expansions, **not an instruction to expand every map**. Engineer independently and take the change through implementation and tests without requiring Joel to judge technical details. Document which assets and zones actually changed versus which were inspected and left alone. Do not report an expansion, finished audit or preservation of density as complete until measured evidence and regression checks support it.
+The proportion-and-density audit **precedes** final adaptation of affected structures, trees, transports and hostile architecture; integrate its chosen target sizes into the sprite contracts and approval/evidence journal. Check current scope before changing any map boundary. Document which assets and zones actually changed versus which were inspected and left alone. Do not report an expansion, finished audit or preservation of density as complete until measured evidence and regression checks support it.
 
 ### Related material
 

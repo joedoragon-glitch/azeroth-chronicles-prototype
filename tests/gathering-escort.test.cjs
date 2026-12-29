@@ -50,11 +50,11 @@ function open() {
   assert(!g.awaitsHeroAttack(e), 'companions may now defend the gathering order');
   g.gather(n.id);
   const amount = n.amount,
-    hp = e.hp;
+    hp = g.targetHp(e);
   g.s.time += 0.1;
   g.updateParty(0.1);
   assert.equal(n.amount, amount, 'combat pauses harvest');
-  assert(e.hp < hp || g._companionCharges?.has(u.id), 'normal skills/attacks engage');
+  assert(g.targetHp(e) < hp || g._companionCharges?.has(u.id), 'normal skills/attacks engage');
   assert.equal(u.order.id, n.id);
   assert.equal(g.s.gatheringTarget.id, n.id);
   // Critical wounds must retreat immediately and keep the assignment/cargo.
@@ -80,7 +80,8 @@ function open() {
   const { g, z, u, n } = open();
   z.npcs = [
     { id: 'a', kind: 'rest', x: 600, y: 1150 },
-    { id: 'b', kind: 'rest', x: 1200, y: 1000 },
+    // Keep the alternative closer than the current Millhaven fallback.
+    { id: 'b', kind: 'rest', x: 850, y: 1000 },
   ];
   u.order = { type: 'deposit', id: n.id, group: n.resourceGroup };
   u.carry = 120;
@@ -133,7 +134,7 @@ for (const count of [1, 2]) {
     g.updateParty(0.05);
   }
   assert.equal(n.amount, 0);
-  assert.equal(g.hero.gold - gold, 170);
+  assert.equal(g.hero.gold - gold, 90);
   assert.equal(g.s.tributeRemainder, 0);
   assert(g.s.party.every((u) => u.carry === 0 && !u.order));
   assert.equal(g.s.gatheringTarget, null);
@@ -144,8 +145,8 @@ for (const count of [1, 2]) {
     n = g.visibleResourceNodes()[0];
   z.enemies = [];
   z.nodes = [n];
-  const u = g.unit('soldier', 1275.1702992430364, 2257.7568986144306),
-    next = { x: 1288.357386918423, y: 2280.164436972128 };
+  const u = g.unit('soldier', 1271, 2263),
+    next = { x: 1284, y: 2285 };
   g.s.party = [u];
   u.order = { type: 'gather', id: n.id, journey: { returning: true, points: [next] } };
   assert(!g.clearSegment(u, next, 15));
@@ -236,11 +237,20 @@ for (const count of [1, 2]) {
   const gather = menu.actions.find((a) => a.label === 'Gather resources');
   assert(gather && !gather.disabled);
   gather.action();
-  assert(menu.actions.some((a) => /Locate & gather/.test(a.label)));
+  assert(menu.actions.some(a => a.label === 'Search from a completed Barracks' && a.disabled));
+  assert(!menu.actions.some(a => /Locate & gather/.test(a.label)));
   const target = g.hiddenTributeNodes()[0];
-  menu.actions.find((a) => /Locate & gather/.test(a.label)).action();
+  const b = { id: 'search-camp', kind: 'barracks', x: 800, y: 800, progress: 4, queue: 0, full: false };
+  g.zone().buildings.push(b);
+  const choose = label => menu.actions.find(a => a.label === label && !a.disabled).action();
+  catalog.barracksMenu(b);
+  choose('Operations');
+  choose('Gather resources');
+  if (menu.title === 'Gathering basics') choose('Choose a tribute source');
+  choose('Search ' + target.siteName);
   assert.equal(g.s.gatheringTarget.id, target.id);
-  assert(g.tributeKnown(target));
+  assert(!g.tributeKnown(target));
+  assert(g.s.party[0].order.scouting);
   assert.equal(closed, 1);
 }
 console.log(

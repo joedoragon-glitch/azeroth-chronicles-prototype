@@ -431,11 +431,11 @@ console.log(
   const snapshot = g.snapshot();
   for (const z of Object.values(snapshot.zones))
     for (const e of z.enemies) {
-      assert(!('supportHeal' in e), 'v4 snapshots do not carry transient heal effects');
-      assert(!('supportHealCd' in e), 'v4 snapshots do not carry support cooldowns');
+      assert(!('supportHeal' in e), 'v5 snapshots do not carry transient heal effects');
+      assert(!('supportHealCd' in e), 'v5 snapshots do not carry support cooldowns');
     }
   const restored = Campaign.restore(snapshot, () => 0.9);
-  assert(restored && restored.s.version === 4, 'save restores with unchanged version');
+  assert(restored && restored.s.version === 5 && snapshot.version === 5, 'save restores with unchanged version');
   const copied = JSON.parse(JSON.stringify(snapshot));
   copied.zones[copied.zone].enemies[0].supportHeal = {
     seconds: 1e9,
@@ -468,7 +468,7 @@ console.log(
     'authored recovery bosses do not gain duplicate self-healing',
   );
 }
-console.log('PASS boss skill independence, support priority, and old v4 save compatibility');
+console.log('PASS boss skill independence, support priority, and v5 healing state isolation');
 
 // The combined phone renderer must retain the actual heal event/status owners
 // without restoring the old warning-over-actors pass or mutating campaign state.
@@ -528,6 +528,11 @@ console.log('PASS boss skill independence, support priority, and old v4 save com
   assert(order.indexOf('heal-status') < order.indexOf('captions'));
   assert(!order.includes('cue'), 'healing does not restore old floor warnings above actors');
   assert.equal(JSON.stringify(g.snapshot()), before, 'healing rendering stays save-pure');
+  renderer.setRenderLayer('overlay');
+  heals.length = 0;
+  renderer.draw();
+  assert.equal(heals.length, 1, 'Pixi combat overlay announces the same cast');
+  renderer.setRenderLayer('full');
   // Leave the hero standing at the recipient's old spot, as in the reported
   // overlap. The burst must follow its actual enemy, not imply a hero heal.
   Object.assign(g.hero, { x: recipient.x, y: recipient.y });
@@ -536,7 +541,7 @@ console.log('PASS boss skill independence, support priority, and old v4 save com
   renderer.draw();
   assert.equal(heals.at(-1).x, recipient.x, 'heal burst follows moving enemy recipient');
   assert.equal(heals.at(-1).y, recipient.y);
-  assert.equal(heals.at(-1).fromY, healer.y, 'heal link follows its actual caster');
+  assert.equal(heals.at(-1).fromY, healer.y, 'glow and announcement follow the caster');
   for (const state of ['dead', 'neutral', 'removed']) {
     recipient.hp = state === 'dead' ? 0 : 400;
     recipient.neutral = state === 'neutral';
@@ -610,5 +615,5 @@ console.log('PASS boss skill independence, support priority, and old v4 save com
   }
 }
 console.log(
-  'PASS combined phone healing particles/status, warning layering and save-pure rendering',
+  'PASS Canvas and Pixi overlay healing callout/treatment, warning layering and save-pure rendering',
 );

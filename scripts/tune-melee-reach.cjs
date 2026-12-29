@@ -121,7 +121,7 @@ function report(values, label) {
   console.log(' Overrides: ' + [...overrides].map(k => k + '=' +
     (values[k] === null ? 'inherit' : values[k])).join(', ') +
     ' | stance bonus=' + values.ringleaderStanceBonus);
-  console.log(' Unchanged basics: Paladin 120, Archer 185, ranged pets 280; skills unaffected.');
+  console.log(' Unchanged basics: Paladin 120, Archer 280, ranged pets 280; skills unaffected.');
 }
 function applyFiles(oldSource, newSource) {
   if (oldSource === newSource) return false;

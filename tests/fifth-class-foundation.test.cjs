@@ -15,7 +15,7 @@ for (const [id, party, role] of [
   ['paladin', ['soldier', 'archer'], 'melee'],
   ['mage', ['soldier', 'archer'], 'ranged'],
   ['ranger', ['soldier', 'archer'], 'ranged'],
-  ['rogue', [], 'ranged'],
+  ['rogue', [], 'midline'],
 ]) {
   const foundation = Campaign.classFoundationFor(id);
   assert.deepEqual(foundation.startingCompanions, party);
@@ -116,8 +116,8 @@ assert.equal(Campaign.rules.movementBasicClasses.rogue, true,
 const rogue = new Campaign('normal', 'rogue', () => 0.9);
 assert.deepEqual(rogue.s.party, []);
 assert.equal(typeof rogue.heroBasicAttackApproachRange, 'undefined');
-assert.equal(rogue.skillCooldown(1, true), 8);
+assert.equal(rogue.skillCooldown(1, true), Campaign.rules.rogueHeroFoundation.chargedCooldowns[1]);
 assert.doesNotThrow(() => Campaign.validate(rogue.snapshot()));
 assert.equal(Campaign.restore(rogue.snapshot(), () => 0.9).hero.class, 'rogue');
 assert.equal(classes['fifth-fixture'], undefined, 'no fifth hero was activated');
-console.log('PASS fifth-class dormant foundation, class admission, Rogue and v4 regression');
+console.log('PASS fifth-class dormant foundation, class admission, Rogue and v5 regression');

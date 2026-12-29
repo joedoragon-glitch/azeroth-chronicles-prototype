@@ -83,6 +83,7 @@
     ],
   });
   const captains = Object.freeze({
+    'vale-mason': [['seal', 'stone'], ['seal', 'spectral'], ['fall', 'stone']],
     'supply-vale': [
       ['rush', 'fur'],
       ['roots', 'root'],
@@ -116,6 +117,7 @@
     ],
   });
   const phases = Object.freeze({
+    'vale-mason': ['command', 'bone'],
     'supply-vale': ['scramble', 'dust'],
     'supply-march': ['molt', 'mire'],
     'supply-highlands': ['howl', 'fur'],
@@ -123,6 +125,7 @@
     'frontier-overseer': ['command', 'steel'],
   });
   const captainBasics = Object.freeze({
+    'vale-mason': ['slam', 'stone'],
     'supply-vale': ['cleave', 'fur'],
     'supply-march': ['bite', 'mire'],
     'supply-highlands': ['claw', 'fur'],
@@ -140,6 +143,7 @@
     archer: 'sweep',
     crownguard: 'cleave',
     ashbeast: 'claw',
+    hatchling: 'claw',
     wraith: 'claw',
     stalker: 'claw',
   });
@@ -154,6 +158,7 @@
     archer: 'steel',
     crownguard: 'steel',
     ashbeast: 'ember',
+    hatchling: 'ember',
     wraith: 'spectral',
     stalker: 'shadow',
   });
@@ -833,11 +838,34 @@
       }
     }
   }
+  function wedgeSplit(ctx, screen, a, t) {
+    const at = (forward, side) => offset(offset(a, forward, a.angle), side, a.angle + Math.PI/2);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, (1-t)*2);
+    const length = Math.min(1, 0.55 + 2*t);
+    for (const sign of [-1,1]) {
+      const path = [[30,0],[48,21],[41,37],[57,54],[49,72],[59,94]]
+        .map(([x,y]) => at(x, sign*y*length));
+      line(ctx, screen, path, '#332635', 5);
+      line(ctx, screen, path, '#e9c48b', 1.5);
+    }
+    const point = (x,y) => {
+      const p = screen(at(x,y));
+      return [p.x, p.y - 6*(1-t)];
+    };
+    facet(ctx, [point(17,-16),point(54,0),point(17,16)], '#302537');
+    facet(ctx, [point(20,-12),point(48,0),point(20,12)], '#63bfaa');
+    facet(ctx, [point(20,-12),point(48,0),point(23,0)], '#fff0c4');
+    ctx.restore();
+  }
   function footprint(ctx, screen, f, game, progress, density) {
     const a = f.geometry,
       rec = recipe(f.identity, a, f),
       fx = FX;
     if (!rec || !fx) return;
+    if (a.wedge) return wedgeSplit(ctx, screen, a, progress);
+    if (a.captainProfile === 'vale-mason' && a.arenaLines)
+      return fx.masonStone(ctx, screen, a, progress);
     if (rec.action === 'bind' && rec.material === 'dust') return;
     if (a.selfDefense || a.kind === 'summon' || a.kind === 'volley' || a.kind === 'ring') return;
     const patches = game.attackPatches(a),
@@ -1333,6 +1361,7 @@
     mireling: [44, -2],
     reedbeast: [18, -6],
     ashbeast: [16, 0],
+    hatchling: [16, -4],
     wolf: [34, -4],
     stalker: [16, 4],
     wraith: [26, -5],
@@ -1526,6 +1555,8 @@
     ctx.restore();
   }
   function local(ctx, screen, f, rec, progress, stage) {
+    // Wedge has a fixed ground split, not the mobile forward shove streaks.
+    if (f.geometry?.wedge) return;
     if (
       stage === 'windup' &&
       f.geometry?.rogueMove &&
@@ -1891,6 +1922,7 @@
         observer?.painted(f);
       }
     for (const h of game.s.hazards) {
+      if (h.kind === 'paving') continue; // Draw the actual row in the ground pass.
       const m = game.enemyVfxHazard?.(h);
       if (
         !m ||
@@ -1933,13 +1965,33 @@
       }
     ctx.restore();
   }
-  function actors(ctx, screen, game, effects, observer = null) {
+  function polish(ctx, actor, progress, color = '#fffdd2') {
+    ctx.save();
+    ctx.translate(actor.x, actor.y);
+    ctx.scale(actor.side * actor.scale, actor.scale);
+    // Shared actor coordinates: loupe, hat pin, hammer inlay.
+    for (const [x,y,start] of [[-3,-32,0],[7,-40,0.19],[22,-24,0.35]]) {
+      const t = (progress-start)/0.65;
+      if (t < 0 || t > 1) continue;
+      const r = Math.sin(Math.PI*t)*8;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(0.55*t);
+      ctx.beginPath();
+      for (let i=0;i<8;i++) {
+        const angle = i*Math.PI/4, length = i%2 ? r*0.23 : r;
+        ctx.lineTo(Math.cos(angle)*length,Math.sin(angle)*length);
+      }
+      ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function actors(ctx, screen, game, effects, observer = null, actorAnchor = null) {
     if (!active(game)) return;
     for (const e of game.zone().enemies)
       if (
         e.hp > 0 &&
         !e.returning &&
-        FX.pendingWarning(e.telegraph) &&
+        FX.pendingWarning(e.telegraph) && !e.telegraph.masonCall &&
         !e.telegraph.anonymousCast &&
         !(e.family === 'ridge' && e.ledgerOpen)
       ) {
@@ -1954,12 +2006,24 @@
           local(ctx, screen, f, rec, progress, 'windup');
       }
     for (const f of effects)
-      if (
+      if (f.type === 'mohs' && actorAnchor) {
+        const actor = actorAnchor(f.source);
+        if (actor) polish(ctx, actor, 1-f.life/f.max, f.color);
+        observer?.painted(f);
+      } else if (
         f.type === 'enemyVfx' &&
         valid(game, f) &&
         !(f.stage === 'impact' && !f.target) &&
         enabled(game, f.identity, f.stage)
       ) {
+        if (actorAnchor && f.stage === 'phase' && f.skillId === 'captain/vale-mason/phase') {
+          const actor = actorAnchor(f.source);
+          // Corundum and High Polish usually activate on the same frame.
+          if (actor && !effects.some(v => v.type === 'mohs' && v.source === f.source))
+            polish(ctx, actor, 1-f.life/f.max);
+          observer?.painted(f);
+          continue;
+        }
         if (!localVisible(ctx, screen, f, f.stage)) continue;
         const rec = recipe(f.identity, f.geometry, f);
         if (!rec) continue;
@@ -1992,6 +2056,21 @@
     ctx.fillStyle = rec.colors[1];
     if (rec.material === 'bone' && m?.a.kind === 'volley') {
       thrownBone(ctx, Math.max(0, (m.initialLife ?? p.life) - p.life));
+      ctx.restore();
+      return true;
+    }
+    if (p.species === 'hatchling' && p.style === 'cinder') {
+      // A short violet wake leaves the point of contact visible.
+      facet(ctx, [[2,-3],[-10,-5],[-23,-2],[-16,-1],[-27,2],[-8,4],[2,3]], '#9962cd');
+      facet(ctx, [[1,-3],[-7,-3],[-17,1],[-6,3],[1,3]], '#f69a43');
+      ctx.fillStyle = '#ff7927';
+      ctx.beginPath();
+      ctx.arc(0,0,5,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#ffe487';
+      ctx.beginPath();
+      ctx.arc(1,-1,3,0,Math.PI*2);
+      ctx.fill();
       ctx.restore();
       return true;
     }

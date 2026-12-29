@@ -53,7 +53,7 @@ function arena(attrs, gap, zone = 'frontier') {
   g.engage(e);
   e.cd = 0;
   e.specialCd = 999;
-  e.basicDue = true; // An eligible boss normal strike, not its authored special.
+  if (g.enemyBasicClock(e) === 'basicCd') e.cd = 999; // Isolate the basic without disabling its clock.
   assert(g.line(e, g.hero), 'actor and target have line of sight');
   return { g, e };
 }
