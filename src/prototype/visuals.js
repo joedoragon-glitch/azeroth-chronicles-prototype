@@ -1523,21 +1523,97 @@
   // One observation-only source of truth for the visible glass in each fixture.
   // This describes where an already-painted lamp is, NOT an actor or save flag.
   // No free-floating light sources are fabricated for unlit service characters.
+  // Some interiors reposition furnishings on a private render copy. A fixture
+  // must follow the painted location without moving the saved interaction.
+  function atmosphereProp(prop, zoneId) {
+    if (zoneId !== 'archive' && zoneId !== 'supply-march' && zoneId !== 'side-march-watchhouse')
+      return prop;
+    const visual = { ...prop };
+    furnishProp(visual, zoneId);
+    if (zoneId === 'archive') archiveArt.place(visual);
+    return visual;
+  }
+
   function lightingFixtures(e, point, projectionScale = 1, region = 0) {
+    if (!e || !point || e.interactionOnly) return [];
+    if (e.kind==='dungeon') {
+      // The new portraits use logical pixels. Original estate, shrine and
+      // foundry art still pass through the NPC painter at its own scale.
+      const scale=e.visualScale || featureScale(e);
+      const at=(dx,dy,kind,radius,alpha,fixture='glass')=>({
+        id:e.family+':'+dx+','+dy, kind, fixture, radius, alpha,
+        x:point.x+dx*projectionScale, y:point.y+dy*projectionScale,
+      });
+      const slit=(x,y)=>at(x,y,'window',26,.22,'pane');
+      switch(e.family) {
+        case 'crypt':
+          return [-70,68].map(x=>({...slit(x*scale,-20*scale),w:7*scale,h:9*scale,slope:0}));
+        case 'side-highlands-signal':
+          // The signal tower is translated down nine pixels before drawing.
+          return [at(-40,-22,'lantern',48,.18),at(40,-22,'lantern',48,.18),
+            {...at(0,-82,'fire',84,.32,null),structure:'warm-brazier'}];
+        case 'side-frontier-shrine':
+          return [at(-42*scale,-9*scale,'candle',39,.21,'glass')];
+        case 'supply-highlands':
+          return [-29,29].map(x=>slit(x,-28));
+        case 'citadel':
+          return [-76,76].map(x=>slit(x,-93));
+        case 'side-crown-foundry':
+          return [-55,55].map(x=>({...at(x*scale,-14*scale,'furnace',56,.32,'glass'),scale}));
+      }
+    }
+    // The Ironroot cooking hearth shares the stone-house map type.
+    if (region===2 && e.portArt==='light' && e.structure==='highland-stone-house')
+      return [{...point,kind:'fire',id:e.id}];
     const lights = e.portArt === 'quaylight' ? [[14,-41,63,.38]]
       : e.portArt === 'beacon' ? [[0,-128,76,.43],[0,-128,24,.58]]
       : e.portArt === 'textile' ? [[-43,-42,45,.32],[52,-42,45,.32]] : null;
     if (lights) return lights.map(([dx,dy,radius,alpha],i) => ({
       x: point.x + dx * projectionScale, y: point.y + dy * projectionScale,
-      id: e.id + i, fixture: 'glass', radius: radius * projectionScale, alpha
+      id: e.id + i, fixture: 'glass', radius, alpha
     }));
-    if (!e || !point || e.interactionOnly) return [];
     const structure = String(e.structure || '');
     const kind = String(e.kind || '');
     let sites = [];
     let visualScale = 1;
-    // Existing watermill facade houses this lamp; no independent light actor.
-    if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
+    if (region===4 && structure==='market') {
+      // One hooded lamp attached to the right canopy post.
+      sites=[{x:28,y:-14,role:'market',radius:91,alpha:.28}];
+    } else if (structure === 'citadel-forge-bay') {
+      // The painted fire is at (-20,-3). Both renderers lift a work-fire
+      // by 13 logical pixels from its base and supply the same broad pool.
+      return [{ x: point.x - 20 * projectionScale, y: point.y + 10 * projectionScale,
+        kind: 'work-fire', id: e.id }];
+    }
+    if (structure === 'dispatch-gate') {
+      // The inner gate is sheared to follow the mine wall. The outer portal faces forward.
+      sites = [-1,1].map(side => ({
+        x: side * 57, y: -43 + (e.id === 'dispatch-portal' ? 0 : .27 * side * 57),
+        role: 'gate', radius: 70, alpha: .22,
+      }));
+    } else if (structure === 'wing-dispatch') {
+      sites = [{x: 28, y: -40, role: 'desk', radius: 52, alpha: .19}];
+    } else if (e.gardenAsset === 'gate' && e.carriage && e.gateWidth > 0) {
+      // Match drawEstateAsset's pier and glass centres. The foot gate has no glass.
+      visualScale = e.scale || 1;
+      sites = [-1, 1].map(side => ({
+        x: side * e.gateWidth * .38 + 5,
+        y: side * e.gateWidth * (e.axis === 'x' ? .135 : -.135) - 50,
+        role: 'gate', radius: 84, alpha: .26,
+      }));
+    } else if (e.portArt === 'gate' || e.portArt === 'mine') {
+      // art_splitart draws at its own size before generic NPC scaling.
+      sites = [-1, 1].map(side => ({
+        x: e.portArt === 'gate' ? -side * 63 * .76 : side * 62,
+        y: e.portArt === 'gate' ? side * 63 * .27 - 60 : -43,
+        role: 'gate', radius: 80, alpha: .24,
+      }));
+    } else if (e.archiveArt && structure === 'torch') {
+      sites = [{ x: 0, y: -37, role: 'archive', radius: 74, alpha: .23 }];
+    } else if (e.archiveArt && structure === 'scribe-desk' && e.dungeonDistrict !== 'record-intake') {
+      const lab = e.sceneRole === 'alchemy';
+      sites = [{ x: lab ? 25 : -26, y: lab ? -38 : -37, role: 'desk', radius: 54, alpha: .21 }];
+    } else if (region===0 && e.treasury && e.treasuryBoss==='thorn') {
       visualScale=featureScale(e);
       sites=[{x:-35,y:-18,role:'workshop',radius:68,alpha:.20}];
     } else if (region === 0 && e.greenwoodFacility === 'thorn-lodge')
@@ -1572,7 +1648,9 @@
         sites = [{ x: -25, y: -12, role: 'home', radius: 48, alpha: 0.13, lit: hash % 3 === 0 }];
       } else sites = [{ x: 27, y: -12, role: 'workshop', radius: 55, alpha: 0.16 }];
     } else if (['quests', 'supplier', 'recruiter'].includes(kind)) {
-      sites = [{ x: 29, y: -20, role: 'stall', radius: 62, alpha: 0.2 }];
+      sites = [region===4
+        ? { x:29, y:-18.3, role:'market', radius:84, alpha:.25 }
+        : { x:29, y:-20, role:'stall', radius:62, alpha:.2 }];
     } else if (kind === 'transport' && !['⛵', '🐫', '🐉'].includes(e.icon)) {
       // The wagon painter carries this physical lantern at craftAt(-58,3,.4).
       visualScale = featureScale({ ...e, renderKind: 'npc' });
@@ -24124,6 +24202,7 @@
             restingObject(x, -8, 6, () => rimBowl(0, -10, 7, '#9e8963', c));
             for (const dx of [-3, 3]) oval(x + dx, -20, 2.5, 2.5, c);
           }
+          if (region===4) mountedSconce(28,-14,'stall');
           break;
         case 'laundry':
           for (const x of [-30, 30]) timber([x, 14], [x, -31], 3);
@@ -31560,15 +31639,16 @@ function havenBanks(ctx,screen,poly,line,visible){
     const bounds = layout?.walkable;
     const out = [];
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
-    for (const p of atmosphereScenery(zone)) {
-      const k = p.structure;
+    for (const prop of atmosphereScenery(zone)) {
+      const k = prop.structure;
       const hot = (indoor || region === 2) && heat.has(k);
       const ore = region === 2 && oreWork.has(k);
       const damp = indoor && region === 1 && wetWork.has(k);
       const draft = indoor && highWind.has(k);
       const stable = zone.id === 'mine' && (k === 'wing-stall' || k === 'mine-supports');
       if (!hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
-          sources?.has(k) || (region === 0 && p.greenwoodNature))) continue;
+          sources?.has(k) || (region === 0 && prop.greenwoodNature))) continue;
+      const p = indoor ? atmosphereProp(prop, zone.id) : prop;
       const anchor = screen(p);
       const ax = anchor.x / scale, ay = anchor.y / scale;
       if (ax < -100 || ax > width+100 || ay < -30 || ay > height+110) continue;
@@ -31679,10 +31759,82 @@ function havenBanks(ctx,screen,poly,line,visible){
       .slice(0,limit).map(entry=>entry.mote);
   }
 
+  // Each facade has its own glazing and transform. Coordinates are the
+  // crossbar center and clear half extents inside the existing frame.
+  const homes = ['vale-cottage','march-stilt-house','highland-stone-house',
+    'frontier-patched-house','crown-ash-house'];
+  function homeWindow(e, point, zoom, region) {
+    if (!e.structure || e.structure !== homes[region] || e.interactionOnly ||
+        (e.portArt && e.portArt!=='house')) return null;
+    const id = String(e.id || e.structure);
+    const seed = frontierSeed({id:region+'-'+id});
+    if ((Math.imul(seed,0x9e3779b1)>>>0)%100 >= 57) return null;
+    const scale = e.visualScale || featureScale({...e,renderKind:'prop'});
+    let x=17.5*scale, y=-8*scale, w=4.5*scale, h=5*scale, slope=0;
+    if (region===2) {
+      x=(Number(id.slice(-1))%2 ? -1 : 1)*(seed%3 ? 24 : -26);
+      y=-26; w=5.8; h=4.5;
+    } else if (region===3) {
+      const sx=frontierSeed(e)%3===2 ? 1.34 : 1.2;
+      x=-32*sx; y=(-14-32*.33+4)*1.2; w=3.8*sx; h=6.6; slope=.33*1.2/sx;
+    } else if (region===4) {
+      if (crownUpperResidenceIds.has(id)) {
+        x=(seed%2 ? 13 : -12)*scale; y=-42*scale; w=5.9*scale; h=9*scale;
+      } else { x=17*scale; y=-7*scale; w=5*scale; h=4.9*scale; }
+    }
+    return {id:id+':pane',kind:'window',fixture:'pane',x:point.x+x*zoom,y:point.y+y*zoom,w,h,slope};
+  }
+
+  // The clock is presentation-only. Never key the phase to camera position
+  // or frame count. A null clock is the steady reduced-motion variant.
+  function lightGain(p, seconds) {
+    if (!Number.isFinite(seconds)) return 1;
+    const phase=(Math.imul(frontierSeed(p),0x9e3779b1)>>>0)*1.46291808e-9;
+    const fire=p.kind==='fire'||p.kind==='work-fire'||p.kind==='furnace', candle=p.fixture==='pane'||p.kind==='candle';
+    const t=seconds*(fire ? 1.75 : candle ? .54 : 1)*(1+.06*Math.sin(phase));
+    const wave=.52*Math.sin(5.2*t+phase)+.31*Math.sin(9.7*t-2*phase)+.17*Math.sin(16.1*t+3*phase);
+    return 1+wave*(fire ? .26 : candle ? .09 : .115);
+  }
+
+  // Keep all radii and colors steady for the Pixi gradient cache. Move
+  // only the bright core inside exposed flames, never the whole light pool.
+  function localFlame(commands,p,darkness,gain) {
+    if (p.fixture==='pane') {
+      commands.push({kind:'screenGlow',x:p.x,y:p.y,radius:p.w?26:17,radiusY:p.w?23:19,
+        rgb:[255,166,68],alpha:(p.w ? .36 : .43)*darkness,gain,profile:'greenwood'});
+      return true;
+    }
+    const cook=p.structure==='cookfire', violet=p.structure==='dark-brazier';
+    if (cook || violet || p.structure==='warm-brazier') {
+      const rise=(gain-1)*14;
+      commands.push({kind:'screenGlow',x:p.x+rise*.45,y:p.y-(cook?6:14)-rise,
+        radius:8,radiusY:14,rgb:violet?[246,182,246]:[255,192,69],
+        alpha:.68*darkness,gain,profile:'greenwood'});
+    }
+    return false;
+  }
+
   function drawLightFixtures(ctx, renderedLights) {
     // Small flame inside the actual painted glass. No new pane, post or wall
     // appears at night, and the effect cannot overpaint the physical frame.
     for (const p of renderedLights) {
+      if (p.fixture==='pane' && p.lit!==false) {
+        if (!p.w) continue;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        const base=ctx.globalAlpha;
+        for (const dx of [-1,1]) for (const dy of [-1,1]) {
+          const x=dx*.85, end=dx*p.w, y=dy*.85, bottom=dy*p.h;
+          ctx.globalAlpha=base*(dy>0 ? .66 : .49);
+          ctx.fillStyle=dy>0?'#ffcf82':'#f4a756';
+          ctx.beginPath();
+          ctx.moveTo(x,y+x*p.slope); ctx.lineTo(end,y+end*p.slope);
+          ctx.lineTo(end,bottom+end*p.slope); ctx.lineTo(x,bottom+x*p.slope);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
       if (p.kind !== 'lantern' || p.fixture !== 'glass' || p.lit === false) continue;
       const scale = Math.max(0.2, Math.min(2.5, Number(p.scale) || 1));
       const street = p.role === 'street',
@@ -31716,15 +31868,18 @@ function havenBanks(ctx,screen,poly,line,visible){
   }
   // Shared logical coordinates for Canvas and the Pixi compositor. Each pool
   // belongs to a real source. Only street glass casts a separate ground ellipse.
-  function greenwoodGlows(lights, hero, darkness, peaceBlend = 0) {
+  function greenwoodGlows(lights, hero, darkness, peaceBlend = 0, seconds) {
+    let gain=1;
     const commands = [];
     const add = (x, y, radius, rgb, alpha, radiusY = radius) => {
       commands.push({ kind: 'screenGlow', x, y, radius, radiusY, rgb,
-        alpha: Math.min(1, alpha * darkness), profile: 'greenwood' });
+        alpha: Math.min(1, alpha * darkness), gain, profile: 'greenwood' });
     };
     if (hero) add(hero.x, hero.y, 122, [235, 221, 184], .13 + .04 * peaceBlend);
     for (const p of lights.slice(0, 36)) {
       if (p.lit === false) continue;
+      gain=lightGain(p,seconds);
+      if (localFlame(commands,p,darkness,gain)) continue;
       const glass = p.fixture === 'glass';
       const y = glass || p.kind === 'carried-lantern' ? p.y : p.y - (p.kind === 'window' ? 32 : 20);
       add(p.x, y, (p.radius || 76) * 1.18, [255, 177, 81], (p.alpha || .25) * 1.45);
@@ -31740,7 +31895,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   }
 
   function paintGreenwoodGlow(ctx, light) {
-    softLight(ctx, light.x, light.y, light.radius, light.radiusY, light.rgb, light.alpha);
+    softLight(ctx, light.x, light.y, light.radius, light.radiusY, light.rgb, Math.min(1,light.alpha*(light.gain??1)));
   }
 
   // Multiply first, then apply the sky gradient. Canvas and Pixi share these stops.
@@ -31783,8 +31938,9 @@ function havenBanks(ctx,screen,poly,line,visible){
     return result;
   }
 
-  function outdoorGlows(lights, hero, darkness, peaceBlend, region) {
-    if (!region) return greenwoodGlows(lights, hero, darkness, peaceBlend);
+  function outdoorGlows(lights, hero, darkness, peaceBlend, region, seconds) {
+    let gain=1;
+    if (!region) return greenwoodGlows(lights, hero, darkness, peaceBlend, seconds);
     const [tint, spread, power] = [
       null,
       [[255, 193, 112], 1.26, 1.2],
@@ -31801,19 +31957,27 @@ function havenBanks(ctx,screen,poly,line,visible){
         radius,
         radiusY,
         rgb,
-        alpha: a * darkness,
+        alpha: a * darkness, gain,
         profile: 'greenwood',
       });
     }
     if (hero) add(hero.x, hero.y, 120, 119, [235, 221, 184], 0.115 + 0.04 * peaceBlend);
     for (const p of lights.slice(0, 36)) {
       if (p.lit === false) continue;
+      gain=lightGain(p,seconds);
+      if (localFlame(commands,p,darkness,gain)) continue;
       const glass = p.fixture === 'glass',
         carried = p.kind === 'carried-lantern',
         fire = p.kind === 'fire' || p.kind === 'work-fire';
       const x = p.x,
         y = glass || carried ? p.y : p.y - (fire ? 13 : p.kind === 'window' ? 32 : 28);
-      const heat = fire ? [255, 138, 49] : tint;
+      if (p.kind==='furnace') {
+        add(x,y,54,38,[255,121,40],.34);
+        for (const dx of [-18,0,18]) add(x+dx*p.scale,y,10,16,[255,177,62],.52);
+        continue;
+      }
+      const market = region===4 && p.role==='market';
+      const heat = market ? [255,166,80] : fire ? [255,138,49] : tint;
       const r = fire ? (p.kind === 'work-fire' ? 102 : 84) : (p.radius || 76) * spread;
       add(
         x,
@@ -31827,8 +31991,8 @@ function havenBanks(ctx,screen,poly,line,visible){
         add(x, y, 18, 19, [255, 167, 63], 0.39);
         add(x, y, 6, 7, [255, 222, 142], 0.84);
         add(x, y, 2.3, 3.7, [255, 240, 187], 0.76);
-        const h = !carried && { street: 48, refuge: 21, stall: 27, 'public-bath': 25 }[p.role];
-        if (h) add(x, y + h, h === 48 ? 61 : 42, h === 48 ? 18 : 12, tint, h === 48 ? 0.33 : 0.19);
+        const h = !carried && { street: 48, refuge: 21, stall: 27, market: 24, 'public-bath': 25 }[p.role];
+        if (h) add(x, y + h, h === 48 ? 61 : market ? 53 : 42, h === 48 ? 18 : 12, market ? heat : tint, h === 48 ? 0.33 : market ? 0.30 : 0.19);
       } else if (fire) {
         add(x, y, 26, 22, [255, 151, 58], 0.34);
         add(x, y + 19, 64, 19, heat, 0.32);
@@ -31902,7 +32066,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       if (sky) {
         if (region === 4)
           for (const light of lavaGlows(opts.screen, canvas, darkness)) paintGreenwoodGlow(ctx, light);
-        for (const light of outdoorGlows(renderedLights, hero, darkness, peaceBlend, region))
+        for (const light of outdoorGlows(renderedLights, hero, darkness, peaceBlend, region, opts.lightTime))
           paintGreenwoodGlow(ctx, light);
       } else {
         glow(hero, 145, 0.18 + 0.04 * peaceBlend, region === 4 && (dungeon || room) ? '215,191,231' : '235,221,184');
@@ -31930,7 +32094,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           glow(
             source,
             radius,
-            window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
+            (window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25)*lightGain(p,opts.lightTime),
             tint,
           );
           if (carried) glow(source, 10, 0.5, '255,221,150');
@@ -33102,7 +33266,8 @@ function havenBanks(ctx,screen,poly,line,visible){
     bridges,
     atmosphere,
     drawLightFixtures,
-    lightingFixtures,
+    atmosphereProp,
+    lightingFixtures, homeWindow, lightGain,
     atmosphereScenery,
     atmosphereMotes,
     greenwoodGlows,

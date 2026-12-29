@@ -255,3 +255,204 @@ assert(sleepingPixels.every((value) => value === 0),
   'a sleeping cottage remains unlit even if its dormant fixture is examined');
 console.log('PASS real procedural lantern glass at native Canvas anchors and off-duty dark glass');
 
+
+// Gate lights belong to painted glass. The adjacent foot gate has no lamps.
+{
+  const c = new Campaign('normal', 'paladin', () => .73);
+  const gate = c.zone().props.find(p => p.id === 'garden-cart-gate');
+  const walk = c.zone().props.find(p => p.id === 'garden-walk-gate');
+  assert.equal(Visuals.lightingFixtures(walk, walk).length, 0);
+  for (const zoom of [1, 1.25, 1.75]) {
+    const lamps = Visuals.lightingFixtures(gate, {x:200,y:150}, zoom);
+    assert.equal(lamps.length, 2);
+    for (const [i, side] of [-1,1].entries()) {
+      const end = side * gate.gateWidth / 2;
+      assert(Math.abs(lamps[i].x - (200 + (end*.76+5)*zoom)) < 1e-6);
+      assert(Math.abs(lamps[i].y - (150 + (end*.27-50)*zoom)) < 1e-6);
+    }
+    assert.equal(probe(false, true, lamps).innerFlames, 0);
+    assert.equal(probe(true, true, lamps).innerFlames, 4);
+  }
+  for (const area of ['vale','highlands']) {
+    c.enter(area);
+    const z = c.zone();
+    const gates = [...z.props,...z.npcs].filter(p=>['gate','mine'].includes(p.portArt));
+    assert(gates.length);
+    for (const p of gates) {
+      const lamps = Visuals.lightingFixtures(p,{x:0,y:0},1,c.regionIndex());
+      assert.equal(lamps.length,2);
+      if (p.portArt === 'mine') assert.deepEqual(lamps.map(l=>[l.x,l.y]),[[-62,-43],[62,-43]]);
+      else assert.equal(Math.abs(lamps[0].x), 63*.76);
+    }
+  }
+  c.enter('archive');
+  const desks = c.zone().props.filter(p=>p.structure==='scribe-desk');
+  assert(desks.length);
+  for (const prop of desks) {
+    const before = JSON.stringify(prop);
+    const p = Visuals.atmosphereProp(prop,'archive');
+    assert.equal(Visuals.lightingFixtures(p,p,1,1).length, p.dungeonDistrict==='record-intake' ? 0 : 1);
+    assert.equal(JSON.stringify(prop),before);
+  }
+}
+console.log('PASS estate carriage, foot gate exclusion, timber and mine gates, Archive desks');
+
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  for (const zone of ['mine','highlands']) {
+    assert(game.enter(zone));
+    const before = JSON.stringify(game.snapshot());
+    const art = Visuals.atmosphereScenery(game.zone());
+    const lamps = key => art.filter(p=>p.structure===key)
+      .flatMap(p=>Visuals.lightingFixtures(p,{x:300,y:200},2,2))
+      .map(l=>[l.x,l.y]);
+    assert.deepEqual(lamps('dispatch-gate'),[-1,1].map(side=>
+      [300+114*side,200+2*(-43+(zone==='mine'?.27*side*57:0))]));
+    assert.deepEqual(lamps('wing-dispatch'),zone==='mine'?[[356,120]]:[]);
+    assert.deepEqual(lamps('wing-bunks'),[]);
+    assert.deepEqual(lamps('wing-stall'),[]);
+    assert.equal(JSON.stringify(game.snapshot()),before);
+  }
+}
+console.log('PASS rider dispatch lamps, both gate projections and unlit quarters');
+
+// Positions arrive projected, but glow commands receive logical radii. Pixi
+// applies camera zoom to the resulting command exactly once.
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  assert(game.enter('march'));
+  const zone=game.zone();
+  for (const art of ['quaylight','beacon','textile']) {
+    const source=[...zone.props,...zone.npcs].find(p=>p.portArt===art);
+    assert(source,art);
+    const logical=zoom=>Visuals.lightingFixtures(source,{x:300*zoom,y:200*zoom},zoom,1)
+      .map(l=>({...l,x:l.x/zoom,y:l.y/zoom}));
+    const canvas=Visuals.outdoorGlows(logical(1),null,1,0,1);
+    assert(canvas.length);
+    for(const zoom of [1.25,1.75,2])
+      assert.deepEqual(Core.lampGlowCommands(logical(zoom),1,{}),canvas,art+' changes size twice');
+  }
+  assert(game.enter('citadel'));
+  const forge=game.zone().props.find(p=>p.structure==='citadel-forge-bay');
+  assert(forge);
+  for(const zoom of [1,1.75,2]) {
+    const lamps=Visuals.lightingFixtures(forge,{x:300*zoom,y:200*zoom},zoom,4)
+      .map(l=>({...l,x:l.x/zoom,y:l.y/zoom}));
+    const [heat]=Core.lampGlowCommands(lamps,4,{indoor:true});
+    assert.equal(heat.x,280);
+    assert.equal(heat.y,197);
+    assert.equal(heat.radius,105);
+    assert.equal(lamps[0].kind,'work-fire');
+  }
+}
+console.log('PASS Marches glow sizing and Citadel hearth alignment across zoom levels');
+
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  assert(game.enter('crown'));
+  const before = JSON.stringify(game.snapshot());
+  const canopies = game.zone().props.filter(p=>p.structure==='market');
+  const stalls = game.zone().npcs.filter(p=>['supplier','recruiter','quests'].includes(p.kind));
+  assert.equal(canopies.length,2);
+  assert.equal(stalls.length,3);
+  for (const p of [...canopies,...stalls]) {
+    const fixtures = region=>Visuals.lightingFixtures(p,{x:300,y:200},1.75,region);
+    if (p.structure==='market') assert.equal(fixtures(1).length,0);
+    const lamps = fixtures(4);
+    assert.deepEqual(lamps.map(l=>[l.role,l.x,l.y]),p.structure==='market'
+      ? [['market',349,175.5]] : [['market',350.75,167.975]]);
+    const night = Visuals.outdoorGlows(lamps,null,1,0,4);
+    assert(night.some(c=>c.y>lamps[0].y && c.radius===53));
+    assert.deepEqual(Core.lampGlowCommands(lamps,4,{}),night);
+    assert(Visuals.outdoorGlows(lamps,null,0,0,4).every(c=>c.alpha===0));
+  }
+  assert.equal(JSON.stringify(game.snapshot()),before);
+}
+console.log('PASS Crown market canopy lamps and service stalls');
+
+// Indoor candlelight seen through real residential glazing. No extra map props.
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  for (const [region,id] of ['vale','march','highlands','frontier','crown'].entries()) {
+    if (region) assert(game.enter(id));
+    const before = JSON.stringify(game.snapshot());
+    const houses = game.zone().props.filter(p =>
+      /^(vale-cottage|march-stilt-house|highland-stone-house|frontier-patched-house|crown-ash-house)$/.test(p.structure));
+    let occupied = 0;
+    for (const p of houses) {
+      const pane = Visuals.homeWindow(p,{x:0,y:0},1,region);
+      if (p.portArt==='light') {
+        assert.equal(pane,null);
+        assert.equal(Visuals.lightingFixtures(p,{x:0,y:0},1,region)[0].kind,'fire');
+      }
+      if (!pane) continue;
+      occupied++;
+      const moved = Visuals.homeWindow({...p,x:1,y:2},{x:12,y:20},2,region);
+      assert.deepEqual(moved,{...pane,x:12+pane.x*2,y:20+pane.y*2});
+      assert.deepEqual(Core.lampGlowCommands([pane],region,{darkness:0}),[]);
+      assert.deepEqual(Core.lampGlowCommands([pane],region,{lightTime:1.5}),
+        Visuals.outdoorGlows([pane],null,1,0,region,1.5));
+      const image = createCanvas(320,300), ctx=image.getContext('2d');
+      const entity={...p,renderKind:'prop'};
+      entity.visualScale=Visuals.featureScale(entity);
+      Visuals.draw(ctx,entity,{x:160,y:180},region);
+      // Probe inside the four panes, away from crossbars and shutters.
+      for (const dx of [-1,1]) for (const dy of [-1,1]) {
+        const x=dx*pane.w*.55;
+        const [r,g,b,a]=ctx.getImageData(Math.floor(160+pane.x+x),
+          Math.floor(180+pane.y+dy*pane.h*.55+x*pane.slope),1,1).data;
+        assert(a>0 && g>r && b>r,id+' '+p.id+' misses glazing '+[r,g,b,a]);
+      }
+    }
+    assert(occupied>0 && occupied<houses.length,id+' has both occupied and sleeping homes');
+    assert.equal(JSON.stringify(game.snapshot()),before);
+  }
+  const lamp={id:'post',kind:'lantern'}, pane={id:'pane',fixture:'pane'}, fire={id:'cook',kind:'fire',structure:'cookfire',x:20,y:20};
+  const sample=p=>Array.from({length:240},(_,i)=>Visuals.lightGain(p,i/24));
+  const range=p=>Math.max(...sample(p))-Math.min(...sample(p));
+  assert(range(pane)>.09 && range(pane)<range(lamp) && range(lamp)<range(fire));
+  assert.notDeepEqual(sample(lamp),sample({...lamp,id:'neighbor'}));
+  for (const p of [lamp,pane,fire]) {
+    assert.equal(Visuals.lightGain(p,null),1);
+    assert.deepEqual(sample(p),sample({...p,x:500,y:375}));
+  }
+  const flameAt=t=>Core.lampGlowCommands([fire],4,{lightTime:t})[0];
+  assert.notEqual(flameAt(1).y,flameAt(2).y);
+  assert.equal(Core.lampGlowCommands([fire],4,{indoor:true,lightTime:2})[0].gain,Visuals.lightGain(fire,2));
+}
+console.log('PASS five inhabited regions, pane registration, independent flicker and reduced motion');
+
+// Follow live door coordinates, including legacy plots, rather than spawn points.
+{
+  const expected = {crypt:2,'supply-vale':1,mine:2,'side-highlands-signal':3,
+    'supply-highlands':2,'side-frontier-shrine':1,citadel:2,'side-crown-foundry':2};
+  const g=new Campaign('normal','paladin',()=>.73);
+  let count=0;
+  for(const [region,id] of ['vale','march','highlands','frontier','crown'].entries()) {
+    if(region) assert(g.enter(id));
+    for(const door of g.zone().npcs.filter(p=>p.kind==='dungeon')) {
+      count++;
+      const fixtures=Visuals.lightingFixtures(door,{x:0,y:0},1,region);
+      assert.equal(fixtures.length,expected[door.family]||0,door.family);
+      const shifted=Visuals.lightingFixtures({...door,x:700,y:500},{x:85,y:150},2,region);
+      assert.deepEqual(shifted,fixtures.map(p=>({...p,x:85+p.x*2,y:150+p.y*2})));
+      assert.deepEqual(Core.lampGlowCommands(fixtures,region,{darkness:0}),[]);
+      const image=createCanvas(420,360),ctx=image.getContext('2d');
+      const e={...door,renderKind:'npc'};
+      e.visualScale=Visuals.featureScale(e);
+      Visuals.draw(ctx,e,{x:210,y:230},region);
+      for(const f of fixtures){
+        const x=210+f.x, y=230+f.y-(f.kind==='fire'?13:0);
+        const data=ctx.getImageData(Math.round(x)-4,Math.round(y)-4,9,9).data;
+        assert(data.some((r,i)=>i%4===0 && r>145 && r>data[i+2]+30),door.family+' missed painted light');
+      }
+      for(const darkness of [.5,1]) {
+        const glows=Visuals.outdoorGlows(fixtures,null,darkness,0,region,3);
+        assert.deepEqual(glows,Core.lampGlowCommands(fixtures,region,{darkness,lightTime:3}));
+        assert(glows.every(l=>Number.isFinite(l.x+l.y+l.alpha+l.gain)));
+      }
+    }
+  }
+  assert.equal(count,14);
+}
+console.log('PASS live entry lighting, daytime, dusk and night, both renderers and shifted doors');

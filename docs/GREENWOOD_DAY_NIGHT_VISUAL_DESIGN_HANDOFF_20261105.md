@@ -6,6 +6,8 @@
 
 Follow the live entrance NPC, including saved layouts that retain an older site. The Foundry’s four painted flues share their coordinates with the exhaust and draw from the same 28 outdoor slots. Keep the court, freight road and nearby lava crossings clear. Run the entrance relocation tests in Normal and Nightmare with the dev.408 save fixture. Check the Watchhouse exit in both directions.
 
+The estate windows, signal beacon and gate lamps, shrine candles, Foundry furnace windows and warm tower slits use the entrance portrait coordinates. The Mine and Greenwood Treasury retain their existing fixtures. Leave cold arches, banners and sealed openings unlit. Test the relocated Citadel and Ridge Tyrant’s Treasury against their current and fallback positions.
+
 ## Interior continuity
 
 - Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
@@ -30,6 +32,22 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 **Map maintenance.** Canvas and Pixi project the same current props. Keep stable IDs when moving them. The structure or natural material selects motion, the ID varies its phase. New material names need review in `atmosphereMotes`. Keep the communal roost stronghold tag. Reuse the authored floor union or the current square footprint for side rooms. If future floors use a new shape, update the containment check alongside the drawing path. All five regions allow up to 28 outdoor particles per view. Dungeons, side sites and treasuries allow 16. When crowded, prefer nearby scenery using fixed projected anchors and stable IDs within each emission round. Outdoor distance accounts for viewport proportions. Keep the whole mote and its halo inside the field boundary. Empty views may have zero. Terrain and lava strokes have their own limits. No emitter state is saved.
 
 **Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
+
+### Evening light in inhabited settlements
+
+Selected homes show one candlelit room at dusk. Use the rendered facade and stable regional house ID to select a room. Leave other homes dark. Follow the mullions on cottages and stilt houses, mirrored Ironroot glazing, angled Frontier panes and Crown upper floors. The Ironroot cooking hearth uses a stone-house map type but has no window. Workshops retain their exterior fixtures.
+
+Lanterns vary gently, candles more slowly and open fires more strongly. Only exposed cookfires and braziers move their bright cores. Use the presentation clock, honor reduced motion with steady illumination, and keep the hero’s baseline steady. Fade with the existing daylight cycle. Canvas and Pixi share the light commands. Pixi changes opacity and position without regenerating gradient textures for flicker. All panes count toward the existing 36 lights. No simulated residents, save state or additional particle slots.
+
+### Mounted lamps and nearby actors
+
+In Dark Crown, the two market canopies carry real hooded lamps. Their warm counter light is shared by the supplier, recruiter and quest stalls. Keep the spill local and preserve the quiet housing terraces. The 36-light budget is independent of the 28 outdoor particles.
+
+The Citadel forge light and rising heat share the left hearth. For Marches quay lamps, beacon and silk store, project the glass coordinates with the camera and keep the glow radius in logical pixels until final composition.
+
+The estate carriage gate carries two lights at its painted posts. Its smaller foot gate stays dark. The two Greenwood timber gateways and Colossus Mine entrance also have paired lamps. Both faces of the rider dispatch gate have paired lamps aligned to their own perspective. Crag’s dispatch table carries one small lamp. Bunks and stalls stay unlit. Archive desk lamps follow their rendered furniture, with no added flame on the intake desk. In the Archive, Watchhouse and Marches Treasury, moved furnishings supply the same displayed positions to dust, drops and lights. Keep the saved locations intact.
+
+At night both renderers composite the lamp pools over the scene, including the hero. A hero near a working lamp should warm on the side nearest the glass. The hero’s baseline visibility glow is independent. Compare the same position, time and zoom with the local source disabled before changing the baseline. This is two-dimensional light falloff without surface normals or cast shadows.
 
 ## Lighting and landscape baseline · 23 December 2026 · PR #997
 

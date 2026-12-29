@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.411 -->
-**Current code/build version:** `0.9.1+snapshot.dev.411` — Scenery-based particles and the Watchhouse Pixi fix (#1075). Candidate for playtesting.
+**Current code/build version:** `0.9.1+snapshot.dev.411` — Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). Candidate for playtesting.
 
 **dev.410** — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Published through [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092). See the verified publication marker below for the live build.
 
@@ -127,7 +127,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.411** | Scenery-based particles and the Watchhouse Pixi fix (#1075). |
+| Source | **dev.411** | Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). |
 | Build/cache version | **`0.9.1+snapshot.dev.411`** | Candidate. No save format changes. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
