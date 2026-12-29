@@ -1,8 +1,8 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
-## Flooded Marches · dev.414 candidate · #708
+## Flooded Marches · dev.414 published · #708
 
-Built on the published #1096 audio. Preserve the existing music and environmental mixes. #1098 owns twilight audio and the Cellars. The [regional art record](REGIONAL_ART_968.md) governs layouts and the [development record](DEVELOPMENT_STATE.md) tracks releases.
+#1100 merged and shipped at `a12e580c` with the published #1096 audio. Preserve the existing music and environmental mixes. #1098 owns twilight audio and the Cellars. The [regional art record](REGIONAL_ART_968.md) governs layouts and the [development record](DEVELOPMENT_STATE.md) tracks releases.
 
 - The coastal bank meets the eastern boundary beside Mirejaw’s Treasury. Keep the collision polygon and the dry margin through every bend. The causeway uses the same support positions for timber and small rings. Anchor the ferry motion to the actual boat and keep reflections off the canopy and deck.
 - Keep wet nets, mangrove roots and fishing gear active near their sources. Only actual cookfires emit smoke. Preserve the cool short insect pulses, the Wraith silhouettes and the warm quay reflection.
