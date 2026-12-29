@@ -665,6 +665,14 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   assert.equal(effects.children.at(-2), moteGraphic, 'motes reuse one GPU node during motion');
   assert.equal(moteGraphic.fillStyle.color, 0xddd8bb, 'Greenwood night ivory motes');
   assert.equal(moteGraphic.fillStyle.alpha, 0.30, 'Canvas night alpha preserved');
+  const shop = {id:'crown',props:[{id:'kiln',structure:'crown-glass-kiln'},
+    {id:'exhaust',structure:'thermal-flue'}]};
+  const heat = Visuals.atmosphereMotes({zone:shop,region:4,screen:()=>({x:160,y:150}),
+    width:320,height:300,time:1});
+  assert(heat.some(m=>m.kind==='vapor') && heat.some(m=>m.kind==='ember'));
+  scene.syncMotes(heat,1.5);
+  assert.equal(scene.metrics().atmosphereMotes,heat.length);
+  assert.equal(effects.children.at(-2),moteGraphic);
   scene.syncMotes([], 1.5);
   assert.equal(moteGraphic.visible, false, 'active Optimization Mode suppresses GPU motes');
   assert.equal(scene.metrics().atmosphereMotes, 0);

@@ -1094,14 +1094,20 @@
         effectsStage.addChild(moteGraphic);
       }
       for (const m of list)
-        if (m.halo) halos.draw(m.haloRgb,m.x,m.y,6,6,0,m.halo,zoom);
+        if (m.halo) {
+          halos.draw(m.haloRgb,m.x,m.y,m.rx||6,m.ry||6,m.angle||0,m.halo,zoom);
+          if (m.kind==='vapor')
+            halos.draw(m.haloRgb,m.x-4*m.angle,m.y+5,m.rx*.5,m.ry*.83,-m.angle*.6,m.halo*.52,zoom);
+        }
       moteGraphic.visible = true;
       moteGraphic.clear();
-      for (const { x, y, r, stretch = 1 } of list) {
+      for (const { x, y, r, stretch = 1, kind, rgb, alpha } of list) {
+        if (!alpha) continue;
         if (stretch === 1) moteGraphic.circle(x * zoom, y * zoom, r * zoom);
         else moteGraphic.ellipse(x * zoom, y * zoom, r * stretch * zoom, r * zoom);
+        if (kind) moteGraphic.fill({color:hex(rgb),alpha});
       }
-      moteGraphic.fill({ color: hex(list[0].rgb), alpha: list[0].alpha });
+      if (!list[0].kind) moteGraphic.fill({ color: hex(list[0].rgb), alpha: list[0].alpha });
       moteCount = list.length;
       // The approved Canvas order is atmosphere grade → lamps → motes → vignette.
       effectsStage.addChild(moteGraphic);
