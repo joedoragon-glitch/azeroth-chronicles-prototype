@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.416 -->
-**Current code/build version:** `0.9.1+snapshot.dev.416` — Ranger Hawk Dizzy-debt save validation correction ([#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007)). Candidate; publication pending.
+**Current code/build version:** `0.9.1+snapshot.dev.416` — Ranger Hawk Dizzy-debt save validation correction ([#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007)). Published through [#1101](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1101).
 
 **dev.415** — [Silver Thread playtest](HERO_SKILLS_PART_THREE_20261219.md), published through [#1002](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1002) with Tired disabled for repeated binds.
 
@@ -33,7 +33,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.415` — [Pages run 52506962236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52506962236) deployed `00a37684`. Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.416` — [Pages run 52509867361](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52509867361) deployed `513ebece`; live build marker, worker and save module verified. Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -141,16 +141,16 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.416`** | Candidate; publication pending. Prior v5 saves remain compatible. |
+| Build/cache version | **`0.9.1+snapshot.dev.416`** | Merged and published for playtesting; prior v5 saves remain compatible. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
-| Focused automation | **dev.416** | Ranger Hawk native debt regression and focused persistence checks; results tracked in #1007 and the owning PR. |
+| Focused automation | **dev.416** | Five targeted suites passed, including Ranger Hawk debt regression, 36 visits, saves, reload and recovery. |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
 | Last independently read live build marker | **dev.415** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=00a37684) matched `00a37684`. The desktop and phone entry pages, build metadata, worker, rules, hero combat, skill reference, app, Archive and menus matched the release package. Installed-device upgrades remain unverified. |
-| GitHub Pages publication | **dev.415** | [Run 52506962236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52506962236) succeeded. Device uptake remains unverified. |
+| GitHub Pages publication | **dev.416** | [Run 52509867361](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52509867361) succeeded; public build and exact save module verified. Installed device uptake remains unverified. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
