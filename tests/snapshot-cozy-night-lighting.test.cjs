@@ -315,3 +315,34 @@ console.log('PASS estate carriage, foot gate exclusion, timber and mine gates, A
   }
 }
 console.log('PASS rider dispatch lamps, both gate projections and unlit quarters');
+
+// Positions arrive projected, but glow commands receive logical radii. Pixi
+// applies camera zoom to the resulting command exactly once.
+{
+  const game = new Campaign('normal','paladin',()=>.73);
+  assert(game.enter('march'));
+  const zone=game.zone();
+  for (const art of ['quaylight','beacon','textile']) {
+    const source=[...zone.props,...zone.npcs].find(p=>p.portArt===art);
+    assert(source,art);
+    const logical=zoom=>Visuals.lightingFixtures(source,{x:300*zoom,y:200*zoom},zoom,1)
+      .map(l=>({...l,x:l.x/zoom,y:l.y/zoom}));
+    const canvas=Visuals.outdoorGlows(logical(1),null,1,0,1);
+    assert(canvas.length);
+    for(const zoom of [1.25,1.75,2])
+      assert.deepEqual(Core.lampGlowCommands(logical(zoom),1,{}),canvas,art+' changes size twice');
+  }
+  assert(game.enter('citadel'));
+  const forge=game.zone().props.find(p=>p.structure==='citadel-forge-bay');
+  assert(forge);
+  for(const zoom of [1,1.75,2]) {
+    const lamps=Visuals.lightingFixtures(forge,{x:300*zoom,y:200*zoom},zoom,4)
+      .map(l=>({...l,x:l.x/zoom,y:l.y/zoom}));
+    const [heat]=Core.lampGlowCommands(lamps,4,{indoor:true});
+    assert.equal(heat.x,280);
+    assert.equal(heat.y,197);
+    assert.equal(heat.radius,105);
+    assert.equal(lamps[0].kind,'work-fire');
+  }
+}
+console.log('PASS Marches glow sizing and Citadel hearth alignment across zoom levels');

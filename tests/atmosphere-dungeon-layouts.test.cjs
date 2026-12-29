@@ -34,6 +34,22 @@ for (const id of ['citadel','abyss','mine']) {
   for (const kind of expected[id]) assert(seen.has(kind),id+' missing '+kind);
   if (id === 'mine') {
     assert(!seen.has('wing-bunks'));
+    // A late-listed support was starved by eight earlier props across the room.
+    for (const a of V.riderScenery.filter(p=>p.structure==='mine-supports')) {
+      const screen=p=>({x:660+.76*(p.x-p.y-a.x+a.y),y:385+.27*(p.x+p.y-a.x-a.y)});
+      let active=0;
+      for(let step=0;step<36;step++){
+        const view={...opts,width:1320,height:770,time:step/2,screen};
+        const [dust]=V.atmosphereMotes({...view,screen:p=>p===a?screen(p):{x:-999,y:0}});
+        if(!dust) continue;
+        active++;
+        const full=V.atmosphereMotes(view);
+        assert(full.length<=8);
+        assert(full.some(m=>m.x===dust.x&&m.y===dust.y),'centered support lost to distant props');
+        assert.deepEqual(full,V.atmosphereMotes({...view,zone:{...zone,props:[...zone.props].reverse()}}));
+      }
+      assert(active);
+    }
     assert(!zone.props.some(p=>p.structure==='wing-stall'));
     for (const kind of ['wing-stall','mine-supports']) {
       const p=V.riderScenery.find(q=>q.structure===kind);

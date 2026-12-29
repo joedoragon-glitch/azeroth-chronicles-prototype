@@ -5,7 +5,7 @@
 - Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
 - Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.
 - Colossus Mine (#1077, #1078) keeps receiving grit and Dara’s forge heat separate from Garun’s collection. Use the shared rider scenery for intermittent straw and settling dust in Crag’s wing and the timber passage. Keep bunks and the ramp free of a blanket effect. The connected Treasury remains a separate zone.
-- Use the live layout containment function first, then the authored rectangle union or square footprint. The main entrance alone does not exercise the dispatch wing.
+- Use the live layout containment function first, then the authored rectangle union or square footprint. When a room exceeds eight active sources, prefer nearby scenery by projected anchor with stable identity as the tie breaker. The main entrance alone does not exercise the dispatch wing.
 
 ## 28 December 2026 · World-space atmosphere · #708
 
@@ -24,6 +24,8 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 **Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
 
 ### Mounted lamps and nearby actors
+
+The Citadel forge light and rising heat share the left hearth. For Marches quay lamps, beacon and silk store, project the glass coordinates with the camera and keep the glow radius in logical pixels until final composition.
 
 The estate carriage gate carries two lights at its painted posts. Its smaller foot gate stays dark. The two Greenwood timber gateways and Colossus Mine entrance also have paired lamps. Both faces of the rider dispatch gate have paired lamps aligned to their own perspective. Crag’s dispatch table carries one small lamp. Bunks and stalls stay unlit. Archive desk lamps follow their rendered furniture, with no added flame on the intake desk. In the Archive, Watchhouse and Marches Treasury, moved furnishings supply the same displayed positions to dust, drops and lights. Keep the saved locations intact.
 
