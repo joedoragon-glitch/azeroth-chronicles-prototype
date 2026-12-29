@@ -100,6 +100,10 @@ function pixiFixture() {
       this.rects.push(args);
       return this;
     }
+    poly(points) {
+      this.polygon = points;
+      return this;
+    }
     ellipse(...args) {
       this.ellipses.push(args);
       return this;
@@ -672,6 +676,11 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
   const lit = Visuals.atmosphereMotes({...patch,width:608,height:280,region:0,darkness:1,time:12}).filter(m=>m.alpha);
   assert(lit.length>0 && lit.length<28);
   assert.equal(moteGraphic.fillStyle.alpha, lit.at(-1).alpha, 'Canvas blink intensity preserved');
+  const water = {x:35,y:50,r:3,stretch:3,kind:'ripple',alpha:.4,rgb:[180,224,216]};
+  scene.syncMotes([water,{...water,kind:'bubble'},{...water,kind:'fold'}],1.5);
+  assert.deepEqual(moteGraphic.strokes.map(s=>s.width),[1.5,1.5]);
+  assert.equal(moteGraphic.fills.length,1,'only the moving paper corner is opaque');
+  assert.deepEqual(moteGraphic.polygon,[43.5,79.5,60,70.5,60,79.5]);
   const shop = {id:'crown',props:[{id:'kiln',structure:'crown-glass-kiln'},
     {id:'exhaust',structure:'thermal-flue'}]};
   const heat = Visuals.atmosphereMotes({zone:shop,region:4,screen:()=>({x:160,y:150}),

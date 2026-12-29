@@ -4238,7 +4238,7 @@
       // no generated actors, blockers, saved flags or combat visibility changes.
       const nightNow = game.night(),
         daylight = !dungeon && !room ? game.daylightPhase?.() : null;
-      const localSources = !(i === 0 && (dungeon || room)) && !(daylight ? daylight.darkness > 0 : nightNow)
+      const localSources = !((i === 0 || i === 1) && (dungeon || room)) && !(daylight ? daylight.darkness > 0 : nightNow)
         ? []
         : [
             ...(PrototypeVisuals.atmosphereScenery?.(z) || z.props).flatMap((source) => {

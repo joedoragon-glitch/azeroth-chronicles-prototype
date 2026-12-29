@@ -2192,8 +2192,8 @@
           : (phase.darkness ?? (current.night() ? 1 : 0));
       const indoor = !!(current.isDungeon() || current.supplyRoom());
       const lights = [];
-      const indoorVale = indoor && region === 0;
-      if (darkness > 0 || indoorVale) {
+      const localFirelight = indoor && (region === 0 || region === 1);
+      if (darkness > 0 || localFirelight) {
         for (const source of root.PrototypeVisuals.atmosphereScenery?.(z) || z.props) {
           const p = root.PrototypeVisuals.atmosphereProp?.(source, current.zoneId) || source;
           const projected = project(p);
@@ -2243,7 +2243,7 @@
         String(a.id).localeCompare(String(b.id));
       // Match Canvas source priority: at most eight carried lights followed
       // by the nearest authored civic lights, within the existing 36-light
-      // source budget. Greenwood interiors also keep their fires by day.
+      // source budget. Greenwood and Marches interiors also keep their fires by day.
       const local = [
         ...carriedLanterns.filter(nearby).sort(byDistance).slice(0, 8),
         ...lights.filter(nearby).sort(byDistance).slice(0, 44),
@@ -2259,8 +2259,8 @@
           }, { width: viewport.width / zoom, height: viewport.height / zoom }, darkness)
         : [];
       const lightTime = canvasRenderer.lightTime?.();
-      const pools = indoorVale ? root.PrototypeVisuals.greenwoodInteriorGlows(local,darkness,lightTime) : heat;
-      const generic = indoorVale ? local.filter(p=>p.kind==='carried-lantern') : local;
+      const pools = localFirelight ? root.PrototypeVisuals.interiorFirelight(local,darkness,lightTime) : heat;
+      const generic = localFirelight ? local.filter(p=>p.kind==='carried-lantern') : local;
       const lamps = pools.concat(root.AzerothNativeWebGLCore.lampGlowCommands(generic, region, {
         darkness, indoor, peaceBlend, lightTime,
         hero: { x: hero.x / zoom, y: hero.y / zoom },
