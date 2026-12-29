@@ -6,17 +6,18 @@
 
 Use the [live inventory and playback rules](AUDIO_PLAYBACK.md#what-the-game-sounds-like). The 83 original music IDs comprise 65 replacements and 18 preserved Crown tracks. Millhaven adds two IDs. The [Phase 7 evidence](../tools/audio/phase7-integration-evidence.json) identifies the initial integration. Apply the later Greenwood and Thornfang revisions below and the [approved title and Millhaven masters](../tools/audio/title-town-revisions.json) before comparing hashes.
 
-**Avoid bulk regeneration.** Of 85 music entries, 78 use `score-book` and seven use `approved-masters`. The latter are the title, two Millhaven tracks and four Greenwood interior recordings. The ownership label controls writes. It cannot identify which arrangement was released. The legacy renderer writes into the catalog and can replace newer masters. Work in an isolated copy, select only authorized IDs, and compare the actual output, routing, credits and unchanged files against the starting manifest. Keep approved files byte-for-byte during ordinary builds.
+**Avoid bulk regeneration.** Of 85 music entries, 73 use `score-book` and twelve use `approved-masters`. The latter are the title, two Millhaven tracks, four Greenwood interior recordings and five Flooded Marches recordings. The ownership label controls writes. It cannot identify which arrangement was released. The legacy renderer writes into the catalog and can replace newer masters. Work in an isolated copy, select only authorized IDs, and compare the actual output, routing, credits and unchanged files against the starting manifest. Keep approved files byte-for-byte during ordinary builds.
 
 | Material | Source to inspect |
 | --- | --- |
 | Original recipes and fallback context | [Score book](../tools/audio/score-book.json) and [legacy renderer](../tools/audio/render-score.py) |
 | Integrated score | [Primary themes](AUDIO_PHASE3_CRITICAL_REVIEW.md), [context](AUDIO_PHASE4_CRITICAL_REVIEW.md), [boss pairs](AUDIO_PHASE5_CRITICAL_REVIEW.md), [narrative](AUDIO_PHASE6_CRITICAL_REVIEW.md) and subsequent revisions |
+| Flooded Marches | [Source ledger](../tools/audio/marches-revisions.json) and [paired listening instructions](AUDIO_ENVIRONMENT.md#flooded-marches). |
 | Greenwood interiors | [Joint revision ledger](../tools/audio/greenwood-interiors.json) and [reproduction instructions](AUDIO_ENVIRONMENT.md#greenwood). Use the pinned music study as input to avoid adding the accompaniment twice. |
 | Environment | [Environment reference](AUDIO_ENVIRONMENT.md#greenwood) for 14 original beds and 21 later masters. Only the Highlands Treasury still shares its side interior’s bed. Preserve separate Cellars and Treasury routes in Greenwood. |
 | Recorded effects | [Hybrid master](../tools/audio/sfx-phase1-master.py) and [metrics](../tools/audio/sfx-phase1-metrics.json). Check synthesized events independently. |
 
-A stable filename can contain a new recording. Compare hashes and read the current credits before reusing a source. Four Greenwood mixes incorporate generated OpenAI Sound effects. An older field recording’s public-domain or CC0 status does not establish the rights for a revised mix. Greenwood’s five environment loops start at zero and end at 72 seconds. The 150 ms offsets in the historical study belong to those earlier files.
+A stable filename can contain a new recording. Compare hashes and read the current credits before reusing a source. All five Marches and four Greenwood mixes incorporate generated OpenAI Sound effects. An older field recording’s public-domain or CC0 status does not establish the rights for a revised mix. The ten revised environment loops start at zero and end at 72 seconds. The 150 ms offsets in the historical study belong to those earlier files.
 
 Generation guides and the 95 event briefs describe intent. Editing text leaves the recording unchanged. Check [current artistic direction](AUDIO_SOUND_PASS.md), world source and the specific owner decision before reusing an older brief.
 

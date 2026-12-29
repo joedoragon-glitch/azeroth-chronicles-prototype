@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.411 -->
-**Current code/build version:** `0.9.1+snapshot.dev.411` — Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). Published together for playtesting. See the [lighting and particle handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.412 -->
+**Current code/build version:** `0.9.1+snapshot.dev.412` — [Flooded Marches music and ambience](AUDIO_ENVIRONMENT.md#flooded-marches). Joint candidate for #1073 and #1074. See the verified publication marker below.
+
+**dev.411** — Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). Published together for playtesting. See the [lighting and particle handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md).
 
 **dev.410** — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Published through [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092).
 
@@ -127,8 +129,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.411** | Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). |
-| Build/cache version | **`0.9.1+snapshot.dev.411`** | Merged and published. No save format changes. |
+| Source | **dev.412** | Five Marches music masters and five 72-second environmental tracks. No routing or save changes. |
+| Scenery | **dev.411** | Scenery-based particles and the Watchhouse Pixi fix (#1075) with ambient lighting and candlelit homes (#1076). |
+| Build/cache version | **`0.9.1+snapshot.dev.412`** | Candidate pending joint review and release authorization. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Focused automation | **dev.411** | 11 focused suites and 32 bridge tests passed on both branches. The combined build passed entrance and legacy save checks. Staged dusk and night review covered 14 entrances in Canvas and software Pixi. |

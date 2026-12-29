@@ -1,0 +1,75 @@
+{
+  "base": "98f09a0c8bf4bca4c817a7cc829a61d29b800464",
+  "musicStudy": "635400563d0283b0b9f5e5e184e51f81728b0aa6",
+  "environmentStudy": "20f96f532dc9f88fc63cdbc59820b076978cae67",
+  "music": {
+    "action-march": {
+      "previous": "a5778d459a96e1f0431d8c0a66c30be08aeffa01dc1e6efe29ec4a48c69ce350",
+      "sha256": "6c1efe3d54267ebebd90cc7a378a460577547d41fa29b86f0d348ea18007fb3c"
+    },
+    "interior-side-march-watchhouse": {
+      "previous": "0e6644514788eb5999e644f2120b3724400ffcc4eb26d823a3d62171d403209d",
+      "sha256": "10f87115e85ab880e1c20900374ca217df1919207fcc5499c041415d521a6ead"
+    },
+    "interior-supply-march": {
+      "previous": "0037a99b7690fb8632249f7dfba63fafdfa6d9e69d50c01a124935b2b48dd339",
+      "sha256": "b5468ad1a172f7768d92e4b2a025dffa3b7e068af0f0ad6ab17ce8d4fd662cb9"
+    },
+    "place-march": {
+      "previous": "25f770ffa86a2761bbf2ed9e5885839823cee18786dfe8a0c83e80c7d8684665",
+      "sha256": "ec012e7a9629a1794200520180cf4822167f54d415f808b3591fecb980029651"
+    },
+    "settlement-march": {
+      "previous": "f36978728fd704a0777e751c7ee638288b1b8c3fa47bce659dcac7f6ac59158b",
+      "sha256": "d82d6a72eb399c038ade0988d06922830aad5285adc169f95c844a4121beff61"
+    }
+  },
+  "environment": {
+    "study-march-day-727": {
+      "previous": "642eab06bd673948540120a85c1f50440d24bd107c0d8c000756b040b7346dcc",
+      "sha256": "63475de19d7f9c1fc8e386daf62796fd5c0efa7d29f1610a2c7f7660327a8985",
+      "rule": "march",
+      "file": "day.mp3",
+      "source": "Thimras CC0 water from the original master, lowered and filtered. OpenAI Sound shoreline and reeds. Ripples and reeds around 11–18 s. Check the largest splash near 51 s.",
+      "detail": "OpenAI Sound"
+    },
+    "study-march-night-727": {
+      "previous": "2302494e225089870d7cb545524e08eaff4d5a831302ad709aeaec9587c17968",
+      "sha256": "b63a3a5e47975bcf97ef58f546af0a07e205a316d4f477a0f21f318de6c74578",
+      "rule": "march-night",
+      "file": "night.mp3",
+      "source": "Project CC0 env-marsh-night plus OpenAI Sound marsh dusk, reeds and shore. No old night field excerpt. One distant low call near 4 s. Compare 17–20 and 45–51 s.",
+      "detail": "OpenAI Sound"
+    },
+    "studio-archive-restoration-727": {
+      "previous": "7eb6cdba92d83c3a729c44dd214cbde16b9409a0e9a1ff57c2a122ada054b14e",
+      "sha256": "57b389e2a137f71c8ee6d1a04ecedc276f5d66dff24a11e77623e22995806cb5",
+      "rule": "archive",
+      "file": "archive.mp3",
+      "source": "Project CC0 env-archive and filtered original master (Thimras, stephan, CC0). OpenAI Sound paper and water. Sheltered handling at 11, 28 and 59 s, quiet water at 40 s.",
+      "detail": "OpenAI Sound"
+    },
+    "studio-drowned-watchhouse-727": {
+      "previous": "163f14796e966a1d83301a83ed1eb77ce5d0b18ae44aba05f28dff5ffdae22f7",
+      "sha256": "f90b12498b03364d645462251e72eeb3655047745a3c839cc5fdbfc301cf6433",
+      "rule": "side-march-watchhouse",
+      "file": "watchhouse.mp3",
+      "source": "Project CC0 env-cellar and original master (Thimras, Ksd5 / Siddharth Patil, CC0). Preserve water drops near 18 and 23 s. OpenAI Sound reeds and shoreline evoke nests above the water.",
+      "detail": "OpenAI Sound"
+    },
+    "studio-mirejaw-guarded-wet-store-727": {
+      "previous": "7009fb80f4571a41debb72367753f320c2318de6f0fdcfac95644f088cc09c14",
+      "sha256": "cc734112c9ec2574cfe9d46323bb4f91ab15a59d7cd92630a5c61ae7076bae45",
+      "rule": "supply-march",
+      "file": "treasury.mp3",
+      "source": "Project CC0 env-home and original master (Thimras, Ksd5 / Siddharth Patil, CC0). Preserve croaks near 12–22 and 64–70 s. OpenAI Sound handling and water near 34 and 42 s.",
+      "detail": "OpenAI Sound"
+    }
+  },
+  "detailHashes": {
+    "shore.wav": "9a0a7484582a960dd27dc38ff14f471ea45171db461107d26dce620184070f6f",
+    "rushes.wav": "c4d51dc7ef4424a5f8f52480a068d6c8d3153e9166a579505993700ce2b7a8d7",
+    "dusk.wav": "3f55742e90c573e95a4f5d3894575d19824de49e8343f96cf3038eaa0aac3751",
+    "paper.wav": "719fa44a94d4bdfcc4ca849a299a17428e1b91f1b57fb528f5783ecb04a19d06"
+  }
+}

@@ -19,6 +19,10 @@ The **current production manifest** [`assets/audio/manifest.json`](../assets/aud
 
 The soundtrack is mapped across **19 places** (five regions, five main dungeons, four treasuries and five side interiors). **Eleven boss families** have their own music and normal/TRUE arrangements. The 150 figure is a **registered asset count**, not proof that every gameplay action produces a distinct recording or every mix has been approved on physical devices.
 
+## Flooded Marches
+
+Reedwater and combat share a 14-bar clock at 82 BPM. A nearby refuge selects the settlement cue even at night, with a four-second hold. Return to open shore for the solitary night theme. The Archive keeps its piano and action pair. Drowned Watchhouse and Mirejaw’s Treasury have separate 12-bar, 82 BPM music loops and no extra action stem. Both retain environmental attenuation during encounters. [Current recordings and timings](AUDIO_ENVIRONMENT.md#flooded-marches).
+
 ## Greenwood interiors
 
 The Forest Crypt keeps its 84 BPM exploration and action stems synchronized. Cello and harp sustain the middle phrase, with a guitar answer in combat. The Old Orchard Cellars and Scornfang’s Treasury keep separate 92 BPM scores and now have [distinct environments](AUDIO_ENVIRONMENT.md#greenwood). The former uses a rocking guitar accompaniment, the latter shorter pairs of notes. Their combat transitions attenuate the room without adding another music layer. Lifebinder, TRUE, global peace and the exterior scores retain their existing recordings.

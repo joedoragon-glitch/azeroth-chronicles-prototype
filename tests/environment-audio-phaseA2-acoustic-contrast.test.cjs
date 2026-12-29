@@ -67,7 +67,7 @@ for(const [id,a] of jobs){
   };
   const study=regional.studies.find(b=>b.id===registeredStudio[id]);
   const candidate=promoted.get(id);
-  const revised=require('../tools/audio/greenwood-interiors.json').environment[id];
+  const revised=require('../tools/audio/regional-revisions.cjs').environment[id];
   const bookEntry=(revised && {layers:[revised.source],details:revised.detail?[revised.detail]:[]}) || book.cues.find(b=>b.id===id) ||
     (study && {layers:[{recordedField:true},{proceduralAir:true}],details:study.events}) ||
     (candidate && {layers:[{recordedField:true},{proceduralAir:true},
@@ -137,5 +137,5 @@ for(let i=0;i<data.length;i++)for(let j=i+1;j<data.length;j++){
 }
 similarities.sort((a,b)=>b.spectralBandCosine-a.spectralBandCosine);
 console.log('A2_MOST_SPECTRALLY_SIMILAR '+JSON.stringify(similarities.slice(0,12)));
-console.log('PASS #709 A2 physical-source spectral engineering: 35/35 real MP3s (14 original + 4 Stage1 + 12 unchanged + 5 Greenwood), 24-second comparable analysis windows, 595 pairwise broad-band contrasts');
+console.log('PASS #709 A2 physical-source spectral engineering: 35/35 real MP3s (14 original + 4 Stage1 + 7 unchanged + 10 regional), 24-second comparable analysis windows, 595 pairwise broad-band contrasts');
 console.log('A2_LIMIT all 21 newer 72-second sources are sampled only over their first 24 seconds here; averaged broad frequency bands and 1-second envelope cannot determine sound identity, timbral plausibility, synthetic/codec artifacts by ear, or aesthetic acceptance; high cosine is only a homogeneity INVESTIGATION FLAG');

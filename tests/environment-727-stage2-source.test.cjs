@@ -55,7 +55,7 @@ for (const cue of book.studies) {
   assert(manifest.assets[cue.referenceBed]?.managedBy === 'environment-book');
   assert.equal(manifest.director.environment.rules.find((r) => r.id === cue.region)?.asset, cue.id);
   assert.equal(manifest.assets[cue.id]?.kind, 'ambience');
-  assert.equal(manifest.assets[cue.id].sha256,require('../tools/audio/greenwood-interiors.json').environment[cue.id]?.sha256 ?? book.encodedPreviews.outputs.find(x=>x.id===cue.id).sha256);
+  assert.equal(manifest.assets[cue.id].sha256,require('../tools/audio/regional-revisions.cjs').environment[cue.id]?.sha256 ?? book.encodedPreviews.outputs.find(x=>x.id===cue.id).sha256);
   assert(fs.existsSync(path.join(root,'assets/audio/ambience',cue.id+'.mp3')));
   assert(Array.isArray(cue.events) && cue.events.length === 0, 'No surprise permanent fauna/oneshots');
 }

@@ -73,7 +73,7 @@ assert.equal(a.optimizationMode,true);
 assert.equal(a.setOptimizationMode(false),true);
 assert.equal(a.optimizationMode,false);
 a.dispose();
-console.log('PASS issue #709: 150 assets/35 ambience (14 old+4 Stage1+12 unchanged+5 Greenwood)/22 routing rules, '+
+console.log('PASS issue #709: 150 assets/35 ambience (14 old+4 Stage1+7 unchanged+10 regional)/22 routing rules, '+
  routeCases+' real director place-night-peace policy checks, authoring parity, title gating, optimization');
 
 

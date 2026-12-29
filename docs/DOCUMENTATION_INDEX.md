@@ -54,10 +54,10 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Sound-effects stage contrast audit](AUDIO_SFX_STAGE_CONTRAST_AUDIT_20261116.md) — Dated evaluation of action and encounter sound-stage separation.
 
 - **[Audio Authoring](AUDIO_AUTHORING.md)** — **Maintained guide.** Audio recipe rendering, manifest registration, attribution and production validation.
-- **[Audio Environment](AUDIO_ENVIRONMENT.md)** — **Reference.** Environmental recordings, Greenwood source hashes and reproduction, local details and playback rules.
+- **[Audio Environment](AUDIO_ENVIRONMENT.md)** — **Reference.** Environmental recordings, Greenwood and Flooded Marches source hashes and reproduction, local details and playback rules.
 - **[Audio Foundation](AUDIO_FOUNDATION.md)** — **Reference.** Reference structure or catalog for audio, with its original assumptions and scope.
 - **[Audio Playback](AUDIO_PLAYBACK.md)** — **Maintained guide.** Current audio engine, mixers, production scenes and standalone listening-room behavior.
-- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Musical direction by location, including the revised Greenwood interiors and their environmental counterparts.
+- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Musical direction by location, including the revised Greenwood and Flooded Marches interiors and their environmental counterparts.
 - [Audio Environment Production Inventory 20261031](AUDIO_ENVIRONMENT_PRODUCTION_INVENTORY_20261031.md) — *Dated production record.* Original environmental-bed inventory, protected routes, and source quality assessments distinct from soundtrack #740.
 - [Audio Environment Stage1 Handoff 20261031](AUDIO_ENVIRONMENT_STAGE1_HANDOFF_20261031.md) — *Dated production record.* Independent environmental-sound workflow and stage transition; not part of the published 65-song soundtrack.
 - [Audio Phase3 Critical Review](AUDIO_PHASE3_CRITICAL_REVIEW.md) — *Dated production record.* Source-note and orchestration audits underlying eight recorded primary music cues.
@@ -65,7 +65,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Audio Phase5 Critical Review](AUDIO_PHASE5_CRITICAL_REVIEW.md) — *Dated production record.* Sixteen boss/TRUE overlays, source corrections and recorded-sample evidence.
 - [Audio Phase6 Critical Review](AUDIO_PHASE6_CRITICAL_REVIEW.md) — *Dated production record.* Title, defeat and finale score decisions and measured isolated source corrections.
 - [Audio Phase7 Handoff](AUDIO_PHASE7_HANDOFF.md) — *Closed phase handoff.* Former 65-cue integration plan and focused source checks; publication supersession is at the top.
-- **[Audio Phase9 First Listen](AUDIO_PHASE9_FIRST_LISTEN.md)** — **Optional listening reference.** Current Greenwood listening links and the historical October recording index. Greenwood listening was delegated.
+- **[Audio Phase9 First Listen](AUDIO_PHASE9_FIRST_LISTEN.md)** — **Optional listening reference.** Current Greenwood and Flooded Marches listening links and the historical October recording index. Greenwood listening was delegated.
 - [Millhaven Remake Listening Studies](../tools/audio/MILLHAVEN_REMAKE_LISTENING_STUDIES.md) — *Dated production record.* Original listening-candidate source/hashes; selected Candidate B later merged via #771.
 - [Audio Sample Bank Source README](../tools/audio/phase3-samples/README.md) — *Dated source-provenance record.* Pinned CC0 source recordings and attribution used in authored soundtrack production.
 - [Audio Stage1 Coverage 20261025](AUDIO_STAGE1_COVERAGE_20261025.md) — *Dated record.* Development-only observer for tracing game event coverage by the audio layer.

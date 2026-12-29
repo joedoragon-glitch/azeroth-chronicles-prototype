@@ -1,5 +1,23 @@
 # Environmental sound
 
+## Flooded Marches
+
+[Source ledger and exact hashes](../tools/audio/marches-revisions.json) · [Music decisions](AUDIO_SOUND_PASS.md#flooded-marches) · [Listening links](AUDIO_PHASE9_FIRST_LISTEN.md#flooded-marches)
+
+All five mono recordings loop from 0 to 72 seconds. Do not add the historical 150 ms handles. Existing fades, local gains, combat multiplier .45 and boss multiplier .25 remain. Scheduled details are separate from these files.
+
+| Location | Recording and gain | Listen for |
+| --- | --- | --- |
+| Day, including Reedport and Fisher Camp | study-march-day-727 · .36 | Low waves and reeds under trade. Check the splash around 51 s with scheduled water and settlement activity. |
+| Lantern Shore at night | study-march-night-727 · .33 | A low distant call. Preserve the quiet around the Wraith melody. The old motor-like rise and high call were removed. |
+| Sunken Archive | studio-archive-restoration-727 · .33 | Paper around 11–14, 28 and 59 s under the Keeper’s piano. Check the separate drip event. |
+| Drowned Watchhouse | studio-drowned-watchhouse-727 · .28 | Nest rustle and drops around 18 and 23 s above the waterline. Keep the room quiet under guard pressure. |
+| Mirejaw’s Treasury | studio-mirejaw-guarded-wet-store-727 · .30 | Croaks at 12–22 s, handling at 34 s and water near 42 s. |
+
+Credit SIBDLP environmental studio and OpenAI Sound on every Marches composite. Day uses Thimras. Night uses project env-marsh-night. Archive uses env-archive, Thimras and stephan. Watchhouse and Treasury use Thimras and Ksd5 / Siddharth Patil with env-cellar and env-home respectively. Original CC0 licenses apply to source material. Preserve composite credits in the manifest.
+
+For reproduction, check out the ledger’s music and environment study commits separately. The [music study](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1094) uses the unrevised score. Follow the [environment study](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1095) adapter only for its offline comparison with that score. Never install padded copies or add parts twice. Use `MARCHES_ONLY=1 node tests/environment-727-stage6-browser.test.cjs` and repeat with `ENV727_FORCE_SAMPLE_RATE=48000`. Run `node tools/audio/environment-727-stage6-lab.cjs --materialize` with the source base in local Git history.
+
 ## Greenwood
 
 Greenwood uses five distinct 72-second mono loops. The existing day (.36), night (.33), Crypt (.30) and Cellars (.30) IDs now play updated audio. Scornfang’s Treasury uses `studio-scornfang-office` at .30. The Cellars keep the household and hearth sounds. The office has paper and sliding wood. Each new file runs from zero to 72 seconds without the old 150 ms handles. Combat and boss multipliers remain .45 and .25.
