@@ -85,7 +85,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     assert(!JSON.stringify(sections).includes('65%'));
     const entry = sections.find(s => s.title.includes(lang === 'es' ? 'Bloqueo de habilidades' : 'Skill Block'));
     assert(entry.text.includes(lang === 'es' ? '75 %' : '75%'));
-    assert.deepEqual(opened.actions.map(a => a.label), [lang === 'es' ? 'Maniobras sin daño' : 'Non-damaging maneuvers']);
+    assert.deepEqual(opened.actions.map(a => a.label), [lang === 'es' ? 'Maniobras sin daño directo' : 'Maneuvers without direct damage']);
     opened.back();
     assert.equal(opened.title, 'Skill journal');
   }

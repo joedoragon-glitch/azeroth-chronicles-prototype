@@ -2,12 +2,22 @@
 
 ## Tactical maneuvers
 
-Dev.403 candidate, 28 December 2026. The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero damage. This table supersedes legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.
+Dev.403 candidate, 28 December 2026. The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero direct damage. This table supersedes legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.
 
 - Match the action on both sides. Five moves retain Slow, including Reedbank Mudscreen. Crosswind and Floodgate Turn cause Dizzy even against ordinary targets. Rank alone does not decide the condition.
 - Blinding Dust excludes the caster from direct targeting for 2 seconds. Area attacks still connect. Smokecloud also applies Weaken for 4 seconds. Skill Block can stop the hostile effect independently of the caster benefit. Allied Rally gives other nearby companions +15% movement and +8% basic attack speed without spawning reinforcements.
 - Interrupts search 80 units around the aim point for one eligible unfinished preparation. Only cancellation incurs 0.5 seconds of recovery. Idle targets, completed casts and blocked attempts incur none.
 - Root and Silence may refresh without a new lockout or diminishing returns. Watch consecutive applications in mixed groups during playtesting. Also check the readability of simultaneous badges on phones.
+
+Three pushes can injure a target on solid terrain. Their impact ceiling is a fraction of the caster’s ordinary basic attack power. Multiply that ceiling by the remaining displacement fraction and the target’s existing displacement resistance multiplier. Measure remaining distance against the push after resistance. Preserve ordinary outgoing reductions, including Weaken and Slow. There is no second attack roll, critical multiplier or armor minimum. The original caster retains credit for a sideways impact.
+
+| Maneuver | Push distance | Maximum impact | Concussion on collision |
+|---|---:|---:|---:|
+| Shield Reposition | 55 | 15% | 0.75 s |
+| Crosswind | 90 | 20% | None |
+| Drowned Keeper’s Floodgate Turn | 100 sideways | 30% | 1.5 s |
+
+Open ground, encounter boundaries and forced scatter cause neither impact damage nor Concussion. Block and immunity prevent the push. Concussion retains resistance, immunity, non-refresh and the 1.5 s grace after recovery. Existing damaging knockbacks retain their own rules, including the impact ceiling of half the primary HP loss.
 
 Each critical extends one primary duration. Values below are added seconds. A composite uses the first applicable effect in the order interrupt, Silence, Root, Rally, cover, Wither, Weaken, Dizzy, Slow, Haste, ward. A guard attached to Rally follows its window.
 

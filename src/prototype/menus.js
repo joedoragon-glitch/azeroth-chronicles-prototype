@@ -1076,6 +1076,13 @@
       if (spec.haste) add('Haste +' + pct(spec.haste), 'Celeridad +' + pct(spec.haste), spec.seconds);
       if (spec.ward) add('Ward absorbs ' + pct(spec.ward), 'Barrera del ' + pct(spec.ward), spec.wardSeconds || spec.seconds);
       if (spec.push) add(spec.lateral ? 'Sideways push' : 'Push', spec.lateral ? 'Empujón lateral' : 'Empujón');
+      if (spec.impactRate) {
+        add('Only a collision with solid terrain deals damage, up to ' + pct(spec.impactRate) +
+          ' of the caster’s basic attack. The sooner the push stops, the harder the hit.',
+          'Solo el choque contra terreno sólido causa daño, hasta un ' + pct(spec.impactRate) +
+          ' del ataque básico del lanzador. Cuanto antes se detenga el empujón, mayor será el daño.');
+        if (spec.impactConcussion) add('Concussion on collision', 'Conmoción al chocar', spec.impactConcussion);
+      }
       if (spec.scatter) add('Forced scatter', 'Dispersión forzada', spec.scatter);
       if (spec.interrupt) add('Interrupts one unfinished preparation within ' + spec.interrupt + ' units of the target',
         'Interrumpe una sola preparación en un radio de ' + spec.interrupt + ' unidades alrededor del objetivo');
@@ -1145,7 +1152,7 @@
         Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',
         'Shields and wards':'ward', Immunity:'immunity', 'Dust cover':'cover', 'Shadow Pin':'root',
         Abduction:'bind', Tired:'tired', Displacement:'push' };
-      const guide = es ? 'Maniobras sin daño' : 'Non-damaging maneuvers';
+      const guide = es ? 'Maniobras sin daño directo' : 'Maneuvers without direct damage';
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
           ({ title: (icon && !icons[en] ? icon + '  ' : '') + (es ? name : en), text: es ? detail : brief,
@@ -2558,7 +2565,7 @@
               ? (es ? 'Se desplaza. ' : 'Repositions. ') : '';
           const count = def.cap || 1;
           entry(label + ' · ' + (es ? maneuverNamesEs[def.name] : def.name),
-            (es ? 'Sin daño. ' : 'No damage. ') + movement + maneuverText(spec, true, es) +
+            (es ? 'Sin daño directo. ' : 'No direct damage. ') + movement + maneuverText(spec, true, es) +
             (count > 1 ? (es ? ' · Hasta ' + count + ' objetivos' : ' · Up to ' + count + ' targets') : '') +
             (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown).toFixed(2)) + ' s', lock);
           return true;

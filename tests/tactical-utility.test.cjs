@@ -158,7 +158,96 @@ for (const language of ['en','es']) {
   menus.combatConditions();
   screen.options[0].run();
   assert.equal(screen.body.sections.length,52);
+  const es=language==='es';
+  const impacts=screen.body.sections.filter(row=>row.text.includes(es?'terreno sólido':'solid terrain'));
+  assert.equal(impacts.length,3);
+  for(const [rate,time] of [[15,.75],[20,0],[30,1.5]]) {
+    const row=impacts.find(r=>r.text.includes((es?'hasta un ':'up to ')+rate+(es?' %':'%')));
+    assert(row);
+    assert.equal(row.text.includes(es?'Conmoción':'Concussion'),!!time);
+    if(time) assert(row.text.includes((es?String(time).replace('.',','):time)+' s'));
+  }
   for (const row of screen.body.sections) assert(row.title && row.text && row.condition);
   assert(screen.body.sections.some(row=> row.title === (language==='es'?'Viento cruzado':'Crosswind') &&
       row.text.includes(language==='es'?'Mareo':'Dizzy')));
 }
+
+// Controlled geometry, real releases, displacement, rolling HP and Concussion.
+const impacts = [
+  ['Shield Reposition',55,30,.75],
+  ['Crosswind',90,40,0],
+  ['Drowned Keeper’s Floodgate Turn',100,60,1.5],
+];
+assert.deepEqual([...profiles.keys()].filter(n=>defs[n].impactRate).sort(),impacts.map(a=>a[0]).sort());
+game.s.party=[];
+game.line=()=>true;
+game.barricadeCrossing=()=>false;
+game.weakenedEnemyDamage=()=>200;
+game.snapshotPassiveOutgoingFactor=()=>1;
+const wall = distance => {
+  game.clearSegment=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)<=distance;
+};
+function setup(distance) {
+  reset();
+  Object.assign(h,{hp:1000,hpTarget:1000,maxHp:1000});
+  wall(distance);
+}
+for (const [name,push,maximum,seconds] of impacts) {
+  for (const level of [0,1,2,3]) {
+    game._criticalWorldNative=level ? world : null;
+    if(level) world.setCriticalLevel('world',level);
+    for (const fraction of [0,.25,.5,.75,1]) {
+      setup(push*fraction);
+      release(name);
+      close(1000-game.targetHp(h),maximum*(1-fraction),name);
+      close(h.x-560,defs[name].lateral ? 0 : push*fraction,name);
+      close(h.y-1200,defs[name].lateral ? push*fraction : 0,name);
+      assert.equal(game.concussionActive(h),!!seconds && fraction<1,name);
+      if(game.concussionActive(h)) {
+        close(game._concussions.get(h).until-game.s.time,seconds,name);
+        assert(!game.applyConcussion(h,3));
+        game.s.time+=seconds+1;
+        assert(!game.applyConcussion(h,3));
+      }
+    }
+  }
+}
+game._criticalWorldNative=null;
+setup(0);
+h.immune=1;
+release('Shield Reposition');
+assert.equal(game.targetHp(h),1000);
+assert(!game.concussionActive(h));
+setup(0);
+game.s.party=[nearby];
+Object.assign(nearby,{x:h.x,y:h.y,hp:1000,hpTarget:1000});
+game.s.skillBlockRngState=1;
+release(impacts[2][0]);
+assert.equal(game.targetHp(nearby),1000);
+assert(!game.concussionActive(nearby) && !nearby.dizzy);
+assert(game.concussionActive(h));
+setup(0);
+h.class='paladin';
+h.shieldStance=8;
+h.shieldRank=8;
+release(impacts[2][0]);
+close(1000-game.targetHp(h),18,'resisted collision');
+close(game._concussions.get(h).until-game.s.time,.45,'resisted concussion');
+h.shieldStance=0;
+setup(0);
+game.ordinaryKnockback(e,h,100,false,{damage:40,seconds:2});
+close(1000-game.targetHp(h),20,'legacy impact');
+game.companionBasicAttackDamage=()=>200;
+game.attackResetProtected=()=>false;
+game.tacticalRogueLeashAllows=()=>true;
+Object.assign(other,{type:'mob',form:'normal',x:nearby.x+40,y:nearby.y,hp:1000,hpTarget:1000});
+game.tacticalEffect(nearby,other,defs['Shield Reposition'],true);
+close(1000-game.targetHp(other),30,'allied impact');
+assert(game.concussionActive(other));
+game.clearConcussion(other);
+wall(100);
+game.tacticalRogueLeashAllows=()=>false;
+game.tacticalEffect(nearby,other,defs['Shield Reposition'],true);
+close(1000-game.targetHp(other),30,'encounter boundary');
+assert(!game.concussionActive(other));
+console.log('PASS three collision profiles, both sides, five distances, critical tiers, resistance, block, immunity, grace and leash');

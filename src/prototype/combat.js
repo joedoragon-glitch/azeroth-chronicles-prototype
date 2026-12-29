@@ -1228,7 +1228,9 @@
         if (spec.push) {
           const origin = spec.lateral
             ? { x: unit.x + unit.y - actor.y, y: unit.y - (unit.x - actor.x) } : actor;
-          this.ordinaryKnockback(origin, unit, spec.push, friendly);
+          this.ordinaryKnockback(actor, unit, spec.push, friendly, {
+            pushFrom: origin, impactRate: spec.impactRate, impactConcussion: spec.impactConcussion,
+          });
         }
       }
       // Only the closest eligible preparation is challenged. Block does not
@@ -1363,7 +1365,7 @@
             (hostileTarget && this.attackResetProtected(target))) return false;
         const residual = this.ordinaryStatusResidual(target);
         // Implosion reverses travel only. The caster still owns terrain impact.
-        const origin = hit?.pullTo || source, direction = hit?.pullTo ? -1 : 1;
+        const origin = hit?.pullTo || hit?.pushFrom || source, direction = hit?.pullTo ? -1 : 1;
         const intended = distance * residual, gap = dist(origin, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
@@ -1399,8 +1401,15 @@
           dist(target, pointAt(physical)) <= 0.5 && policyAllows(physical);
         const primary = Math.max(0, Number.isFinite(hit?.damage) ? hit.damage : 0);
         const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics?.deaths;
-        if (collided && primary > 0 && target.hp > 0) {
-          const amount = Math.min(target.hp, primary * 0.5 * residual * (1 - physical / intended));
+        if (collided && target.hp > 0 && (primary > 0 || hit?.impactRate > 0)) {
+          // A utility push has no primary hit. Use ordinary attack power once,
+          // without rolling a second hit or multiplying it by a critical bonus.
+          const ceiling = hit.impactRate > 0
+            ? hit.impactRate * this.slowDamageFactor(source) * (hostileTarget
+              ? this.effectiveDamage(source, this.companionBasicAttackDamage(source))
+              : this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source))
+            : primary * 0.5;
+          const amount = Math.min(target.hp, ceiling * residual * (1 - physical / intended));
           if (amount > 0) {
             if (hostileTarget)
               this.commitEnemyHpDamage(target, amount, source === this.hero ? 'hero' : source.id,
@@ -1409,9 +1418,10 @@
               this.hitParty(target, amount, 0, source.id || null, true, null, true);
           }
         }
+        const seconds = hit?.seconds ?? (collided ? hit?.impactConcussion : 0);
         if (this.hero === hero && this.zoneId === zone && this.s.statistics?.deaths === deaths &&
-            target.hp > 0 && hit?.seconds > 0 && (moved || collided))
-          this.applyConcussion(target, hit.seconds * residual, hostileTarget);
+            target.hp > 0 && seconds > 0 && (moved || collided))
+          this.applyConcussion(target, seconds * residual, hostileTarget);
         return moved || (collided && !!hit);
       }
       slowMovementFactor(unit) {

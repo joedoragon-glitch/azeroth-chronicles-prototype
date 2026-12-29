@@ -8183,11 +8183,14 @@
         if (utility.root || utility.silence || utility.weaken || utility.wither ||
             utility.slow || utility.dizzy || utility.scatter || utility.push) {
           const single = move.mobileRogueCast && !move.rogueSignature;
+          const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
           for (const unit of single ? [target] : this.combatTargets(true)) {
             if (!unit || unit.hp <= 0 || dist(unit, move) > move.radius || !this.line(e, unit)) continue;
             if (this.hitParty(unit, 0, 0, e.id, false, { utility: true, control: true,
                 shape: single ? 'single' : 'area', criticalExecution: criticalReceipt }))
               this.tacticalEffect(e, unit, utility, false, move.push);
+            if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                this.s.challenge.pending || this.s.challenge.gameOver) return;
           }
         }
       }

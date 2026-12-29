@@ -1,8 +1,8 @@
 # Gameplay and world decisions — consolidated by subject
 
-## Non-damaging tactical maneuvers
+## Tactical maneuvers without direct damage
 
-28 December 2026 · [Candidate rules and playtest notes](COMBAT_CONDITIONS_V09.md#tactical-maneuvers). The owner approved shared effects for equivalent allied and hostile actions, including combinations of protection and enemy control. Choose Slow or Dizzy by the action. Allow repeated Root and Silence during playtesting. Only interrupt a preparation already underway. The damaging portion of the low-damage review remains separate.
+28 December 2026 · [Candidate rules and playtest notes](COMBAT_CONDITIONS_V09.md#tactical-maneuvers). The owner approved shared effects for equivalent allied and hostile actions, including combinations of protection and enemy control. Choose Slow or Dizzy by the action. Allow repeated Root and Silence during playtesting. Only interrupt a preparation already underway. The owner approved independent terrain impacts for Shield Reposition, Crosswind and Floodgate Turn in [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). Only Shield Reposition and Floodgate Turn add Concussion on collision. The review of moves that deal direct damage remains separate.
 
 ## Unified dungeon lifecycle
 
