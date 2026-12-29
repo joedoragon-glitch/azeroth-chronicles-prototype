@@ -27,6 +27,10 @@ The original format selected individual fields. PR #2 began by copying the whole
 
 Ordinary updates retain v5 progress. v0.9.2 does not define prototype completion. No future reset is scheduled. The completion version and any reset remain separate owner decisions.
 
+### 29 December 2026 · Ranger Hawk recovery debt
+
+An owner-reported dev.415 primary-save warning was reproduced from a valid Ranger export: a native combat tick under Dizzy adds `hawkHealCd` and `hawkRetreatCd` entries to `hero.dizzyDebt`, but the v5 control-key validator omitted them. Accept these two debt keys only for the Ranger hero. They do not reserve control rolls, and their finite, nonnegative bounds still apply. Preserve both clocks and their debt through local saving, recovery, reload and portable export; no gameplay, cooldown, v5 version or other actor validation changes. The original phone exception was not captured. The regression `tests/ranger-hawk-save.test.cjs` uses the native Dizzy producer and tick, and #1007 remains open for physical-device acceptance.
+
 ### Verification
 
 `tests/save-update.test.cjs` simulates an update and checks local and exported saves, new content, retained progress, circular caches and ignored effects. `tests/save-write-continuity.test.cjs` covers native map visits, failed writes, stale writers and capacity boundaries. Also run save-layout, save-recovery-checkpoints, persistence-safety, migration, restart-recovery, critical-restart-recovery, ringleader-save-lifecycle and campaign-domains. Verify real installed PWA upgrades and phone load latency separately.

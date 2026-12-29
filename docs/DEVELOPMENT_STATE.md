@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.415 -->
-**Current code/build version:** `0.9.1+snapshot.dev.415` — [Silver Thread playtest](HERO_SKILLS_PART_THREE_20261219.md). Published through [#1002](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1002) with Tired disabled for repeated binds.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.416 -->
+**Current code/build version:** `0.9.1+snapshot.dev.416` — Ranger Hawk Dizzy-debt save validation correction ([#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007)). Candidate; publication pending.
+
+**dev.415** — [Silver Thread playtest](HERO_SKILLS_PART_THREE_20261219.md), published through [#1002](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1002) with Tired disabled for repeated binds.
 
 **dev.414** — [Flooded Marches visual atmosphere](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Published through [#1100](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1100).
 
@@ -135,17 +137,17 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.415** | Silver Thread grants no Tired stacks. Repeated binds kept full duration at all six levels in focused tests. The original penalties passed with the switch enabled. |
+| Source | **dev.416** | Accept legitimate Ranger Hawk recovery debt; no combat tuning or save format change. |
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.415`** | Published for playtesting. No audio or save changes. Twilight audio and Old Orchard Cellars are separate under #1098. |
+| Build/cache version | **`0.9.1+snapshot.dev.416`** | Candidate; publication pending. Prior v5 saves remain compatible. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
-| Focused automation | **dev.411** | 11 focused suites and 32 bridge tests passed on both branches. The combined build passed entrance and legacy save checks. Staged dusk and night review covered 14 entrances in Canvas and software Pixi. |
+| Focused automation | **dev.416** | Ranger Hawk native debt regression and focused persistence checks; results tracked in #1007 and the owning PR. |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
 | Last independently read live build marker | **dev.415** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=00a37684) matched `00a37684`. The desktop and phone entry pages, build metadata, worker, rules, hero combat, skill reference, app, Archive and menus matched the release package. Installed-device upgrades remain unverified. |
 | GitHub Pages publication | **dev.415** | [Run 52506962236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52506962236) succeeded. Device uptake remains unverified. |
