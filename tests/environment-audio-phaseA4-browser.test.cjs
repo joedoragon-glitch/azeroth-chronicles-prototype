@@ -28,7 +28,7 @@ const cases=[
   {zone:'mine',mode:'exploration',score:'place-mine',bed:'studio-colossus-mine-727'},
   {zone:'abyss',mode:'exploration',score:'place-abyss',bed:'studio-abyss-flight-hall-727'},
   {zone:'citadel',mode:'exploration',score:'place-citadel',bed:'studio-citadel-command-727'},
-  {zone:'supply-vale',mode:'exploration',score:'interior-supply-vale',bed:'studio-orchard-cellars-727'},
+  {zone:'supply-vale',mode:'exploration',score:'interior-supply-vale',bed:'studio-scornfang-office'},
   {zone:'supply-march',mode:'exploration',score:'interior-supply-march',bed:'studio-mirejaw-guarded-wet-store-727'},
   {zone:'supply-highlands',mode:'exploration',score:'interior-supply-highlands',bed:'env-signal-occupied'},
   {zone:'supply-crown',mode:'exploration',score:'interior-supply-crown',bed:'studio-cindermaw-roost-vault-727'},
@@ -177,10 +177,11 @@ const server=http.createServer((req,res)=>{
           assert(result.envRate>=32000 && result.musicRate>=32000);
           assert.equal(result.loop,true);
           const newRecording=['env-highlands-autumn','env-frontier-recovery','env-signal-occupied','env-shrine-occupied'].includes(x.bed) || x.bed.startsWith('study-') || x.bed.startsWith('studio-');
-          const expectedEnd=newRecording ? 72.15 : 24.15;
+          const start=require('../tools/audio/greenwood-interiors.json').environment[x.bed] ? 0 : .15;
+          const expectedEnd=start+(newRecording ? 72 : 24);
           if(newRecording)assert(result.envDecodedBytes>8*1024*1024 && result.envDecodedBytes<16*1024*1024,
             'real 72-second environmental MP3 must decode to an expected bounded mono PCM buffer');
-          assert(Math.abs(result.loopStart-0.15)<0.001 && Math.abs(result.loopEnd-expectedEnd)<0.001,
+          assert(Math.abs(result.loopStart-start)<0.001 && Math.abs(result.loopEnd-expectedEnd)<0.001,
             x.zone+' must decode and start the actual '+expectedEnd+'-second source loop');
           assert(result.environmentVoices<=2,'environment must not accumulate voices');
           assert(result.voiceCount<=64 && result.voiceCount>=2,'bounded music and environment');

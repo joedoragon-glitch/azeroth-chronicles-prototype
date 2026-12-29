@@ -1,4 +1,12 @@
-# Environmental sound · v0.8.93
+# Environmental sound
+
+## Greenwood
+
+Greenwood uses five distinct 72-second mono loops. The existing day (.36), night (.33), Crypt (.30) and Cellars (.30) IDs now play updated audio. Scornfang’s Treasury uses `studio-scornfang-office` at .30. The Cellars keep the household and hearth sounds. The office has paper and sliding wood. Each new file runs from zero to 72 seconds without the old 150 ms handles. Combat and boss multipliers remain .45 and .25.
+
+[Reviewed sources and SHA-256 values](../tools/audio/greenwood-interiors.json) identify the four musical revisions and five environmental mixes. For a fresh render use the pinned music study checkout, which already includes the original base recordings. Run `python tools/audio/greenwood-review.py /tmp/greenwood` with an empty destination, NumPy, SciPy and FFmpeg. Applying it to revised files would double the added parts. Use the five original MP3s from the pinned environment study under `tools/audio/greenwood-1074`. The review adapter was for offline comparisons only. The day recording derives from Thimras’s CC0 woodland. The other four incorporate generated OpenAI Sound details for this project. Preserve those credits when distributing the game. The original source licenses do not confer a blanket CC0 dedication on the mixed recordings.
+
+## Historical checkpoints
 
 **Release checkpoint (31 October 2026):** Environmental expansion [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744) has **merged**, and dev.250 source included 34 environmental recordings, with 22 rules covering 19 locations. The pre-merge #727 certification/source-work paragraphs below are historical checkpoints, **not pending integration work**. Owner listening/device acceptance is still separate; sound patch #751 preserves all environmental files and routing while limiting faraway-combat ducking.
 

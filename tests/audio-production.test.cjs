@@ -99,7 +99,7 @@ for (const boss of data.bosses) {
 }
 assert.equal(data.bosses.length, 11);
 assert.equal(Object.values(manifest.assets).filter((a) => a.kind === 'music').length, 85);
-assert.equal(Object.values(manifest.assets).filter((a) => a.kind === 'ambience').length, 34);
+assert.equal(Object.values(manifest.assets).filter((a) => a.kind === 'ambience').length, 35);
 for (const zone of Object.keys(production.places)) {
   const interior = zone.startsWith('supply-')
     ? 'treasury'

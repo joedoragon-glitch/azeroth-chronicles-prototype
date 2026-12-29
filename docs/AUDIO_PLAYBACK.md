@@ -13,11 +13,15 @@ The **current production manifest** [`assets/audio/manifest.json`](../assets/aud
 | Registered audio | Count | Role |
 | --- | ---: | --- |
 | **Music** | **85** | Five outdoor regions, main dungeons, quieter interiors, situation variants, boss and TRUE-form themes, title/defeat/finale |
-| **Environmental recordings** | **34** | Woodland, marsh, wind, interior, mine and other background textures |
+| **Environmental recordings** | **35** | Woodland, marsh, wind, interior, mine and other background textures |
 | **Recorded effects** | **30** | Action and interface sounds, alongside retained synthesized effects |
-| **Total** | **149** | Local catalog with source paths, credits, hashes and routing |
+| **Total** | **150** | Local catalog with source paths, credits, hashes and routing |
 
-The soundtrack is mapped across **19 places** (five regions, five main dungeons, four treasuries and five side interiors). **Eleven boss families** have their own music and normal/TRUE arrangements. The 149 figure is a **registered asset count**, not proof that every gameplay action produces a distinct recording or every mix has been approved on physical devices.
+The soundtrack is mapped across **19 places** (five regions, five main dungeons, four treasuries and five side interiors). **Eleven boss families** have their own music and normal/TRUE arrangements. The 150 figure is a **registered asset count**, not proof that every gameplay action produces a distinct recording or every mix has been approved on physical devices.
+
+## Greenwood interiors
+
+The Forest Crypt keeps its 84 BPM exploration and action stems synchronized. Cello and harp sustain the middle phrase, with a guitar answer in combat. The Old Orchard Cellars and Scornfang’s Treasury keep separate 92 BPM scores and now have [distinct environments](AUDIO_ENVIRONMENT.md#greenwood). The former uses a rocking guitar accompaniment, the latter shorter pairs of notes. Their combat transitions attenuate the room without adding another music layer. Lifebinder, TRUE, global peace and the exterior scores retain their existing recordings.
 
 ## Title and Millhaven music · #972 · dev.329 published
 
@@ -111,7 +115,7 @@ The [soundtrack listening room](https://joedoragon-glitch.github.io/azeroth-chro
 In the revised interface:
 
 1. **Hear a game scene:** choose a place, an appropriate situation (exploration, combat, settlement, night or liberated world), or a boss and Normal/TRUE form, then press **Play this scene**. The same registered source music, synchronized action/TRUE layers and environmental rules are used without starting a saved campaign. The main title, defeat and finale are available under *Other game moments*.
-2. **Browse individual recordings:** filter the full current catalog by **85 music tracks**, **34 environmental beds** or **30 sound effects**; search by name or stable ID, inspect the recording, then press **Play selected recording**. This plays a file by itself, which is different from the combined scene soundtrack. Where appropriate, **Play with paired layer** auditions the music together with its synchronized combat/TRUE part.
+2. **Browse individual recordings:** filter the full current catalog by **85 music tracks**, **35 environmental beds** or **30 sound effects**; search by name or stable ID, inspect the recording, then press **Play selected recording**. This plays a file by itself, which is different from the combined scene soundtrack. Where appropriate, **Play with paired layer** auditions the music together with its synchronized combat/TRUE part.
 3. **Reuse a creative brief:** the selected production asset displays its natural-language guide and exact recipe owner. **Copy creative brief** copies text for a composer or later development session; it does not change or regenerate audio.
 4. **Optional advanced tools:** expand **Advanced listening tools** for temporary volume/mix adjustments, diagnostic test tones, musical-bar transition timing, waveform measurements, live engineering data and a downloadable local JSON report. These are troubleshooting and sound-production aids, **not a sound-quality score or public feedback submission**.
 
@@ -121,7 +125,7 @@ For creative decisions about *why* each composition exists, see [Soundtrack and 
 
 ## Technical acceptance, optional listening and device boundaries
 
-The [complete published game sound library](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/tools/audio/index.html) exposes the **149 currently registered assets** without accessing campaign saves. The 65 newly authored tracks and all 18 original Crown references can be auditioned by exact ID, with mixed scene previews for boss/TRUE and action layers. The earlier standalone bootstrap defect [#647](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/647), partial offline-service-worker problem [#699](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/699), and source-only candidate status are superseded by the actual [Chromium/whole-library/offline release test #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) and [successful Pages publication #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). This is the live music, not a candidate preview.
+The [source sound library](../tools/audio/index.html) exposes all **150 registered assets** without accessing campaign saves. The 65 newly authored tracks and all 18 original Crown references can be auditioned by exact ID, with mixed scene previews for boss/TRUE and action layers. The earlier standalone bootstrap defect [#647](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/647), partial offline-service-worker problem [#699](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/699), and source-only candidate status are superseded by the actual [Chromium/whole-library/offline release test #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) and [successful Pages publication #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). This is the live music, not a candidate preview.
 
 **The original dev.248 soundtrack integration is technically closed.** The owner began a limited Millhaven listening session on 31 October and reported the title/mixing issues now tracked in #751. Individual composition Keep/Revise verdicts and a verified repaired-device listening pass remain open; neither is silently granted. The owner's iPhone/Chromebook installed-cache behavior, sustained real-device resource use, physical-speaker balance and subjective fatigue remain unverified and can be reviewed later without reopening this completed technical integration. If a concrete defect is subsequently observed, track its exact scene, cue ID and device. The independent [environmental sound redesign #727](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/727) was **not** included in the earlier soundtrack PR #740, but was subsequently integrated separately through merged PR #744. Its recordings are untouched by #751.
 

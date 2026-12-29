@@ -319,7 +319,7 @@
       "kind": "music",
       "src": "./assets/audio/music/place-crypt.mp3",
       "duration": 34.585714286,
-      "sha256": "b35987c904e03c1c808346b169a85eac4edd8dd9a8ae3795b27c33f382cea937",
+      "sha256": "433cf248948d03b0b6541d23a9b3838254067e694e10c7ced1ce1e099d01e4d4",
       "loop": {
         "start": 0.15,
         "end": 34.43571428571428
@@ -330,16 +330,16 @@
       },
       "title": "The Unfinished Retreat",
       "bpm": 84,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase3 primary theme, 84 BPM, authored in tools/audio/phase3-themes.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original arrangement over the dev.408 master using the recorded CC0 bank. Reproduce from the pinned base and musicStudy with tools/audio/greenwood-review.py, never from the revised mix.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase3-themes.json"
+      "sourceScore": "tools/audio/greenwood-interiors.json"
     },
     "action-crypt": {
       "kind": "music",
       "src": "./assets/audio/music/action-crypt.mp3",
       "duration": 34.585714286,
-      "sha256": "0035e257548f85f363c06caa36e62c2e73a84cf602614813e34c8ca6c53047e4",
+      "sha256": "5827cd1f64b17841d10c3a2c2e13f2cf8d301de95fb0d8acb69b3e5437f0eb30",
       "loop": {
         "start": 0.15,
         "end": 34.43571428571428
@@ -350,10 +350,10 @@
       },
       "title": "The Unfinished Retreat — encounter",
       "bpm": 84,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 action, 84 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original arrangement over the dev.408 master using the recorded CC0 bank. Reproduce from the pinned base and musicStudy with tools/audio/greenwood-review.py, never from the revised mix.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/greenwood-interiors.json"
     },
     "peace-crypt": {
       "kind": "music",
@@ -613,7 +613,7 @@
       "kind": "music",
       "src": "./assets/audio/music/interior-supply-vale.mp3",
       "duration": 31.604353741,
-      "sha256": "237a0aae20ba9f2680a83954dd2ef8d7300233a410dc366d6329614459bec852",
+      "sha256": "82375ec9d1c92e0240167c206a4c95fa73489e8546d93b32d7be8bcce7bdfdc2",
       "loop": {
         "start": 0.15,
         "end": 31.4543537414966
@@ -624,10 +624,10 @@
       },
       "title": "Scornfang's Treasury",
       "bpm": 92,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 interior, 92 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original arrangement over the dev.408 master using the recorded CC0 bank. Reproduce from the pinned base and musicStudy with tools/audio/greenwood-review.py, never from the revised mix.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/greenwood-interiors.json"
     },
     "interior-supply-march": {
       "kind": "music",
@@ -691,7 +691,7 @@
       "kind": "music",
       "src": "./assets/audio/music/interior-side-vale-cellars.mp3",
       "duration": 31.604353741,
-      "sha256": "3b6aceabf5b94e90467c43820585ad3fcc860bbf192a8aee7f184578a8677425",
+      "sha256": "6af963a8e7ef28d1abc02cc398f7f0b63a8c553688b7eecb3bd21d0a290a55d1",
       "loop": {
         "start": 0.15,
         "end": 31.4543537414966
@@ -702,10 +702,10 @@
       },
       "title": "Old Orchard Cellars",
       "bpm": 92,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase4 interior, 92 BPM, authored in tools/audio/phase4-arrangements.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "managedBy": "approved-masters",
+      "generationGuide": "Original arrangement over the dev.408 master using the recorded CC0 bank. Reproduce from the pinned base and musicStudy with tools/audio/greenwood-review.py, never from the revised mix.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase4-arrangements.json"
+      "sourceScore": "tools/audio/greenwood-interiors.json"
     },
     "interior-side-march-watchhouse": {
       "kind": "music",
@@ -2528,20 +2528,20 @@
     "study-vale-day-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/study-vale-day-727.mp3",
-      "duration": 72.36,
-      "sha256": "6f3578366881b4f9dd675d0401085992be4d1546aff6cb9480fad9a6f0f0af00",
+      "duration": 72,
+      "sha256": "fe5d2b59f4d10add861dd0e206cd8a54e9d907a3d803247bff875c9c61cef164",
       "credits": {
-        "author": "Thimras (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "Thimras and SIBDLP environmental studio",
+        "license": "CC0-1.0"
       },
       "creationMethod": "imported-recording",
       "title": "Greenwood Vale — daylight woodland air",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-outdoor-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename study-vale-day-727.mp3; encoded SHA-256 6f3578366881b4f9dd675d0401085992be4d1546aff6cb9480fad9a6f0f0af00"
+      "generationGuide": "Greenwood 72-second mono loop. Use the complete decoded buffer. Source and reviewed hashes in tools/audio/greenwood-interiors.json",
+      "creativeSource": "Thimras woodland recording with selective high-frequency attenuation"
     },
     "study-march-day-727": {
       "kind": "ambience",
@@ -2564,20 +2564,20 @@
     "study-vale-night-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/study-vale-night-727.mp3",
-      "duration": 72.36,
-      "sha256": "5e120622b07ecf8c9d20e525f19d1347d31c2375e9a4cd85eca14c7e43882c8a",
+      "duration": 72,
+      "sha256": "46755dc32f2baa56dd468770fb914b9d0c399f8582fbc4e08390eeec12748d92",
       "credits": {
-        "author": "Thimras (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Greenwood Vale — quiet woodland night",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-outdoor-expansion.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename study-vale-night-727.mp3; encoded SHA-256 5e120622b07ecf8c9d20e525f19d1347d31c2375e9a4cd85eca14c7e43882c8a"
+      "generationGuide": "Greenwood 72-second mono loop. Use the complete decoded buffer. Source and reviewed hashes in tools/audio/greenwood-interiors.json",
+      "creativeSource": "env-woodland-night with OpenAI Sound forest.wav"
     },
     "study-march-night-727": {
       "kind": "ambience",
@@ -2636,20 +2636,20 @@
     "studio-crypt-winter-estate-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/studio-crypt-winter-estate-727.mp3",
-      "duration": 72.36,
-      "sha256": "9d7ab96c06266fd953fc1c739703e0bdb261e2b272bcd596789e15c6c328d7be",
+      "duration": 72,
+      "sha256": "fcf1e53e970969e8ee23dcc7d6cbb3cef291628ab53fd878e0fc917b5c7e1611",
       "credits": {
-        "author": "Thimras; chocoholic (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Forest Crypt — occupied winter estate air",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-dungeon-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-crypt-winter-estate-727.mp3; encoded SHA-256 9d7ab96c06266fd953fc1c739703e0bdb261e2b272bcd596789e15c6c328d7be"
+      "generationGuide": "Greenwood 72-second mono loop. Use the complete decoded buffer. Source and reviewed hashes in tools/audio/greenwood-interiors.json",
+      "creativeSource": "env-retreat and env-citadel with OpenAI Sound estate.wav"
     },
     "studio-archive-restoration-727": {
       "kind": "ambience",
@@ -2726,20 +2726,20 @@
     "studio-orchard-cellars-727": {
       "kind": "ambience",
       "src": "./assets/audio/ambience/studio-orchard-cellars-727.mp3",
-      "duration": 72.36,
-      "sha256": "39ede621eba96ecd38fa2abb1d3d1a0a4f2af1734060712e7daf841dde3c1383",
+      "duration": 72,
+      "sha256": "64115b264bf064a816358c9ba5c6a4b7ca5e090f4b74aabae5b6517f0a1c624e",
       "credits": {
-        "author": "Thimras; thore (CC0/public domain original recordings); SIBDLP environmental studio",
-        "license": "CC0-1.0 / public domain source recordings"
+        "author": "SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
       },
       "creationMethod": "imported-recording",
       "title": "Old Orchard Cellars — occupied domestic cellar",
       "loop": {
-        "start": 0.15,
-        "end": 72.15
+        "start": 0,
+        "end": 72
       },
-      "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-side-interiors.json. Human aesthetic approval and native-device hearing not yet performed.",
-      "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-orchard-cellars-727.mp3; encoded SHA-256 39ede621eba96ecd38fa2abb1d3d1a0a4f2af1734060712e7daf841dde3c1383"
+      "generationGuide": "Greenwood 72-second mono loop. Use the complete decoded buffer. Source and reviewed hashes in tools/audio/greenwood-interiors.json",
+      "creativeSource": "env-cellar with OpenAI Sound room.wav"
     },
     "studio-drowned-watchhouse-727": {
       "kind": "ambience",
@@ -2832,6 +2832,24 @@
       "generationGuide": "Owner-approved Millhaven-Night.mp3, 16 bars at 68 BPM. Preserve the reviewed master. See tools/audio/title-town-revisions.json and phase3-sample-bank.json.",
       "creationMethod": "approved-chamber-arrangement",
       "sourceScore": "tools/audio/title-town-revisions.json"
+    },
+    "studio-scornfang-office": {
+      "kind": "ambience",
+      "src": "./assets/audio/ambience/studio-scornfang-office.mp3",
+      "title": "Scornfang’s Treasury — reclamation office",
+      "sha256": "d0eba7b00a2c71364edc916bd03753a9ec49fbcdab04e252b05bfd0b3329c030",
+      "duration": 72,
+      "loop": {
+        "start": 0,
+        "end": 72
+      },
+      "creationMethod": "imported-recording",
+      "credits": {
+        "author": "SIBDLP environmental studio with OpenAI Sound details",
+        "license": "SIBDLP project audio with generated effects and CC0 source material"
+      },
+      "generationGuide": "Greenwood 72-second mono loop. Use the complete decoded buffer. Source and reviewed hashes in tools/audio/greenwood-interiors.json",
+      "creativeSource": "env-home and env-mine with OpenAI Sound paper.wav"
     }
   },
   "director": {
@@ -3680,7 +3698,7 @@
           "when": {
             "zone": "supply-vale"
           },
-          "asset": "studio-orchard-cellars-727",
+          "asset": "studio-scornfang-office",
           "gain": 0.3,
           "fade": 2.5
         },
@@ -3808,7 +3826,8 @@
       "integrationReceipt": "tools/audio/phase7-integration-evidence.json",
       "recipe": "tools/audio/score-book.json",
       "renderer": "tools/audio/render-score.py",
-      "originalRecipeScope": "Historical procedural sources for the 18 protected Dark Crown masters only; the 65 newly installed MP3s use the exact phase-specific recorded-source scores"
+      "originalRecipeScope": "Historical procedural sources for the 18 protected Dark Crown masters only; the 65 newly installed MP3s use the exact phase-specific recorded-source scores",
+      "greenwoodRevisions": "tools/audio/greenwood-interiors.json"
     },
     "effects": {
       "method": "Runtime synthesis",
@@ -3818,9 +3837,9 @@
         "src/prototype/audio-catalog.js"
       ]
     },
-    "guides": "Historic procedural generation briefs are preserved for original recordings; the 65 new recorded-source scores and pinned instrumental bank are authoritative for their exact notes and samples. The four curated environmental beds have independent source receipts. Do not infer provenance from legacy filenames.",
+    "guides": "Preserve current per-asset credits, source references and reviewed revisions over historical recipes.",
     "environment": {
-      "method": "14 original procedural environmental beds, plus four individually recorded/provenance-verified curated CC0/PD source beds (not procedurally synthesized)",
+      "method": "14 procedural masters, four curated regional recordings, twelve unchanged #727 recordings and five reviewed Greenwood mixes. See individual credits.",
       "recipe": "tools/audio/environment-book.json",
       "renderer": "tools/audio/render-environment.py",
       "curatedRecordedIds": [

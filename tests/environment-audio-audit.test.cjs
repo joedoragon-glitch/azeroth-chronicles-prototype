@@ -6,9 +6,9 @@ const {validateCatalog}=require('../src/prototype/audio-contract.js');
 const manifest=require('../assets/audio/manifest.json');
 const book=require('../tools/audio/environment-book.json');
 const director=manifest.director;
-assert.equal(Object.keys(manifest.assets).length,147);
+assert.equal(Object.keys(manifest.assets).length,150);
 const assets=Object.entries(manifest.assets).filter(([,x])=>x.kind==='ambience');
-assert.equal(assets.length,34,'14 original preserved + 4 Stage1 + sixteen newly source-registered ambience masters');
+assert.equal(assets.length,35,'14 original preserved + 4 Stage1 + seventeen additional ambience masters');
 assert.equal(Object.keys(director.places).length,19,'exact mapped music/scene places');
 assert.equal(director.environment.rules.length,22,'first-match location routing including four individually accounted-for Treasuries');
 assert.equal(book.seconds,24);
@@ -73,7 +73,7 @@ assert.equal(a.optimizationMode,true);
 assert.equal(a.setOptimizationMode(false),true);
 assert.equal(a.optimizationMode,false);
 a.dispose();
-console.log('PASS issue #709: 147 assets/34 ambience (14 old+4 Stage1+16 new)/22 routing rules, '+
+console.log('PASS issue #709: 150 assets/35 ambience (14 old+4 Stage1+12 unchanged+5 Greenwood)/22 routing rules, '+
  routeCases+' real director place-night-peace policy checks, authoring parity, title gating, optimization');
 
 

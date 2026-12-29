@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.408 -->
-**Current code/build version:** `0.9.1+snapshot.dev.408` — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
+**Current code/build version:** `0.9.1+snapshot.dev.409` — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Source candidate pending approval.
+
+**dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 
 **dev.407** — [Basic attacks during preparation](COMBAT_CONDITIONS_V09.md#basic-attacks-during-skill-preparation) for enemies and charging allies. Hostile ranged basics now fire every 1.15 s before modifiers.
 
@@ -121,8 +123,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.408** | Shared direct damage for 41 named moves and four fallbacks. Enemies and charging allies keep their basic attack timing. Tactical maneuvers retain the two-second minimum. |
-| Build/cache version | **`0.9.1+snapshot.dev.408`** | Merged and published. No save reset. |
+| Source | **dev.409** | Greenwood revises four music stems and five environmental recordings, including a separate Treasury loop. |
+| Build/cache version | **`0.9.1+snapshot.dev.409`** | Source candidate. No save changes. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Focused automation | **dev.408** | Twelve focused suites passed, including both mounted releases, all 45 entries in English and Spanish, critical levels, Charmed combat, terrain impacts and persistent hazards. |
