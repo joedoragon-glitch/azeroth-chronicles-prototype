@@ -31566,9 +31566,19 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
       const x = ax + dx, y = ay + dy;
       if (x < -8 || x > width+8 || y < -8 || y > height+8) continue;
-      out.push({ x,y,r,stretch,rgb,alpha,halo,haloRgb });
-      if (out.length === limit) break;
+      const mote = { x,y,r,stretch,rgb,alpha,halo,haloRgb };
+      if (indoor) {
+        // Rank the fixed scenery anchor, never the animated position. A distant
+        // room listed first must not exhaust the budget for a nearby support.
+        const distance = (ax-width/2)**2 + (ay-height/2)**2;
+        out.push({distance,id,mote});
+      } else {
+        out.push(mote);
+        if (out.length === limit) break;
+      }
     }
+    if (indoor) return out.sort((a,b)=>a.distance-b.distance || a.id.localeCompare(b.id))
+      .slice(0,limit).map(entry=>entry.mote);
     return out;
   }
 
