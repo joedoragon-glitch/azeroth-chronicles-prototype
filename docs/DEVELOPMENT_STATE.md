@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.417 -->
-**Current code/build version:** `0.9.1+snapshot.dev.417` — Automatic companion recovery candidate. Awaiting owner approval.
+**Current code/build version:** `0.9.1+snapshot.dev.417` — Automatic companion recovery merged in [#1104](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1104). Publication pending.
 
 Fallen active companions return near the hero at 30% of current maximum HP after five consecutive seconds without a recovery threat, on the field and inside dungeons. Each clock starts at actual defeat, resets on renewed danger and starts fresh on reload. Recovery costs no crowns and clears that companion’s pending recovery request. Paid care can still restore full HP first. Reserves, expedition members and the combat arena are excluded. A Rogue’s released Charmed companion stays in reserve. Hero defeat and dungeon resets are unchanged.
 
@@ -147,7 +147,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.417`** | Candidate pending approval. No save schema change. |
+| Build/cache version | **`0.9.1+snapshot.dev.417`** | Merged. Publication pending. No save schema change. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
