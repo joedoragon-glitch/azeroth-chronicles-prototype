@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
-**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles (28 outdoors, 16 indoors), Dark Crown heatworks, flickering lanterns and fires, candlelit homes, and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) on dev.408. Candidate pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.409` — [Environmental particles (28 outdoors, 16 indoors), Dark Crown heatworks, flickering lanterns and fires, candlelit homes, and Watchhouse rendering](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Branch build based on dev.408. The same version number was published separately for the entrances. Identify this work by PR and commit until it is reconciled with main.
 
 **dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 
@@ -19,7 +19,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.408` — [Pages run 52467887184](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52467887184) deployed `6202d43e`. Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.409` — [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) shipped 14 overworld entrances at `f16e42b`. [Verification in #1091](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1091) covers that release only. #1075 and #1076 remain unpublished.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -123,14 +123,14 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.409** | Scenery-based atmosphere (28 outdoors and 16 indoors), local Crown heat, mounted lights and Watchhouse Pixi correction. |
+| Source | **Branch only** | #1075 adds scenery-based particles and Watchhouse rendering. #1076 adds mounted lights, flicker and residential panes. |
 | Previous combat changes | **dev.408** | Shared direct damage for 41 named moves and four fallbacks. Enemies and charging allies keep their basic attack timing. Tactical maneuvers retain the two-second minimum. |
-| Build/cache version | **`0.9.1+snapshot.dev.409`** | Candidate. No save reset. |
+| Build/cache version | **`0.9.1+snapshot.dev.409`** | Already used by #1093. Refresh the version and regenerate the service worker against current main before release. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
-| Focused automation | **dev.408** | Twelve focused suites passed, including both mounted releases, all 45 entries in English and Spanish, critical levels, Charmed combat, terrain impacts and persistent hazards. |
-| Last independently read live build marker | **dev.408** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=6202d43e) matched `6202d43e`. The Spanish title menu loaded in Chrome. |
-| GitHub Pages publication | **dev.408** | [Run 52467887184](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52467887184) succeeded. Device uptake remains unverified. |
+| Focused automation | **Environment branch** | 11 focused suites and 32 bridge tests passed before entrance integration. Recheck the combined tree after reconciliation. |
+| Last independently read live build marker | **dev.409** | #1091 records a matching build marker for `f16e42b` and a Spanish title screen in Chrome. |
+| GitHub Pages publication | **dev.409** | [Run 52485032018](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52485032018) deployed the entrance changes. Device uptake remains unverified. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
