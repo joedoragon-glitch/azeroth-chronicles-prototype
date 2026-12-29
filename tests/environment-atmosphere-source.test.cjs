@@ -228,3 +228,22 @@ console.log('PASS Crown embers, vapor, pressure pauses, all three channels and b
   assert.equal(V.atmosphereMotes({...view,size:960}).length,0);
   assert.deepEqual(V.atmosphereMotes({...view,size:1200}),[m]);
 }
+
+// The working foundry is an entrance NPC, not a stationary scenery prop.
+{
+  const door={kind:'dungeon',id:'foundry',family:'side-crown-foundry',x:310,y:355};
+  const zone={id:'crown',props:[],npcs:[door]};
+  const sample=(scale=1)=>V.atmosphereMotes({zone,region:4,width:800,height:600,scale,
+    time:2.3,screen:p=>({x:p.x*scale,y:p.y*scale})});
+  const initial=sample();
+  assert.equal(initial.length,12);
+  assert(initial.every(m=>m.kind==='vapor' && m.y<door.y-112));
+  assert.deepEqual(sample(2),initial);
+  door.x+=40;
+  const moved=sample();
+  const xs=list=>list.map(m=>m.x).sort((a,b)=>a-b);
+  assert(xs(moved).every((x,i)=>Math.abs(x-xs(initial)[i]-40)<1e-6));
+  zone.npcs.length=0;
+  assert.deepEqual(sample(),[]);
+}
+console.log('PASS Foundry stack exhaust follows the live entrance and zoom');

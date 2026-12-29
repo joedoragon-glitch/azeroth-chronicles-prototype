@@ -1,5 +1,13 @@
 # Regional art review for PR 968
 
+## Overworld entrances
+
+[Issue #1091](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1091) and [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) cover 14 overworld entrances. Greenwood sets the scale. Sunken Archive, Mirejaw’s Treasury, Ridge Tyrant’s Treasury, Abyss Bastion, Citadel of Ashes and Cindermaw’s Treasury have new silhouettes. The other eight keep their profiles with local detail or label adjustments. The Bastion switchback suggests the climb to the flight academy.
+
+The Citadel gate is on the northern military road at (1930,590). The three existing guard pairs cover the western flank, road and gate. Ridge Tyrant’s Treasury moves clear of its neighbor to (2210,290). The town and interiors are unchanged. Keep the original generation anchors for historical scenery. Use the live dungeon NPC for navigation and returns. A blocked legacy plot can retain its old door.
+
+Run `node tests/entrance-relocation.test.cjs` for both modes. Append the absolute path to a dev.408 checkout for raw and packed legacy save checks. The quest checks cover the Treasury caches, Tovan and the final fortress gate.
+
 ## Four Dark Crown corrections · 26 December 2026 · dev.360 candidate
 
 The owner approved opening the residential plots in Crownwatch and Ash Refuge. Remove the entire southern Ash beast roost wall and the separate checkpoint with both towers and its dedicated road spur. Preserve the actual fortress-gate quest landmark, the road to it, access after both rescues and Cindermaw’s separate compound. Keep the Ravine overlook and Orc road fort exactly as in dev.357. This replaces the earlier six-site proposal.

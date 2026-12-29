@@ -3855,7 +3855,9 @@
       const sideEntrance = arrival?.sideEntranceId
         ? this.zone().npcs.find(n => n.id === arrival.sideEntranceId && n.sideDungeon)
         : null;
-      const landing = transport
+      const moved = ['citadel','supply-highlands'].includes(arrival?.relocatedExit)
+        ? this.zone().npcs.find(n=>n.kind==='dungeon' && n.family===arrival.relocatedExit) : null;
+      const landing = moved ? {x:moved.x+(moved.treasury?35:45),y:moved.y+(moved.treasury?40:35)} : transport
         ? { x: transport.x + (arrival.dx || 0), y: transport.y + (arrival.dy || 0) }
         : sideEntrance ? {x:sideEntrance.x+45,y:sideEntrance.y+35} : p;
       const q = this.safe(landing.x, landing.y);
@@ -4285,10 +4287,10 @@
               entrance = this.s.zones[region]?.npcs.find(
                 (n) => n.kind === 'dungeon' && n.family === this.zoneId,
               );
-            return this.enter(region, entrance && { x: entrance.x + 45, y: entrance.y + 35 });
+            return this.enter(region, entrance && { x: entrance.x + 45, y: entrance.y + 35, relocatedExit: this.zoneId });
           }
           const entrance = this.s.zones[room.region]?.npcs.find((n) => n.id === 'supply-entrance');
-          return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40 });
+          return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40, relocatedExit: this.zoneId });
         }
         case 'dungeon':
           if (npc.treasury && npc.mini && !this.peace) {
