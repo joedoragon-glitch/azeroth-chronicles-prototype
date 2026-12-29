@@ -7213,6 +7213,8 @@
     meleeBand: [60,140], rangedBand: [60,150],
   };
   const companionJudgment = {
+    recoverySeconds: 5,
+    recoveryHpFraction: 0.3,
     assessSeconds: 0.4,
     supportRadius: 260,
     threatRadius: 260,
