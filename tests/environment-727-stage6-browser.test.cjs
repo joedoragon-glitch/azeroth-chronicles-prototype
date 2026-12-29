@@ -40,8 +40,10 @@ const cases=[
   {zone:'side-frontier-shrine',mode:'exploration',score:'interior-side-frontier-shrine',bed:'env-shrine-occupied'},
   {zone:'side-crown-foundry',mode:'exploration',score:'interior-side-crown-foundry',bed:'studio-ruined-foundry-727'},
 ];
-const sampledCases=process.env.GREENWOOD_ONLY==='1'
-  ? cases.filter(x=>['vale','crypt','side-vale-cellars','supply-vale'].includes(x.zone))
+const sampledCases=process.env.MARCH_STUDY
+  ? cases.filter(x=>['march','archive','side-march-watchhouse','supply-march'].includes(x.zone))
+  : process.env.GREENWOOD_ONLY==='1'
+    ? cases.filter(x=>['vale','crypt','side-vale-cellars','supply-vale'].includes(x.zone))
   : forcedRate ? cases.filter(x=>['vale','march','highlands','crypt','mine','supply-march','supply-crown','side-crown-foundry'].includes(x.zone)) : cases;
 const server=http.createServer((req,res)=>{
   const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -51,6 +53,20 @@ const server=http.createServer((req,res)=>{
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',type[path.extname(file)]||'application/octet-stream');
+  if(process.env.MARCH_STUDY){
+    const study=process.env.MARCH_STUDY;
+    if(rel==='assets/audio/manifest.json'){
+      const manifest=JSON.parse(fs.readFileSync(file));
+      for(const id of ['place-march','action-march','settlement-march','interior-side-march-watchhouse','interior-supply-march']){
+        const bytes=fs.readFileSync(path.join(study,id+'.mp3'));
+        manifest.assets[id].sha256=require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+      }
+      return res.end(JSON.stringify(manifest));
+    }
+    const candidate=path.join(study,path.basename(file));
+    if(rel.startsWith('assets/audio/music/') && fs.existsSync(candidate))
+      return fs.createReadStream(candidate).pipe(res);
+  }
   fs.createReadStream(file).pipe(res);
 });
 (async()=>{
