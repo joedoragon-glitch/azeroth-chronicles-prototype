@@ -116,7 +116,7 @@ const PrototypeData = {
       transport: 'Dragon return route',
       fare: 0,
       route:
-        "The dragon return platform sits northwest of Crownwatch at the end of a dedicated administrative road. Crownwatch and Ash Refuge feed a labor and levy network, while separate military roads lead toward the Citadel of Ashes at (2400, 1100), Crown field barracks and eastern control gates. Cindermaw's roosting territory near (2200, 1750) occupies its own ash-beast sphere. A southern wild track and a fortress service road converge on the siege works and final fortress gate near (3000, 3000); beyond it, the Dark Lord waits in his courtyard around (3250, 3200).",
+        "The dragon return platform sits northwest of Crownwatch at the end of a dedicated administrative road. Crownwatch and Ash Refuge feed a labor and levy network, while separate military roads lead toward the Citadel of Ashes on the northern approach, Crown field barracks and eastern control gates. Cindermaw's roosting territory near (2200, 1750) occupies its own ash-beast sphere. A southern wild track and a fortress service road converge on the siege works and final fortress gate near (3000, 3000); beyond it, the Dark Lord waits in his courtyard around (3250, 3200).",
       obstacle:
         'Lava channels, sheer ravines and fortress walls are impassable. Bridges, controlled roads and distributed border gates make access legible. Hazard patches sit beside viable safe routes; narrow combat spaces still permit retreat.',
       exploration:

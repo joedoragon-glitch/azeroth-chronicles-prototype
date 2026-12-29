@@ -421,3 +421,38 @@ console.log('PASS Crown market canopy lamps and service stalls');
   assert.equal(Core.lampGlowCommands([fire],4,{indoor:true,lightTime:2})[0].gain,Visuals.lightGain(fire,2));
 }
 console.log('PASS five inhabited regions, pane registration, independent flicker and reduced motion');
+
+// Follow live door coordinates, including legacy plots, rather than spawn points.
+{
+  const expected = {crypt:2,'supply-vale':1,mine:2,'side-highlands-signal':3,
+    'supply-highlands':2,'side-frontier-shrine':1,citadel:2,'side-crown-foundry':2};
+  const g=new Campaign('normal','paladin',()=>.73);
+  let count=0;
+  for(const [region,id] of ['vale','march','highlands','frontier','crown'].entries()) {
+    if(region) assert(g.enter(id));
+    for(const door of g.zone().npcs.filter(p=>p.kind==='dungeon')) {
+      count++;
+      const fixtures=Visuals.lightingFixtures(door,{x:0,y:0},1,region);
+      assert.equal(fixtures.length,expected[door.family]||0,door.family);
+      const shifted=Visuals.lightingFixtures({...door,x:700,y:500},{x:85,y:150},2,region);
+      assert.deepEqual(shifted,fixtures.map(p=>({...p,x:85+p.x*2,y:150+p.y*2})));
+      assert.deepEqual(Core.lampGlowCommands(fixtures,region,{darkness:0}),[]);
+      const image=createCanvas(420,360),ctx=image.getContext('2d');
+      const e={...door,renderKind:'npc'};
+      e.visualScale=Visuals.featureScale(e);
+      Visuals.draw(ctx,e,{x:210,y:230},region);
+      for(const f of fixtures){
+        const x=210+f.x, y=230+f.y-(f.kind==='fire'?13:0);
+        const data=ctx.getImageData(Math.round(x)-4,Math.round(y)-4,9,9).data;
+        assert(data.some((r,i)=>i%4===0 && r>145 && r>data[i+2]+30),door.family+' missed painted light');
+      }
+      for(const darkness of [.5,1]) {
+        const glows=Visuals.outdoorGlows(fixtures,null,darkness,0,region,3);
+        assert.deepEqual(glows,Core.lampGlowCommands(fixtures,region,{darkness,lightTime:3}));
+        assert(glows.every(l=>Number.isFinite(l.x+l.y+l.alpha+l.gain)));
+      }
+    }
+  }
+  assert.equal(count,14);
+}
+console.log('PASS live entry lighting, daytime, dusk and night, both renderers and shifted doors');

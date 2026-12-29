@@ -2,11 +2,13 @@
 
 ## Environment integration · 29 December 2026
 
-#708 tracks the particle and lighting work. #486 retains physical Pixi parity and long-session checks. The original missing Pixi path was repaired previously. Keep the shared renderer path. #1075 contains particles and the Watchhouse fix. #1076 builds on it with lighting. Neither has release approval.
+#708 tracks scenery-based atmosphere. #486 retains physical Pixi parity and long-session checks. The owner authorized both PRs as one player update. #1075 supplies particles and the Watchhouse fix, followed by #1076 for lighting. Preserve the dev.409 entrance changes and dev.410 Greenwood audio. Use the development record for publication status.
 
-The branch checks below used the dev.408 campaign. The public dev.409 belongs to #1093. Before combining the changes, read the [entrance release](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) and resolve the development record and generated service worker against current main. Keep the new gate art, patrols and legacy plot fallback. Inspect the live Citadel and Ridge Tyrant’s Treasury entrances at dusk and at night in both renderers. Old scenery anchors can differ from the active door. Check the Watchhouse round trip and run the entrance relocation and atmosphere tests on the combined tree. The earlier staged captures do not cover those changes.
+Follow the live entrance NPC, including saved layouts that retain an older site. The Foundry’s four painted flues share their coordinates with the exhaust and draw from the same 28 outdoor slots. Keep the court, freight road and nearby lava crossings clear. Run the entrance relocation tests in Normal and Nightmare with the dev.408 save fixture. Check the Watchhouse exit in both directions.
 
-## Three interiors on the dev.408 campaign
+The estate windows, signal beacon and gate lamps, shrine candles, Foundry furnace windows and warm tower slits use the entrance portrait coordinates. The Mine and Greenwood Treasury retain their existing fixtures. Leave cold arches, banners and sealed openings unlit. Test the relocated Citadel and Ridge Tyrant’s Treasury against their current and fallback positions.
+
+## Interior continuity
 
 - Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
 - Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.

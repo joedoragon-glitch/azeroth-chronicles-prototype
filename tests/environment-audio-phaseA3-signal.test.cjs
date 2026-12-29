@@ -1,5 +1,5 @@
 'use strict';
-// #709/#727 Phase A3: verify all 34 registered environmental MP3s, including 16 new masters.
+// #709/#727 Phase A3: verify all 35 registered environmental MP3s.
 // Objective signal statistics do NOT certify that a soundscape sounds good,
 // expresses regional lore or is audible on speakers/iPhone in gameplay.
 const assert=require('node:assert/strict');
@@ -10,7 +10,7 @@ const cp=require('node:child_process');
 const manifest=require('../assets/audio/manifest.json');
 const root=path.resolve(__dirname,'..');
 const jobs=Object.entries(manifest.assets).filter(([,a])=>a.kind==='ambience');
-assert.equal(jobs.length,34);
+assert.equal(jobs.length,35);
 function tool(bin,args,opts={}) {
   const p=cp.spawnSync(bin,args,{
     cwd:root,encoding:opts.binary?null:'utf8',
@@ -40,7 +40,7 @@ if(missing.length) {
       a.sha256,id+' real physical MP3 hash mismatch');
     assert(a.loop.end<=a.duration,id+' manifest loop invalid');
   }
-  console.log('PASS #709 A3 file integrity: 34/34 actual MP3 SHA-256 hashes and catalog loop bounds, '+totalBytes+' bytes');
+  console.log('PASS #709 A3 file integrity: 35/35 actual MP3 SHA-256 hashes and catalog loop bounds, '+totalBytes+' bytes');
   console.log('A3_REAL_DECODE_NOT_RUN: '+missing.join(', ')+' missing on this runner. Strict decoder job (REQUIRE_AUDIO_SIGNAL_DECODE=1) is mandatory for decoded waveform/loudness acceptance.');
   process.exit(0);
 }
@@ -65,8 +65,8 @@ for(const [id,a] of jobs) {
   assert.equal(pcm.length%4,0,id+' invalid PCM byte width');
   const frames=pcm.length/4;
   const sr=44100;
-  assert(frames>sr*a.loop.end,id+' actual decoded buffer lacks full declared loop');
-  const first=Math.round(a.loop.start*sr),last=Math.round(a.loop.end*sr);
+  assert(frames>=sr*a.loop.end,id+' actual decoded buffer lacks full declared loop');
+  const first=Math.round(a.loop.start*sr),last=Math.round(a.loop.end*sr)-1;
   assert(first>=0&&last<frames,id+' loop index invalid');
   let sum=0,peak=0,clipped=0,active=0;
   for(let i=0;i<frames;i++){
@@ -113,6 +113,6 @@ for(const [id,a] of jobs) {
     activeFraction:+(active/frames).toFixed(5)
   }));
 }
-console.log('PASS #709 A3: 34/34 real MP3 physical hashes, mono decoding and loop endpoints; '+
+console.log('PASS #709 A3: 35/35 real MP3 physical hashes, mono decoding and loop endpoints; '+
   totalBytes+' encoded bytes; logged EBU R128 loudness, true peak, RMS, seam and active signal');
 console.log('A3_LIMIT numerical integrity != perceptual seam quality, in-game mix, headphone or device verdict');

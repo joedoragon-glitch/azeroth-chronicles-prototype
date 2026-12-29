@@ -438,7 +438,8 @@
           scene.situation === 'menu' ||
           scene.situation === 'title' ||
           scene.gameOver ||
-          scene.engaged
+          // Match the score and background, including an explicit zero nearby count.
+          (scene.nearbyEngaged ?? scene.engaged)
         )
           return;
         const now = this.ctx.currentTime;
