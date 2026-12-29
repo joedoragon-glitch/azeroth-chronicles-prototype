@@ -1,6 +1,12 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
-## 29 December 2026 · Three interiors on the dev.408 campaign
+## Environment integration · 29 December 2026
+
+#708 tracks the particle and lighting work. #486 retains physical Pixi parity and long-session checks. The original missing Pixi path was repaired previously. Keep the shared renderer path. #1075 contains particles and the Watchhouse fix. #1076 builds on it with lighting. Neither has release approval.
+
+The branch checks below used the dev.408 campaign. The public dev.409 belongs to #1093. Before combining the changes, read the [entrance release](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) and resolve the development record and generated service worker against current main. Keep the new gate art, patrols and legacy plot fallback. Inspect the live Citadel and Ridge Tyrant’s Treasury entrances at dusk and at night in both renderers. Old scenery anchors can differ from the active door. Check the Watchhouse round trip and run the entrance relocation and atmosphere tests on the combined tree. The earlier staged captures do not cover those changes.
+
+## Three interiors on the dev.408 campaign
 
 - Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
 - Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.
@@ -27,7 +33,7 @@ Use the current story first. See the regional accounts in `narration.js`, the en
 
 ## Lighting and landscape baseline · 23 December 2026 · PR #997
 
-Joel selected C for Greenwood outdoor night in the Millhaven and orchard comparison. The owner authorized the regional second pass, merge and publication, with device playtesting to follow. Let the place, its people and its materials tell the story. Neither political allegiance nor distance from Greenwood determines how dark, barren or purple a region should be.
+Joel selected C for Greenwood outdoor night in the Millhaven and orchard comparison. That release authorization applied to #997 only. Let the place, its people and its materials tell the story. Neither political allegiance nor distance from Greenwood determines how dark, barren or purple a region should be.
 
 ### Shared sky and regional references
 
@@ -53,8 +59,8 @@ Both renderers use `outdoorNight` for regional moonlight and `outdoorGlows` for 
 
 - Multiply the outdoor scene by `#a6b0dc` before the vertical gradient from `#273462` to `#131c3e` at 49% opacity. Fade the edge vignette out as darkness rises.
 - Keep the hero glow at radius 122 with 0.13 opacity. The shared `greenwoodGlows` function defines both renderers’ light positions, falloff profile and source hierarchy. Warm pools use `#ffb151`, 1.18 times the base radius and 1.45 times the source opacity.
-- Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Only street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
-- Up to 28 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. All transitions use the existing darkness signal.
+- Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Greenwood street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
+- Up to 28 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. Dusk and dawn follow the existing darkness signal.
 
 ### Review and release
 
