@@ -1,0 +1,117 @@
+'use strict';
+// Run this same script against either checkout, e.g. node scripts/captain-pressure.cjs ../baseline
+// Each JSON line is an independent paired scenario, not a player win-rate estimate.
+const root = require('node:path').resolve(process.argv[2] || '.');
+const C = require(root + '/src/prototype/engine.js');
+const { completeFieldOpening } = require(root + '/tests/helpers/field-opening.cjs');
+C.enableRoguePlaytest();
+function rng(seed) {
+  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+const dt = .05;
+function fight(id, mode, cls, seed, scenario) {
+  const g = new C(mode, cls, rng(seed));
+  completeFieldOpening(g);
+  g.skipTutorial();
+  const zone = id === 'vale-mason' ? 'vale' : id === 'frontier-overseer' ? 'frontier' : id;
+  if (zone !== 'vale') g.enter(zone);
+  const z = g.zone(), e = z.enemies.find(u => u.captainProfile === id && u.captain);
+  const h = g.hero, duel = ['duel','party'].includes(scenario);
+  g.s.mercyTime = 0;
+  g.s.time = 30;
+  g.s.party = [];
+  z.enemies = [e];
+  // Freeze population repair only. Prevent the game from rebuilding guards in the isolated room.
+  g.zone = () => z;
+  g.syncTreasuryRecovery = () => {};
+  // Approach after two seconds of idle simulation, as opposed to teleporting onto a fresh spawn.
+  for (let n=0;n<40;n++) { g.s.time += dt; g.updateEnemies(dt); }
+  while (h.level < Math.max(3, e.level) && h.level < 18) g.xp(g.xpRequired());
+  Object.assign(h, {x:e.x - 55, y:e.y, immune:0, order:null});
+  if (scenario === 'party') {
+    for (const type of ['archer','soldier','archer','soldier'].slice(0,g.expeditionPartyCap())) {
+      const ally = g.unit(type,h.x-20,h.y+g.s.party.length*15);
+      ally.active = true;
+      g.s.party.push(ally);
+    }
+  }
+  if (!duel) {
+    h.hp = h.maxHp = 100000;
+    // Isolate sustained pressure against a durable, unarmed target.
+    if (scenario === 'phase') e.hp = Math.floor(e.maxHp * .35);
+  }
+  const out = {id, mode, cls, seed, scenario, party:g.activeParty().length, level:h.level, hp:h.hp, starts:0, releases:0,
+    basics:0, hits:0, loss:0, phaseAt:null, phaseStarts:0, phaseReleases:0,
+    first:null, eligible:0, moves:[], gap:[], end:'time'};
+  const start = g.startCaptainAttack, basic = g.enemyStartBasic, resolve = g.resolveAttack,
+    hit = g.hitParty, phase = g.triggerCaptainPhase, deaths = g.s.statistics.deaths;
+  let t, last;
+  g.triggerCaptainPhase = function(u) {
+    const active = !!(u.motion || u.telegraph), recovering = u.cd > 0;
+    const changed = phase.call(this,u);
+    if (changed && u === e) Object.assign(out,{active,recovering});
+    if (changed && u === e) out.phaseAt = t;
+    return changed;
+  };
+  g.startCaptainAttack = function(u,...args) {
+    const ok = start.call(this,u,...args);
+    if (ok && u === e) {
+      out.first ??= t;
+      out.starts++;
+      if (u.captainPhase && u.hpTarget !== 0 && h.hpTarget !== 0) out.phaseStarts++;
+      out.moves.push(u.lastCaptainAttack);
+      if (last != null) out.gap.push(+(t-last).toFixed(2));
+      last = t;
+    }
+    return ok;
+  };
+  g.enemyStartBasic = function(u,...args) {
+    const ok = basic.call(this,u,...args);
+    if (u === e && ok !== false) out.basics++;
+    return ok;
+  };
+  g.resolveAttack = function(u,...args) {
+    if (u === e && u.telegraph?.captainSkill) {
+      out.releases++;
+      if (u.captainPhase && u.hpTarget !== 0 && h.hpTarget !== 0) out.phaseReleases++;
+    }
+    return resolve.call(this,u,...args);
+  };
+  g.hitParty = function(u,...args) {
+    const before = this.targetHp(u);
+    const result = hit.call(this,u,...args);
+    const loss = before - this.targetHp(u);
+    if (u === h && loss > 0) { out.hits++; out.loss += loss; }
+    return result;
+  };
+  if (duel) g.lockTappedEnemy(e);
+  for (let i=0; i<(duel ? 1200 : 600); i++) {
+    t = i / 20;
+    if (duel) {
+      if (i % 10 === 0) g.cast(1,e.id);
+      g.tick(dt);
+    } else {
+      g.s.time += dt;
+      g.rollHp(h,dt);
+      g.updateEnemies(dt);
+      g.updateProjectiles(dt);
+      g.updateTraps(dt);
+    }
+    if (e.captainPhase && e.hpTarget !== 0 && h.hpTarget !== 0) out.eligible++;
+    if (g.s.statistics.deaths !== deaths || h.hp <= 0) { out.end = 'hero'; break; }
+    if (e.surrendered || e.hp <= 0) { out.end = 'captain'; break; }
+    if (g.zoneId !== zone || !z.enemies.includes(e)) { out.end = 'exit'; break; }
+  }
+  out.time = t + dt;
+  out.remaining = Math.round(e.hp);
+  out.loss = +out.loss.toFixed(2);
+  console.log(JSON.stringify(out));
+}
+for (const id of Object.keys(C.rules.roomCaptains)) {
+  if (process.argv[3] && id !== process.argv[3]) continue;
+  for (const scenario of ['full','phase','duel','party'])
+    for (const mode of ['normal','nightmare'])
+      for (const cls of ['paladin','mage','ranger','rogue'])
+        for (let i=0; i<Number(process.argv[4] || 3); i++)
+          fight(id,mode,cls,2166136261 + i*701,scenario);
+}

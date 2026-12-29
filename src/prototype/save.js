@@ -2118,6 +2118,16 @@
                 }
               : null;
             c.clearEncounterState(e);
+            // Pre-migration v4 captains reserved their next special on specialCd.
+            // Keep the actual remaining recovery and its debt, never the interval.
+            if (e.captain || e.roomCaptain) {
+              e.specialCd = 0;
+              if (e.dizzyDebt) delete e.dizzyDebt.specialCd;
+              if (e.controlRolls?.specialCd) {
+                e.controlRolls.cd = e.controlRolls.specialCd;
+                delete e.controlRolls.specialCd;
+              }
+            }
             // Restore eligibility from retained hero wounds, never live orders or aggro.
             if (z === s.zones.vale && !s.valeFieldAwakened && e.type === 'mob' &&
                 !e.neutral && e.heroParticipated === true && e.hp > 0 &&

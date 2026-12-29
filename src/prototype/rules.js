@@ -6605,7 +6605,7 @@
       mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
       office: 'Lifebuilder',
       history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
-      enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 2.5,
+      enduranceHp: 420, visualScale: 1.16, specialRange: 420,
       overtime: { threshold: .7, warning: 1.5, cooldown: 10, radius: 900, cap: 3,
         speed: 1.3, boost: 3 },
       // In attack order: Setting Out, Double Refraction, Perfect Cleavage.
@@ -6624,7 +6624,7 @@
         { hp: 0.5, reduction: 0.20, color: '#ff5879' },
         { hp: 0.25, reduction: 0.30, color: '#91ebff' },
       ],
-      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish', cooldownScale: 0.75 },
+      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
       attacks: [
         { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.6 },
         // Captain control uses Dizzy. The shared 0.25 s bonus brings this to 1.25 s.
@@ -6649,7 +6649,6 @@
       enduranceHp: 390,
       visualScale: 1.16,
       specialRange: 672,
-      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Corrective Action', kind: 'scramble' },
       attacks: [
         {
@@ -6719,7 +6718,6 @@
       enduranceHp: 680,
       visualScale: 1.18,
       specialRange: 588,
-      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Elastic Rebound', kind: 'molt' },
       attacks: [
         {
@@ -6770,7 +6768,6 @@
       enduranceHp: 1650,
       visualScale: 1.2,
       specialRange: 642,
-      specialCooldown: 2.5,
       phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
       attacks: [
         {
@@ -6818,7 +6815,6 @@
       enduranceHp: 5000,
       visualScale: 1.19,
       specialRange: 654,
-      specialCooldown: 2.5,
       phase: { threshold: 0.45, name: 'Ash Carapace', kind: 'carapace' },
       summon: {
         name: 'Brood Call',
@@ -6959,7 +6955,6 @@
       enduranceHp: 3000,
       visualScale: 1.18,
       specialRange: 654,
-      specialCooldown: 2.5,
       patrolSpeed: 82,
       inspectionPause: 2.4,
       patrol: [

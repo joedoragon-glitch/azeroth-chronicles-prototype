@@ -1,5 +1,15 @@
 # Enemy technique cooldown diagnosis — 17 December 2026
 
+## Captain recovery · #1081 candidate
+
+A captain can choose another eligible special after the previous move finishes and its recovery expires. A charge finishes on contact, obstruction, arrival or timeout. A sequence finishes on its last stage. Persistent effects can outlast the move. The first warning needs a legal target and can start immediately. Basics and tactical actions keep their own clocks. Repeats follow [the existing draw](ENCOUNTER_SKILL_SELECTION.md).
+
+Use the existing attack rate once and the existing rematch factor once where applicable. Dreadmaw still omits the latter. Keep the phase entry caps for Scornfang, Crag and Lifebuilder. No extra phase multiplier from the retired interval. Review High Polish and rematch pressure before acceptance. No boss, night skill, healing or summon retuning.
+
+The supported save format is v5 per #1011. A loaded captain retains actual recovery and its Dizzy debt. If the old interval has a reserved critical result it owns the next roll. Discard the interval and its extra debt. Reload still clears transient actions under the normal save contract.
+
+## Historical baseline
+
 **28 December · dev.402.** All six captains use Lifebuilder’s 2.5-second base cooldown between special commitments. Phase modifiers and skill recovery still apply, so actual spacing can vary. Boss timing is unchanged. The counts and timings below describe the earlier build.
 
 **Historical diagnosis.** [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. [Part Two](HERO_SKILLS_PART_TWO_20261219.md) supersedes the nearest-only Spell Interrupt fallback. Preserve eligible explicit selection and use the threat-based fallback. Recheck per-skill boss cooldown work in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982) before applying any trial below.

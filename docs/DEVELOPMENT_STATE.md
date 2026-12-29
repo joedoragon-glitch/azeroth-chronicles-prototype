@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.402 -->
-**Current code/build version:** `0.9.1+snapshot.dev.402` — [All six captains share a 2.5-second base special cooldown](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.403 -->
+**Current code/build version:** `0.9.1+snapshot.dev.403` — [Captains recover after their final action before selecting another special](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md).
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -81,7 +81,7 @@ Keep the Havana graffiti influence in the skulls, linework and bright stone face
 
 The Lifebuilder joins the five wagon workers. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. The captain adds no quest. Both wagon readings and the two-site quest remain independent of his surrender.
 
-The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and reduces the special cooldown from 2.5 to 1.875 seconds. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
+The dev.369 attack rules above replace the original special presentation. The contact accent plays only on a hit. The gems are scenery effects, never loot. High Polish flashes the hammer and jewels at half health and caps the recovery in progress at one second in the dev.403 candidate. All three warnings retain their full duration. Surrender clears pending HP loss, including on restore, so ordinary workers can renew offscreen. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 
 Mohs Hardness starts with malachite (4%). At 75%, 50% and 25% rolling HP, quartz, corundum and diamond add 7, 9 and 10 percentage points for 11%, 20% and 30% total protection. Healing never removes or repeats a layer. Hero piercing bypasses this factor. Full disengage resets the layers. v5 retains the earned tier during a pending HP roll and clears it on an ordinary full-health encounter reset. High Polish still activates at half health. The tactical selector favors Repointing during regrouping. Bone Hook remains a single-target 55-unit backward shove. Wedge (Cuña) also gets a close-range opportunity after two completed specials, subject to visibility, recovery, silence and tactical cooldown. Its 0.95 s warning fixes a circle of radius 114 and the splitting axis at cast start. The entire disk deals 20% Power once. Unblocked victims move 85 units perpendicular to the seam where terrain permits. Those on the seam split toward the less crowded side. The cracks and hammer strike are cosmetic and leave no persistent hazard.
 
@@ -119,8 +119,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.402** | Five captain profiles now match Lifebuilder. |
-| Build/cache version | **`0.9.1+snapshot.dev.402`** | No save reset. |
+| Source | **dev.403** | #1081 candidate for owner review. No new phase multipliers. |
+| Build/cache version | **`0.9.1+snapshot.dev.403`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Focused automation | **dev.402** | Checked all six shared cooldowns and compared the remaining captain settings with dev.401. |
 | Last independently read live build marker | **dev.402** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=31dd318b) returned `31dd318be4c842d29cf970ecfd6b628722c075ed` on 28 December. |

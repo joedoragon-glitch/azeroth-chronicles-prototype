@@ -148,7 +148,7 @@ for (const zone of [
     assert.equal(clean.captainPhaseMove, 1.35);
     assert.equal(clean.captainAttackRate, 0.75);
     restored.startCaptainAttack(clean, restored.hero);
-    assert.equal(clean.specialCd, C.rules.roomCaptains['supply-highlands'].specialCooldown * 0.75);
+    assert(!clean.specialCd && clean.telegraph, 'phase starts a real warning without an interval');
     assert(
       !restored.effects.some((f) => f.type === 'enemyVfx' && f.stage === 'windup' && !f.audioOnly),
       'anonymous cast does not expose VFX identity',
