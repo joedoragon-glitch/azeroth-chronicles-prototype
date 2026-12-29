@@ -1732,7 +1732,14 @@
             if (data === undefined) continue;
             if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid control state');
             for (const [key, value] of Object.entries(data)) {
-              if (!validClock.test(key)) throw Error('Invalid control timer');
+              // Independent reactive Hawk clocks accrue recovery debt through
+              // controlTick, but never reserve a critical control roll.
+              const hawkDebt =
+                field === 'dizzyDebt' &&
+                unit === s.hero &&
+                unit.class === 'ranger' &&
+                (key === 'hawkHealCd' || key === 'hawkRetreatCd');
+              if (!validClock.test(key) && !hawkDebt) throw Error('Invalid control timer');
               if (field === 'dizzyDebt') finite(value, 0, Number.MAX_SAFE_INTEGER);
               else {
                 if (!value || typeof value.critical !== 'boolean') throw Error('Invalid pending critical');
