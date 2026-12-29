@@ -8,11 +8,13 @@ Greenwood uses five distinct 72-second mono loops. The existing day (.36), night
 
 ### Local details and verification
 
-Bird calls, night insects and other scheduled details use the same nearby enemy count as the regional score and background. An ordinary hostile within 700 units suppresses a due detail. Beyond that distance, the usual 18–36 second spacing applies even if the enemy is still pursuing someone. Boss suppression remains separate. Scenes without distance information retain the total engagement count.
+Bird calls, night insects and other scheduled details use the same nearby enemy count as the regional score and background. An engaged ordinary hostile within 700 units suppresses a due detail. Beyond that distance, the usual 18–36 second spacing applies even if the enemy is still pursuing someone. Boss suppression remains separate. Scenes without distance information retain the total engagement count.
 
 Run `node tools/audio/environment-727-stage6-lab.cjs --preflight` for source verification. With FFprobe and the [pinned base](../tools/audio/greenwood-interiors.json) available in local Git history, `--materialize` writes `test-results/greenwood-audio-integration.json`. It compares the reviewed changes against that base and separates historical studies from active routes. The dev.248 trial workflow and its listening pack belong to the historical revision and cannot validate this build.
 
 ## Historical checkpoints
+
+The dated studies below document earlier builds through the end of the October audit. Their proposed routes, review gates and handoffs are historical. For changes use the [current catalog](../assets/audio/manifest.json), [authoring instructions](#author-or-replace-a-bed) and [playback rules](AUDIO_PLAYBACK.md). The two Greenwood audio workstreams completed their delegated listening. A personal audition is optional.
 
 **Release checkpoint (31 October 2026):** Environmental expansion [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744) has **merged**, and dev.250 source included 34 environmental recordings, with 22 rules covering 19 locations. The pre-merge #727 certification/source-work paragraphs below are historical checkpoints, **not pending integration work**. Owner listening/device acceptance is still separate; sound patch #751 preserves all environmental files and routing while limiting faraway-combat ducking.
 
@@ -271,7 +273,7 @@ These prototypes retain some regional midrange while the previously trialed `env
 
 ## Author or replace a bed
 
-`assets/audio/manifest.json` remains the runtime authoring source. `director.environment` contains:
+`assets/audio/manifest.json` remains the runtime authoring source. This excerpt from `director.environment` shows one of the 22 ordered rules.
 
 ```json
 {
@@ -279,7 +281,7 @@ These prototypes retain some regional midrange while the previously trialed `env
   "bossGain": 0.25,
   "detailGap": [18, 36],
   "rules": [
-    {"id": "archive", "when": {"zone": "archive"}, "asset": "env-archive", "gain": 0.33, "fade": 2.5}
+    {"id": "archive", "when": {"zone": "archive"}, "asset": "studio-archive-restoration-727", "gain": 0.33, "fade": 2.5}
   ]
 }
 ```
@@ -304,8 +306,8 @@ Bounds are illustrative for a new file. Registration marks the replacement as im
 
 ## Lifecycle and release
 
-Rapid scene changes cancel stale starts; a departing bed fades out even while the next file loads. Active and outgoing buffers use the shared pinned decoded LRU cache (96 MiB default under the 31 October 2026 PR #712 budget revision), source limits and cleanup. Pause freezes the context and resumes the same active loop. Catalog replacement stops old sources and reloads the same scene; invalid replacement leaves playback untouched. Failed loads use the original synthesized background without retrying every frame. Environmental diagnostics are separate from music errors in `recordingStatus()`.
+Rapid scene changes cancel stale starts; a departing bed fades out even while the next file loads. Active and outgoing buffers stay pinned in the [shared decoded cache](../src/prototype/audio-assets.js). The default limit is 128 MiB. When buffers are released the cache trims toward 96 MiB. Pause freezes the context and resumes the same active loop. Catalog replacement stops old sources and reloads the same scene; invalid replacement leaves playback untouched. Failed loads use the original synthesized background without retrying every frame. Environmental diagnostics are separate from music errors in `recordingStatus()`.
 
-The 14 beds contributed approximately 3.9 MiB in the original release. **Historical original baseline:** 127 catalog assets (83 music, 14 ambience, 30 effects), approximately 24.5 MiB of encoded audio. **PR #711 source-integrated candidate:** 131 assets (83 music, 18 ambience, 30 effects), adding 4,633,524 bytes of physical MP3s while preserving the former 14. The 256 MiB source-package limit still applies; the 96 MiB decoded cache is separate. Chromium desktop/phone-emulated traversal passed the memory gate (maximum observed 84.80 MiB / 96 MiB) but was not a physical-iPhone test. Decoding stays lazy. All registered files join the versioned offline cache. Desktop and phone use the same environmental owner; the phone profile reduces ambience and retains mono compatibility. The listening room can audition individual beds and full contextual scenes without loading app/persistence or touching campaign saves. Replaying an audition replaces its previous recording instead of stacking loops.
+The original 14 beds contributed approximately 3.9 MiB in the original release. **Historical original baseline:** 127 catalog assets (83 music, 14 ambience, 30 effects), approximately 24.5 MiB of encoded audio. **PR #711 source-integrated candidate:** 131 assets (83 music, 18 ambience, 30 effects), adding 4,633,524 bytes of physical MP3s while preserving the former 14. The encoded package limit remains 256 MiB. The following 96 MiB measurement predates the current decoded budget. Chromium desktop/phone-emulated traversal passed the memory gate (maximum observed 84.80 MiB / 96 MiB) but was not a physical-iPhone test. Decoding stays lazy. All registered files join the versioned offline cache. Desktop and phone use the same environmental owner; the phone profile reduces ambience and retains mono compatibility. The listening room can audition individual beds and full contextual scenes without loading app/persistence or touching campaign saves. Replaying an audition replaces its previous recording instead of stacking loops.
 
-Release follows `AUDIO_AUTHORING.md`: bump version, regenerate entries/service worker, run catalog/format/build checks, regression tests and desktop/phone audio/offline browser checks before publishing.
+Follow the [release and resource contracts](AUDIO_AUTHORING.md#replacement-release-and-resource-contracts). Keep candidate validation, publication and physical-device uptake separate.

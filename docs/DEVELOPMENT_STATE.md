@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
-**Current code/build version:** `0.9.1+snapshot.dev.409` — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Source candidate pending approval.
+**Current code/build version:** `0.9.1+snapshot.dev.409` — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Source candidate in [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092). See the verified publication marker below for the live build.
 
 **dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 

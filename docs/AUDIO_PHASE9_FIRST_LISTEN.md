@@ -1,10 +1,10 @@
 # Phase 9 — first soundtrack listening and owner creative review
 
-## Title and Millhaven music · #972 · dev.329 draft
+## Title and Millhaven music · #972 · dev.329 published
 
-The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. The [release record](DEVELOPMENT_STATE_ARCHIVE_THROUGH_20261223_DEV347.md#title-and-millhaven-music--dev329-published-through-972-at-789416b2) documents publication. Device acceptance is separate.
 
-## Greenwood listening order · updated for the town draft · 17 December 2026
+## Greenwood listening order
 
 The October links below are historical reference recordings. Use these branch-relative links for the current outdoor comparison.
 
@@ -13,9 +13,22 @@ The October links below are historical reference recordings. Use these branch-re
 3. Visit the [winter approach](../assets/audio/music/settlement-vale.mp3), whose older catalogue name still mentions hearths. Compare the fragments with the [unchanged peace recording](../assets/audio/music/peace-vale.mp3).
 4. For the critical travel check leave town, meet a hostile within a second and let engagement lapse. Repeat at night from the rest point. Check for unwanted daylight, early percussion, gaps and restarts.
 
-The owner personally listened to and approved all four exact revised recordings for v0.9.2 on 17 December 2026. No further prepublication creative ballot or offline comparison is required. The above listening order remains useful for optional gameplay acceptance after publication; physical-device transitions and combat layering are not yet accepted. The old 65-track index predates Millhaven Chamber.
+The owner personally listened to and approved the four outdoor revisions (roads by day and night, encounter and winter approach) for v0.9.2 on 17 December 2026. No further prepublication creative ballot or offline comparison is required. The above listening order remains useful for optional gameplay acceptance after publication; physical-device transitions and combat layering are not yet accepted. The old 65-track index predates Millhaven Chamber.
+
+### Interior comparison · 29 December 2026
+
+Joel delegated Greenwood listening to Musika and Ruidosin. Both independently reviewed the combined takes. No personal listening session is required. These links follow the checked-out revision. Use the [joint ledger](../tools/audio/greenwood-interiors.json) to confirm the bytes.
+
+| Scene | Music | Environment |
+| --- | --- | --- |
+| Forest Crypt | [Exploration](../assets/audio/music/place-crypt.mp3) and [combat](../assets/audio/music/action-crypt.mp3) | [Winter estate](../assets/audio/ambience/studio-crypt-winter-estate-727.mp3) |
+| Old Orchard Cellars | [Family refuge](../assets/audio/music/interior-side-vale-cellars.mp3) | [Hearth](../assets/audio/ambience/studio-orchard-cellars-727.mp3) |
+| Scornfang’s Treasury | [Office](../assets/audio/music/interior-supply-vale.mp3) | [Paper and wood](../assets/audio/ambience/studio-scornfang-office.mp3) |
+| Greenwood roads | [Day](../assets/audio/music/place-vale.mp3) and [night](../assets/audio/music/night-vale.mp3) | [Day woods](../assets/audio/ambience/study-vale-day-727.mp3) and [night insects](../assets/audio/ambience/study-vale-night-727.mp3) |
 
 ## Historical October review
+
+The remaining sections preserve the October listening plan. Their links point to earlier takes and their approval requests do not apply to Greenwood’s joint review.
 
 
 **Owner listening update (31 October 2026):** The owner initially deferred listening to permit technical integration of all 65 recordings in PR #740. Later that day the owner **began listening in the live game around Millhaven** and reported that the title theme was inaudible on opening and on Return to Main Menu, and that the Greenwood/Millhaven soundtrack sounded like cheerful and ominous songs competing. The owner selected default sliders (Master 33%; Music, Ambience, Effects and Interface 100%) and approved an adaptive combat mix where the peaceful music recedes as encounter music rises. These source fixes are grouped in [draft patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751), with the separate title report [#750](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/750). **This is a genuine first listening observation, not a Keep/Revise/Replace verdict on each recording or confirmation that the patched game has been heard.** Further owner playtesting is optional at the owner's convenience; no complete 65-track rating is required.

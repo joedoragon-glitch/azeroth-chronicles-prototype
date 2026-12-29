@@ -2,6 +2,14 @@
 
 The [production guide](AUDIO_PLAYBACK.md#what-the-game-sounds-like) tracks current totals from the manifest. Earlier inventories describe the recordings at their respective milestones.
 
+## Greenwood interior direction
+
+The [joint review](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092) paired four musical revisions with five [environment recordings](AUDIO_ENVIRONMENT.md#greenwood). Preserve the outdoor music, title, Thornfang, Lifebinder’s normal and TRUE layers and global peace recordings.
+
+- **Forest Crypt.** The Lifebinder and his crews are still building the winter estate. Cello and harp carry the fifth bar, with a measured guitar answer during combat. Leave the bell audible. Stone and wood movement belong to the room. The Lifebuilder is the field captain by the merchant wagon and keeps the regional action music.
+- **Old Orchard Cellars.** A rocking guitar under the cello and a quiet hearth suggest a place where displaced families live. Leave pauses for household movement.
+- **Scornfang’s Treasury.** Short paired guitar notes suggest the routine of a defended reclamation office. Keep the flute clear over paper and sliding wood. Scornfang’s presence does not trigger a separate captain theme.
+
 ## Title and Millhaven music · #972 · dev.329 published
 
 The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. [Publication history](DEVELOPMENT_STATE.md#publication-history) records deployment. Device listening remains separate.
