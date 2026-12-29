@@ -1545,6 +1545,7 @@
     'Incoming damage reduced': 'Daño recibido reducido',
     Duration: 'Duración',
     'Damage vs elites': 'Daño contra élites',
+    'Terrain impact (% of basic attack per 50 units blocked)': 'Impacto contra terreno (% del ataque básico por 50 unidades bloqueadas)',
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
     'Recovery rules': 'Reglas de recuperación',

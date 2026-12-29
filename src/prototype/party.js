@@ -2341,14 +2341,14 @@
         if (utility) this.tacticalSelf(u, utility, true);
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
-          const hp = this.targetHp(e), knockbackReceipt = {};
+          const hp = this.targetHp(e);
           if (utility?.rally && !utility.scatter) {
             landed++;
             continue;
           }
           if (!this.damage(e, damage, u.id, { utility: !!utility, area: def.shape !== 'single', control: !!(utility || def.slow || def.push),
             skillShape: def.shape === 'single' ? 'single' : 'area',
-            criticalExecution: receipt, knockbackReceipt, lineContact })) {
+            criticalExecution: receipt, lineContact })) {
             if (lineContact?.blocked) break;
             continue;
           }
@@ -2365,7 +2365,7 @@
               !e.captain && !e.roomCaptain) {
             this.ordinaryKnockback(u, e,
               enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true,
-              { damage: knockbackReceipt.damage, seconds: 2 + tier * 0.15 });
+              { terrainImpact: true, seconds: 2 + tier * 0.15 });
           }
         }
         this.developerCompanionEndDirect(previousDirect);
@@ -2544,8 +2544,7 @@
           const previousDirect = this.developerCompanionBeginDirect(
             u, profile.name || 'Native maneuver');
           for (const enemy of victims) {
-            const knockbackReceipt = {};
-            if (!this.damage(enemy, base, u.id, { utility: !!utility, area: elite, control: true, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt, knockbackReceipt })) continue;
+            if (!this.damage(enemy, base, u.id, { utility: !!utility, area: elite, control: true, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt })) continue;
             committed = true;
             if (enemy.hp <= 0) continue;
             if (utility) {
@@ -2557,13 +2556,13 @@
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
                 this.ordinaryKnockback(u, enemy, cfg.signaturePushDistance +
                   this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                  { damage: knockbackReceipt.damage, seconds: 2 + this.companionMasteryTier(u) * 0.15 });
+                  { terrainImpact: true, seconds: 2 + this.companionMasteryTier(u) * 0.15 });
               }
             } else if (profile.style === 'shove' &&
                        enemy.type === 'mob' && enemy.form === 'normal') {
               this.ordinaryKnockback(u, enemy, cfg.pushDistance +
                 this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                { damage: knockbackReceipt.damage, seconds: 1.5 + this.companionMasteryTier(u) * 0.15 });
+                { terrainImpact: true, seconds: 1.5 + this.companionMasteryTier(u) * 0.15 });
             } else this.applySlow(enemy, (elite
               ? cfg.signatureSlowSeconds : cfg.basicSlowSeconds) +
                 this.companionMasteryTier(u) *

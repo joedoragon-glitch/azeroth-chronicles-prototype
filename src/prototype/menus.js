@@ -1076,11 +1076,11 @@
       if (spec.haste) add('Haste +' + pct(spec.haste), 'Celeridad +' + pct(spec.haste), spec.seconds);
       if (spec.ward) add('Ward absorbs ' + pct(spec.ward), 'Barrera del ' + pct(spec.ward), spec.wardSeconds || spec.seconds);
       if (spec.push) add(spec.lateral ? 'Sideways push' : 'Push', spec.lateral ? 'Empujón lateral' : 'Empujón');
-      if (spec.impactRate) {
-        add('Only a collision with solid terrain deals damage, up to ' + pct(spec.impactRate) +
-          ' of the caster’s basic attack. The sooner the push stops, the harder the hit.',
-          'Solo el choque contra terreno sólido causa daño, hasta un ' + pct(spec.impactRate) +
-          ' del ataque básico del lanzador. Cuanto antes se detenga el empujón, mayor será el daño.');
+      if (spec.push) {
+        add('A ' + spec.push + '-unit push deals 100% of the caster’s basic attack per ' +
+          Campaign.rules.terrainUnitsPerBasic + ' units blocked by solid terrain. Partial distances count.',
+          'Empuje de ' + spec.push + ' unidades. Cada ' + Campaign.rules.terrainUnitsPerBasic +
+          ' unidades de empuje que impida el terreno sólido causan un 100 % del ataque básico del lanzador. El daño es proporcional.');
         if (spec.impactConcussion) add('Concussion on collision', 'Conmoción al chocar', spec.impactConcussion);
       }
       if (spec.scatter) add('Forced scatter', 'Dispersión forzada', spec.scatter);
@@ -1141,7 +1141,7 @@
         ['↧', 'Shadow Pin', 'Sombra clavada', 'A pinned enemy cannot move or be selected by Silver Thread. It can still attack, cast, heal and grant auras.', 'Un enemigo inmovilizado no puede moverse ni ser elegido por Hilo de plata. Puede atacar, usar habilidades, curar y otorgar auras.'],
         ['⌁', 'Abduction', 'Secuestro', 'Bound enemies can fight but lose leader auras and cannot grant them. Allies cannot start healing them, even in an area. Self-healing, ongoing treatments, regeneration and life steal continue.', 'Los enemigos atados pueden luchar, pero no reciben ni otorgan auras de liderazgo. Sus aliados no pueden iniciar curaciones sobre ellos, ni siquiera en área. Se conservan la autocuración, los tratamientos en curso, la regeneración y el robo de vida.'],
         ['Ⅱ', 'Tired', 'Cansancio', 'Each bind adds one Tired stack, up to two. Your next bind lasts 75% of its usual duration with one stack or 50% with two. Each stack lasts 10 s. Leaving combat clears both. Damage stays the same.', 'Cada vez que atas a uno o varios enemigos, sumas un nivel de Cansancio, hasta dos. Con un nivel, el siguiente vínculo dura el 75% de lo habitual. Con dos, dura el 50%. Cada nivel dura 10 s. Al salir del combate, desaparecen ambos. El daño se mantiene.'],
-        ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
+        ['↠', 'Displacement', 'Desplazamiento', 'When solid terrain stops a damaging push or Implosion, every 50 units of lost movement adds one basic attack. Losing 25 adds half. Resistance shortens movement first. Shield Reposition, Crosswind and Floodgate Turn deal only this impact damage.', 'En los empujones con daño e Implosión, cada 50 unidades de desplazamiento que impida el terreno sólido añaden un ataque básico. Si impide 25, añaden la mitad. La resistencia acorta primero el desplazamiento. Recolocación del escudo, Viento cruzado y Giro de compuerta solo infligen este daño por impacto.'],
         ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
@@ -2495,6 +2495,9 @@
         return 'Damage before defenses/critical: ' + value(tier) +
           (tier < 3 ? ' → ' + value(nextTier) + ' at next Mastery' : ' · max Mastery');
       };
+      const impactNote = getLanguage() === 'es'
+        ? ' · Choque contra terreno sólido — 100 % del ataque básico por cada 50 unidades de empuje impedidas'
+        : ' · Terrain impact deals 100% of a basic attack per 50 units of blocked movement';
       const detail = (def) =>
         (def.shape === 'single' || def.shape === 'target'
           ? 'one target' : def.shape || 'one target') +
@@ -2504,8 +2507,9 @@
         (def.cap ? ' · at most ' + def.cap + ' targets' : '') +
         (def.slow ? ' · Slow ' +
           Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + 's' : '') +
-        (def.push ? ' · shove up to ' +
-          Math.min(45, def.push + tier * mastery.pushUnitsPerTier) + ' units' : '') +
+        (def.push ? (getLanguage() === 'es' ? ' · Empuje de ' : ' · Push of ') +
+          (def.push + tier * mastery.pushUnitsPerTier) +
+          (getLanguage() === 'es' ? ' unidades' : ' units') + impactNote : '') +
         (def.siphon ? ' · siphon ' +
           ((def.siphon + tier * mastery.siphonFractionPerTier) * 100).toFixed(1) +
           '% of actual HP damage' : '') +
@@ -2523,7 +2527,7 @@
         };
         const effect = descriptions[profile.effect || profile.style] ||
           'A distinctive single-target combat maneuver';
-        return effect + (profile.blinds ? ' and provides a brief defensive ward' : '');
+        return effect + (profile.style === 'shove' || ['scatter','sweep'].includes(profile.effect) ? impactNote : '') + (profile.blinds ? ' and provides a brief defensive ward' : '');
       };
       // An ability page is a readable index, not a wall of dim disabled buttons.
       // Tapping a read-only skill reveals its source-derived details; no action

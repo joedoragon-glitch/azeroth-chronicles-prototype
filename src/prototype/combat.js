@@ -1229,7 +1229,7 @@
           const origin = spec.lateral
             ? { x: unit.x + unit.y - actor.y, y: unit.y - (unit.x - actor.x) } : actor;
           this.ordinaryKnockback(actor, unit, spec.push, friendly, {
-            pushFrom: origin, impactRate: spec.impactRate, impactConcussion: spec.impactConcussion,
+            pushFrom: origin, terrainImpact: true, impactConcussion: spec.impactConcussion,
           });
         }
       }
@@ -1356,6 +1356,16 @@
       heroConcussionSeconds(rank) {
         return (15 + 2 * this.heroControlSteps(rank)) / 10;
       }
+      // Use the caster's ordinary attack, independent of primary HP loss and combo stage.
+      terrainAttackPower(source, hostileTarget, releaseFactor) {
+        const slow = this.slowDamageFactor(source);
+        if (!hostileTarget)
+          return slow * this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source);
+        const base = source === this.hero
+          ? (this.power() + 12) * (1 + .15 * (this.skillFormRank(1, false) - 1))
+          : this.companionBasicAttackDamage(source);
+        return slow * this.effectiveDamage(source, base, releaseFactor);
+      }
       // Separate physical obstruction from encounter policy. Only contact with
       // solid terrain earns impact damage, never a leash refusal.
       ordinaryKnockback(source, target, distance, hostileTarget = false, hit = null) {
@@ -1399,17 +1409,12 @@
         const moved = dist(from, target) > 0.5;
         const collided = intended - physical > 0.5 && allowed >= physical - 0.5 &&
           dist(target, pointAt(physical)) <= 0.5 && policyAllows(physical);
-        const primary = Math.max(0, Number.isFinite(hit?.damage) ? hit.damage : 0);
         const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics?.deaths;
-        if (collided && target.hp > 0 && (primary > 0 || hit?.impactRate > 0)) {
-          // A utility push has no primary hit. Use ordinary attack power once,
-          // without rolling a second hit or multiplying it by a critical bonus.
-          const ceiling = hit.impactRate > 0
-            ? hit.impactRate * this.slowDamageFactor(source) * (hostileTarget
-              ? this.effectiveDamage(source, this.companionBasicAttackDamage(source))
-              : this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source))
-            : primary * 0.5;
-          const amount = Math.min(target.hp, ceiling * residual * (1 - physical / intended));
+        if (collided && hit?.terrainImpact && target.hp > 0 && target.hpTarget !== 0) {
+          // intended already includes displacement resistance. Only terrain can
+          // consume the remaining distance, never an encounter leash.
+          const amount = Math.min(target.hp, this.terrainAttackPower(source, hostileTarget, hit.releaseFactor) *
+            (intended - physical) / R.terrainUnitsPerBasic);
           if (amount > 0) {
             if (hostileTarget)
               this.commitEnemyHpDamage(target, amount, source === this.hero ? 'hero' : source.id,
@@ -2382,7 +2387,6 @@
             const wound = seeker && victim.maxHp > 0
               ? Math.min(1, Math.max(0, (1 - (this.targetHp?.(victim) ?? victim.hp) / victim.maxHp) / seeker.missingCap))
               : 0;
-            const knockbackReceipt = p.push ? {} : null;
             const landed =
               p.effect === 'interrupt'
                 ? ((victim.telegraph || victim.rangedAim) &&
@@ -2402,7 +2406,7 @@
                     control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
-                          rangedImpact: true, knockbackReceipt, control, utility: !!p.utility,
+                          rangedImpact: true, control, utility: !!p.utility,
                           ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
@@ -2416,7 +2420,7 @@
                           ...(p.criticalExecution
                             ? { criticalExecution: p.criticalExecution } : {}),
                         }
-                      : { rangedImpact: true, knockbackReceipt, projectileWeakenFactor: p.weakenAtRelease },
+                      : { rangedImpact: true, projectileWeakenFactor: p.weakenAtRelease },
                   );
             if (this.s.mode === 'developer')
               this._developerCompanionProjectileInFlight = null;
@@ -2469,7 +2473,7 @@
             if (landed && p.concussionSeconds > 0 && p.source === 'hero' && victim.hp > 0)
               this.applyConcussion(victim, p.concussionSeconds * this.ordinaryStatusResidual(victim), true);
             if (landed && p.push && victim.hp > 0 && p.source === 'hero')
-              this.shieldPush(victim, p.push, p.concussionRank || 1, knockbackReceipt);
+              this.shieldPush(victim, p.push, p.concussionRank || 1, true, p.weakenAtRelease);
             this.event('projectileImpact', {
               actor: p.source === 'hero' ? 'hero' : 'companion',
               class: p.source === 'hero' ? this.hero.class : undefined,

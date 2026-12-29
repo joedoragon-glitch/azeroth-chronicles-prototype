@@ -2926,7 +2926,9 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (landed && u.hp > 0 && a.captainProfile === 'vale-mason') {
-              if (a.knockback) this.ordinaryKnockback(e, u, a.knockback);
+              if (a.knockback) this.ordinaryKnockback(e, u, a.knockback, false, { terrainImpact: true });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
               if (a.rootSeconds) {
                 this._masonRoots ||= new WeakMap();
                 this._masonRoots.set(u, { source: e, zone, until: this.s.time + a.rootSeconds });
@@ -2967,24 +2969,16 @@
               a.push > 0 &&
               u.hp > 0
             ) {
-              const d = Math.max(1, dist(u, e));
-              this.move(
-                u,
-                {
-                  x: u.x + ((u.x - e.x) * this.worldBossEffect(a, a.push, 'pushDistance')) / d,
-                  y: u.y + ((u.y - e.y) * this.worldBossEffect(a, a.push, 'pushDistance')) / d,
-                },
-                this.worldBossEffect(a, a.push, 'pushDistance') / 0.15,
-                0.15,
-              );
+              this.ordinaryKnockback(e, u, this.worldBossEffect(a, a.push, 'pushDistance'), false,
+                { terrainImpact: true });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
             }
             if (landed && e.family === 'ridge' && e.type === 'boss' && a.index === 1 && u.hp > 0) {
-              const d = Math.max(1, dist(u, a));
-              const dest = this.safe(u.x + ((u.x - a.x) * this.worldBossEffect(a, 75, 'pushDistance')) / d, u.y + ((u.y - a.y) * this.worldBossEffect(a, 75, 'pushDistance')) / d);
-              if (this.clearSegment(u, dest)) {
-                u.x = dest.x;
-                u.y = dest.y;
-              }
+              this.ordinaryKnockback(e, u, this.worldBossEffect(a, 75, 'pushDistance'), false,
+                { terrainImpact: true, pushFrom: a });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
             }
             if (landed && u === anchorVictim && u.hp > 0) {
               const d = Math.max(1, dist(u, e));
@@ -3085,12 +3079,10 @@
                 break;
               }
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
-                const d = Math.max(1, dist(u, e));
-                const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
-                if (this.clearSegment(u, dest)) {
-                  u.x = dest.x;
-                  u.y = dest.y;
-                }
+                this.ordinaryKnockback(e, u, this.worldBossEffect(a, 85, 'pushDistance'), false,
+                  { terrainImpact: true });
+                if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                    this.s.challenge.pending || this.s.challenge.gameOver) return;
                 this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, 2));
               }
               if (

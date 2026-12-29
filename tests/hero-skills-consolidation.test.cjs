@@ -409,19 +409,20 @@ for (const skillRank of [1, 4, 8])
   g.clearSegment = () => false;
   assert(!g.ordinaryKnockback(source, victim, 240, true));
 }
-// Collision impact uses the primary HP receipt; Concussion has a nonrefreshing grace.
+// Collision impact uses the blocked distance; Concussion has a nonrefreshing grace.
 {
   const { g } = arena('paladin');
-  const source = { x: 0, y: 0, id: 'attacker', hp: 100 },
+  const source = Object.assign(g.hero, { x: 0, y: 0 }),
     target = { x: 100, y: 0, id: 'victim', hp: 100 };
   g.clearSegment = (_, point) => point.x <= 150;
   g.tacticalRogueLeashAllows = () => true;
   g.attackResetProtected = () => false;
+  g.power = () => 8;
   let impact = 0;
   g.commitEnemyHpDamage = (unit, amount) => { impact += amount; unit.hp -= amount; return true; };
-  assert(g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  assert(g.ordinaryKnockback(source, target, 200, true, { terrainImpact: true, seconds: 1.5 }));
   assert(Math.abs(target.x - 150) < 0.5);
-  assert(Math.abs(impact - 15) < 0.1);
+  assert(Math.abs(impact - 60) < 0.1);
   assert(g.concussionActive(target));
   assert(!g.applyConcussion(target, 2.9, true));
   g.s.time += 1.5;
@@ -431,17 +432,17 @@ for (const skillRank of [1, 4, 8])
   assert(g.applyConcussion(target, 2.9, true));
   target.x = 100; impact = 0;
   g.tacticalRogueLeashAllows = () => false;
-  assert(!g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  assert(!g.ordinaryKnockback(source, target, 200, true, { terrainImpact: true, seconds: 1.5 }));
   near(impact, 0);
 }
-// Actual HP resolver: an already mitigated primary receipt is never mitigated again.
+// Only the resisted 60 units of travel can contribute to impact.
 {
   const { g, e } = arena('paladin'), h = g.hero;
   h.shieldStance = 8; h.shieldRank = 8;
   g.clearSegment = () => false;
   const before = h.hp;
-  assert(g.ordinaryKnockback(e, h, 200, false, { damage: 20, seconds: 3 }));
-  near(before - g.targetHp(h), 3);
+  assert(g.ordinaryKnockback(e, h, 200, false, { terrainImpact: true, seconds: 3 }));
+  near(before - g.targetHp(h), g.terrainAttackPower(e, false) * 1.2);
   assert(g.concussionActive(h));
   assert(!g.skillReady(3));
   const until = g._concussions.get(h).until;

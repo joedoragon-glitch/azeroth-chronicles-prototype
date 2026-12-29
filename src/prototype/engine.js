@@ -8211,7 +8211,6 @@
               !this.line(e, unit)
             )
               continue;
-            const destination = { x: unit.x + side * push(100), y: unit.y };
             const landed = this.hitParty(
               unit,
               this.worldCriticalDamage(
@@ -8232,8 +8231,13 @@
             )
               return;
             if (lineContact.blocked) break;
-            if (landed && unit.hp > 0 && this.clearSegment(unit, destination, 12))
-              this.move(unit, destination, push(280), 0.42);
+            if (landed && unit.hp > 0) {
+              this.ordinaryKnockback(e, unit, push(100), false, {
+                terrainImpact: true, pushFrom: { x: unit.x - side, y: unit.y },
+              });
+              if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                  this.s.challenge.pending || this.s.challenge.gameOver) return;
+            }
           }
           return;
         }
@@ -8302,15 +8306,11 @@
             const axial = Math.abs(lateral) < 1e-7;
             const side = axial ? (balance >= 0 ? -1 : 1) : Math.sign(lateral);
             if (axial) balance += side;
-            const goal = { x: victim.x + nx * side * move.push, y: victim.y + ny * side * move.push };
-            this.move(victim, goal, move.push * 4, 0.25);
+            this.ordinaryKnockback(e, victim, move.push, false, {
+              terrainImpact: true, pushFrom: { x: victim.x - nx * side, y: victim.y - ny * side },
+            });
           } else if (move.style === 'shove') {
-            const d = Math.max(1, dist(e, victim)),
-              point = {
-                x: victim.x + ((victim.x - e.x) / d) * push(55),
-                y: victim.y + ((victim.y - e.y) / d) * push(55),
-              };
-            this.move(victim, point, push(220), 0.25);
+            this.ordinaryKnockback(e, victim, push(55), false, { terrainImpact: true });
           } else {
             this.applyRogueSlow(
               victim,
@@ -8320,6 +8320,9 @@
               move.name,
             );
           }
+          if (this.hero !== startingHero || this.zoneId !== startingZone ||
+              this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
+              this.s.challenge.gameOver) return;
         }
         if (!landedAny) return;
         if (move.blinds > 0) {
@@ -8362,7 +8365,6 @@
         startingZone = this.zoneId,
         startingDeaths = this.s.statistics.deaths;
       if (!utility) for (const unit of this.combatTargets(true).filter(inside)) {
-        const knockbackReceipt = {};
         if (
           !this.hitParty(
             unit,
@@ -8373,7 +8375,7 @@
             0,
             e.id,
             false,
-            { shape: 'area', control: true, criticalExecution: criticalReceipt, knockbackReceipt },
+            { shape: 'area', control: true, criticalExecution: criticalReceipt },
           )
         )
           continue;
@@ -8393,7 +8395,7 @@
         } else if (move.effect === 'scatter' || move.effect === 'sweep') {
           const seconds = e.type === 'boss' ? 3 : e.captain || e.roomCaptain || e.form === 'ringleader' ? 2 : 1.5;
           this.ordinaryKnockback(e, unit, push(move.push || 110), false,
-            { damage: knockbackReceipt.damage, seconds: this.worldSecondary(criticalReceipt, seconds, 'slowDuration') });
+            { terrainImpact: true, seconds: this.worldSecondary(criticalReceipt, seconds, 'slowDuration') });
           if (this.hero !== startingHero || this.zoneId !== startingZone ||
               this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
               this.s.challenge.gameOver) return;

@@ -161,9 +161,9 @@ for (const language of ['en','es']) {
   const es=language==='es';
   const impacts=screen.body.sections.filter(row=>row.text.includes(es?'terreno sólido':'solid terrain'));
   assert.equal(impacts.length,3);
-  for(const [rate,time] of [[15,.75],[20,0],[30,1.5]]) {
-    const row=impacts.find(r=>r.text.includes((es?'hasta un ':'up to ')+rate+(es?' %':'%')));
-    assert(row);
+  for(const [distance,time] of [[55,.75],[90,0],[100,1.5]]) {
+    const row=impacts.find(r=>r.text.includes(distance+(es?' unidades':'-unit')));
+    assert(row && row.text.includes(es?'100 %':'100%') && row.text.includes(es?'50 unidades':'50 units'));
     assert.equal(row.text.includes(es?'Conmoción':'Concussion'),!!time);
     if(time) assert(row.text.includes((es?String(time).replace('.',','):time)+' s'));
   }
@@ -174,11 +174,11 @@ for (const language of ['en','es']) {
 
 // Controlled geometry, real releases, displacement, rolling HP and Concussion.
 const impacts = [
-  ['Shield Reposition',55,30,.75],
-  ['Crosswind',90,40,0],
-  ['Drowned Keeper’s Floodgate Turn',100,60,1.5],
+  ['Shield Reposition',55,220,.75],
+  ['Crosswind',90,360,0],
+  ['Drowned Keeper’s Floodgate Turn',100,400,1.5],
 ];
-assert.deepEqual([...profiles.keys()].filter(n=>defs[n].impactRate).sort(),impacts.map(a=>a[0]).sort());
+assert.deepEqual([...profiles.keys()].filter(n=>defs[n].push).sort(),impacts.map(a=>a[0]).sort());
 game.s.party=[];
 game.line=()=>true;
 game.barricadeCrossing=()=>false;
@@ -231,23 +231,88 @@ h.class='paladin';
 h.shieldStance=8;
 h.shieldRank=8;
 release(impacts[2][0]);
-close(1000-game.targetHp(h),18,'resisted collision');
+close(1000-game.targetHp(h),120,'resisted collision');
 close(game._concussions.get(h).until-game.s.time,.45,'resisted concussion');
 h.shieldStance=0;
 setup(0);
-game.ordinaryKnockback(e,h,100,false,{damage:40,seconds:2});
-close(1000-game.targetHp(h),20,'legacy impact');
+game.ordinaryKnockback(e,h,100,false,{terrainImpact:true,seconds:2});
+close(1000-game.targetHp(h),400,'damaging impact');
 game.companionBasicAttackDamage=()=>200;
 game.attackResetProtected=()=>false;
 game.tacticalRogueLeashAllows=()=>true;
 Object.assign(other,{type:'mob',form:'normal',x:nearby.x+40,y:nearby.y,hp:1000,hpTarget:1000});
 game.tacticalEffect(nearby,other,defs['Shield Reposition'],true);
-close(1000-game.targetHp(other),30,'allied impact');
+close(1000-game.targetHp(other),220,'allied impact');
 assert(game.concussionActive(other));
 game.clearConcussion(other);
 wall(100);
 game.tacticalRogueLeashAllows=()=>false;
 game.tacticalEffect(nearby,other,defs['Shield Reposition'],true);
-close(1000-game.targetHp(other),30,'encounter boundary');
+close(1000-game.targetHp(other),220,'encounter boundary');
 assert(!game.concussionActive(other));
 console.log('PASS three collision profiles, both sides, five distances, critical tiers, resistance, block, immunity, grace and leash');
+
+// No dependence on primary HP loss. A 200-unit push has no per-skill cap.
+game.s.party=[];
+for (const [distance,blocked] of [[200,200],[100,25],[50,0]]) {
+  setup(distance-blocked);
+  game.ordinaryKnockback(e,h,distance,false,{terrainImpact:true});
+  close(1000-game.targetHp(h),4*blocked,'world impact');
+  assert(!game.concussionActive(h));
+}
+game.tacticalRogueLeashAllows=()=>true;
+game.power=()=>88;
+h.skills[0]=1;
+h.rangerLevels={1:1};
+for (const heroClass of ['paladin','mage','ranger']) {
+  h.class=heroClass;
+  setup(25);
+  Object.assign(other,{x:h.x+150,y:h.y,hp:1000,hpTarget:1000});
+  game.clearConcussion(other);
+  game.shieldPush(other,100,1);
+  close(1000-game.targetHp(other),150,heroClass);
+  assert(game.concussionActive(other));
+}
+setup(25);
+other.hpTarget=1000;
+game.ordinaryKnockback(h,other,100,true,{terrainImpact:true,pullTo:h});
+close(1000-game.targetHp(other),150,'Implosion');
+game.shieldPush(other,100,1,false);
+close(1000-game.targetHp(other),150,'control-only shove');
+console.log('PASS uncapped terrain damage, ordinary attacks, hero pushes, pulls and control-only exception');
+
+// Use the native damage and movement paths. Only terrain geometry is controlled.
+h.class='mage';
+game.s.party=[];
+for (const profile of [t.rogueMoves.species.orc,t.rogueMoves.captains['vale-mason'],t.rogueMoves.bosses.mine]) {
+  e.family=profile.style==='slab'?'mine':'';
+  const distance=profile.wedge?85:profile.style==='slab'?100:55;
+  const castAtWall=available=>{
+    setup(available);
+    game.tacticalResolveRogueMove(e,{...profile,rogueMove:true,targetId:'hero',
+      x:h.x,y:h.y,radius:120,angle:0,mobileRogueCast:true});
+    assert(!game.concussionActive(h),profile.name);
+    return 1000-game.targetHp(h);
+  };
+  const direct=castAtWall(distance);
+  assert(direct>0,profile.name);
+  close(castAtWall(0)-direct,4*distance,profile.name);
+}
+const Ref=require('../src/prototype/skill-reference');
+for(const [cls,slot,form] of [['mage',5,'tap'],['mage',5,'charge'],['paladin',3,'charge'],
+    ['paladin',6,'charge'],['paladin',7,'charge'],['ranger',7,'tap']]){
+  h.class=cls;
+  const info=Ref.describe(game,slot,1);
+  assert(info[form].metrics.some(m=>m.key==='terrainImpact'&&m.value===100),cls+slot);
+}
+console.log('PASS direct shove, Wedge, slab, skill journal');
+
+// Repeat with the native field collision query and a single solid prop.
+setup(100);
+delete game.clearSegment;
+delete game.barricadeCrossing;
+z.props=[{id:'impact-stone',x:h.x+85,y:h.y,r:20}];
+game.ordinaryKnockback(e,h,100,false,{terrainImpact:true});
+close(h.x,610,'solid prop stops travel after 50 units');
+close(1000-game.targetHp(h),200,'remaining 50 units');
+console.log('PASS solid field obstacle at half travel');
