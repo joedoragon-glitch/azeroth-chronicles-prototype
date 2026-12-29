@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.409 -->
-**Current code/build version:** `0.9.1+snapshot.dev.409` — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Source candidate in [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092). See the verified publication marker below for the live build.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.410 -->
+**Current code/build version:** `0.9.1+snapshot.dev.410` — [Greenwood music and environmental audio](AUDIO_ENVIRONMENT.md#greenwood). Source candidate in [#1092](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1092). See the verified publication marker below for the live build.
+
+**dev.409** — [All 14 overworld entrances](REGIONAL_ART_968.md#overworld-entrances) published through [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093).
 
 **dev.408** — [Shared direct damage](COMBAT_CONDITIONS_V09.md#shared-direct-damage) for enemy and Charmed maneuvers. Merged and published in [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088). Balance playtesting remains open.
 
@@ -19,7 +21,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.408` — [Pages run 52467887184](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52467887184) deployed `6202d43e`. Installed versions remain unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.409` — [Pages run 52485032018](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52485032018) deployed `f16e42bb`. Installed versions remain unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -123,13 +125,13 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.409** | Greenwood revises four music stems and five environmental recordings, including a separate Treasury loop. |
-| Build/cache version | **`0.9.1+snapshot.dev.409`** | Source candidate. No save changes. |
+| Source | **dev.410** | Greenwood revises four music stems and five environmental recordings, including a separate Treasury loop. |
+| Build/cache version | **`0.9.1+snapshot.dev.410`** | Source candidate. No save changes. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Focused automation | **dev.408** | Twelve focused suites passed, including both mounted releases, all 45 entries in English and Spanish, critical levels, Charmed combat, terrain impacts and persistent hazards. |
-| Last independently read live build marker | **dev.408** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=6202d43e) matched `6202d43e`. The Spanish title menu loaded in Chrome. |
-| GitHub Pages publication | **dev.408** | [Run 52467887184](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52467887184) succeeded. Device uptake remains unverified. |
+| Last independently read live build marker | **dev.409** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?release=f16e42bb) matched `f16e42bb`. The Spanish title menu loaded in Chrome. |
+| GitHub Pages publication | **dev.409** | [Run 52485032018](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52485032018) succeeded. Device uptake remains unverified. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -241,6 +243,7 @@ For each newly published build, add one chronological line with all material cha
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.
 - **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
 - **29 December 2026 · dev.408** — [#1088](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1088) shared the direct damage rates of 41 moves and four fallbacks. [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52467887184) and the live marker confirmed `6202d43e`. Installed-device uptake and campaign balance are unverified.
+- **29 December 2026 · dev.409** — [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) integrated all 14 dungeon and Treasury entrances, relocated the Citadel and Ridge Tyrant’s Treasury, adjusted the Citadel exterior patrols and quest targets, and preserved return handling for older saves. [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52485032018) published `f16e42bb`.
 
 - **29 December 2026 · dev.407** — [#1085](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1085) keeps basics available during preparation and removes the former 0.35 s ranged recovery extension. Integrated checks cover simultaneous guardian and captain actions, interruption, charge completion and independent night skills. Campaign and device checks remain open.
 
