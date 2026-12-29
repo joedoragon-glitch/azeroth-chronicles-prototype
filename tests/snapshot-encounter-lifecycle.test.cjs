@@ -183,11 +183,25 @@ for (const file of fs
     zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/beta-history', file))),
   );
   const immutable = JSON.stringify(raw);
-  const c = C.restore(raw, () => 0.9);
+  // #1011 retired v4 imports. Exercise the matching supported mode and class
+  // instead of treating a deliberate version rejection as progress loss.
+  assert.equal(raw.version, 4);
+  assert.throws(() => C.restore(raw), /Unsupported campaign version/);
+  assert.equal(JSON.stringify(raw), immutable);
+  const current = new C(raw.mode, raw.hero.class, () => 0.9);
+  current.enter('supply-highlands');
+  const saved = current.snapshot();
+  const captain = saved.zones['supply-highlands'].enemies.find(e => e.roomCaptain);
+  captain.cd = .65;
+  captain.specialCd = 2.5;
+  const c = C.restore(saved, () => 0.9);
+  const loaded = c.zone().enemies.find(e => e.roomCaptain);
+  assert.equal(loaded.cd, .65);
+  assert.equal(loaded.specialCd, 0);
   const flags = ['normal', 'true', 'rescued', 'keys', 'paid', 'fieldBossKills', 'victories'];
   for (const field of flags) {
-    if (raw[field])
-      for (const [key, value] of Object.entries(raw[field]))
+    if (saved[field])
+      for (const [key, value] of Object.entries(saved[field]))
         assert.deepEqual(c.s[field][key], value, file + ': retain ' + field + '/' + key);
   }
   assert.equal(JSON.stringify(raw), immutable);
@@ -198,5 +212,5 @@ for (const file of fs
 console.log(
   'PASS snapshot lifecycle: ' +
     cases +
-    ' class/mode/form boundaries, captain phases, stable slots and six historical saves',
+    ' class/mode/form boundaries, captain phases, stable slots, six retired v4 imports and v5 round trips',
 );

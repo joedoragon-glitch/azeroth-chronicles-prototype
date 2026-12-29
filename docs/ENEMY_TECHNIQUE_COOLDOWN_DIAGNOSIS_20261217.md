@@ -2,11 +2,67 @@
 
 ## Captain recovery · #1081 candidate
 
-A captain can choose another eligible special after the previous move finishes and its recovery expires. A charge finishes on contact, obstruction, arrival or timeout. A sequence finishes on its last stage. Persistent effects can outlast the move. The first warning needs a legal target and can start immediately. Basics and tactical actions keep their own clocks. Repeats follow [the existing draw](ENCOUNTER_SKILL_SELECTION.md).
+A captain can choose another eligible special after the previous move finishes and its recovery expires. A charge finishes on block, obstruction, arrival or timeout. A sequence finishes on its last stage. Persistent effects can outlast the move. The first warning needs a legal target and can start immediately. Basics and tactical actions keep their own clocks. Repeats follow [the existing draw](ENCOUNTER_SKILL_SELECTION.md).
 
 Use the existing attack rate once and the existing rematch factor once where applicable. Dreadmaw still omits the latter. Keep the phase entry caps for Scornfang, Crag and Lifebuilder. No extra phase multiplier from the retired interval. Review High Polish and rematch pressure before acceptance. No boss, night skill, healing or summon retuning.
 
 The supported save format is v5 per #1011. A loaded captain retains actual recovery and its Dizzy debt. If the old interval has a reserved critical result it owns the next roll. Discard the interval and its extra debt. Reload still clears transient actions under the normal save contract.
+
+### Balance comparison · #1082 draft
+
+**Hold for review.** dev.402 at c38678e2 vs the recovery candidate. The strongest warning came from a staged Normal Paladin against Crag. In 12 additional matched seeds the party won 7 times before and zero after. With Crag's special phase acceleration disabled in the experiment, it still won zero. These tests give no reason to add another phase bonus.
+
+#### Sustained pressure
+
+24 matched trials per captain per condition per build. An isolated captain fights a stationary durable hero for 30 seconds on the native map, allowing native summons and hazards. The hero does not attack. First condition starts at full captain HP. Second starts at 35% to expose the phase, including entry actions. The latter deliberately overrepresents low health. Values are mean committed specials and cumulative hero HP loss from positive hitParty contacts after mitigation, including adds and basics. A sequence counts once. Damage is neither raw attack power nor a prediction of player losses.
+
+| Captain | Full HP starts | Full HP loss | Phase starts | Phase loss |
+|---|---:|---:|---:|---:|
+| Lifebuilder | 10.33 → 10.67 | 381 → 385 | 11.75 → 10.00 | 311 → 352 |
+| Scornfang | 12.00 → 11.92 | 356 → 353 | 13.92 → 12.83 | 393 → 377 |
+| Direjaw | 12.00 → 14.00 | 1,368 → 1,421 | 15.00 → 14.00 | 1,459 → 1,421 |
+| Crag Tyrant | 12.00 → 15.33 | 2,761 → 2,920 | 16.00 → 17.75 | 3,479 → 3,537 |
+| Cinder Warlord | 12.00 → 13.08 | 3,248 → 3,336 | 15.00 → 14.17 | 3,951 → 3,850 |
+| Dreadmaw | 11.83 → 11.17 | 7,015 → 7,053 | 13.50 → 11.83 | 7,732 → 7,402 |
+
+In the low-HP Lifebuilder case mean basic starts rose from 18.83 to 25.67 while specials fell. Faster specials alone are a poor measure of danger. For Crag the ordinary increase was 27.8% in starts and 5.8% in damage. His unmodified first four warning times were 0, 1.95, 3.85 and 5.80 seconds for Margin Call, Bad Deal, Margin Call, Margin Call.
+
+#### How often did timing matter?
+
+48 matched fights per captain per build. Half solo, half with starting expedition capacity, native HP, default gear and first skill. Use automatic attacks and try skill 1 every half second. Level is the higher of three and the captain's level. No deliberate dodging, consumables, tactical repositioning or targeting of brood. Two seconds of idle time precede close contact, so these comparisons exclude the opening delay. Counts of phase starts require both actors to have positive target HP. The second start is a useful indication of room for a full recovery cycle. A change during an existing move can affect the first as well.
+
+| Captain | Reached phase before → after | Started ≥2 specials in phase before → after | Hero wins before → after | Outcomes changed by timing contrast alone |
+|---|---:|---:|---:|---:|
+| Lifebuilder | 38 → 36 | 25 → 18 | 30 → 30 | 0 |
+| Scornfang | 33 → 34 | 32 → 31 | 14 → 17 | 2 |
+| Direjaw | 8 → 6 | 7 → 3 | 0 → 0 | 0 |
+| Crag Tyrant | 6 → 7 | 1 → 0 | 0 → 0 | 0 |
+| Cinder Warlord | 3 → 3 | 0 → 0 | 0 → 0 | 0 |
+| Dreadmaw | 0 → 0 | 0 → 0 | 0 → 0 | 0 |
+
+The diagnostic contrast substitutes ×0.75 for Lifebuilder and ×0.82 for Direjaw, and removes the special attack-rate benefit for the other four. Basic rates and phase entry effects stay intact. Only 2/288 results changed, both additional hero victories against Scornfang. This comparison cannot establish that all timing choices are equivalent. Dreadmaw never phased in these fights.
+
+**Stronger party check.** In a separate 24 matched trials per later region, stage gear tier 1/2/3/4 and skill 1 plus expedition rank 2/3/4/5 in regional order. Hero wins were Direjaw 3 → 0, Crag 3 → 0, Cinder 3 → 2 and Dreadmaw 0 → 0 (one baseline timeout). In the candidate 11, 12, 15 and 0 fights respectively reached phase. None of the 96 outcomes changed with the diagnostic phase substitution. Dreadmaw needs a brood-aware playtest. Results from these constrained parties are not estimates of campaign win rates.
+
+**Follow-up.** In 12 fresh seeds each, Nightmare Paladin vs Direjaw went from 2 wins to 0 and Normal Paladin vs Crag from 7 to 0. The phase substitution reversed neither. Mean time to outcome against Crag fell from 14.5 to 10.7 seconds. Prioritize testing actual movement and counterplay against Crag before adjusting his values. Do not infer an optimal damage nerf from these numbers.
+
+**Immediate encounter.** At 55 units on a fresh spawn, all six took a Mage hit after 0.10–0.15 seconds on dev.402. All could answer with basics. Four first warned at 1.25 seconds and two did not start a special within the 1.5-second probe. All six candidates warned on the first 0.05-second tick before taking damage. This does not show a repeatable farming exploit.
+
+#### Reproduce
+
+Use the candidate script with each checkout root. Default runs cross both modes, four classes and three seeds at 50 ms per tick. Compare by scenario, ID, class, mode and seed. The script freezes roster repair, excludes guards, and preserves native selection and damage. Random paths can diverge when the number of actions changes.
+
+```sh
+node tests/captain-recovery.test.cjs
+node scripts/captain-pressure.cjs "$ROOT"
+node scripts/captain-pressure.cjs "$ROOT" opening
+node scripts/captain-pressure.cjs . "" 3 contrast
+node scripts/captain-pressure.cjs "$ROOT" supply-highlands 3 trained
+node scripts/captain-pressure.cjs "$ROOT" supply-highlands 12 trained normal paladin
+node scripts/captain-pressure.cjs "$ROOT" supply-march 12 trained nightmare paladin
+```
+
+Repeat the trained matrix with supply-march, frontier-overseer and supply-crown. Use trained-contrast on the candidate to isolate phase timing. Each run emits one JSON line per fight. The first four modes use the default seed series. The explicit class selects the independent follow-up series.
 
 ## Historical baseline
 

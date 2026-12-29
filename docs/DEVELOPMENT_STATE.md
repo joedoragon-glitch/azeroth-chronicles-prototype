@@ -122,7 +122,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Source | **dev.403** | #1081 candidate for owner review. No new phase multipliers. |
 | Build/cache version | **`0.9.1+snapshot.dev.403`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
-| Focused automation | **dev.402** | Checked all six shared cooldowns and compared the remaining captain settings with dev.401. |
+| Focused automation | **dev.403 candidate** | All 24 plans passed native recovery checks in both modes. [Balance results](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) warrant review. See #1082 for inherited failures. |
 | Last independently read live build marker | **dev.402** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=31dd318b) returned `31dd318be4c842d29cf970ecfd6b628722c075ed` on 28 December. |
 | GitHub Pages publication | **dev.402** | [Pages run 52422397858](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52422397858) completed the offline build and deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

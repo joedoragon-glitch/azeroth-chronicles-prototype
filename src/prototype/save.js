@@ -2118,7 +2118,7 @@
                 }
               : null;
             c.clearEncounterState(e);
-            // Pre-migration v4 captains reserved their next special on specialCd.
+            // Pre-migration v5 captains reserved their next special on specialCd.
             // Keep the actual remaining recovery and its debt, never the interval.
             if (e.captain || e.roomCaptain) {
               e.specialCd = 0;
