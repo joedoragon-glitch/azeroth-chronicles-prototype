@@ -6,6 +6,12 @@ Greenwood uses five distinct 72-second mono loops. The existing day (.36), night
 
 [Reviewed sources and SHA-256 values](../tools/audio/greenwood-interiors.json) identify the four musical revisions and five environmental mixes. For a fresh render use the pinned music study checkout, which already includes the original base recordings. Run `python tools/audio/greenwood-review.py /tmp/greenwood` with an empty destination, NumPy, SciPy and FFmpeg. Applying it to revised files would double the added parts. Use the five original MP3s from the pinned environment study under `tools/audio/greenwood-1074`. The review adapter was for offline comparisons only. The day recording derives from Thimras’s CC0 woodland. The other four incorporate generated OpenAI Sound details for this project. Preserve those credits when distributing the game. The original source licenses do not confer a blanket CC0 dedication on the mixed recordings.
 
+### Local details and verification
+
+Bird calls, night insects and other scheduled details use the same nearby enemy count as the regional score and background. An ordinary hostile within 700 units suppresses a due detail. Beyond that distance, the usual 18–36 second spacing applies even if the enemy is still pursuing someone. Boss suppression remains separate. Scenes without distance information retain the total engagement count.
+
+Run `node tools/audio/environment-727-stage6-lab.cjs --preflight` for source verification. With FFprobe and the [pinned base](../tools/audio/greenwood-interiors.json) available in local Git history, `--materialize` writes `test-results/greenwood-audio-integration.json`. It compares the reviewed changes against that base and separates historical studies from active routes. The dev.248 trial workflow and its listening pack belong to the historical revision and cannot validate this build.
+
 ## Historical checkpoints
 
 **Release checkpoint (31 October 2026):** Environmental expansion [PR #744](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/744) has **merged**, and dev.250 source included 34 environmental recordings, with 22 rules covering 19 locations. The pre-merge #727 certification/source-work paragraphs below are historical checkpoints, **not pending integration work**. Owner listening/device acceptance is still separate; sound patch #751 preserves all environmental files and routing while limiting faraway-combat ducking.

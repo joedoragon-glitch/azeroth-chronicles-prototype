@@ -7,7 +7,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const ROOT=path.resolve(__dirname,'../..'),read=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),'utf8'));
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const live=read('assets/audio/manifest.json'),map=read('tools/audio/environment-727-production-routing.json');
-const joint=read('tools/audio/greenwood-interiors.json').environment;
+const receipt=read('tools/audio/greenwood-interiors.json');
+const joint=receipt.environment;
 const routes=Object.fromEntries(Object.entries(joint).map(([id,r])=>[r.rule,id]));
 const ledgers=[
  ['outdoors-day','environment-727-outdoor-studies.json','encodedPreviews'],
@@ -91,40 +92,34 @@ for(const [id,rev] of Object.entries(joint)){
  assert.deepEqual(a.loop,{start:0,end:72});
 }
 if(!process.argv.includes('--materialize'))process.exit(0);
-const baselinePath=' _site-env727-baseline/assets/audio/manifest.json'.trim();
-const previous=read(baselinePath);
-assert.equal(Object.keys(previous.assets).length,131);
-assert.equal(previous.director.environment.rules.length,18);
-for(const [id,old] of Object.entries(previous.assets))
- assert.equal(live.assets[id]?.sha256,old.sha256,'Old recordings and all new music changed '+id);
-const originalRouting=previous.director.environment.rules.map(r=>({
- id:r.id,when:r.when,asset:r.asset,gain:r.gain,fade:r.fade
-}));
-const trialsSelected=[];
-for(const [rule,trial] of Object.entries(map.existingRuleReplacements)){
- const initial=previous.director.environment.rules.find(r=>r.id===rule);
- const final=live.director.environment.rules.find(r=>r.id===rule);
- assert(initial&&final&&final.asset===trial);
- trialsSelected.push({rule,original:initial.asset,trial,gain:initial.gain,fade:initial.fade});
+// The former dev.248 trial pack has its own archived format. Never give its
+// readers a current report under that old filename or treat main as the baseline.
+const previous=JSON.parse(cp.execFileSync('git',
+ ['show',receipt.base+':assets/audio/manifest.json'],{cwd:ROOT,encoding:'utf8'}));
+const reviewed={...receipt.music,...joint};
+const changed=Object.keys(live.assets).filter(id=>live.assets[id].sha256!==previous.assets[id]?.sha256);
+assert.deepEqual(changed.sort(),Object.keys(reviewed).sort(),'Unreviewed recording changes');
+for(const id of Object.keys(previous.assets)) assert(live.assets[id],'Removed recording '+id);
+for(const [id,revision] of Object.entries(reviewed)){
+ assert.equal(previous.assets[id]?.sha256 ?? null,revision.previous,id+' baseline');
+ assert.equal(live.assets[id].sha256,revision.sha256,id+' candidate');
+ assert.equal(sha(fs.readFileSync(path.join(ROOT,live.assets[id].src))),revision.sha256,id+' bytes');
 }
-for(const rule of ['supply-march','supply-crown']){
- const now=live.director.environment.rules.find(r=>r.id===rule);
- const home=previous.director.environment.rules.find(r=>r.id==='homes');
- trialsSelected.push({rule:'stage6-'+rule,original:'env-home',trial:now.asset,gain:home.gain,fade:home.fade});
-}
-assert.equal(trialsSelected.length,15);
-const report={project:'SIBDLP #727 REGISTERED Stage 6/7 game+Sound Library build (NO DEPLOY)',
- sourceBase:'Published dev.248 main; new game candidate dev.249',
- studies,trialsSelected,retainedTreasuries:['supply-vale','supply-highlands'],
- reusedTreasuries:map.treasuryReuse,unselectedAlternative:[map.crownAlt],
- originalRouting,originalManifestSha256:sha(Buffer.from(JSON.stringify(previous))),
- gameRegistered:true,merged:false,deployed:false,humanHeard:false,deviceVerified:false,
- publishedMusicPreserved:true,originalAssetCount:131,registeredAssetCount:148,
- registeredEnvironmentRules:22,registeredPlayablePlaces:19,
- browserCacheBudgetBytes:128*1024*1024,browserCacheRetentionBudgetBytes:96*1024*1024,
- browserCacheMaximumOverrideBytes:192*1024*1024,
- status:'Permanent game source and Sound Library registration in review branch; CI only, not merged or deployed; owner perceptual listening NOT certified'};
-const output=path.join(ROOT,'test-results/environment-727-stage6-trial.json');
+const rules=live.director.environment.rules;
+const previousRules=previous.director.environment.rules;
+const expected=previousRules.map(rule=>rule.id==='supply-vale'
+ ? {...rule,asset:'studio-scornfang-office'} : rule);
+assert.deepEqual(rules,expected,'Only the Greenwood Treasury changes its environment route');
+const report={
+ sourceBase:receipt.base,version:read('package.json').version,
+ originalAssetCount:Object.keys(previous.assets).length,
+ registeredAssetCount:Object.keys(live.assets).length,
+ registeredEnvironmentRules:rules.length,registeredPlayablePlaces:Object.keys(live.director.places).length,
+ originalRouting:previousRules,currentRouting:rules,
+ reviewedChanges:reviewed,archivalStudies:studies
+};
+const output=path.join(ROOT,'test-results/greenwood-audio-integration.json');
 fs.mkdirSync(path.dirname(output),{recursive:true});
 fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
-console.log('PASS #727 Stage 6/7 production registry 148 assets / 22 rules, exact pinned MP3 + published-score hashes, 19 location identities and no old assigned Treasury beds; report only, no mutation/deploy.');
+console.log('PASS Greenwood audio report: '+changed.length+' reviewed files, '+report.registeredAssetCount+
+ ' registered assets, separate Treasury route. Wrote '+output);
