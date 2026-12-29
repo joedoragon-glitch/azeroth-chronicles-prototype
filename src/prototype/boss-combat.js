@@ -1453,7 +1453,7 @@
       enemyBasicClock(e) {
         return e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain ? 'basicCd' : 'cd';
       }
-      leaderAutoAttack(e, target) {
+      enemyParallelBasic(e, target) {
         if (e.rangedAim || e.hpTarget === 0 || !(target?.hp > 0) ||
             target.hpTarget === 0 || this.concussionActive(e)) return;
         const gap = dist(e, target);
@@ -3195,7 +3195,7 @@
             e.type === 'boss' && e.form === 'normal' && e.rematchTier > 0 &&
             this.boss(e.family)?.kind === 'field' && e.family !== 'darklord' &&
             !(e.family === 'thorn' && a.index === 1);
-          if (!a.captainSkill)
+          if (!a.captainSkill && this.enemyBasicClock(e) === 'basicCd')
             e.cd =
               a.recovery *
               (e.type === 'boss' ? R.bossCadence.specialRecoveryMultiplier : 1) *

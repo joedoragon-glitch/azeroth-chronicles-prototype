@@ -8780,13 +8780,10 @@
           y: e.y,
         });
       }
-      // Keep the old shot-to-shot interval, with all time paid after launch.
+      // Immediate shots pay only the basic cooldown. Only legacy aims have elapsed time.
       const recovery = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
-      const extra = pace.recoveryExtension *
-        (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
-        (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
       const tempo = nightTempo * (1 + aura.basicFrequencyPercent);
-      e[this.enemyBasicClock(e)] = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
+      e[this.enemyBasicClock(e)] = Math.max(0, (recovery + elapsed) / tempo - elapsed);
       e.noProgress = 0;
     }
 
@@ -9141,7 +9138,7 @@
           e.frenzy = true;
           e.cd = Math.min(e.cd, 0.2);
           e.specialCd *= 0.65;
-          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyRecoveryExtension;
+          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.legacyAimFrenzyMultiplier;
           this.event('eliteFrenzy', { species: e.species });
         }
         if (
@@ -9377,9 +9374,12 @@
         }
         // An eligible basic and a special can both release on this frame.
         // Reuse the lawful combat target without touching any committed aim.
-        if (basicClock === 'basicCd' && !e.basicCd) {
+        const leader = basicClock === 'basicCd';
+        // Ordinary actors retain their normal decisions outside warnings.
+        // During a warning their cd still belongs to the basic attack.
+        if ((leader || e.telegraph) && !e[basicClock]) {
           const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
-          this.leaderAutoAttack(e, target);
+          this.enemyParallelBasic(e, target);
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
               this.s.challenge.pending || this.s.challenge.gameOver) return;
           if (e.hp <= 0 || e.returning || e.neutral) continue;
@@ -9410,6 +9410,7 @@
           escapeCover = regroup?.phase === 'escape' && !!e.telegraph?.rogueMove;
         if (
           regroup &&
+          (leader || !e.telegraph) &&
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
@@ -9442,7 +9443,7 @@
         }
         if (e.telegraph) {
           if (
-            e.telegraph.rogueMove &&
+            leader && e.telegraph.rogueMove &&
             e.telegraph.mobileRogueCast &&
             !['extended', 'escape'].includes(this.tacticalRogueRegroup(e)?.phase)
           ) {
@@ -9528,8 +9529,8 @@
               );
             if (!e.telegraph && !e.motion) {
               if (a.captainSkill) this.finishCaptainSpecial(e, a);
-              else if (!e.captain && !e.roomCaptain)
-                e.cd = a.recovery * (e.type === 'boss' ? R.bossCadence.specialRecoveryMultiplier : 1);
+              else if (e.type === 'boss')
+                e.cd = a.recovery * R.bossCadence.specialRecoveryMultiplier;
               if (a.opening)
                 e.open = e.form === 'true' && e.family === 'citadel' ? a.opening / 2 : a.opening;
             }
@@ -9545,7 +9546,7 @@
             const pending = e.rangedAim;
             e.rangedAim = null;
             this.releaseEnemyRangedBasic(e, pending, nightTempo,
-              pending.total ?? R.rangedEnemyCombat.recoveryExtension);
+              pending.total ?? R.rangedEnemyCombat.legacyAimSeconds);
           }
           e.noProgress = 0;
           continue;

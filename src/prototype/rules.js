@@ -6565,7 +6565,7 @@
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyRecoveryExtension: 0.75,
+    legacyAimFrenzyMultiplier: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -7263,7 +7263,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
+    legacyAimSeconds: 0.35, // Fallback only for an existing rangedAim without a total.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,

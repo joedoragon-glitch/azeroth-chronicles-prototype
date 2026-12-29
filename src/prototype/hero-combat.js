@@ -849,7 +849,8 @@
             );
           } else if (!plan) {
             const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
-            enemy.cd = Math.max(enemy.cd || 0, recovery);
+            if (this.enemyBasicClock(enemy) === 'basicCd')
+              enemy.cd = Math.max(enemy.cd || 0, recovery);
             if (!enemy.captain && !enemy.roomCaptain)
               enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
           }

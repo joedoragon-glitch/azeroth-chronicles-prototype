@@ -1,4 +1,5 @@
 'use strict';
+require("./helpers/legacy-skill-evasion.cjs")();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,11 +7,13 @@ const Campaign = require('../src/prototype/engine');
 
 function encounter(cls = 'paladin', make = null) {
   const game = new Campaign('normal', cls, () => 0.9);
+  require('./helpers/field-opening.cjs').completeFieldOpening(game); game.s.mercyTime = 0;
+  game.zone().buildings = []; game.zone().npcs = [];
   const enemy = make
     ? make(game)
     : game.makeEnemy(
         { species: 'goblin', name: 'Rogue test', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 },
-        { x: 1400, y: 1700 },
+        { x: 500, y: 1200 },
       );
   game.zone().props = [];
   game.zone().enemies = [enemy];
@@ -26,30 +29,30 @@ function encounter(cls = 'paladin', make = null) {
 const cases = [
   ['ordinary', (g) => g.makeEnemy(
     { species: 'wolf', name: 'Wolf', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 },
-    { x: 1400, y: 1700 },
+    { x: 500, y: 1200 },
   ), false],
   ['melee guardian', (g) => {
-    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.guard = true; return e;
   }, true],
   ['ranged guardian', (g) => {
-    const e = g.makeEnemy({ species: 'archer', name: 'Archer guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'archer', name: 'Archer guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.guard = true; e.ranged = true; return e;
   }, true],
   ['melee ringleader', (g) => {
-    const e = g.makeEnemy({ species: 'wolf', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'wolf', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader'; return e;
   }, true],
   ['ranged ringleader', (g) => {
-    const e = g.makeEnemy({ species: 'archer', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'archer', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader'; e.ranged = true; return e;
   }, true],
   ['captain', (g) => {
-    const e = g.makeEnemy({ species: 'wolf', name: 'Crag', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'wolf', name: 'Crag', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.captain = true; e.captainProfile = 'supply-highlands'; return e;
   }, true],
-  ['normal boss', (g) => g.bossEnemy(g.boss('crypt'), 'normal', { x: 1400, y: 1700 }), true],
-  ['TRUE boss', (g) => g.bossEnemy(g.boss('crypt'), 'true', { x: 1400, y: 1700 }), true],
+  ['normal boss', (g) => g.bossEnemy(g.boss('crypt'), 'normal', { x: 500, y: 1200 }), true],
+  ['TRUE boss', (g) => g.bossEnemy(g.boss('crypt'), 'true', { x: 500, y: 1200 }), true],
 ];
 for (const [name, make, elite] of cases) {
   const { game, enemy } = encounter('paladin', make);
@@ -62,28 +65,26 @@ for (const [name, make, elite] of cases) {
     game.hero.x = spot.x + 250;
     game.s.time += 0.1;
     game.updateEnemies(0.1);
-    assert(Math.hypot(enemy.x - spot.x, enemy.y - spot.y) > 0, name + ' may move during cast');
-    assert(enemy.telegraph === cast, name + ' cast remains in progress after motion');
-    assert(cast.timer < cast.total, name + ' progress advances during motion');
+    const mobile = enemy.type === 'boss' || !!enemy.captain;
+    assert.equal(Math.hypot(enemy.x - spot.x, enemy.y - spot.y) > 0, mobile, name + ' cast movement');
+    assert(enemy.telegraph === cast, name + ' cast remains in progress during warning');
+    assert(cast.timer < cast.total, name + ' progress advances during preparation');
   }
 }
 for (const cls of ['paladin', 'mage', 'ranger']) {
   const { game, enemy } = encounter(cls, (g) => {
-    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader';
     return e;
   });
   assert(game.tacticalRogueMove(enemy, game.hero));
   const cast = enemy.telegraph;
-  assert.equal(cast.slowSeconds, 0, 'ordinary fallback is resolved on hit');
   game.tacticalResolveRogueMove(enemy, cast);
-  assert.equal(game.hero.slow, 2, cls + ' gets the approved 2s baseline');
-  game.hero.slow = 3;
-  game.tacticalResolveRogueMove(enemy, cast);
-  assert.equal(game.hero.slow, 3, 'repeated Slow never shortens existing impairment');
+  assert.equal(game.weakenState(game.hero).count, 1, cls + ' receives Flanking Snap Weaken');
+  assert.equal(game.hero.slow, 0, 'no obsolete Slow');
 
   const { game: escaped, enemy: chaser } = encounter(cls, (g) => {
-    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 1400, y: 1700 });
+    const e = g.makeEnemy({ species: 'wolf', name: 'Wolf ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader';
     return e;
   });
@@ -93,18 +94,18 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const hp = escaped.hero.hp;
   escaped.tacticalResolveRogueMove(chaser, failed);
   assert.equal(escaped.hero.hp, hp, cls + ' escaped live melee reach');
-  assert.equal(escaped.hero.slow, 0, cls + ' escaped Slow');
+  assert.equal(escaped.weakenState(escaped.hero).count, 0, cls + ' escaped Weaken');
   escaped.hero.x = chaser.x + 70;
   escaped.hero.immune = 5;
   escaped.tacticalResolveRogueMove(chaser, failed);
-  assert.equal(escaped.hero.slow, 0, 'immune actor cannot acquire Rogue Slow');
+  assert.equal(escaped.weakenState(escaped.hero).count, 0, 'immune actor cannot acquire Weaken');
 
   // A cast may complete, but a solid world obstacle must reject the hit and
-  // its Slow. This remains important now that elites move while casting.
+  // its Weaken, including on a stationary cast.
   const { game: covered, enemy: blocked } = encounter(cls, (g) => {
     const e = g.makeEnemy(
       { species: 'wolf', name: 'Covered ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 },
-      { x: 1400, y: 1700 },
+      { x: 500, y: 1200 },
     );
     e.form = 'ringleader';
     return e;
@@ -117,24 +118,17 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const beforeCoverHp = covered.hero.hp;
   covered.tacticalResolveRogueMove(blocked, blocked.telegraph);
   assert.equal(covered.hero.hp, beforeCoverHp, cls + ' protected target suffers no damage');
-  assert.equal(covered.hero.slow, 0, cls + ' protected target never receives Slow');
+  assert.equal(covered.weakenState(covered.hero).count, 0, cls + ' protected target never receives Weaken');
 }
 const t = Campaign.rules.tacticalFoundation;
 for (const section of [t.rogueRingleaderSignatures.melee, t.rogueRingleaderSignatures.ranged, t.rogueSignatures.captains, t.rogueSignatures.bosses])
   for (const skill of Object.values(section))
     if (skill.slowSeconds) assert(skill.slowSeconds >= 2.2, skill.name + ' distinct elite duration');
-const eliteSlows = [
-  ...Object.values(t.rogueRingleaderSignatures.melee),
-  ...Object.values(t.rogueRingleaderSignatures.ranged),
-  ...Object.values(t.rogueSignatures.captains),
-  ...Object.values(t.rogueSignatures.bosses),
-].map((skill) => skill.slowSeconds).filter((n) => n > 0);
-assert(new Set(eliteSlows).size >= 3, 'elite signature Slows retain individually differentiated lengths');
-assert.equal(t.rogueMoves.rangedGuardian.slowSeconds, 2);
-assert.equal(t.rogueMoves.rangedFallback.slowSeconds, 2);
-assert.equal(t.rogueMoves.ranged.goblin.blinds, 1.65, 'Blinding Dust cover is separate and locked');
+assert.equal(Campaign.rules.tacticalUtility[t.rogueMoves.rangedGuardian.name].ward, .2);
+assert.equal(Campaign.rules.tacticalUtility[t.rogueMoves.rangedFallback.name].haste, .2);
+assert.equal(t.rogueMoves.ranged.goblin.blinds, 2);
 const visual = fs.readFileSync(path.join(__dirname, '../src/prototype/combat-visuals.js'), 'utf8');
 assert(visual.includes('!e.telegraph?.mobileRogueCast'), 'Rogue cast removes terrain telegraphs');
-assert(visual.includes("a.anonymousCast ? 'Preparing…' : a.name"), 'actor cast bar names the real skill while anonymous preparation stays concealed');
+assert(visual.includes("a.anonymousCast ? 'Preparing…' : castName(a)"), 'actor cast bar names the real skill while anonymous preparation stays concealed');
 assert(!visual.includes("'ROGUE CAST'"), 'generic Rogue cast label is removed');
-console.log('PASS Rogue cast tier, mobile warning, contact Slow and avoidance regression');
+console.log('PASS Rogue cast tier, stationary and mobile warnings, contact Weaken and avoidance regression');

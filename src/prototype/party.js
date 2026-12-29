@@ -1089,6 +1089,7 @@
           !this.concussionActive(u) &&
           this.companionSafeContribution(u, prepared, 2)
         ) {
+          this.companionPreparingBasic(u, prepared);
           state.contributing = true;
           state.point = { x: u.x, y: u.y };
           this.clearCompanionTravel(u);
@@ -1236,6 +1237,13 @@
           this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
+      }
+      companionPreparingBasic(u, target) {
+        if (u.cd > 0 || this.peace || this.s.recallActive || !target || target.hpTarget === 0 ||
+            this.concussionActive(u) || (u.type === 'archer' && !this.rangedLine(u, target)))
+          return false;
+        // Use ordinary reach and recovery, without movement or another skill.
+        return this.companionCoverAttack(u, target, true);
       }
       companionCoverAttack(u, e, basicOnly = false, followUp = false) {
         if (this.townBlocksOffense(u)) return false;
@@ -2085,7 +2093,6 @@
         // blocks; otherwise the AI retries for free until a skill lands.
         u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
         u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
-        u.cd = Math.max(u.cd, 0.5);
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -4606,7 +4613,9 @@
               continue;
             }
             // Resolution belongs after enemy/projectile/trap damage in tick().
-            // Waiting here prevents another skill or basic during preparation.
+            // Hold the aim and position. A basic never restarts the charge.
+            if (u.cd <= 0)
+              this.companionPreparingBasic(u, z.enemies.find(e => e.id === pending.targetId));
             continue;
           }
           if (u.type === 'pet' && !this.canGatherTribute(u)) u.order = null;

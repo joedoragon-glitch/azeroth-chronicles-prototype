@@ -290,7 +290,7 @@
             : R.balance.companions.petSecondCooldown,
         );
         u.skillGlobalCd = R.companionSkills.globalCooldown;
-        u.cd = Math.max(u.cd, 0.5);
+        if (slot === 1) u.cd = Math.max(u.cd, 0.5);
         this.petSkillEvent(u, target, slot, 0, 'release');
         if (!projectile && hits)
           this.petSkillContact(u, target, slot, hits, criticalReceipt);

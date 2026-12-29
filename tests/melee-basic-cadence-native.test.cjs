@@ -127,7 +127,7 @@ for (const [attrs, base] of [
   const { g, e } = scene({ ranged: true, shotRange: 280 });
   g.enemyStartBasic(e, g.hero, true);
   assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id));
-  close(e.cd, 1.5, 'full recovery follows immediate fire');
+  close(e.cd, 1.15, 'only the base cooldown follows immediate fire');
 }
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });
@@ -258,7 +258,8 @@ for (const [kind, attrs] of [
   e.telegraph={kind:'circle',total:1,timer:1,x:e.x,y:e.y,radius:50};
   const hp=g.targetHp(g.hero);
   g.updateEnemies(.05);
-  assert.equal(g.targetHp(g.hero),hp,'ordinary ringleaders still commit to preparation');
+  assert(g.targetHp(g.hero)<hp,'Ringleader attacks during preparation');
+  close(e.telegraph.timer,.95,'basic preserves preparation');
 }
 
 // Both clocks may mature on the same tick, including the fourth special.
@@ -282,10 +283,68 @@ for (const [kind, attrs] of [
   assert(e.cd>0 && e.cd<e.basicCd);
   e.basicCd=.04;
   e.cd=.5;
+  g.hero.x=e.x+50; g.hero.y=e.y; // Restore melee reach after the special displaces its victim.
   g.updateEnemies(.05);
   assert.equal(events.filter(x=>x==='enemyStartBasic').length,2);
   close(e.cd,.45,'basic leaves special recovery intact');
   e.cd=0;
   g.updateEnemies(.05);
   assert(e.telegraph && e.basicCd>0,'next special can start during basic recovery');
+}
+// #1085 + #1082: the same update may release two basics, but only
+// the captain owns a separate post-special recovery clock.
+for (const mode of ['release', 'charge', 'interrupt']) {
+  const { g, e } = scene({ captain: true, roomCaptain: true, captainProfile: 'supply-vale' });
+  const guard = g.makeEnemy({
+    species: 'goblin', name: 'Guard', level: 5, hp: 20000, damage: 5, gold: 0, xp: 0,
+  }, { x: e.x, y: e.y + 30 });
+  Object.assign(guard, { guard: true, aggro: true, cd: 0 });
+  g.zone().enemies.push(guard);
+  Object.assign(e, { cd: 0, basicCd: 0, specialCd: 0 });
+  g.random = () => mode === 'charge' ? 0 : 0.3;
+  assert(g.startCaptainAttack(e, g.hero));
+  assert(g.tacticalRogueMove(guard, g.hero, true));
+  const cast = e.telegraph;
+  assert.equal(!!cast.charge, mode === 'charge');
+  const tick = () => { g.s.time += .05; g.updateEnemies(.05); };
+  tick();
+  assert(e.basicCd > 0 && guard.cd > 0);
+  const first = [e.basicCd, guard.cd];
+  if (mode === 'interrupt') {
+    assert(g.interruptEnemyAction(e, cast, null, .5));
+    assert(g.interruptEnemyAction(guard, guard.telegraph, null, 1.1));
+    close(e.cd, .5, 'captain special retry');
+    close(e.basicCd, first[0], 'captain basic preserved');
+    close(guard.cd, first[1], 'guardian basic preserved');
+  } else {
+    let motion = false;
+    while ((e.telegraph || e.motion) && g.s.time < 35) {
+      const before = guard.cd;
+      const preparing = !!guard.telegraph;
+      tick();
+      motion ||= !!e.motion;
+      if (preparing && !guard.telegraph)
+        close(guard.cd, before <= .05 ? first[1] : before - .05, 'no post-warning basic reset');
+      if (e.motion) close(e.cd, 0, 'no premature recovery during a charge');
+    }
+    assert.equal(motion, mode === 'charge');
+    close(e.cd, cast.recovery, 'only the completed move sets recovery');
+  }
+  assert(!e.specialCd, 'no retired captain timer');
+}
+// A tactical cast must not delay an independently ready night skill.
+for (const attrs of [{}, { guard: true }, { form: 'ringleader' }]) {
+  const { g, e } = scene({ ...attrs, species: 'wraith', nightOnly: true }, 100);
+  e.cd = 0;
+  e.specialCd = .1;
+  assert(g.tacticalRogueMove(e, g.hero, true));
+  const started = g.s.time;
+  const tick = () => { g.s.time += .05; g.updateEnemies(.05); };
+  while (e.telegraph && g.s.time < started + 2) tick();
+  assert(!e.telegraph && e.specialCd === 0);
+  assert(g.s.time < started + 2);
+  assert(!g.tacticalRogueMove(e, g.hero, true), 'tactical reuse remains gated');
+  tick();
+  assert.equal(e.telegraph?.nightSkill, 'drain', 'Soul Drain can start on the next decision');
+  close(e.specialCd, R.nightEnemyCombat.wraith.skillCooldown, 'own cooldown starts');
 }

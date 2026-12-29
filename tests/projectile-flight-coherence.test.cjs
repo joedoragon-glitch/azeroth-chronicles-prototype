@@ -46,7 +46,7 @@ for (const species of [
   assert(!e.rangedAim, species + ' launched without entering aim');
   close(shot.dx, -1, species + ' fires toward the current position');
   close(shot.dy, 0, species + ' has no lead');
-  close(e.cd, 1.5, species + ' pays the full interval after firing');
+  close(e.cd, 1.15, species + ' pays the full interval after firing');
   const expected = R.rangedProfiles[species]?.shotSpeed ??
     (species === 'wraith'
       ? R.projectileFlight.ordinaryDefault.spectral
@@ -57,6 +57,19 @@ for (const species of [
   g.updateProjectiles(0.04);
   close(shot.dy, 0, species + ' does not turn after release');
 }
+// Only the native basic cooldown is scaled. Phase and overtime used to
+// scale the retired aim extension and must not multiply the remaining base.
+{
+  const g = room();
+  const { e } = ranged(g, 'skeleton');
+  Object.assign(e, { form: 'ringleader', frenzy: true });
+  g.releaseEnemyRangedBasic(e, g.hero, 1);
+  close(e.cd, 0.69, 'frenzied ranged basic');
+  Object.assign(e, { frenzy: false, captain: true, captainAttackRate: .82, quotaOvertime: 3, cd: 4 });
+  g.releaseEnemyRangedBasic(e, g.hero, 1.25);
+  close(e.basicCd, 0.92, 'night captain ranged basic');
+  close(e.cd, 4, 'captain special timer remains independent');
+}
 // A straight shot stays committed even when the target steps aside. Only
 // the next ready basic can use the new position.
 {
@@ -64,14 +77,14 @@ for (const species of [
   const { e, shot } = ranged(g, 'skeleton');
   g.hero.y += 50;
   const shots = () => g.s.projectiles.filter(p => p.sourceId === e.id);
-  for (let i = 0; i < 29; i++) {
+  for (let i = 0; i < 22; i++) {
     g.s.time += 0.05;
     g.updateEnemies(0.05);
   }
   assert.equal(shots().length, 1, 'no early repeat during recovery');
   g.s.time += 0.05;
   g.updateEnemies(0.05);
-  assert.equal(shots().length, 2, 'next shot at 1.50 seconds with no second windup');
+  assert.equal(shots().length, 2, 'next shot at 1.15 seconds with no second windup');
   assert(shots()[1].dy > 0 && Math.abs(shot.dy) < 1e-7, 'only the new shot changes direction');
 }
 
@@ -86,7 +99,8 @@ assert(R.rangedProfiles.skeleton.shotSpeed >= R.rangedProfiles.goblin.shotSpeed,
   const restored = C.restore(g.snapshot());
   const e2 = restored.zone().enemies.find((u) => u.id === e.id);
   assert(e2, 'saved ranged mob remains present');
-  assert(!e2.rangedAim, 'v4 restores without a pending aim');
+  assert(!e2.rangedAim, 'restores without a pending aim');
+  close(e2.cd, 1.15, 'save preserves remaining shot cooldown');
   e2.cd = 0;
   e2.aggro = true;
   restored.updateEnemies(0.01);
