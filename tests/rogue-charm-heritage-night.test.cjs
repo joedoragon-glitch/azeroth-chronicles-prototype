@@ -213,7 +213,7 @@ try {
   blocked.s.skillBlockRngState = 1;
   const dust = R.balance.companions.charmHeritage.goblin;
   assert(blocked.charmedSpeciesSpecial(thrower, guarded, dust));
-  assert.equal(guarded.maxHp - blocked.targetHp(guarded), (near.maxHp - cone.targetHp(near)) / 4);
+  assert(Math.abs((guarded.maxHp - blocked.targetHp(guarded)) - (near.maxHp - cone.targetHp(near)) / 4) < 1e-9, "Block retains exactly a quarter within HP rounding");
   assert.equal(thrower.skill3Cd, dust.cooldown);
   assert(blocked.effects.some(e => e.type === 'skillBlocked'));
   assert(blocked.effects.some(e => e.type === 'charmHeritage'));

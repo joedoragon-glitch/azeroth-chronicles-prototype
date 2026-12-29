@@ -1,6 +1,6 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
-Since [dev.404](COMBAT_CONDITIONS_V09.md#terrain-impact), Bad Deal adds one basic attack per 50 units of travel blocked by solid terrain. Its 85% direct damage and 3 seconds of Dizzy are unchanged. The dev.403 results below predate that rule.
+From dev.408 Bad Deal deals 100% direct damage. The 85% figures below describe the earlier playtest. Since [dev.404](COMBAT_CONDITIONS_V09.md#terrain-impact), Bad Deal adds one basic attack per 50 units of travel blocked by solid terrain. Its 85% direct damage and 3 seconds of Dizzy are unchanged. The dev.403 results below predate that rule.
 
 ## Hostile Liquidation review · dev.403
 

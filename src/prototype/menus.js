@@ -1152,6 +1152,7 @@
         Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',
         'Shields and wards':'ward', Immunity:'immunity', 'Dust cover':'cover', 'Shadow Pin':'root',
         Abduction:'bind', Tired:'tired', Displacement:'push' };
+      const direct = es ? 'Daño directo de las maniobras' : 'Direct maneuver damage';
       const guide = es ? 'Maniobras sin daño directo' : 'Maneuvers without direct damage';
       openMenu('Combat conditions', {
         sections: entries.map(([icon, en, name, brief, detail]) =>
@@ -1162,7 +1163,62 @@
           title: es ? maneuverNamesEs[name] : name, condition: maneuverIcon(spec),
           text: maneuverText(spec, ['Broodscreen Roar','Flank Command'].includes(name), es),
         })),
-      }, [], () => combatConditions(back), { view: 'field-reference' }))], back, { view: 'field-reference' });
+      }, [], () => combatConditions(back), { view: 'field-reference' })), action(direct, () => {
+        const spanish = {
+          'Bone Hook': 'Gancho de hueso',
+          'Disengaging Shot': 'Disparo de retirada',
+          'Battle Shove': 'Empujón de combate',
+          'Rockside Slam': 'Golpe de roca',
+          'Retreating Bog Spit': 'Escupitajo de retirada',
+          'Reed Spit Screen': 'Cortina de saliva de los juncos',
+          'Cinder Spit Screen': 'Cortina de ascuas',
+          'Retreating Axe': 'Hachazo de retirada',
+          'Covering Stone': 'Pedrada de cobertura',
+          'Alpha Crossbite': 'Mordida cruzada del alfa',
+          'Ossuary Rattle': 'Traqueteo del osario',
+          'Nightclaw Reversal': 'Contraataque de garra nocturna',
+          'Reedquake Kick': 'Patada sísmica de los juncos',
+          'Bow Captain Shoulder Break': 'Rompehombros del capitán de arqueros',
+          'Shieldwall Counterturn': 'Giro del muro de escudos',
+          'Ashmane Backlash': 'Revancha de crin cenicienta',
+          'Warband Shoulder Drive': 'Carga de hombro de la partida de guerra',
+          'Boulderhand Sweep': 'Barrido de mano pétrea',
+          'Bone Archer Pinning Volley': 'Salva de contención del arquero de hueso',
+          'Broodspit Barrage': 'Lluvia de saliva de la camada',
+          'Veteran Archer Denial Shot': 'Disparo de contención del arquero veterano',
+          'Crown Volley Screen': 'Salva de cobertura de la Corona',
+          'Axe Thrower Crossfire': 'Fuego cruzado de hachas',
+          'Stone Thrower Denial': 'Pedrada de contención',
+          'Crown Direwolf Archer Dash': 'Embestida del arquero montado de la Corona',
+          'Crown Direwolf Lance Dash': 'Carga del lancero montado de la Corona',
+          'Wedge': 'Cuña',
+          'Disarticulation': 'Desarticulación',
+          'Drowned Keeper’s Undertow': 'Resaca del Guardián Ahogado',
+          'Garun’s Lateral Load Transfer': 'Transferencia lateral de carga de Garun',
+          'Abyss Dragon’s High Yo-Yo': 'Yo-yo alto del dragón del abismo',
+          'Ash Sentinel’s Reversal': 'Contraataque del centinela de ceniza',
+          'Cindermaw’s Ember Hook': 'Gancho de ascuas de Cindermaw',
+          'Rotational Slump': 'Deslizamiento rotacional',
+          'Garun’s Passive Earth Pressure': 'Empuje pasivo de tierras de Garun',
+          'Abyss Dragon’s Wingover': 'Viraje del dragón del abismo',
+          'Dust Entrainment': 'Arrastre de polvo',
+          'Sand Boil': 'Ebullición de arena',
+          'Mud Pumping': 'Bombeo de lodo',
+          'Bad Deal': 'Mal negocio',
+          'Soul Drain': 'Drenaje de alma',
+          'Territorial Shove': 'Empujón territorial',
+          'Captain Reversal': 'Contraataque del capitán',
+          'Battlefield Reversal': 'Contraataque en el campo de batalla',
+          'TRUE Countermaneuver': 'Contramaniobra TRUE',
+        };
+        openMenu(direct, {
+          sections: Object.entries(Campaign.rules.maneuverDamage).map(([name, factor]) => ({
+            title: es ? spanish[name] : name,
+            text: Math.round(factor * 100) + (es ? '% del ataque básico' : '% of a basic attack') +
+              (name === 'Mud Pumping' ? (es ? ' · Solo el impacto inicial' : ' · Initial impact only') : ''),
+          })),
+        }, [], () => combatConditions(back), { view: 'field-reference' });
+      })], back, { view: 'field-reference' });
     }
     function skillBook(back = closeMenu) {
       const game = getGame(),
@@ -2492,7 +2548,12 @@
       const potency = (multiplier, growth) => {
         const value = (n) => (g.companionAttackDamage(u) * multiplier *
           (1 + n * growth)).toFixed(1);
-        return 'Damage before defenses/critical: ' + value(tier) +
+        const percent = u.charmOrigin ? Math.round(multiplier * 100) : null;
+        if (percent !== null && getLanguage() === 'es')
+          return percent + '% del ataque básico · Daño antes de defensas y críticos ' + value(tier) +
+            (tier < 3 ? ' → ' + value(nextTier) + ' al subir de maestría' : ' · Maestría máxima');
+        return (percent === null ? '' : percent + '% of a basic attack · ') +
+          'Damage before defenses/critical: ' + value(tier) +
           (tier < 3 ? ' → ' + value(nextTier) + ' at next Mastery' : ' · max Mastery');
       };
       const impactNote = getLanguage() === 'es'
@@ -2578,7 +2639,7 @@
         if (native && !utilityEntry(native, spanish ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
           entry('Native · ' + native.name,
             friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
-              potency(cfg.basicDamageMultiplier, mastery.nativeDamagePerTier),
+              potency(native.coefficient, mastery.nativeDamagePerTier),
             nativeLock);
         if (signature && !utilityEntry(signature, spanish ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
           entry('Ringleader signature · ' + signature.name,
@@ -2588,7 +2649,7 @@
               (['scatter','sweep'].includes(signature.effect) && signature.radius
                 ? ' · radius ' + signature.radius : '') + ' · ' +
               Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
-              potency(cfg.signatureDamageMultiplier, mastery.nativeDamagePerTier),
+              potency(signature.coefficient, mastery.nativeDamagePerTier),
             eliteLock);
         if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
           entry('Third heritage · ' + heritage.name,

@@ -2509,7 +2509,7 @@
           criticalReceipt,
           this.rogueCompanionSpecialDamage(
             u, this.companionAttackDamage(u) *
-            (elite ? cfg.signatureDamageMultiplier : cfg.basicDamageMultiplier) *
+            profile.coefficient *
               (1 + this.companionMasteryTier(u) *
                 R.balance.companions.mastery.nativeDamagePerTier)),
         );
