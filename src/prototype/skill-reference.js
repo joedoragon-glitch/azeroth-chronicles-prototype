@@ -738,6 +738,10 @@
         }
       }
     }
+    for (const form of [tap, charge]) {
+      if (form.metrics.some(m => m.key === 'push') || (cls === 'mage' && slot === 5 && form === tap))
+        add(form, 'terrainImpact', 'Terrain impact (% of basic attack per 50 units blocked)', 100, '%');
+    }
     return { ...c, rank, auto, tap, charge };
   }
   function number(value) {

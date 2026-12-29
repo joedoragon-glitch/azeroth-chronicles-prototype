@@ -1,5 +1,40 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Tactical maneuvers
+
+Dev.403 candidate, 28 December 2026. The 50 named moves in `rules.js` → `tacticalUtility` and their Charmed equivalents (including two shorter heritage names) deal zero direct damage. This table supersedes legacy damage, Slow and dust descriptions for those moves. The in-game maneuver list and Charmed descriptions read it directly. Damage over time, repeated strikes and the remaining damaging moves are outside this pass.
+
+- Match the action on both sides. Five moves retain Slow, including Reedbank Mudscreen. Crosswind and Floodgate Turn cause Dizzy even against ordinary targets. Rank alone does not decide the condition.
+- Blinding Dust excludes the caster from direct targeting for 2 seconds. Area attacks still connect. Smokecloud also applies Weaken for 4 seconds. Skill Block can stop the hostile effect independently of the caster benefit. Allied Rally gives other nearby companions +15% movement and +8% basic attack speed without spawning reinforcements.
+- Interrupts search 80 units around the aim point for one eligible unfinished preparation. Only cancellation incurs 0.5 seconds of recovery. Idle targets, completed casts and blocked attempts incur none.
+- Root and Silence may refresh without a new lockout or diminishing returns. Watch consecutive applications in mixed groups during playtesting. Also check the readability of simultaneous badges on phones.
+
+### Terrain impact
+
+All damaging knockback skills, including the inward pull of Implosion, and the three pushes below use one rule. Apply displacement resistance first. On physical collision, multiply the caster’s ordinary basic attack power by the remaining blocked distance divided by 50. Partial distances count continuously. A wall blocking 25 units adds half a basic attack. Blocking 150 units adds three. The original caster retains credit for sideways movement and pulls. Ordinary outgoing reductions including Weaken and Slow apply. There is no primary-hit multiplier, separate critical roll, second armor minimum or per-skill impact cap.
+
+| Maneuver | Push distance | Immediate impact without resistance | Concussion on collision |
+|---|---:|---:|---:|
+| Shield Reposition | 55 | 110% | 0.75 s |
+| Crosswind | 90 | 180% | None |
+| Drowned Keeper’s Floodgate Turn | 100 sideways | 200% | 1.5 s |
+
+The three maneuvers above cause neither injury nor Concussion in open ground. Damaging skills retain their own direct hits and existing Concussion triggers, durations, resistance and recovery grace. Block and immunity prevent the push. Invisible encounter boundaries, forced scatter, grabs, continuous tethers, the Rogue’s control-only shove and environmental traps do not earn this impact damage.
+
+The shared resolver also handles previously separate hostile shoves, Wedge, the slab, Double Refraction, Crypt and Ridge pushes. Direction comes from the skill, including off-center bursts. Test close walls in narrow rooms during playtesting.
+
+Each critical extends one primary duration. Values below are added seconds. A composite uses the first applicable effect in the order interrupt, Silence, Root, Rally, cover, Wither, Weaken, Dizzy, Slow, Haste, ward. A guard attached to Rally follows its window.
+
+| Effect | I | II | III |
+|---|---:|---:|---:|
+| Successful interrupt recovery | 0.10 | 0.20 | 0.30 |
+| Root or Silence | 0.15 | 0.35 | 0.65 |
+| Dust cover | 0.15 | 0.30 | 0.50 |
+| Slow, Dizzy, Weaken or Wither | 0.20 | 0.50 | 1.00 |
+| Rally, Haste or ward | 0.30 | 0.75 | 1.40 |
+
+Run `node tests/tactical-utility.test.cjs` for the release matrix, paired critical calculations, block, targeting, refresh, guide and icon checks. `node tests/rogue-charm-heritage-night.test.cjs` exercises Charmed casts. These are synthetic checks. Encounter balance and device acceptance remain open.
+
 ## Combat warning ceiling
 
 From dev.376 each combatant’s individual warning lasts at most 1.25 seconds, the longest current hero charge. Shorter warnings keep their duration. Rematches apply their original scaling before the ceiling. Each stage of a combo gets its own warning. The limit includes anonymous cast bars, summons, recovery casts and tactical maneuvers. It does not shorten cooldowns, recovery after impact, projectile travel, lasting effects or trap activation frequency. Environmental trap warnings follow the same ceiling, including the fallback. The five regional warnings remain at 0.80–0.93 seconds. Control effects can still pause a countdown.
@@ -159,7 +194,7 @@ and observed healer profiles are reconciled without long compulsory NPC lectures
 | **Companion Rally** (timed allied buff) | Rally uses the companion command after Sela teaches it. The six Ranger training levels map to power ranks 1–8 through rangerPowerRank in progression.js. Its internal ID is charged slot 4. It gives nearby living companions 15–27% movement and 8–20% ordinary attack speed by rank for 4–5.4s. Rallied allies follow the Ranger’s eligible target. No dash, faster special preparation or special/heal cooldown recovery. No recipient means no full cooldown. Slow remains independent. | hero tactics, party Rally helpers |
 | **Dust cover** (temporary direct-target exclusion) | `enemy.rogueDustCoverUntil` is an absolute encounter-clock deadline. Affected Goblins cannot be *directly selected or homed onto* until it expires, and existing direct orders/locks/projectiles are dropped. They **remain vulnerable to area attacks**. This is neither invisibility nor total invulnerability. | Blinding Dust tactical maneuvers; `tacticalDirectTargetable` / `tacticalDropDustTarget` in `combat.js` |
 | **Forced scatter** (timed control override) | Thornfang's Packbreaker Howl moves the struck hero/companions outward during a transient **0.6s** control override. Direct hero input, manual orders and companion AI cannot cancel it during that interval; world collision and bounded boss leash exceptions still apply. No saved status is created. | `tacticalBeginScatter` / `tacticalAdvanceScatter`, `engine.js` |
-| **Shove / sweep** (instant displacement) | Ordinary hero, hostile and companion shove/scatter/sweep hits share collision-safe displacement with no hidden speed-time cap; preserve encounter leashes for hostile targets. Shield Stance reduces newly received ordinary pushes by 35%–70%. Eligible ordinary knockbacks inflict Concussion for 1.5–2.9s by hero skill rank, or authored enemy/companion durations; active effects do not refresh and grant 1.5s post-recovery grace. Since #934 a full cleanse removes Concussion without discarding recovery grace (early recovery starts normal grace). Cooldowns pause. Active treatments continue. Movement stops and only already-ready critical actions can proceed. Boss recipients are provisionally exempt from this hard control. Solid terrain can add up to 50% of primary actual HP loss proportional to obstructed distance and residual shield force, but encounter policy limits do not. Both are transient/no new save fields. Thornfang's special forced scatter remains distinct from ordinary knockback and Concussion. | Rogue move and signature resolvers, `engine.js` |
+| **Shove / sweep** (instant displacement) | Ordinary hero, hostile and companion shove/scatter/sweep hits share collision-safe displacement with no hidden speed-time cap; preserve encounter leashes for hostile targets. Shield Stance reduces newly received ordinary pushes by 35%–70%. Eligible ordinary knockbacks inflict Concussion for 1.5–2.9s by hero skill rank, or authored enemy/companion durations; active effects do not refresh and grant 1.5s post-recovery grace. Since #934 a full cleanse removes Concussion without discarding recovery grace (early recovery starts normal grace). Cooldowns pause. Active treatments continue. Movement stops and only already-ready critical actions can proceed. Boss recipients are provisionally exempt from this hard control. Solid terrain adds one basic attack per 50 blocked units after resistance for qualifying skills. See [Terrain impact](#terrain-impact). Both are transient/no new save fields. Thornfang's special forced scatter remains distinct from ordinary knockback and Concussion. | Rogue move and signature resolvers, `engine.js` |
 | **Charge / leap / pursuit / withdrawal** (actor motion) | An enemy moves along a marked trajectory or repositions/retreats; charge contact can deal damage. These are movement actions by the **attacker**, not automatically knockback or paralysis of the target. | `boss-combat.js`, `engine.js`, `rules.js` |
 | **HP siphon** (damage-dependent recovery) | Cinder Spitters, eligible supernatural boss attacks and Wraiths regain **15% of HP actually removed**, after mitigation, immunity and overkill. Each successfully hit living party member contributes; healing cannot exceed attacker max HP. This is not a persistent status on the victim. | `hitParty` in `combat.js`; `ashFeeding` and `vitalitySiphon` rules |
 | **Independent self-recovery** (warned heal action) | Abyss Dragon's Ember Renewal heals 8% max HP; Ash Sentinel's Ash Reforge heals 10%, when below 60% HP, on their 24s/28s independent cooldowns. They are not damage or siphon effects. | `bossRecovery` and `boss-combat.js` |

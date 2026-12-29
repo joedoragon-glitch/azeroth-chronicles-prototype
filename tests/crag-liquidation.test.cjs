@@ -170,3 +170,20 @@ console.log('PASS translations, later waves, new encounter, save and underground
   near(g.cragWardHP(e),49.5);
 }
 console.log('PASS block, distinct targets, Margin Call cap and replacement');
+{
+  const {g,e}=scene(), h=g.hero;
+  // Crag may finish Takeover on the target. Keep him as the source even
+  // when the push needs the warning bearing for its direction.
+  Object.assign(h,{x:e.x,y:e.y});
+  g.line=()=>true;
+  g.clearSegment=()=>false;
+  const before=g.targetHp(h);
+  const power=g.terrainAttackPower(e,false);
+  cast(g,e,2);
+  const impact=g.effects.filter(f=>f.type==='impactDamage');
+  assert.equal(impact.length,1);
+  near(impact[0].amount,2*power);
+  assert(before-g.targetHp(h)>2*power);
+  assert(!g.concussionActive(h));
+}
+console.log('PASS Bad Deal terrain damage, shared position and caster attribution');

@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.403 -->
-**Current code/build version:** `0.9.1+snapshot.dev.403` — [Crag combat update and paired results](HIGHLANDS_TREASURY_DEV138.md). Joel retained Bad Deal’s 3s Dizzy. The separate #1082 cooldown draft is excluded.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.404 -->
+**Current code/build version:** `0.9.1+snapshot.dev.404` — [Tactical maneuvers and terrain impacts](COMBAT_CONDITIONS_V09.md#terrain-impact) candidate. Not published. Includes the [Crag combat update and paired results](HIGHLANDS_TREASURY_DEV138.md). Joel retained Bad Deal’s 3s Dizzy. The separate #1082 cooldown draft is excluded.
 
 **Field release · 27 December 2026.** [#1053](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1053) shipped #1055, #1056, #1058 and #1059 together. The published dev.386 was #1057. The field branches had overlapping version labels and shipped only in dev.390.
 
@@ -119,8 +119,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.403** | Crag’s three main skills and Hostile Liquidation. No base HP or armor increase. |
-| Build/cache version | **`0.9.1+snapshot.dev.403`** | No save reset. |
+| Source | **dev.404** | Tactical maneuvers, terrain impacts and condition displays on top of Crag’s dev.403 skills. |
+| Build/cache version | **`0.9.1+snapshot.dev.404`** | No save reset. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Focused automation | **dev.403** | 224 paired fights, three critical levels, guard returns, save and scene resets. Player balance feedback remains open. |
 | Last independently read live build marker | **dev.403** | [build.txt](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/build.txt?v=43e7b531) returned `43e7b5317d6991d9cf248f2967eb3665ab50e5aa` on 28 December. |

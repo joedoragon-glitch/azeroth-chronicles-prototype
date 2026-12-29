@@ -1,5 +1,7 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
+In the [dev.404 terrain candidate](COMBAT_CONDITIONS_V09.md#terrain-impact), Bad Deal adds one basic attack per 50 units of travel blocked by solid terrain. The dev.403 results below predate that rule.
+
 ## Hostile Liquidation review · dev.403
 
 **Merged and published in #1084. Joel retained 3s Dizzy on Bad Deal.** Compare against published dev.402 (`c38678e2`). This build keeps Crag at 1,650 base HP, 37 armor, the live 2.50s shared special cooldown and the existing 55% phase acceleration. No extra defense on Bad Deal, no change to Disgorgement. The separate cooldown draft #1082 is excluded.

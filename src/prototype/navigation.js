@@ -1725,6 +1725,7 @@
         return primary.length ? primary : search(starts, ends);
       }
       masonRooted(u) {
+        if (this.tacticalStatus(u, 'root')) return true;
         const root = this._masonRoots?.get(u);
         return !!root && root.until > this.s.time && root.zone === this.zoneId &&
           root.source.hp > 0 && !root.source.returning && !root.source.neutral && !this.peace;

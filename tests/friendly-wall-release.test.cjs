@@ -84,5 +84,7 @@ for (const blocked of [true, false]) {
   const pos = blocked ? { x: 2390, y: 2208 } : { x: 2210, y: 2388 };
   Object.assign(target, pos, { home: pos, aggro: true, immune: 0 });
   assert.equal(rogue.charmedCompanionSkill(ally, target), !blocked);
-  assert.equal(rogue.s.projectiles.length, Number(!blocked));
+  const dust = ally.charmOrigin.species === "goblin";
+  if (dust) assert.equal(rogue.tacticalHidden(ally), !blocked);
+  assert.equal(rogue.s.projectiles.length, Number(!blocked && !Campaign.rules.tacticalUtility[Campaign.rules.tacticalFoundation.rogueMoves.ranged[ally.charmOrigin.species]?.name]));
 }
