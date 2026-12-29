@@ -281,7 +281,7 @@ const runtime = {
           (entity.form === 'ringleader' ? 4 : 0);
     },
     atmosphereMotes: Visuals.atmosphereMotes,
-    greenwoodInteriorGlows: Visuals.greenwoodInteriorGlows,
+    interiorFirelight: Visuals.interiorFirelight,
     barracksVisualState: Visuals.barracksVisualState,
     terrainMotionLines: () => [],
   },

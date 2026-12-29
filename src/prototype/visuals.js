@@ -1609,6 +1609,9 @@
         y: e.portArt === 'gate' ? side * 63 * .27 - 60 : -43,
         role: 'gate', radius: 80, alpha: .24,
       }));
+    } else if (region === 1 && e.shoreItem && structure === 'torch') {
+      // These are sheltered lanterns. Center the flame on the glass, above the plinth.
+      sites = [{x:0, y:-36, role:'shore', radius:67, alpha:.22}];
     } else if (e.archiveArt && structure === 'torch') {
       sites = [{ x: 0, y: -37, role: 'archive', radius: 74, alpha: .23 }];
     } else if (e.archiveArt && structure === 'scribe-desk' && e.dungeonDistrict !== 'record-intake') {
@@ -3098,6 +3101,51 @@
     }
     return { draw, place, cage, rim, extras };
   })();
+  const archiveShore = [
+      [58, 317],
+      [100, 291],
+      [128, 289],
+      [149, 282],
+      [174, 282],
+      [201, 288],
+      [229, 288],
+      [249, 300],
+      [280, 302],
+      [292, 308],
+      [317, 308],
+      [344, 310],
+      [371, 308],
+      [392, 309],
+      [412, 321],
+      [442, 331],
+      [475, 347],
+      [494, 356],
+      [524, 356],
+      [553, 369],
+      [570, 369],
+      [590, 381],
+      [626, 388],
+      [654, 405],
+      [692, 413],
+      [717, 426],
+      [725, 449],
+      [745, 466],
+      [790, 473],
+      [823, 479],
+      [808, 482],
+      [759, 500],
+      [727, 518],
+      [676, 533],
+      [640, 549],
+      [553, 585],
+    ];
+  const treasuryPool = [[24,588],[91,562],[154,571],[185,586],[237,578],[256,589],[302,562],[363,565],[418,582],[429,604],[461,621],[450,675],[407,680],[386,709],[351,704],[323,731],[264,733],[230,792],[170,830],[107,829],[47,789],[23,733]];
+  const watchBay = [[0,400],[74,400],[74,424],[151,424],[151,411],[221,411],[221,438],[307,438],[307,459],[396,459],[396,435],[466,435],[466,539],[441,539],[441,617],[466,617],[466,738],[439,738],[439,831],[464,831],[464,973],[432,973],[432,1100],[0,1100]];
+  // Archive water is painted in projected floor coordinates.
+  const archiveWater = archiveShore.map(([a,b],i)=>[a-950,b-3+Math.max(0,i-15)*4.2]);
+  archiveWater.push([-940,700]);
+  const watchIslands = [[168,554],[123,885],[324,916],[288,583]];
+
   function archiveFloor(c, p, size) {
     c.save();
     c.transform(0.76, 0.27, -0.76, 0.27, p.x, p.y);
@@ -3264,56 +3312,17 @@
     c.restore();
     c.save();
     c.translate(p.x, p.y);
-    const shore = [
-      [58, 317],
-      [100, 291],
-      [128, 289],
-      [149, 282],
-      [174, 282],
-      [201, 288],
-      [229, 288],
-      [249, 300],
-      [280, 302],
-      [292, 308],
-      [317, 308],
-      [344, 310],
-      [371, 308],
-      [392, 309],
-      [412, 321],
-      [442, 331],
-      [475, 347],
-      [494, 356],
-      [524, 356],
-      [553, 369],
-      [570, 369],
-      [590, 381],
-      [626, 388],
-      [654, 405],
-      [692, 413],
-      [717, 426],
-      [725, 449],
-      [745, 466],
-      [790, 473],
-      [823, 479],
-      [808, 482],
-      [759, 500],
-      [727, 518],
-      [676, 533],
-      [640, 549],
-      [553, 585],
-    ];
+    const shore = archiveShore;
     // Distance into the shallows. Vary the transparent margin to let the
     // material underneath change gradually rather than tracing a raised lip.
     const path = (k) => {
       c.beginPath();
       for (let i = 0; i < shore.length; i++) {
-        const [a, b] = shore[i],
-          dx = a - 950,
-          dy = b - 3 + Math.max(0, i - 15) * 4.2;
+        const [dx,dy] = archiveWater[i];
         const r = k * (0.8 + 0.23 * Math.sin(i * 0.9) + 0.15 * Math.cos(i * 2.1));
         c[i ? 'lineTo' : 'moveTo'](dx - (i > 28 ? 0.91 : 0.39) * r, dy + (i > 28 ? -0.32 : 0.82) * r);
       }
-      c.lineTo(-940, 700);
+      c.lineTo(...archiveWater.at(-1));
       c.closePath();
     };
     for (let j = -4; j < 22; j++) {
@@ -4287,7 +4296,7 @@
         edge(x,405,w,148,'#513e2e',5);
         for(let i of [8,w-8])for(let t=415;t<550;t+=18.5)disk(x+i,t,2,2,'#423725')
       }
-      const pool=[[24,588],[91,562],[154,571],[185,586],[237,578],[256,589],[302,562],[363,565],[418,582],[429,604],[461,621],[450,675],[407,680],[386,709],[351,704],[323,731],[264,733],[230,792],[170,830],[107,829],[47,789],[23,733]];
+      const pool = treasuryPool;
       function fill(a,k){c.beginPath();for(const v of a)c.lineTo(...v);c.closePath();c.fillStyle=k;c.fill()}
       fill(pool,'#61583f');c.save();c.clip()
       for(let j=0;j<4;j++)fill(pool.map(([x,y])=>[x+(238-x)*j*.014,y+(702-y)*j*.021]),['#635b45','#908163','#726446','#896948'][j])
@@ -4355,7 +4364,7 @@
       deck(12,242,386,115);
       deck(636,28,430,192);
       // Water lies over settled flagstones. Chipped edges follow the masonry joints.
-      const bank=[[0,400],[74,400],[74,424],[151,424],[151,411],[221,411],[221,438],[307,438],[307,459],[396,459],[396,435],[466,435],[466,539],[441,539],[441,617],[466,617],[466,738],[439,738],[439,831],[464,831],[464,973],[432,973],[432,1100],[0,1100]];
+      const bank = watchBay;
       function patch(v,k){c.beginPath();for(let p of v)c.lineTo(...p);c.closePath();c.fillStyle=k;c.fill()}
       patch(bank,'#2a4442');c.save();c.clip();
       paving(0,390,475,730,77,52,'#405b58');
@@ -4384,7 +4393,7 @@
         box(x,658,22,140,['#476961','#56766a','#758773','#94a18a'][i]);
         edge(x,658,22,140,"#35463c",2); line([x+3,659,x+3,797],"#acb39a",2); line([x+19,659,x+19,797],"#304f47",4)
       }
-      for(let [x,y] of [[168,554],[123,885],[324,916],[288,583]]){
+      for(let [x,y] of watchIslands){
         disk(x,y,67,46,'#253e36a0');disk(x,y,62,41,'#676745');
         for(let i=0;i<75;i++){
           const a=rnd()*6.28,b=x+Math.cos(a)*rnd()*60,d=y+Math.sin(a)*rnd()*39;
@@ -29948,6 +29957,11 @@ function havenBanks(ctx,screen,poly,line,visible){
           const margin = (width, color) => {
             const edge = bank.map((p, j) => {
               const d = width * (1 + 0.12 * Math.sin(j * 1.73) + 0.08 * Math.cos(j * 0.83));
+              // Meet the eastern map edge along its diagonal in projection.
+              // Slide only the dry endpoint along the first segment so the
+              // full width of the bank survives at the first bend.
+              if (region===1 && j===0 && p.x===size && Math.abs(joins[j].y)>.01)
+                return {x:p.x,y:p.y+d/joins[j].y};
               return { x: p.x + joins[j].x * d, y: p.y + joins[j].y * d };
             });
             // Soften the dry margin only. Keep the first and last ends intact.
@@ -30378,6 +30392,10 @@ function havenBanks(ctx,screen,poly,line,visible){
     basalt: ['#797582', '#514d5d', '#615c69', '#6c6673', '#898491', '#9d98a4', '#474352'],
   };
 
+  function causewayPiers(west,east) {
+    return [.25,.5,.75].map(f=>west-9+(east-west+18)*f);
+  }
+
   function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
     const inset = region === 1 ? 9 : 16;
     const x0 = west - inset - (region === 0 && stone ? 13 : 0),
@@ -30408,7 +30426,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     const ink = stone ? '#504e48' : '#4b3929';
     // The long lake crossing has three intermediate supports. Align each
     // pair of caps with its support without changing the walkable surface.
-    const piers = causeway ? [x0 + L / 4, x0 + L / 2, x0 + 3 * L / 4] : [];
+    const piers = causeway ? causewayPiers(west,east) : [];
     // Project the shallow trim using the deck basis (0.76 pixels per world unit).
 
     function surround(before) {
@@ -31517,7 +31535,8 @@ function havenBanks(ctx,screen,poly,line,visible){
   const seedSources = new Set(['battlefield-poppies','pioneer-grasses','pioneer-brush',
     'regrowth-birch','regrowth-willow','dry-scrub']);
   const oreWork = new Set(['ore-cart','ore-sorting-bay','silver-sort-samples','copper-sort-samples']);
-  const wetWork = new Set(['fishing-net','drying-rack','water']);
+  const wetWork = new Set(['fishing-net','fish-rack','drying-rack','water','scribe-desk',
+    'cookfire']);
   const highWind = new Set(['royal-launch-platform','royal-flight-standard','citadel-muster']);
   const heat = new Set(['crown-foundry-yard-flue','crown-foundry-furnace','silver-refining-hearth',
     'forge','ember-pit','citadel-forge-bay','crown-glass-kiln']);
@@ -31630,6 +31649,155 @@ function havenBanks(ctx,screen,poly,line,visible){
       .slice(0,limit).map(c=>c.mote);
   }
 
+  // Test the projected footprint against the painted bay, including its dry islands.
+  function marchWet(id,x,y) {
+    const polygon = id==='archive' ? archiveWater : id==='supply-march' ? treasuryPool : watchBay;
+    if (id==='archive') [x,y]=[.76*(x-y),.27*(x+y)];
+    if (id==='side-march-watchhouse' && watchIslands.some(([a,b])=>
+      ((x-a)/67)**2+((y-b)/46)**2<=1)) return false;
+    let inside=false;
+    for (let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
+      const [a,b]=polygon[i], [u,v]=polygon[j];
+      if ((b>y)!==(v>y) && x<a+(u-a)*(y-b)/(v-b)) inside=!inside;
+    }
+    return inside;
+  }
+
+  // A few surface events share the mote budget. No water objects in saves.
+  function marchWaterSources(zone) {
+    const points=[];
+    const add=(x,y,event)=>points.push({x,y,marchSurface:event,id:'surface-'+event+'-'+points.length});
+    if (zone.id==='march') {
+      for (const lake of R.terrain[1]) {
+        const pools=lake.kind==='rain-pools' ? lake.pools : lake.kind==='water' ? [lake] : [];
+        for (const p of pools) if ((p.r || Math.min(p.rx,p.ry))>85)
+          add(p.x+(p.r||p.rx)*.32,p.y+(p.r||p.ry)*.19,'pond');
+      }
+      const {bounds:[west,east],gaps}=R.barriers[1];
+      for (const [,end] of gaps)
+        for (const x of causewayPiers(west,east)) add(x,end+32,'pier');
+      // The canopy extends far beyond the mooring point. Place the
+      // disturbances outside the bow and stern, even on a saved layout.
+      const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
+      if (boat) for (const [dx,dy] of [[-128,-19],[196,46]]) {
+        const x=boat.x+(dx/.76+dy/.27)/2, y=boat.y+(dy/.27-dx/.76)/2;
+        add(x,y,'boat');
+      }
+    } else if (zone.id==='side-march-watchhouse') {
+      for (const [x,y] of watchIslands) add(x,y+78,'nest');
+    } else if (zone.id==='supply-march') {
+      for (const j of [1,3,5]) {
+        const [x,y]=treasuryPool[j];
+        add(x+(220-x)*.28,y+(700-y)*.63,'mud');
+      }
+    }
+    return points;
+  }
+
+  function marchDetail(p,zone,t,phase,fade,emit) {
+    const k=p.structure;
+    const event=p.marchSurface;
+    const cool=[180,224,216], warm=[255,194,99];
+    function ripple(dx,dy,period,duration,width) {
+      const u=(t%period)/duration;
+      if (u>=1) return;
+      const radius=2+width*u;
+      emit(dx,dy,radius*.32,1/.32,0,{kind:'ripple',rgb:cool,alpha:.46*Math.sin(Math.PI*u)},0);
+    }
+    function shimmer(dx,dy,amber) {
+      for (let j=0;j<3;j++) {
+        const wave=t*2.2+j*2.4;
+        const strength=amber ? .42*fade+.1 : .32;
+        emit(dx+3*Math.sin(wave),dy+4*j+.85*Math.cos(wave),.77,6+3*Math.sin(wave),0,
+          {kind:'reflection',rgb:amber ? warm : cool,alpha:strength*(.54+.46*Math.sin(wave+.7))},1);
+      }
+    }
+    if (event) {
+      if (event==='mud' || event==='nest') {
+        const mud=event==='mud';
+        const u=(t%6)/.95;
+        if (mud && u<1) emit(0,1-u,1.2+u,1.3,0,
+          {kind:'bubble',rgb:[193,204,142],alpha:.62*Math.sin(Math.PI*u)},0);
+        ripple(0,0,mud?6:8,2.6,mud?11:15);
+        emit(13*Math.sin(t),-13+5*Math.cos(1.33*t),1,1,0,
+          {kind:'gnat',rgb:[196,224,167],alpha:.24+.27*Math.max(0,Math.sin(2*t))**4});
+      } else if (event==='boat') {
+        shimmer(0,0,false);
+        ripple(0,0,4,2.4,13);
+      } else if (event==='pier') ripple(0,0,4.3,3.6,15);
+      else ripple(0,0,7.8,3.4,22);
+      return true;
+    }
+    if (k==='water' && zone.id==='archive') {
+      ripple(0,7,6,3,21);
+      shimmer(25,8,false);
+      return true;
+    }
+    if (k==='scribe-desk' && zone.id==='archive') {
+      if (p.dungeonDistrict!=='record-intake') {
+        const u=(t%6)/6;
+        emit((p.sceneRole==='alchemy'?25:-26)+9*Math.sin(t),-50+30*u,.92,1,0,
+          {kind:'dust',rgb:[255,222,151],alpha:.46*Math.sin(Math.PI*u)});
+      }
+      return true;
+    }
+    if (k==='cookfire') {
+      for(let j=0;j<2;j++) {
+        const u=(t/4+j*.41)%1;
+        emit(8*u+3*Math.sin(t-u*4),-15-38*u,1,1,.22*Math.sin(Math.PI*u),
+          {kind:'vapor',alpha:0,rx:4+u*8,ry:6+u*9,angle:.22,haloRgb:[205,209,193]});
+      }
+      return true;
+    }
+    if (k==='warm-brazier' && zone.id==='archive') {
+      emit(0,4,1.6,7,0,{kind:'reflection',rgb:warm,alpha:.34+.09*Math.sin(6*t)});
+      return true;
+    }
+    if (p.shoreItem && k==='torch') {
+      // Only luminaires directly beside the bay can reach the water.
+      if (zone.id==='side-march-watchhouse') shimmer(-16,-2,true);
+      else shimmer(-20,9,true);
+      return true;
+    }
+    if (p.portArt==='quaylight') {
+      if (fade>0) {
+        const {water,dock}=R.harbors.march;
+        const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
+        // Follow the open water beside the pier. Reject the deck, canopy and oar.
+        const across=p.x<dock.x1 ? -40 : 40;
+        for (let step=45;step<=125;step+=10) {
+          const x=p.x+across, y=p.y+step;
+          if (x>dock.x1-25 && x<dock.x2+25 && y<dock.y2+25) continue;
+          const dx=boat && .76*(x-y-boat.x+boat.y);
+          const dy=boat && .27*(x+y-boat.x-boat.y);
+          if (boat && dx>-98 && dx<182 && dy>-92 && dy<90) continue;
+          if (!R.harborWaterBlocked(water,x,y)) continue;
+          shimmer(.76*(across-step),.27*(across+step)+7,true);
+          break;
+        }
+      }
+      return true;
+    }
+    if (k==='mangrove' || k==='reeds' || k==='cattails') {
+      emit(13*Math.sin(t+phase),-12+6*Math.cos(t*1.3),.91,1,0,
+        {kind:'gnat',rgb:cool,alpha:.22+.4*fade*Math.max(0,Math.sin(t*2))**4},2);
+      if (k!=='mangrove') return false;
+    }
+    if (k==='fishing-net' || k==='fish-rack' || k==='drying-rack' || k==='mangrove') {
+      const paper=k==='drying-rack' && zone.id==='archive';
+      const u=(t%(k==='mangrove'?8:5))/.86;
+      if (paper) {
+        // The painted sheet stays pinned at the top. A narrow fold catches the light.
+        const lift=Math.max(0,Math.sin(t*1.45))**3;
+        emit(-16,-18-lift,1+lift,3,0,{kind:'fold',rgb:[255,236,181],alpha:.81*lift});
+      }
+      if (u<1) emit(paper?-22:16*Math.sin(phase),-17+20*u*u,1.55,.57,0,
+        {kind:'drop',rgb:cool,alpha:.78*Math.sin(Math.PI*u)},0);
+      return k!=='mangrove';
+    }
+    return false;
+  }
+
   function atmosphereMotes({
     width, height, region = 0, darkness = 0, dungeon = false, room = false,
     optimized = false, time = 0, zone, size, screen, scale = 1,
@@ -31652,7 +31820,8 @@ function havenBanks(ctx,screen,poly,line,visible){
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
     const field = !indoor && region===0;
     const gate = field && zone.npcs?.find(n=>n.kind==='dungeon' && n.family==='crypt' && !n.interactionOnly);
-    const scenery = atmosphereScenery(zone);
+    const marsh = region===1 && ['march','side-march-watchhouse','archive','supply-march'].includes(zone.id);
+    const scenery = marsh ? atmosphereScenery(zone).concat(marchWaterSources(zone)) : atmosphereScenery(zone);
     for (const prop of gate ? scenery.concat(gate) : scenery) {
       const chimney = prop===gate;
       const wheel = field && prop.greenwoodFacility==='mill';
@@ -31661,7 +31830,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       const k = prop.structure;
       const hot = (indoor || region === 2) && heat.has(k);
       const ore = region === 2 && oreWork.has(k);
-      const damp = indoor && region === 1 && wetWork.has(k);
+      const damp = marsh && (prop.marchSurface || prop.portArt==='quaylight' || wetWork.has(k));
       const draft = indoor && highWind.has(k);
       const stable = zone.id === 'mine' && (k === 'wing-stall' || k === 'mine-supports');
       if (!chimney && !wheel && !sluice && !work && !hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
@@ -31669,7 +31838,9 @@ function havenBanks(ctx,screen,poly,line,visible){
       const p = indoor ? atmosphereProp(prop, zone.id) : prop;
       const anchor = screen(p);
       const ax = anchor.x / scale, ay = anchor.y / scale;
-      if (ax < -100 || ax > width+(chimney?160:110) || ay < -30 || ay > height+(chimney?200:110)) continue;
+      const quay=prop.portArt==='quaylight';
+      if (ax < -100 || ax > width+(chimney?160:quay?145:110) ||
+          ay < (quay?-65:-30) || ay > height+(chimney?200:110)) continue;
       // Seed from the stable prop identity, independent of camera, zoom and list order.
       const id = String(p.id || p.structure || p.greenwoodNature);
       let seed = 0;
@@ -31682,6 +31853,14 @@ function havenBanks(ctx,screen,poly,line,visible){
         if (indoor || size > 0) {
           const wx = p.x + (dx/.76 + dy/.27)/2;
           const wy = p.y + (dy/.27 - dx/.76)/2;
+          if (marsh && ['reflection','ripple','bubble'].includes(style?.kind) && k!=='warm-brazier') {
+            // Keep the entire surface effect clear of dry floors and nest islands.
+            for (const side of [-1,1]) for (const end of [-1,1]) {
+              const a=side*r*stretch/.76/2, b=end*r/.27/2;
+              if (indoor && !marchWet(zone.id,wx+a+b,wy-a+b)) return;
+              if (!indoor && (!p.marchSurface || p.marchSurface==='boat') && !R.harborWaterBlocked(R.harbors.march.water,wx+a+b,wy-a+b)) return;
+            }
+          }
           // Include the soft six-pixel halo at the edge of a field.
           const pad = style?.ry ? (Math.max(style.rx,style.ry)+6)*Math.hypot(1/.76,1/.27)/2+1 :
             halo ? Math.hypot(6/.76,6/.27)/2 + 1 :
@@ -31705,6 +31884,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           (dxCenter / width)**2 + (dyCenter / height)**2;
         out.push({distance,id,mote,rank});
       }
+      if (marsh && marchDetail(p,zone,t,phase,fade,emit)) continue;
       if (chimney || (indoor && region===0 && k==='cellar-hearth' && zone.id==='side-vale-cellars')) {
         // The pot and the finished wing have different art scales and outlets.
         const scale = chimney ? p.visualScale || featureScale(p) : 1;
@@ -31780,14 +31960,6 @@ function havenBanks(ctx,screen,poly,line,visible){
         dx = 12*Math.sin(t);
         dy = -19 + 12*Math.sin(.65*t+phase);
         r = .95;
-      } else if (damp) {
-        // An occasional glint falling from wet nets or drying racks.
-        const drop = (t % 5) / 5;
-        if (drop > .32) continue;
-        dx = 9*Math.sin(phase);
-        dy = -23 + 66*drop;
-        r = .85;
-        stretch = .65;
       } else if (draft) {
         dx = 66*Math.sin(.58*t);
         dy = -28 + 8*Math.sin(t+phase);
@@ -31838,7 +32010,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         r = .95;
         stretch = 1.45 + .55*Math.cos(2*t);
       }
-      emit(dx,dy,r,stretch,halo,region===0 ? {kind:'dust'} : undefined);
+      emit(dx,dy,r,stretch,halo,marsh ? {kind:indoor?'dust':'insect'} : region===0 ? {kind:'dust'} : undefined);
     }
     return out.sort((a,b)=>a.rank-b.rank || a.distance-b.distance || a.id.localeCompare(b.id))
       .slice(0,limit).map(entry=>entry.mote);
@@ -31981,12 +32153,12 @@ function havenBanks(ctx,screen,poly,line,visible){
 
   // Keep local firelight independent of the room grade and hero visibility.
   // Fixed gradient shapes let Pixi reuse textures through the flicker cycle.
-  function greenwoodInteriorGlows(lights, darkness, seconds) {
+  function interiorFirelight(lights, darkness, seconds) {
     const commands = [];
     const strength = .61 + .39*darkness;
     for (const p of lights.slice(0,36)) {
       if (p.kind==='carried-lantern') continue;
-      const gain=lightGain(p,seconds);
+      const gain=lightGain(p.role==='desk' ? {...p,kind:'candle'} : p,seconds);
       const glow=(x,y,radius,radiusY,rgb,alpha,pulse=gain)=>commands.push({
         kind:'screenGlow',profile:'greenwood',x:p.x+x,y:p.y+y,radius,radiusY,
         rgb,alpha:alpha*strength,gain:pulse,
@@ -31997,6 +32169,8 @@ function havenBanks(ctx,screen,poly,line,visible){
       const r=glass ? p.radius||66 : mantel || pot || p.kind==='work-fire' ? 99 : 78;
       glow(x,y,r,r*.86,[255,197,110],glass ? .24 : .37);
       glow(x,y,glass ? 13 : 21,19,[255,151,47],.43);
+      if (p.role==='shore' || p.role==='archive')
+        glow(0,39,34,10,[255,193,105],.18);
       if (mantel) for (const side of [-1,1])
         glow(21*side,-58,16,19,[255,187,77],.56,lightGain({kind:'candle',id:p.id+':'+side},seconds));
     }
@@ -32183,7 +32357,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         // Keep the soft lit ground distinct from the lamp itself. Only a small
         // radius for each source, with a larger effect at working kitchens/forges.
         for (const p of renderedLights) {
-          if (region===0 && p.kind!=='carried-lantern') continue;
+          if ((region===0 || region===1) && p.kind!=='carried-lantern') continue;
           const carried = p.kind === 'carried-lantern',
             window = p.kind === 'window',
             fire = p.kind === 'fire' || p.kind === 'work-fire',
@@ -32271,9 +32445,9 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    if (region===0 && (room || dungeon)) {
+    if ((region===0 || region===1) && (room || dungeon)) {
       ctx.globalCompositeOperation = 'screen';
-      for (const light of greenwoodInteriorGlows(lights,darkness,opts.lightTime))
+      for (const light of interiorFirelight(lights,darkness,opts.lightTime))
         paintGreenwoodGlow(ctx, light);
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -32312,9 +32486,18 @@ function havenBanks(ctx,screen,poly,line,visible){
           ctx.fillStyle = 'rgb('+rgb.join(',')+')';
         }
         ctx.beginPath();
-        if (stretch !== 1) ctx.ellipse(x, y, r*stretch, r, 0, 0, Math.PI * 2);
+        if (kind==='fold') {
+          ctx.moveTo(x-6,y+r);
+          ctx.lineTo(x+5,y-r);
+          ctx.lineTo(x+5,y+r);
+          ctx.closePath();
+        } else if (stretch !== 1) ctx.ellipse(x, y, r*stretch, r, 0, 0, Math.PI * 2);
         else ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
+        if (kind==='ripple' || kind==='bubble') {
+          ctx.strokeStyle=ctx.fillStyle;
+          ctx.lineWidth=1;
+          ctx.stroke();
+        } else ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -33383,7 +33566,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     atmosphere,
     drawLightFixtures,
     atmosphereProp,
-    lightingFixtures, homeWindow, lightGain, greenwoodInteriorGlows,
+    lightingFixtures, homeWindow, lightGain, interiorFirelight,
     atmosphereScenery,
     atmosphereMotes,
     greenwoodGlows,

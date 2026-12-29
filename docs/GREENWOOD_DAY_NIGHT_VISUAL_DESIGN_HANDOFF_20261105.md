@@ -1,5 +1,15 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
+## Flooded Marches · dev.414 published · #708
+
+#1100 merged and shipped at `a12e580c` with the published #1096 audio. Preserve the existing music and environmental mixes. #1098 owns twilight audio and the Cellars. The [regional art record](REGIONAL_ART_968.md) governs layouts and the [development record](DEVELOPMENT_STATE.md) tracks releases.
+
+- The coastal bank meets the eastern boundary beside Mirejaw’s Treasury. Keep the collision polygon and the dry margin through every bend. The causeway uses the same support positions for timber and small rings. Anchor the ferry motion to the actual boat and keep reflections off the canopy and deck.
+- Keep wet nets, mangrove roots and fishing gear active near their sources. Only actual cookfires emit smoke. Preserve the cool short insect pulses, the Wraith silhouettes and the warm quay reflection.
+- Follow the displayed furniture positions. All three rooms retain daylight firelight. The nine enclosed Watchhouse and Treasury lanterns have their glass 36 logical pixels above the base. Keep the Archive intake desk unlit. The work lamps, heated brazier, drying pages and submerged western stacks distinguish restoration from the other rooms.
+- The Watchhouse has a flooded nesting bay and a dry guardroom. Mirejaw’s Treasury has one shallow bank with occasional bubbles. Use the floor painters’ contours, not retired water props. Preserve the aisle, cache diamonds and traps. Use the existing 28 outdoor and 16 indoor slots, with a separate 36-source light budget. Optimization Mode suppresses the decorative motion.
+- Check the ferry, Treasury approach, Keeper’s work area, nests and cache aisle at 125% and 175% in Pixi and Canvas. The coastline check passes before the separate pre-existing redoubt failure in #1099. Keep the occupancy and wall assertions intact. Physical-device acceptance is pending.
+
 ## Greenwood visual follow-up · dev.412 published · #708
 
 Joel accepted the stationary waterwheel and light spray for v0.9.2. Defer further mill polish. #1097 merged and shipped at 3fc63e1b. #1098 tracks twilight audio and the Cellars mix separately. The [development record](DEVELOPMENT_STATE.md) tracks the live build. Preserve the audio work in its own branches.

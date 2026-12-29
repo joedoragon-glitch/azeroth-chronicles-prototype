@@ -1107,9 +1107,11 @@
       moteGraphic.clear();
       for (const { x, y, r, stretch = 1, kind, rgb, alpha } of list) {
         if (!alpha) continue;
-        if (stretch === 1) moteGraphic.circle(x * zoom, y * zoom, r * zoom);
+        if (kind==='fold') moteGraphic.poly([(x-6)*zoom,(y+r)*zoom,(x+5)*zoom,(y-r)*zoom,(x+5)*zoom,(y+r)*zoom]);
+        else if (stretch === 1) moteGraphic.circle(x * zoom, y * zoom, r * zoom);
         else moteGraphic.ellipse(x * zoom, y * zoom, r * stretch * zoom, r * zoom);
-        if (kind) moteGraphic.fill({color:hex(rgb),alpha});
+        if (kind==='ripple' || kind==='bubble') moteGraphic.stroke({color:hex(rgb),alpha,width:zoom});
+        else if (kind) moteGraphic.fill({color:hex(rgb),alpha});
       }
       if (!list[0].kind) moteGraphic.fill({ color: hex(list[0].rgb), alpha: list[0].alpha });
       moteCount = list.length;
