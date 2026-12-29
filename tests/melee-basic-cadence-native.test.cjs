@@ -46,7 +46,7 @@ function scene(attrs = {}, clock = 100, gap = 50) {
 function observe(attrs, options = {}) {
   const dt = options.dt || 0.05, duration = options.duration || 4.2;
   const { g, e } = scene(attrs, options.clock ?? 100, options.gap ?? 50);
-  if (options.specialsDisabled) e.specialCd = 999;
+  if (options.specialsDisabled) e[g.enemyBasicClock(e) === 'basicCd' ? 'cd' : 'specialCd'] = 999;
   if (options.slow) assert(g.applySlow(e, options.slow));
   if (options.dizzy) assert(g.applyDizzy(e, options.dizzy));
   const starts = [], warnings = [], oldBasic = g.enemyStartBasic,
@@ -221,7 +221,7 @@ for (const [kind, attrs] of [
   assert.equal(JSON.stringify([warning.x,warning.y,warning.angle,warning.arenaLines,warning.targetId]),marks);
   close(warning.timer,warning.total-.1,kind+' warning advances');
   close(e.cd,.5,'basic does not own the action clock during a warning');
-  if (kind!=='boss') close(e.specialCd,oldSpecial-.1,'special clock advances independently');
+  if (kind!=='boss') close(e.specialCd,oldSpecial,'captain interval stays retired');
   const after=g.targetHp(g.hero);
   tick();
   assert.equal(g.targetHp(g.hero),after);

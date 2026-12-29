@@ -307,7 +307,8 @@ for (const form of ['normal', 'true']) {
   assert.equal(captain.captainPursuit, 0);
   assert.equal(captain.captainOvertimeCd, 0);
   assert.equal(captain.captainOpeningSummon, false);
-  assert.equal(captain.specialCd, 1.25, 'Captain starts with native cooldown');
+  assert.equal(captain.specialCd, 0, 'No captain interval on reset');
+  assert.equal(captain.cd, 0, 'No recovery carried across encounters');
   assert.equal(captain.summonCd, 0);
 }
 {

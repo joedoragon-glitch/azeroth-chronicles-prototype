@@ -214,7 +214,7 @@
               ].includes(key)
             )
               fresh[key] = old[key];
-          fresh.specialCd = fresh.captain ? 1.25 : 0;
+          fresh.specialCd = 0;
           fresh.treasuryReinforcement = true;
           z.enemies[z.enemies.indexOf(old)] = fresh;
           this.tacticalClearThreat(old);

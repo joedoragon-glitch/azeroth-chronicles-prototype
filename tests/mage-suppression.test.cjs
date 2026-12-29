@@ -99,8 +99,7 @@ for (const profile of Object.keys(C.rules.roomCaptains)) {
   g.engage(e);
   assert(g.startCaptainAttack(e, g.hero), profile);
   const w = e.telegraph, plan = C.rules.roomCaptains[profile].attacks[w.index];
-  // Frontier population maintenance can clamp specialCd on zone reads.
-  // Isolate the clock writes of the actual impact from that existing behavior.
+  // Selective suppression must not impose global recovery.
   const resolve = g.interruptEnemyAction;
   g.interruptEnemyAction = function (...args) {
     const before = [e.cd, e.specialCd, e.summonCd];

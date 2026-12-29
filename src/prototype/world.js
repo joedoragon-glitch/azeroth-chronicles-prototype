@@ -5686,7 +5686,6 @@
                 e.captainMentor = captainProfile.mentor;
                 e.captainVisualIdol = captainProfile.visualIdol || captainProfile.mentor;
                 e.visualScale = captainProfile.visualScale || 1.16;
-                e.specialCd = 1.25;
                 e.roomCaptainVersion = 1;
               }
               this.configureEnemy(e, j);

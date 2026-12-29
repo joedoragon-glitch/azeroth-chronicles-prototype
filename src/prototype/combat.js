@@ -1007,7 +1007,7 @@
           key = action.includes('/basic/') ? this.enemyBasicClock(u) :
             action.includes('/support/') ? supportClock :
             action.includes('/rogue/') ? 'rogue' :
-            u.type === 'boss' ? 'cd' : 'specialCd';
+            u.type === 'boss' || u.captain || u.roomCaptain ? 'cd' : 'specialCd';
         } else {
           key = move === 'heal' ? this.companionHealClock(u) :
             action.startsWith('charm/heritage/') ? 'skill3Cd' :

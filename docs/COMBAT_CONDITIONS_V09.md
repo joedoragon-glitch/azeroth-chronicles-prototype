@@ -76,7 +76,7 @@ An actor's explicit class takes precedence. Cleavage pressures close formations,
 
 Setting Out marks two staggered rows together. Each gold strip shows the impact area and the inset stones mark the narrower barricade. After the strike, rising stones push the hero and companions in their footprint directly away from the Lifebuilder, just far enough to clear the rows (up to 52 units). If the outward path is blocked or the unit cannot move, the row leaves room for them. The stones block movement for three seconds even on a dodge. Projectiles pass through and the stones deal no further damage. Each row keeps its longest clear section at release. Occupants, existing barricades and terrain can shorten or prevent construction. Surrender, disengagement and reload clear the stones.
 
-Line blocks still protect allies behind the blocker on impact. High Polish shortens the special cooldown from 2.5 to 1.875 seconds and keeps the full warnings. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Fragments remain passable.
+Line blocks still protect allies behind the blocker on impact. High Polish caps any remaining recovery at one second on activation. Warnings stay intact. The [captain recovery rule](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) has no recurring interval. Basic hammer attacks, Bone Hook, Wedge, Repointing, healing and Mohs Hardness retain their rules. Repointing also uses captain Dizzy. Fragments remain passable.
 
 ### Overtime / Horas extra
 

@@ -41,7 +41,6 @@ async function verifyDreadAgriculture(page, results, tag, capture = false) {
     Object.assign(c.hero, c.safe(e.x + 80, e.y), { hp: 1e6, maxHp: 1e6, immune: 1e6 });
     c.engage(e, true, false);
     e.cd = 0;
-    e.specialCd = 0;
     c._tacticalRogueNext = new Map([[e.id, 1e6]]);
     PrototypeCombatVisuals.ground = function (ctx, screen, game, ...args) {
       const boss = game.zone().enemies.find((u) => u.captainProfile === 'supply-crown');
@@ -104,7 +103,7 @@ async function verifyDreadAgriculture(page, results, tag, capture = false) {
           closure = false,
           vapor = false;
         for (let i = 0; i < 220; i++) {
-          e.specialCd = 10;
+          e.cd = 10;
           c.s.time += 0.05;
           c.updateEnemies(0.05);
           if (e.telegraph?.dreadLeg === 2) warning2 = true;

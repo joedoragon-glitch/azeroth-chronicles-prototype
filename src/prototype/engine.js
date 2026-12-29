@@ -2172,12 +2172,6 @@
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       if (profile.species) captain.species = profile.species;
       captain.visualScale = profile.visualScale || 1.16;
-      // Population reconciliation is also called during active simulation. The
-      // agriculture selector's cooldown must survive these reads after setup.
-      // Setup normalization must not repeatedly truncate a live captain's
-      // special cooldown whenever zone() is read during simulation.
-      if (captain.roomCaptainVersion !== 1)
-        captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
       captain.roomCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
       this.applyCaptainRematchLevel(captain, this.supplyRoom(z.id).region);
@@ -2231,7 +2225,6 @@
       captain.captainMentor = profile.mentor;
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       captain.visualScale = profile.visualScale || 1.18;
-      captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
       if (profile.patrol) {
         captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
           ? captain.captainPatrolIndex : 0;
@@ -2898,7 +2891,6 @@
         enemy.captainMentor = profile.mentor;
         enemy.captainVisualIdol = profile.visualIdol || profile.mentor;
         enemy.visualScale = profile.visualScale || 1.16;
-        enemy.specialCd = 0;
         if (field) {
           enemy.fieldCaptain = true;
           enemy.fieldCaptainVersion = 1;
@@ -3681,7 +3673,7 @@
           ].includes(key)
         )
           fresh[key] = old[key];
-      fresh.specialCd = fresh.captain ? 1.25 : 0;
+      fresh.specialCd = 0;
       return fresh;
     }
     resetDungeonWaves(z) {
@@ -5928,36 +5920,31 @@
       e.captainPhaseMove = 1;
       e.captainAttackRate = 1;
       if (phase.kind === 'polish') {
-        // The standard captain phase shortens the special cooldown. Keep full warnings.
-        e.specialCd = Math.min(e.specialCd, 1);
+        // High Polish shortens the recovery already in progress. Keep full warnings.
+        e.cd = Math.min(e.cd, 1);
       } else if (phase.kind === 'scramble') {
         e.captainPhaseMove = 1.28;
         e.captainAttackRate = 0.8;
         e.pursuitBurst = Math.max(e.pursuitBurst || 0, 2.4);
         e.cd = Math.min(e.cd, 0.15);
-        e.specialCd = 0;
       } else if (phase.kind === 'molt') {
         // Wither affects only the healing component of Elastic Rebound.
         this.healHp(e, this.outgoingHeal(e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
-        e.specialCd = 0;
       } else if (phase.kind === 'howl') {
         if (e.captainProfile === 'supply-highlands' && e.hpTarget !== 0 && !this.peace)
           this.liquidateTreasury(e, phase);
         e.captainPhaseMove = 1.35;
         e.captainAttackRate = 0.75;
         e.cd = Math.min(e.cd, 0.15);
-        e.specialCd = 0;
       } else if (phase.kind === 'carapace') {
         if (e.captainProfile === 'supply-crown') this.cleanseEnemyNegativeConditions(e);
         e.captainReflect = 8;
         e.captainAttackRate = 0.85;
-        e.specialCd = 0;
         if (profile.summon) this.summonCaptainAdds(e, profile.summon);
       } else if (phase.kind === 'overtime') {
         e.captainPhaseMove = 1.15;
         e.captainAttackRate = 0.8;
-        e.specialCd = 0;
         e.captainOvertimeCd = 12;
         this.captainOvertimeRecruit(e);
       }
@@ -6155,6 +6142,13 @@
       if (['paladin', 'mage', 'ranger', 'rogue'].includes(target.class)) return target.class;
       return target.shadowStep || this.companyRanged(target) ? 'ranger' : 'paladin';
     }
+    // Called once at the end of a captain plan, including its last charge leg.
+    // Tactical moves, basics and support have their own clocks.
+    finishCaptainSpecial(e, attack) {
+      const rematch = R.rematchAdaptation.captain[Math.min(2, e.rematchTier || 0)];
+      const scale = e.captainProfile === 'supply-crown' ? 1 : rematch.cooldownScale;
+      e.cd = attack.recovery * (e.captainAttackRate || 1) * scale;
+    }
     startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -6309,15 +6303,7 @@
       e.lastCaptainAttack = index;
       e.sequence = sequence;
       e.telegraph = a;
-      if (e.dizzyDebt) delete e.dizzyDebt.specialCd;
-      e.specialCd =
-        profile.specialCooldown *
-        (e.captainPhase
-          ? e.captainProfile === 'supply-highlands'
-            ? e.captainAttackRate
-            : profile.phase?.cooldownScale ?? 0.82
-          : 1) *
-        rematch.cooldownScale;
+      if (e.dizzyDebt) delete e.dizzyDebt.cd;
       this.event(
         'warning',
         anonymousCast
@@ -6334,7 +6320,7 @@
       const captain = e.captain || e.roomCaptain;
       const boss = e.type === 'boss';
       if (!captain && !boss && !e.nightOnly) return false;
-      if ((boss ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
+      if ((boss || captain ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
       const range = captain ? (this.captainProfile(e)?.specialRange || 420) :
         boss ? R.bossCadence.specialRange : e.species === 'wraith'
           ? R.nightEnemyCombat.wraith.radius : R.nightEnemyCombat.stalker.approachRange;
@@ -9063,7 +9049,8 @@
         if (basicClock === 'basicCd')
           e.basicCd = this.controlTick(e, basicClock, e.basicCd, recovery, ordinary);
         e.cd = this.controlTick(e, 'cd', e.cd, recovery, ordinary);
-        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
+        if (!e.captain && !e.roomCaptain)
+          e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
         e.summonCd = Math.max(0, (e.summonCd || 0) - ordinary);
         if (e.family === 'crypt' && e.type === 'boss') {
           e.anastylosis = Math.max(0, (e.anastylosis || 0) - dt);
@@ -9096,8 +9083,8 @@
               const gap = dist(e, victim), ranged = this.enemyRanged(e) &&
                 !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
               if ((e.captain || e.roomCaptain) && !this.mageSilenceActive(e) &&
-                  gap < (this.captainProfile(e)?.specialRange || 420) && !e.specialCd &&
-                  this.reserveControlRoll(e, 'specialCd') && this.startCaptainAttack(e, victim))
+                  gap < (this.captainProfile(e)?.specialRange || 420) && !e.cd &&
+                  this.reserveControlRoll(e, 'cd') && this.startCaptainAttack(e, victim))
                 continue;
               if (!e[basicClock] && gap <= (ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e)) &&
                   (!ranged || this.enemyRangedLine(e, victim)) && this.reserveControlRoll(e, basicClock))
@@ -9540,11 +9527,9 @@
                   : { family: e.family },
               );
             if (!e.telegraph && !e.motion) {
-              e.cd =
-                a.recovery *
-                (e.type === 'boss'
-                  ? R.bossCadence.specialRecoveryMultiplier
-                  : e.captainAttackRate || 1);
+              if (a.captainSkill) this.finishCaptainSpecial(e, a);
+              else if (!e.captain && !e.roomCaptain)
+                e.cd = a.recovery * (e.type === 'boss' ? R.bossCadence.specialRecoveryMultiplier : 1);
               if (a.opening)
                 e.open = e.form === 'true' && e.family === 'citadel' ? a.opening / 2 : a.opening;
             }
@@ -9593,10 +9578,10 @@
         if (
           (e.captain || e.roomCaptain) && !(wedgeDue && e.cd > 0) &&
           !this.mageSilenceActive(e) &&
-          this.ordinaryReady(e, 'specialCd') &&
+          this.ordinaryReady(e, 'cd') &&
           visible &&
           d < (this.captainProfile(e)?.specialRange || 420) &&
-          this.startCaptainAttack(e, target, false, e.specialCd > 0)
+          this.startCaptainAttack(e, target, false, e.cd > 0)
         ) {
           opportunity = true;
         } else if (
@@ -9877,7 +9862,12 @@
       delete e.idleWanderTarget;
       this.clearMageSuppression(e);
       e.idleWanderWait = 1.5;
-      e.specialCd = e.captain || e.roomCaptain ? 1.25 : e.nightOnly ? 1.5 : 0;
+      if (e.captain || e.roomCaptain) {
+        e.cd = 0;
+        if (e.controlRolls) delete e.controlRolls.cd;
+        if (e.dizzyDebt) delete e.dizzyDebt.cd;
+      }
+      e.specialCd = e.nightOnly ? 1.5 : 0;
       e.summonCd = 0;
       e.sabotageCd = 0;
       delete e.mireLowestHpRatio;
