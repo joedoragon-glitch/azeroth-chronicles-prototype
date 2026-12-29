@@ -3128,7 +3128,7 @@
       this.s.restCooldown = 90;
       this.setRefuge(this.s.zone, site.id);
       this.say(
-        'Rested at the refuge. Hero and all living companions restored. Fallen companions require recovery through the Captain or a barracks.',
+        'Hero and wounded living companions restored to full health.',
       );
       this.event('rest');
       if (this.peace && !this.s.finalRestCompleted) this.completeFinalRest('refuge', site);
@@ -5733,6 +5733,7 @@
           this.event('gold');
         }
       this.resolveCompanionCareRequests();
+      this.advanceCompanionRecovery(dt);
       this.resolveRecruitmentRequest();
       if (this._shadowPins) this.settleShadowPins();
       if (this.s.mode === 'arena') this.arenaContainActors();
