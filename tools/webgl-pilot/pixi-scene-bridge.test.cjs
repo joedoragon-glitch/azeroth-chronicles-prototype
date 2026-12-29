@@ -649,7 +649,7 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
     'CSS geometry matches Canvas zoom and the shared projected motion',
   );
   assert.equal(moteGraphic.fillStyle.color, 0xeadf9e, 'Vale daylight palette preserved');
-  assert.equal(moteGraphic.fillStyle.alpha, 0.18, 'Canvas daylight opacity preserved');
+  assert.equal(moteGraphic.fillStyle.alpha, daylight[0].alpha, 'Canvas daylight opacity preserved');
   assert.equal(scene.metrics().atmosphereMotes, 28);
   assert.throws(()=>scene.syncMotes([...daylight,daylight[0]]),/Bounded Canvas/);
   assert.equal(
@@ -668,8 +668,10 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
     1.5,
   );
   assert.equal(effects.children.at(-2), moteGraphic, 'motes reuse one GPU node during motion');
-  assert.equal(moteGraphic.fillStyle.color, 0xddd8bb, 'Greenwood night ivory motes');
-  assert.equal(moteGraphic.fillStyle.alpha, 0.30, 'Canvas night alpha preserved');
+  assert.equal(moteGraphic.fillStyle.color, 0xf7ff98, 'Greenwood fireflies');
+  const lit = Visuals.atmosphereMotes({...patch,width:608,height:280,region:0,darkness:1,time:12}).filter(m=>m.alpha);
+  assert(lit.length>0 && lit.length<28);
+  assert.equal(moteGraphic.fillStyle.alpha, lit.at(-1).alpha, 'Canvas blink intensity preserved');
   const shop = {id:'crown',props:[{id:'kiln',structure:'crown-glass-kiln'},
     {id:'exhaust',structure:'thermal-flue'}]};
   const heat = Visuals.atmosphereMotes({zone:shop,region:4,screen:()=>({x:160,y:150}),
@@ -705,8 +707,8 @@ test('Canvas atmosphere mote contract preserves regional counts, deterministic m
   assert.deepEqual(march[0].rgb, [184, 216, 202]);
   assert.deepEqual(
     Visuals.atmosphereMotes({ ...options, region: 0, darkness: 1 })[0].rgb,
-    [221, 216, 187],
-    'Greenwood night motes use the warm-ivory palette',
+    [247, 255, 152],
+    'Greenwood fireflies use warm yellow-green',
   );
 });
 

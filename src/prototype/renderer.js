@@ -4238,7 +4238,7 @@
       // no generated actors, blockers, saved flags or combat visibility changes.
       const nightNow = game.night(),
         daylight = !dungeon && !room ? game.daylightPhase?.() : null;
-      const nightSources = !(daylight ? daylight.darkness > 0 : nightNow)
+      const localSources = !(i === 0 && (dungeon || room)) && !(daylight ? daylight.darkness > 0 : nightNow)
         ? []
         : [
             ...(PrototypeVisuals.atmosphereScenery?.(z) || z.props).flatMap((source) => {
@@ -4305,7 +4305,7 @@
         room,
         optimized,
         hero: screen(game.hero),
-        lights: [...carriedLanterns, ...nightSources],
+        lights: [...carriedLanterns, ...localSources],
       });
       // Original Canvas composition retained; GPU places this field below actors.
       for (const cloud of ashCloudPresentation(game, screen)) {
