@@ -1368,8 +1368,8 @@
               dist(u, target) > this.companionCombatReach(u)),
           overwhelmed = danger >= cfg.minimumEnemyForce && danger > support * cfg.overwhelmRatio,
           heroCommitted =
-            dist(this.hero, target) <= cfg.heroCommittedRange &&
             heroNearby &&
+            dist(this.hero, target) <= Math.max(cfg.heroCommittedRange, this.heroBasicRange()) &&
             this.line(this.hero, target);
         return {
           unsafe: unsupported || wounded || (overwhelmed && !heroCommitted),
