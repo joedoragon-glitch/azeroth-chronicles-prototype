@@ -116,6 +116,8 @@
         if (game.zoneId === 'abyss' && game.abyssSceneryOnly(entity)) continue;
         if (kind === 'enemy' && entity.hp <= 0) continue;
         if(kind==='prop' && game.zoneId==='frontier' && root.PrototypeVisuals?.frontierGroundDetail?.(entity))continue;
+        // The Watchhouse wall already includes its door. Keep the NPC for labels and interaction.
+        if (kind === 'npc' && entity.kind === 'exit' && entity.watchExit) continue;
         // drawEstateGround paints these once. They intentionally have no actor bitmap.
         if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
           continue;
@@ -2165,6 +2167,7 @@
         },
         {width:viewport.width/zoom,height:viewport.height/zoom},
         measureNow() / 1000,
+        current.zone().props,
       );
       scene.syncLiquidMotion(lines, zoom);
     }
@@ -2266,15 +2269,16 @@
         warmth: phase.warmth || 0,
         phase: phase.phase || 'day',
       });
-      // Canvas's atmospheric motes use logical world-viewport dimensions,
+      // Project live scenery to logical Canvas coordinates,
       // then get enlarged by the current camera zoom on the final surface.
-      // They continue drifting even when the player/camera is stationary.
+      // Presentation time keeps the motion independent of camera travel.
       const zoomedWidth = viewport.width / zoom,
         zoomedHeight = viewport.height / zoom;
       const motes =
         options.getAtmosphericParticles?.() === false
           ? []
           : root.PrototypeVisuals.atmosphereMotes({
+              zone: z, size: current.zoneSize?.(), screen: project, scale: zoom,
               width: zoomedWidth,
               height: zoomedHeight,
               region,

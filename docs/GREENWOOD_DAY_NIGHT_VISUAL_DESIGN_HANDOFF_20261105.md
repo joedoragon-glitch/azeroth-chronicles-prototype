@@ -1,8 +1,39 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
-## Current direction · 23 December 2026 · PR #997
+## Environment integration · 29 December 2026
 
-Joel selected C for Greenwood outdoor night in the Millhaven and orchard comparison. The owner authorized the regional second pass, merge and publication, with device playtesting to follow. Let the place, its people and its materials tell the story. Neither political allegiance nor distance from Greenwood determines how dark, barren or purple a region should be.
+#708 tracks scenery-based atmosphere. #486 retains physical Pixi parity and long-session checks. The owner authorized both PRs as one player update. #1075 supplies particles and the Watchhouse fix, followed by #1076 for lighting. Preserve the dev.409 entrance changes and dev.410 Greenwood audio. Use the development record for publication status.
+
+Follow the live entrance NPC, including saved layouts that retain an older site. The Foundry’s four painted flues share their coordinates with the exhaust and draw from the same 28 outdoor slots. Keep the court, freight road and nearby lava crossings clear. Run the entrance relocation tests in Normal and Nightmare with the dev.408 save fixture. Check the Watchhouse exit in both directions.
+
+## Interior continuity
+
+- Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
+- Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.
+- Colossus Mine (#1077, #1078) keeps receiving grit and Dara’s forge heat separate from Garun’s collection. Use the shared rider scenery for intermittent straw and settling dust in Crag’s wing and the timber passage. Keep bunks and the ramp free of a blanket effect. The connected Treasury remains a separate zone.
+- Use the live layout containment function first, then the authored rectangle union or square footprint. When a room exceeds 16 active sources, prefer nearby scenery by projected anchor with stable identity as the tie breaker. The main entrance alone does not exercise the dispatch wing.
+
+## 28 December 2026 · World-space atmosphere · #708
+
+Use the current story first. See the regional accounts in `narration.js`, the entrance briefings in `menus.js` and side-site lore in `rules.js`. Scenery supplies positions for effects that suit those accounts. A sparse site may need better art. Do not fill empty space with a camera overlay.
+
+| Place | Motion and reason |
+| --- | --- |
+| Greenwood | Pollen turns above planted and wild foliage. Preserve the warm ivory night palette. The Crypt is a winter estate under construction, with reclamation work and household hearths in related sites. |
+| Flooded Marches | Small insects pulse at dusk among wet plants, with no Wraith-sized glow. Damp nets, drying racks and water in the Archive, Treasury and Watchhouse support occasional drops. |
+| Ironroot | Flecks follow the canopy wind. Settling grit follows the ore trade at carts and sorting areas, including the Mine. Occupied homes and the Keep stay quiet around their hearths. |
+| Ashen Frontier | Pale seeds tumble through regrowth on an old battlefield. Preserve the contrast between recovering countryside, an occupied shrine and the wind at Veyrith’s unfinished air project. |
+| Dark Crown | Keep the capital busy. Animate curling steam over thermal outlets, short pressure releases at intake valves, intermittent exhaust and sparks over workshops, and flickering embers above braziers, cookfires and field kitchens. Leave houses and cold ash patches clear. The live geothermal intakes and communal roost define shimmer and occasional ash. At the Citadel, brief draughts at muster and heat at the forge leave command rooms quiet. |
+
+**Dark Crown workshop pass.** The main flow and two industrial channels seed embers at the molten core, excluding the bridge approaches. The air shimmer uses moving highlights. No full-screen filter or extra texture is needed. Distribute the 28 slots among visible sources before adding secondary sparks. Each wisp uses two overlapping soft gradients. Outdoor vapor is separate from indoor forge heat. Leave command rooms, unlit homes and cold ash deposits quiet. Keep the active renderer’s Optimization Mode exclusion.
+
+**Map maintenance.** Canvas and Pixi project the same current props. Keep stable IDs when moving them. The structure or natural material selects motion, the ID varies its phase. New material names need review in `atmosphereMotes`. Keep the communal roost stronghold tag. Reuse the authored floor union or the current square footprint for side rooms. If future floors use a new shape, update the containment check alongside the drawing path. All five regions allow up to 28 outdoor particles per view. Dungeons, side sites and treasuries allow 16. When crowded, prefer nearby scenery using fixed projected anchors and stable IDs within each emission round. Outdoor distance accounts for viewport proportions. Keep the whole mote and its halo inside the field boundary. Empty views may have zero. Terrain and lava strokes have their own limits. No emitter state is saved.
+
+**Renderer check.** The Watchhouse exit is a usable NPC whose door is painted into the wall. Keep it out of Pixi texture preparation and actor drawing. Preserve its label, interaction and return trip. Test with `node tests/watchhouse.test.cjs` and `node tests/environment-atmosphere-source.test.cjs`. Also enter through the Marches menu and return with Interact. Inspect the renderer on both sides.
+
+## Lighting and landscape baseline · 23 December 2026 · PR #997
+
+Joel selected C for Greenwood outdoor night in the Millhaven and orchard comparison. That release authorization applied to #997 only. Let the place, its people and its materials tell the story. Neither political allegiance nor distance from Greenwood determines how dark, barren or purple a region should be.
 
 ### Shared sky and regional references
 
@@ -18,7 +49,7 @@ Sunset warms the scene from the left and sunrise from the upper right. Both use 
 
 ### Implementation
 
-In `src/prototype/visuals.js`, `surfaceMotion` supplies both `paintSurface` and `terrainMotionLines`. Canvas paints moving surfaces directly. Pixi keeps them out of the ground raster and draws river strokes and reuses soft gradients beneath the actors. Scale logical positions once at camera zoom. Both shorelines sample the wet side of the existing bank. Do not add a second water overlay. Outdoor motes use curved drift and soft halos where present. Keep the existing optimization exclusions and local Crown effects.
+In `src/prototype/visuals.js`, `surfaceMotion` supplies both `paintSurface` and `terrainMotionLines`. Canvas paints moving surfaces directly. Pixi keeps them out of the ground raster and draws river strokes and reuses soft gradients beneath the actors. Scale logical positions once at camera zoom. Both shorelines sample the wet side of the existing bank. Do not add a second water overlay. Pollen and wetland insects use soft halos. Crown vapor and incandescent embers use the same pooled gradient path. Keep the existing optimization exclusions and local Crown effects.
 
 The [Frontier town and river record](FRONTIER_TOWN_RIVER_20261020.md) distinguishes the long channel from the separate rain pools. The dry crossing between pools does not make the main ravine dry. Keep the existing ravine collision type and saved geography.
 
@@ -28,8 +59,8 @@ Both renderers use `outdoorNight` for regional moonlight and `outdoorGlows` for 
 
 - Multiply the outdoor scene by `#a6b0dc` before the vertical gradient from `#273462` to `#131c3e` at 49% opacity. Fade the edge vignette out as darkness rises.
 - Keep the hero glow at radius 122 with 0.13 opacity. The shared `greenwoodGlows` function defines both renderers’ light positions, falloff profile and source hierarchy. Warm pools use `#ffb151`, 1.18 times the base radius and 1.45 times the source opacity.
-- Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Only street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
-- The 14 existing outdoor motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. All transitions use the existing darkness signal.
+- Keep light attached to existing fixtures. Glass has an amber halo and a bright core. Greenwood street lamps cast the additional 57 by 19 radius ellipse, 49 logical units below the glass. Preserve the 36-source limit. Several light shapes can belong to one fixture.
+- Up to 28 visible pollen motes reach `#ddd8bb` at 0.30 opacity. Optimization Mode still omits decorative particles. Dusk and dawn follow the existing darkness signal.
 
 ### Review and release
 

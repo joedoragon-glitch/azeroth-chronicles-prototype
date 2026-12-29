@@ -54,3 +54,25 @@ for(const mode of ['normal','nightmare']){
   assert(!old.blocked(old.hero.x,old.hero.y));
   verifyBook(old);
 }
+
+// The door is painted by the architecture. Only the interaction and label
+// need its NPC. A blank procedural bitmap used to force a Canvas fallback.
+{
+  const sandbox = { module: { exports: {} } };
+  const source = require('node:fs').readFileSync(require.resolve('../src/prototype/pixi-experimental'), 'utf8');
+  require('node:vm').runInNewContext(
+    source.replace('Object.freeze({ create })', 'Object.freeze({ create, candidates })'), sandbox,
+  );
+  const g = new C('normal','paladin',()=>.73);
+  for (const id of [room, 'side-vale-cellars']) {
+    g.enter(id);
+    const exit = g.visibleNPCs().find(n => n.kind === 'exit');
+    assert(exit);
+    for (const warm of [true, false]) {
+      const list = sandbox.module.exports.candidates(g, p => p, 1100, 650, e => e, 270, warm);
+      assert.equal(list.some(v => v.entity === exit), id !== room);
+    }
+    assert(g.interact(exit));
+    assert.equal(g.zoneId, id === room ? 'march' : 'vale');
+  }
+}

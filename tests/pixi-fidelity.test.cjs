@@ -545,19 +545,7 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   );
   assert.equal(frames[0][0].ground.x, 456, 'shadow tracks camera projection, not sprite crop');
   assert.equal(moteFrames[0].zoom, 1.5, 'motes follow Canvas physical camera zoom');
-  assert.equal(moteFrames[0].motes.length, 14, 'Pixi receives the 14 original Vale outdoor motes');
-  assert.equal(moteFrames[0].motes[0].alpha, 0.18, 'daytime Pixi pollen uses original alpha');
-  assert.deepEqual(
-    moteFrames[0].motes[0].rgb,
-    [234, 223, 158],
-    'approved daylight Vale palette is forwarded unchanged',
-  );
-  const regionMote = moteFrames[0].motes[0];
-  assert(
-    // The artist adds two independent horizontal drifts of up to 6 and 10.
-    regionMote.x >= -56 && regionMote.x <= 912 / 1.5 + 56,
-    'motes originate in the Canvas logical viewport, not the pixel backing',
-  );
+  assert.deepEqual(moteFrames[0].motes, [], 'a bare lumber pile emits no pollen');
   gpu.activate();
   gpu.draw();
   const evictionsBeforeQuality = gpu.status().proceduralEvictions;
