@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Tactical maneuvers without direct damage
+
+28 December 2026 · [Published dev.404 rules and playtest notes](COMBAT_CONDITIONS_V09.md#tactical-maneuvers). The owner approved shared effects for equivalent allied and hostile actions, including combinations of protection and enemy control. Choose Slow or Dizzy by the action. Allow repeated Root and Silence during playtesting. Only interrupt a preparation already underway. The owner approved independent terrain impacts for Shield Reposition, Crosswind and Floodgate Turn in [#1083](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1083). Of these three, only Shield Reposition and Floodgate Turn add Concussion on collision. The owner extended the [100% per 50 blocked units rule](COMBAT_CONDITIONS_V09.md#terrain-impact) to all damaging knockback skills, superseding both the individual percentages and the old half-hit ceiling. The review of moves that deal direct damage remains separate.
+
 ## Unified dungeon lifecycle
 
 December 27, 2026 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060) · Published in dev.392. Five main dungeons, four Treasuries and five occupied mini dungeons reset their native roster on retreat while uncleared. Continuing a save preserves the fight. Outdoor compounds remain field encounters.
@@ -142,11 +146,11 @@ A pending or active wave blocks another for that species until no hostile member
 
 Joel confirmed 400 units for single-target treatment by ordinary hostile ranged healers and ranged Ringleaders, including their approach decisions. One eligible patient per cast, including self, with a 7s cooldown across all ranks. Ranged Ringleaders first check a separate 400-unit group treatment every 8s. Both treatments run over 5s and can coexist. Use the [combat reference](COMBAT_CONDITIONS_V09.md) for amounts. Preserve sight, pending recovery, rolling HP, Weaken at release and Wither per payment. Captain and boss casters keep their separate 350-unit rules. Hybrid Recovery and Charmed friendly healing remain independent.
 
-## Immediate enemy ranged basics · 21 December 2026
+## Immediate enemy ranged basics · updated 29 December 2026
 
 [#985, recovering #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/985) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
 
-The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night tempo scales the full interval. In #951 leadership also scales the full interval. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
+On 21 December, #979 kept the 1.50 s interval by moving 0.35 s into recovery. On 29 December Joel removed that extension in #1085 (dev.407). The base interval is now 1.15 s. Frenzy scales it to 0.69 s. Night tempo and leadership scale the resulting duration. Captain phase and overtime previously scaled only the removed extension. Legacy aim state can still finish. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
 
 ## 22 December 2026 — combat accuracy (#914 including #910 and #911)
 

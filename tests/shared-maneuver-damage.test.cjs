@@ -1,0 +1,109 @@
+'use strict';
+const assert = require('node:assert/strict');
+const Campaign = require('../src/prototype/engine');
+const R = Campaign.rules, t = R.tacticalFoundation, m = t.rogueMoves;
+const levels = require('../src/prototype/critical-levels');
+const expected =
+{
+  "Bone Hook": 100,
+  "Disengaging Shot": 90,
+  "Battle Shove": 70,
+  "Rockside Slam": 150,
+  "Retreating Bog Spit": 65,
+  "Reed Spit Screen": 70,
+  "Cinder Spit Screen": 100,
+  "Retreating Axe": 110,
+  "Covering Stone": 120,
+  "Alpha Crossbite": 150,
+  "Ossuary Rattle": 90,
+  "Nightclaw Reversal": 140,
+  "Reedquake Kick": 150,
+  "Bow Captain Shoulder Break": 110,
+  "Shieldwall Counterturn": 125,
+  "Ashmane Backlash": 140,
+  "Warband Shoulder Drive": 135,
+  "Boulderhand Sweep": 175,
+  "Bone Archer Pinning Volley": 110,
+  "Broodspit Barrage": 90,
+  "Veteran Archer Denial Shot": 125,
+  "Crown Volley Screen": 100,
+  "Axe Thrower Crossfire": 140,
+  "Stone Thrower Denial": 150,
+  "Crown Direwolf Archer Dash": 100,
+  "Crown Direwolf Lance Dash": 175,
+  "Wedge": 120,
+  "Disarticulation": 150,
+  "Drowned Keeper’s Undertow": 100,
+  "Garun’s Lateral Load Transfer": 175,
+  "Abyss Dragon’s High Yo-Yo": 150,
+  "Ash Sentinel’s Reversal": 140,
+  "Cindermaw’s Ember Hook": 125,
+  "Rotational Slump": 100,
+  "Garun’s Passive Earth Pressure": 160,
+  "Abyss Dragon’s Wingover": 175,
+  "Dust Entrainment": 65,
+  "Sand Boil": 125,
+  "Mud Pumping": 80,
+  "Bad Deal": 100,
+  "Soul Drain": 110,
+  "Territorial Shove": 75,
+  "Captain Reversal": 120,
+  "Battlefield Reversal": 130,
+  "TRUE Countermaneuver": 130
+};
+assert.equal(Object.keys(expected).length,45);
+const seen = new Set();
+function check(name,value) {
+  assert.equal(value,expected[name]/100,name);
+  seen.add(name);
+}
+for (const group of [m,m.species,m.ranged,m.captains,m.bosses,t.rogueRingleaderSignatures.melee,
+  t.rogueRingleaderSignatures.ranged,t.rogueSignatures.captains,t.rogueSignatures.bosses]) {
+  for (const p of Object.values(group)) if (p.name && !R.tacticalUtility[p.name]) check(p.name,p.coefficient);
+}
+for (const captain of Object.values(R.roomCaptains))
+  for (const p of captain.attacks) if (p.name in expected) check(p.name,p.coefficient);
+check('Soul Drain',R.nightEnemyCombat.wraith.coefficient);
+for (const p of [...Object.values(R.balance.companions.charmHeritage), R.balance.companions.charmNightNative.wraith]) {
+  const name = ({'Lateral Load Transfer':'Garun’s Lateral Load Transfer',Reversal:'Ash Sentinel’s Reversal'})[p.name] || p.name;
+  if (name in expected) check(name,p.multiplier);
+}
+const game = new Campaign('normal','mage',()=>.99);
+require('./helpers/field-opening.cjs').completeFieldOpening(game);
+game.zone().props=[]; game.zone().buildings=[]; game.s.party=[]; game.s.mercyTime=0;
+Object.assign(game.hero,{x:550,y:1200});
+for (const ranged of [false,true]) {
+  const e=game.makeEnemy({species:'crownguard',level:2,hp:10000,damage:50,xp:0,gold:0},{x:500,y:1200});
+  Object.assign(e,{aggro:true,mountedCrownRider:true,crownTroop:true,crownAncestry:'orc',ranged});
+  game.zone().enemies=[e];
+  assert(game.tacticalRogueMove(e,game.hero));
+  const name=ranged?'Crown Direwolf Archer Dash':'Crown Direwolf Lance Dash';
+  assert.equal(e.telegraph.name,name);
+  check(name,e.telegraph.coefficient);
+}
+assert.deepEqual([...seen].sort(),Object.keys(expected).sort());
+for (const language of ['en','es']) {
+  let screen;
+  const menus=require('../src/prototype/menus').create({Campaign,getGame:()=>game,getLanguage:()=>language,
+    openMenu:(title,body,options)=>{screen={title,body,options};},action:(label,run)=>({label,run}),closeMenu:()=>{}});
+  menus.combatConditions();
+  screen.options.find(a=>a.label.startsWith(language==='es'?'Daño directo':'Direct maneuver')).run();
+  assert.equal(screen.body.sections.length,45);
+  for (const [i,row] of screen.body.sections.entries()) {
+    assert(row.title && row.text.startsWith(Object.values(expected)[i]+'%'));
+    if (language==='en') assert.equal(row.title,Object.keys(expected)[i]);
+  }
+}
+const tune=levels.createTuning();
+for (const level of [1,2,3]) {
+  for (const group of ['companion','world']) {
+    tune.setLevel(group,level);
+    for (const slot of ['basic','signature']) {
+      const effect=tune.effectFor((group==='world'?'world':'charm')+'/rogue/'+slot,group);
+      for (const value of Object.values(expected)) {
+        assert.equal(levels.enhanceExisting({critical:true,effect},value,'damage'),value*[1.08,1.2,1.4][level-1]);
+      }
+    }
+  }
+}
+console.log('PASS 45 direct maneuvers, both mounted releases, EN/ES and three critical levels');

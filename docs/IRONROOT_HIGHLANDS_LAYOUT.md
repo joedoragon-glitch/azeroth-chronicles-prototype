@@ -14,7 +14,31 @@ Stonecross adds payroll, a small striking press, shipment loading and domestic s
 
 The personal Treasury retains its entrance, guard quota, three-cache quest and rewards. A connected domestic floor plan replaces the old dividers, with drawn walls matching collision. Supper, hearth, bed, game corner and a small study now dominate its furnishings. Wealth remains in a secure reserve. Crag Tyrant keeps the same Wolf body and captain attacks; his bedding identifies him as a trusted household protector.
 
-Colossus Mine replaces the legacy divider with receiving/haulage, new supported workings, older cuts, a repair forge, collapsed shafts, an ancient boss chamber and a reconnecting hauling loop. The 18 guardians retain the original species allocation and ranged profiles, including stone-throwing Ogres; no ranged Wolves or new weapon identities are introduced. Traps still number 18, with unchanged tuning. Routes to the boss, Dara and work areas allow travel without entering a trap footprint.
+## Colossus Mine
+
+**28 December 2026 · dev.400 · Ironroot shortcuts and command**
+
+1. From the repair forge, the timbered cut connects to the Treasury quarters. On the field grid the Mine maps to (3145 − x, 3040 − y) and the Treasury to (2110 + x, 250 + y). The two thresholds are three units apart. The scene transition keeps both interiors separate and preserves wounded and defeated defenders between them. The original main door and treasury frontage remain.
+2. Five paired bunks, ten stalls, a tack rack and dispatch table identify Crag’s borrowed quarters. Interact at the ramp to emerge at the dispatch gate, silver or copper workings, Quarry Outpost, caravan post or main entrance. The first five lead directly back to the wing. The main door enters receiving. Travel remains free after victory. These are local shortcuts, with no changes to interregional transport.
+3. Eight riders moved into the wing and passage. Two remain in freight. Garun commands eight Ogres and retains Dara’s rescue. Crag’s first defeat withdraws all ten mounted posts and ends dispatches permanently, including during Treasury rematches. The six Treasury guards retain their own rematch rules. Garun alone cannot end the response.
+
+An engaged field enemy within 1,200 units can call the nearest ready post after four seconds. Two lances and an archer ride to the fight. Each post waits 60 simulation seconds after a successful launch. At most two squads can be active. These temporary reinforcements give no direct XP or gold and cannot call more squads. Save the post timers and victory record, never the transient squad or a pending call.
+
+**QA.** In fixed five-second stationary solo Ranger probes (level 8, immunity, RNG 0.73, starting 130 units left of each leader before safe placement), peak other alerted enemies were five for Crag, two for Garun and twelve for Ridge in both modes. Arriving through the tunnel also alerted five alongside Crag. Base HP / defense / damage were 1650 / 37 / 47, 3200 / 58 / 42 and 2400 / 47 / 36 respectively. Keep Crag’s current tuning pending earned play. These are proximity and response observations, not DPS or win rates.
+
+See `tests/ironroot-connection.test.cjs` for routes, separate boss clears, dispatch and save behavior. Raw and packed dev.399 visits to all three scenes restored and repacked. Device acceptance remains open.
+
+### Historical dev.399 baseline
+
+**28 December 2026 · dev.399 · [#1060](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1060)**
+
+1. The 1,500-unit floor keeps a single exit at (120,140). A timbered rail circuit connects receiving, production and the collapsed branch. The eastern workings now reach Garun through a second cut. The western route passes Dara and the ancient threshold. Five solid divisions use the same bounds for movement, line of fire and drawing.
+2. Sort silver and copper at the loading deck. Follow the loaded carts past the winding gear. The smith works at (470,1250) near the forge, tools and crew lodgings. The geometric stonework, small mechanisms and collection distinguish Garun’s workshop at (1160,1110). Scenery stays nonblocking. Temporary combat works keep their own warning and collision behavior.
+3. Seven groups retain ten mounted riders and eight Ogres, nine ranged roles in total. No changes to the 18 traps, rewards, healing, enemy detection, summons or encounters. The formation table owns arrival positions. The four former overrides are obsolete.
+
+The gameplay identity remains `mine`. Space revision 1 expands old v5 deltas against the prior ordered reference before moving existing records. Preserve defeated occupants during migration, active rolling damage, cleared rooms and rescue credit. The usual settled-health snapshot and uncleared-room exit resets still apply. No change to the existing save format boundary.
+
+**Verification.** See `tests/colossus-mine.test.cjs`, the Ironroot suite, Garun tests and #1060. In fixed ten-second Ranger runs with six companions, the peak original defenders alerted on a direct boss approach fell from 15 to 11 in both modes. It rose to 12 over 30 seconds. This measures convergence with immunity enabled. Difficulty during an earned campaign and physical-device acceptance remain open.
 
 ## Deliberate choices from the open handoff
 

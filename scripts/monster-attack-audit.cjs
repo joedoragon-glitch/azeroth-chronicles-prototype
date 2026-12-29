@@ -149,7 +149,7 @@ function sourceMechanic(row, inspector) {
         mechanic: copy({
           threshold: rules.ringleaderScaling.frenzyThreshold,
           cooldownMultiplier: rules.ringleaderScaling.frenzyCooldown,
-          recoveryExtensionMultiplier: rules.ringleaderScaling.frenzyRecoveryExtension,
+          legacyAimFrenzyMultiplier: rules.ringleaderScaling.legacyAimFrenzyMultiplier,
         }),
       };
     default:

@@ -1545,6 +1545,7 @@
     'Incoming damage reduced': 'Daño recibido reducido',
     Duration: 'Duración',
     'Damage vs elites': 'Daño contra élites',
+    'Terrain impact (% of basic attack per 50 units blocked)': 'Impacto contra terreno (% del ataque básico por 50 unidades bloqueadas)',
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
     'Recovery rules': 'Reglas de recuperación',
@@ -2933,7 +2934,7 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
-    passageLabel: n => n.passage === 'abyss' ? tr(n.name) : n.passage === 'crypt'
+    passageLabel: n => n.es ? (language==='es'?n.es:n.name) : ['mine','supply-highlands','abyss'].includes(n.passage) ? tr(n.name) : n.passage === 'crypt'
       ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),
   };
@@ -9054,13 +9055,20 @@
       return;
     }
     if (n.kind === 'exit') {
+      if (n.id === 'dispatch-ramp') {
+        const es=language==='es';
+        openMenu(es?n.es:n.name,es?'¿Por dónde quieres salir?':'Where do you want to emerge?',
+          game.ironrootPosts().map(p=>action(es?p.es:p.name,()=>
+            sceneTransitionTo('highlands',es?p.es:p.name,()=>game.interact({...n,destination:p.id})))));
+        return;
+      }
       if (n.passage === 'abyss') {
         game.interact(n);
         return;
       }
       const destination =
         n.passage || game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
-      sceneTransitionTo(destination, n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
+      sceneTransitionTo(destination, n.es && language==='es' ? n.es : n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
       return;
     }
     if (
@@ -9795,6 +9803,7 @@
       if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.es && n.passage) return local(n.name,n.es);
       if (n.id === 'mason-coach') return tr(n.name);
       if (n.kind === 'transport' && n.direction && language === 'es') {
         const next = D.regions[game.regionIndex() + n.direction];
@@ -11634,6 +11643,17 @@
     ['taunt', /\b(?:taunt(?:s|ed|ing)?|provocaci[oó]n)\b/giu],
     ['haste', /\b(?:haste|celeridad)\b/giu],
     ['ward', /\b(?:wards?|barreras?)\b/giu],
+    ['root', /\b(?:root(?:s|ed|ing)?|inmoviliza(?:ción|dos?|das?|r|n)?)\b/giu],
+    ['cover', /\b(?:dust cover|cobertura de polvo)\b/giu],
+    ['scatter', /\b(?:forced scatter|dispersión forzada)\b/giu],
+    ['rally', /\b(?:rally|arenga)\b/giu],
+    ['interrupt', /\b(?:interrupt(?:s|ed|ion)?|interrupción)\b/giu],
+    ['push', /\b(?:knockback|empujón)\b/giu],
+    ['bind', /\b(?:abduction|secuestro)\b/giu],
+    ['armorbreak', /\b(?:armorbreaker|rompearmaduras)\b/giu],
+    ['immunity', /\b(?:immunity|inmunidad)\b/giu],
+    ['block', /\b(?:skill block|bloqueo de habilidades)\b/giu],
+    ['decoy', /\b(?:decoy|señuelo)\b/giu],
     ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
   function conditionCanvas(condition) {

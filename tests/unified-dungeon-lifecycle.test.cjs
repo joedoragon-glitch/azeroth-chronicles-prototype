@@ -73,9 +73,9 @@ for (const [i, region] of C.data.regions.entries()) {
       const kills = g.s.statistics.kills;
       kill(g, boss);
       assert.equal(g.s.statistics.kills, kills + 1);
-      assert.equal(living(g).length, 0);
+      assert.equal(living(g).length, id === "mine" ? 10 : 0);
       g.updateGuardianReinforcements(60);
-      assert.equal(living(g).length, 0);
+      assert.equal(living(g).length, id === "mine" ? 10 : 0);
       if (boss.roomCaptain) {
         const home = { ...boss.home };
         Object.assign(g.hero, home);

@@ -1458,10 +1458,21 @@
   // fallbacks and registered sprites. Never change gameplay/interaction reach here.
   const mountedPatrolScale = 0.8;
   // Presentation only. Keep the outbound NPC as the sole travel and arrival anchor.
+  // Derived on both renderers, never part of ordered v5 scenery references.
+  const riderScenery = [
+    [1415,2440,'dispatch-gate'],[1160,1790,'wing-tack'],
+    [1160,2120,'wing-bunks'],[1160,2050,'wing-bunks'],[1160,1970,'wing-bunks'],
+    [1160,1900,'wing-bunks'],[1160,2190,'wing-bunks'],
+    [1170,1530,'wing-dispatch'],[1725,1535,'supply-stack'],[1630,1540,'supply-stack'],
+    ...[1636,1772].flatMap(x=>[1820,1900,1980,2060,2140].map(y=>[x,y,'wing-stall'])),
+    [640,1750,'mine-supports'],[950,1750,'mine-supports'],
+  ].map(([x,y,structure],i)=>({x,y,structure,id:'rider-wing-'+i,r:0,decorative:true}));
   const caravanScenery = [
     { id: 'ironroot-pack-1', x: 3100, y: 347 },
     { id: 'ironroot-pack-2', x: 3140, y: 210 },
   ].map(p => ({ ...p, structure: 'pack-camel', decorative: true, r: 0 }));
+
+  caravanScenery.push({id:'dispatch-portal',structure:'dispatch-gate',x:1730,y:580,r:0,decorative:true});
 
   function featureScale(e) {
     if (!e || e.interactionOnly) return 1;
@@ -1678,6 +1689,7 @@
   // These room-specific variants are presentation data only. The worker bedding
   // beyond the guest wing and all unlisted uses retain their original drawings.
   const furnishedProps = {
+    mine: ['dispatch-gate','wing-stall','wing-bunks','wing-tack','wing-dispatch','mine-winch','mine-supports','ore-cart','game-table','forge','mine-old-markings'],
     crypt: ['estate-hearth', 'estate-rug', 'estate-lounge', 'sleep-roll', 'game-table'],
     'supply-vale': ['reclamation-cradles', 'reclamation-bench', 'reclamation-ledger', 'goblin-cot'],
     'side-vale-cellars': ['goblin-cot', 'tool-basket', 'preserve-rack'],
@@ -1691,7 +1703,7 @@
     ],
     'side-march-watchhouse': ['shell-hoard', 'reed-nest'],
     frontier: ['training-dummy', 'field-kitchen'],
-    highlands: ['ore-cart', 'bone-pile'],
+    highlands: ['ore-cart', 'bone-pile','dispatch-gate'],
   };
   const marches = (() => {
     // Use native Canvas commands so Pixi's tracked painter sees exact bounds.
@@ -3273,6 +3285,7 @@
   // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if (id === "mine" && (visual.garunTemporary || visual.garunPreview)) return;
     if (id==='side-crown-foundry' && visual.structure!=='pillar') visual.decorative=true;
     if(id==='citadel' && /^decor-/.test(visual.id))
       visual.decorative=visual.structure!=='crown-ash-house';
@@ -3585,6 +3598,16 @@
         break;
       }
       case 'game-table':
+        if(id==='mine'){
+          table(43,19);
+          for(const [x,y,r] of [[-18,-43,14],[8,-38,10],[25,-51,7]]){
+            bar([x,-25,x,y],iron,4);
+            o(x,y,r,r,dark,gold,2);
+            for(let i=0;i<8;i++)l([x,y,x+r*Math.cos(i*.7854),y+r*Math.sin(i*.7854)],gold,2);
+            o(x,y,4,4,silver);
+          }
+          break;
+        }
         table(33, 16);
         poly([-22, -17, -17, -28, 14, -28, 20, -17], '#344941', gold);
         for (let x of [-13, -6, 4, 10]) o(x, x < 0 ? -21 : -24, 2.2, 2, x < 0 ? paper : '#413437');
@@ -3769,6 +3792,123 @@
         b(-22, -6, 15, 8, paper);
         for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
         for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
+        break;
+      case 'dispatch-gate': {
+        const outside=id==='highlands';
+        if(!outside){
+          c.transform(1,.27,0,1,0,0);
+          for(const d of [-1,1]){
+            b(d*78-14,-99,28,108,slate);
+            for(let j=0;j<6;j++)b(d*78-15,-95+j*17,30,15,j%2?iron:slate);
+            b(d*78-18,-104,36,12,silver);
+          }
+          b(-98,-111,196,12,iron);
+          beam(-96,-100,192,11,dark);
+        }
+        if(outside){
+          for(const s of [-1,1]){
+            poly([0,-107,s*52,-99,s*90,-62,s*104,-15,s*70,6,0,-8],'#514f50');
+            poly([s*50,-98,s*90,-62,s*73,-45,s*42,-57],'#787367');
+            poly([s*75,-57,s*98,-23,s*69,-4,s*54,-26],'#615e55');
+          }
+        }
+        b(-64,-83,128,88,ink);
+        for(const s of [-1,1]){
+          for(let i=0;i<6;i++)beam(s*(i*8+5)-4,-71,8,72,i%2?wood:dark);
+          for(const y of [-61,-18]) {
+            b(s===1?2:-51,y,49,7,iron);
+            for(let x=7;x<50;x+=12)o(x*s,y+3,1.4,1.4,silver,null);
+          }
+          bar([s*45,-54,s*6,-20],oak,5);
+          beam(s*57-7,-88,14,91,dark);
+          for(const y of [-74,-13])b(s*57-9,y,18,13,iron);
+          b(s*57-6,-54,12,21,ink);
+          b(s*57-4,-51,8,15,gold);
+          o(s*57,-43,3,6,paper,null);
+          o(s*9,-33,4,5,null,gold,2);
+        }
+        beam(-72,-90,144,13);
+        b(-72,-91,144,4,iron);
+        poly([-20,-92,20,-92,16,-67,0,-55,-16,-67],wine,gold,2);
+        poly([-11,-84,-5,-78,0,-87,5,-78,11,-84,8,-72,-8,-72],gold);
+        break;
+      }
+      case 'wing-bunks':
+        for(const h of [-17,-46]){
+          beam(-30,h,60,7);
+          b(-27,h-8,54,8,'#8b9a96');
+          b(-25,h-10,15,8,paper,3);
+          b(1,h-9,21,14,wine);
+          l([4,h-7,4,h+4],gold,2);
+        }
+        for(const x of [-30,26])beam(x,-60,5,66);
+        for(const y of [-31,-19,-7])beam(16,y,12,3);
+        break;
+      case 'wing-stall':
+        for(const x of [-26,21])beam(x,-30,5,35);
+        for(const y of [-27,-17])beam(-27,y,54,6);
+        o(0,-3,27,12,'#b78c58');
+        o(0,-4,22,9,'#77533b',oak);
+        for(let i=0;i<9;i++)l([-17+i*4,0,-11+i*4,-6-(i%3)*2],'#dfb675',1.5);
+        b(12,1,21,9,iron);
+        o(22,1,10,3,'#82afb4');
+        break;
+      case 'wing-tack':
+        for(const x of [-29,24])beam(x,-53,6,57);
+        beam(-35,-51,70,8);
+        for(const x of [-18,0,18]){
+          o(x,-27,7,17,null,gold,2);
+          b(x-7,-43,14,16,dark,4);
+          b(x-5,-28,10,6,oak);
+          o(x,-11,4,5,null,silver,2);
+        }
+        break;
+      case 'wing-dispatch':
+        table(36,20);
+        poly([-22,-31,14,-31,23,-21,-27,-21],paper);
+        l([-18,-25,-7,-28,5,-24,15,-28],red,2);
+        seal(12,-24);
+        b(23,-49,10,18,iron);b(25,-46,6,12,gold);
+        break;
+      case 'mine-old-markings':
+        poly([-21,2,-18,-42,0,-58,18,-42,21,2],iron);
+        poly([-14,-30,0,-46,14,-30,0,-14],ink,gold,2);
+        poly([-6,-30,0,-37,6,-30,0,-23],gold);
+        b(-24,-5,48,9,slate);
+        break;
+      case 'mine-supports':
+      case 'mine-winch':
+        for(const x of [-32,32]){
+          beam(x-5,-62,10,62);
+          b(x-8,-8,16,12,iron);
+          bar([x,-35,x*.34,-59],oak,6);
+          b(x-6,-54,12,6,iron);
+        }
+        beam(-43,-67,86,10);
+        for(const x of [-32,32])o(x,-61,2,2,silver);
+        if(k==='mine-winch'){
+          bar([-28,-5,0,-83,28,-5],oak,7);
+          o(0,-68,16,16,iron,gold,2);
+          for(let i=0;i<8;i++)l([0,-68,15*Math.cos(i*.7854),-68+15*Math.sin(i*.7854)],oak,2);
+          l([15,-68,15,-18,-13,-18,-13,-68],paper,2);
+          b(-22,-32,44,24,dark);
+          for(let x=-16;x<20;x+=5)l([x,-30,x,-10],oak,3);
+        }else{
+          l([0,-57,0,-46],iron,3);
+          b(-5,-46,10,14,gold);
+          o(0,-39,3,5,paper,null);
+        }
+        break;
+      case 'forge':
+        b(-30,-36,60,40,slate);
+        b(-19,-73,38,40,iron);
+        for(let y=-70;y<-37;y+=9)l([-19,y,19,y],slate,2);
+        b(-32,-77,64,9,slate);
+        b(-23,-29,46,27,ink,8);
+        fire(0,-6,1);
+        b(-34,-8,68,10,iron);
+        b(28,-19,19,24,dark);
+        poly([15,-30,62,-30,51,-20,25,-20],silver);
         break;
       case 'crown-foundry-furnace': {
         // Tapered basalt stack, iron binding, a tapping arch and paired runners.
@@ -30560,7 +30700,161 @@ function havenBanks(ctx,screen,poly,line,visible){
     dungeonEdgeCache.set(key, edges);
     return edges;
   }
+  // The back cuts rise above the floor. Foreground cuts expose their strata
+  // below it so the mine never hides a rider, a trap or an attack warning.
+  function mineArchitecture(ctx, screen, size) {
+    const edges = dungeonEdges('mine', size);
+    const face = (points, color, stroke) => {
+      ctx.beginPath();
+      points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fillStyle=color;
+      ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+    };
+    function cut(a,b,back){
+      const count=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/36);
+      function slice(i){
+        const x=a.x+(b.x-a.x)*i/count,y=a.y+(b.y-a.y)*i/count;
+        const seed=Math.sin(x*.17+y*.057);
+        const h=back?-(76+seed*12):47+seed*9;
+        return [[x,y],[x+seed*4,y+h*.31],[x-seed*4,y+h*.77],[x,y+h]];
+      }
+      for(let i=0;i<count;i++){
+        const p=slice(i),q=slice(i+1);
+        const light=b.x>a.x;
+        for(let k=0;k<3;k++){
+          const shade=back?(light?36:25)+k*9+(i%3)*4:35-k*8+(i%3)*3;
+          face([p[k],q[k],q[k+1],p[k+1]],'rgb('+shade+','+(shade+5)+','+(shade+10)+')','#202129');
+          face([p[k],q[k+1],p[k+1]],'rgba(8,13,22,.23)');
+        }
+        if(back){
+          face([p[3],q[3],[q[3][0],q[3][1]-10],[p[3][0],p[3][1]-10]],'#272b32');
+          if(i%4===1)face([p[1],q[2],[q[2][0],q[2][1]+3]],light?'#bc784f':'#8faaa8');
+        }
+      }
+    }
+    ctx.save();
+    ctx.save();
+    ctx.beginPath();
+    const pending=edges.slice();
+    while(pending.length){
+      const [start,first]=pending.pop();
+      let end=first;
+      const p=screen(start);
+      ctx.moveTo(p.x,p.y);
+      while(end.x!==start.x||end.y!==start.y){
+        const q=screen(end);
+        ctx.lineTo(q.x,q.y);
+        const i=pending.findIndex(([a])=>a.x===end.x&&a.y===end.y);
+        if(i<0)break;
+        end=pending.splice(i,1)[0][1];
+      }
+      ctx.closePath();
+    }
+    ctx.rect(-5000,-5000,10000,10000);
+    ctx.clip('evenodd');
+    // Broken rock continues beyond the cut, including the two internal voids.
+    // Draw it first so adjoining floor tiles cover any inward overhang.
+    for(const [a,b] of edges){
+      const u=screen(a),v=screen(b);
+      const n=Math.ceil(Math.hypot(v.x-u.x,v.y-u.y)/28);
+      for(let i=0;i<n;i++){
+        const x=u.x+(v.x-u.x)*i/n,y=u.y+(v.y-u.y)*i/n;
+        const back=b.x>a.x||b.y<a.y;
+        for(let layer=3;layer>0;layer--){
+          const noise=Math.sin(a.x+a.y+i*13+layer*5);
+          const h=y+(back?-1:1)*(layer*31+noise*13+(back?40:3));
+          const w=44+noise*15;
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+w,h],[x+13,h+34],[x-26,h+27]],
+            ['','#252931','#1b1e25','#13171b'][layer]);
+          face([[x-w,h],[x-14,h-33],[x+10,h-28],[x+2,h+5]],'rgba(110,120,130,.09)');
+          face([[x-w,h],[x+2,h+5],[x+13,h+34],[x-26,h+27]],'rgba(0,0,0,.18)');
+        }
+      }
+    }
+    ctx.restore();
+    for(const [a,b] of edges)cut(screen(a),screen(b),b.x>a.x||b.y<a.y);
+    ctx.save();
+    dungeonFloorPath(ctx,screen,'mine',size);
+    ctx.clip();
+    const origin=screen({x:0,y:0});
+    ctx.transform(.76,.27,-.76,.27,origin.x,origin.y);
+    function slab(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+    slab(0,0,size,size,'rgba(60,47,36,.34)');
+    for(let x=350;x<1850;x+=52)for(let y=1470;y<2220;y+=52)
+      slab(x,y,50,50,(x+y)%104?'#514942':'#585047');
+    for(const x of [1085,1598])for(let y=1776;y<2200;y+=18)
+      slab(x,y,x===1085?147:217,17,y%36?'#674536':'#74533d');
+    for(let y=2210;y<2460;y+=26){
+      slab(1315,y,200,26,'#645e55');
+      slab(1315,y,200,5,'#93836a');
+    }
+    for(let y=1500;y<2410;y+=38){
+      const x=1415+Math.sin(y/67)*14;
+      for(const side of [-1,1]){
+        const v=y+side*7;
+        slab(x+side*17,v,9,8,'#38312b');
+        for(let i=-1;i<=1;i++)slab(x+side*17+i*5+3,v+10,3,4,'#38312b');
+      }
+    }
+    for(const [x,y,w,h] of [[95,955,275,425],[80,105,525,133],[335,1175,335,193]]){
+      for(let i=0;i<h;i+=16)slab(x,y+i,w,15,i%32?'#644c39':'#574130');
+      for(let i=12;i<w;i+=120)slab(x+i,y,5,h,'#372e28');
+    }
+    for(let x=950;x<1420;x+=59)for(let y=900;y<1410;y+=59)
+      slab(x,y,57,57,((x+y)%2)?'#47494c':'#404347');
+    ctx.save();
+    ctx.translate(1160,1110);
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);
+      for(const r of [100,117,183]){
+        slab(-r*.416,r,r*.832,4,r===117?'#272c36':'#97825c');
+        slab(-6,r-5,12,12,'#a78858');
+      }
+    }
+    ctx.restore();
+    function track(draw){
+      for(const [width,color,dash] of [[48,'#302821',[10,12]],[44,'#866248',[6,16]],[32,'#292328',[]],[28,'#a39b86',[]],[23,'#423733',[]]]){
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(dash);
+        ctx.beginPath();draw();ctx.stroke();
+      }
+    }
+    track(()=>ctx.roundRect(285,390,295,410,77));
+    track(()=>{ctx.moveTo(580,560);ctx.arcTo(580,420,720,420,115);ctx.lineTo(1250,420)});
+    track(()=>{ctx.moveTo(580,680);ctx.lineTo(580,1110)});
+    for(const [x,y] of [[1250,420],[580,1110]])slab(x-22,y-22,44,44,'#614a32');
+    ctx.restore();
+    for(const wall of R.dungeonArchitecture.mine.partitions){
+      const {x1,x2,y1,y2,axis,gaps,id}=wall;
+      const horizontal=axis==='x';
+      const chunks=gaps.length ? [[horizontal?x1:y1,gaps[0][0]],[gaps[0][1],horizontal?x2:y2]] : [[y1,y2]];
+      for(const [lo,hi] of chunks){
+        const a=horizontal?lo:x1,b=horizontal?hi:x2,c=horizontal?y1:lo,d=horizontal?y2:hi;
+        const corners=[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>screen({x,y}));
+        const ancient=id==='ancient-threshold';
+        const top=corners.map(p=>[p.x,p.y-23]);
+        for(const i of [1,2]){
+          const p=corners[i],q=corners[i+1];
+          face([[p.x,p.y],[q.x,q.y],top[i+1],top[i]],i===1?'#342f2d':'#26252a','#17191d');
+          const n=Math.ceil(Math.abs(p.x-q.x)/26);
+          for(let k=0;k<n;k++){
+            const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;
+            face([[x-2,y],[x+3,y],[x+4,y-24],[x-3,y-24]],ancient?'#a58352':'#73533c','#211e1b');
+          }
+        }
+        face(top,ancient?'#6c6863':'#514941',ancient?'#c7a46b':'#99846a');
+        for(let x=a+14;x<b-9;x+=23)for(let y=c+13;y<d-9;y+=22){
+          const p=screen({x,y}),v=p.y-23;
+          face([[p.x-14,v],[p.x,v-6],[p.x+14,v],[p.x,v+5]],ancient?'#b9a077':'#383636');
+          if(!ancient)face([[p.x-14,v],[p.x+3,v-10+4*Math.sin(x*y)],[p.x+14,v]],'#696056');
+        }
+      }
+    }
+    ctx.restore();
+  }
   function dungeonArchitecture(ctx, screen, dungeonId = '', size) {
+    if(dungeonId==='mine')return mineArchitecture(ctx,screen,size);
     if(dungeonId==='citadel') {
       citadelPainter ||= citadelArchitecture(R.citadelPlan);
       return citadelPainter(ctx,screen);
@@ -31139,6 +31433,15 @@ function havenBanks(ctx,screen,poly,line,visible){
   const indoorLights = new Set(['torch','warm-brazier','grave-lamp','estate-hearth',
     'hurricane-lantern','ridge-hearth','cellar-hearth','cookfire','worker-tool-stand','reclamation-bench']);
 
+  // The Mine wing and field portal are presentation-only. Follow the same
+  // objects as the actor painters without adding entries to ordered saves.
+  function atmosphereScenery(zone) {
+    const props = zone.props || [];
+    if (zone.id === 'mine') return props.concat(riderScenery);
+    if (zone.id === 'highlands') return props.concat(caravanScenery);
+    return props;
+  }
+
   function atmosphereMotes({
     width, height, region = 0, darkness = 0, dungeon = false, room = false,
     optimized = false, time = 0, zone, size, screen, scale = 1,
@@ -31154,16 +31457,18 @@ function havenBanks(ctx,screen,poly,line,visible){
       parseInt(day.slice(i,i+2),16)*(1-fade) + parseInt(night.slice(i,i+2),16)*fade));
     const alpha = .18 + (indoor ? .06 : [.12,.148,.13,.08,.09][region])*fade;
     const haloRgb = region === 0 ? [255,211,107] : [184,216,202];
-    const bounds = indoor && dungeonLayout(zone.id, size)?.walkable;
+    const layout = indoor && dungeonLayout(zone.id, size);
+    const bounds = layout?.walkable;
     const out = [];
     const sources = [pollenSources,wetSources,ridgeSources,seedSources][region];
-    for (const p of zone.props || []) {
+    for (const p of atmosphereScenery(zone)) {
       const k = p.structure;
       const hot = heat.has(k) && (indoor || region === 2 || k === 'crown-foundry-yard-flue');
       const ore = region === 2 && oreWork.has(k);
       const damp = indoor && region === 1 && wetWork.has(k);
       const draft = indoor && highWind.has(k);
-      if (!hot && !ore && !damp && !draft && !(indoor ? indoorLights.has(k) :
+      const stable = zone.id === 'mine' && (k === 'wing-stall' || k === 'mine-supports');
+      if (!hot && !ore && !damp && !draft && !stable && !(indoor ? indoorLights.has(k) :
           sources?.has(k) || (region === 0 && p.greenwoodNature))) continue;
       const anchor = screen(p);
       const ax = anchor.x / scale, ay = anchor.y / scale;
@@ -31175,11 +31480,23 @@ function havenBanks(ctx,screen,poly,line,visible){
       const phase = (seed * .61803398875 % 1) * Math.PI * 2;
       const t = time * (.8 + seed%11 * .035) + phase;
       let dx, dy, r, halo = 0, stretch = 1;
-      if (hot) {
+      if (stable) {
+        // A little loose straw at the stalls and settling dust under haulage
+        // timbers. Staggered pauses keep the cavalry route and bunks clear.
+        const age = (t % 7) / 7;
+        if (age >= .36) continue;
+        const u = age / .36;
+        dx = 10*Math.sin(phase + u*2);
+        dy = k === 'wing-stall' ? -6 - 9*Math.sin(Math.PI*u) : -42 + 32*u;
+        r = Math.sin(Math.PI*u);
+        if (r < .15) continue;
+        stretch = k === 'wing-stall' ? 1.9 : 1;
+      } else if (hot) {
         // A faint ripple of rising warm air. Keep the opening clear between lifts.
         const lift = (t % 4) / 4;
         const flue = k === 'crown-foundry-yard-flue';
-        dx = (flue ? -7 : 0) + 4*Math.sin(2*t);
+        // Veyra's forge has a hearth on the left and a cold bench on the right.
+        dx = (flue ? -7 : k === 'citadel-forge-bay' ? -20 : 0) + 4*Math.sin(2*t);
         dy = (flue ? -47 : -24) - 30*lift;
         r = .8*Math.sin(Math.PI*lift);
         if (r < .12) continue;
@@ -31238,7 +31555,12 @@ function havenBanks(ctx,screen,poly,line,visible){
         const wx = p.x + (dx/.76 + dy/.27)/2;
         const wy = p.y + (dy/.27 - dx/.76)/2;
         const pad = Math.hypot(r*stretch/.76,r/.27)/2 + 1;
-        if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
+        // The Lookout's bounding rectangle includes the void. Use its
+        // native contour and keep air on the source side of the cliff lip.
+        if (layout?.contains) {
+          if (!layout.contains(wx, wy, pad * Math.SQRT2)) continue;
+          if (layout.below && layout.below(p) !== layout.below({x:wx,y:wy})) continue;
+        } else if (bounds ? !bounds.some(({bounds:[left,right,top,bottom]}) =>
           wx>=left+pad && wx<=right-pad && wy>=top+pad && wy<=bottom-pad) :
           wx<pad || wy<pad || wx>size-pad || wy>size-pad) continue;
       }
@@ -32034,7 +32356,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   }
   let citadelPainter;
   root.PrototypeVisuals = {
-    caravanScenery,
+    caravanScenery, riderScenery,
     archiveArt,
     furnishProp,
     hasInteriorFloor,
@@ -32059,6 +32381,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     atmosphere,
     drawLightFixtures,
     lightingFixtures,
+    atmosphereScenery,
     atmosphereMotes,
     greenwoodGlows,
     outdoorGlows,

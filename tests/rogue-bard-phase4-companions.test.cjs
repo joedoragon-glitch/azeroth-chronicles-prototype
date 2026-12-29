@@ -256,11 +256,11 @@ try {
   assert.equal(slingGame.charmedPursuitFactor(sling, slingFoe),
     R.balance.pursuit.burstMultiplier,
     'ranged pursuit keeps the seven-second native recovery');
-  // Ranged basic maneuvers are real projectiles; elite signatures have separate timers.
+  // Blinding Dust grants cover. Test damaging projectiles separately below.
   slingFoe.x = sling.x + 165;
   assert.equal(slingGame.companionTrySkill(sling, slingFoe), true);
-  assert.equal(slingGame.s.projectiles.at(-1).slow,
-    R.balance.companions.charmedSkills.basicSlowSeconds);
+  assert(slingGame.tacticalHidden(sling));
+  assert.equal(slingGame.s.projectiles.length,0);
   sling.skillGlobalCd = 0;
   slingGame.hero.skills[1] = 1;
   assert.equal(slingGame.companionTrySkill(sling, slingFoe), true,
@@ -278,7 +278,7 @@ try {
   // noncritical Charmed cast; a critical must not multiply status durations.
   const hitCases = [0.99, 0].map((roll) => {
     const game = fresh();
-    const ally = capture(game, 'goblin');
+    const ally = capture(game, 'orc');
     const foe = game.makeEnemy(
       { species: 'goblin', name: 'Critical target', level: 1, hp: 10000,
         damage: 0, gold: 0, xp: 0 },
@@ -297,6 +297,7 @@ try {
     assert.equal(count(), 1, 'one critical decision for the natural maneuver');
     assert.equal(ally.skill1Cd, R.balance.companions.charmedSkills.basicCooldown);
     assert.equal(ally.skill2Cd, 0, 'signature still locked');
+    ally.x = foe.x - 55; ally.y = foe.y;
     game.hero.skills[1] = 1;
     ally.skillGlobalCd = 0;
     assert.equal(game.companionTrySkill(ally, foe), true,
@@ -305,7 +306,7 @@ try {
     assert.equal(ally.skill2Cd, R.balance.companions.charmedSkills.signatureCooldown);
     ally.skill1Cd = 0;
     ally.skillGlobalCd = 0;
-    // A pivot signature moved the Goblin away; restore lawful melee reach.
+    // The shove can move the target away; restore lawful melee reach.
     ally.x = foe.x - 55;
     ally.y = foe.y;
     game.s.time += R.balance.companions.charmedSkills.basicSquadSpacing;
@@ -322,6 +323,7 @@ try {
     ally.skillGlobalCd = 0;
     ally.cd = 0;
     game._tacticalPartyTargets = new Map();
+    ally.x = foe.x - 55; ally.y = foe.y;
     game.companionFight(ally, foe, [ally], 1 / 60);
     assert.equal(count(), 4, 'melee basic has its own eligible critical release');
     return { actualDamage, count };
@@ -334,7 +336,7 @@ try {
   // A physically launched ranged move carries ONE frozen critical receipt,
   // and its normal Slow on actual contact is not increased by the crit.
   const critShot = fresh();
-  const critArcher = capture(critShot, 'goblin', true);
+  const critArcher = capture(critShot, 'archer', true);
   const critTarget = critShot.makeEnemy(
     { species: 'goblin', name: 'Critical ranged target', level: 1, hp: 10000,
       damage: 0, gold: 0, xp: 0 },
@@ -355,6 +357,7 @@ try {
   critArcher.cd = 0;
   critShot._tacticalPartyTargets = new Map();
   critShot.partyFollowPoint = () => ({ x: critArcher.x, y: critArcher.y });
+  critArcher.x = critTarget.x - 165;
   critShot.companionFight(critArcher, critTarget, [critArcher], 1 / 60);
   const basicMissile = critShot.s.projectiles.at(-1);
   assert.equal(basicMissile.criticalExecution?.key, 'troop/archer/basic');

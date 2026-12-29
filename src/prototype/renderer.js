@@ -3473,6 +3473,7 @@
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'mine') add(PrototypeVisuals?.riderScenery || [], 'prop');
       if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
       if (game.zoneId === 'highlands') add(PrototypeVisuals.caravanScenery || [], 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.

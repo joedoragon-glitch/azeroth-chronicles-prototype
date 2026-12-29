@@ -1,5 +1,12 @@
 # Regional atmosphere and terrain motion · Greenwood lighting C
 
+## 29 December 2026 · Three interiors on the dev.408 campaign
+
+- Citadel of Ashes (#1066) keeps the academy muster drafts and forge heat on the hearth side of the bench. Preserve the 32 defenders. Room reassignment and additional storytelling remain deferred under #1060.
+- Abyss Bastion (#1070) uses the actual canyon contours, basin exclusion and shelf test. The launch prop is a position reference for the deck painted into the backdrop. Keep the hatchery descent and lower landing readable. Do not create an extra actor or change the six summons.
+- Colossus Mine (#1077, #1078) keeps receiving grit and Dara’s forge heat separate from Garun’s collection. Use the shared rider scenery for intermittent straw and settling dust in Crag’s wing and the timber passage. Keep bunks and the ramp free of a blanket effect. The connected Treasury remains a separate zone.
+- Use the live layout containment function first, then the authored rectangle union or square footprint. The main entrance alone does not exercise the dispatch wing.
+
 ## 28 December 2026 · World-space atmosphere · #708
 
 Use the current story first. See the regional accounts in `narration.js`, the entrance briefings in `menus.js` and side-site lore in `rules.js`. Scenery supplies positions for effects that suit those accounts. A sparse site may need better art. Do not fill empty space with a camera overlay.

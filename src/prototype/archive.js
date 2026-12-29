@@ -3,6 +3,12 @@
   'use strict';
   // Archive prose belongs to the Keeper; shared encounter briefs are not dialogue.
   // Keeper history: verbatim EN manuscript passages; ES is paired in Narration.approved.
+  const cragTechniques = [
+    ["Hostile Takeover charges for 125% damage. A hit applies Weaken for 4s and gives Crag 25% movement Haste for 3s. Block the charge to stop him.", "Adquisición hostil carga e inflige un 125% de daño. Si acierta, aplica Debilitar durante 4s y otorga a Crag un 25% de Celeridad durante 3s. Bloquea la carga para detenerlo."],
+    ["Margin Call marks 5 circles for 100% damage. Wither cuts healing by 30% for 5s. Each target hit shields Crag for 3% of his maximum HP, up to 15% for 6s.", "Llamada de margen marca 5 círculos e inflige un 100% de daño. Marchitamiento reduce la curación un 30% durante 5s. Por cada objetivo alcanzado, Crag obtiene un escudo del 3% de sus PV máximos, hasta un 15% durante 6s."],
+    ["Bad Deal hits all around Crag for 100% damage, inflicts Dizzy for 3s and pushes you back up to 100 units. Every 50 units blocked by solid terrain add one basic attack of damage.", "Mal negocio inflige un 100% de daño a todos a su alrededor, provoca Mareo durante 3s y te empuja hasta 100 unidades. Cada 50 unidades que impida el terreno sólido añaden el daño de un ataque básico."],
+    ["At 55% HP, Hostile Liquidation speeds Crag up. Emergency Liquidation grants a separate 10s shield worth 3% of his maximum HP per surviving guard, up to 15%. Compulsory Overtime sends those guards into battle with 6s of Haste. Later arrivals grant no extra shielding.", "Al llegar al 55% de PV, Liquidación hostil acelera a Crag. Liquidación de emergencia le da un escudo independiente de 10s que absorbe un 3% de sus PV máximos por guardia vivo, hasta un 15%. Horas extra obligatorias envía a esos guardias al combate con 6s de Celeridad. Los refuerzos posteriores no aumentan el escudo."],
+  ];
   const keeperHistories = {
     thorn:
       "Thornfang trained as a Crown wilderness scout in professional canine handling, recall, scent work and pack welfare. He patrols the approaches to the Dark Lord's winter estate. Mira has accompanied these patrols as a paid instructor, though her service came without the freedom to leave. When a fight breaks off, he leads his pack toward the den. His tracks remain visible along the woodland paths.",
@@ -120,7 +126,7 @@
       ],
       [
         "Dizzy",
-        "You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.",
+        "You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.",
         "The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.",
       ],
       [
@@ -130,7 +136,7 @@
       ],
       [
         'Silence',
-        'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.',
+        'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.',
         'The Mage’s Silence Field stays where cast for ' +
           R.heroTactics.mage.silence.duration +
           '–' +
@@ -157,8 +163,8 @@
       ],
       [
         'Wither',
-        'Wither deals damage over time based on enemy maximum HP and reduces healing received.',
-        'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.',
+        'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.',
+        'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.',
       ],
       [
         'Concussion',
@@ -188,7 +194,7 @@
       [
         'Dust and displacement',
         'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.',
-        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
+        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Damaging knockbacks and Implosion add 100% of the caster’s basic attack per 50 units of movement blocked by solid terrain after resistance. A blocked distance of 25 units adds 50%. Shield Reposition, Crosswind and Floodgate Turn use the same rule and deal no direct damage. Only Shield Reposition and Floodgate Turn cause Concussion on impact among these three. Invisible encounter limits and forced scatter cause no impact damage. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
       ],
       [
         'Healing in battle',
@@ -365,7 +371,8 @@
           pc(p.captains['supply-highlands'].selfReduction) +
           ' with living nearby Treasury guards; guards deal +' +
           pc(p.captains['supply-highlands'].guardDamage) +
-          '.',
+          '. Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.' +
+          '\n' + cragTechniques.map(pair => pair[0]).join('\n'),
         'frontier-overseer':
           'Escalating Enforcement: ' +
           pc(p.captains['frontier-overseer'].perHitReduction) +
@@ -993,7 +1000,7 @@
                         ' · HP ' +
                         number(e.maxHp) +
                         ' · damage ' +
-                        number(e.damage) +
+                        number(game.enemyAttackDamage(e)) +
                         (role === 'captain' && captainPassives[e.captainProfile]
                           ? '\nPassive — ' + captainPassives[e.captainProfile]
                           : '') +
@@ -1311,14 +1318,14 @@
       'Golpear todos a la vez puede causar menos daño del esperado. Los impactos de tu compañía se acumulan por enemigo, así que otro atacante no evita esa reducción. Reserva la descarga más fuerte para una oportunidad clara.',
     'Move and recover skill cooldowns more slowly, including skills used while already slowed.':
       'El movimiento y la recuperación de las habilidades se ralentizan, incluso si la habilidad se utiliza bajo ese efecto.',
-    'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.':
-      'Los enemigos dentro del campo no pueden iniciar habilidades especiales. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Quienes estén libres para actuar pueden moverse y usar ataques normales.',
+    'Silence prevents new specials and heals. Movement and ordinary attacks remain available. A maneuver lasts for its listed duration. In Silence Field, the Mage and companions recover 0.75s after release.':
+      'El silencio impide iniciar habilidades especiales y curas. Puedes moverte y usar ataques normales. Cada maniobra indica su duración. En el Campo de silencio, la maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
-    'Wither deals damage over time based on enemy maximum HP and reduces healing received.':
-      'El marchitamiento causa daño con el tiempo según los PV máximos del enemigo y reduce la curación recibida.',
-    'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.':
-      'Cada aplicación inflige su propio daño durante toda su duración. La reducción de la curación se suma hasta un máximo del 100 %.',
+    'Wither reduces healing received. Fading Grasp and Ash Snare cause Wither without dealing damage.':
+      'Marchitamiento reduce la curación recibida. Presa espectral y Trampa de ceniza lo causan sin infligir daño.',
+    'Damaging applications each deal their own damage over time. Healing reduction adds up to a maximum of 100%.':
+      'Las variantes que infligen daño lo aplican por separado a lo largo del tiempo. La reducción de la curación se suma hasta un máximo del 100 %.',
     'During Concussion, cooldowns pause. You can still use a critical action if it is already ready. Bosses are immune. Waterball protects preparation.':
       'La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla. Los jefes son inmunes. Bola de Agua protege la preparación.',
     'Concussion cannot be reapplied during its effect or for 1.5 seconds after recovery.':
@@ -1617,8 +1624,8 @@
       'La dispersión forzada de Thornfang anula brevemente las órdenes de movimiento;',
     ],
     [
-      'ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
-      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos que no sean críticos, interrumpen la preparación incompleta y detienen la recuperación de las habilidades. Los tratamientos en curso continúan. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
+      'ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns pause. Ongoing treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Damaging knockbacks and Implosion add 100% of the caster’s basic attack per 50 units of movement blocked by solid terrain after resistance. A blocked distance of 25 units adds 50%. Shield Reposition, Crosswind and Floodgate Turn use the same rule and deal no direct damage. Only Shield Reposition and Floodgate Turn cause Concussion on impact among these three. Invisible encounter limits and forced scatter cause no impact damage. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
+      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos que no sean críticos, interrumpen la preparación incompleta y detienen la recuperación de las habilidades. Los tratamientos en curso continúan. No se renueva mientras está activa y concede 1,5 s de protección al terminar. Los empujones con daño e Implosión añaden un 100 % del ataque básico del lanzador por cada 50 unidades de desplazamiento que impida el terreno sólido tras aplicar la resistencia. Si impide 25 unidades, añaden un 50 %. Recolocación del escudo, Viento cruzado y Giro de compuerta siguen la misma regla y no infligen daño directo. De las tres, solo Recolocación del escudo y Giro de compuerta causan Conmoción al chocar. Los límites invisibles del encuentro y la dispersión forzada no causan daño por impacto. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
     ],
     [
       'Ground warning shapes show the affected area, while their label follows the caster;',
@@ -2136,6 +2143,11 @@
     ['Strain Hardening: ', 'Endurecimiento por Esfuerzo: '],
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
     [', refreshed for ', ', renovada durante '],
+    [
+      'Disgorgement gives Crag +1 damage for every 50 crowns you carry when he joins combat. The bonus stays fixed for the fight. You keep your crowns.',
+      '«Devolución de ganancias ilícitas» otorga a Crag +1 de daño por cada 50 coronas que lleves cuando entre en combate. La bonificación se mantiene durante la pelea. Conservas tus coronas.',
+    ],
+    ...cragTechniques,
     ['Hazard Pay: ', 'Pago por Riesgo: '],
     [' base protection plus ', ' de protección básica más '],
     [
@@ -2312,7 +2324,7 @@
       ["You move more slowly and deal 10% less damage per stack. Your cooldowns run normally.", "Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Tus habilidades se recuperan a la velocidad habitual."],
       ["There is no stack limit. At ten stacks you deal no ordinary damage, but you can still heal, defend and inflict conditions. Critical attacks ignore the damage penalty. Each hit keeps the longer remaining duration.", "No hay límite de acumulaciones. Con diez, tus ataques normales dejan de hacer daño. Aún puedes curar, defenderte y causar efectos. Los críticos ignoran la reducción de daño. Cada golpe conserva la mayor duración restante."],
       ["Dizzy", "Mareo"],
-      ["You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Los cabecillas, capitanes y jefes causan Mareo en lugar de Ralentización."],
+      ["You move more slowly. Attacks and skills take longer to recover. Watch the maneuver. Crosswind causes Dizzy and Reedbank Mudscreen causes Slow, even for a Ringleader.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Fíjate en la maniobra. Viento cruzado causa Mareo y Cortina de barro del juncal causa Ralentización, incluso si la usa un cabecilla."],
       ["The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.", "La primera acumulación reduce la velocidad de recuperación al 65 % en tu grupo y al 85 % en los enemigos. Cada impacto suma 0,25 s a la duración base. Cada acumulación nueva añade el 35 % de esa duración a las acciones que se recuperan en tu grupo y el 15 % en los enemigos. Ese tiempo adicional se mantiene al terminar el Mareo. A partir de cuatro acumulaciones en tu grupo o seis en los enemigos, los impactos solo renuevan la duración. El Mareo no retrasa las llamadas de auxilio ni las invocaciones."],
       ["Critical actions and control", "Críticos y control"],
       ["A critical skill or basic attack can be ready at its usual time despite Dizzy. During Concussion, cooldowns pause. You can still use a critical action if it is already ready.", "Un ataque básico o una habilidad crítica puede estar disponible a la hora habitual incluso con Mareo. La Conmoción detiene los tiempos de reutilización. Si la acción crítica ya está disponible, puedes usarla."],

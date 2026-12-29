@@ -238,8 +238,8 @@ console.log('PASS two-second Rogue cast floor prevents spam without retaining a 
   assert(!a.returning, 'active synthetic Rogue fixture must not start its escape in returning state');
   c.s.time += 0.1;
   c.updateEnemies(0.1);
-  assert(a.x < originalX,
-    'escape continues away from pursuer during warning: ' + JSON.stringify({
+  assert(a.x === originalX,
+    'escape pauses during warning: ' + JSON.stringify({
       before: originalX, after: a.x, phase: c.tacticalRogueRegroup(a)?.phase,
       returning: a.returning, aggro: a.aggro, motion: a.motion?.kind,
       warning: a.telegraph?.name, heroX: c.hero.x, calls: approachOrders,
@@ -309,11 +309,11 @@ console.log('PASS isolated Ringleader summons first instead of standing and repe
   const before = a.x;
   c.s.time += 0.1;
   c.updateEnemies(0.1);
-  assert(a.x < before, 'Ringleader physically withdraws during Smoke Trick warning');
+  assert.equal(a.x, before, 'Ringleader holds position during Smoke Trick warning');
   assert.equal(inbound, 0, 'mobile Smoke Trick does not turn escaping Ringleader toward hero');
   assert.equal(c.tacticalRogueRegroup(a).phase, 'escape');
 }
-console.log('PASS blocked Ringleader reinforcement causes moving, not stationary Smoke Trick fallback');
+console.log('PASS blocked Ringleader reinforcement holds position during Smoke Trick');
 
 {
   const { c, z, a } = encounter();
@@ -630,9 +630,9 @@ console.log('PASS emergency guards retain ranged combat identity');
       a.id, { phase: 'extended', allyId: 'destination',
         destination: { x: 100, y: 1300 }, travelRemaining: 12, stalled: 0 }
     ]]);
-    const hp = a.hp;
+    const hp = c.targetHp(a);
     assert(c.damage(a, 20, 'hero', piercing ? { piercing: true } : null));
-    return hp - a.hp;
+    return hp - c.targetHp(a);
   };
   const normal = sample(null);
   const covered = sample('extended');

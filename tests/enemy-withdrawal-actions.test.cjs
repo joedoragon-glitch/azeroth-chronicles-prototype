@@ -103,7 +103,7 @@ for (const id of Object.keys(C.rules.roomCaptains))
     for (let i = 0; i < 160 && e.telegraph === a; i++) step(0.05);
     assert.notEqual(e.telegraph, a);
     assert(!e.motion);
-    assert(e.specialCd > 0);
+    assert(!e.specialCd, 'withdrawal uses only release recovery');
     assert(e.cd > 0 || e.telegraph);
   });
 for (const id of Object.keys(C.rules.attacks))
@@ -305,4 +305,31 @@ test('forced movement, grabs and exposure are rejected without spending native r
   for (const id of ['mire', 'archive'])
     assert(!c.enemyWithdrawalPlan({ type: 'boss', family: id }, C.rules.attacks[id][0], 0));
 });
+for (const interrupt of [false, true]) {
+  test('Wraith holds only during Soul Drain, interrupt=' + interrupt, () => {
+    const { c, e, step } = arena(mob('wraith'), 110);
+    e.nightOnly = true;
+    const start = [e.x, e.y];
+    assert(c.startNightSkill(e, c.hero));
+    const cast = e.telegraph;
+    cast.withdrawal = true;
+    step();
+    assert.deepEqual([e.x, e.y], start);
+    assert.equal(c.s.projectiles.filter(p => p.sourceId === e.id && p.basicAttack).length, 1);
+    assert.equal(e.telegraph, cast);
+    const remaining = e.cd;
+    if (interrupt) {
+      assert(c.interruptEnemyAction(e, cast, null, .5));
+      assert.equal(e.cd, remaining);
+    } else {
+      cast.timer = .04;
+      step();
+      assert.deepEqual([e.x, e.y], start);
+      assert(Math.abs(e.cd - (remaining - .05)) < 1e-6);
+    }
+    assert(!e.telegraph && e.specialCd > 0);
+    step();
+    assert(e.x < start[0], 'withdrawal resumes during cooldown');
+  });
+}
 console.log('PASS ' + passed + ' enemy withdrawal scenarios');

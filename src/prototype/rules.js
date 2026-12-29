@@ -3169,8 +3169,8 @@
       "supply-entrance": {
         "quest": "quest-15",
         "body": [
-          "Crag Tyrant commands the guard here. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
-          "Crag Tyrant está al mando de la guardia. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
+          "Crag Tyrant commands the guard here. Disgorgement gives him +1 damage per 50 crowns you carry when he enters combat. The riders have bunks, their mounts have beds and even the saddles have a place of their own.",
+          "Crag Tyrant está al mando de la guardia. Su habilidad «Devolución de ganancias ilícitas» le da +1 de daño por cada 50 coronas que lleves cuando entre en combate. Los jinetes tienen sus literas, los lobos sus camas y hasta las sillas de montar tienen su lugar."
         ]
       },
       "ogre-hearth": {
@@ -4762,7 +4762,22 @@
     return {space,world,position,guards,hazards,fixtures,contours,contains,interception,passages,below,crag,trail,
       version:3,partitions:[],walkable:[{id:'lookout',bounds:[40*scale,5360*scale,40*scale,5360*scale]}]};
   })();
+  const ironrootDispatch = {
+    radius:1200, delay:4, cooldown:60, maxSquads:2, gate:{x:1730,y:580},
+    posts:{
+      'dispatch-portal':['Dispatch gate','Portón de la caballería'],
+      'appalachian-silver-adit':['Silver mine','Mina de plata'],
+      'appalachian-copper-adit':['Copper mine','Mina de cobre'],
+      'ironroot-life-quarry-3':['Quarry Outpost','Puesto de la cantera'],
+      'ironroot-life-caravan-0':['Caravan post','Puesto de la caravana'],
+      entrance:['Colossus Mine · Main entrance','Mina del Coloso · Entrada principal'],
+    },
+  };
   const dungeonSpace = {
+    mine: {
+      version:1, size:2520, scale:1,
+      exit:{x:120,y:140}, captive:{x:470,y:1250}, boss:{x:1160,y:1110},
+    },
     citadel: {
       version:1, size:citadelPlan.size, scale:1.92,
       exit:{x:425,y:520}, captive:{x:1350,y:2510},
@@ -4775,7 +4790,7 @@
   const interiorEncounterLayout = {
     crypt: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1180, y: 1210 } },
     archive: { version: 1, entry: { x: 120, y: 140 }, boss: { x: 1175, y: 1230 } },
-    mine: { version: 1, entry: { x: 120, y: 140 } },
+    mine: { version: 2, entry: { x: 120, y: 140 }, guards:[0,1,4,5,8,9,12,13,16,17] },
     abyss: { version: 3, entry: lookout.space.exit, boss: lookout.space.boss },
     citadel: { version: 2, entry: dungeonSpace.citadel.exit, boss: dungeonSpace.citadel.boss },
     'supply-highlands': { version: 2, captain: { x: 730, y: 450 }, guards: [0, 1, 2, 4, 5, 6] },
@@ -4786,7 +4801,6 @@
   const arrivalPosts = {
     crypt: { 0: [360,810], 1: [1020,590], 2: [260,785], 3: [470,860], 4: [650,840] },
     archive: { 0: [540,650], 1: [610,590], 2: [420,730], 3: [350,790] },
-    mine: { 0: [710,440], 1: [660,520], 2: [750,540], 9: [290,780] },
     abyss: Object.fromEntries(lookout.guards.slice(0,5).map(([u,v],i)=>[i,lookout.position(u,v)])),
     // Citadel posts come directly from the formation below.
     'supply-vale': { 0: [400,690], 1: [620,510], 4: [310,730], 5: [730,300] },
@@ -4807,83 +4821,35 @@
   };
   const dungeonArchitecture = {
     mine: {
-      version: 1,
+      version: 3,
+      // Field (3145 - x, 3040 - y). The ramp ends under (1730,580).
       walkable: [
-        {
-          id: 'receiving-haulage',
-          bounds: [80, 670, 100, 650],
-        },
-        {
-          id: 'standard-workings',
-          bounds: [400, 960, 380, 1070],
-        },
-        {
-          id: 'old-workings',
-          bounds: [880, 1380, 160, 830],
-        },
-        {
-          id: 'repair-forge',
-          bounds: [120, 840, 830, 1370],
-        },
-        {
-          id: 'collapsed-shafts',
-          bounds: [170, 460, 640, 960],
-        },
-        {
-          id: 'colossus-chamber',
-          bounds: [900, 1400, 850, 1390],
-        },
-        {
-          id: 'haulage-loop',
-          bounds: [660, 1120, 940, 1240],
-        },
+        { id:'forge-throat', bounds:[400,545,1320,1610] },
+        { id:'rider-passage', bounds:[355,1195,1480,1780] },
+        { id:'treasury-threshold', bounds:[355,545,1690,1850] },
+        { id:'muster', bounds:[1085,1815,1470,2210] },
+        { id:'dispatch-incline', bounds:[1315,1515,2110,2460] },
+        { id: 'receiving-haulage', bounds: [70, 645, 85, 555] },
+        { id: 'loading-neck', bounds: [480, 1010, 325, 560] },
+        { id: 'standard-workings', bounds: [455, 895, 425, 1000] },
+        { id: 'old-workings', bounds: [845, 1395, 145, 810] },
+        { id: 'deep-stair', bounds: [1160, 1360, 730, 1000] },
+        { id: 'collapsed-shafts', bounds: [145, 375, 465, 980] },
+        { id: 'crosscut', bounds: [265, 610, 700, 955] },
+        { id: 'repair-forge', bounds: [95, 795, 880, 1395] },
+        { id: 'haulage-loop', bounds: [690, 1040, 1000, 1220] },
+        { id: 'colossus-chamber', bounds: [880, 1420, 900, 1410] },
       ],
       partitions: [
-        {
-          id: 'new-support-line',
-          x1: 440,
-          x2: 780,
-          y1: 570,
-          y2: 615,
-          axis: 'x',
-          gaps: [[525, 675]],
-        },
-        {
-          id: 'old-cut',
-          x1: 990,
-          x2: 1035,
-          y1: 190,
-          y2: 810,
-          axis: 'y',
-          gaps: [
-            [340, 490],
-            [610, 760],
-          ],
-        },
-        {
-          id: 'repair-bulkhead',
-          x1: 350,
-          x2: 780,
-          y1: 995,
-          y2: 1040,
-          axis: 'x',
-          gaps: [
-            [440, 590],
-            [640, 745],
-          ],
-        },
-        {
-          id: 'ancient-threshold',
-          x1: 870,
-          x2: 1210,
-          y1: 850,
-          y2: 900,
-          axis: 'x',
-          gaps: [
-            [925, 1075],
-            [1115, 1190],
-          ],
-        },
+        { id:'bunk-wall', x1:1232,x2:1268,y1:1760,y2:2210,axis:'y',gaps:[[1890,2020]] },
+        { id:'kennel-wall', x1:1562,x2:1598,y1:1760,y2:2210,axis:'y',gaps:[[1890,2020]] },
+        { id:'tack-divider', x1:1085,x2:1250,y1:1740,y2:1776,axis:'x',gaps:[[1105,1210]] },
+        { id:'store-divider', x1:1575,x2:1815,y1:1740,y2:1776,axis:'x',gaps:[[1630,1750]] },
+        { id:'new-support-line', x1:375,x2:465,y1:440,y2:700,axis:'y',gaps:[] },
+        { id:'old-cut', x1:977,x2:1060,y1:145,y2:810,axis:'y',gaps:[[335,510]] },
+        { id:'production-rib', x1:725,x2:855,y1:555,y2:790,axis:'y',gaps:[] },
+        { id:'repair-bulkhead', x1:370,x2:795,y1:880,y2:954,axis:'x',gaps:[[480,665]] },
+        { id:'ancient-threshold', x1:880,x2:950,y1:900,y2:1410,axis:'y',gaps:[[1010,1210]] },
       ],
     },
     abyss: lookout,
@@ -5097,138 +5063,138 @@
   const dungeonGuardFormations = {
     mine: [
       {
-        x: 450,
-        y: 280,
+        x: 682,
+        y: 493,
         group: 'receiving',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 525,
-        y: 330,
-        group: 'receiving',
-        species: 'wolf',
-        role: 'ranged',
-        mountedCrownRider: true,
-        name: 'Crown direwolf archer',
-      },
-      {
-        x: 580,
-        y: 500,
-        group: 'new-workings',
-        species: 'ogre',
-      },
-      {
-        x: 580,
-        y: 670,
-        group: 'new-workings',
-        species: 'ogre',
       },
       {
         x: 760,
-        y: 680,
+        y: 365,
+        group: 'receiving',
+        species: 'wolf',
+        role: 'ranged',
+        mountedCrownRider: true,
+        name: 'Crown direwolf archer',
+      },
+      {
+        x: 925,
+        y: 304,
         group: 'new-workings',
+        species: 'ogre',
+      },
+      {
+        x: 899,
+        y: 655,
+        group: 'new-workings',
+        species: 'ogre',
+      },
+      {
+        x: 1510,
+        y: 2090,
+        group: 'muster',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
       },
       {
-        x: 620,
-        y: 850,
-        group: 'new-workings',
+        x: 1300,
+        y: 1890,
+        group: 'muster',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
       },
       {
-        x: 900,
-        y: 460,
+        x: 1320,
+        y: 300,
         group: 'old-workings',
         species: 'ogre',
+      },
+      {
+        x: 1130,
+        y: 576,
+        group: 'old-workings',
+        species: 'ogre',
+      },
+      {
+        x: 1510,
+        y: 1810,
+        group: 'muster',
+        species: 'wolf',
+        role: 'ranged',
+        mountedCrownRider: true,
+        name: 'Crown direwolf archer',
+      },
+      {
+        x: 1320,
+        y: 2100,
+        group: 'muster',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+      {
+        x: 171,
+        y: 1174,
+        group: 'repair',
+        species: 'ogre',
+      },
+      {
+        x: 286,
+        y: 1050,
+        group: 'repair',
+        species: 'ogre',
+      },
+      {
+        x: 1430,
+        y: 1560,
+        group: 'dispatch',
+        species: 'wolf',
+        role: 'melee',
+        mountedCrownRider: true,
+        name: 'Crown direwolf lance rider',
+      },
+      {
+        x: 1175,
+        y: 1650,
+        group: 'dispatch',
+        species: 'wolf',
+        role: 'ranged',
+        mountedCrownRider: true,
+        name: 'Crown direwolf archer',
       },
       {
         x: 1150,
-        y: 460,
-        group: 'old-workings',
+        y: 957,
+        group: 'ancient',
         species: 'ogre',
       },
       {
-        x: 1200,
-        y: 650,
-        group: 'old-workings',
-        species: 'wolf',
-        role: 'ranged',
-        mountedCrownRider: true,
-        name: 'Crown direwolf archer',
+        x: 1355,
+        y: 1030,
+        group: 'ancient',
+        species: 'ogre',
       },
       {
-        x: 260,
-        y: 780,
-        group: 'collapse',
+        x: 890,
+        y: 1585,
+        group: 'passage',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
         name: 'Crown direwolf lance rider',
       },
       {
-        x: 280,
-        y: 1090,
-        group: 'repair',
-        species: 'ogre',
-      },
-      {
-        x: 500,
-        y: 1150,
-        group: 'repair',
-        species: 'ogre',
-      },
-      {
-        x: 690,
-        y: 1160,
-        group: 'repair',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 850,
-        y: 1050,
-        group: 'haulage',
-        species: 'wolf',
-        role: 'ranged',
-        mountedCrownRider: true,
-        name: 'Crown direwolf archer',
-      },
-      {
-        x: 1080,
-        y: 970,
-        group: 'ancient',
-        species: 'ogre',
-      },
-      {
-        x: 1280,
-        y: 980,
-        group: 'ancient',
-        species: 'ogre',
-      },
-      {
-        x: 1010,
-        y: 1260,
-        group: 'ancient',
-        species: 'wolf',
-        role: 'melee',
-        mountedCrownRider: true,
-        name: 'Crown direwolf lance rider',
-      },
-      {
-        x: 1280,
-        y: 1280,
-        group: 'ancient',
+        x: 682,
+        y: 1660,
+        group: 'passage',
         species: 'wolf',
         role: 'melee',
         mountedCrownRider: true,
@@ -5585,6 +5551,7 @@
       },
     ],
   };
+  arrivalPosts.mine = Object.fromEntries(dungeonGuardFormations.mine.map(({x,y},j)=>[j,[x,y]]));
   arrivalPosts.citadel = Object.fromEntries(dungeonGuardFormations.citadel
     .slice(0,6).map(({x,y},j)=>[j,[x,y]]));
   const dungeonTraps = {
@@ -5782,45 +5749,45 @@
       [1290, 1310, 'torch', 'preservation-hall'],
     ],
     mine: [
-      [310, 315, 'ore-sorting-bay', 'receiving-haulage'],
-      [370, 350, 'silver-sort-samples', 'receiving-haulage'],
-      [450, 345, 'copper-sort-samples', 'receiving-haulage'],
-      [535, 330, 'caravan-loading-bay', 'receiving-haulage'],
-      [480, 470, 'mine-supports', 'standard-workings'],
-      [500, 555, 'silver-ore-face', 'standard-workings'],
-      [680, 555, 'copper-ore-face', 'standard-workings'],
-      [700, 670, 'mine-supports', 'standard-workings'],
-      [650, 800, 'rail', 'standard-workings'],
-      [820, 920, 'rail', 'standard-workings'],
-      [920, 280, 'mine-old-markings', 'old-workings'],
-      [1240, 530, 'mine-old-markings', 'old-workings'],
-      [1240, 270, 'crystal', 'old-workings'],
-      [300, 700, 'mine-collapse', 'collapsed-shafts'],
-      [200, 900, 'mine-collapse', 'collapsed-shafts'],
-      [380, 1200, 'forge', 'repair-forge'],
-      [590, 1210, 'tool-rack', 'repair-forge'],
-      [250, 1000, 'sleep-roll', 'repair-forge'],
-      [1060, 1030, 'mine-old-markings', 'colossus-chamber'],
-      [1320, 1160, 'crystal', 'colossus-chamber'],
-      [1150, 1320, 'stone-marker', 'colossus-chamber'],
-      [190, 330, 'torch', 'receiving-haulage'],
-      [590, 460, 'rail', 'receiving-haulage'],
-      [570, 730, 'rail', 'standard-workings'],
-      [530, 850, 'torch', 'standard-workings'],
-      [830, 750, 'ore-cart', 'standard-workings'],
-      [1260, 400, 'crystal', 'old-workings'],
-      [940, 750, 'stone-marker', 'old-workings'],
-      [750, 1100, 'supply-stack', 'repair-forge'],
-      [190, 1190, 'ridge-supper', 'repair-forge'],
-      [900, 1150, 'rail', 'haulage-loop'],
-      [1280, 1340, 'torch', 'colossus-chamber'],
-      [970, 1030, 'stone-seat', 'colossus-chamber', 'geometric-gallery'],
-      [1300, 1270, 'game-table', 'colossus-chamber', 'kinetic-collection'],
-      [1030, 1280, 'crystal', 'colossus-chamber', 'art-object'],
+      [300, 155, 'ore-sorting-bay', 'receiving-haulage'],
+      [409, 148, 'silver-sort-samples', 'receiving-haulage'],
+      [510, 155, 'copper-sort-samples', 'receiving-haulage'],
+      [581, 227, 'caravan-loading-bay', 'receiving-haulage'],
+      [493, 527, 'mine-supports', 'standard-workings'],
+      [498, 595, 'silver-ore-face', 'standard-workings'],
+      [678, 744, 'copper-ore-face', 'standard-workings'],
+      [600, 306, 'mine-supports', 'standard-workings'],
+      [509, 717, 'mine-winch', 'standard-workings'],
+      [755, 846, 'mine-supports', 'standard-workings'],
+      [1115, 738, 'mine-old-markings', 'old-workings'],
+      [1110, 248, 'mine-old-markings', 'old-workings'],
+      [1220, 215, 'crystal', 'old-workings'],
+      [195, 570, 'mine-collapse', 'collapsed-shafts'],
+      [201, 663, 'mine-collapse', 'collapsed-shafts'],
+      [361, 1318, 'forge', 'repair-forge'],
+      [595, 1325, 'tool-rack', 'repair-forge'],
+      [168, 1000, 'sleep-roll', 'repair-forge'],
+      [1005, 950, 'mine-old-markings', 'colossus-chamber'],
+      [1360, 1130, 'crystal', 'colossus-chamber'],
+      [1140, 1350, 'stone-marker', 'colossus-chamber'],
+      [127, 378, 'torch', 'receiving-haulage'],
+      [397, 390, 'ore-cart', 'receiving-haulage'],
+      [580, 882, 'ore-cart', 'standard-workings'],
+      [495, 849, 'torch', 'standard-workings'],
+      [1183, 420, 'ore-cart', 'standard-workings'],
+      [1350, 460, 'crystal', 'old-workings'],
+      [903, 200, 'stone-marker', 'old-workings'],
+      [743, 1292, 'supply-stack', 'repair-forge'],
+      [205, 1265, 'ridge-supper', 'repair-forge'],
+      [828, 1030, 'mine-supports', 'haulage-loop'],
+      [1348, 1355, 'torch', 'colossus-chamber'],
+      [1005, 1150, 'stone-seat', 'colossus-chamber', 'geometric-gallery'],
+      [1280, 1340, 'game-table', 'colossus-chamber', 'kinetic-collection'],
+      [1022, 1341, 'crystal', 'colossus-chamber', 'art-object'],
       // Garun's work crews share their mine lodgings with the Crown wolf riders.
-      [575, 1000, 'direwolf-kennel', 'repair-forge', 'mixed-rider-quarters'],
-      [455, 1050, 'rider-bunk', 'repair-forge', 'mixed-rider-quarters'],
-      [320, 1100, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
+      [173, 1110, 'direwolf-kennel', 'repair-forge', 'mixed-rider-quarters'],
+      [343, 980, 'rider-bunk', 'repair-forge', 'mixed-rider-quarters'],
+      [420, 1023, 'rider-tack-rack', 'repair-forge', 'mixed-rider-quarters'],
     ],
     abyss: [
       ['hurricane-lantern', 'rider-preparation'],
@@ -6598,7 +6565,7 @@
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyRecoveryExtension: 0.75,
+    legacyAimFrenzyMultiplier: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -6608,6 +6575,55 @@
     slabWarningFromOffset: 72,
     slabWarningToOffset: 120,
   });
+  // Fraction of one basic attack before mastery, criticals and mitigation.
+  // The same constants feed both teams and the combat reference.
+  const maneuverDamage = Object.freeze({
+    'Bone Hook': 1,
+    'Disengaging Shot': 0.9,
+    'Battle Shove': 0.7,
+    'Rockside Slam': 1.5,
+    'Retreating Bog Spit': 0.65,
+    'Reed Spit Screen': 0.7,
+    'Cinder Spit Screen': 1,
+    'Retreating Axe': 1.1,
+    'Covering Stone': 1.2,
+    'Alpha Crossbite': 1.5,
+    'Ossuary Rattle': 0.9,
+    'Nightclaw Reversal': 1.4,
+    'Reedquake Kick': 1.5,
+    'Bow Captain Shoulder Break': 1.1,
+    'Shieldwall Counterturn': 1.25,
+    'Ashmane Backlash': 1.4,
+    'Warband Shoulder Drive': 1.35,
+    'Boulderhand Sweep': 1.75,
+    'Bone Archer Pinning Volley': 1.1,
+    'Broodspit Barrage': 0.9,
+    'Veteran Archer Denial Shot': 1.25,
+    'Crown Volley Screen': 1,
+    'Axe Thrower Crossfire': 1.4,
+    'Stone Thrower Denial': 1.5,
+    'Crown Direwolf Archer Dash': 1,
+    'Crown Direwolf Lance Dash': 1.75,
+    'Wedge': 1.2,
+    'Disarticulation': 1.5,
+    'Drowned Keeper’s Undertow': 1,
+    'Garun’s Lateral Load Transfer': 1.75,
+    'Abyss Dragon’s High Yo-Yo': 1.5,
+    'Ash Sentinel’s Reversal': 1.4,
+    'Cindermaw’s Ember Hook': 1.25,
+    'Rotational Slump': 1,
+    'Garun’s Passive Earth Pressure': 1.6,
+    'Abyss Dragon’s Wingover': 1.75,
+    'Dust Entrainment': 0.65,
+    'Sand Boil': 1.25,
+    'Mud Pumping': 0.8,
+    'Bad Deal': 1,
+    'Soul Drain': 1.1,
+    'Territorial Shove': 0.75,
+    'Captain Reversal': 1.2,
+    'Battlefield Reversal': 1.3,
+    'TRUE Countermaneuver': 1.3,
+  });
   const nightEnemyCombat = {
     wraith: {
       hp: 2.4,
@@ -6615,7 +6631,7 @@
       skillCooldown: 4.8,
       warning: 0.85,
       radius: 252,
-      coefficient: 1.15,
+      coefficient: maneuverDamage['Soul Drain'],
       slow: 2.5,
       heal: 0.08,
       manaDrain: 0.12,
@@ -6638,7 +6654,7 @@
       mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
       office: 'Lifebuilder',
       history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
-      enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 2.5,
+      enduranceHp: 420, visualScale: 1.16, specialRange: 420,
       overtime: { threshold: .7, warning: 1.5, cooldown: 10, radius: 900, cap: 3,
         speed: 1.3, boost: 3 },
       // In attack order: Setting Out, Double Refraction, Perfect Cleavage.
@@ -6657,7 +6673,7 @@
         { hp: 0.5, reduction: 0.20, color: '#ff5879' },
         { hp: 0.25, reduction: 0.30, color: '#91ebff' },
       ],
-      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish', cooldownScale: 0.75 },
+      phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
       attacks: [
         { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.6 },
         // Captain control uses Dizzy. The shared 0.25 s bonus brings this to 1.25 s.
@@ -6682,7 +6698,6 @@
       enduranceHp: 390,
       visualScale: 1.16,
       specialRange: 672,
-      specialCooldown: 3.25,
       phase: { threshold: 0.55, name: 'Corrective Action', kind: 'scramble' },
       attacks: [
         {
@@ -6709,7 +6724,7 @@
           kind: 'cone',
           warning: 0.7,
           recovery: 0.95,
-          coefficient: 0.55,
+          coefficient: maneuverDamage['Dust Entrainment'],
           slow: true,
           radius: 227.7,
         },
@@ -6752,7 +6767,6 @@
       enduranceHp: 680,
       visualScale: 1.18,
       specialRange: 588,
-      specialCooldown: 3.35,
       phase: { threshold: 0.55, name: 'Elastic Rebound', kind: 'molt' },
       attacks: [
         {
@@ -6769,7 +6783,7 @@
           kind: 'cone',
           warning: 1.0,
           recovery: 1.05,
-          coefficient: 0.8,
+          coefficient: maneuverDamage['Sand Boil'],
           slow: true,
           radius: 207,
         },
@@ -6780,7 +6794,7 @@
           kind: 'circle',
           warning: 1.2,
           recovery: 1.1,
-          coefficient: 0.65,
+          coefficient: maneuverDamage['Mud Pumping'],
           persistent: true,
           slow: true,
           radius: 121.44,
@@ -6803,11 +6817,15 @@
       enduranceHp: 1650,
       visualScale: 1.2,
       specialRange: 642,
-      specialCooldown: 3.25,
-      phase: { threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl' },
+      phase: {
+        threshold: 0.55, name: 'Hostile Liquidation', kind: 'howl',
+        overtimeSeconds: 6, wardSeconds: 10,
+      },
+      wardPerUnit: 0.03, wardCap: 0.15, hasteMovement: 1.25,
       attacks: [
         {
           name: 'Hostile Takeover',
+          weakenSeconds: 4, hasteSeconds: 3,
           kind: 'line',
           warning: 0.95,
           recovery: 1.25,
@@ -6821,16 +6839,18 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.05,
-          coefficient: 1.15,
+          coefficient: 1,
+          witherSeconds: 5, antiHeal: 0.30, wardSeconds: 6,
           radius: 118.68,
         },
         {
           name: 'Bad Deal',
+          dizzySeconds: 3, push: 100,
           angleDegrees: 360,
           kind: 'cone',
           warning: 0.8,
           recovery: 1.0,
-          coefficient: 0.85,
+          coefficient: maneuverDamage['Bad Deal'],
           radius: 200.1,
         },
       ],
@@ -6851,7 +6871,6 @@
       enduranceHp: 5000,
       visualScale: 1.19,
       specialRange: 654,
-      specialCooldown: 3.25,
       phase: { threshold: 0.45, name: 'Ash Carapace', kind: 'carapace' },
       summon: {
         name: 'Brood Call',
@@ -6992,7 +7011,6 @@
       enduranceHp: 3000,
       visualScale: 1.18,
       specialRange: 654,
-      specialCooldown: 3.25,
       patrolSpeed: 82,
       inspectionPause: 2.4,
       patrol: [
@@ -7294,7 +7312,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
+    legacyAimSeconds: 0.35, // Fallback only for an existing rangedAim without a total.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,
@@ -8142,8 +8160,6 @@
         basicSquadSpacing: 1.1,
         eliteSquadSpacing: 3.5,
         meleeManeuverReach: 175,
-        basicDamageMultiplier: 0.75,
-        signatureDamageMultiplier: 0.65,
         basicSlowSeconds: 1.3,
         signatureSlowSeconds: 1.6,
         signatureTargetCap: 2,
@@ -8156,23 +8172,22 @@
       // Owner-selected third heritage skill for each Charmed species (#589).
       // This is a friendly adaptation, not the hostile boss's attack/AI.
       charmHeritage: Object.freeze({
-        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: 0.8, cooldown: 26, cap: 2, slow: 1.3 },
-        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: 1.25, cooldown: 28, cap: 1, push: 100 },
+        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: maneuverDamage['Dust Entrainment'], cooldown: 26, cap: 2, slow: 1.3 },
+        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: maneuverDamage['Disarticulation'], cooldown: 28, cap: 1, push: 100 },
         mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 1.2, cooldown: 32, cap: 1, dash: 90 },
-        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: 0.6, cooldown: 34, cap: 2, slow: 1.5 },
+        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: maneuverDamage['Mud Pumping'], cooldown: 34, cap: 2, slow: 1.5 },
         wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0.7, cooldown: 32, cap: 2, push: 100 },
-        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: 1.2, cooldown: 30, cap: 2 },
+        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: maneuverDamage['Garun’s Lateral Load Transfer'], cooldown: 30, cap: 2 },
         orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 1.2, cooldown: 28, cap: 1, dash: 65 },
-        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: 0.75, cooldown: 30, cap: 2 },
+        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: maneuverDamage['Bad Deal'], cooldown: 30, cap: 2 },
         ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0.5, cooldown: 36, cap: 2, push: 100 },
-        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: 1.2, cooldown: 28, cap: 1, push: 100 },
+        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: maneuverDamage['Ash Sentinel’s Reversal'], cooldown: 28, cap: 1, push: 100 },
         wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0.65, cooldown: 34, cap: 2, slow: 1.7 },
         stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 1.15, cooldown: 30, cap: 1, dash: 70 },
       }),
-      // Two separate native night skills: their hostile cooldown/damage
-      // never transfer to friendly companions. Wild night AI is untouched.
+      // Night skills keep separate clocks and effects. Soul Drain shares direct potency.
       charmNightNative: Object.freeze({
-        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: 0.7, cap: 2, slow: 1.35, siphon: 0.08 },
+        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: maneuverDamage['Soul Drain'], cap: 2, slow: 1.35, siphon: 0.08 },
         stalker: { name: 'Shadow Pounce', shape: 'single', range: 165, multiplier: 0.85, cap: 1, slow: 1.6, dash: 85 },
       }),
       // Native friendly creature baselines, keyed by actual authored subtype.
@@ -8264,7 +8279,7 @@
   // Names and effects are authored here; all species have a fallback maneuver.
   const rogueMoves = {
     ordinary: { name: 'Desperate Feint', style: 'snare', coefficient: 0.18 },
-    guardian: { name: 'Territorial Shove', style: 'shove', coefficient: 0.22 },
+    guardian: { name: 'Territorial Shove', style: 'shove', coefficient: maneuverDamage['Territorial Shove'] },
     // The old universal Ringleader Ambush is retired: elites have a
     // species-specific signature, with separate melee and ranged versions.
     rangedGuardian: {
@@ -8289,33 +8304,33 @@
       skeleton: { name: 'Bowguard Withdrawal', style: 'withdraw', coefficient: 0.16, retreat: 115 },
       wraith: { name: 'Spectral Backstep', style: 'withdraw', coefficient: 0.14, retreat: 120 },
       stalker: { name: 'Shadow Screen', style: 'withdraw', coefficient: 0.16, retreat: 125 },
-      mireling: { name: 'Retreating Bog Spit', style: 'snare', coefficient: 0.14 },
-      reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: 0.14 },
-      archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: 0.14, retreat: 120 },
+      mireling: { name: 'Retreating Bog Spit', style: 'snare', coefficient: maneuverDamage['Retreating Bog Spit'] },
+      reedbeast: { name: 'Reed Spit Screen', style: 'snare', coefficient: maneuverDamage['Reed Spit Screen'] },
+      archer: { name: 'Disengaging Shot', style: 'withdraw', coefficient: maneuverDamage['Disengaging Shot'], retreat: 120 },
       crownguard: { name: 'Shielded Backstep', style: 'withdraw', coefficient: 0.18, retreat: 105 },
       hatchling: { name: 'Break Turn', style: 'withdraw', coefficient: 0.16, retreat: 110 },
-      ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: 0.16 },
-      orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: 0.18, retreat: 110 },
-      ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: 0.18, retreat: 95 },
+      ashbeast: { name: 'Cinder Spit Screen', style: 'snare', coefficient: maneuverDamage['Cinder Spit Screen'] },
+      orc: { name: 'Retreating Axe', style: 'withdraw', coefficient: maneuverDamage['Retreating Axe'], retreat: 110 },
+      ogre: { name: 'Covering Stone', style: 'withdraw', coefficient: maneuverDamage['Covering Stone'], retreat: 95 },
     },
-    captain: { name: 'Captain Reversal', style: 'shove', coefficient: 0.22 },
-    boss: { name: 'Battlefield Reversal', style: 'dash', coefficient: 0.25 },
-    trueBoss: { name: 'TRUE Countermaneuver', style: 'dash', coefficient: 0.27 },
+    captain: { name: 'Captain Reversal', style: 'shove', coefficient: maneuverDamage['Captain Reversal'] },
+    boss: { name: 'Battlefield Reversal', style: 'dash', coefficient: maneuverDamage['Battlefield Reversal'] },
+    trueBoss: { name: 'TRUE Countermaneuver', style: 'dash', coefficient: maneuverDamage['TRUE Countermaneuver'] },
     species: {
       wolf: { name: 'Flanking Snap', style: 'dash', coefficient: 0.18 },
       goblin: { name: 'Blinding Dust', style: 'snare', coefficient: 0.12, blinds: 1.65 },
-      skeleton: { name: 'Bone Hook', style: 'shove', coefficient: 0.15 },
+      skeleton: { name: 'Bone Hook', style: 'shove', coefficient: maneuverDamage['Bone Hook'] },
       wraith: { name: 'Fading Grasp', style: 'snare', coefficient: 0.13 },
       stalker: { name: 'Shadow Sidestep', style: 'dash', coefficient: 0.18 },
       mireling: { name: 'Bog Tangle', style: 'snare', coefficient: 0.14 },
-      archer: { name: 'Disengaging Shot', style: 'shove', coefficient: 0.14 },
+      archer: { name: 'Disengaging Shot', style: 'shove', coefficient: maneuverDamage['Disengaging Shot'] },
       crownguard: { name: 'Shield Reposition', style: 'shove', coefficient: 0.2 },
       ashbeast: { name: 'Cinder Feint', style: 'dash', coefficient: 0.18 },
-      orc: { name: 'Battle Shove', style: 'shove', coefficient: 0.2 },
-      ogre: { name: 'Rockside Slam', style: 'shove', coefficient: 0.22 },
+      orc: { name: 'Battle Shove', style: 'shove', coefficient: maneuverDamage['Battle Shove'] },
+      ogre: { name: 'Rockside Slam', style: 'shove', coefficient: maneuverDamage['Rockside Slam'] },
     },
     captains: {
-      'vale-mason': { name: 'Wedge', style: 'shove', wedge: true, radius: 114, push: 85, warning: 0.95, coefficient: 0.2 },
+      'vale-mason': { name: 'Wedge', style: 'shove', wedge: true, radius: 114, push: 85, warning: 0.95, coefficient: maneuverDamage['Wedge'] },
       'supply-vale': { name: 'Impoundment', style: 'snare', coefficient: 0.2 },
       'supply-march': { name: 'Pullout Resistance', style: 'snare', coefficient: 0.2 },
       'supply-highlands': {
@@ -8332,20 +8347,20 @@
     },
     bosses: {
       thorn: { name: 'Break Contact', style: 'dash', coefficient: 0.23 },
-      crypt: { name: 'Disarticulation', style: 'shove', coefficient: 0.24 },
+      crypt: { name: 'Disarticulation', style: 'shove', coefficient: maneuverDamage['Disarticulation'] },
       mire: { name: 'Matric Suction', style: 'snare', coefficient: 0.23 },
-      archive: { name: 'Drowned Keeper’s Undertow', style: 'shove', coefficient: 0.24 },
+      archive: { name: 'Drowned Keeper’s Undertow', style: 'shove', coefficient: maneuverDamage['Drowned Keeper’s Undertow'] },
       ridge: { name: 'Ridge Tyrant’s Stone Feint', style: 'shove', coefficient: 0.24 },
       mine: {
         name: 'Garun’s Lateral Load Transfer',
         style: 'slab',
-        coefficient: 0.6,
+        coefficient: maneuverDamage['Garun’s Lateral Load Transfer'],
         warning: 1.3,
       },
       warlord: { name: 'Ashen Warlord’s Flank Command', style: 'dash', coefficient: 0.25 },
-      abyss: { name: 'Abyss Dragon’s High Yo-Yo', style: 'dash', coefficient: 0.25 },
-      citadel: { name: 'Ash Sentinel’s Reversal', style: 'shove', coefficient: 0.24 },
-      cindermaw: { name: 'Cindermaw’s Ember Hook', style: 'snare', coefficient: 0.23 },
+      abyss: { name: 'Abyss Dragon’s High Yo-Yo', style: 'dash', coefficient: maneuverDamage['Abyss Dragon’s High Yo-Yo'] },
+      citadel: { name: 'Ash Sentinel’s Reversal', style: 'shove', coefficient: maneuverDamage['Ash Sentinel’s Reversal'] },
+      cindermaw: { name: 'Cindermaw’s Ember Hook', style: 'snare', coefficient: maneuverDamage['Cindermaw’s Ember Hook'] },
       darklord: { name: 'Writ of Restraint', style: 'snare', coefficient: 0.26 },
     },
   };
@@ -8359,7 +8374,7 @@
         warning: 1.15,
         radius: 144,
         push: 120,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Alpha Crossbite'],
       },
       goblin: {
         name: 'Gang Boss Smoke Trick',
@@ -8376,7 +8391,7 @@
         warning: 1.3,
         radius: 162,
         push: 130,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Ossuary Rattle'],
       },
       wraith: {
         name: 'Graveveil Retreat',
@@ -8393,7 +8408,7 @@
         warning: 1.1,
         radius: 150,
         push: 130,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Nightclaw Reversal'],
       },
       mireling: {
         name: 'Broodbank Coil',
@@ -8409,7 +8424,7 @@
         warning: 1.3,
         radius: 162,
         push: 140,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Reedquake Kick'],
       },
       archer: {
         name: 'Bow Captain Shoulder Break',
@@ -8417,7 +8432,7 @@
         warning: 1.1,
         radius: 126,
         push: 120,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Bow Captain Shoulder Break'],
       },
       crownguard: {
         name: 'Shieldwall Counterturn',
@@ -8425,7 +8440,7 @@
         warning: 1.35,
         radius: 168,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Shieldwall Counterturn'],
       },
       ashbeast: {
         name: 'Ashmane Backlash',
@@ -8433,7 +8448,7 @@
         warning: 1.3,
         radius: 174,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Ashmane Backlash'],
       },
       orc: {
         name: 'Warband Shoulder Drive',
@@ -8441,7 +8456,7 @@
         warning: 1.25,
         radius: 168,
         push: 150,
-        coefficient: 0.11,
+        coefficient: maneuverDamage['Warband Shoulder Drive'],
       },
       ogre: {
         name: 'Boulderhand Sweep',
@@ -8449,7 +8464,7 @@
         warning: 1.45,
         radius: 198,
         push: 180,
-        coefficient: 0.12,
+        coefficient: maneuverDamage['Boulderhand Sweep'],
       },
     },
     ranged: {
@@ -8476,7 +8491,7 @@
         warning: 1.35,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Bone Archer Pinning Volley'],
       },
       wraith: {
         name: 'Spectral Withdrawal',
@@ -8502,7 +8517,7 @@
         warning: 1.3,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Broodspit Barrage'],
       },
       reedbeast: {
         name: 'Reedbank Mudscreen',
@@ -8519,7 +8534,7 @@
         radius: 180,
         slowSeconds: 2.7,
         sidestep: 140,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Veteran Archer Denial Shot'],
       },
       crownguard: {
         name: 'Crown Volley Screen',
@@ -8527,7 +8542,7 @@
         warning: 1.4,
         radius: 186,
         slowSeconds: 2.7,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Crown Volley Screen'],
       },
       hatchling: {
         name: 'Crosswind', effect: 'pivot', warning: 1.25, radius: 186,
@@ -8548,7 +8563,7 @@
         warning: 1.25,
         radius: 174,
         slowSeconds: 2.7,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Axe Thrower Crossfire'],
       },
       ogre: {
         name: 'Stone Thrower Denial',
@@ -8556,7 +8571,7 @@
         warning: 1.4,
         radius: 192,
         slowSeconds: 2.7,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Stone Thrower Denial'],
       },
     },
   };
@@ -8649,7 +8664,7 @@
         radius: 174,
         slowSeconds: 2.7,
         sidestep: 115,
-        coefficient: 0.08,
+        coefficient: maneuverDamage['Rotational Slump'],
       },
       archive: {
         name: 'Drowned Keeper’s Floodgate Turn',
@@ -8681,7 +8696,7 @@
         warning: 1.65,
         radius: 234,
         push: 200,
-        coefficient: 0.1,
+        coefficient: maneuverDamage['Garun’s Passive Earth Pressure'],
       },
       warlord: {
         name: 'Ashen Warlord’s Shielded Withdrawal',
@@ -8704,7 +8719,7 @@
         radius: 246,
         push: 240,
         sidestep: 90,
-        coefficient: 0.09,
+        coefficient: maneuverDamage['Abyss Dragon’s Wingover'],
       },
       citadel: {
         name: 'Ash Sentinel’s Guard Pivot',
@@ -8746,6 +8761,91 @@
       },
     },
   };
+  // One action identity on both sides. All times in seconds, before resistance.
+  const tacticalUtility = {
+    'Desperate Feint': { weaken: 1, seconds: 4 },
+    'Flanking Snap': { weaken: 1, seconds: 4 },
+    'Blinding Dust': { cover: 2 },
+    'Fading Grasp': { wither: .2, seconds: 5 },
+    'Shadow Sidestep': { haste: .25, seconds: 3 },
+    'Bog Tangle': { root: 1.5 },
+    'Shield Reposition': { push: 55, impactConcussion: .75, ward: .15, seconds: 3 },
+    'Cinder Feint': { haste: .25, seconds: 3 },
+    'Covering Howl': { weaken: 1, seconds: 4 },
+    'Bowguard Withdrawal': { ward: .15, seconds: 3 },
+    'Spectral Backstep': { cover: 1.65 },
+    'Shadow Screen': { cover: 2 },
+    'Shielded Backstep': { ward: .2, seconds: 3 },
+    'Break Turn': { haste: .25, seconds: 3 },
+    'Guardian Covering Withdrawal': { ward: .2, seconds: 3 },
+    'Covering Withdrawal': { haste: .2, seconds: 2.5 },
+    'Gang Boss Smoke Trick': { cover: 2.5 },
+    'Graveveil Retreat': { cover: 2, haste: .2, seconds: 3 },
+    'Broodbank Coil': { root: 2 },
+    'Alpha Covering Howl': { weaken: 2, seconds: 5 },
+    'Slingmaster Split Screen': { interrupt: 80 },
+    'Spectral Withdrawal': { cover: 2, haste: .2, seconds: 3 },
+    'Dusktrail Screen': { cover: 2 },
+    'Reedbank Mudscreen': { slow: 3 },
+    Crosswind: { push: 90, dizzy: 2 },
+    'Cinder Spitter Smokecloud': { cover: 2, weaken: 1, seconds: 4 },
+    Repointing: { root: 2 },
+    Impoundment: { root: 2 },
+    'Emergency Egress': { haste: .3, ward: .2, wardSeconds: 3, seconds: 3 },
+    'Pullout Resistance': { slow: 3 },
+    'Grout Curtain': { root: 1.5, slow: 3 },
+    'Crag Tyrant’s Shoulder Feint': { interrupt: 80 },
+    'Crag Tyrant’s Paid Screen': { rally: 3, guard: .2 },
+    'Dreadmaw’s Ash Snare': { slow: 3, wither: .2, seconds: 5 },
+    'Dreadmaw’s Idol Defiance': { scatter: .8, weaken: 2, seconds: 5 },
+    'Cinder Warlord’s Flank Order': { rally: 3 },
+    'Cinder Warlord’s Rearguard Order': { rally: 3.5, guard: .2 },
+    'Break Contact': { haste: .3, seconds: 3 },
+    'Crowd Dispersal': { scatter: .6, weaken: 2, seconds: 5 },
+    'Pressure Grouting': { root: 2.5 },
+    'Matric Suction': { slow: 3.5 },
+    'Drowned Keeper’s Floodgate Turn': { push: 100, lateral: true, impactConcussion: 1.5, dizzy: 2.5 },
+    'Ridge Tyrant’s Stone Feint': { interrupt: 80 },
+    'Ridge Tyrant’s Payroll Screen': { rally: 3, guard: .25 },
+    'Ashen Warlord’s Flank Command': { rally: 3.5 },
+    'Ashen Warlord’s Shielded Withdrawal': { rally: 4, guard: .25 },
+    'Ash Sentinel’s Guard Pivot': { ward: .25, seconds: 4 },
+    'Cindermaw’s Broodscreen Roar': { scatter: .8, rally: 3 },
+    'Writ of Restraint': { root: 2, silence: 1.5 },
+    'Dark Lord’s Crown Decree': { silence: 2.5, rally: 3 },
+  };
+  tacticalUtility['Broodscreen Roar'] = tacticalUtility['Cindermaw’s Broodscreen Roar'];
+  tacticalUtility['Flank Command'] = tacticalUtility['Ashen Warlord’s Flank Command'];
+  // One critical enhancement per release, including composite techniques.
+  for (const spec of new Set(Object.values(tacticalUtility))) {
+    if (spec.interrupt) spec.retry = chargedSkills.interrupt.recoverySeconds;
+    const [field, lever] = [
+      ['interrupt','interruptRecovery'], ['silence','silenceDuration'], ['root','rootDuration'],
+      ['rally','hasteDuration'], ['cover','coverDuration'], ['wither','witherDuration'],
+      ['weaken','weakenDuration'], ['dizzy','slowDuration'], ['slow','slowDuration'],
+      ['haste','hasteDuration'], ['ward','wardDuration'],
+    ].find(([key]) => spec[key]);
+    spec.lever = lever;
+    spec.enhanced = field === 'interrupt' ? 'retry' :
+      ['wither','weaken','haste','ward'].includes(field) ? 'seconds' : field;
+    Object.freeze(spec);
+  }
+  Object.freeze(tacticalUtility);
+  // Keep warning, targeting and movement profiles. Utility never enters HP resolution.
+  for (const group of [rogueMoves, rogueMoves.species, rogueMoves.ranged, rogueMoves.captains,
+    rogueMoves.bosses, rogueRingleaderSignatures.melee, rogueRingleaderSignatures.ranged,
+    rogueSignatures.captains, rogueSignatures.bosses, balance.companions.charmHeritage]) {
+    for (const profile of Object.values(group)) {
+      const spec = tacticalUtility[profile.name];
+      if (!spec) continue;
+      if ('multiplier' in profile) profile.multiplier = 0;
+      else profile.coefficient = 0;
+      if (spec.rally) profile.rallySeconds = spec.rally;
+      if (profile.blinds) profile.blinds = spec.cover;
+      delete profile.slowSeconds;
+      delete profile.slow;
+    }
+  }
   const tacticalFoundation = Object.freeze({
     enabled: true,
     // Boss records use their unique family ID as species, even where their
@@ -8851,6 +8951,9 @@
     ashFeeding,
     vitalitySiphon,
     bossRecovery,
+    terrainUnitsPerBasic: 50,
+    tacticalUtilityRally: { move: .15, attack: .08 },
+    tacticalUtility,
     tacticalFoundation: Object.freeze({
       ...tacticalFoundation,
       // All values in these profiles are final effective world-unit areas.
@@ -8931,6 +9034,7 @@
     ringleaderScaling,
     enemyLeaderAura,
     enemyArmor,
+    maneuverDamage,
     nightEnemyCombat,
     roomCaptains,
     manaBalance,
@@ -9170,7 +9274,7 @@
     dungeonWalls,
     dungeonArchitecture,
     frontierEdgeLayout,
-    dungeonSpace,
+    dungeonSpace, ironrootDispatch,
     citadelPlan,
     interiorEncounterLayout,
     arrivalPosts,

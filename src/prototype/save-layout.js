@@ -76,6 +76,54 @@
     ];
     return new Map(props.map(p=>[p.id,json(p)]));
   }
+  // The old ordered v5 reference included six lights keyed by spatial cell.
+  function legacyMineProps(){
+    const props=[
+      [310, 315, "ore-sorting-bay", "receiving-haulage"],
+      [370, 350, "silver-sort-samples", "receiving-haulage"],
+      [450, 345, "copper-sort-samples", "receiving-haulage"],
+      [535, 330, "caravan-loading-bay", "receiving-haulage"],
+      [480, 470, "mine-supports", "standard-workings"],
+      [500, 555, "silver-ore-face", "standard-workings"],
+      [680, 555, "copper-ore-face", "standard-workings"],
+      [700, 670, "mine-supports", "standard-workings"],
+      [650, 800, "rail", "standard-workings"],
+      [820, 920, "rail", "standard-workings"],
+      [920, 280, "mine-old-markings", "old-workings"],
+      [1240, 530, "mine-old-markings", "old-workings"],
+      [1240, 270, "crystal", "old-workings"],
+      [300, 700, "mine-collapse", "collapsed-shafts"],
+      [200, 900, "mine-collapse", "collapsed-shafts"],
+      [380, 1200, "forge", "repair-forge"],
+      [590, 1210, "tool-rack", "repair-forge"],
+      [250, 1000, "sleep-roll", "repair-forge"],
+      [1060, 1030, "mine-old-markings", "colossus-chamber"],
+      [1320, 1160, "crystal", "colossus-chamber"],
+      [1150, 1320, "stone-marker", "colossus-chamber"],
+      [190, 330, "torch", "receiving-haulage"],
+      [590, 460, "rail", "receiving-haulage"],
+      [570, 730, "rail", "standard-workings"],
+      [530, 850, "torch", "standard-workings"],
+      [830, 750, "ore-cart", "standard-workings"],
+      [1260, 400, "crystal", "old-workings"],
+      [940, 750, "stone-marker", "old-workings"],
+      [750, 1100, "supply-stack", "repair-forge"],
+      [190, 1190, "ridge-supper", "repair-forge"],
+      [900, 1150, "rail", "haulage-loop"],
+      [1280, 1340, "torch", "colossus-chamber"],
+      [970, 1030, "stone-seat", "colossus-chamber", "geometric-gallery"],
+      [1300, 1270, "game-table", "colossus-chamber", "kinetic-collection"],
+      [1030, 1280, "crystal", "colossus-chamber", "art-object"],
+      [567.2354286469243, 1028.9777747886721, "direwolf-kennel", "repair-forge", "mixed-rider-quarters"],
+      [485, 1050, "rider-bunk", "repair-forge", "mixed-rider-quarters"],
+      [320, 1100, "rider-tack-rack", "repair-forge", "mixed-rider-quarters"],
+    ].map(([x,y,structure,dungeonDistrict,sceneRole],i)=>({
+      id:'decor-'+i,x,y,r:0,decorative:true,structure,icon:'🕯️',dungeonDistrict,sceneRole
+    }));
+    for(const [key,x,y] of [["1:0", 380, 225], ["1:1", 510, 445], ["2:1", 830, 625], ["3:1", 1080, 405], ["0:2", 220, 725], ["2:3", 920, 995]])
+      props.push({id:'owner-occupied-light-mine-'+key,x,y,r:0,decorative:true,structure:'torch',ownerPracticalLight:true});
+    return new Map(props.map(p=>[p.id,json(p)]));
+  }
   function legacyCitadelProps(){
     const props=[
       [400,345,'citadel-muster'], [760,395,'citadel-command'],
@@ -181,7 +229,7 @@
       const def = layout(C, id, z.regionalWorks);
       if (!def || z.id !== id) continue;
 
-      if ((id === 'side-crown-foundry' && z.sideDungeonVersion!==2) || (id === 'citadel' && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== C.rules.dungeonSpace.abyss.version)) continue;
+      if ((id === 'side-crown-foundry' && z.sideDungeonVersion!==2) || (['mine','citadel'].includes(id) && !z.dungeonSpaceVersion) || (id === 'abyss' && z.dungeonSpaceVersion !== C.rules.dungeonSpace.abyss.version)) continue;
       const { index, props, shapes } = def;
       const ids = z.props.map((p) => p.id),
         live = new Set(ids);
@@ -253,7 +301,7 @@
       check(def);
       const { index, props, shapes } = def;
       const remaining = id==='side-crown-foundry' && z.sideDungeonVersion!==2
-        ? legacyFoundryProps() : id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
+        ? legacyFoundryProps() : id==='mine'&&!z.dungeonSpaceVersion?legacyMineProps() : id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
       // v5 ordered deltas reference the two lights on the old 1650 floor.
       // Restore those IDs before validating order. The world migration then
