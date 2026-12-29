@@ -1,8 +1,8 @@
 # Ridge Tyrant’s Treasury — Crag’s defended household
 
-## Hostile Liquidation review · dev.403 candidate
+## Hostile Liquidation review · dev.403
 
-**Hold for Joel.** Compare against published dev.402 (`c38678e2`). This candidate keeps Crag at 1,650 base HP, 37 armor, the live 2.50s shared special cooldown and the existing 55% phase acceleration. No extra defense on Bad Deal, no change to Disgorgement. The separate cooldown draft #1082 is excluded.
+**Merged and published in #1084. Joel retained 3s Dizzy on Bad Deal.** Compare against published dev.402 (`c38678e2`). This build keeps Crag at 1,650 base HP, 37 armor, the live 2.50s shared special cooldown and the existing 55% phase acceleration. No extra defense on Bad Deal, no change to Disgorgement. The separate cooldown draft #1082 is excluded.
 
 - Hostile Takeover keeps its 125% charge and line blocking. One stack of Weaken per landed target lasts 4s. First contact grants Crag 25% movement Haste for 3s.
 - Margin Call keeps five circles but moves from 115% to 100%. Wither suppresses healing by 30% for 5s. Each distinct surviving target hit earns 3% max HP absorption up to 15% for 6s. New successful casts replace that layer.
@@ -27,7 +27,7 @@ Values are hero wins / hero deaths / unfinished at 60 seconds. All four classes 
 
 The first three setups use level 8, tier 2 gear, three companions (Rogue four) and repeated slot 1 attempts. Isolation uses 30 crowns and suppresses the original guards and roster repair. Household runs carry 500 crowns. Mobile inputs strafe during warnings and close or retreat toward class range. The final setup stages ranks, talents and six allies, rotating slots 1–5. Every setup focuses Crag at close range. Clearing archers first, consumables and manual defensive play could substantially change these results. Guarded losses predate this change.
 
-**Bad Deal accounts for the clearest difference.** In the same 12 isolated Normal Paladin seeds, restoring just Takeover or just Margin Call left wins at 2. Restoring just Bad Deal reproduced the original 7 wins on the same seeds. Removing only its push gave 3 wins, removing only Dizzy gave 6, shortening Dizzy to 1.5s gave 5. These diagnostic overrides are absent from the game. Recommend reviewing 1.5s first. Applying the gameplay edits separately to #1082 at `9acb523d` yielded zero player wins in 96 isolated fights. Do not combine without review.
+**Bad Deal accounts for the clearest difference.** In the same 12 isolated Normal Paladin seeds, restoring just Takeover or just Margin Call left wins at 2. Restoring just Bad Deal reproduced the original 7 wins on the same seeds. Removing only its push gave 3 wins, removing only Dizzy gave 6, shortening Dizzy to 1.5s gave 5. These diagnostic overrides are absent from the game. The 1.5s variant was a diagnostic only. Applying the gameplay edits separately to #1082 at `9acb523d` yielded zero player wins in 96 isolated fights. Do not combine without review.
 
 ### Reproduction
 
