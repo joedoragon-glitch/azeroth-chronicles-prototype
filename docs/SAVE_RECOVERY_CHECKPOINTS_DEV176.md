@@ -1,5 +1,9 @@
 # Campaign storage and recovery
 
+## Dungeon retry timing · dev.418
+
+The optional v5 field `lastDungeonDeathAt` records the campaign simulation time of the latest ordinary dungeon defeat, including a return outside. Zero is valid. Missing means no prior dungeon defeat. Preserve this field through checkpoints, exports and reloads. Reject nonfinite, negative or future values. No wall clock or migration is required.
+
 ## Campaign v5 · published in dev.350 (#1011)
 
 [Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767) and live build identity were verified. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) remains open for phone acceptance. Use the mode-specific saveKey and checkpointKey helpers in persistence.js. Ordinary updates, including #1005, must preserve current slots and must never repeat the transition.

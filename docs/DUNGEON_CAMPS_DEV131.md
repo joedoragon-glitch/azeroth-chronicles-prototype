@@ -1,3 +1,11 @@
+## Dungeon defeat and retry · dev.418
+
+[Owner decision #1105](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1105) applies to all five main dungeons, four Treasuries and five side interiors in Normal and Nightmare. On the first dungeon defeat, or at least 90 seconds of active play after the last one, the hero and active companions return at full HP just inside the entrance. The crown penalty still applies. Fallen active companions return immediately. Reserves keep their assignments.
+
+A second dungeon defeat before 90 seconds sends the hero to the usual selected Barracks or refuge. Both outcomes restart the same timer across interiors. Walking back counts. Loading, pauses and offline time do not. Field deaths leave the timer alone. Succession and Arena retain their own defeat rules.
+
+An inside retry restarts unfinished bosses and Treasury captains. Defeated ordinary enemies keep their existing return schedules. Victories, earned rewards and cleared encounters remain intact. The door reset below still applies when actually leaving, including on an early second defeat. See `tests/dungeon-retry.test.cjs` and `tests/death-barracks.test.cjs`.
+
 **Dev.276 draft.** Every Treasury, story dungeon and side interior has a bilingual entrance briefing. Entrance copy uses public roles, exterior clues and the known purpose of the site. Treasury descriptions identify known captains and explain the rule for collecting caches. Captive locations, room contents, and revelations belong to exploration. Main entrances keep their recovery-camp action and show the briefing even when a camp is ready. Side entrances offer the briefing and entry with the existing scene transition.
 
 # Dungeon preparation and leader return rules — dev.131
