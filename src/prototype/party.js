@@ -1460,16 +1460,17 @@
         if (critical) return this.followCriticalCompanion(u, living, dt, state);
         // Defensive Triple Shot is an existing veteran technique. Take the
         // shot before moving out of its close range, then keep withdrawing.
-        const pursuer = (state.enemies || [])
-          .filter(
-            (e) =>
-              e.hp > 0 &&
-              e.aggro &&
-              !e.returning &&
-              dist(u, e) < R.companionSkills.veteran.coveringRange,
-          )
-          .sort((a, b) => dist(u, a) - dist(u, b))[0];
-        this.companionCoveringShot(u, pursuer);
+        const canCover = u.type === 'archer' && !u.charmOrigin &&
+          (this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank &&
+          this.ordinaryReady(u, 'skill1Cd') && this.ordinaryReady(u, 'skillGlobalCd');
+        if (canCover) {
+          const pursuer = (state.enemies || [])
+            .filter(e => e.hp > 0 && e.aggro && !e.neutral && !e.returning &&
+              dist(u, e) < R.companionSkills.veteran.coveringRange)
+            .sort((a, b) => dist(u, a) - dist(u, b))
+            .find(e => this.tacticalDirectTargetable(e, true) && this.rangedSegment(u, e));
+          this.companionCoveringShot(u, pursuer);
+        }
         const point = state.point || this.partyFollowPoint(u, living),
           before = { x: u.x, y: u.y };
         if (dist(u, point) > cfg.arrivalRadius) {
@@ -1492,17 +1493,16 @@
             state.stalled = 0;
           }
         }
+        if (u.cd > 0 && !canCover) return true;
+        // Recheck from the new position. A concealed or obstructed pursuer
+        // must not consume the only target choice for a defensive basic.
+        const reach = this.companionCombatReach(u);
         const attacker = (state.enemies || [])
-          .filter(
-            (e) =>
-              e.hp > 0 &&
-              e.aggro &&
-              !e.returning &&
-              (target.type === 'boss' || e.type !== 'boss') &&
-              dist(u, e) <= this.companionCombatReach(u),
-          )
-          .sort((a, b) => dist(a, u) - dist(b, u))[0];
-        if (this.companionCoverAttack(u, attacker))
+          .filter(e => e.hp > 0 && e.aggro && !e.neutral && !e.returning &&
+            (target.type === 'boss' || e.type !== 'boss') && dist(u, e) <= reach)
+          .sort((a, b) => dist(a, u) - dist(b, u))
+          .find(e => this.tacticalDirectTargetable(e) && this.line(u, e));
+        if (attacker && this.companionCoverAttack(u, attacker))
           this._tacticalPartyTargets.set(u.id, attacker.id);
         return true;
       }
@@ -4591,6 +4591,7 @@
                       dist(u, foe) <= this.companionControlReach(u)) fallback = foe;
                   continue;
                 }
+                if (!this.tacticalDirectTargetable(foe)) continue;
                 found = true;
                 if (!this.s.recallActive && this.companionTrySkill(u, foe)) break;
                 if (this.companionReady(u, 'cd')) {
@@ -4817,7 +4818,7 @@
                     !e.returning &&
                     dist(e, u) <= reach &&
                     dist(e, this.hero) <= 350 &&
-                    this.line(u, e),
+                    this.tacticalDirectTargetable(e) && this.line(u, e),
                 )
                 .sort((a, b) => dist(a, u) - dist(b, u) || this.idOrder(a, b))[0];
               if (pursuer) {
