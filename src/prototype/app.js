@@ -1020,6 +1020,7 @@
       'Recuperación de compañero en cola. Toca la misma opción para cancelar.',
     'Companion treatment queued. Tap the same choice to cancel.':
       'Tratamiento de compañeros en cola. Toca la misma opción para cancelar.',
+    'Your progress is safe.': 'Tu progreso está a salvo.',
     'Companion recovered.': 'Compañero recuperado.',
     'Companion recovered': 'Compañero recuperado',
     'Living companions treated. Fallen companions still require recovery.':
@@ -2232,6 +2233,9 @@
       return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
     if (value === "Recover 2 caches from Scornfang's Treasury; clear courtyard guardians") return 'Derrota a los guardianes del patio y recupera 2 escondites del tesoro de Scornfang.';
     if (value === 'Clear the courtyard guardians to enter the Treasury.') return 'Derrota a los guardianes del patio para entrar al tesoro.';
+    const loss = /^(\d+) crowns lost\. Recover (\d+) accumulated crowns at (.+)\. Your progress is safe\.$/.exec(value);
+    if (loss) return 'Perdiste ' + loss[1] + ' coronas. Puedes recuperar las ' + loss[2] +
+      ' coronas acumuladas en ' + tr(loss[3]) + '. Tu progreso está a salvo.';
     if (chronicleTranslations.has(value)) return chronicleTranslations.get(value);
     if (narrativeTranslations.has(value)) return narrativeTranslations.get(value);
     // Archive answers can append live, rule-derived figures to an approved

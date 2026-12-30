@@ -7980,6 +7980,7 @@
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const balance = {
+    dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
     mountedMovementMultiplier: 1.3,
     // Historical comparison only. Runtime attack dimensions are final.
