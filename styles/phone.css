@@ -2218,3 +2218,206 @@ body[data-experience='phone'][data-phone-layout='left-hand'] #developer-basic {
     bottom: calc(170px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
   }
 }
+
+/* Roomy touch viewports (tablets, including iPad Safari). The short phone
+   layout ends at 560px high; do not fall back to the legacy narrow stack when
+   a touch screen has more room. Input mode, HUD and the atlas are unchanged. */
+@media (min-width: 760px) and (min-height: 561px) {
+  body[data-experience='phone'] #modal[data-dialog-size]:not([data-view='atlas']) {
+    --tablet-left: max(12px, var(--phone-safe-left, env(safe-area-inset-left, 0px)));
+    --tablet-right: max(12px, var(--phone-safe-right, env(safe-area-inset-right, 0px)));
+    --tablet-top: max(12px, var(--phone-safe-top, env(safe-area-inset-top, 0px)));
+    --tablet-bottom: max(12px, var(--phone-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    box-sizing: border-box;
+    top: calc(50% + (var(--tablet-top) - var(--tablet-bottom)) / 2);
+    left: calc(50% + (var(--tablet-left) - var(--tablet-right)) / 2);
+    right: auto;
+    bottom: auto;
+    width: min(
+      var(--tablet-dialog-width, 640px),
+      calc(100vw - var(--tablet-left) - var(--tablet-right))
+    );
+    max-width: calc(100vw - var(--tablet-left) - var(--tablet-right));
+    height: auto;
+    max-height: calc(100dvh - var(--tablet-top) - var(--tablet-bottom));
+    margin: 0;
+    transform: translate(-50%, -50%);
+    overflow-wrap: anywhere;
+  }
+  body[data-experience='phone'] #modal[data-dialog-size='compact'] {
+    --tablet-dialog-width: 460px;
+  }
+  body[data-experience='phone'] #modal[data-dialog-size='regular'] {
+    --tablet-dialog-width: 640px;
+  }
+  body[data-experience='phone'] #modal[data-dialog-size='wide'] {
+    --tablet-dialog-width: 800px;
+  }
+  body[data-experience='phone'] #modal[data-dialog-size]:not([data-view='atlas']) #modal-content {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  body[data-experience='phone'] #modal[data-dialog-size]:not([data-view='atlas']) #close-button {
+    flex-shrink: 0;
+    align-self: center;
+    width: min(240px, 100%);
+    min-height: 44px;
+  }
+  body[data-experience='phone'][data-menu-density-effective='standard']
+    #modal:not([data-view='atlas']) {
+    --menu-title-size: 20px;
+    --menu-body-size: 15px;
+    --menu-detail-size: 13px;
+  }
+
+  /* All shared menu families use the same content-aware grid, in DOM order.
+     Confirmations, sparse services and continuous reading remain one column. */
+  body[data-experience='phone']
+    #modal[data-dialog-size]:where(
+      [data-menu-layout='choices'],
+      [data-menu-layout='form'],
+      [data-view='title-help'],
+      [data-view='title-saves'],
+      [data-view='adventure'],
+      [data-view='settings'],
+      [data-view='barracks-hub'],
+      [data-view='npc-training-hub'],
+      [data-view='npc-service-catalog'],
+      [data-view='archive-index'],
+      [data-view='archive-shelf'],
+      [data-view='quest-list'],
+      [data-menu-layout='stack'][data-view='default']:has(#modal-actions > button:nth-of-type(6))
+    ):where(:not([data-menu-count='0'], [data-menu-count='1'], [data-menu-count='2'])) {
+    --tablet-dialog-width: 880px;
+    --tablet-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-experience='phone']
+    #modal[data-dialog-size]:where(
+      [data-menu-layout='form'],
+      [data-view='npc-service-catalog']
+    ):where([data-menu-count='1'], [data-menu-count='2']) {
+    --tablet-dialog-width: 540px;
+  }
+  body[data-experience='phone']
+    #modal[data-dialog-size]:where([data-view='class-select'], [data-view='new-adventure']) {
+    --tablet-dialog-width: 1040px;
+    --tablet-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-experience='phone']
+    #modal[data-dialog-size]:where(
+      [data-menu-layout='reading'],
+      [data-view='archive-reading'],
+      [data-view='title-help-reading'],
+      [data-view='title-credits'],
+      [data-view='credits'],
+      [data-view='report-problem'],
+      [data-view='save-conflict'],
+      [data-view='save-import-preview'],
+      [data-view='save-recovery'],
+      [data-view='save-recovery-options'],
+      [data-view='save-recovery-review']
+    ) {
+    --tablet-dialog-width: 740px;
+    --tablet-columns: minmax(0, 1fr);
+  }
+  body[data-experience='phone']
+    #modal[data-dialog-size]:where(
+      [data-view='character'],
+      [data-view='quest-overview'],
+      [data-view='map'],
+      [data-view='field-reference']
+    ) {
+    --tablet-dialog-width: 1040px;
+    --tablet-columns: minmax(0, 1fr);
+  }
+  body[data-experience='phone'] #modal[data-dialog-size]:not([data-view='atlas']) #modal-actions,
+  body[data-experience='phone']
+    #modal[data-menu-layout='stack'][data-view='default']
+    #modal-actions:has(> button:nth-of-type(6)) {
+    grid-template-columns: var(--tablet-columns, minmax(0, 1fr));
+  }
+  body[data-experience='phone'] #modal:not([data-view='atlas']) #modal-actions .menu-section {
+    min-height: 0;
+  }
+  body[data-experience='phone'] #modal:not([data-view='atlas']) #modal-actions > * {
+    min-width: 0;
+  }
+  body[data-experience='phone']
+    #modal:not([data-view='atlas'])
+    #modal-actions
+    > :is(
+      .menu-section,
+      .menu-section-detail,
+      .menu-wide,
+      .character-name-field,
+      .menu-import-picker,
+      .menu-primary
+    ) {
+    grid-column: 1 / -1;
+  }
+  body[data-experience='phone'] #modal[data-view='class-select'] .character-name-field {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  body[data-experience='phone'] #modal[data-view='class-select'] .character-name-field input {
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  body[data-experience='phone'] #modal[data-view='class-select'] .menu-setting-checkbox,
+  body[data-experience='phone']
+    #modal[data-view='new-adventure']
+    #modal-actions
+    button:nth-of-type(n + 3),
+  body[data-experience='phone']
+    #modal:is([data-view='barracks-hub'], [data-view='npc-training-hub'])
+    #modal-actions
+    > button:nth-child(n + 5) {
+    grid-column: 1 / -1;
+  }
+  body[data-experience='phone']
+    #modal:is(
+      [data-view='archive-reading'],
+      [data-view='title-help-reading'],
+      [data-view='title-credits'],
+      [data-view='credits']
+    )
+    #modal-description {
+    max-width: 72ch;
+    margin-inline: auto;
+  }
+
+  /* Reference panels can place details beside their actions without losing
+     a readable single-column fallback. The full-screen atlas is separate. */
+  body[data-experience='phone']
+    #modal:is([data-view='character'], [data-view='quest-overview'], [data-view='map'])
+    #modal-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 12px 18px;
+  }
+  body[data-experience='phone']
+    #modal:is([data-view='character'], [data-view='quest-overview'], [data-view='map'])
+    #modal-description {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+  }
+  body[data-experience='phone']
+    #modal:is([data-view='character'], [data-view='quest-overview'], [data-view='map'])
+    #modal-actions {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+  body[data-experience='phone'] #modal[data-view='map'] #modal-description canvas {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin-inline: 0;
+  }
+}
