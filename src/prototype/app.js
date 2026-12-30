@@ -10776,7 +10776,7 @@
           !game.attackResetProtected(e) &&
           // Respect the targeting system's own acquisition rules; a
           // charged release must not impose a second arbitrary distance cap.
-          game.tacticalDirectTargetable(e, game.isShadowPin(slot, charged)),
+          game.tacticalDirectTargetable(e, game.isRangerBindingSkill(slot, charged)),
       ),
       inRange = valid.filter(
         (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&

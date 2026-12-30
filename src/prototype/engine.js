@@ -5572,7 +5572,7 @@
               e.hp > 0 &&
               !e.neutral &&
               !e.returning &&
-              this.tacticalDirectTargetable(e, this.isShadowPin(pendingSkill.slot, pendingSkill.charged)),
+              this.tacticalDirectTargetable(e, this.isRangerBindingSkill(pendingSkill.slot, pendingSkill.charged)),
           );
           if (!target || this.attackResetProtected(target) || pendingSkill.zone !== this.zoneId || h.hp <= 0) {
             h.order = null;

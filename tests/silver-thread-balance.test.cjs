@@ -140,3 +140,61 @@ console.log('PASS 49%, 50%, 95%, complete obstruction and 1.5 s boundary at 20/3
 console.log('PASS per-target break, Vault landing, blocked shot, expiry in flight and town cleanup');
 
 threadRules.tiredEnabled = originalTired;
+
+// Rolling HP keeps the victim alive for control even when damage is settled.
+for (const timing of ['before cast', 'in flight', 'at impact', 'after bind']) {
+  const {g,h,e} = scene(1);
+  const healer = {...e, id:'healer', x:e.x+80};
+  g.zone().enemies.push(healer);
+  if (timing === 'before cast') e.hpTarget = 0;
+  if (timing === 'at impact') e.hpTarget = 1;
+  assert(g.enemyHealTeammate(healer,e));
+  assert(g.cast(1,e.id), timing);
+  assert.equal(g.s.projectiles[0].target,e.id);
+  if (timing === 'in flight') e.hpTarget = 0;
+  for (let i=0;i<25 && g.s.projectiles.length;i++) {
+    g.s.time += .025;
+    g.updateProjectiles(.025);
+  }
+  if (timing === 'after bind') e.hpTarget = 0;
+  assert.equal(g.targetHp(e),0);
+  assert(e.hp > 0 && g.isAbducted(e),timing);
+  assert(!g.threadEligible(e), 'damage-only attacks still exclude dying enemies');
+  g.pullThreads({...h},.05);
+  g.settleThreads();
+  assert(g.isAbducted(e) && !g.enemyHealTeammate(healer,e),timing);
+  near(g._threads.get(e).until-g.s.time,3);
+  if (timing === 'at impact') {
+    g.healHp(e,50);
+    assert(g.isAbducted(e) && g.targetHp(e)===50);
+    g.s.time += 3;
+    g.settleThreads();
+    assert(!g.isAbducted(e) && g.enemyHealTeammate(healer,e));
+    assert(g.effects.some(f=>f.type==='threadSnap'));
+  } else {
+    e.hp = 0;
+    g.settleThreads();
+    assert(!g.isAbducted(e) && !g.effects.some(f=>f.type==='threadSnap'));
+  }
+}
+{
+  const {g,e,fire} = scene();
+  const second = {...e,id:'dying-secondary',x:e.x-50,hpTarget:0};
+  g.zone().enemies.push(second);
+  fire();
+  assert(g.isAbducted(second));
+  g.snapThread(second);
+  assert(!g.effects.some(f=>f.type==='threadSnap'));
+}
+{
+  const {g,e,fire} = scene(1);
+  e.hpTarget = 0;
+  assert(!g.cast(1,e.id,false,null,true), 'automatic basic cannot acquire a dying enemy');
+  g.skillBlocks = () => true;
+  fire();
+  assert(!g.isAbducted(e));
+  e.hp = 0;
+  g.hero.cd[0] = 0;
+  assert(!g.cast(1,e.id) && g.hero.cd[0] === 0);
+}
+console.log('PASS Silver Thread rolling HP, secondary binds, healing exclusions, blocks, death and snap cleanup');

@@ -125,8 +125,8 @@
         const cfg = R.heroTactics.ranger.pin;
         return cfg.seconds + cfg.step * (rank - 1);
       }
-      isShadowPin(slot, charged) {
-        return this.hero.class === 'ranger' && slot === 2 && !charged;
+      isRangerBindingSkill(slot, charged) {
+        return this.hero.class === 'ranger' && (slot === 1 || slot === 2) && !charged;
       }
       shadowPinned(e) {
         const pin = this._shadowPins?.get(e);
@@ -346,9 +346,10 @@
         });
         return true;
       }
-      threadEligible(e) {
-        return e && e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
-          !this.attackResetProtected(e) && this.tacticalDirectTargetable(e);
+      // Binding is control. Volley, Piercing Arrow and snap damage still require a damageable target.
+      threadEligible(e, binding = false) {
+        return e && e.hp > 0 && !e.neutral && !e.returning &&
+          !this.attackResetProtected(e) && this.tacticalDirectTargetable(e, binding);
       }
       bindSilverThread(p, primary, point) {
         if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
@@ -358,14 +359,14 @@
         const priority = e => this.enemyHealProfile(e) ? 0 :
           this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
         const nearby = count === 1 ? [] : this.zone().enemies
-          .filter(e => e !== primary && !this.shadowPinned(e) && !excluded.includes(e.id) && this.threadEligible(e) &&
+          .filter(e => e !== primary && !this.shadowPinned(e) && !excluded.includes(e.id) && this.threadEligible(e, true) &&
             this.automaticHeroTargetAllowed(e) && dist(point, e) <= R.heroTactics.ranger.thread.radius &&
             this.line(point, e))
           .sort((a, b) => priority(a) - priority(b) || dist(point, a) - dist(point, b) || this.idOrder(a, b))
           .slice(0, count - 1);
         const threads = new Map();
         for (const e of [primary, ...nearby]) {
-          if (!this.threadEligible(e)) continue;
+          if (!this.threadEligible(e, true)) continue;
           if (e !== primary) {
             if (this.skillBlocks(e, 'area', { source: 'hero', criticalExecution: p.criticalExecution })) continue;
             this.engage(e, true);
@@ -455,7 +456,7 @@
         const travel = dist(h, start);
         const cap = vaulting ? travel : (h.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
             this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h) * dt;
-        if (!vaulting && travel && [...this._threads].some(([e, t]) => this.threadEligible(e) &&
+        if (!vaulting && travel && [...this._threads].some(([e, t]) => this.threadEligible(e, true) &&
             !(e.type === 'boss' && e.family === 'mine') && dist(h, e) > Math.max(t.length, dist(start, e)) + 1e-6)) {
           if (travel > cap) {
             h.x = start.x + (h.x - start.x) * cap / travel;
@@ -463,7 +464,7 @@
           }
         }
         for (const [e, t] of this._threads) {
-          if (!this.threadEligible(e)) { this._threads.delete(e); continue; }
+          if (!this.threadEligible(e, true)) { this._threads.delete(e); continue; }
           const d = dist(h, e), delta = d - dist(start, e);
           t.length = Math.max(0, t.length + Math.min(0, delta));
           const over = d - t.length;
@@ -492,7 +493,7 @@
         // Native movement, including authored movement outside move(), may
         // consume slack. Roll back only the portion beyond the tether.
         for (const [e, t] of this._threads) {
-          if (!this.threadEligible(e)) { this._threads.delete(e); continue; }
+          if (!this.threadEligible(e, true)) { this._threads.delete(e); continue; }
           const h = this.hero, d = dist(e, h), limit = Math.max(t.length, dist(t, h));
           if (d > limit + 1e-6) {
             const q = { x: h.x + (e.x - h.x) * limit / d, y: h.y + (e.y - h.y) * limit / d };
@@ -3083,12 +3084,12 @@
           range = automatic && slot === 1
             ? this.heroBasicRange()
             : this.heroSkillRange(slot, isCharged),
-          pinTarget = this.isShadowPin(slot, isCharged),
+          bindingTarget = !automatic && this.isRangerBindingSkill(slot, isCharged),
           waterball = slot === 8 && !isCharged && this.hero.class === 'mage',
           selected = waterball ? null : this.selectedHeroTarget(),
           // Manual Radiant Strike can concuss. Automatic basics never qualify.
           control = !automatic && (
-            (slot === 8 && this.hero.class === 'mage' && isCharged) ||
+            thread || (slot === 8 && this.hero.class === 'mage' && isCharged) ||
             slot === 2 || (slot === 4 && this.hero.class !== 'ranger') ||
             (slot === 1 && this.hero.class === 'paladin' && !isCharged) ||
             (slot === 6 && (isCharged || this.hero.class !== 'paladin')) ||
@@ -3099,7 +3100,7 @@
               e.hp > 0 &&
               !e.neutral &&
               (!vault || (!e.returning && e.hpTarget !== 0)) &&
-              (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
+              (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e) ||
                 (requestedBasic && this.developerBasicTarget(e))) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
@@ -3131,14 +3132,14 @@
               this.zone().enemies.some(
                 (e) =>
                   e.id === targetId &&
-                  e.hp > 0 && (pinTarget || e.hpTarget !== 0) &&
+                  e.hp > 0 && (bindingTarget || e.hpTarget !== 0) &&
                   !e.neutral &&
                   !this.attackResetProtected(e) &&
-                  this.tacticalDirectTargetable(e, pinTarget),
+                  this.tacticalDirectTargetable(e, bindingTarget),
               )),
           assistedCross = this.hero.class === 'paladin' && slot === 1 && isCharged,
           target = assistedCross ? this.radiantCrossAim(targetId) :
-            targets.find((e) => e.id === preferredTargetId && (pinTarget || e.hpTarget !== 0)) ||
+            targets.find((e) => e.id === preferredTargetId && (bindingTarget || e.hpTarget !== 0)) ||
             (lockedOut
               ? null
               : (!automatic && !reactiveHawk && requiresTarget &&
@@ -3168,10 +3169,10 @@
               e.id === preferredTargetId &&
               (!(countermand || vault) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
-              e.hp > 0 && (pinTarget || e.hpTarget !== 0) &&
+              e.hp > 0 && (bindingTarget || e.hpTarget !== 0) &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
-              this.tacticalDirectTargetable(e, pinTarget),
+              this.tacticalDirectTargetable(e, bindingTarget),
           );
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
             this.approachSkillTarget(wanted, slot, isCharged, encountersAtStart);

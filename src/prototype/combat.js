@@ -784,7 +784,7 @@
             if (targetId === e.id) this._tacticalPartyTargets.delete(id);
         if (mortal) {
           if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id &&
-              !this.isShadowPin(this.hero.order.slot, this.hero.order.charged))
+              !this.isRangerBindingSkill(this.hero.order.slot, this.hero.order.charged))
             this.hero.order = null;
           return;
         }
@@ -2205,7 +2205,7 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.utility || p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
