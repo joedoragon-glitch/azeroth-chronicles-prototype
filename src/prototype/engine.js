@@ -3377,6 +3377,11 @@
       if (this.isDungeon()) return null;
       const guided = this.guidedBarracksSite();
       if (guided && !this.atBarracksBend()) return null;
+      if (!guided && anchor.kind === 'dungeon' && anchor.family === 'crypt') {
+        // Fixed estate clearing. Only player construction can occupy this plot.
+        const plot = R.dungeonCamp.cryptPlot;
+        return this.zone().buildings.some(b => dist(b, plot) <= 170) ? null : plot;
+      }
       const zone = this.zone(),
         origin = { x: anchor.x + 130, y: anchor.y },
         // Prefer the grass between the roads. Try the opposite shoulder if

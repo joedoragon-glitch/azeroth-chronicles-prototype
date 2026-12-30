@@ -9,6 +9,24 @@ const kill = (g, e) => {
   e.heroParticipated = true;
   g.kill(e);
 };
+{
+  const g = fresh();
+  g.skipTutorial();
+  const n = g.zone().npcs.find(n => n.family === 'crypt');
+  for (const u of [g.hero, ...g.s.party]) Object.assign(u, { x: n.x - 60, y: n.y });
+  const gold = g.hero.gold;
+  assert(g.prepareDungeonCamp(n));
+  const b = g.dungeonCamp(n);
+  assert.deepEqual([b.x, b.y], [2460, 2908]);
+  assert.equal(g.hero.gold, gold - 20);
+  assert.equal(g.findBarracksPlot(n), null, 'occupied site cannot be built twice');
+  for (let i = 0; i < 160 && b.progress < 4; i++) g.tick(0.1);
+  assert.equal(b.progress, 4, 'worker reaches the clearing without teleporting');
+  assert(g.prepareDungeonCamp(n));
+  assert.equal(g.zone().buildings.length, 1);
+  assert.equal(g.hero.gold, gold - 20);
+  assert.equal(g.selectedBarracksRespawn().barracks.id, b.id);
+}
 let plots = 0;
 for (const r of C.data.regions) {
   const base = fresh();
@@ -94,7 +112,7 @@ for (const r of C.data.regions) {
     finaleMenu() {},
   });
   catalog.dungeonEntranceMenu(n);
-  assert(menu.description.includes('The Lifebinder'), 'the entrance briefing remains available after preparing a camp');
+  assert(menu.description.includes('Forest Crypt'), 'the entrance briefing remains available after preparing a camp');
   menu.actions[0].action();
   assert(closed);
   assert.equal(g.zoneId, n.family);
@@ -102,8 +120,9 @@ for (const r of C.data.regions) {
   g.zone().buildings = [];
   closed = false;
   catalog.dungeonEntranceMenu(n);
-  assert.equal(menu.actions.length, 2);
-  assert(menu.description.includes('Leaving resets an unfinished'));
+  assert.deepEqual(menu.actions.slice(0, 2).map(a => a.label),
+    ['Enter dungeon', 'Build Barracks & set recovery']);
+  assert(menu.description.includes('Forest Crypt'));
   menu.actions[0].action();
   assert(closed);
   assert.equal(g.zoneId, n.family);
@@ -258,8 +277,8 @@ for (const site of C.rules.treasuryRecovery.sites.filter((s) => s.zone !== s.reg
   g.enter('side-vale-cellars');
   assert.equal(
     g.zone().enemies.find((e) => e.id === dead.id).hp,
-    0,
-    'side dungeon retains its existing behavior',
+    dead.baseHp,
+    'retreat resets unfinished side defenses under #1062',
   );
   g.enter('vale');
   const n = g.zone().npcs.find((n) => n.family === 'side-vale-cellars');
@@ -269,7 +288,7 @@ for (const site of C.rules.treasuryRecovery.sites.filter((s) => s.zone !== s.reg
 
 {
   const g = fresh(),
-    n = g.zone().npcs.find((n) => n.family === 'crypt');
+    n = g.zone().npcs.find((n) => n.family === 'supply-vale');
   Object.assign(g.hero, { x: n.x, y: n.y });
   g.zone().enemies = [];
   g.s.party = [g.unit('soldier', n.x, n.y)];
@@ -297,8 +316,8 @@ for (const site of C.rules.treasuryRecovery.sites.filter((s) => s.zone !== s.reg
   });
   catalog.dungeonEntranceMenu(n);
   assert(opened);
-  opened.find((item) => item.label === 'Enter dungeon').action();
-  assert.equal(g.zoneId, 'crypt');
+  opened.find((item) => item.label === 'Enter Treasury').action();
+  assert.equal(g.zoneId, n.family);
   assert.deepEqual(
     g.s.barracksRespawn,
     selectedBefore,

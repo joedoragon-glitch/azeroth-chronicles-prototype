@@ -8981,7 +8981,7 @@
     fieldBossMobility,
     gatheringTravel,
     resourceExpeditions: { durationCycles: 0.5 },
-    dungeonCamp: { nearbyRadius: 300, builtRadius: 650 },
+    dungeonCamp: { nearbyRadius: 300, builtRadius: 650, cryptPlot: { x: 2460, y: 2908 } },
     companionJudgment,
     rogueFormation,
     companionRecall,
