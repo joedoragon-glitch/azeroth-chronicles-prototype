@@ -7213,6 +7213,8 @@
     meleeBand: [60,140], rangedBand: [60,150],
   };
   const companionJudgment = {
+    recoverySeconds: 5,
+    recoveryHpFraction: 0.3,
     assessSeconds: 0.4,
     supportRadius: 260,
     threatRadius: 260,
@@ -7978,6 +7980,7 @@
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const balance = {
+    dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
     mountedMovementMultiplier: 1.3,
     // Historical comparison only. Runtime attack dimensions are final.

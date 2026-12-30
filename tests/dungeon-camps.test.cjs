@@ -41,6 +41,8 @@ for (const r of C.data.regions) {
     h.enter(n.family);
     h.hero.gold = 100;
     h.die();
+    assert.equal(h.zoneId, n.family, 'first defeat returns inside even with a selected camp');
+    h.die();
     assert.equal(h.zoneId, r.id);
     assert.equal(h.selectedBarracksRespawn().barracks.id, camp.id);
     const landing = h.safe(camp.x + 85, camp.y + 50, r.id);

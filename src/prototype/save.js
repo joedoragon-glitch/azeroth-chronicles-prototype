@@ -199,7 +199,7 @@
   const site = record('zone id x y');
   const receipt = record('time type family form');
   const selectCampaign = record(
-    `version mode phase clock nightmareIntroRemaining victoryDawnRemaining time mercyTime restCooldown
+    `version mode phase clock nightmareIntroRemaining victoryDawnRemaining time mercyTime restCooldown lastDungeonDeathAt
   thornHeroInitiated valeFieldAwakened zone refuge nextId manaBalanceVersion talentBalanceVersion heroPassiveVersion
   rogueCharmFailures rogueFallenCharmSlotPolicy tributeRemainder endingAck awakeningAck throneClaimed finalRestCompleted
   expeditionRank expeditionSupportVersion companionVitalityRank companionCombatTraining squadDoctrine
@@ -1115,6 +1115,7 @@
         }
         finite(s.clock, 0, 720);
         finite(s.time, 0, 1e12);
+        if (s.lastDungeonDeathAt !== undefined) finite(s.lastDungeonDeathAt, 0, s.time);
         finite(s.nextId, 1, 1e9);
         if (s.mode === 'arena') {
           const stages = new Set([

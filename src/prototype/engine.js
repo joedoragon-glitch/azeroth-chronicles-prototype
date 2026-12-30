@@ -3128,7 +3128,7 @@
       this.s.restCooldown = 90;
       this.setRefuge(this.s.zone, site.id);
       this.say(
-        'Rested at the refuge. Hero and all living companions restored. Fallen companions require recovery through the Captain or a barracks.',
+        'Hero and wounded living companions restored to full health.',
       );
       this.event('rest');
       if (this.peace && !this.s.finalRestCompleted) this.completeFinalRest('refuge', site);
@@ -4677,6 +4677,27 @@
       }
     }
 
+    retryDungeonAtEntrance() {
+      const z = this.zone();
+      // Restart unfinished leaders, including pending HP rolls. Leave dead
+      // defenders, victory flags, loot and scheduled returns in place.
+      z.enemies = z.enemies.map(e =>
+        (e.type === 'boss' || e.roomCaptain) && e.hp > 0 && !e.neutral && !e.summon
+          ? this.freshDungeonDefender(e, e.home || e)
+          : e,
+      );
+      for (const u of this.activeParty()) {
+        if (u.hp <= 0) {
+          this.removeCompanionRecoveryRequest(u.id);
+          this.restoreFallenCompanion(u);
+        } else {
+          this.restoreFullHp(u);
+          this.clearControl(u);
+        }
+      }
+      // Same-zone entry uses the authored landing and skips the door reset.
+      this.enter(z.id);
+    }
     die(cause = null) {
       // Endure is per life; a genuine defeat starts a new one, never an infinite loop.
       if (this.hero.class === 'rogue') {
@@ -4771,8 +4792,16 @@
       this.hero.immune = 0;
       this.clearControl(this.hero);
       this.hero.haste = 0;
+      // One campaign clock across all interiors. Even a failed retry
+      // restarts the interval. Field deaths neither grant nor spend a retry.
+      const dungeonDeath = this.isDungeon() && ['normal', 'nightmare'].includes(this.s.mode);
+      const retry = dungeonDeath && (this.s.lastDungeonDeathAt === undefined ||
+        this.s.time - this.s.lastDungeonDeathAt + 1e-9 >= R.balance.dungeonRetrySeconds);
+      if (dungeonDeath) this.s.lastDungeonDeathAt = this.s.time;
       const chosen = this.selectedBarracksRespawn();
-      if (chosen) {
+      if (retry) {
+        this.retryDungeonAtEntrance();
+      } else if (chosen) {
         this.enter(chosen.zone, { x: chosen.barracks.x + 85, y: chosen.barracks.y + 50 });
         this.say('Recovered at your selected barracks in ' + this.definition().name + '.');
       } else {
@@ -4787,7 +4816,9 @@
         this.say('Returned to your refuge. Learning and rescue progress are safe.');
       }
       this.notice(
-        'Defeated · Recovered at ' + (chosen ? 'your barracks' : 'your refuge'),
+        retry
+          ? 'Back at the entrance with full health.'
+          : 'Defeated · Recovered at ' + (chosen ? 'your barracks' : 'your refuge'),
         6,
         (goldLost
           ? goldLost +
@@ -4798,6 +4829,9 @@
             '. '
           : '') + 'Your progress is safe.',
         'warning',
+        { textEs: retry
+            ? 'Has vuelto a la entrada con toda la salud.'
+            : chosen ? 'Has vuelto al cuartel.' : 'Has vuelto al refugio.' },
       );
     }
     // Called only when class changes: preserve every owned companion, but
@@ -5733,6 +5767,7 @@
           this.event('gold');
         }
       this.resolveCompanionCareRequests();
+      this.advanceCompanionRecovery(dt);
       this.resolveRecruitmentRequest();
       if (this._shadowPins) this.settleShadowPins();
       if (this.s.mode === 'arena') this.arenaContainActors();

@@ -75,7 +75,9 @@ for (const mode of ['normal', 'nightmare']) {
     'regional dungeon retains the camp',
   );
   restored.die();
-  assert.equal(restored.zoneId, 'vale', 'local dungeon recovers at the selected camp');
+  assert.equal(restored.zoneId, 'crypt', 'first defeat returns inside');
+  restored.die();
+  assert.equal(restored.zoneId, 'vale', 'early second defeat uses the selected camp');
   assert(
     Math.hypot(restored.hero.x - second.x, restored.hero.y - second.y) < 115,
     'local camp arrival stays in interaction range',
@@ -126,6 +128,8 @@ for (const mode of ['normal', 'nightmare']) {
     null,
     'existing cross-region save cannot activate a foreign camp',
   );
+  oldRun.die();
+  assert.equal(oldRun.zoneId, 'archive', 'old saves have a first retry');
   oldRun.die();
   assert.equal(oldRun.zoneId, 'march', 'old save with foreign camp/refuge recovers locally');
   assert.equal(oldRun.s.barracksRespawn, null);
@@ -187,6 +191,7 @@ choice.action();
 assert.equal(view.s.barracksRespawn, null);
 camp.full = true;
 ui.barracksMenu(camp);
+menu.actions.find((a) => a.label === 'Recovery').action();
 assert(
   menu.actions.some((a) => a.label.includes('death recovery point')),
   'Full Barracks also offer choice',

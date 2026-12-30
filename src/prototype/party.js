@@ -18,6 +18,7 @@
       depositPlans = new WeakMap(),
       deliveryAvoidance = new WeakMap();
     const companionJudgments = new WeakMap();
+    const recoveryElapsed = new WeakMap();
     // Unsaved, per-game retreat-search allowance. Only critical planning is
     // metered: real movement, ordinary collision and combat checks never lie.
     const criticalRetreatFrames = new WeakMap(),
@@ -3694,7 +3695,31 @@
         if (!this.spend(this.companionRecoveryCost())) return false;
         return this.restoreFallenCompanion(dead);
       }
-      restoreFallenCompanion(dead) {
+      advanceCompanionRecovery(dt) {
+        if (this.s.mode === 'arena') return;
+        let blocked;
+        for (const u of this.s.party) {
+          if (u.hp > 0 || u.active === false || u.expeditionId) {
+            recoveryElapsed.delete(u);
+            continue;
+          }
+          // Share one existing 400-unit check, only when someone has fallen.
+          blocked ??= this.hero.hp <= 0 || this.hero.hpTarget === 0 || this.recoveryThreat();
+          if (blocked) {
+            recoveryElapsed.delete(u);
+            continue;
+          }
+          const seconds = (recoveryElapsed.get(u) || 0) + dt;
+          if (seconds + 1e-9 < R.companionJudgment.recoverySeconds) {
+            recoveryElapsed.set(u, seconds);
+            continue;
+          }
+          this.removeCompanionRecoveryRequest(u.id);
+          this.restoreFallenCompanion(u, R.companionJudgment.recoveryHpFraction);
+        }
+      }
+      restoreFallenCompanion(dead, hpFraction = 1) {
+        recoveryElapsed.delete(dead);
         const id = dead.id,
           active = dead.active !== false,
           charmOrigin = dead.charmOrigin ? { ...dead.charmOrigin } : null,
@@ -3733,6 +3758,7 @@
         // its original registered identity has been restored so a nighttime
         // pet or Charmed survivor returns with the live monster passive.
         this.syncMonsterNightStats(dead);
+        if (hpFraction < 1) dead.hp = dead.maxHp * hpFraction;
         this.clearControl(dead);
         delete dead.dizzyDebt;
         delete dead.controlRolls;
