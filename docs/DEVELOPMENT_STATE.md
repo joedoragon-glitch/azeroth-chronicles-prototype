@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.420 -->
-**Current code/build version:** `0.9.1+snapshot.dev.420` — [Silver Thread and rolling HP](HERO_SKILLS_PART_THREE_20261219.md). Publication pending.
+**Current code/build version:** `0.9.1+snapshot.dev.420` — [Silver Thread and rolling HP](HERO_SKILLS_PART_THREE_20261219.md). Published via [#1109](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1109).
 
 **dev.419** — [Companion commitment and defensive targeting](COMPANION_JUDGMENT_20261020.md) (#1102 and #1107). Published together for playtesting.
 
@@ -45,7 +45,7 @@ Keep the existing engaged-hostile check strictly within 400 units of the hero. [
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.419` — [Pages run 52661226071](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52661226071) deployed `8245c4ad`. Live marker, worker, build metadata and gameplay files matched. Installed device uptake unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.420` — [Pages run 52668999383](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52668999383) deployed `fc43d9f0`. Live marker, worker, build metadata and gameplay files matched. Installed device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -150,13 +150,14 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
+| Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
 | Source | **dev.420** | Silver Thread can bind dying enemies until actual death or ordinary release. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
 | Dungeon retries | **dev.418** | Interior retry and persistent dungeon defeat time. |
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.420`** | Publication pending. Existing v5 saves remain readable. |
+| Build/cache version | **`0.9.1+snapshot.dev.420`** | Published via [#1109](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1109). Existing v5 saves remain readable. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
@@ -164,8 +165,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
 | Focused automation | **dev.418** | 28 interior and mode cases, clock boundaries, v5 persistence, victory, TRUE reset, Succession and Arena defeat passed. See PR for separate baseline failures. |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
-| Last independently read live build marker | **dev.419** | Public build.txt matched `8245c4ad`. |
-| GitHub Pages publication | **dev.419** | [Run 52661226071](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52661226071) succeeded. |
+| Last independently read live build marker | **dev.420** | Public build.txt matched `fc43d9f0`. |
+| GitHub Pages publication | **dev.420** | [Run 52668999383](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52668999383) succeeded. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
