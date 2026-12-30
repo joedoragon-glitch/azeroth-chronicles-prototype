@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.419 -->
-**Current code/build version:** `0.9.1+snapshot.dev.419` — [Companion commitment and defensive targeting](COMPANION_JUDGMENT_20261020.md) (#1102 and #1107). Published together for playtesting.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.420 -->
+**Current code/build version:** `0.9.1+snapshot.dev.420` — [Silver Thread and rolling HP](HERO_SKILLS_PART_THREE_20261219.md). Publication pending.
+
+**dev.419** — [Companion commitment and defensive targeting](COMPANION_JUDGMENT_20261020.md) (#1102 and #1107). Published together for playtesting.
 
 **dev.418** — [Dungeon retries](DUNGEON_CAMPS_DEV131.md) after 90 seconds of active play ([#1105](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1105)). Published through #1106.
 
@@ -148,12 +150,13 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
-| Source | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
+| Source | **dev.420** | Silver Thread can bind dying enemies until actual death or ordinary release. |
+| Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
 | Dungeon retries | **dev.418** | Interior retry and persistent dungeon defeat time. |
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.419`** | Published together for playtesting. Existing v5 saves remain readable. |
+| Build/cache version | **`0.9.1+snapshot.dev.420`** | Publication pending. Existing v5 saves remain readable. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
