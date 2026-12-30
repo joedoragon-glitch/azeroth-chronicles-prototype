@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.418 -->
-**Current code/build version:** `0.9.1+snapshot.dev.418` — [Dungeon retries](DUNGEON_CAMPS_DEV131.md) after 90 seconds of active play ([#1105](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1105)). Publication pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.419 -->
+**Current code/build version:** `0.9.1+snapshot.dev.419` — [Forest Crypt camp](DUNGEON_CAMPS_DEV131.md) fixed clearing. Pending owner approval.
+
+**dev.418** — [Dungeon retries](DUNGEON_CAMPS_DEV131.md) published through [#1106](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1106).
 
 **dev.417** — Automatic companion recovery published through [#1104](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1104).
 
@@ -41,7 +43,7 @@ Keep the existing engaged-hostile check strictly within 400 units of the hero. [
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.417` — [Pages run 52621935217](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52621935217) deployed `62a2b3d1`. Live marker, worker, build metadata and gameplay files matched. Installed device uptake unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.418` — [Pages run 52642675928](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52642675928) deployed `67676f29`. Public files matched. Installed device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -145,20 +147,20 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.418** | Interior retry and persistent dungeon defeat time. |
+| Source | **dev.419** | Fixed Forest Crypt camp placement. |
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.418`** | Candidate pending publication. Existing v5 saves remain readable. |
+| Build/cache version | **`0.9.1+snapshot.dev.419`** | Candidate pending publication. Existing v5 saves remain readable. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
-| Focused automation | **dev.418** | 28 interior and mode cases, clock boundaries, v5 persistence, victory, TRUE reset, Succession and Arena defeat passed. See PR for separate baseline failures. |
+| Focused automation | **dev.419** | Nine entrance cases and 12 Forest Crypt worker, reload and recovery checks passed. |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
-| Last independently read live build marker | **dev.417** | Public build.txt matched `62a2b3d1`. |
-| GitHub Pages publication | **dev.417** | [Run 52621935217](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52621935217) succeeded. |
+| Last independently read live build marker | **dev.418** | Public build.txt matched `67676f29`. |
+| GitHub Pages publication | **dev.418** | [Pages run 52642675928](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52642675928) succeeded. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -269,6 +271,7 @@ For each newly published build, add one chronological line with all material cha
 - **28 December 2026 · dev.395** — #1068 revised settlement architecture, farms, riverbanks, roads, garrison, dragon transport, patrols, quests and saved layouts in Ashen Frontier. [Pages run 52264465274](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52264465274) deployed `df15ce61`.
 - **28 December 2026 · dev.396** — [#1070](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1070) rebuilt Abyss Bastion at 120% with two elevations, 26 defenders, the interception and rescue of Eren, migration of existing saves and hybrid dragon hatchlings. Early and Awakened TRUE retain four hatchlings and two Ringleaders. [Pages run 52333558236](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52333558236) deployed `124689f3`. The public build marker matched. Installed devices and earned play remain unverified.
 - **28 December 2026 · dev.397** — #1072 fixes Cindermaw’s inspection escort. Foundry and Treasury deployments remain unchanged. [Pages run 52340878558](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52340878558) deployed `4bcf58d0` and the public marker matched. Installed devices remain unverified.
+- **29 December 2026 · dev.418** — [#1106](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1106) introduced the 90-second dungeon retry, full active party recovery at the entrance, persistent defeat time and bilingual notices. Unfinished leaders reset while defeated defenders retain return schedules. [Pages run 52642675928](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52642675928).
 - **29 December 2026 · dev.417** — [#1104](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1104) · Active companions return at 30% HP after five safe seconds on the field and inside dungeons, clearing matching unpaid requests while preserving reserve policy and the 400-unit check. [Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52621935217).
 - **29 December 2026 · dev.416** — [#1101](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1101) · Ranger Hawk Dizzy debt accepted in legitimate v5 saves. [Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52509867361).
 - **29 December 2026 · dev.415** — [#1002](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1002) · Silver Thread repeated binds with Tired disabled for playtesting. [Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52506962236).

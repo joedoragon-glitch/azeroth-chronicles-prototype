@@ -20,6 +20,10 @@ The new preparation menu covers five main dungeons and four Treasuries. Side dun
 | Ashen Frontier | Abyss Bastion | No interior: roaming captain unchanged |
 | Dark Crown | Citadel of Ashes | Cindermaw's Treasury |
 
+## Forest Crypt camp · dev.419
+
+The Forest Crypt entrance sends the builder to the fixed garden clearing at (2460, 2908), about 371 units west of the door. The entrance skips the radial plot search. Existing construction still prevents overlap. Reuse, cost, worker travel, build time and recovery selection follow the usual camp rules. Existing saves keep their buildings. Manual field construction and other entrances retain their placement rules.
+
 ## Preparation without repeated prompts
 
 The first unprepared interaction offers exactly Enter dungeon and Build Barracks & set recovery, plus Back. An idle active Soldier/Ranger builds on a physically reachable nearby outdoor plot. Existing prices remain: first camp free, later Basic camps 20 crowns. Recovery switches only when normal construction finishes. Missing builders, funds, nearby combat and Succession restrictions are explained. No free healing, companion recovery or instantly completed building is added. Little Treasurer's resource exception does not add construction.
