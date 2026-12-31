@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.430 -->
-**Current code/build version:** `0.9.1+snapshot.dev.430` — [Standard boss cones](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) reach 350 units. Impact effects follow the rim and ranged companions try to evade visible boss cones after 600 ms of warning. Pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.430` — [Standard boss cones](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) reach 350 units. Impact effects follow the rim. After 600 ms ranged companions evade visible boss cones or back away from anonymous casts, breaking formation and returning when safe. Hidden shapes are excluded from companion survival planning. Pending publication.
 
 **dev.429** — [Ranger basics and offensive targeting](ENEMY_RANGE_TUNING_SPLIT_20261027.md) use 400 units. Hawk Interception retains its own range.
 

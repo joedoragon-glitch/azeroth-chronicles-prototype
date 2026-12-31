@@ -68,13 +68,55 @@ for (const type of ['archer', 'pet']) {
   step();
   assert.equal(g.companionAreaDanger(u), 0, 'near the side, take the shorter lateral exit');
 }
+for (const type of ['archer', 'pet']) {
+  const { boss, u, cast, step } = scene(type);
+  // An identical preparation bar must provoke the same response even when
+  // the real attack points away or is an entirely different shape.
+  Object.assign(cast, { anonymousCast: true, total: 1.1, timer: 1.1,
+    kind: type === 'archer' ? 'cone' : 'circle', angle: Math.PI, radius: 10 });
+  if (type === 'pet') Object.assign(cast, { x: u.x, y: u.y, radius: 200 });
+  for (let i = 0; i < 12; i++) step();
+  assert.equal(u.x, 1320);
+  assert.equal(g.companionAreaDanger(u), 0);
+  // The hero is behind the caster. Retreat must break formation.
+  g.hero.x = 990;
+  step();
+  assert.equal(u.x, 1332.75);
+  for (let i = 0; i < 8; i++) step();
+  assert.equal(u.x, 1400, 'stop at 400 and wait for release');
+  boss.telegraph = null;
+  const hazard = { kind: 'circle', ...g.partyFollowPoint(u), radius: 50, life: 2 };
+  g.s.hazards.push(hazard);
+  step();
+  assert.equal(u.x, 1400, 'avoid an unsafe formation point');
+  g.s.hazards.pop();
+  g.s.hazards.push({ kind: 'circle', x: 1360, y: 1500, radius: 25, life: 2 });
+  step();
+  assert.equal(u.x, 1400, 'do not step into a hazard on a clear route');
+  g.s.hazards.pop();
+  step();
+  assert(u.x < 1400, 'move toward current formation once safe');
+  const returning = u.x;
+  boss.telegraph = { ...cast, timer: 0.4 };
+  step();
+  assert(u.x > returning, 'a subsequent warning can disrupt the return');
+  boss.telegraph = null;
+  for (let i = 0; i < 6; i++) step();
+  assert(u.x - g.hero.x <= 320, 'restore support distance');
+  g.hero.x = 1400;
+}
 {
   const { u, cast, step } = scene('archer');
-  cast.anonymousCast = true;
-  cast.timer = cast.total - 0.65;
-  assert.equal(g.companionAreaDanger(u), 0);
+  u.hp = u.maxHp * 0.15;
+  Object.assign(cast, { kind: 'circle', x: u.x, y: u.y, radius: 100,
+    anonymousCast: true, timer: cast.total - 0.6 });
+  assert.equal(g.companionAreaDanger(u), 0, 'critical planning cannot see the hidden circle');
+  assert.equal(g.companionAreaDanger(g.unit('soldier', u.x, u.y)), 0,
+    'no hidden geometry in melee survival planning either');
+  g.hero.x = 950;
   step();
-  assert.equal(u.x, 1320, 'no privileged knowledge of hidden casts');
+  assert(u.x > 1320, 'critical follow cannot override evasion');
+  g.hero.x = 1400;
 }
 
 {
