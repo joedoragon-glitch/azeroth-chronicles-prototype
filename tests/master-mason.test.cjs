@@ -206,6 +206,8 @@ for (const lang of ['en','es']) {
   });
   menus.wagonQueue();
   assert.equal(menu.title,'Lifebuilder');
+  assert.equal(menu.body.split('\n\n').length,3);
+  assert(!menu.body.includes('\\n'));
   assert(menu.body.includes(lang==='es'?'El último soy yo':'I was, by the way.'));
   const before=game.hero.gold;
   menus.transport(wagon);
