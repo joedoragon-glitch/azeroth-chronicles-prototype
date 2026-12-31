@@ -3254,12 +3254,27 @@
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
         return manual || !engaged || patient.ratio < patient.threshold;
       }
+      heroHealEncounter() {
+        if (this.peace) return false;
+        const enemies = this.liveZone().enemies;
+        return enemies.some(e => {
+          if (!this.enemyHealLeader(e) || e.hp <= 0 || e.neutral || e.returning) return false;
+          // Match boss engagement (including its summon phase) and the
+          // hero's ordinary combat check for captains. No healer reservation.
+          if (e.type !== 'boss') return e.aggro && dist(e, this.hero) < 700;
+          if (dist(e, this.hero) >= R.bossCadence.specialRange) return false;
+          return e.aggro || (this.s.squadEngagement === 'boss' && enemies.some(add =>
+            add.summon && add.owner === e.id && add.hp > 0 && add.aggro &&
+            !add.neutral && !add.returning && dist(add, this.hero) < R.bossCadence.specialRange));
+        });
+      }
       healerOrHero(caster, heroEligible) {
         if (!heroEligible) return caster;
         // Critical hero rescue takes precedence even if the caster is worse off.
         const heroRatio = this.careHp(this.hero) / this.hero.maxHp;
-        if (heroRatio < R.rangerSupport.criticalHealThreshold) return this.hero;
-        return heroRatio <= this.careHp(caster) / caster.maxHp ? this.hero : caster;
+        if (heroRatio < R.rangerSupport.criticalHealThreshold ||
+            heroRatio <= this.careHp(caster) / caster.maxHp) return this.hero;
+        return this.heroHealEncounter() ? this.hero : caster;
       }
       selectCompanionHealTarget(living, manual = false, engaged = true, caster = null) {
         const candidates = living.filter((u) => this.companionHealEligible(u, manual, engaged))
@@ -3268,6 +3283,7 @@
         if (manual && heroEligible) return this.hero;
         if (!manual && caster && candidates.some(p => p.u === caster))
           return this.healerOrHero(caster, heroEligible);
+        if (heroEligible && candidates.length > 1 && this.heroHealEncounter()) return this.hero;
         return candidates.sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0]?.u || null;
       }
       castCompanionHeal(caster, target) {

@@ -43,6 +43,43 @@ wound(patient,0.1);
 wound(g.hero,0.55);
 const choose = () => g.selectCompanionHealTarget([patient,g.hero,healer],false,true,healer);
 assert.equal(choose().id,healer.id,'eligible healer first');
+// Same health and party, different encounter. No new eligibility or reserved cast.
+for (const foe of [boss, ...['captain','roomCaptain','fieldCaptain'].map(key =>
+  ({type:'mob', [key]:true, hp:100, x:550, y:1200}))]) {
+  z.enemies = [foe];
+  Object.assign(foe,{aggro:false, returning:false});
+  assert(choose() === healer,'idle leader does not change priorities');
+  foe.aggro = true;
+  assert(choose() === g.hero,'engaged boss or captain takes priority over self-care');
+  wound(healer,1);
+  assert(choose() === g.hero,'hero also outranks other wounded companions');
+  wound(healer,0.4);
+  foe.returning = true;
+  assert(choose() === healer,'reset restores ordinary priorities');
+  foe.returning = false;
+}
+z.enemies = [boss];
+g.autoRangerSupport();
+assert(g.primaryTreatment(g.hero) && !g.primaryTreatment(healer));
+assert(choose() === healer,'hero already covered, keep treating companions');
+g.hero.supportEffects = [];
+healer.healCd = 0;
+wound(g.hero,0.9);
+assert(choose() === healer,'fight cannot make an ineligible hero eligible');
+wound(g.hero,0.55);
+g.trySolidRingCare(healer);
+assert(g.primaryTreatment(g.hero),'post-ring Heal honors encounter priority');
+g.hero.supportEffects = [];
+healer.healCd = 0;
+boss.aggro = false;
+g.s.squadEngagement = 'boss';
+z.enemies.push({type:'mob', summon:true, owner:boss.id, hp:100, aggro:true, x:520, y:1200});
+assert(choose() === g.hero,'active boss summon phase');
+boss.aggro = true;
+g.s.squadEngagement = null;
+z.enemies = [{type:'mob', form:'ringleader', hp:100, aggro:true, x:520, y:1200}];
+assert(choose() === healer,'ordinary ringleaders do not trigger the exception');
+z.enemies = [];
 wound(g.hero,0.35);
 assert(choose() === g.hero,'hero in greater need');
 wound(g.hero,0.4);
