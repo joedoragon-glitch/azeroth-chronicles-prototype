@@ -7256,7 +7256,8 @@
     heroCommittedRange: 165,
     regroupSeconds: 1.4,
     arrivalRadius: 45,
-    retreatSpeed: 260,
+    // Local following, tactical withdrawal and visible boss cone avoidance.
+    ordinarySpeed: 255,
     anchorDangerCost: 140,
     escapeDelay: 0.65,
     escapeSeconds: 1.5,

@@ -564,7 +564,7 @@
         if (!exit) return false;
         avoidedCones.set(u, a.source.telegraph);
         this.criticalRangedFire(u);
-        const speed = this.companionRallyMoveSpeed(u, R.companionJudgment.retreatSpeed) *
+        const speed = this.companionRallyMoveSpeed(u, R.companionJudgment.ordinarySpeed) *
           this.slowMovementFactor(u) * this.mireBogMovementFactor(u) * this.ashMovementFactor(u);
         this.move(u, exit, speed, dt);
         return true;
@@ -1100,7 +1100,7 @@
           const speed =
             this.companionRallyMoveSpeed(
               u,
-              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.retreatSpeed,
+              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.ordinarySpeed,
             ) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
@@ -1180,7 +1180,7 @@
           speed =
             this.companionRallyMoveSpeed(
               u,
-              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.retreatSpeed,
+              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.ordinarySpeed,
             ) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
@@ -1252,7 +1252,7 @@
         if (dist(point, this.hero) > R.companionRecall.arrivalRadius - 10) point = this.hero;
         const d = dist(u, this.hero),
           speed =
-            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : 255) *
+            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : R.companionJudgment.ordinarySpeed) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u);
@@ -1539,7 +1539,7 @@
           this.followCompanion(
             u,
             point,
-            this.companionRallyMoveSpeed(u, cfg.retreatSpeed) *
+            this.companionRallyMoveSpeed(u, cfg.ordinarySpeed) *
               this.slowMovementFactor(u) *
               this.mireBogMovementFactor(u) *
               this.ashMovementFactor(u),
@@ -4263,7 +4263,7 @@
       followPartyMember(u, living, dt) {
         const d = dist(u, this.hero),
           speed =
-            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : 255) *
+            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : R.companionJudgment.ordinarySpeed) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u);

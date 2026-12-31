@@ -41,7 +41,7 @@ for (const type of ['archer', 'pet']) {
   const { boss, u, cast, step } = scene(type);
   assert(g.companyRanged(u) && g.companionAreaDanger(u) > 0);
   step();
-  assert(u.x > 1320, type + ' immediately backs away');
+  assert.equal(u.x, 1320 + 255 * 0.05, type + ' dodges at ordinary speed');
   while (cast.timer > 0) {
     step();
     if (cast.timer < 0.5) assert(u.x > 1350, type + ' stays clear until impact');
@@ -66,4 +66,33 @@ for (const type of ['archer', 'pet']) {
   cast.anonymousCast = true;
   step();
   assert.equal(u.x, 1320, 'no privileged knowledge of hidden casts');
+}
+
+// Force the regroup decision and a clear destination while retaining real movement.
+function retreatSpeed(type) {
+  const { u, boss } = scene(type);
+  boss.telegraph = null;
+  g.companionSafetyAssessment = () => ({ unsafe: true, enemies: [boss] });
+  g.companionRegroupPoint = () => ({ x: 1450, y: 1500 });
+  const start = u.x;
+  assert(g.companionCautiousCombat(u, boss, [u], 0.05));
+  return (u.x - start) / 0.05;
+}
+
+// Isolate the talent contribution from inherited Ranger passive speed.
+g.s.expeditionSkills.sharedTraining = 3;
+for (const type of ['archer', 'pet']) {
+  g.hero.talents[3] = 0;
+  const passive = g.companionInheritedSpeedBonus();
+  const before = retreatSpeed(type);
+  assert(Math.abs(before - 255 - passive) < 1e-8);
+  g.hero.talents[3] = 2;
+  const bonus = g.heroTalentSpeedBonus() * g.expeditionSupportFraction('sharedTraining');
+  assert(bonus > 0);
+  assert(Math.abs(retreatSpeed(type) - before - bonus) < 1e-8,
+    type + ' inherits the same talent share during tactical retreat');
+  const { u, step } = scene(type);
+  step();
+  assert(Math.abs(u.x - 1320 - (255 + passive + bonus) * 0.05) < 1e-8,
+    type + ' inherits the movement talent once while dodging');
 }
