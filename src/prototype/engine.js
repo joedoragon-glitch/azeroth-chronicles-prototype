@@ -4662,11 +4662,14 @@
       if (spreadPack && this.zoneId === 'crown' && (e.veraEscort || this.cinderPatroller(e)) &&
           this.veraHeld()) {
         this.alertCinderEntourage(e);
-      } else if (spreadPack)
+      } else if (spreadPack) {
+        const wagon = this.wagonCrew(e);
         for (const ally of this.zone().enemies)
-          if (ally.pack && ally.pack === e.pack && ally.hp > 0 && !ally.aggro &&
+          if (ally.hp > 0 && !ally.aggro && ((ally.pack && ally.pack === e.pack) ||
+              (wagon && this.wagonCrew(ally))) &&
               !(ally.veraEscort && this.zoneId === 'crown' && this.veraHeld()))
             this.engage(ally, false);
+      }
       // Treasury guards' pack IDs describe formation posts, not independent
       // allegiances. Assaulting a live guard alerts its captain across posts.
       if (e.roomGuard && !e.roomCaptain && this.supplyRoom()) {
@@ -8936,6 +8939,7 @@
         // Surrendered actors remain alive and visible but never tick hostile
         // casts, damage-over-time, healing, pursuit or regroup logic.
         if (e.surrendered && e.neutral) continue;
+        if (this.updateWagonCourtesy(e,dt)) continue;
         // Safely retire in-flight Vale Interception from older v4 saves;
         // never re-interpret its warning/motion as a boss attack or dash.
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;

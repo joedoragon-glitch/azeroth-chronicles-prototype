@@ -1513,6 +1513,10 @@
             return false;
           }
           if (options?.automaticBasic) return false;
+          if (this.wagonCourtesy(e)) {
+            this.interruptWagonFight();
+            return false;
+          }
           this.admitOpeningHeroAttack(e);
         }
         if (this.invalidChargedOpener(e, options?.encountersAtStart)) {
@@ -2037,7 +2041,7 @@
         // Any hit, impact callback or friendly shot invalidates the roster.
         let hostileTargets = null;
         for (const p of [...this.s.projectiles]) {
-          if (p.cancelledChargedOpener) continue;
+          if (p.cancelledChargedOpener || p.wagonCancelled) continue;
           if (p.source !== 'enemy' && this.zoneId === 'vale' &&
               this.townBlocksOffense(p.source === 'hero' ? hero : this.s.party.find(u => u.id === p.source))) {
             const index = this.s.projectiles.indexOf(p);
@@ -2437,7 +2441,7 @@
               this._developerCompanionProjectileInFlight = null;
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
-            if (p.cancelledChargedOpener) continue;
+            if (p.cancelledChargedOpener || p.wagonCancelled) continue;
             if (landed && p.utility) {
               const actor = this.s.party.find(u => u.id === p.source);
               if (actor) this.tacticalEffect(actor, victim, p.utility, true);

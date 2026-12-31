@@ -367,6 +367,13 @@
         back,
       );
     }
+    function wagonQueue() {
+      const es = getLanguage() === 'es';
+      openMenu('Lifebuilder', es
+        ? 'A ver, ¿tú también vienes a comprar piedras?\\n\\n¿Y no se te ocurrió preguntar quién era el último? ¿Qué clase de educación es esa?\\n\\nEl último soy yo, por cierto.'
+        : 'Oh, you’re here for the stones, too?\\n\\nAnd it didn’t occur to you to ask who was last in line? Where are your manners?\\n\\nI was, by the way.',
+        [action(es ? 'Disculpe.' : 'Sorry.', closeMenu)], closeMenu);
+    }
     function transport(n) {
       const game = getGame(),
         i = game.regionIndex(),
@@ -4119,6 +4126,7 @@
       refugeIntro,
       siteBriefing,
       dungeonEntranceMenu,
+      wagonQueue,
       transport,
       teacher,
       skillBook,

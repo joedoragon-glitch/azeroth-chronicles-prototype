@@ -3438,6 +3438,7 @@
     talents,
     quests,
     announcements,
+    wagonQueue,
     transport,
     refugeIntro,
     dungeonEntranceMenu,
@@ -13895,6 +13896,7 @@
     )
       save();
     if (events.some((e) => e.type === 'peace')) ending();
+    if (!menu && events.some(e => e.type === 'wagonQueue')) wagonQueue();
     if (game.s.phase === 'awakening' && !game.s.awakeningAck && !menu) awakeningMenu();
     if (game.s.challenge.pending && !gateDismissed && menu?.title !== 'Choose your successor')
       successionMenu();

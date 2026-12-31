@@ -6,6 +6,7 @@ const {audio} = require('./helpers/audio-context.cjs');
 const FX = require('../src/prototype/combat-visuals.js');
 const game = new Campaign('normal','mage',()=>.83);
 completeFieldOpening(game);
+game.hero.level = 2;
 game.skipTutorial();
 game.s.time = 30;
 game.s.mercyTime = 0;
@@ -105,6 +106,7 @@ console.log('PASS Overtime threshold, clock, healing, sounds, interruption, save
 {
   const g = new Campaign('normal','mage',()=>.83);
   completeFieldOpening(g);
+  g.hero.level = 2;
   g.skipTutorial();
   g.s.time = 30;
   g.s.mercyTime = 0;

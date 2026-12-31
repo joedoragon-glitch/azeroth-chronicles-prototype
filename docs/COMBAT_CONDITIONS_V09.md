@@ -97,7 +97,11 @@ Greenwood wall segments block sight and projectile paths within 11 units of thei
 
 ## Lifebuilder at the Greenwood wagon
 
-Owner decision, 31 December 2026. Keep the skeletons at their current posts until a future balance review. At those posts the three skeletons in `vale-pack-6` benefit from the Lifebuilder’s captain aura and can answer Overtime while idle. Test both directions of support on fresh and restored scenes in Normal and Nightmare. The historical 180-unit proximity check is retired. Shared pack alerts remain a proposal. The captain currently belongs to `vale-mason` and his aura works across packs.
+Owner decision, 31 December 2026 · dev.424. Keep the three skeletons at their current posts until a future balance review. The Lifebuilder and the three workers share combat alerts. Their distinct pack IDs preserve individual respawns and permanent captain surrender. The captain aura still reaches the workers. At level two and above, engaging either side alerts the other under ordinary encounter rules. Overtime selects only idle eligible skeletons, so up to three more can join from nearby. No automatic alert of the neighboring pack.
+
+At level one the natural crew waits for the hero, even after the opening kill. A deliberate attack interrupts the fight before damage. The Lifebuilder mistakes it for cutting in line to buy stones. He approaches and speaks once in the selected language. If blocked, he speaks after 2.5 seconds. Cancel their attacks and targeted shots without clearing unrelated combat. The merchant remains available. No surrender, kill, reward or carriage unlock. The truce survives Continue through the existing discovered flags and ends on reaching level two. Developer summons are excluded.
+
+Run `tests/master-mason.test.cjs` and `tests/lifebuilder-overtime.test.cjs`. Check actual aura and reinforcement behavior on fresh and restored scenes, in Normal and Nightmare. The historical 180-unit proximity assumption is retired. Wedge uses 120% attack.
 
 From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
