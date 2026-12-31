@@ -138,6 +138,7 @@
       }
       petSkillTargets(u, target, slot) {
         const def = this.petSkillDefinition(u, slot);
+        const ranged = slot === 1 && this.companyRanged(u) && this.companionSurvivalMode(u);
         if (
           !def ||
           !target ||
@@ -146,7 +147,7 @@
           target.returning ||
           !this.tacticalDirectTargetable(target, !!def.slow) ||
           dist(u, target) > def.range ||
-          !this.line(u, target)
+          !(ranged ? this.rangedSegment(u, target) : this.line(u, target))
         )
           return [];
         const dx = target.x - u.x,
@@ -155,7 +156,7 @@
         const end = { x: u.x + Math.cos(angle) * def.range, y: u.y + Math.sin(angle) * def.range };
         const candidates = this.zone().enemies.filter((e) => {
           if (e.hp <= 0 || (e.hpTarget === 0 && !def.slow) ||
-              e.neutral || e.returning || !this.line(u, e)) return false;
+              e.neutral || e.returning || !(ranged ? this.rangedSegment(u, e) : this.line(u, e))) return false;
           if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e, !!def.slow);
           if (def.shape === 'circle') return dist(e, target) <= def.radius;
           if (def.shape === 'cone')
@@ -182,9 +183,9 @@
           .sort((a, b) => (a === target ? -1 : b === target ? 1 : this.idOrder(a, b)))
           .slice(0, def.cap || 1);
       }
-      usePetSkill(u, target, slot, targets = this.petSkillTargets(u, target, slot)) {
+      usePetSkill(u, target, slot, targets = this.petSkillTargets(u, target, slot), withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, slot))
+        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, slot, null, withdrawalTargets))
           return false;
         const def = this.petSkillDefinition(u, slot),
           key = slot === 1 ? 'skill1Cd' : 'skill2Cd';
@@ -430,9 +431,9 @@
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
-      petDefensiveCounter(u, target, followUp = false) {
+      petDefensiveCounter(u, target, followUp = false, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
+        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0, null, withdrawalTargets))
           return false;
         const def = this.petDefinition(u);
         if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (!followUp && (u.cd || 0) > 0))
@@ -526,7 +527,13 @@
           this.mireBogMovementFactor(u) *
           this.ashMovementFactor(u);
         const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
-          skillReach = Math.min(cfg.petBasicRange, def.first.range, def.second.range),
+          // Hold basic range until a shorter special can actually be used.
+          canCast = ranged && this.ordinaryReady(u, 'skillGlobalCd') &&
+            !this.mageSilenceActive(u) && !this._companionCharges?.has(u.id),
+          skillReach = Math.min(cfg.petBasicRange,
+            canCast && this.ordinaryReady(u, 'skill1Cd') ? def.first.range : Infinity,
+            canCast && this.companionSecondSkillUnlocked() && this.ordinaryReady(u, 'skill2Cd')
+              ? def.second.range : Infinity),
           reach = !ranged ? cfg.petMeleeBasicRange :
             midline && dist(this.hero, target) > R.rogueFormation.preferred + skillReach
               ? cfg.petBasicRange : skillReach;

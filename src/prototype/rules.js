@@ -7216,9 +7216,9 @@
     recoverySeconds: 5,
     recoveryHpFraction: 0.3,
     assessSeconds: 0.4,
-    supportRadius: 260,
-    threatRadius: 260,
-    nearThreatRadius: 260,
+    supportRadius: 320,
+    threatRadius: 320,
+    nearThreatRadius: 320,
     heroWeight: 2.5,
     bossWeight: 3.5,
     captainWeight: 2,
@@ -7252,7 +7252,7 @@
     criticalFormationCost: 0.15,
     criticalTravelCost: 0.1,
     woundedThreatForce: 1.5,
-    maxAdvanceFromHero: 280,
+    maxAdvanceFromHero: 320,
     heroCommittedRange: 165,
     regroupSeconds: 1.4,
     arrivalRadius: 45,
@@ -7326,6 +7326,7 @@
     hybridBackstepCooldown: 5.5,
     guardianScreenRange: 220,
   };
+  const rangerAttackRange = 400;
   const chargedSkills = {
     // Companion preparation and ordinary hero techniques retain 0.65s.
     holdSeconds: 0.65,
@@ -7383,7 +7384,7 @@
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
       mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
-      ranger: { shape: 'circle', range: 480, effect: 'arrow-volley' },
+      ranger: { shape: 'circle', range: rangerAttackRange, effect: 'arrow-volley' },
     },
   };
   // Paladin and Mage secondary effects grow every paid rank; Ranger
@@ -7456,6 +7457,7 @@
       },
     },
     ranger: {
+      attackRange: rangerAttackRange,
       thread: {
         cooldown: 8, radius: 180, minimumProgress: 0.5, obstructionSeconds: 1.5,
         tiredEnabled: false, // #1002 Ranger playtest
@@ -7979,6 +7981,7 @@
 
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
+  const rangedCompanionBasicRange = 320;
   const balance = {
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
@@ -8265,9 +8268,10 @@
         meleeHero: { melee: -35, ranged: -110 },
         rangedHero: { melee: 90, ranged: -35 },
       },
-      petBasicRange: 280,
+      archerBasicRange: rangedCompanionBasicRange,
+      petBasicRange: rangedCompanionBasicRange,
       petRetreatRange: 150,
-      petPreferredRange: 250,
+      petPreferredRange: rangedCompanionBasicRange - 30,
       petFollowStop: 20,
       hpPerLevel: 12,
       vitalityPerRank: 0.1,

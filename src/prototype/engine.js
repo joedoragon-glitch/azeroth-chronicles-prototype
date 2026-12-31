@@ -8907,7 +8907,7 @@
       const watchRetreats = beforeEscape && !this.hero.hawkRetreatCd && !this.hawkAway();
       const combatants = watchRetreats ? [] : null;
       const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
-      // At maximum rank a secondary can stand beyond the primary's 480 reach.
+      // At maximum rank a secondary can stand beyond the primary target's acquisition range.
       const leadRange = observe && this.skillFormRank(2, true)
         ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.skillFormRank(2, true)).radius : 540;
       if (observe) this._threadMotion ||= new WeakMap();

@@ -1756,6 +1756,8 @@
               ? cfg.mage.reach + cfg.mage.reachStep * steps
               : cfg.ranger.launchRange + cfg.ranger.launchStep * ((this.skillFormRank(1, true) || 1) - 1);
         }
+        // Hawk Interception above has its own launch and flight limits.
+        if (this.hero.class === 'ranger') return R.heroTactics.ranger.attackRange;
         // Radiant Strike is a projectile; Sundering Strike remains melee.
         if (slot === 1 && this.hero.class === 'paladin') return 190;
         if (slot === 4 && this.hero.class === 'paladin')
@@ -1767,18 +1769,13 @@
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
         if (slot === 6 && this.hero.class === 'mage' && charged) return R.advancedCharges[6].mage.range;
         if (slot === 5 && this.hero.class === 'mage' && !charged) return R.heroTactics.mage.implosion.range;
-        if (second && this.hero.class === 'ranger') return second.range;
         return second
           ? second.range
             ? second.range + steps * 5
             : 480
           : this.hero.class === 'paladin' && slot < 3
             ? 120
-            : slot === 1
-              ? this.hero.class === 'mage'
-                ? 400
-                : 450
-              : 480;
+            : slot === 1 ? 400 : 480;
       }
       // Gameplay-only transient Skill 1 effects; not saved, not driven by art or sound.
       heroSkillEffectLive(f) {

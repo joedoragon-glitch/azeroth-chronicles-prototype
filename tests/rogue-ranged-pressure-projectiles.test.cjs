@@ -55,7 +55,7 @@ for (const mode of modes) for (const cls of ['ranger', 'mage'])
   for (const charged of [false, true]) for (const d of distances) {
     const { g, e } = arena(mode, cls, d);
     const reach = g.heroSkillRange(1, charged);
-    const expectedReach = cls === 'ranger' ? 450 : charged ? 440 : 400;
+    const expectedReach = charged ? (cls === 'ranger' ? 450 : 440) : 400;
     assert.equal(reach, expectedReach,
       'inspect released dev.185 actual hero Skill 1 target reach');
     const legal = d <= reach;

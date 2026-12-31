@@ -54,7 +54,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     step(g);
     assert(g.companionSurvivalMode(u), type + ' recognizes critical immediately');
     assert(distance(u, e) > start, type + ' leaves an already-arrived unsafe hero formation');
-    assert(!g._tacticalPartyTargets.has(u.id));
+    assert.equal(g._tacticalPartyTargets.get(u.id), g.companyRanged(u) ? e.id : undefined,
+      type + ' only ranged companions fire while leaving this unsafe position');
     assert.equal(g.companionUseFirstSkill(u, e), false);
     assert.equal(g.companionUseSecondSkill(u, e), false);
     step(g, 80);
@@ -63,8 +64,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     // no forced offensive targeting and the hero tether; do not reintroduce
     // a minimum enemy-distance rule that depends on solid enemy bodies.
     assert(g.companionSurvivalMode(u), type + ' remains in critical survival');
-    assert(!g._tacticalPartyTargets.has(u.id),
-      type + ' does not resume offensive target assignment at critical HP');
+    if (!g.companyRanged(u)) assert(!g._tacticalPartyTargets.has(u.id));
+    assert(!g.partyChargeState(u), 'withdrawal never starts a preparation');
     assert(distance(u, g.hero) < C.rules.companionJudgment.criticalFollowRadius + 20);
     assert(u.hp > 0, type + ' is still alive after ordinary tactical withdrawal');
     u.hp = u.maxHp * 0.21;
@@ -150,6 +151,9 @@ for (const type of ['soldier', 'pet:thorn'])
     assert(g.companionUseSecondSkill(u, e));
     g.hitParty(u, u.maxHp * 0.02, 0, null, true);
     assert(!g.partyChargeState(u).interrupted, 'small hit did not trigger normal interruption');
+    assert(!g.companionSurvivalMode(u), 'a pending loss alone does not trigger withdrawal');
+    g.rollHp(u, 0.1);
+    assert(g.companionSurvivalMode(u), 'the rolled loss crosses the threshold');
     const before = e.hp,
       start = { x: u.x, y: u.y };
     if (phase === 'update') {
@@ -236,7 +240,7 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   assert(g.companionRetreating(u));
   const before = u.hp;
   g.hitParty(u, 100);
-  assert(before - u.hp > 0 && before - u.hp <= 50);
+  assert(before - g.targetHp(u) > 0 && before - g.targetHp(u) <= 50);
   cases++;
 }
 // A critical worker does not abandon safe construction after nearby danger is gone.
@@ -291,13 +295,13 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   const startHp = e.hp;
   step(g);
   assert(!g.companionSurvivalMode(u));
-  assert.equal(e.hp, startHp, 'ordinary rejoin observation still prevents an instant charge');
+  assert.equal(g.targetHp(e), startHp, 'ordinary rejoin observation still prevents an instant charge');
   step(g, 70);
   u.cd = 0;
   u.skill1Cd = 0;
   step(g);
   assert(
-    e.hp < startHp,
+    g.targetHp(e) < startHp,
     'safe ordinary foe can be attacked at 21%, below either abandoned recovery threshold',
   );
   const second = g.makeEnemy(

@@ -400,7 +400,7 @@ function rangedBasicClearLane(game, length, behind = 0) {
 
 // Ranged hero automatic target scans use each class's real basic reach,
 // not enemy aggro distance or the wider manual target-selection radius.
-for (const [heroClass, reach] of [['mage', 400], ['ranger', 450]]) {
+for (const [heroClass, reach] of [['mage', 400], ['ranger', 400]]) {
   for (const distance of [reach, reach + 1]) {
     const game = new Campaign('normal', heroClass, () => 0.9);
     const zone = game.zone();
@@ -444,11 +444,12 @@ for (const kind of ['archer', 'pet']) {
   );
   assert(petFamily, 'an authored ranged pet family is available');
   for (const [distance, engaged, blocked, recalled, expectedShot] of [
-    [275, true, false, false, true],
-    [285, true, false, false, false],
-    [275, false, false, false, false],
-    [275, true, true, false, false],
-    [275, true, false, true, false],
+    [281, true, false, false, true],
+    [320, true, false, false, true],
+    [321, true, false, false, false],
+    [320, false, false, false, false],
+    [320, true, true, false, false],
+    [320, true, false, true, false],
   ]) {
     const game = new Campaign('normal', 'mage', () => 0.9);
     const zone = game.zone();
@@ -457,7 +458,7 @@ for (const kind of ['archer', 'pet']) {
     game.s.thornHeroInitiated = true;
     game.s.mercyTime = 0;
     game.s.expeditionRank = 6;
-    const lane = rangedBasicClearLane(game, 285, 510);
+    const lane = rangedBasicClearLane(game, 321, 510);
     Object.assign(game.hero, { x: lane.x - 510, y: lane.y, order: null });
     const ally = game.unit(kind, lane.x, lane.y, kind === 'pet' ? petFamily : undefined);
     ally.cd = 0;
@@ -476,7 +477,7 @@ for (const kind of ['archer', 'pet']) {
     const isThreat = game.squadThreats().includes(foe);
     assert.equal(
       isThreat,
-      engaged && !blocked && distance <= 280,
+      engaged && !blocked && distance <= 320,
       kind + ' own-shot threat recognition at ' + distance,
     );
     const before = game.s.projectiles.length;
@@ -524,7 +525,7 @@ function heroAutoInvestigation(heroClass, distances) {
 }
 
 for (const [heroClass, expectedRange] of [
-  ['paladin', 120], ['mage', 400], ['ranger', 450], ['rogue', 220],
+  ['paladin', 120], ['mage', 400], ['ranger', 400], ['rogue', 220],
 ]) {
   for (const distance of [expectedRange - 1, expectedRange, expectedRange + 1]) {
     const { game, reach } = heroAutoInvestigation(heroClass, [distance]);
@@ -601,7 +602,7 @@ for (const [heroClass, expectedRange] of [
 // These establish present four-class behavior; future fixes must not preserve
 // an unwanted Rogue-only Recall side effect by treating this as specification.
 for (const [heroClass, reach] of [
-  ['paladin', 120], ['mage', 400], ['ranger', 450], ['rogue', 220],
+  ['paladin', 120], ['mage', 400], ['ranger', 400], ['rogue', 220],
 ]) {
   const moving = heroAutoInvestigation(heroClass, [reach - 50]).game;
   const beforeX = moving.hero.x;

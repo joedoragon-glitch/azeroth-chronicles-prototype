@@ -56,7 +56,7 @@ for (const variant of variants) {
   assert.equal(R.rangedEnemyCombat.ringleaderHybridMeleeRange, tuned.ringleaderHybridStance);
   assert.equal(R.balance.companions.soldierMeleeBasicRange, tuned.soldier);
   assert.equal(R.balance.companions.petMeleeBasicRange, tuned.pet);
-  assert.equal(R.balance.companions.petBasicRange, 280, 'ranged pet basic isolated');
+  assert.equal(R.balance.companions.petBasicRange, 320, 'ranged pet basic isolated');
   assert.equal(R.bossCadence.specialRange, live.bossCadence.specialRange, 'boss skill preserved');
   assert.equal(R.rangedEnemyCombat.cooldown, live.rangedEnemyCombat.cooldown, 'ranged attacks preserved');
   cases++;

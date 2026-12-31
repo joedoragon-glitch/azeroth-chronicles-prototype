@@ -77,11 +77,11 @@ Changing multiple values at once is supported.
 - The source fingerprint used by `tests/sprite-scope.test.cjs` is updated
   with each applied CLI edit.
 
-**Not affected:** Paladin autoattack (120), Archer basic (280), ranged pet
-basic (280), Mage/Ranger basics, enemy ranged shot distances, charged skills,
+**Not affected:** Paladin autoattack (120), Archer basic (320), ranged pet
+basic (320), Mage/Ranger basics, enemy ranged shot distances, charged skills,
 boss/captain authored specials, attack cooldowns, damage, or collision size.
 
-For the Archer, use [party.js](../src/prototype/party.js) for actual reach. Ordinary, defensive and Recall shots use 280. The separate first skill checks 185. Neither value changes with melee tuning.
+For the Archer, use [party.js](../src/prototype/party.js) for actual reach. Ordinary, defensive and Recall basics use 320. Triple Shot has a separate 320-unit range. Melee tuning leaves both unchanged.
 
 ## Interpreting reach and tests
 
