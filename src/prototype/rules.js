@@ -7326,6 +7326,7 @@
     hybridBackstepCooldown: 5.5,
     guardianScreenRange: 220,
   };
+  const rangerAttackRange = 400;
   const chargedSkills = {
     // Companion preparation and ordinary hero techniques retain 0.65s.
     holdSeconds: 0.65,
@@ -7383,7 +7384,7 @@
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
       mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
-      ranger: { shape: 'circle', range: 480, effect: 'arrow-volley' },
+      ranger: { shape: 'circle', range: rangerAttackRange, effect: 'arrow-volley' },
     },
   };
   // Paladin and Mage secondary effects grow every paid rank; Ranger
@@ -7456,6 +7457,7 @@
       },
     },
     ranger: {
+      attackRange: rangerAttackRange,
       thread: {
         cooldown: 8, radius: 180, minimumProgress: 0.5, obstructionSeconds: 1.5,
         tiredEnabled: false, // #1002 Ranger playtest

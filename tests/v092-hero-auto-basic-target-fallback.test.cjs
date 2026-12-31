@@ -7,7 +7,7 @@ const Campaign = require('../src/prototype/engine.js');
 Campaign.enableRoguePlaytest();
 
 const classes = ['paladin', 'mage', 'ranger', 'rogue'];
-const basicRanges = { paladin: 120, mage: 400, ranger: 450, rogue: 220 };
+const basicRanges = { paladin: 120, mage: 400, ranger: 400, rogue: 220 };
 let checks = 0;
 const close = (a, b, tolerance = 1e-8) =>
   assert(Math.abs(a - b) <= tolerance, a + ' differs from ' + b);

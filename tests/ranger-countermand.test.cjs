@@ -48,7 +48,7 @@ for(let level=1;level<=6;level++){
   const e=foe(960);
   const info=Skills.describe(g,g.skillLesson(8,true)).charge, metric=key=>info.metrics.find(m=>m.key===key).value;
   near(g.skillPreparationTime(8),1.1);
-  near(g.heroSkillRange(8,true),480);
+  near(g.heroSkillRange(8,true),400);
   assert(g.beginPartyCharge(h,8));
   g.noticeHawkHeal(e,true);
   assert(!g.castReactiveHawk());

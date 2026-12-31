@@ -61,7 +61,7 @@ for (const cls of ['mage', 'ranger', 'paladin']) {
 // An Archer can reach these targets without a Soldier's Guard exception.
 // Use overwhelming pressure to isolate commitment from ordinary safe attacks.
 Campaign.enableRoguePlaytest();
-for (const [cls, limit] of Object.entries({ paladin: 165, rogue: 220, mage: 400, ranger: 450 })) {
+for (const [cls, limit] of Object.entries({ paladin: 165, rogue: 220, mage: 400, ranger: 400 })) {
   const c = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(c);
   const z = c.zone();

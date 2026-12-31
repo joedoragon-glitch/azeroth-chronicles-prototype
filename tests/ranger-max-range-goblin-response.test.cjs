@@ -1,23 +1,23 @@
 'use strict';
 // Characterization first: native Ranger basic arrow flight and a native enemy
-// response at the precise edge of the authored 450-unit basic range.
+// response at the precise edge of the authored 400-unit basic range.
 // Separate sight/terrain and safe-town effects; no AI methods are stubbed.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 const { assertNativeClearLane, nativeBasicProjectileHit } = require('./helpers/native-fixture-contracts.cjs');
-function findNative450Lane(g) {
+function findNative400Lane(g) {
   // Locate an actual clear shot in the current authored Vale rather than
   // assuming that coordinates from the pre-reconstruction map remain open.
   for (let y = 350; y < g.zoneSize() - 350; y += 100)
     for (let x = 250; x < g.zoneSize() - 700; x += 100) {
-      const target = { x, y }, hero = { x: x + 450, y };
+      const target = { x, y }, hero = { x: x + 400, y };
       if (!g.blocked(target.x, target.y, 'vale', 15) &&
           !g.blocked(hero.x, hero.y, 'vale', 15) &&
           g.line(target, hero) && g.clearSegment(target, hero, 15))
         return { target, hero };
     }
-  throw Error('Reconstructed Greenwood must retain a legal 450-unit firing lane');
+  throw Error('Reconstructed Greenwood must retain a legal 400-unit firing lane');
 }
 const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 function prep(g,e,p) {
@@ -73,9 +73,19 @@ function probe(g,e,range,context) {
   console.log('RANGER_EDGE_PROBE '+JSON.stringify(result));
   return result;
 }
-assert.equal(new Campaign('normal','ranger').heroSkillRange(1),450);
+{
+  const g = new Campaign('normal', 'ranger');
+  for (const [level, hawk] of [[1, 450], [6, 485]]) {
+    g.hero.rangerLevels[g.skillLesson(1, true)] = level;
+    assert.equal(g.heroBasicRange(), 400);
+    assert.equal(g.heroSkillRange(1, true), hawk);
+    for (const [slot, charged] of [[1,false],[2,false],[2,true],[6,true],[7,false],[7,true],[8,true]])
+      assert.equal(g.heroSkillRange(slot, charged), 400);
+    assert.equal(Campaign.rules.chargedSkills.second.ranger.range, 400);
+  }
+}
 let coverage=0,normalReactions=0;
-for(const range of [350,400,440,449,450]){
+for(const range of [320,350,390,399,400]){
   const g=new Campaign('normal','ranger',()=>0.91);
   g.enter('vale');
   const z=g.zone();
@@ -101,7 +111,7 @@ for(const range of [350,400,440,449,450]){
   if(r.firstMoveAt!==null||r.after.rogue||r.reset)normalReactions++;
 }
 // Sample original world goblins, without rewriting their homes or the map.
-// Some real sites may be inaccessible to the 450-unit shooter; never claim
+// Some real sites may be inaccessible to the 400-unit shooter; never claim
 // those are real legal arrows.
 {
  const g=new Campaign('normal','ranger',()=>0.91);
@@ -115,7 +125,7 @@ for(const range of [350,400,440,449,450]){
    if(tested>=5)break;
    let found=null;
    for(const dir of [[1,0],[-1,0],[0,1],[0,-1],[0.707,0.707],[-0.707,-0.707]]){
-     const p={x:e.x+dir[0]*450,y:e.y+dir[1]*450};
+     const p={x:e.x+dir[0]*400,y:e.y+dir[1]*400};
      if(g.blocked(p.x,p.y,'vale',15)||!g.line(p,e)||!g.clearSegment(e,p,15))continue;
      found=p;break;
    }
@@ -127,7 +137,7 @@ for(const range of [350,400,440,449,450]){
    const native=fresh.zone().enemies.find(u=>u.id===e.id);
    if(!native)continue;
    prep(fresh,native,found);
-   const r=probe(fresh,native,450,'real-spawn');
+   const r=probe(fresh,native,400,'real-spawn');
    tested++;
    if(r.hit&&r.insideLeash&&!r.reset)
      assert(r.firstMoveAt!==null||r.after.rogue,
@@ -136,13 +146,13 @@ for(const range of [350,400,440,449,450]){
  console.log('RANGER_EDGE_NATIVE '+JSON.stringify({goblins:goblins.length,tested}));
 }
 // Regression for merged PRs #516 and #521: the native level-four Ranger arrow
-// can hit at 450 units, but a fresh hit WHILE the level-one Goblin is at its
+// can hit at 400 units, but a fresh hit WHILE the level-one Goblin is at its
 // ally anchor must request tactical reassessment, not a compulsory chase.
 // A pre-arrival hit does not count; no extra dash or aggression is invented.
 for (const mode of ['normal', 'nightmare']) {
   const g=new Campaign(mode,'ranger',()=>0.91);
   g.enter('vale');
-  const { target, hero } = findNative450Lane(g);
+  const { target, hero } = findNative400Lane(g);
   assert(!g.blocked(target.x,target.y,'vale',15) &&
     !g.blocked(hero.x,hero.y,'vale',15) && g.line(target,hero) &&
     g.clearSegment(target,hero,15), 'clear native Greenwood long-range lane');
@@ -184,7 +194,7 @@ for (const mode of ['normal', 'nightmare']) {
 {
   const g=new Campaign('normal','ranger',()=>0.91);
   g.enter('vale');
-  const { target, hero } = findNative450Lane(g);
+  const { target, hero } = findNative400Lane(g);
   const e=g.makeEnemy({species:'goblin',name:'unhit control',level:1,
     hp:4000,damage:2,gold:0,xp:0},target);
   e.ranged=false;
@@ -210,7 +220,7 @@ for(const [name, flags] of [
 ]){
   const g=new Campaign('normal','ranger',()=>0.91);
   g.enter('vale');
-  const { target, hero } = findNative450Lane(g);
+  const { target, hero } = findNative400Lane(g);
   const e=g.makeEnemy({species:'goblin',name:name+' control',level:1,
     hp:4000,damage:2,gold:0,xp:0},target);
   prep(g,e,hero);
