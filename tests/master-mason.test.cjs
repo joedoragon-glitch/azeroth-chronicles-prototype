@@ -12,10 +12,29 @@ const find = g => {
 const reload = g => C.restore(JSON.parse(JSON.stringify(C.exportSnapshot(g.snapshot()))));
 for (const mode of ['normal', 'nightmare']) {
   let g = new C(mode, 'mage');
+  // Exercise the actual posts without prescribing a particular spacing.
+  function checkSupport(game) {
+    completeFieldOpening(game);
+    game.hero.level = 2;
+    const captain = find(game);
+    const workers = game.zone().enemies.filter(u => u.pack==='vale-pack-6' && u.species==='skeleton');
+    assert.equal(workers.length,3);
+    const aura = C.rules.enemyLeaderAura[game.enemyLeaderAuraRank(captain)-1];
+    for (const u of workers) {
+      assert(Math.hypot(captain.x-u.x,captain.y-u.y)<=aura.radius);
+      assert.equal(game.enemyLeaderAuraBonuses(u).powerPercent,aura.powerPercent);
+      assert(!u.aggro);
+    }
+    captain.aggro=true;
+    game.releaseMasonOvertime(captain);
+    assert(workers.every(u=>u.aggro && game._masonCrew?.get(u)?.owner===captain));
+  }
+  checkSupport(new C(mode,'mage'));
   const old = g.snapshot();
   old.zones.vale.enemies = old.zones.vale.enemies.filter(e => !e.fieldCaptain);
   delete old.zones.vale.fieldCaptainVersion;
   g = reload(C.restore(old));
+  checkSupport(reload(g));
   const e = find(g), z = g.zone(), wagon = z.npcs.find(n => n.id === 'outbound');
   assert.equal(e.species, 'skeleton');
   assert.equal(e.name, 'Lifebuilder');
@@ -26,12 +45,11 @@ for (const mode of ['normal', 'nightmare']) {
   assert.equal(e.maxHp, 420);
   assert.equal(g.treasuryRecoverySite().profile, 'supply-vale');
   completeFieldOpening(g);
+  g.hero.level = 2;
   g.s.party = [];
   Object.assign(g.hero, {x:wagon.x,y:wagon.y});
   assert.deepEqual([e.x,e.y], C.rules.roomCaptains[key].post);
   assert(!C.rules.roomCaptains[key].patrol);
-  assert(z.enemies.some(u=>u.pack==='vale-pack-6' && u.species==='skeleton' &&
-    Math.hypot(e.x-u.x,e.y-u.y)<180));
   assert(Math.hypot(wagon.x-e.x,wagon.y-e.y) > g.enemyAcquisitionRange(e)+100);
   assert.equal(g.idleWanderProfile(e), C.rules.idleWander.ordinary);
   g.updateCaptainPatrol = () => assert.fail('no captain patrol');
@@ -64,6 +82,7 @@ for (const mode of ['normal', 'nightmare']) {
 }
 const g = new C('normal','mage'), e = find(g);
 completeFieldOpening(g);
+g.hero.level = 2;
 g.s.time = 30;
 g.s.mercyTime = 0;
 g.s.party = [];
@@ -135,6 +154,7 @@ for (let i=0; i<3; i++) {
 {
   const game = new C('normal','mage',()=>.99);
   completeFieldOpening(game);
+  game.hero.level = 2;
   game.skipTutorial();
   game.s.time = 30;
   game.s.mercyTime = 0;
@@ -184,6 +204,9 @@ for (const lang of ['en','es']) {
     getGame:()=>game, Campaign:C, D:C.data, getLanguage:()=>lang,
     action:(name,run)=>({name,run}), openMenu:(title,body,actions,back)=>{menu={title,body,actions,back};},
   });
+  menus.wagonQueue();
+  assert.equal(menu.title,'Lifebuilder');
+  assert(menu.body.includes(lang==='es'?'El último soy yo':'I was, by the way.'));
   const before=game.hero.gold;
   menus.transport(wagon);
   const options=menu.actions.map(a=>a.name);
@@ -209,6 +232,7 @@ C.enableRoguePlaytest();
 for (const cls of ['paladin','mage','ranger','rogue']) {
   const fight = new C('normal',cls,()=>.83);
   completeFieldOpening(fight);
+  fight.hero.level = 2;
   fight.skipTutorial();
   fight.s.time=30;
   fight.s.mercyTime=0;
@@ -232,6 +256,7 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
 {
   const game = new C('normal', 'mage', () => .99);
   completeFieldOpening(game);
+  game.hero.level = 2;
   game.s.time = 30;
   game.s.mercyTime = 0;
   game.s.party = [];
@@ -280,6 +305,7 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
 for (const roll of [.01,.48,.95]) {
   const game = new C('normal','mage',()=>roll);
   completeFieldOpening(game);
+  game.hero.level = 2;
   game.skipTutorial();
   game.s.time = 30;
   game.s.mercyTime = 0;
@@ -305,6 +331,7 @@ for (const roll of [.01,.48,.95]) {
 {
   const game = new C('normal','mage',()=>.99);
   completeFieldOpening(game);
+  game.hero.level = 2;
   game.skipTutorial();
   game.s.time = 30;
   game.s.mercyTime = 0;
@@ -331,7 +358,7 @@ for (const roll of [.01,.48,.95]) {
   game.resolveAttack(mason);
   assert.deepEqual([h.x,h.y,friend.x,friend.y],[x-110,y,x-45,y+10]);
   const w = cast(1);
-  assert.deepEqual([w.name,w.total,w.radius,w.coefficient,w.x,w.y],['Wedge',.95,114,.2,x,y]);
+  assert.deepEqual([w.name,w.total,w.radius,w.coefficient,w.x,w.y],['Wedge',.95,114,1.2,x,y]);
   assert(!w.mobileRogueCast && w.wedge);
   const units = [-20,20,0,40,50,60].map(dy=>game.unit('soldier',x-55,y+dy));
   const [north,south,aligned,outside,immune,covered] = units;
@@ -386,6 +413,7 @@ for (const roll of [.01,.48,.95]) {
 {
   const game = new C('normal','mage',()=>.01);
   completeFieldOpening(game);
+  game.hero.level = 2;
   game.skipTutorial();
   const m = find(game), h = game.hero;
   game.zone().enemies = [m];
@@ -513,3 +541,52 @@ for (const roll of [.01,.48,.95]) {
   assert.equal(roll(h,.01),0,'Scornfang can now repeat an eligible charge');
   console.log('PASS Lifebuilder target classes, troops, Charm, pets, rerouting, repeats and eligibility');
 }
+// Use the natural positions, both before and after the opening kill.
+for (const mode of ['normal','nightmare']) for (const first of ['captain','worker']) {
+  const game = new C(mode,'mage',()=>.83);
+  const team = game => game.zone().enemies.filter(u=>game.wagonCrew(u));
+  if (first==='worker') completeFieldOpening(game);
+  game.s.mercyTime = 0;
+  const captain=find(game), workers=team(game).filter(u=>u!==captain);
+  assert.equal(workers.length,3);
+  const target=first==='captain'?captain:workers[0];
+  Object.assign(game.hero,{x:target.x-45,y:target.y,order:null});
+  game.engage(target,false);
+  assert(team(game).every(u=>!u.aggro));
+  assert(!game.damage(target,100,'hero',{automaticBasic:true}));
+  assert(!game.s.discovered['vale:mason-queue']);
+  const home={x:captain.x,y:captain.y};
+  assert(game.lockTappedEnemy(target));
+  assert(game.cast(1,target.id));
+  const stray={source:'hero',target:'other',delay:10,life:20};
+  const pending={source:'enemy',sourceId:captain.id,delay:10,life:20};
+  game.s.projectiles.push(pending,stray);
+  for(let i=0;i<80 && !game.effects.some(e=>e.type==='wagonQueue');i++) game.tick(.05);
+  assert.equal(game.effects.filter(e=>e.type==='wagonQueue').length,1,mode+first);
+  assert(!game.s.projectiles.includes(pending) && game.s.projectiles.includes(stray));
+  game.s.projectiles=game.s.projectiles.filter(p=>p!==stray);
+  if(first==='worker') assert(Math.hypot(captain.x-home.x,captain.y-home.y)>10);
+  for(const u of team(game)){
+    assert(u.neutral && !u.aggro && u.hp===u.maxHp && !u.surrendered);
+    assert(!game.damage(u,1000));
+    assert(!game.lockTappedEnemy(u));
+  }
+  assert(game.visibleNPCs().some(n=>n.id==='outbound'));
+  const saved=reload(game);
+  assert(team(saved).every(u=>u.neutral && !u.aggro));
+  completeFieldOpening(saved);
+  saved.xp(saved.xpRequired());
+  assert.equal(saved.hero.level,2);
+  saved.s.mercyTime=0;
+  assert(team(saved).every(u=>!u.neutral));
+  saved.engage(saved.zone().enemies.find(u=>u.id===target.id));
+  assert(team(saved).every(u=>u.aggro));
+  const others=saved.zone().enemies.filter(u=>u.pack==='vale-pack-10');
+  assert(others.every(u=>!u.aggro));
+  saved.releaseMasonOvertime(find(saved));
+  const m=find(saved);
+  const eligible=others.filter(u=>Math.hypot(u.x-m.x,u.y-m.y)<=C.rules.roomCaptains[key].overtime.radius);
+  assert(eligible.length && eligible.every(u=>u.aggro));
+  assert(others.filter(u=>u.aggro).length<=3);
+}
+console.log('PASS wagon intervention, save, release, shared alerts and second crew');

@@ -529,6 +529,7 @@
         while (this.hero.xp >= this.xpRequired()) {
           this.hero.xp -= this.xpRequired();
           this.hero.level++;
+          if (this.hero.level === 2) this.endWagonCourtesy();
           this.awardCompanionMastery(1);
           this.hero.maxHp +=
             R.balance.growth.hpPerLevel +

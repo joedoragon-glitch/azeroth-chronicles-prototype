@@ -48,6 +48,62 @@
           ) || null
         );
       }
+      // Share combat alerts, not the captain's permanent defeat or the workers' respawn IDs.
+      wagonCrew(e,zone = this.zoneId) {
+        return zone === 'vale' && !e.summon && !e.developerSummon &&
+          (e.captainProfile === 'vale-mason' || (e.pack === 'vale-pack-6' && e.species === 'skeleton'));
+      }
+      wagonCourtesy(e) {
+        return this.hero.level === 1 && this.wagonCrew(e) && !this.s.discovered['vale:mason-spared'] &&
+          this.zone().enemies.some(u => u.captainProfile === 'vale-mason' && this.wagonCrew(u) &&
+            u.hp > 0 && !u.surrendered && u.hpTarget !== 0);
+      }
+      interruptWagonFight() {
+        const crew = this.zone().enemies.filter(u => this.wagonCrew(u) && u.hp > 0 && u.hpTarget !== 0 && !u.surrendered);
+        this.s.discovered['vale:mason-queue'] = 'approach';
+        this._wagonApproach = 0;
+        const ids = new Set(crew.map(u => u.id));
+        // updateProjectiles iterates a snapshot, including shots removed mid-impact.
+        for (const p of this.s.projectiles)
+          if (ids.has(p.target) || ids.has(p.sourceId)) p.wagonCancelled = true;
+        for (const u of crew) {
+          this.cancelEncounter(u);
+          Object.assign(u,{neutral:true,aggro:false,returning:0,frozen:false});
+          delete u.path;
+        }
+        this.s.projectiles = this.s.projectiles.filter(p => !ids.has(p.target) && !ids.has(p.sourceId));
+        if (ids.has(this.hero.order?.tapEnemy)) this.hero.order = null;
+        if (ids.has(this.manualHeroTargetId)) this.selectedHeroTarget();
+        this.invalidateEnemyLeaderAuraFrame();
+      }
+      endWagonCourtesy() {
+        if (!this.s.discovered['vale:mason-queue']) return;
+        delete this.s.discovered['vale:mason-queue'];
+        delete this._wagonApproach;
+        for (const u of this.s.zones.vale?.enemies || []) {
+          if (!u.surrendered && this.wagonCrew(u,'vale')) u.neutral = false;
+        }
+        this.invalidateEnemyLeaderAuraFrame();
+      }
+      updateWagonCourtesy(e,dt) {
+        if (!this.s.discovered['vale:mason-queue'] || e.hpTarget === 0 || !this.wagonCrew(e)) return false;
+        if (this.hero.level > 1) {
+          this.endWagonCourtesy();
+          return false;
+        }
+        e.neutral = true;
+        e.aggro = false;
+        if (e.captainProfile === 'vale-mason' && this.s.discovered['vale:mason-queue'] === 'approach') {
+          this._wagonApproach ??= 0;
+          this._wagonApproach += dt;
+          if (dist(e,this.hero) <= 76 || this._wagonApproach >= 2.5) {
+            delete this._wagonApproach;
+            this.s.discovered['vale:mason-queue'] = true;
+            this.event('wagonQueue');
+          } else this.follow(e,this.hero,165,dt,68,'wagon-queue');
+        } else if (dist(e,e.home)>6) this.move(e,e.home,115,dt,5);
+        return true;
+      }
       awaitsHeroAttack(e) {
         // Temporary developer summons are deliberately immediately hostile.
         // The introductory Thorn/field protection applies only to natural
@@ -59,6 +115,7 @@
         )
           return false;
         if (this.zoneId !== 'vale' || this.peace || !e || e.neutral || e.hp <= 0) return false;
+        if (this.wagonCourtesy(e)) return true;
         const thorn = this.openingThornOwner(e);
         if (thorn) return !this.s.thornHeroInitiated && (thorn === e || !e.introHeroProvoked);
         // The first bell must be able to engage a real field enemy. Derive
