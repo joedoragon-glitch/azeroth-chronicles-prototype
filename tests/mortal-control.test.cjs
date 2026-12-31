@@ -33,10 +33,12 @@ for(const cls of ['mage','ranger','paladin']) {
     g.hero.skills.fill(1);
     g.rollSkillBlock=()=>.99;
     const slot=cls==='paladin'?1:2;
+    if(cls==="ranger")g.hero.rangerLevels[g.skillLesson(slot,false)]=1;
     assert(g.cast(slot,e.id,false),cls);
-    assert.equal(g.s.projectiles[0].target,(live||e).id);
+    const victim=cls==='ranger'?e:(live||e);
+    assert.equal(g.s.projectiles[0].target,victim.id);
     fly(g);
-    assert(cls==='paladin'?g.concussionActive(live||e):(live||e).slow>0,cls);
+    assert(cls==='paladin'?g.concussionActive(live||e):cls==='ranger'?g.shadowPinned(victim):victim.slow>0,cls);
     assert.equal(e.hpTarget,0);
     assert.equal(e.hp,100);
   }
@@ -112,16 +114,18 @@ for(const charged of [false,true]) {
   assert(e.slow>0);
 }
 {
-  const g=scene('rogue'), goblin=mob(g);
-  goblin.ranged=true;
-  goblin.aggro=true;
+  const g=scene('rogue'), creature=mob(g);
+  // Blinding Dust now grants cover. Use a species with a slowing projectile.
+  creature.species='mireling';
+  creature.ranged=true;
+  creature.aggro=true;
   g.s.rogueCharmRng=12345;
-  assert(g.cast(1,goblin.id,false,null,true));
+  assert(g.cast(1,creature.id,false,null,true));
   const u=g.s.party.at(-1);
   assert(g.isCharmedCompanion(u));
   g.zone().enemies=[];
   const e=mortal(g);
-  Object.assign(u,{x:520,y:1200,skillGlobalCd:0,skill1Cd:0});
+  Object.assign(u,{x:520,y:1200,skillGlobalCd:0,skill1Cd:0,hpTarget:0});
   g.rollSkillBlock=()=>.99;
   g.updateParty(.05);
   fly(g);
@@ -130,6 +134,7 @@ for(const charged of [false,true]) {
 {
   const g=scene(), e=mortal(g), archer=g.unit('archer',520,1200);
   g.s.party=[archer];
+  archer.hpTarget=0;
   g.s.expeditionRank=C.rules.companionSkills.veteran.expeditionRank;
   g.rollSkillBlock=()=>.99;
   archer.skill1Cd=archer.skillGlobalCd=0;
@@ -160,5 +165,29 @@ for (const [slot, charged] of [[6, false], [6, true], [7, false], [7, true]]) {
     if (charged) assert.equal(g.witherHealingFactor(e), 0.7);
     else assert(g.weakenState(e));
   }
+}
+// Control travels in both directions without adding damage or resetting the roll.
+{
+  const g=scene('ranger'), h=g.hero, e=mortal(g);
+  h.rangerLevels[g.skillLesson(7,true)]=1;
+  g.hitParty(h,1e5,0,null,true);
+  g.rollSkillBlock=()=>.99;
+  assert(g.cast(7,e.id,true));
+  fly(g);
+  assert(g.activeArmorBreak(e) && e.hpTarget===0);
+  assert(g.hitParty(h,200,0,e.id,false,{shape:'single',control:true}));
+  g.applySlow(h,2);
+  assert(h.slow>0 && h.hpTarget===0);
+  assert(!g.hitParty(h,200));
+  g.healHp(h,10);
+  assert(h.slow>0 && g.targetHp(h)===10);
+}
+{
+  const g=scene(), e=mortal(g), h=g.hero;
+  e.x=h.x+30;
+  e.cd=0;
+  g.enemyParallelBasic(e,h);
+  assert(e.cd>0 && g.targetHp(h)<h.maxHp,'a dying monster can attack');
+  assert(!g.damage(e,99,'hero',{automaticBasic:true}));
 }
 console.log('PASS mortal control targeting, status contact and damage exclusion');

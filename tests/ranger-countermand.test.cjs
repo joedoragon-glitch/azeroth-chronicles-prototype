@@ -12,7 +12,9 @@ const g=new C('normal','ranger',()=>.9);
 completeFieldOpening(g);
 const h=g.hero, z=g.zone(), ctx=createCanvas(400,300).getContext('2d');
 const screen=p=>({x:p.x-420,y:p.y-1100});
-function reset(rank=8){
+function reset(level=6){
+  for (const id of Object.keys(C.rules.rangerTraining.byId)) h.rangerLevels[id]=level;
+  const rank=g.rangerPowerRank(level);
   g.clearTransientHeroEffects();
   for(const key of ['props','buildings','npcs','enemies']) z[key]=[];
   g.s.party=[];
@@ -40,10 +42,11 @@ function arrive(e) {
 }
 const events=phase=>g.effects.filter(e=>e.type==='heroHawk' && e.slot===8 && e.phase===phase);
 g.rollSkillBlock=()=>.99;
-for(let rank=1;rank<=8;rank++){
-  reset(rank);
+for(let level=1;level<=6;level++){
+  const rank=g.rangerPowerRank(level);
+  reset(level);
   const e=foe(960);
-  const info=Skills.describe(g,8).charge, metric=key=>info.metrics.find(m=>m.key===key).value;
+  const info=Skills.describe(g,g.skillLesson(8,true)).charge, metric=key=>info.metrics.find(m=>m.key===key).value;
   near(g.skillPreparationTime(8),1.1);
   near(g.heroSkillRange(8,true),480);
   assert(g.beginPartyCharge(h,8));
@@ -122,6 +125,9 @@ step();
 assert.equal(f.anchor,original);
 original.hpTarget=0;
 step();
+assert.equal(f.anchor,original);
+original.hp=0;
+step();
 assert.equal(f.anchor,patient);
 patient.hp=0;
 step();
@@ -133,7 +139,7 @@ leader.hp=0;
 step();
 assert.equal(f.anchor,healer);
 assert.equal(events('impact').length,1);
-near(f.left,4.7);
+near(f.left,4.65);
 healer.hp=caster.hp=0;
 foe(760,{neutral:true});
 foe(765,{returning:true});
@@ -168,6 +174,9 @@ assert(boss.telegraph);
 reset();
 const doomed=foe(600,{hp:1}), replacement=foe(670);
 const active=arrive(doomed);
+assert.equal(active.anchor,doomed);
+g.rollHp(doomed,.05,true);
+step();
 assert.equal(active.anchor,replacement);
 assert.equal(replacement.hp,replacement.maxHp);
 assert.equal(events('impact').length,1);
@@ -208,7 +217,7 @@ assert.equal(crit.criticalExecution.key,'hero/ranger/8-charged');
 assert(g.startNightSkill(criticalTarget,h));
 assert.equal(samples,1);
 near(crit.arrival,crit.retaliation*2);
-assert(crit.arrival>Skills.describe(g,8).charge.metrics.find(m=>m.key==='arrival').value);
+assert(crit.arrival>Skills.describe(g,g.skillLesson(8,true)).charge.metrics.find(m=>m.key==='arrival').value);
 delete g._criticalPartyNative;
 if(g.enemyLeaderAuraBonuses){
   reset(1);

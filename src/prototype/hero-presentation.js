@@ -2813,7 +2813,7 @@
         ctx.stroke();
         glyph(ctx, q.x, q.y - 28, 'lesson', 7);
         for (const u of [game.hero, ...game.activeLivingParty()]) {
-          if (lesson.rescued.has(u) || u.hpTarget === 0 ||
+          if (lesson.rescued.has(u) || u.hp <= 0 ||
               Math.hypot(u.x - game.hero.x, u.y - game.hero.y) > lesson.radius) continue;
           const a = screen(u);
           ctx.strokeStyle = '#afffdc';

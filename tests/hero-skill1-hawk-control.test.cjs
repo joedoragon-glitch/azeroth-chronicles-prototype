@@ -90,6 +90,7 @@ const near = (x, y) => assert(Math.abs(x - y) < 1e-6, x + ' vs ' + y);
 {
   const { g, e } = arena();
   g.hero.skills[0] = 8;
+  g.hero.rangerLevels[g.skillLesson(1,true)] = 6;
   assert(g.cast(1, e.id, true));
   returnHome(g);
   assert.equal(e.dizzyStacks ?? e.slowStacks, 4);

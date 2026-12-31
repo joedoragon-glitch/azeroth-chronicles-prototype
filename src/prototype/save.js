@@ -2139,7 +2139,7 @@
             // Restore eligibility from retained hero wounds, never live orders or aggro.
             if (z === s.zones.vale && !s.valeFieldAwakened && e.type === 'mob' &&
                 !e.neutral && e.heroParticipated === true && e.hp > 0 &&
-                (e.hpTarget ?? e.hp) > 0 && (e.hpTarget ?? e.hp) < e.maxHp)
+                (e.hpTarget ?? e.hp) < e.maxHp)
               e.introHeroProvoked = true;
             if (board && s.phase !== 'peace') e.board = board;
             e.aggro = false;

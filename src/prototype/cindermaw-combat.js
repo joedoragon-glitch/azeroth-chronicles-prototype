@@ -104,8 +104,7 @@
         if (!ids || source.developerSummon || (source.veraEscort && !ids.includes(source.id)))
           return;
         for (const ally of zone.enemies) {
-          if (ally === source || ally.aggro || ally.developerSummon || !alive(ally) ||
-              ally.hpTarget === 0) continue;
+          if (ally === source || ally.aggro || ally.developerSummon || !alive(ally)) continue;
           if (isMinister(ally) || (ally.veraEscort && ids.includes(ally.id)))
             this.engage(ally, true, false);
         }

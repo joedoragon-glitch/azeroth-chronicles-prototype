@@ -251,6 +251,16 @@ The local dev.337 pass covered assisted and explicit targeting, rolling HP, bloc
 
 A living hero or active companion whose HP is rolling toward zero remains eligible for a new Heal, Field Treatment, Party Heal or Echoes of Life. Use actual HP to exclude the fallen and destination HP to measure the injury. Retain one primary treatment, ordinary triage and cooldowns. Healing must arrive before actual death. Overkill still stops at zero.
 
-The Last Lesson remains available for Echoes while the Ranger is dying. The existing follow-up and Last Breath caster checks still apply. A rescue does not refresh the field or its used rescues. This change concerns recipients. It does not grant a dying Ranger a new cast of Skill 3, change offensive targeting or alter recovery of fallen units.
+Dev.422 restored recipient eligibility. The owner subsequently extended the rule to actions and ongoing effects across all factions, as specified below.
 
 The pre-#970 rolling HP test required companion rescue. The #970 eligibility check excluded a zero destination even with positive actual HP. See `tests/rolling-hp.test.cjs` for the restored distinction, including echo range and expiry.
+
+### Living actors during rolling HP
+
+Owner clarification, 31 December 2026. Heroes of every class, companions, pets, Charmed units, monsters, captains and bosses are alive while actual HP is positive. A zero destination does not stop movement, basic attacks, skills, buffs, debuffs, leadership, aid or committed actions. Normal expiry, range, cooldowns, interruptions, dispels, retreat and encounter cleanup still apply. Rescue does not restart timers or grant another Last Breath.
+
+A dying target remains protected against extra damage. Do not spend ordinary basics on it. Control and status effects can still land subject to their usual immunities and blocks. Keep overkill, healing budgets, targeting priorities for damage and the existing death and reward boundary. Surrender must not cancel lethal damage. Preserve the existing save format and the distinction between persistent statuses and transient encounter effects.
+
+In particular, a Ranger can continue Vaulting Shot, Shadow Pin, Silver Thread and The Last Lesson, and can start Field Treatment while red. Countermand keeps a living anchor. Armorbreaker can land and remain in effect until the normal end condition. Leadership still respects Abduction. Overtime, Treasury wards and dispatch calls use actual life. Opening enemies restored during lethal drain retain provocation under the same rule as other wounded enemies.
+
+Regression coverage includes `tests/rolling-hp.test.cjs`, `tests/mortal-control.test.cjs`, `tests/ranger-countermand.test.cjs`, `tests/hero-skill1-hawk-control.test.cjs` and `tests/lifebuilder-overtime.test.cjs`. Recheck cast eligibility separately from actual contact, and compare pre-existing effects during the roll, after rescue and after death.

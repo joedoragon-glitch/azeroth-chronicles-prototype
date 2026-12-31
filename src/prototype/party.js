@@ -3220,7 +3220,7 @@
         return u.hp - before;
       }
       updateRangerSupport(dt) {
-        const field = this.activeLastLesson(true);
+        const field = this.activeLastLesson();
         if (!field) delete this._lastLesson;
         const roster = [this.hero, ...this.s.party];
         // Snapshot eligibility so party ordering cannot change a simultaneous echo.
@@ -3705,7 +3705,7 @@
             continue;
           }
           // Share one existing 400-unit check, only when someone has fallen.
-          blocked ??= this.hero.hp <= 0 || this.hero.hpTarget === 0 || this.recoveryThreat();
+          blocked ??= this.hero.hp <= 0 || this.recoveryThreat();
           if (blocked) {
             recoveryElapsed.delete(u);
             continue;

@@ -20,6 +20,7 @@ z.enemies = [m];
 game.engage(m);
 m.hp = m.maxHp*.71;
 m.specialCd = 4;
+m.basicCd = 4;
 m.cd = 4;
 function step(n=1) {
   for (let i=0;i<n;i++) {
@@ -36,6 +37,7 @@ assert(m.telegraph?.masonCall);
 assert.deepEqual(FX.warningShapes(m.telegraph,[]),[]);
 assert.equal(m.masonCallAt,start+10);
 game.effects = [];
+m.basicCd = 4; // Isolate the call from concurrent basic attacks.
 step(24);
 assert(m.telegraph?.masonCall);
 const knocks = game.effects.filter(f=>f.type==='masonKnock');
@@ -76,8 +78,9 @@ for(const [i,u] of [a,b,c,d,bow].entries()) {
   u.home = {x:u.x,y:u.y};
 }
 a.form = 'ringleader';
+a.hpTarget = 0; // A living recruit can answer until its actual HP reaches zero.
 delete a.pack;
-const extras = [{hp:0},{hpTarget:0},{returning:1},{neutral:true},{summon:true},
+const extras = [{hp:0},{returning:1},{neutral:true},{summon:true},
   {guard:true},{captain:true},{species:'goblin'},{x:m.x-901}].map((opts,i)=>
     ({...b,id:'excluded-'+i,x:m.x-30,...opts}));
 z.enemies = [m,...crew,...extras];
@@ -110,8 +113,8 @@ console.log('PASS Overtime threshold, clock, healing, sounds, interruption, save
   const workers = g.zone().enemies.filter(u=>u.pack==='vale-pack-6' && u.species==='skeleton');
   assert.equal(workers.length,3);
   g.zone().enemies = [boss,...workers];
-  Object.assign(boss,{x:3100,y:1132});
-  Object.assign(g.hero,{x:2960,y:982,immune:15});
+  Object.assign(boss,{x:2900,y:1360});
+  Object.assign(g.hero,{x:2900,y:1470,immune:15});
   g.engage(boss);
   boss.hp = boss.maxHp*.65;
   const near = u => Math.hypot(u.x-g.hero.x,u.y-g.hero.y);
