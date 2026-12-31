@@ -146,7 +146,7 @@ const PrototypeData = {
       service: 'Learn skill 2 and train skills 1 and 2 to rank 2',
       requires: [1],
       hp: 1200,
-      damage: 10,
+      damage: 15,
       gold: 35,
       xp: 30,
       place: 'Orchard den',
