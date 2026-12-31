@@ -271,4 +271,49 @@ for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed 
   assert.equal(saved.s.statistics.deaths, deaths);
   assert(saved.targetHp(saved.hero) > 0);
 }
+// Actual HP controls death. A lethal destination remains eligible for new care.
+{
+  const g = scene('ranger'), h = g.hero;
+  const a = g.unit('archer', h.x + 5, h.y), s = g.unit('soldier', h.x + 10, h.y);
+  g.s.party = [a, s];
+  for (const u of [h, s]) {
+    assert(g.hitParty(u, 10000, 0, null, true));
+    assert.equal(g.targetHp(u), 0);
+    assert(g.partyHealTargets().includes(u));
+    assert(g.castCompanionHeal(a, u));
+    near(g.companionHealCooldown(a), 7);
+    assert(!g.companionHealEligible(u, true));
+    g.rollHp(u, 1 / 60);
+    g.updateRangerSupport(1 / 60);
+    assert(g.targetHp(u) > 0 && g.combatTargets().includes(u));
+    a[g.companionHealClock(a)] = 0;
+  }
+  s.hp = 0;
+  s.supportEffects = [];
+  assert(!g.castCompanionHeal(a, s));
+  assert(!g.partyHealTargets().includes(s));
+}
+{
+  const g = scene('ranger'), h = g.hero;
+  const soldier = (dx) => g.unit('soldier', h.x + dx, h.y);
+  const donor = soldier(5), ally = soldier(10), far = soldier(800), dead = soldier(15);
+  g.s.party = [donor, ally, far, dead];
+  dead.hp = 0;
+  donor.hp /= 2;
+  donor.supportEffects = [{ type: 'health', remaining: 20, seconds: 5, rangerTicks: 2, tickAmount: 1 }];
+  g.startLastLesson(1);
+  const field = g.activeLastLesson();
+  for (const u of [h, ally, far]) u.hpTarget = 0;
+  assert(!g.activeLastLesson());
+  g.updateRangerSupport(0.1);
+  for (const u of [h, ally]) near(g.targetHp(u), 0.4 * field.echo / 100);
+  assert.equal(g.targetHp(far), 0);
+  assert.equal(dead.hp, 0);
+  assert.equal(g.activeLastLesson(), field);
+  h.hpTarget = 0;
+  g.s.time = field.until + 1;
+  g.updateRangerSupport(0.1);
+  assert.equal(g.targetHp(h), 0);
+  assert(!g._lastLesson);
+}
 console.log('PASS rolling HP, target selection, timing, interruption, delayed rewards, healing and v4 continuity');

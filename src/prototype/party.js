@@ -3009,7 +3009,8 @@
           priority: ratio < R.rangerSupport.criticalHealThreshold ? (hero ? 0 : 1) : (hero ? 2 : 3) };
       }
       companionHealEligible(u, manual = false, engaged = true) {
-        if (!u || u.hp <= 0 || this.careHp(u) <= 0 || this.careHp(u) >= u.maxHp ||
+        // A lethal destination can still be healed until actual HP reaches zero.
+        if (!u || u.hp <= 0 || this.careHp(u) >= u.maxHp ||
             u.supportEffects?.length >= 20) return false;
         const patient = this.companionHealPatient(u);
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
@@ -3219,12 +3220,12 @@
         return u.hp - before;
       }
       updateRangerSupport(dt) {
-        const field = this.activeLastLesson();
+        const field = this.activeLastLesson(true);
         if (!field) delete this._lastLesson;
         const roster = [this.hero, ...this.s.party];
         // Snapshot eligibility so party ordering cannot change a simultaneous echo.
         const echoPatients = field && roster.some(u => u.supportEffects?.some(e => e.rangerTicks))
-          ? roster.filter(u => u.active !== false && u.hp > 0 && this.careHp(u) > 0 &&
+          ? roster.filter(u => u.active !== false && u.hp > 0 &&
             this.careHp(u) < u.maxHp && dist(u, this.hero) <= field.radius && !this.primaryTreatment(u))
           : null;
         for (const u of roster) {
