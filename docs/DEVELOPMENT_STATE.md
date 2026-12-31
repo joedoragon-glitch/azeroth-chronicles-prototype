@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.421 -->
-**Current code/build version:** `0.9.1+snapshot.dev.421` — [Responsive tablet menus](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md#29-december-2026--roomy-touch-viewports). Candidate, not published.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.422 -->
+**Current code/build version:** `0.9.1+snapshot.dev.422` — [Rolling HP rescues and Echoes of Life](HERO_SKILLS_PART_THREE_20261219.md#rolling-hp-rescues-dev422). See the release PR for deployment status.
+
+**dev.421** — [Responsive tablet menus](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md#29-december-2026--roomy-touch-viewports), merged in #1110.
 
 **dev.420** — [Silver Thread and rolling HP](HERO_SKILLS_PART_THREE_20261219.md). Published via [#1109](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1109).
 

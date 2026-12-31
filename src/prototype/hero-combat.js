@@ -54,11 +54,12 @@
           attackers: 1 + Math.floor((rank - 1) / 3), echo: rangerCurve(cfg.echoes, rank),
           rescue: cfg.rescue + cfg.rescueStep * (rank - 1), treatment: cfg.treatment };
       }
-      activeLastLesson() {
+      activeLastLesson(forHealing = false) {
         const field = this._lastLesson;
         return field && field.hero === this.hero && field.zone === this.zoneId &&
           field.until > this.s.time + 1e-8 && !this.peace && this.hero.hp > 0 &&
-          this.hero.hpTarget !== 0 ? field : null;
+          // Echoes can rescue the Ranger. Follow-ups and Last Breath keep their caster gate.
+          (forHealing || this.hero.hpTarget !== 0) ? field : null;
       }
       startLastLesson(rank) {
         const spec = this.lastLessonSpec(rank);

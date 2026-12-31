@@ -246,3 +246,11 @@ A successful block prevents 75% of the damage at the current position in the lin
 ### Local integration evidence
 
 The local dev.337 pass covered assisted and explicit targeting, rolling HP, blocked control, the single-hit Rain limit, all eight ranks, v4 recovery, native armor, leadership, Hawk, class references, both languages, release metadata and Canvas cues. The #969 duplicate bow release was absent in seven controlled shots. #992 blocks suppress Shadow Step reveal even when partial damage is paid. Device acceptance and earned campaign play remain open. The local checks do not certify every historical test.
+
+### Rolling HP rescues (dev.422)
+
+A living hero or active companion whose HP is rolling toward zero remains eligible for a new Heal, Field Treatment, Party Heal or Echoes of Life. Use actual HP to exclude the fallen and destination HP to measure the injury. Retain one primary treatment, ordinary triage and cooldowns. Healing must arrive before actual death. Overkill still stops at zero.
+
+The Last Lesson remains available for Echoes while the Ranger is dying. The existing follow-up and Last Breath caster checks still apply. A rescue does not refresh the field or its used rescues. This change concerns recipients. It does not grant a dying Ranger a new cast of Skill 3, change offensive targeting or alter recovery of fallen units.
+
+The pre-#970 rolling HP test required companion rescue. The #970 eligibility check excluded a zero destination even with positive actual HP. See `tests/rolling-hp.test.cjs` for the restored distinction, including echo range and expiry.
