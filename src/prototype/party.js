@@ -1202,9 +1202,7 @@
             ? R.balance.companions.petBasicRange
             : R.balance.companions.petMeleeBasicRange
           : u.type === 'archer'
-            // The Archer's ordinary 280-unit shot is also its defensive and
-            // Recall basic reach; Triple Shot can reach 320.
-            ? 280
+            ? R.balance.companions.archerBasicRange
             : R.balance.companions.soldierMeleeBasicRange;
       }
       companionEnemyWeight(e) {
@@ -4270,10 +4268,11 @@
       }
       archerCombatPoint(u, e, living) {
         const anchor = this.partyFollowPoint(u, living),
-          // Do not let short-ranged species choose a preferred point outside reach.
-          preferred = Math.min(250, Math.max(110, this.companionCombatReach(u) - 35)),
+          // Leave room for follow's 35-unit stopping tolerance.
+          reach = this.companionCombatReach(u),
+          preferred = u.charmOrigin ? Math.min(250, Math.max(110, reach - 35)) : reach - 35,
           anchorRange = dist(anchor, e);
-        if (anchorRange <= this.companionCombatReach(u) && this.line(anchor, e)) return anchor;
+        if (anchorRange <= (u.charmOrigin ? reach : preferred) && this.line(anchor, e)) return anchor;
         const dx = anchor.x - e.x,
           dy = anchor.y - e.y,
           n = Math.hypot(dx, dy) || 1,

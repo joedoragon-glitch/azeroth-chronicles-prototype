@@ -444,11 +444,12 @@ for (const kind of ['archer', 'pet']) {
   );
   assert(petFamily, 'an authored ranged pet family is available');
   for (const [distance, engaged, blocked, recalled, expectedShot] of [
-    [275, true, false, false, true],
-    [285, true, false, false, false],
-    [275, false, false, false, false],
-    [275, true, true, false, false],
-    [275, true, false, true, false],
+    [281, true, false, false, true],
+    [320, true, false, false, true],
+    [321, true, false, false, false],
+    [320, false, false, false, false],
+    [320, true, true, false, false],
+    [320, true, false, true, false],
   ]) {
     const game = new Campaign('normal', 'mage', () => 0.9);
     const zone = game.zone();
@@ -457,7 +458,7 @@ for (const kind of ['archer', 'pet']) {
     game.s.thornHeroInitiated = true;
     game.s.mercyTime = 0;
     game.s.expeditionRank = 6;
-    const lane = rangedBasicClearLane(game, 285, 510);
+    const lane = rangedBasicClearLane(game, 321, 510);
     Object.assign(game.hero, { x: lane.x - 510, y: lane.y, order: null });
     const ally = game.unit(kind, lane.x, lane.y, kind === 'pet' ? petFamily : undefined);
     ally.cd = 0;
@@ -476,7 +477,7 @@ for (const kind of ['archer', 'pet']) {
     const isThreat = game.squadThreats().includes(foe);
     assert.equal(
       isThreat,
-      engaged && !blocked && distance <= 280,
+      engaged && !blocked && distance <= 320,
       kind + ' own-shot threat recognition at ' + distance,
     );
     const before = game.s.projectiles.length;

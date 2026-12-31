@@ -1,6 +1,6 @@
 'use strict';
 // Dedicated basic-attack reach regression. The balanced Soldier and pet
-// values may differ; Archer, ranged pets and skill ranges stay unchanged.
+// values may differ; Archer and ranged pets share a 320-unit basic range.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
@@ -12,7 +12,7 @@ const petRange = companion.petMeleeBasicRange;
 assert.equal(soldierRange, tuning.soldier, 'Soldier range derives from central tuning');
 assert.equal(petRange, tuning.pet, 'melee pet range derives from central tuning');
 assert.equal(Campaign.rules.balance.meleeBasicRange, tuning.enemy, 'hostile basic derives from central tuning');
-assert.equal(companion.petBasicRange, 280, 'ranged pet basic reach remains unchanged');
+assert.equal(companion.petBasicRange, 320, 'ranged pet basic reach');
 
 function scene(type, distance, family) {
   const g = new Campaign('normal', 'paladin', () => 0.9);
@@ -63,20 +63,20 @@ for (const family of meleeFamilies) {
   }
 }
 
-// Archer defensive and ordinary basics now share the native 280 reach;
+// Archer defensive and ordinary basics now share the native 320 reach;
 // its separately authored covering skill retains its original 185 reach.
-for (const distance of [275, 285]) {
+for (const distance of [281, 320, 321]) {
   const { g, u, enemy } = scene('archer', distance);
-  assert.equal(g.companionCombatReach(u), 280, 'Archer unified basic reach');
+  assert.equal(g.companionCombatReach(u), 320, 'Archer unified basic reach');
   const shots = g.s.projectiles.length;
   assert.equal(
     g.companionCoverAttack(u, enemy, true),
-    distance <= 280,
+    distance <= 320,
     'Archer defensive basic at ' + distance,
   );
   assert.equal(
     g.s.projectiles.length - shots,
-    distance <= 280 ? 1 : 0,
+    distance <= 320 ? 1 : 0,
     'Archer defensive projectile count at ' + distance,
   );
   const regular = scene('archer', distance);
@@ -87,7 +87,7 @@ for (const distance of [275, 285]) {
     Math.hypot(
       regular.g.partyFollowPoint(regular.u, [regular.u]).x - regular.enemy.x,
       regular.g.partyFollowPoint(regular.u, [regular.u]).y - regular.enemy.y,
-    ) > 280,
+    ) > 320,
     'ordinary Archer fixture avoids a legitimate formation reposition',
   );
   regular.g._tacticalPartyTargets = new Map();
@@ -95,23 +95,23 @@ for (const distance of [275, 285]) {
   regular.g.companionFight(regular.u, regular.enemy, [regular.u], 0);
   assert.equal(
     regular.g.s.projectiles.length - first,
-    distance <= 280 ? 1 : 0,
+    distance <= 320 ? 1 : 0,
     'Archer normal basic at ' + distance,
   );
 }
 for (const family of rangedFamilies) {
-  for (const distance of [270, 285]) {
+  for (const distance of [281, 320, 321]) {
     const { g, u, enemy } = scene('pet', distance, family);
-    assert.equal(g.companionCombatReach(u), 280, family + ' ranged basic unchanged');
+    assert.equal(g.companionCombatReach(u), 320, family + ' ranged basic reach');
     const shots = g.s.projectiles.length;
-    assert.equal(g.petDefensiveCounter(u, enemy), distance <= 280,
+    assert.equal(g.petDefensiveCounter(u, enemy), distance <= 320,
       family + ' ranged attack at ' + distance);
-    assert.equal(g.s.projectiles.length - shots, distance <= 280 ? 1 : 0,
+    assert.equal(g.s.projectiles.length - shots, distance <= 320 ? 1 : 0,
       family + ' projectile count unchanged at ' + distance);
   }
 }
 console.log('PASS Soldier and ' + meleeFamilies.length +
-  ' melee pet families at configured boundaries, ranged pet basics at 270/285, Archer basic paths unified');
+  ' melee pet families at configured boundaries, ranged pet basics at 281/320/321, Archer basic paths unified');
 
 // Basic shots use the actual firing position, including during retreat.
 // Keep special skills on cooldown so they cannot mask a skipped basic.
@@ -123,7 +123,7 @@ for (const family of [
 ]) {
   const { g, u, enemy } = scene(family ? 'pet' : 'archer', 30, family);
   g._tacticalPartyTargets = new Map();
-  for (const distance of [30, 90, 149, 150, 200, 280, 281]) {
+  for (const distance of [30, 90, 149, 150, 200, 281, 320, 321]) {
     for (const dt of [0, 0.05]) {
       Object.assign(u, { x: 1120, y: 900, cd: 0, path: [] });
       enemy.x = u.x + distance;
@@ -133,9 +133,11 @@ for (const family of [
       const gap = Math.hypot(u.x - enemy.x, u.y - enemy.y);
       assert.equal(
         !!shot,
-        (family ? gap : distance) <= 280,
+        (family ? gap : distance) <= 320,
         (family || 'archer') + ' at ' + distance,
       );
+      if (family && distance === 320 && dt > 0)
+        assert.equal(gap, 320, family + ' holds basic range while both specials cool down');
       if (shot) {
         assert.equal(shot.target, enemy.id);
         assert.equal(shot.x, family ? u.x : 1120);

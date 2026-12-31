@@ -526,7 +526,13 @@
           this.mireBogMovementFactor(u) *
           this.ashMovementFactor(u);
         const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
-          skillReach = Math.min(cfg.petBasicRange, def.first.range, def.second.range),
+          // Hold basic range until a shorter special can actually be used.
+          canCast = ranged && this.ordinaryReady(u, 'skillGlobalCd') &&
+            !this.mageSilenceActive(u) && !this._companionCharges?.has(u.id),
+          skillReach = Math.min(cfg.petBasicRange,
+            canCast && this.ordinaryReady(u, 'skill1Cd') ? def.first.range : Infinity,
+            canCast && this.companionSecondSkillUnlocked() && this.ordinaryReady(u, 'skill2Cd')
+              ? def.second.range : Infinity),
           reach = !ranged ? cfg.petMeleeBasicRange :
             midline && dist(this.hero, target) > R.rogueFormation.preferred + skillReach
               ? cfg.petBasicRange : skillReach;

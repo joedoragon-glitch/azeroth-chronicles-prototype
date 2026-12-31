@@ -17,7 +17,7 @@ Every eligible hostile ranged basic attack has the **absolute 320-unit firing ra
 | Archer, Crown Guard, Wraith, default/forced ranged | 308 / 308 | **320 / 320** | 400.4 / 400.4 | **416 / 416** |
 | Skeleton Bow Guard | 319 / 319 | **320 / 320** | 414.7 / 414.7 | **416 / 416** |
 
-Before figures are from the preceding draft fix, not raw October 19 values. The table's fortification values are conditional on the actor actually being inside a native fort. The game's Ranger hero still fires at 450 units, the Mage at 400, Archer companions and ranged pets at 280; 416 outranges the Mage but not the Ranger. No enemy basic damage, projectile speed, special range, player-side range, melee acquisition or existing sight/terrain/fortifications rights are modified. At exactly 320 or 416, native ranged passive acquisition permits the visible target, as does basic firing eligibility; both remain subject to independent combat safety, visibility and territory checks.
+Before figures are from the preceding draft fix, not raw October 19 values. The table's fortification values are conditional on the actor actually being inside a native fort. The game's Ranger hero still fires at 450 units, the Mage at 400, Archer companions and ranged pets at 320 via their own shared basic range setting. The fortified range of 416 outranges the Mage but not the Ranger. No enemy basic damage, projectile speed, special range, melee acquisition or existing sight/terrain/fortifications rights are modified. At exactly 320 or 416, native ranged passive acquisition permits the visible target, as does basic firing eligibility; both remain subject to independent combat safety, visibility and territory checks.
 
 **Validation owner:** `tests/fortifications.test.cjs` (full known species/fallback/hybrid matrix and live 320/416 geometry), `tests/enemy-distant-damage-response.test.cjs` (320 boundary, no false 321 acquisition), `tests/treasury-fortifications.test.cjs` (native interior garrisons), and `tools/native-fort-audit-dev145/positive-lanes.cjs` (authored wall lanes). Historical earlier 10%-based tables below are archived for provenance and **do not describe the effective game values after this change**. Tests and PR CI on the actual new commit are necessary before claiming validated implementation.
 
@@ -98,7 +98,7 @@ The fort columns show **conditional** native ranges if a species enters an autho
 
 **Validation:** `tests/fortifications.test.cjs` exercises every known ranged shot profile and fortified/unfortified state, fallbacks and tuning; `tests/enemy-distant-damage-response.test.cjs` exercises actual outdoor automatic aggro and aim inside newly covered range, refusal beyond it and melee awareness stability. Focused CI and reproducible PWA build results must correspond to the new exact branch head; no owner approval has been given for full-suite, merge or deployment.
 
-## Allied ranged basic acquisition reconciliation — follow-up within draft #517
+## Historical allied ranged basic acquisition in #517 (280 superseded by 320)
 
 **Ranger hero:** automatic Skill 1/covering-fire targeting and basic firing both use `heroSkillRange(1) = 450`. **Mage hero:** the same shared selection/firing rule uses `400`. Both already cover their entire basic firing reach; the wider manual selection/locked-target band is deliberate UI targeting, not basic fire or passive awareness. No hero radius, damage, skill, pursuit, save or onboarding changes.
 

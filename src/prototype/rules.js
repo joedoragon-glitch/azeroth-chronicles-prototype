@@ -7979,6 +7979,7 @@
 
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
+  const rangedCompanionBasicRange = 320;
   const balance = {
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
@@ -8265,9 +8266,10 @@
         meleeHero: { melee: -35, ranged: -110 },
         rangedHero: { melee: 90, ranged: -35 },
       },
-      petBasicRange: 280,
+      archerBasicRange: rangedCompanionBasicRange,
+      petBasicRange: rangedCompanionBasicRange,
       petRetreatRange: 150,
-      petPreferredRange: 250,
+      petPreferredRange: rangedCompanionBasicRange - 30,
       petFollowStop: 20,
       hpPerLevel: 12,
       vitalityPerRank: 0.1,
