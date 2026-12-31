@@ -10,7 +10,9 @@ Owner decision, 31 December 2026, dev.422–423. Apply the same rule to all four
 | Rescued before zero | Continue existing actions and timers. No new Last Breath or resurrection. | Resume normal damage eligibility once the destination is positive. |
 | Actual HP zero | Run the appropriate death, cleanup and reward logic once. | Ordinary healing cannot rescue a dead actor. Use the applicable revival or respawn rules. |
 
-Keep normal expiry, dispels, blocks, immunities, range, cooldowns and interruption rules. For ordinary single-target treatment the five-second effect prevents overlap. The seven-second cooldown belongs to the caster. Another ready healer can take over when treatment ends, even if the patient is red. Overkill remains unchanged.
+Keep normal expiry, dispels, blocks, immunities, range, cooldowns and interruption rules. For ordinary single-target treatment the five-second effect prevents overlap. The seven-second cooldown belongs to the caster. Another ready healer can take over when treatment ends, even if the patient is red.
+
+**Overkill (dev.426, 31 December 2026).** For every actor, only the lethal hit stores excess damage after mitigation, capped at 30% of maximum HP. An exact kill stores none. Later hits cannot increase it. Effective healing pays that amount first, across ticks. Only a positive remainder rescues the actor. At 100 maximum HP with 30 excess, 30 healing leaves the actor dying and 70 sets the destination to 40. Missing-HP formulas and damage credit still stop at zero. The bar drains at the usual rate to zero with no extra time or negative display. Saves retain unpaid excess, with zero assumed for older saves. Balance awaits playtesting.
 
 ### Regression checks
 

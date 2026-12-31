@@ -48,6 +48,9 @@ function mob(g) {
     assert(!g.combatTargets().includes(h));
     assert(g.combatTargets(true).includes(h));
     assert(g.companionHealEligible(h));
+    near(h.hpDebt, h.maxHp * 0.3);
+    g.healHp(h,h.maxHp * 0.3);
+    assert.equal(h.hpTarget,0);
     g.healHp(h,30);
     assert(g.combatTargets().includes(h));
     near(g.targetHp(h),30);
@@ -101,7 +104,8 @@ for (const role of ['soldier','archer','thorn','crypt']) {
   g.updateProjectiles(0.1);
   assert(g.targetHp(live)<live.maxHp,role+' counters the second pursuer');
   assert(u.cd>0);
-  g.healHp(dying,50);
+  g.healHp(dying,80);
+  near(g.targetHp(dying),50);
   u.cd=0;
   g.updateParty(0.05);
   g.updateProjectiles(0.1);
@@ -150,6 +154,7 @@ for (const role of ['soldier','archer','thorn','crypt']) {
   g.rollHp(h,1);
   const resumed=C.restore(JSON.parse(JSON.stringify(g.snapshot())));
   near(resumed.hero.hp,h.hp);
+  near(resumed.hero.hpDebt,h.maxHp * 0.3);
   assert.equal(resumed.hero.hpTarget,0);
   const bad=g.snapshot();
   bad.hero.hpTarget=-1;
@@ -277,7 +282,12 @@ for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed 
   const a = g.unit('archer', h.x + 5, h.y), s = g.unit('soldier', h.x + 10, h.y);
   g.s.party = [a, s];
   for (const u of [h, s]) {
-    assert(g.hitParty(u, 10000, 0, null, true));
+    assert(g.hitParty(u, u.hp + 2, 0, null, true));
+    g.hitParty(u, 10000, 0, null, true);
+    near(u.hpDebt, 2);
+    g.healHp(u, 1);
+    near(u.hpDebt, 1);
+    g.healHp(u, 1);
     assert.equal(g.targetHp(u), 0);
     assert(g.partyHealTargets().includes(u));
     assert(g.castCompanionHeal(a, u));
@@ -343,7 +353,7 @@ for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed 
 {
   const g=scene('ranger'), h=g.hero;
   h.rangerLevels[g.skillLesson(3,false)]=1;
-  g.hitParty(h,1e5,0,null,true);
+  g.hitParty(h,h.hp,0,null,true);
   assert(g.cast(3,null,false,null,true));
   g.updateRangerSupport(0.05);
   assert(g.targetHp(h)>0 && h.cd[2]>0);

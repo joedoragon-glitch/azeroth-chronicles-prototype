@@ -7982,6 +7982,7 @@
   const balance = {
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
+    overkillFraction: 0.30,
     mountedMovementMultiplier: 1.3,
     // Historical comparison only. Runtime attack dimensions are final.
     enemySpecialReachMultiplier: 1.2,
