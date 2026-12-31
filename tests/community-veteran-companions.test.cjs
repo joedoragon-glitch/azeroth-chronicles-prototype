@@ -122,8 +122,8 @@ for (const reason of [
   g.updateParty(0.1);
   assert.equal(
     g.s.projectiles.filter((p) => p.companionSkill === 'triple-shot').length,
-    0,
-    'critical survival prioritizes escape from surrounding threats',
+    3,
+    'critical veteran covers the escape without delaying movement',
   );
   assert(Math.hypot(u.x - before.x, u.y - before.y) > 0, 'regroup keeps moving');
 }
@@ -209,3 +209,43 @@ for (const role of ['soldier', 'archer']) {
   }
 }
 console.log('PASS field targeting, recovery, movement, Guard and legacy timers');
+
+// Critical withdrawal uses the actual release range without stopping to aim.
+for (const [rank, gap, arrows] of [[3, 149, 1], [4, 149, 3], [3, 150, 3], [3, 320, 3], [4, 321, 0]]) {
+  const { g, u } = scenario('archer', rank, gap);
+  Object.assign(u, { hp: u.maxHp * 0.2, hpTarget: 0, skill2Cd: 0 });
+  g.updateCompanionHeroGuidance();
+  g.hero.y -= 20;
+  const y = u.y;
+  g.updateParty(0.05);
+  const shots = g.s.projectiles.filter(p => p.source === u.id);
+  assert.equal(shots.length, arrows, 'rank ' + rank + ' at ' + gap);
+  assert.equal(shots[0]?.slow || 0, gap < 150 && rank >= 4 ? 1 : 0);
+  assert(u.y < y && !g.partyChargeState(u));
+}
+for (const [family, def] of Object.entries(C.rules.petCompanions)) {
+  if (def.role !== 'ranged') continue;
+  for (const basic of [true, false]) {
+    const { g, u: prior } = scenario('archer', 3, 170);
+    const u = g.unit('pet', prior.x, prior.y, family);
+    g.s.party = [u];
+    Object.assign(u, { hp: u.maxHp * 0.1, skill1Cd: basic ? 60 : 0, skill2Cd: 0 });
+    g.updateCompanionHeroGuidance();
+    g.hero.y -= 20;
+    const y = u.y;
+    g.updateParty(0.05);
+    assert(u.y < y && !g.partyChargeState(u), family);
+    if (basic) assert(g.s.projectiles.some(p => p.source === u.id), family);
+    else assert(u.skill1Cd > 0, family);
+  }
+}
+console.log('PASS critical moving fire, veteran boundaries and all ranged pet families');
+{
+  const { g, u } = scenario('archer', 4, 160);
+  u.hp = u.maxHp * 0.2;
+  g.zone().props.push({ id: 'wall', x: u.x + 80, y: u.y, r: 22 });
+  g.updateCompanionHeroGuidance();
+  g.hero.y -= 20;
+  g.updateParty(0.05);
+  assert(!g.s.projectiles.some(p => p.source === u.id), 'walls block mobile fire');
+}
