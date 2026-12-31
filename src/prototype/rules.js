@@ -88,7 +88,7 @@
     thorn: [
       attack('cone', 0.8, 0.8, { coefficient: 1.75 }),
       attack('circle', 1.3, 1.5, { landing: true, coefficient: 1.5 }),
-      attack('line', 1.2, 1, { slow: true }),
+      attack('line', 1.2, 1, { slow: true, dizzyApplications: 2 }),
       attack('summon', 0.9, 1.5, { species: 'wolf', ranged: false }),
     ],
     crypt: [
