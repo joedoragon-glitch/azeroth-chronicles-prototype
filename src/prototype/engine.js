@@ -3700,6 +3700,7 @@
         e.telegraph=e.motion=e.rangedAim=null;
         e.sequence=[];
         delete e.hpTarget;
+        delete e.hpDebt;
       }
       delete this.s.pending['mine:wolf'];
     }
@@ -3711,6 +3712,7 @@
           this.cancelEncounter(e);
           this.clearEncounterState(e);
           delete e.hpTarget;
+          delete e.hpDebt;
           delete e.hpRollLeftAt;
           e.hp = 0;
           e.deathPaid = true;
@@ -4942,6 +4944,7 @@
           !e.developerSummon && this.zoneId === 'vale' && this.s.mode !== 'arena') {
         e.hp = 1;
         delete e.hpTarget;
+        delete e.hpDebt;
         this.s.discovered['vale:mason-spared'] = true;
         delete e.mohsTier;
         delete e.pack; // No Treasury and no offscreen pack renewal.
@@ -7176,6 +7179,7 @@
       captainSelfHealRecovery.delete(e);
       // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
       delete e.hpTarget;
+      delete e.hpDebt;
       delete e.hpRollLeftAt;
       e.surrendered = true;
       e.neutral = true;

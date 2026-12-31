@@ -128,6 +128,13 @@
       targetHp(u) {
         return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
       }
+      // Keep the renderer and targeting destination nonnegative. Only the
+      // lethal hit creates debt, after mitigation and before any healing.
+      applyRollingLoss(u, damage) {
+        const remaining = this.targetHp(u) - damage;
+        u.hpTarget = Math.max(0, remaining);
+        if (remaining < 0) u.hpDebt = Math.min(-remaining, u.maxHp * R.balance.overkillFraction);
+      }
       // The skill supplies the raw damage budget. Wither belongs to the recipient,
       // regardless of faction or hero class, and never enters a v4 save.
       applyWither(unit, seconds, antiHeal, damageEffect = null) {
@@ -173,16 +180,24 @@
       applyHpGain(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);
-        const next = Math.min(u.maxHp, before + amount);
+        const paid = Math.min(u.hpDebt || 0, amount);
+        if (paid > 0) {
+          u.hpDebt -= paid;
+          if (u.hpDebt > 0) return paid;
+          delete u.hpDebt;
+        }
+        const next = Math.min(u.maxHp, before + (amount - paid));
         if (next >= u.hp) {
           u.hp = next;
           delete u.hpTarget;
+          delete u.hpDebt;
         } else u.hpTarget = next;
         if (next > 0) this._fatalHits?.delete(u);
-        return next - before;
+        return paid + (next - before);
       }
       restoreFullHp(u) {
         delete u.hpTarget;
+        delete u.hpDebt;
         this._fatalHits?.delete(u);
         u.hp = u.maxHp;
       }
@@ -226,6 +241,7 @@
         if (u.hpTarget == null) return;
         if (u.hp <= 0) {
           delete u.hpTarget;
+          delete u.hpDebt;
           this._utilityEffects?.delete(u);
         delete u.oathHeals;
           return;
@@ -236,6 +252,7 @@
         if (enemy && u.captainProfile === 'vale-mason' && u.hp > 0) this.masonHardness(u);
         if (rolling) return;
         delete u.hpTarget;
+        delete u.hpDebt;
         if (u.hp > 0) return;
         if (u === this.hero && u.class === 'rogue' && !u.rogueEndureUsed) {
           const endure = R.rogueHeroFoundation.endure;
@@ -1726,7 +1743,7 @@
         const reflected =
           !options?.impactDamage && e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
         if (!(actualDamage > 0)) return false;
-        e.hpTarget = Math.max(0, this.targetHp(e) - amount);
+        this.applyRollingLoss(e, amount);
         if (!e.hpTarget) this.tacticalDropDustTarget(e, true);
         this.recordMarchesDamage(e, actualDamage);
         // Per-attack defensive patterns (Veteran's Instinct / Violation)
@@ -1886,7 +1903,7 @@
         }
         if (blocked) mitigated *= 1 - R.skillBlock.damageReduction;
         if (this._lastLesson && mitigated >= oldHp && this.lastBreath(u)) mitigated = oldHp - 1;
-        u.hpTarget = Math.max(0, oldHp - mitigated);
+        this.applyRollingLoss(u, mitigated);
         const lostHp = Math.max(0, oldHp - u.hpTarget);
         if (!blocked && skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
         if (impactDamage && lostHp > 0) {

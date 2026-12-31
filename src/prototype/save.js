@@ -36,7 +36,7 @@
   const control = { dizzyDebt: flags, controlRolls: dictionary(record('critical chance')) };
   const shared = { ...control, supportEffects: effects, oathHeals: effects, trapHits: flags, order };
   const hero = record(
-    `class name customName customArmorName customWeaponName regnalName x y hp hpTarget maxHp mp maxMp
+    `class name customName customArmorName customWeaponName regnalName x y hp hpTarget hpDebt maxHp mp maxMp
   level xp gold power armor speed basicCd immune haste weapon armorTier tonic tonicBonus tonicStock weaponSelection potionCd
   slow slowStacks dizzy dizzyStacks rogueSlow talentPoints freeTalentResets shieldStance rogueEndureUsed hawkHealCd hawkRetreatCd
   rangerRefundDue legacyWeaponName legacyWeaponPower legacyEquipped`,
@@ -54,7 +54,7 @@
     },
   );
   const companion = record(
-    `id type name customName petFamily x y hp hpTarget maxHp damage icon cd masteryPoints
+    `id type name customName petFamily x y hp hpTarget hpDebt maxHp damage icon cd masteryPoints
   charmRingleaderTrained skill1Cd skill2Cd skill3Cd skillNightCd skillGlobalCd healCd manaCd survivalCd immune
   carry active charmSupportCd expeditionId slow slowStacks dizzy dizzyStacks rogueSlow survivalRetreat rangerRallyAttack rangerRallyMovement
   rangerRallyUntil rangerRallyZone mireBogExposure mireBogLastAt`,
@@ -75,7 +75,7 @@
   cinderReturn cinderStop crownAncestry crownTroop damage deathPaid defenderHomeVersion
   developerSummon dreadFeedCd eliteKey eliteNightBonus family fieldCaptain fieldCaptainVersion
   fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
-  hp hpRollLeftAt hpTarget hybrid hybridSelfHealCd icon id immune inspectionIndex
+  hp hpRollLeftAt hpTarget hpDebt hybrid hybridSelfHealCd icon id immune inspectionIndex
   inspectionValidatedIndex inspectionWait lastAttackIndex lastCaptainAttack level maxHp
   meleeBalanceVersion meleeBasicRange mohsTier mercyProvoked mini miniRewardVersion mountedCrownRider name
   neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
@@ -99,7 +99,7 @@
   );
   const works = record('tower roof scale length h d quay gate flip piers half');
   const npc = record(
-    `bivouac context crownTravelHub direction family harbor hp hpTarget hub icon id index interactionOnly
+    `bivouac context crownTravelHub direction family harbor hp hpTarget hpDebt hub icon id index interactionOnly
   internalSite kind lore maxHp mini name nameEs narrativeId portArt presentation routeAge routeId
   sideCodex sideDungeon sideExit thornFootprint thornReport thornTrail treasury treasuryBoss
   treasuryRecovery veraEquipment veraRepairDue veraRepairTarget veraRepairUntil watchExit workKind
@@ -381,8 +381,8 @@
           if (wave.kind === 'mob' && this.s.pending[key].active) wave.active = true;
         // Scripted removals may have happened since the last combat step.
         for (const u of [out.hero, ...out.party]) {
-          if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
-          else if (u.hpTarget >= u.hp) delete u.hpTarget;
+          if (u.hp <= 0) { delete u.hpTarget; delete u.hpDebt; delete u.oathHeals; }
+          else if (u.hpTarget >= u.hp) { delete u.hpTarget; delete u.hpDebt; }
         }
         out.recallActive = !!this.s.recallActive;
         if (out.recallActive)
@@ -460,7 +460,7 @@
                   timer: e.board.timer,
                 }
               : null;
-            if (e.hp <= 0 || e.hpTarget >= e.hp) delete e.hpTarget;
+            if (e.hp <= 0 || e.hpTarget >= e.hp) { delete e.hpTarget; delete e.hpDebt; }
             this.clearEncounterState(e, [out.hero, ...out.party]);
             if (board && out.phase !== 'peace') e.board = board;
             e.telegraph = null;
@@ -761,6 +761,10 @@
         };
         const checkRolling = (u) => {
           if (u.hpTarget !== undefined) finite(u.hpTarget, 0, u.hp);
+          if (u.hpDebt !== undefined) {
+            if (u.hpTarget !== 0 || !(u.hp > 0 && u.maxHp > 0)) throw Error('Invalid overkill state');
+            finite(u.hpDebt, 0, u.maxHp * R.balance.overkillFraction);
+          }
           if (u.oathHeals === undefined) return;
           if (!Array.isArray(u.oathHeals) || u.oathHeals.length > 2)
             throw Error('Invalid oath healing');
@@ -1228,6 +1232,7 @@
               throw Error('Invalid surrendered enemy');
             if (e.surrendered) {
               delete e.hpTarget;
+              delete e.hpDebt;
               delete e.hpRollLeftAt;
             }
             if (
