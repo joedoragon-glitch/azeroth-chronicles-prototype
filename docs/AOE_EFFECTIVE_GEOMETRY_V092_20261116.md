@@ -2,7 +2,7 @@
 
 ## Standard boss and captain cones · dev.430
 
-The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. All five captain cones share this reach, including the full circle of Bad Deal and the lingering vapor of Ensiling. Ensiling also warns a 350-unit floor circle during its one-second cast. A dashed green outline turns solid at release for four seconds. Only the cone strikes immediately. The floor ticks behind the caster as well. The Dark Lord’s sector stays at 386.4.
+The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. All five captain cones share this reach, including the full circle of Bad Deal and the lingering vapor of Ensiling. Ensiling gives one standard gold warning during its one-second cast. The 350-unit circle covers the entire danger area, with a stronger tint toward the immediate strike. Ranged companions respond to the same circle. The four-second floor ticks behind the caster as well. The Dark Lord’s sector stays at 386.4.
 
 Warnings, companion danger estimates, collision and impact animation use the cast radius. The material arc reaches the clipped rim during impact, with radial fractures for the slam. Weapon size, windup, angle, damage and recovery are unchanged.
 

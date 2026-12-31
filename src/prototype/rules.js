@@ -9005,8 +9005,8 @@
           ? 0.65
           : 1.1;
       const cone = { shape: 'cone', x: a.x, y: a.y, radius: a.radius, angle: a.angle, halfAngle };
-      // Paint the lingering floor first so the initial strike stays legible.
-      return includeFloor && a.floorRadius ? [disk(a, a.floorRadius), cone] : [cone];
+      // One shared cast warns the entire floor. Only the strike art uses the cone.
+      return includeFloor && a.floorRadius ? [disk(a, a.floorRadius)] : [cone];
     }
     if (a.kind === 'ring')
       return [

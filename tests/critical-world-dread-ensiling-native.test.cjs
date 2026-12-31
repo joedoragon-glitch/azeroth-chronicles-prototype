@@ -45,15 +45,17 @@ assert.equal(Campaign.prototype._criticalWorldNative,undefined,'not auto-install
 {
   const {g,e}=scene(), a=e.telegraph;
   const FX=require('../src/prototype/combat-visuals.js');
-  assert.equal(FX.warningShapes(a,[]).length,2);
-  assert.equal(FX.warningShapes(a,[],false).length,1,'strike art stays directional');
+  const warning=FX.warningShapes(a,[]);
+  assert.equal(warning.length,1,'one warning for the entire cast');
+  assert(warning[0].every(p=>Math.abs(Math.hypot(p.x-a.x,p.y-a.y)-350)<1e-6));
+  assert.equal(FX.warningShapes(a,[],false)[0][0],a,'strike art stays directional');
   const shapes=[];
   a.timer=a.total-0.599;
   g.rangedWarningShapes(e,shapes);
   assert.equal(shapes.length,0);
   a.timer=a.total-0.6;
   g.rangedWarningShapes(e,shapes);
-  assert.deepEqual(shapes.map(s=>[s.shape,s.radius]),[['circle',350],['cone',350]]);
+  assert.deepEqual(shapes.map(s=>[s.shape,s.radius]),[['circle',350]]);
   g.line=()=>true;
   const behind=d=>Object.assign(g.hero,{x:a.x-d*Math.cos(a.angle),y:a.y-d*Math.sin(a.angle)});
   behind(349);
