@@ -924,7 +924,7 @@
         if (!slot) return this.companionCombatReach(u);
         if (u.type === 'pet') return this.petSkillDefinition(u, slot)?.range || 0;
         if (slot === 2) return R.companionSkills.second[u.type]?.range || 0;
-        return u.type === 'archer' ? 185 : u.type === 'soldier' ? 80 : 0;
+        return u.type === 'archer' ? 320 : u.type === 'soldier' ? 80 : 0;
       }
       companionContributionTargets() {
         const context = this.squadContext();
@@ -949,7 +949,7 @@
           ].filter(Boolean);
         return context.threats;
       }
-      companionSafeContribution(u, target, slot = 0, protectedAt = null) {
+      companionSafeContribution(u, target, slot = 0, protectedAt = null, withdrawalTargets = null) {
         const cfg = R.companionJudgment;
         if (
           !this.companionSurvivalMode(u) ||
@@ -962,13 +962,13 @@
           u.deathRollHeld ||
           u.keeperHeld ||
           this._tacticalScatter?.has(u.id) ||
-          dist(u, this.hero) > cfg.maxAdvanceFromHero ||
-          !this.line(u, target) ||
+          (!withdrawalTargets && dist(u, this.hero) > cfg.maxAdvanceFromHero) ||
+          dist(u, target) > this.companionContributionRange(u, slot) ||
           !this.tacticalDirectTargetable(target) ||
-          dist(u, target) > this.companionContributionRange(u, slot)
+          !(slot < 2 && this.companyRanged(u) ? this.rangedSegment(u, target) : this.line(u, target))
         )
           return false;
-        const allowed = this.companionContributionTargets();
+        const allowed = withdrawalTargets || this.companionContributionTargets();
         if (!allowed.includes(target)) return false;
         const victims =
           slot === 2
@@ -977,6 +977,10 @@
               ? this.petSkillTargets(u, target, 1)
               : [target];
         if (!victims.length || victims.some((e) => !e.aggro || !allowed.includes(e))) return false;
+        // A mobile release cannot hold position or start a preparation.
+        if (withdrawalTargets)
+          return slot < 2 && this.companyRanged(u) && !this.s.recallActive &&
+            !this.concussionActive(u) && target.hpTarget !== 0;
         const margin =
           slot === 2 ? cfg.criticalChargeSafetyMargin : cfg.criticalInstantSafetyMargin;
         return (
@@ -1016,6 +1020,25 @@
         }
         return null;
       }
+      criticalRangedFire(u) {
+        if (!this.companyRanged(u) || this.s.recallActive || this.peace || this.townBlocksOffense(u))
+          return;
+        const skill = !u.charmOrigin && !this.mageSilenceActive(u) &&
+          this.ordinaryReady(u, 'skillGlobalCd') && this.ordinaryReady(u, 'skill1Cd');
+        if (!skill && u.cd > 0) return;
+        // Shoot from here before moving out of range. Never steer, hold or start a charge.
+        const targets = this.companionContributionTargets().slice().sort((a, b) => dist(u, a) - dist(u, b));
+        for (const e of targets) {
+          if (e.hpTarget === 0) continue;
+          const close = u.type === 'archer' && dist(u, e) < R.companionSkills.veteran.coveringRange;
+          if ((skill && (!close || (this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank) &&
+              this.companionUseFirstSkill(u, e, targets)) ||
+              (u.cd <= 0 && this.companionCoverAttack(u, e, true, false, targets))) {
+            this._tacticalPartyTargets?.set(u.id, e.id);
+            return;
+          }
+        }
+      }
       followCriticalCompanion(u, living, dt, state) {
         const cfg = R.companionJudgment;
         this._tacticalPartyTargets?.delete(u.id);
@@ -1027,6 +1050,7 @@
           state.contributing = false;
           state.evading = false;
           state.guiding = true;
+          this.criticalRangedFire(u);
           const distance = dist(u, this.hero),
             guide = heroGuidance.get(this),
             copy = moving && distance <= cfg.maxAdvanceFromHero;
@@ -1123,6 +1147,7 @@
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u),
           before = { x: u.x, y: u.y };
+        this.criticalRangedFire(u);
         const stop =
           this.companionAreaDanger(u) || !this.companionPositionProtected(u)
             ? 0
@@ -1244,9 +1269,9 @@
         // Use ordinary reach and recovery, without movement or another skill.
         return this.companionCoverAttack(u, target, true);
       }
-      companionCoverAttack(u, e, basicOnly = false, followUp = false) {
+      companionCoverAttack(u, e, basicOnly = false, followUp = false, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0)) return false;
+        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0, null, withdrawalTargets)) return false;
         if (!basicOnly && this.companionCoveringShot(u, e)) return true;
         if (
           !e ||
@@ -1255,11 +1280,11 @@
           e.returning ||
           (!followUp && u.cd > 0) ||
           dist(u, e) > this.companionCombatReach(u) ||
-          !this.line(u, e) ||
+          !(this.companionSurvivalMode(u) && this.companyRanged(u) ? this.rangedSegment(u, e) : this.line(u, e)) ||
           !this.tacticalDirectTargetable(e)
         )
           return false;
-        if (u.type === 'pet') return this.petDefensiveCounter(u, e, followUp);
+        if (u.type === 'pet') return this.petDefensiveCounter(u, e, followUp, withdrawalTargets);
         if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
@@ -1858,12 +1883,12 @@
           )
           .sort((a, b) => this.idOrder(a, b));
       }
-      companionUseFirstSkill(u, target) {
+      companionUseFirstSkill(u, target, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
         if (u.charmOrigin) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 1))
+        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 1, null, withdrawalTargets))
           return false;
-        if (u.type === 'pet') return this.usePetSkill(u, target, 1);
+        if (u.type === 'pet') return this.usePetSkill(u, target, 1, undefined, withdrawalTargets);
         if (!['soldier', 'archer'].includes(u.type)) return false;
         const cfg = R.companionSkills?.first,
           def = cfg?.[u.type];

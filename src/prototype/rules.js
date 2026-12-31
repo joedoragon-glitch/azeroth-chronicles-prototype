@@ -7252,7 +7252,7 @@
     criticalFormationCost: 0.15,
     criticalTravelCost: 0.1,
     woundedThreatForce: 1.5,
-    maxAdvanceFromHero: 280,
+    maxAdvanceFromHero: 320,
     heroCommittedRange: 165,
     regroupSeconds: 1.4,
     arrivalRadius: 45,

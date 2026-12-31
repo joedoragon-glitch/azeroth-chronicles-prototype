@@ -1,7 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.428 -->
-**Current code/build version:** `0.9.1+snapshot.dev.428` — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units. Pending publication and playtesting.
+**Current code/build version:** `0.9.1+snapshot.dev.428` — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units, including during critical withdrawal. Ordinary companion advance is also 320 units. Pending publication and playtesting.
+
+At 20% current HP or less, ranged companions may fire basics and ranged pets may use instant first skills before following the hero or evading danger. Triple Shot reaches 320 units. While withdrawing, shots below 150 units require Expedition Rank 4 for Triple Shot and its first-arrow Slow. Ordinary arrows remain available at close range. A shot never directs movement or initiates pursuit. Existing targeting orders, Recall, melee behavior, charged-skill safety and rolling HP rules remain in force. This supersedes the stationary-only restriction for these ranged attacks in dev.143–145.
 
 **dev.426** — [Shared 30% overkill cap](COMBAT_CONDITIONS_V09.md#rolling-hp-and-death). Balance awaits playtesting.
 
@@ -165,7 +167,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.428** | Archer and ranged pet basics reach 320 units. |
+| Source | **dev.428** | Companion advance and ranged basics reach 320 units. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
 | Dungeon retries | **dev.418** | Interior retry and persistent dungeon defeat time. |
