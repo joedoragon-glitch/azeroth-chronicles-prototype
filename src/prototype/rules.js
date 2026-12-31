@@ -8926,6 +8926,95 @@
 
   // Specialized boss and Crown captain footprints are final authored world units.
   // No hidden second enemy special reach expansion is applied here.
+  // The warning renderer and companion steering use the same world-space
+  // primitives. Keep separate lanes separate, including their end caps.
+  function warningFootprints(a, patches) {
+    const G = combatGeometry;
+    const lane = (from, to, width) => ({ shape: 'line', from, to, width });
+    const disk = (p, radius) => ({ shape: 'circle', x: p.x, y: p.y, radius });
+    if (a.kind === 'summon' || a.selfDefense) return [];
+    if (a.arenaLines)
+      return a.arenaLines.map((line) =>
+        lane({ x: line.fromX, y: line.fromY }, line, line.halfWidth),
+      );
+    if (a.dreadMechanic === 'closure')
+      return [{ ...a, shape: 'ring', inner: a.radius, outer: a.radius }];
+    if (a.cinderMechanic === 'cordon' && Number.isFinite(a.gapAngle))
+      return [{ ...a, shape: 'ring', inner: a.initialRadius, outer: a.initialRadius,
+        radius: a.initialRadius, gaps: [a.gapAngle] }];
+    if (a.kind === 'pattern-charge') {
+      const points = [{ x: a.fromX, y: a.fromY }, ...(a.path || [])];
+      return points.slice(1).map((to, i) => lane(points[i], to, G.chargeHalfWidth));
+    }
+    if (a.kind === 'canister') {
+      const from = { x: a.fromX, y: a.fromY };
+      return Array.from({ length: 9 }, (_, i) => {
+        const angle = a.angle + (i - 4) * 0.115;
+        return lane(
+          from,
+          { x: from.x + Math.cos(angle) * a.radius, y: from.y + Math.sin(angle) * a.radius },
+          G.canisterHalfWidth,
+        );
+      });
+    }
+    if (a.kind === 'formation' || a.kind === 'checkerboard') return [];
+    if (a.kind === 'line' || a.kind === 'volley')
+      return (
+        a.kind === 'volley'
+          ? a.tracking
+            ? [0]
+            : [-0.22, 0, 0.22]
+          : a.count === 2
+            ? [-85, 85]
+            : [0]
+      ).map((o) => {
+        const angle = a.angle + (a.kind === 'volley' ? o : 0),
+          offset = a.kind === 'volley' ? 0 : o,
+          side = { x: -Math.sin(angle), y: Math.cos(angle) },
+          from = { x: a.fromX + side.x * offset, y: a.fromY + side.y * offset },
+          to =
+            a.kind === 'volley'
+              ? {
+                  x:
+                    from.x +
+                    Math.cos(angle) * volleyReach(a),
+                  y:
+                    from.y +
+                    Math.sin(angle) * volleyReach(a),
+                }
+              : { x: a.x + side.x * offset, y: a.y + side.y * offset },
+          width =
+            a.kind === 'volley'
+              ? 22
+              : a.charge
+                ? a.dreadMechanic === 'rush'
+                  ? a.radius
+                  : G.chargeHalfWidth
+                : a.count === 2
+                  ? G.dualLineHalfWidth
+                  : G.lineHalfWidth;
+        return lane(from, to, width);
+      });
+    if (a.kind === 'cone' || a.kind === 'sector') {
+      if (a.angleDegrees === 360) return [disk(a, a.radius)];
+      const halfAngle = a.angleDegrees
+        ? (a.angleDegrees * Math.PI) / 360
+        : a.kind === 'sector'
+          ? 0.65
+          : 1.1;
+      return [{ shape: 'cone', x: a.x, y: a.y, radius: a.radius, angle: a.angle, halfAngle }];
+    }
+    if (a.kind === 'ring')
+      return [
+        disk(
+          { x: a.fromX, y: a.fromY },
+          (a.slowOnly
+            ? a.waveSpeed * a.waveLife
+            : G.ringSpeed * bossAreaGeometry.ringLife) + G.ringHalfWidth,
+        ),
+      ];
+    return patches.map((p) => disk(p, p.radius));
+  }
   function volleyReach(plan) {
     // Older active Crypt warnings in v4 saves may lack the explicit reach.
     return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
@@ -8955,6 +9044,7 @@
       return Math.min(warningLimit, Math.max(tuning.warningFloor, base * tuning.warningScale));
     },
     volleyReach,
+    warningFootprints,
     meleeReachTuning,
     meleeReach,
     resourceMode,

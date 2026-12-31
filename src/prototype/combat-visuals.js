@@ -91,86 +91,14 @@
     return [...arc(outer), ...arc(inner, true)];
   }
   function warningShapes(a, patches) {
-    if (a.kind === 'summon' || a.selfDefense) return [];
-    if (a.arenaLines)
-      return a.arenaLines.map((line) =>
-        capsulePoints({ x: line.fromX, y: line.fromY }, line, line.halfWidth),
-      );
-    if (a.dreadMechanic === 'closure') return dreadClosureShapes(a);
-    if (a.cinderMechanic === 'cordon' && Number.isFinite(a.gapAngle))
-      return [cordonPoints({ ...a, radius: a.initialRadius })];
-    if (a.kind === 'pattern-charge') {
-      const points = [{ x: a.fromX, y: a.fromY }, ...(a.path || [])];
-      return points.slice(1).map((to, i) => capsulePoints(points[i], to, G.chargeHalfWidth));
-    }
-    if (a.kind === 'canister') {
-      const from = { x: a.fromX, y: a.fromY };
-      return Array.from({ length: 9 }, (_, i) => {
-        const angle = a.angle + (i - 4) * 0.115;
-        return capsulePoints(
-          from,
-          { x: from.x + Math.cos(angle) * a.radius, y: from.y + Math.sin(angle) * a.radius },
-          G.canisterHalfWidth,
-        );
-      });
-    }
-    if (a.kind === 'formation' || a.kind === 'checkerboard') return [];
-    if (a.kind === 'line' || a.kind === 'volley')
-      return (
-        a.kind === 'volley'
-          ? a.tracking
-            ? [0]
-            : [-0.22, 0, 0.22]
-          : a.count === 2
-            ? [-85, 85]
-            : [0]
-      ).map((o) => {
-        const angle = a.angle + (a.kind === 'volley' ? o : 0),
-          offset = a.kind === 'volley' ? 0 : o,
-          side = { x: -Math.sin(angle), y: Math.cos(angle) },
-          from = { x: a.fromX + side.x * offset, y: a.fromY + side.y * offset },
-          to =
-            a.kind === 'volley'
-              ? {
-                  x:
-                    from.x +
-                    Math.cos(angle) * R.volleyReach(a),
-                  y:
-                    from.y +
-                    Math.sin(angle) * R.volleyReach(a),
-                }
-              : { x: a.x + side.x * offset, y: a.y + side.y * offset },
-          width =
-            a.kind === 'volley'
-              ? 22
-              : a.charge
-                ? a.dreadMechanic === 'rush'
-                  ? a.radius
-                  : G.chargeHalfWidth
-                : a.count === 2
-                  ? G.dualLineHalfWidth
-                  : G.lineHalfWidth;
-        return capsulePoints(from, to, width);
-      });
-    if (a.kind === 'cone' || a.kind === 'sector') {
-      if (a.angleDegrees === 360) return [circlePoints(a, a.radius)];
-      const halfAngle = a.angleDegrees
-        ? (a.angleDegrees * Math.PI) / 360
-        : a.kind === 'sector'
-          ? 0.65
-          : 1.1;
-      return [sectorPoints(a, a.radius, a.angle, halfAngle)];
-    }
-    if (a.kind === 'ring')
-      return [
-        circlePoints(
-          { x: a.fromX, y: a.fromY },
-          (a.slowOnly
-            ? a.waveSpeed * a.waveLife
-            : G.ringSpeed * R.bossAreaGeometry.ringLife) + G.ringHalfWidth,
-        ),
-      ];
-    return patches.map((p) => circlePoints(p, p.radius));
+    const shapes = R.warningFootprints(a, patches);
+    if (shapes[0]?.shape === 'ring')
+      return a.dreadMechanic === 'closure' ? dreadClosureShapes(a) : [cordonPoints(shapes[0])];
+    return shapes.map(p => {
+      if (p.shape === 'line') return capsulePoints(p.from, p.to, p.width);
+      if (p.shape === 'cone') return sectorPoints(a, p.radius, p.angle, p.halfAngle);
+      return circlePoints(p, p.radius);
+    });
   }
   function dreadClosureShapes(a) {
     const gaps = [...a.gaps]

@@ -130,10 +130,67 @@ for (const type of ['archer', 'pet']) {
   boss.telegraph = { ...cast, timer: cast.total };
   assert.equal(g.companionAreaDanger(u), 0, 'fresh warning starts its own clock');
   boss.telegraph.kind = 'sector';
-  assert(g.companionAreaDanger(u) > 0, 'sector judgment unchanged');
+  assert.equal(g.companionAreaDanger(u), 0, 'sector waits for its warning');
   boss.telegraph.kind = 'cone';
   boss.type = 'captain';
-  assert(g.companionAreaDanger(u) > 0, 'captain judgment unchanged');
+  assert.equal(g.companionAreaDanger(u), 0, 'captain warning also waits');
+}
+
+// Ranged companions use public world geometry with a fresh delay per warning.
+for (const plan of [
+  {kind:'sector', radius:386.4},
+  {kind:'line'}, {kind:'line', charge:true},
+  {kind:'volley'}, {kind:'canister', radius:432},
+  {kind:'pattern-charge', path:[{x:1400,y:1500}]},
+  {kind:'circle', x:1320, radius:124.2},
+  {kind:'circle', arenaPatches:[{x:1300,y:1500,radius:80},{x:1340,y:1500,radius:80}]},
+]) {
+  const { u, cast, step } = scene('archer');
+  Object.assign(cast, {x:1400, y:1500, fromX:1000, fromY:1500,
+    angle:0, total:1.4, timer:0.801, count:1}, plan);
+  if (plan.kind === 'sector') cast.x = 1000;
+  assert.equal(g.companionAreaDanger(u), 0, plan.kind + ' at 599ms');
+  cast.timer = 0.8;
+  assert(g.companionAreaDanger(u) > 0, plan.kind + ' exposed');
+  step();
+  assert(Math.hypot(u.x - 1320, u.y - 1500) > 0, plan.kind + ' reacts');
+  while (cast.timer > 0.051) step();
+  assert.equal(g.companionAreaDanger(u), 0, plan.kind + ' reached safety');
+}
+{
+  const { u, boss, step } = scene('pet');
+  boss.telegraph = null;
+  boss.board = { x:1470, y:1650, size:100, beat:0, phase:'warn', timer:C.rules.boardWarning };
+  assert.equal(g.companionAreaDanger(u), 0);
+  boss.board.timer -= 0.6;
+  step();
+  assert(Math.hypot(u.x - 1320, u.y - 1500) > 0, 'leave lit tile');
+  boss.board.beat++;
+  boss.board.timer = C.rules.boardWarning;
+  assert.equal(g.companionAreaDanger(u), 0);
+}
+{
+  const { u, cast, step } = scene('archer');
+  Object.assign(cast,{kind:'ring',dreadMechanic:'closure',radius:345,initialRadius:345,
+    width:18,gaps:[0.3,Math.PI],gapWidth:0.4,timer:0.2});
+  step();
+  assert(u.y > 1500, 'steer toward the nearer public gap');
+}
+for (const mode of ['damage','immune','slow']) {
+  const { boss, u, cast, step } = scene('archer');
+  Object.assign(cast,{kind:'ring',timer:0.2});
+  step();
+  assert.equal(u.x,1320,'no running from solid ring');
+  assert(!u.healCd);
+  boss.telegraph = null;
+  if (mode === 'immune') u.immune = 1;
+  g.s.hazards.push({ kind:'ring', sourceId:boss.id, x:1000, y:1500,
+    age:1.75, radius:315, life:0.45, tick:0, hit:[], skillShape:'area', damage:15,
+    slowOnly:mode === 'slow', slowDuration:1, waveSpeed:180, waveLife:2.2 });
+  g.updateProjectiles(0.05);
+  assert.equal(u.healCd > 0, mode === 'damage', 'self Heal only after HP loss: '+mode);
+  g.s.hazards.length = 0;
+  g.s.projectiles.length = 0;
 }
 
 // Force the regroup decision and a clear destination while retaining real movement.

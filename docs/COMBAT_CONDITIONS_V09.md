@@ -30,6 +30,14 @@ done
 
 For new effects, cover a roll rescued before zero and one allowed to finish. Check ongoing effects, incoming control without extra damage, and save continuity for persistent state. See [class and encounter examples](HERO_SKILLS_PART_THREE_20261219.md#living-actors-during-rolling-hp).
 
+## Automatic healing priority · dev.430
+
+- Allied single-target Heal uses the existing eligibility thresholds. An eligible healer treats itself before other companions unless the eligible hero has an equal or lower target HP fraction. Otherwise retain normal triage. Reevaluate after every cast. Manual and queued hero requests keep priority. One primary treatment per recipient. The separate native Little Lifebinder heal still restores the pet and an ally.
+- Enemy single-target healers likewise prefer themselves when eligible. A reachable eligible boss, captain or Ringleader at an equal or lower projected HP fraction takes precedence. Include incoming healing and select the lowest fraction among those leaders. If self is ineligible, retain the existing patient order.
+- Area care is ally-first. An eligible ally triggers a Ringleader pulse and the wounded caster also receives it. If only the caster qualifies, use the single-target decision instead. Captain and boss group treatments retain their own self and ally clocks. Ranges, amounts, thresholds and recovery times are unchanged.
+- See [ranged warning responses](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md#warning-response-and-formation-recovery) for solid ring defense and post-damage care. The ring response can treat a fresh wound above the normal automatic threshold, subject to the same cooldown and coverage rules.
+
+
 ## Shared direct damage
 
 dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.

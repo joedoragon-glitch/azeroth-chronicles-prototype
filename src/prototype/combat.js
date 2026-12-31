@@ -2575,6 +2575,7 @@
                   })) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                 }
                 else {
+                  const before = this.targetHp(u);
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
                   false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });
@@ -2588,6 +2589,7 @@
                     this.enemyVfxHazardImpact?.(a, u);
                     if (a.slowDuration && u.hp > 0) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                   }
+                  if (!a.gaps?.length && this.targetHp(u) < before) this.trySolidRingCare(u);
                 }
               }
             }

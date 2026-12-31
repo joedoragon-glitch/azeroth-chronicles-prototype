@@ -606,7 +606,7 @@
     }
     enemyRangedPatients(e, singleReady, areaReady) {
       const cfg = R.enemySupportHealing, group = [];
-      let trigger = false, patient = null;
+      let trigger = false, includeCaster = false, patient = null, self = false, leader = null;
       for (const u of this.liveZone().enemies) {
         if (u.hp <= 0 || u.returning || this.targetHp(u) >= u.maxHp ||
             (u.type === 'boss' && !u.aggro)) continue;
@@ -614,13 +614,29 @@
           area = areaReady && !u.areaHeal && gap <= cfg.area.range,
           single = singleReady && !u.supportHeal && gap <= cfg.singleRange && this.enemyNeedsSupportHeal(u, e);
         if (!(area || single) || (u !== e && (!this.enemyHealTeammate(e, u) || !this.line(e, u)))) continue;
-        if (area) {
+        // Allies trigger the pulse. The caster joins the same treatment
+        // without displacing an ally or spending the pulse on itself alone.
+        if (area && u === e) includeCaster = true;
+        else if (area) {
           group.push(u);
           const limit = u.type === 'boss' ? cfg.area.bossThreshold : this.enemyTriageThreshold(u);
           if (this.enemyProjectedHealth(u) <= limit * u.maxHp) trigger = true;
         }
-        if (single && (!patient || this.enemyTriageOrder(u, patient) < 0)) patient = u;
+        if (!single) continue;
+        if (!patient || this.enemyTriageOrder(u, patient) < 0) patient = u;
+        if (u === e) self = true;
+        else if (this.enemyHealLeader(u) || u.form === 'ringleader') {
+          const need = this.enemyProjectedHealth(u) / u.maxHp;
+          const best = leader ? this.enemyProjectedHealth(leader) / leader.maxHp : Infinity;
+          if (need < best || (need === best && this.enemyTriageOrder(u, leader) < 0)) leader = u;
+        }
       }
+      // A single-target caster treats itself first unless a leader needs
+      // the cast at least as much. Preserve normal triage when self is ineligible.
+      if (trigger && includeCaster) group.push(e);
+      if (!trigger && self)
+        patient = leader && this.enemyProjectedHealth(leader) / leader.maxHp <=
+          this.enemyProjectedHealth(e) / e.maxHp ? leader : e;
       // Never chase for an area pulse. Reassess single support next tick.
       return { area: trigger, targets: trigger ? group : patient ? [patient] : [] };
     }
