@@ -47,6 +47,18 @@ wound(g.hero,0.35);
 assert(choose() === g.hero,'hero in greater need');
 wound(g.hero,0.4);
 assert(choose() === g.hero,'hero wins ties');
+// The visible bars are still full. Only the rolling destinations differ.
+wound(healer,0.1);
+wound(g.hero,0.3);
+assert(choose() === healer,'exactly 30% keeps self-preservation');
+wound(g.hero,0.299);
+assert(choose() === g.hero,'critical hero outranks even a 10% healer');
+wound(g.hero,0.25);
+g.trySolidRingCare(healer);
+assert(g.primaryTreatment(g.hero) && !g.primaryTreatment(healer),'post-ring care rescues hero');
+assert(choose() === healer,'a covered hero cannot receive a duplicate Heal');
+g.hero.supportEffects = [];
+healer.healCd = 0;
 wound(g.hero,1);
 wound(healer,0.8);
 assert(choose() === patient,'normal triage preserved above combat threshold');

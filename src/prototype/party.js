@@ -3255,9 +3255,11 @@
         return manual || !engaged || patient.ratio < patient.threshold;
       }
       healerOrHero(caster, heroEligible) {
-        // Compare rolling destinations rather than the still-draining bars.
-        return heroEligible && this.careHp(this.hero) / this.hero.maxHp <= this.careHp(caster) / caster.maxHp
-          ? this.hero : caster;
+        if (!heroEligible) return caster;
+        // Critical hero rescue takes precedence even if the caster is worse off.
+        const heroRatio = this.careHp(this.hero) / this.hero.maxHp;
+        if (heroRatio < R.rangerSupport.criticalHealThreshold) return this.hero;
+        return heroRatio <= this.careHp(caster) / caster.maxHp ? this.hero : caster;
       }
       selectCompanionHealTarget(living, manual = false, engaged = true, caster = null) {
         const candidates = living.filter((u) => this.companionHealEligible(u, manual, engaged))
