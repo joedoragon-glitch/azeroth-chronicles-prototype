@@ -6918,7 +6918,7 @@
           name: 'Ensiling',
           kind: 'cone',
           dreadMechanic: 'ensiling',
-          floorRadius: 228, // Separate circular hazard beneath the directional vapor.
+          floorRadius: enemyLeaderConeRadius, // Separate circular hazard beneath the directional vapor.
           warning: 1,
           recovery: 1,
           coefficient: 0.7,
@@ -8930,7 +8930,7 @@
   // No hidden second enemy special reach expansion is applied here.
   // The warning renderer and companion steering use the same world-space
   // primitives. Keep separate lanes separate, including their end caps.
-  function warningFootprints(a, patches) {
+  function warningFootprints(a, patches, includeFloor = true) {
     const G = combatGeometry;
     const lane = (from, to, width) => ({ shape: 'line', from, to, width });
     const disk = (p, radius) => ({ shape: 'circle', x: p.x, y: p.y, radius });
@@ -9004,7 +9004,9 @@
         : a.kind === 'sector'
           ? 0.65
           : 1.1;
-      return [{ shape: 'cone', x: a.x, y: a.y, radius: a.radius, angle: a.angle, halfAngle }];
+      const cone = { shape: 'cone', x: a.x, y: a.y, radius: a.radius, angle: a.angle, halfAngle };
+      // Paint the lingering floor first so the initial strike stays legible.
+      return includeFloor && a.floorRadius ? [disk(a, a.floorRadius), cone] : [cone];
     }
     if (a.kind === 'ring')
       return [

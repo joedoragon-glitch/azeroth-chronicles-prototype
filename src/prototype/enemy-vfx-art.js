@@ -869,7 +869,8 @@
     if (rec.action === 'bind' && rec.material === 'dust') return;
     if (a.selfDefense || a.kind === 'summon' || a.kind === 'volley' || a.kind === 'ring') return;
     const patches = game.attackPatches(a),
-      shapes = fx.warningShapes(a, patches);
+      // The floor has its own animation. Clip the direct strike to its cone.
+      shapes = fx.warningShapes(a, patches, false);
     ctx.save();
     clipShapes(ctx, screen, shapes);
     ctx.globalAlpha = 0.96 * Math.min(1, (1 - progress) * 1.6);

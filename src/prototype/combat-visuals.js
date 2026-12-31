@@ -90,8 +90,8 @@
         });
     return [...arc(outer), ...arc(inner, true)];
   }
-  function warningShapes(a, patches) {
-    const shapes = R.warningFootprints(a, patches);
+  function warningShapes(a, patches, includeFloor = true) {
+    const shapes = R.warningFootprints(a, patches, includeFloor);
     if (shapes[0]?.shape === 'ring')
       return a.dreadMechanic === 'closure' ? dreadClosureShapes(a) : [cordonPoints(shapes[0])];
     return shapes.map(p => {
@@ -791,6 +791,17 @@
       }
       for (const points of shapes) {
         polygon(ctx, screen, points);
+        if (a.floorRadius && points === shapes[0]) {
+          ctx.save();
+          ctx.fillStyle = '#b8bd7726';
+          ctx.fill();
+          ctx.strokeStyle = '#d5df86';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 4]);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         if (mason) {
           ctx.lineWidth = 3.6; ctx.strokeStyle = '#241932cb'; ctx.stroke();
           ctx.lineWidth = 1.7;
@@ -1074,6 +1085,17 @@
           ctx.stroke();
         } else ctx.fill('evenodd');
       } else {
+        // The dashed floor warning becomes a solid rim at release.
+        if (cue && a.dreadMechanic === 'ensiling' && a.life > 3.6) {
+          const t = Math.min(1, (4 - a.life) / 0.4);
+          ctx.save();
+          ctx.globalAlpha = baseAlpha * (1 - t);
+          ctx.strokeStyle = '#d5df86';
+          ctx.lineWidth = 3;
+          circlePath(ctx, screen, a, a.radius * (0.86 + 0.14 * t));
+          ctx.stroke();
+          ctx.restore();
+        }
         circlePath(ctx, screen, a, a.radius);
         ctx.fillStyle = color + '38';
         ctx.strokeStyle = color;
