@@ -1,8 +1,8 @@
 # v0.9.2 area-of-effect geometry
 
-## Standard boss cones · dev.430
+## Standard boss and captain cones · dev.430
 
-The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. Captain cones (including Scornfang at 227.7) and the Dark Lord’s 386.4 sector keep their own reach.
+The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. All five captain cones share this reach, including the full circle of Bad Deal and the lingering vapor of Ensiling. Its separate four-second floor circle retains a radius of 228. The Dark Lord’s sector stays at 386.4.
 
 Warnings, companion danger estimates, collision and impact animation use the cast radius. The material arc reaches the clipped rim during impact, with radial fractures for the slam. Weapon size, windup, angle, damage and recovery are unchanged.
 
@@ -43,7 +43,7 @@ Merged [PR #136](https://github.com/joedoragon-glitch/azeroth-chronicles-prototy
 | Captain doubled patch | 75 × 1.38 × 2 | 207 | Frontier Violation Marker |
 | Conventional ring lifetime | 1.6 × 1.38 | 2.208 s | Actual hazards and warning calculation |
 | TRUE Abyss delayed blast | 90 × 1.38 | 124.2 | Extra warned impact |
-| Captain cone fallback | 145 × 1.38 | 200.1 | Missing authored radius only |
+| Captain cone fallback | 145 × 1.38 | 350 | Missing authored radius only |
 | Captain other fallback | 85 × 1.38 | 117.3 | Missing authored radius only |
 | Boss special activation | 600 × 1.20 | 720 | Acquisition/eligible attacks |
 
@@ -53,11 +53,11 @@ All authored *captain* `specialRange` and `radius` fields in `roomCaptains` now 
 
 | Captain | Effective activation | Cast radii and notes |
 | --- | ---: | --- |
-| Scornfang | 672 | Encapsulation 144; Dust Entrainment cone 227.7; Hot Zone source spacing radius 88.32, individual multi-circle patches 103.5; tracking volley duration **1.68 s** in combined #899/#902 source (historical original 2.52 s) |
-| Direjaw | 588 | Sand Boil cone 207; Mud Pumping source spacing 121.44, individual pads 103.5 |
-| Crag Tyrant | 642 | Margin Call source spacing 118.68, individual pads 103.5; Bad Deal full-circle 200.1 |
-| Dreadmaw | 654 | Subsoiling 78; Transhumance charge 66.24; Ensiling 228; Closure nominal 204; Evapotranspiration 66; dedicated non-radius geometry (ring, orbit, separation and stages) still uses the established specialist rules |
-| Cinder Warlord | 654 | Inspection Cleave 207; Violation Marker source 209.76 and two damage patches 207 each |
+| Scornfang | 672 | Encapsulation 144; Dust Entrainment cone 350; Hot Zone source spacing radius 88.32, individual multi-circle patches 103.5; tracking volley duration **1.68 s** in combined #899/#902 source (historical original 2.52 s) |
+| Direjaw | 588 | Sand Boil cone 350; Mud Pumping source spacing 121.44, individual pads 103.5 |
+| Crag Tyrant | 642 | Margin Call source spacing 118.68, individual pads 103.5; Bad Deal full-circle 350 |
+| Dreadmaw | 654 | Subsoiling 78; Transhumance charge 66.24; Ensiling 350; Closure nominal 204; Evapotranspiration 66; dedicated non-radius geometry (ring, orbit, separation and stages) still uses the established specialist rules |
+| Cinder Warlord | 654 | Inspection Cleave 350; Violation Marker source 209.76 and two damage patches 207 each |
 
 The `radius` field of a multi-pad captain move can control **spacing** while individual patches determine the actual struck area. Those are distinct authored dimensions and should not be conflated. Dreadmaw's special shape fields and Crown arena mechanics are deliberately not flattened by this first slice. The previous `fixedRadius` and `captainRadiusMultiplier` arithmetic is no longer used by the captain cast-radius owner; Frontier's actual doubled patch size is written directly as `patchRadius: 207`.
 

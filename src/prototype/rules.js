@@ -6649,6 +6649,7 @@
       slow: 3,
     },
   };
+  const enemyLeaderConeRadius = 350;
   const roomCaptains = {
     'vale-mason': {
       mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
@@ -6726,7 +6727,7 @@
           recovery: 0.95,
           coefficient: maneuverDamage['Dust Entrainment'],
           slow: true,
-          radius: 227.7,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Cradle-to-Grave Tracking',
@@ -6785,7 +6786,7 @@
           recovery: 1.05,
           coefficient: maneuverDamage['Sand Boil'],
           slow: true,
-          radius: 207,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Mud Pumping',
@@ -6851,7 +6852,7 @@
           warning: 0.8,
           recovery: 1.0,
           coefficient: maneuverDamage['Bad Deal'],
-          radius: 200.1,
+          radius: enemyLeaderConeRadius,
         },
       ],
     },
@@ -6917,11 +6918,12 @@
           name: 'Ensiling',
           kind: 'cone',
           dreadMechanic: 'ensiling',
+          floorRadius: 228, // Separate circular hazard beneath the directional vapor.
           warning: 1,
           recovery: 1,
           coefficient: 0.7,
           slow: true,
-          radius: 228,
+          radius: enemyLeaderConeRadius,
           angleDegrees: 105,
           vaporLife: 2.2,
           vaporCoefficient: 0.15,
@@ -7037,7 +7039,7 @@
           warning: 0.85,
           recovery: 1.0,
           coefficient: 1.0,
-          radius: 207,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Violation Marker',
@@ -7304,7 +7306,7 @@
   // These are gameplay values, not global bonuses; hit detection, warnings,
   // ring travel and eligibility must all consume the same committed geometry.
   const bossAreaGeometry = Object.freeze({
-    coneRadius: 350,
+    coneRadius: enemyLeaderConeRadius,
     sectorRadius: 386.4,
     ringInitialRadius: 144.9,
     firstCircleRadius: 124.2,
@@ -7313,7 +7315,7 @@
     doubleCircleRadius: 207,
     ringLife: 2.208,
     delayedBlastRadius: 124.2,
-    captainDefaultConeRadius: 200.1,
+    captainDefaultConeRadius: enemyLeaderConeRadius,
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {

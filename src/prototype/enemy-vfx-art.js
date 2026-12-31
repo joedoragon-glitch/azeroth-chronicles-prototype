@@ -879,7 +879,7 @@
         half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
       // The actor-sized weapon stays local. Carry its material to the
       // actual impact boundary inside the same world-space clip as the warning.
-      if (a.kind === 'cone' && f.identity.id.startsWith('boss/') && !a.rogueMove) {
+      if (a.kind === 'cone' && (a.captainSkill || f.identity.id.startsWith('boss/')) && !a.rogueMove) {
         const t = Math.min(1, progress * 2.5);
         const front = a.radius * (1 - 0.14 * (1 - t) ** 2);
         ctx.save();

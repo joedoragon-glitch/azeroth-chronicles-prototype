@@ -3048,6 +3048,7 @@
             this.s.hazards.push({
               skillShape: 'area',
               ...patch,
+              radius: patch.floorRadius ?? patch.radius,
               ...(p.slow && bonus ? { slowBonus: bonus } : {}),
               family: e.family,
               species: e.species,

@@ -66,6 +66,8 @@ for(const context of ['normal','nightmare-night']){
     assert.equal(y.e.cd,x.e.cd,'unchanged captain cooldown');
     assert.equal(y.e.specialCd,x.e.specialCd);
     assert.equal(y.g.s.hazards.length,x.g.s.hazards.length,'same original persistent floors');
+    assert.equal(y.g.s.hazards[0].radius,228,'separate floor stays local');
+    assert.equal(y.e.dreadVapors[0].radius,350,'vapor follows the extended cone');
     for(let i=0;i<x.g.s.hazards.length;i++){
       const a=x.g.s.hazards[i],b=y.g.s.hazards[i];
       for(const key of ['x','y','radius','life','damage','tick'])
