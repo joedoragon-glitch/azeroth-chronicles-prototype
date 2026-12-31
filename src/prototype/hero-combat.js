@@ -54,12 +54,10 @@
           attackers: 1 + Math.floor((rank - 1) / 3), echo: rangerCurve(cfg.echoes, rank),
           rescue: cfg.rescue + cfg.rescueStep * (rank - 1), treatment: cfg.treatment };
       }
-      activeLastLesson(forHealing = false) {
+      activeLastLesson() {
         const field = this._lastLesson;
         return field && field.hero === this.hero && field.zone === this.zoneId &&
-          field.until > this.s.time + 1e-8 && !this.peace && this.hero.hp > 0 &&
-          // Echoes can rescue the Ranger. Follow-ups and Last Breath keep their caster gate.
-          (forHealing || this.hero.hpTarget !== 0) ? field : null;
+          field.until > this.s.time + 1e-8 && !this.peace && this.hero.hp > 0 ? field : null;
       }
       startLastLesson(rank) {
         const spec = this.lastLessonSpec(rank);
@@ -78,7 +76,7 @@
           if (target.hp <= 0 || target.hpTarget === 0 || !this.activeLastLesson()) break;
           const u = allies[field.cursor % allies.length];
           field.cursor = (field.cursor + 1) % allies.length;
-          if (u.hpTarget === 0 || dist(this.hero, u) > field.radius || this.concussionActive(u) ||
+          if (u.hp <= 0 || dist(this.hero, u) > field.radius || this.concussionActive(u) ||
               this.tacticalScatterState(u) || this._companionCharges?.has(u.id) ||
               this.partyChargeState(u) || !['soldier','archer','pet'].includes(u.type)) continue;
           if (this.companionCoverAttack(u, target, true, true)) hits++;
@@ -105,7 +103,7 @@
       activeArmorBreak(enemy) {
         const mark = this._armorBreaks?.get(enemy);
         return mark && mark.zone === this.zoneId && mark.until > this.s.time + 1e-8 &&
-          enemy.hp > 0 && enemy.hpTarget !== 0 && !enemy.neutral &&
+          enemy.hp > 0 && !enemy.neutral &&
           !this.attackResetProtected(enemy) ? mark : null;
       }
       armorAfterBreak(enemy, armor) {
@@ -113,7 +111,7 @@
         return mark ? armor * (100 - mark.percent) / 100 : armor;
       }
       applyArmorBreak(enemy, spec) {
-        if (enemy.hp <= 0 || enemy.hpTarget === 0 || enemy.neutral || this.attackResetProtected(enemy)) return;
+        if (enemy.hp <= 0 || enemy.neutral || this.attackResetProtected(enemy)) return;
         this._armorBreaks ||= new Map();
         this._armorBreaks.set(enemy, { ...spec, zone: this.zoneId, until: this.s.time + spec.duration });
       }
@@ -126,8 +124,18 @@
         const cfg = R.heroTactics.ranger.pin;
         return cfg.seconds + cfg.step * (rank - 1);
       }
-      isRangerBindingSkill(slot, charged) {
-        return this.hero.class === 'ranger' && (slot === 1 || slot === 2) && !charged;
+      // Only actual death removes an actor. A lethal destination still excludes
+      // fresh damage-only targeting, including every automatic basic.
+      canControlDying(slot, charged) {
+        const cls = this.hero.class;
+        if (cls === 'ranger') return slot === 1 || (charged
+          ? slot === 7 || slot === 8 : slot === 2 || slot === 6);
+        if (cls === 'rogue') return slot > 1 && (slot !== 8 || charged);
+        if (cls === 'mage') return slot === 2 || slot === 3 || slot === 4 ||
+          slot === 5 || slot === 6 || (slot === 7 && !!this.activeWaterball()) ||
+          (slot === 8 && charged);
+        return cls === 'paladin' && ((slot === 1 && !charged) || slot === 2 ||
+          slot === 4 || (charged && (slot === 3 || slot === 6 || slot === 7)));
       }
       shadowPinned(e) {
         const pin = this._shadowPins?.get(e);
@@ -143,7 +151,7 @@
         this.event('shadowPin', { actor: 'hero', class: 'ranger', slot: 2, x: e.x, y: e.y });
       }
       settleShadowPins() {
-        if (this.peace || this.hero.hp <= 0 || this.hero.hpTarget === 0 || this.inTownProtection()) {
+        if (this.peace || this.hero.hp <= 0 || this.inTownProtection()) {
           delete this._shadowPins;
           return;
         }
@@ -199,7 +207,7 @@
       rangerGearRain(recall = false) {
         const h = this.hero, cfg = R.heroTactics.ranger.gear;
         if (h.class !== 'ranger' || !h.rangerGearTraining.rain || h.chargedCd[4] > 0 ||
-            this.peace || h.hp <= 0 || h.hpTarget === 0 || h.deathRollHeld || h.keeperHeld ||
+            this.peace || h.hp <= 0 || h.deathRollHeld || h.keeperHeld ||
             this.s.challenge.pending || this.s.challenge.gameOver || this.inMillhavenSanctuary() ||
             this.townBlocksOffense(h) || this.mageSilenceActive(h) || this.concussionActive(h)) return false;
         const rank = cfg.rainRank[h.rangerGearTraining.rain], spec = this.arrowRainSpec(rank);
@@ -237,9 +245,9 @@
           slow: cfg.slow + cfg.slowStep * (rank - 1), flight: cfg.flight, damage: cfg.damage };
       }
       rainTargetAllowed(e, encountersAtStart) {
-        return e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
+        return e.hp > 0 && !e.neutral && !e.returning &&
           !this.attackResetProtected(e) && !this.inMillhavenSanctuary(e) &&
-          this.tacticalDirectTargetable(e) && !this.invalidChargedOpener(e, encountersAtStart) &&
+          this.tacticalDirectTargetable(e, true) && !this.invalidChargedOpener(e, encountersAtStart) &&
           this.tacticalRogueLeashAllows(e, this.hero, e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500);
       }
       releaseArrowRain(targets, spec, power, criticalExecution, encountersAtStart) {
@@ -280,10 +288,10 @@
           if (!e) continue;
           resolved.add(e);
           const landed = this.damage(e, f.damage, 'hero', {
-            arrowRain: true, area: true, skillShape: 'area', projectileWeakenFactor: f.weaken,
+            arrowRain: true, control: true, area: true, skillShape: 'area', projectileWeakenFactor: f.weaken,
             encountersAtStart: f.encountersAtStart, criticalExecution: f.criticalExecution,
           });
-          if (landed && e.hp > 0 && e.hpTarget !== 0) this.applySlow(e, f.slow);
+          if (landed && e.hp > 0) this.applySlow(e, f.slow);
           this.event('projectileImpact', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
             effect: 'arrow-rain', style: 'arrow', charged: true, landed: !!landed,
             x: drop.x, y: drop.y, target: e.id });
@@ -394,7 +402,7 @@
         this._threads.delete(e);
         if (!this._threads.size) delete this._threads;
         if (!this.threadEligible(e) || this.inTownProtection() || this.peace ||
-            this.hero.hp <= 0 || this.hero.hpTarget === 0) return;
+            this.hero.hp <= 0) return;
         this.event('threadSnap', { actor: 'hero', class: 'ranger', slot: 1, x: e.x, y: e.y,
           angle: Math.atan2(this.hero.y - e.y, this.hero.x - e.x) });
         this.damage(e, t.damage, 'hero', { threadSnap: true, projectileWeakenFactor: t.weaken });
@@ -413,7 +421,7 @@
       }
       advanceVault(dt) {
         const v = this._vault, h = this.hero;
-        if (!this.heroSkillEffectLive(v) || h.hpTarget === 0 || this.inMillhavenSanctuary()) {
+        if (!this.heroSkillEffectLive(v) || this.inMillhavenSanctuary()) {
           delete this._vault;
           return;
         }
@@ -448,7 +456,7 @@
       // create slack but never changes its length. Vaulting Shot alone overrides walking speed.
       pullThreads(start, dt, vaulting = false) {
         const h = this.hero;
-        if (this.peace || h.hp <= 0 || h.hpTarget === 0 || this.inTownProtection()) {
+        if (this.peace || h.hp <= 0 || this.inTownProtection()) {
           delete this._threads;
           delete this._tired;
           return;
@@ -1503,8 +1511,8 @@
           targetId: to.id ?? f.targetId });
       }
       countermandEligible(e, f) {
-        return e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
-          !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
+        return e.hp > 0 && !e.neutral && !e.returning &&
+          !this.attackResetProtected(e) && this.tacticalDirectTargetable(e, true) &&
           (!f || !this.invalidChargedOpener(e, f.receipt));
       }
       countermandCovers(e) {
@@ -2082,12 +2090,12 @@
           if (f.route === 'countermand') return this.advanceCountermand(f, dt, cfg);
           const target = this.zone().enemies.find((e) => e.id === f.targetId);
           if (
-            !target || target.hpTarget === 0 ||
+            !target ||
             target.hp <= 0 ||
             target.neutral ||
             target.returning ||
             this.attackResetProtected(target) ||
-            !this.tacticalDirectTargetable(target, !!this.hawkRetreatKind(target))
+            !this.tacticalDirectTargetable(target, true)
           ) {
             this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
@@ -2150,7 +2158,7 @@
               control: true, hawkImpact: true, automaticHawk: f.route !== 'manual', skillShape: 'single', criticalExecution: f.criticalExecution,
               encountersAtStart: f.encountersAtStart,
             });
-            if (landed && f.route !== 'retreat' && target.hp > 0 && target.hpTarget !== 0)
+            if (landed && f.route !== 'retreat' && target.hp > 0)
               this.applyHawkDizzy(target, f.rank);
             const interrupted =
               landed && retreat
@@ -2954,7 +2962,7 @@
           delete this._hawkHealer;
           const e = notice.enemy;
           if (notice.until >= this.s.time && notice.zone === this.zoneId && e.hp > 0 &&
-              e.hpTarget !== 0 && !e.returning && this.zone().enemies.includes(e) &&
+              !e.returning && this.zone().enemies.includes(e) &&
               this.hawkReactionReady('heal') &&
               this.cast(1, e.id, true, this.chargedEncounterSnapshot(), false, false, 'heal'))
             return true;
@@ -2963,7 +2971,7 @@
         const range = this.heroSkillRange(1, true);
         let chosen = null, closest = Infinity;
         for (const e of combatants) {
-          if (!e.aggro || e.hp <= 0 || e.hpTarget === 0 || e.neutral || e.returning) continue;
+          if (!e.aggro || e.hp <= 0 || e.neutral || e.returning) continue;
           if (Math.abs(h.x - e.x) > range || Math.abs(h.y - e.y) > range) continue;
           const gap = dist(h, e);
           if (gap > range || (chosen && chosen.hpTarget !== 0 && gap > closest) ||
@@ -2981,6 +2989,7 @@
           : false;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
+        if (this.hero.hp <= 0) return false;
         const requestedBasic = automatic === developerTap && this.s.mode === 'developer' &&
           slot === 1 && !charged;
         if (requestedBasic) automatic = true;
@@ -3005,8 +3014,8 @@
               !this.hero.deathRollHeld && !this.hero.keeperHeld && !this.tacticalScatterState(this.hero) &&
               !this.s.challenge.pending && !this.s.challenge.gameOver && this.hero.hp > 0 &&
               (!charged || this.partyChargeRecovery(this.hero) <= 0)) {
-            const target = this.zone().enemies.find(e => e.id === targetId && e.hp > 0 && e.hpTarget !== 0 &&
-              !e.neutral && !this.attackResetProtected(e) && this.tacticalDirectTargetable(e));
+            const target = this.zone().enemies.find(e => e.id === targetId && e.hp > 0 &&
+              !e.neutral && !this.attackResetProtected(e) && this.tacticalDirectTargetable(e, this.canControlDying(slot, charged)));
             if (target && (dist(this.hero, target) > this.heroSkillRange(slot, charged) ||
                 !this.line(this.hero, target)))
               return this.approachSkillTarget(target, slot, charged, encountersAtStart);
@@ -3085,17 +3094,10 @@
           range = automatic && slot === 1
             ? this.heroBasicRange()
             : this.heroSkillRange(slot, isCharged),
-          bindingTarget = !automatic && this.isRangerBindingSkill(slot, isCharged),
+          control = !automatic && this.canControlDying(slot, isCharged),
+          bindingTarget = control && this.hero.class === 'ranger',
           waterball = slot === 8 && !isCharged && this.hero.class === 'mage',
           selected = waterball ? null : this.selectedHeroTarget(),
-          // Manual Radiant Strike can concuss. Automatic basics never qualify.
-          control = !automatic && (
-            thread || (slot === 8 && this.hero.class === 'mage' && isCharged) ||
-            slot === 2 || (slot === 4 && this.hero.class !== 'ranger') ||
-            (slot === 1 && this.hero.class === 'paladin' && !isCharged) ||
-            (slot === 6 && (isCharged || this.hero.class !== 'paladin')) ||
-            (slot === 5 && this.hero.class === 'mage') ||
-            (slot === 7 && (this.hero.class === 'mage' ? this.activeWaterball() : isCharged))),
           targets = waterball || lesson || rangerCare ? [] : this.zone().enemies.filter(
             (e) =>
               e.hp > 0 &&
@@ -3104,12 +3106,12 @@
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e) ||
                 (requestedBasic && this.developerBasicTarget(e))) &&
-              (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
+              (!reactiveHawk || (e.id === targetId && !e.returning &&
                 (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
               !this.attackResetProtected(e) &&
-              this.tacticalDirectTargetable(e, control || (hawk && !!this.hawkRetreatKind(e))) &&
+              this.tacticalDirectTargetable(e, control) &&
               dist(e, this.hero) <= range &&
-              (hawk || countermand ? !e.returning && e.hpTarget !== 0 : vault || (!isCharged && slot === 1)
+              (hawk || countermand ? !e.returning : vault || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -3168,12 +3170,12 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
-              (!(countermand || vault) || (!e.returning && e.hpTarget !== 0)) &&
+              (!(countermand || vault) || (!e.returning && (countermand || e.hpTarget !== 0))) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
-              e.hp > 0 && (bindingTarget || e.hpTarget !== 0) &&
+              e.hp > 0 && (control || e.hpTarget !== 0) &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
-              this.tacticalDirectTargetable(e, bindingTarget),
+              this.tacticalDirectTargetable(e, control),
           );
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
             this.approachSkillTarget(wanted, slot, isCharged, encountersAtStart);
@@ -3194,7 +3196,7 @@
             this.approachSkillTarget(target, slot, charged, encountersAtStart);
         let patients;
         if (rangerCare) {
-          if (this.mageSilenceActive(this.hero) || this.hero.hp <= 0 || this.hero.hpTarget === 0 ||
+          if (this.mageSilenceActive(this.hero) || this.hero.hp <= 0 ||
               (automatic && (isCharged || this.partyChargeState(this.hero)))) return false;
           if (isCharged) patients = this.partyHealTargets();
           else {

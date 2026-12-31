@@ -214,7 +214,7 @@
         while (tier + 1 < layers.length && e.hp <= e.maxHp * layers[tier + 1].hp + 1e-9) tier++;
         if (tier > previous) {
           e.mohsTier = tier;
-          if (e.hpTarget !== 0 && this.enemyVfxEnabled !== false)
+          if (e.hp > 0 && this.enemyVfxEnabled !== false)
             this.effects.push({ type: 'mohs', source: e.id, zone: this.zoneId,
               x: e.x, y: e.y, color: layers[tier].color });
         }
@@ -784,7 +784,7 @@
             if (targetId === e.id) this._tacticalPartyTargets.delete(id);
         if (mortal) {
           if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id &&
-              !this.isRangerBindingSkill(this.hero.order.slot, this.hero.order.charged))
+              !this.canControlDying(this.hero.order.slot, this.hero.order.charged))
             this.hero.order = null;
           return;
         }
@@ -1053,7 +1053,7 @@
         return (u[key] || 0) <= (u.dizzyDebt?.[key] || 0) + 1e-9;
       }
       companionReady(u, key, global = false) {
-        if (!this.ordinaryReady(u, key) || (global && !this.ordinaryReady(u, 'skillGlobalCd')))
+        if (u.hp <= 0 || !this.ordinaryReady(u, key) || (global && !this.ordinaryReady(u, 'skillGlobalCd')))
           return false;
         if (!(u[key] > 0 || (global && u.skillGlobalCd > 0) || this.concussionActive(u))) return true;
         return this.reserveControlRoll(u, key);
@@ -2205,7 +2205,7 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.armorBreak || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>

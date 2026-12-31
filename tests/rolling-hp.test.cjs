@@ -304,7 +304,7 @@ for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed 
   g.startLastLesson(1);
   const field = g.activeLastLesson();
   for (const u of [h, ally, far]) u.hpTarget = 0;
-  assert(!g.activeLastLesson());
+  assert.equal(g.activeLastLesson(), field);
   g.updateRangerSupport(0.1);
   for (const u of [h, ally]) near(g.targetHp(u), 0.4 * field.echo / 100);
   assert.equal(g.targetHp(far), 0);
@@ -316,4 +316,136 @@ for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed 
   assert.equal(g.targetHp(h), 0);
   assert(!g._lastLesson);
 }
+// A lethal destination is a targeting constraint, not the end of the actor's turn.
+{
+  const g=scene('ranger'), h=g.hero, pin=mob(g), bound=mob(g);
+  bound.x=610;
+  g.pinShadow(pin,2);
+  g.bindSilverThread({target:bound.id, damage:20, thread:{rank:1,excluded:[],length:110}},bound,bound);
+  g.startVault(pin,1);
+  const x=h.x, vault=g._vault, thread=g._threads.get(bound), root=g._shadowPins.get(pin);
+  g.hitParty(h,1e5,0,null,true);
+  g.tick(1/60);
+  assert(h.hp>0 && h.hpTarget===0 && h.x<x);
+  assert.equal(g._vault,vault);
+  assert.equal(g._threads.get(bound),thread);
+  assert.equal(g._shadowPins.get(pin),root);
+  g.healHp(h,20);
+  assert(g.shadowPinned(pin) && g._threads.has(bound));
+  for(let i=0;i<24;i++)g.tick(1/60);
+  assert(!g._vault && !g._threads?.has(bound),'landing still snaps the thread');
+  assert(g.targetHp(bound)<bound.maxHp);
+  assert(g.shadowPinned(pin));
+  g.s.time=root.until+0.1;
+  g.settleShadowPins();
+  assert(!g.shadowPinned(pin));
+}
+{
+  const g=scene('ranger'), h=g.hero;
+  h.rangerLevels[g.skillLesson(3,false)]=1;
+  g.hitParty(h,1e5,0,null,true);
+  assert(g.cast(3,null,false,null,true));
+  g.updateRangerSupport(0.05);
+  assert(g.targetHp(h)>0 && h.cd[2]>0);
+}
+for(const [cls,slot] of [['mage',8],['paladin',3],['rogue',5]]) {
+  const g=scene(cls), h=g.hero, e=mob(g);
+  h.skills.fill(1);
+  const live=()=>cls==='mage'?g.activeWaterball():cls==='paladin'?h.shieldStance:g.rogueMusicFields().length;
+  assert(g.cast(slot,e.id,false),cls);
+  assert(live());
+  g.hitParty(h,1e5,0,null,true);
+  const x=h.x;
+  g.tick(0.05,{x:-1,y:0});
+  assert(h.hp>0 && h.hpTarget===0 && h.x<x && live(),cls+' movement and ongoing skill');
+  g.rollSkillBlock=()=>.99;
+  assert(g.cast(2,e.id,false),cls+' cast while dying');
+  g.healHp(h,10);
+  assert(live());
+}
+{
+  const g=scene('ranger'), e=mob(g), leader=mob(g);
+  leader.form='ringleader';
+  const power=g.enemyLeaderAuraBonuses(e).powerPercent;
+  assert(power>0);
+  g.applyArmorBreak(e,g.armorbreakerSpec(1));
+  const mark=g.activeArmorBreak(e);
+  g.withEnemyLeaderAuraFrame(()=>{
+    e.hpTarget=leader.hpTarget=0;
+    g.expireArmorBreaks();
+    assert(mark && g.activeArmorBreak(e)===mark);
+    near(g.enemyLeaderAuraBonuses(e).powerPercent,power);
+    g.grantCragWard(leader,'liquidation',2,3);
+    assert(g.cragWardHP(leader)>0);
+    g.healHp(e,10);
+    assert.equal(g.activeArmorBreak(e),mark);
+    leader.hp=0;
+    near(g.enemyLeaderAuraBonuses(e).powerPercent,0);
+    e.hp=0;
+    assert(!g.activeArmorBreak(e));
+  });
+}
+for(const role of ['soldier','archer','pet']) {
+  const g=scene(), u=g.unit(role,520,1200,...(role==='pet'?['mire']:[])), e=mob(g);
+  g.s.party=[u];
+  e.aggro=true;
+  g.hitParty(u,1e5,0,null,true);
+  g.applyWard(u,'test',.2,g.s.time+4);
+  g.applyWither(u,2,.5);
+  assert(u.hp>0 && u.hpTarget===0 && g.activeWard(u) && g.witherHealingFactor(u)<1);
+  u.skill1Cd=u.skillGlobalCd=0;
+  assert(g.companionUseFirstSkill(u,e),role);
+  assert(u.skill1Cd>0);
+  g.rollHp(u,6);
+  assert(!u.hp && !g.activeWard(u) && !g.activeLivingParty().includes(u));
+}
+for(const cls of ['paladin','mage','ranger','rogue']){
+  const g=scene(cls), h=g.hero, e=mob(g);
+  e.x=h.x+35;
+  e.aggro=true;
+  g.rollSkillBlock=()=>.99;
+  if(cls==='ranger'){
+    h.weapon=h.armorTier=4;
+    h.rangerGearTraining={heart:4,pierce:4,rain:4};
+    g.random=()=>.1;
+  }
+  g.hitParty(h,1e5,0,null,true);
+  assert.equal(h.hpTarget,0);
+  assert(g.cast(1,e.id,false,null,true),cls+' basic during fatal drain');
+  if(cls==='ranger'){
+    assert(g.s.projectiles.some(p=>p.heartBonus>0));
+    assert(g.s.projectiles.some(p=>p.pierceFlight));
+    assert(g.rangerGearRain(true));
+  }
+}
 console.log('PASS rolling HP, target selection, timing, interruption, delayed rewards, healing and v4 continuity');
+
+// Opt in to the slower paired cast matrix. Keep the default focused run fast.
+if (process.env.ROLLING_CAST_MATRIX === '1') {
+  C.enableRoguePlaytest();
+  for (const cls of ['paladin','mage','rogue','ranger']) {
+    for (let slot=1;slot<=8;slot++) for (const charged of [false,true]) {
+      const gearOnly=cls==='ranger' && (slot===5 || (slot===7 && !charged));
+      for (const red of [false,true]) {
+        const g=scene(cls), h=g.hero;
+        h.hp=50;
+        h.skills.fill(1);
+        if (cls==='ranger') for (const id of Object.keys(C.rules.rangerTraining.byId)) h.rangerLevels[id]=1;
+        const ally=g.unit('soldier',525,1200);
+        ally.hp=25;
+        g.s.party=[ally];
+        const e=g.makeEnemy({species:'goblin',name:'Test',level:1,hp:5000,damage:1,gold:0,xp:0},{x:560,y:1200});
+        g.zone().enemies=[e];
+        Object.assign(e,{aggro:true,introHeroProvoked:true,cd:5,specialCd:5});
+        if (cls==='mage' && slot===3) e.telegraph={timer:3,total:3,kind:'formation'};
+        if (red) g.hitParty(h,1e5,0,null,true);
+        assert(h.hp>0 && (g.targetHp(h)===0)===red);
+        const accepted=cls==='ranger' && slot===2 && charged
+          ? g.autoArrowVolley(e)
+          : g.cast(slot,e.id,charged,null,cls==='ranger' && slot===3 && !charged);
+        assert.equal(!!accepted,!gearOnly,JSON.stringify({cls,slot,charged,red}));
+      }
+    }
+    console.log('PASS paired rolling HP cast eligibility',cls);
+  }
+}

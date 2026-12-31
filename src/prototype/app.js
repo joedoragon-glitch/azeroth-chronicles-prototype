@@ -8914,7 +8914,7 @@
     if (masonPromptOwner === game && masonPromptZone === game.zoneId &&
         game.s.time < masonRetry) return;
     if (game.zoneId === 'vale' ? !game.masonOfferPending() : f['march:mason-farewell']) return;
-    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.hero.hpTarget === 0) return;
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0) return;
     masonPromptOwner = game;
     masonPromptZone = game.zoneId;
     if (game.refugeThreat()) {
@@ -10776,12 +10776,12 @@
           !game.attackResetProtected(e) &&
           // Respect the targeting system's own acquisition rules; a
           // charged release must not impose a second arbitrary distance cap.
-          game.tacticalDirectTargetable(e, game.isRangerBindingSkill(slot, charged)),
+          game.tacticalDirectTargetable(e, game.canControlDying(slot, charged)),
       ),
       inRange = valid.filter(
         (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
           ((charged ? slot === 2 : slot === 5 || slot === 7) && game.hero.class === 'ranger'
-            ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
+            ? !e.returning && game.rangedLine(game.hero, e)
             : (charged && (slot === 1 || slot === 8) && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero

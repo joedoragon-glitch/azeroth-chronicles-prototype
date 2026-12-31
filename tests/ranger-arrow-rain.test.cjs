@@ -1,7 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
-const Skills = require('../src/prototype/skill-reference.js');
 const HeroArt = require('../src/prototype/hero-presentation.js');
 const Audio = require('../src/prototype/audio.js');
 const Archive = require('../src/prototype/archive.js');
@@ -19,15 +18,15 @@ const reset=(count=1)=>{
   g.hero.x=500;
   g.hero.cd[4]=g.hero.chargedCd[4]=0;
   g.effects.length=0;
-  g.zone().enemies=Array.from({length:count},(_,i)=>({...base,id:'foe'+i,x:580+i*24,hp:100000,maxHp:100000}));
+  g.zone().enemies=Array.from({length:count},(_,i)=>({...base,aggro:true,introHeroProvoked:true,id:'foe'+i,x:580+i*24,hp:100000,maxHp:100000}));
   return g.zone().enemies;
 };
 const advance=dt=>{g.s.time+=dt;g.advanceHeroSkillEffects(dt);};
-const cast=()=>g.cast(5,undefined,true,g.chargedEncounterSnapshot());
+const cast=()=>g.rangerGearRain(true);
 const rain=()=>g.effects.find(f=>f.effect==='arrow-rain' && f.type==='chargedArea');
-const lesson=Skills.describe(g,5,1).charge.effect;
-const app=require('node:fs').readFileSync(require.resolve('../src/prototype/app.js'),'utf8');
-assert(app.includes(lesson));
+reset();
+assert(!cast(),'untrained armor must not trigger rain');
+assert(!g.cast(5,undefined,true),'no manual Arrow Rain');
 const nativeBlock=g.skillBlocks;
 g.skillBlocks=()=>false;
 const raw=[],damage=g.damage;
@@ -36,16 +35,10 @@ g.damage=function(e,n,source,opts){
   raw.push(n);
   return damage.call(this,e,n,source,opts);
 };
-for(let rank=1;rank<=8;rank++) {
-  g.hero.skills[4]=rank;
-  const cap=[4,5,5,6,6,7,7,8][rank-1], radius=360+10*rank;
-  const info=Skills.describe(g,5,rank).charge;
-  const m=k=>info.metrics.find(x=>x.key===k).value;
-  near(m('targets'),cap);
-  near(m('radius'),radius);
-  near(m('flight'),.45);
-  near(m('slow'),2+.2*(rank-1));
-  near(m('preparation'),.65);
+for(const [tier,rank] of [[1,1],[2,3],[3,5],[4,8]]) {
+  g.hero.armorTier=g.hero.rangerGearTraining.rain=tier;
+  const cap=[4,5,6,8][tier-1], radius=360+10*rank;
+  const slow=2+.2*(rank-1);
   const foes=reset(10).slice();
   g.zone().enemies.reverse();
   raw.length=0;
@@ -60,7 +53,7 @@ for(let rank=1;rank<=8;rank++) {
   assert.equal(raw.length,cap);
   for(const n of raw) near(n,2.9*g.power()*(1+.15*(rank-1)));
   foes.forEach((e,i)=>{
-    if(i<cap) { near(e.slow,m('slow')); assert.equal(e.slowStacks,1); }
+    if(i<cap) { near(e.slow,slow); assert.equal(e.slowStacks,1); }
     else { assert.equal(e.hp,100000); assert(!e.slow); }
   });
   const [edge]=reset();
@@ -75,11 +68,16 @@ for(let rank=1;rank<=8;rank++) {
 reset(0);
 assert(!cast());
 assert.equal(g.hero.chargedCd[4],0);
-for(const flags of [{neutral:true},{hpTarget:0},{hp:0},{returning:true},{type:'boss',aggro:false}]){
+for(const flags of [{neutral:true},{hp:0},{returning:true},{type:'boss',aggro:false}]){
   Object.assign(reset()[0],flags);
   assert(!cast(),JSON.stringify(flags));
   assert.equal(g.hero.chargedCd[4],0);
 }
+const [dying]=reset();
+dying.hpTarget=0;
+assert(cast());
+advance(.45);
+assert(dying.slow>0 && dying.hpTarget===0 && dying.hp===100000);
 const [run,dodge,removed]=reset(3);
 g._threadMotion=new WeakMap([run,dodge].map(e=>[e,{x:e.x,y:e.y-5,dt:.05,time:g.s.time}]));
 const line=g.line,ranged=g.rangedLine;
@@ -119,8 +117,8 @@ const pair=reset(2);
 assert(cast());
 const event=rain();
 advance(.45);
-assert.equal(rolls,1);
-assert(pair.every(e=>e.slow>3.4));
+assert.equal(rolls,0,'armor passive has no independent skill critical roll');
+for (const e of pair) near(e.slow,3.4);
 let draws=0;
 HeroArt.queue([event],(fx,type,life)=>{
   assert.equal(fx.stage,'area');

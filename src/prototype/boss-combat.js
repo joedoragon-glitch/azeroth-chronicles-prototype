@@ -96,7 +96,7 @@
             !(e.fieldCaptain || (e.type === 'boss' && this.boss(e.family).kind === 'field')))
           return false;
         let state = mobility.get(e);
-        if (canFight || !e.aggro || e.returning || e.neutral || e.hp <= 0 || e.hpTarget === 0 ||
+        if (canFight || !e.aggro || e.returning || e.neutral || e.hp <= 0 ||
             !(target?.hp > 0) || e.telegraph || e.motion || e.rangedAim || e.sequence?.length ||
             e.supportHeal || e.areaHeal || e.hybridSelfHeal || this.tacticalRogueRegroup(e)) {
           if (state) mobility.delete(e);
@@ -726,7 +726,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
+          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(true).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -1343,7 +1343,7 @@
         return unit.form === 'ringleader' ? 1 : 0;
       }
       enemyLeaderAuraRank(unit) {
-        if (!unit || !(unit.hp > 0) || unit.hpTarget === 0 || unit.neutral || unit.surrendered ||
+        if (!unit || !(unit.hp > 0) || unit.neutral || unit.surrendered ||
             unit.returning || unit.thornReturn || unit.cinderReturn) return -1;
         return this.enemyLeaderAuraTier(unit);
       }
@@ -1454,7 +1454,7 @@
         return e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain ? 'basicCd' : 'cd';
       }
       enemyParallelBasic(e, target) {
-        if (e.rangedAim || e.hpTarget === 0 || !(target?.hp > 0) ||
+        if (e.rangedAim || !(e.hp > 0) || !(target?.hp > 0) ||
             target.hpTarget === 0 || this.concussionActive(e)) return;
         const gap = dist(e, target);
         const ranged = this.enemyRanged(e) && !(e.hybrid && gap <= this.enemyHybridMeleeRange(e));
@@ -1528,7 +1528,7 @@
       }
       hostileControlPlan(e, plan, index) {
         if (!plan) return false;
-        if (plan.rootSeconds || plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
+        if (plan.witherSeconds || plan.dizzySeconds || plan.rootSeconds || plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
         if (e.type !== 'boss') return false;
         return (index === 0 && (e.family === 'mire' || e.family === 'archive')) ||
           (e.family === 'ridge' && (index === 1 || index === 2));
@@ -2701,7 +2701,7 @@
         }
         if (a.tracking && a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 3) {
           if (
-            a.targetId !== 'shadow-step' && !this.combatTargets().some(
+            a.targetId !== 'shadow-step' && !this.combatTargets(true).some(
               (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
             )
           ) {
@@ -2926,7 +2926,7 @@
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
-            if (landed && crag && u.hp > 0 && u.hpTarget !== 0) {
+            if (landed && crag && u.hp > 0) {
               if (a.witherSeconds) {
                 // The area loop visits each victim once, even on multi-patch casts.
                 marginHits++;

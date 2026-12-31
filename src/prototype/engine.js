@@ -1248,7 +1248,7 @@
     breakOrchardDoor() {
       const door = this.orchardStair(), h = this.hero, strike = this.orchardStrike();
       if (!door?.lockedOrchard || !strike || dist(h,door) > 115 ||
-          h.hp <= 0 || h.hpTarget === 0) return false;
+          h.hp <= 0) return false;
       this.s.discovered['vale:orchard-door-broken'] = true;
       // A scenery action. Reuse class cast and contact effects without running
       // enemy targeting, striking residents or granting combat credit.
@@ -5572,7 +5572,7 @@
               e.hp > 0 &&
               !e.neutral &&
               !e.returning &&
-              this.tacticalDirectTargetable(e, this.isRangerBindingSkill(pendingSkill.slot, pendingSkill.charged)),
+              this.tacticalDirectTargetable(e, this.canControlDying(pendingSkill.slot, pendingSkill.charged)),
           );
           if (!target || this.attackResetProtected(target) || pendingSkill.zone !== this.zoneId || h.hp <= 0) {
             h.order = null;
@@ -5917,7 +5917,7 @@
       return layers ? layers.reduce((hp, l) => hp + (l.until > this.s.time ? l.hp : 0), 0) : 0;
     }
     grantCragWard(e, source, count, seconds) {
-      if (!count || e.hpTarget === 0 || e.hp <= 0) return;
+      if (!count || e.hp <= 0) return;
       const cfg = R.roomCaptains['supply-highlands'];
       const hp = e.maxHp * Math.min(cfg.wardCap, count * cfg.wardPerUnit);
       this._cragWards ??= new WeakMap();
@@ -5941,7 +5941,7 @@
       // One census, before any attack or later reinforcement wave can change it.
       const guards = this.zone().enemies.filter(u => u !== e && (u.roomGuard || u.reinforcement) &&
         !u.roomCaptain && !u.summon && !u.developerSummon && !u.neutral && !u.surrendered &&
-        u.hp > 0 && u.hpTarget !== 0);
+        u.hp > 0);
       this.grantCragWard(e, 'liquidation', guards.length, phase.wardSeconds);
       for (const u of guards) {
         this.grantCragHaste(u, phase.overtimeSeconds);
@@ -5969,7 +5969,7 @@
         this.healHp(e, this.outgoingHeal(e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
       } else if (phase.kind === 'howl') {
-        if (e.captainProfile === 'supply-highlands' && e.hpTarget !== 0 && !this.peace)
+        if (e.captainProfile === 'supply-highlands' && e.hp > 0 && !this.peace)
           this.liquidateTreasury(e, phase);
         e.captainPhaseMove = 1.35;
         e.captainAttackRate = 0.75;
@@ -5993,7 +5993,7 @@
     // The deadline also latches the threshold through healing for this encounter.
     startMasonOvertime(e) {
       const cfg = R.roomCaptains['vale-mason'].overtime;
-      if (!e.aggro || e.returning || e.neutral || e.hp <= 0 || e.hpTarget === 0 ||
+      if (!e.aggro || e.returning || e.neutral || e.hp <= 0 ||
           e.telegraph || e.motion || e.rangedAim || this.peace) return false;
       if (e.masonCallAt == null || this.s.time + 1e-8 < e.masonCallAt ||
           this.mageSilenceActive(e) || this.rogueEnemySilenced(e)) return false;
@@ -6003,13 +6003,13 @@
       return true;
     }
     releaseMasonOvertime(e) {
-      if (!e.aggro || e.neutral || e.returning || e.hp <= 0 || e.hpTarget === 0 || this.peace) return;
+      if (!e.aggro || e.neutral || e.returning || e.hp <= 0 || this.peace) return;
       const cfg = R.roomCaptains['vale-mason'].overtime;
       // Only at release. Native Ringleaders need not carry a pack ID.
       const crew = this.zone().enemies.filter(u =>
         u !== e && u.species === 'skeleton' && u.type === 'mob' &&
         (u.form === 'normal' || u.form === 'ringleader') &&
-        u.hp > 0 && u.hpTarget !== 0 && !u.deathPaid && !u.neutral && !u.returning &&
+        u.hp > 0 && !u.deathPaid && !u.neutral && !u.returning &&
         !u.aggro && !u.captain && !u.roomCaptain && !u.guard && !u.mini && !u.site &&
         !u.nightOnly && !u.summon && !u.developerSummon && !u.reinforcement &&
         dist(e,u) <= cfg.radius && !this.awaitsHeroAttack(u)
@@ -9155,7 +9155,7 @@
           e.ashCloud &&
           e.ashCloud.expires > this.s.time
         )
-          for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
+          for (const victim of this.combatTargets(true)) this.ashMovementFactor(victim);
         if (e.fieldCaptain && e.captainProfile === 'frontier-overseer' && e.captainPhase && e.aggro && e.hp > 0) {
           e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
@@ -10266,7 +10266,7 @@
           return true;
         });
       }
-      const combat=e=>e.hp>0 && e.hpTarget!==0 && !e.summon && !e.neutral &&
+      const combat=e=>e.hp>0 && !e.summon && !e.neutral &&
         !e.returning && e.aggro && !this.inTownProtection(e);
       if(closed || this.hero.hp<=0 || this.inTownProtection() ||
           squads.size>=cfg.maxSquads || !z.enemies.some(combat)){
