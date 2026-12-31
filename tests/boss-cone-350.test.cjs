@@ -1,0 +1,69 @@
+'use strict';
+const assert = require('node:assert/strict');
+const C = require('../src/prototype/engine');
+const g = new C('normal', 'ranger', () => 0.9), z = g.zone();
+z.props = [];
+z.nodes = [];
+z.buildings = [];
+g.s.mercyTime = 0;
+g.s.valeFieldAwakened = true;
+g.blocked = () => false;
+g.line = () => true;
+g.clearSegment = () => true;
+Object.assign(g.hero, { x: 1400, y: 1500 });
+for (const family of ['thorn', 'crypt', 'mire', 'archive', 'ridge', 'warlord', 'abyss', 'darklord']) {
+  for (const form of ['normal', 'true']) {
+    const boss = g.bossEnemy(g.boss(family), form, { x: 1000, y: 1500 });
+    z.enemies = [boss];
+    const cast = g.buildBossAttack(boss, 0, { x: 1320, y: 1500 }, false).first;
+    assert.equal(cast.kind, 'cone', family + '/' + form);
+    assert.equal(cast.radius, 350);
+  }
+}
+
+function scene(type, angle = 0) {
+  const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 1000, y: 1500 });
+  boss.aggro = true;
+  z.enemies = [boss];
+  const u = g.unit(type, 1000 + 320 * Math.cos(angle), 1500 + 320 * Math.sin(angle), 'crypt');
+  u.skill1Cd = u.skill2Cd = u.skill3Cd = 10;
+  g.s.party = [u];
+  g.startAttack(boss, g.hero, 0);
+  const cast = boss.telegraph;
+  const step = () => {
+    g.s.time += 0.05;
+    g.updateParty(0.05);
+    cast.timer -= 0.05;
+  };
+  return { boss, u, cast, step };
+}
+for (const type of ['archer', 'pet']) {
+  const { boss, u, cast, step } = scene(type);
+  assert(g.companyRanged(u) && g.companionAreaDanger(u) > 0);
+  step();
+  assert(u.x > 1320, type + ' immediately backs away');
+  while (cast.timer > 0) {
+    step();
+    if (cast.timer < 0.5) assert(u.x > 1350, type + ' stays clear until impact');
+  }
+  const hp = g.targetHp(u);
+  g.resolveAttack(boss);
+  assert.equal(g.targetHp(u), hp);
+  boss.telegraph = null;
+  const safeX = u.x;
+  for (let i = 0; i < 6; i++) step();
+  assert(u.x < safeX, type + ' resumes pursuit');
+}
+{
+  const { u, step } = scene('archer', 1.08);
+  assert(g.companionAreaDanger(u) > 0);
+  step();
+  step();
+  assert.equal(g.companionAreaDanger(u), 0, 'near the side, take the shorter lateral exit');
+}
+{
+  const { u, cast, step } = scene('archer');
+  cast.anonymousCast = true;
+  step();
+  assert.equal(u.x, 1320, 'no privileged knowledge of hidden casts');
+}

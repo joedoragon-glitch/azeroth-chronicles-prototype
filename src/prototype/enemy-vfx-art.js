@@ -877,6 +877,26 @@
     if (a.kind === 'cone' || a.kind === 'sector') {
       const center = { x: a.x, y: a.y },
         half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
+      // The actor-sized weapon stays local. Carry its material to the
+      // actual impact boundary inside the same world-space clip as the warning.
+      if (a.kind === 'cone' && f.identity.id.startsWith('boss/') && !a.rogueMove) {
+        const t = Math.min(1, progress * 2.5);
+        const front = a.radius * (1 - 0.14 * (1 - t) ** 2);
+        ctx.save();
+        ctx.globalAlpha *= 0.8 * (1 - progress);
+        arc(ctx, screen, center, front, a.angle, half, rec.colors[1], 4);
+        arc(ctx, screen, center, front, a.angle, half, rec.colors[0], 1.8);
+        if (rec.action === 'slam') {
+          for (let j = -3; j <= 3; j++) {
+            const angle = a.angle + j * half / 3.5;
+            const edge = offset(center, front, angle);
+            line(ctx, screen, [offset(center, front * 0.68, angle),
+              offset(center, front * 0.83, angle + 0.04), edge], rec.colors[0], 1.5);
+            chip(ctx, screen, edge, 4, rec.colors, j + progress * 7);
+          }
+        }
+        ctx.restore();
+      }
       if (f.identity.id === 'boss/archive/0') anchorWake(ctx, screen, a, half, progress);
       else if (['cleave', 'claw', 'bite', 'sweep'].includes(rec.action)) {
         rake(ctx, screen, center, a.radius, a.angle, half, rec, progress);

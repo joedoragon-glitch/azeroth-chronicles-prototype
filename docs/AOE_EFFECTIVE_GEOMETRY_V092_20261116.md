@@ -1,5 +1,13 @@
 # v0.9.2 area-of-effect geometry
 
+## Standard boss cones · dev.430
+
+The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. Captain cones (including Scornfang at 227.7) and the Dark Lord’s 386.4 sector keep their own reach.
+
+Warnings, companion danger estimates, collision and impact animation use the cast radius. The material arc reaches the clipped rim during impact, with radial fractures for the slam. Weapon size, windup, angle, damage and recovery are unchanged.
+
+During ordinary combat Archers and ranged pets try the shortest clear exit through the rim or either side of a visible boss cone. They can fire on the move and wait outside until the cast ends. Anonymous casts give no new cue. Recall, assigned work, committed charges, control effects and critical retreat retain priority. Movement speed, terrain and remaining warning time can prevent escape. See `tests/boss-cone-350.test.cjs`.
+
 > **Combined-release integration note (PR #908, 16 November 2026, subsequently merged and published):** Reconciled with projectile speed PR #899. Scornfang's already-authored 600-unit/s tracking volley retains its pre-normalization actual **1.68-second** life (PR #899 authored 1.4 seconds, formerly scaled ×1.2 at runtime). The earlier pre-#899 source used 400-speed shots and an effective 2.52-second life. Do not restore that obsolete lifetime when combining these PRs; verify the effective flight budget and warning semantics in exact integrated CI. This note is integration evidence, not a change to #902's standalone historical checkpoint.
 
 **Published.** Stages 1–2 shipped through #908. [#914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914) combined the specialized work with #910 and #911 and shipped in [dev.324](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51221061007). Earlier holds and draft baselines do not reopen that work. [#896](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/896) owns the broader audit.
@@ -16,7 +24,7 @@ Merged [PR #136](https://github.com/joedoragon-glitch/azeroth-chronicles-prototy
 
 | Conventional footprint | Old derivation | Effective definition | Consumer |
 | --- | --- | --- | --- |
-| Boss cone | 165 × 1.38 | 227.7 | Cast geometry and selection |
+| Boss cone | Originally 165 × 1.38 | 350 | Replaces 227.7 for standard boss cones in dev.430 |
 | Boss sector | 280 × 1.38 | 386.4 | Cast geometry and selection |
 | Boss first circle | 90 × 1.38 | 124.2 | Ground warning and hits |
 | Boss other circle | 115 × 1.38 | 158.7 | Ground warning and hits |

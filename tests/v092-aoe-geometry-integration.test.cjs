@@ -7,8 +7,7 @@ const R = C.rules;
 const close = (actual, expected, why) =>
   assert(Math.abs(actual - expected) < 1e-7, why + ': ' + actual + ' vs ' + expected);
 
-// These values were already effective in v0.9.1 after historical range
-// multipliers, before the authorized v0.9.2 source normalization.
+// Standard boss cones now reach 350. Other footprints keep their normalized values.
 assert.equal(R.bossCadence.specialRange, 720);
 assert.equal(R.bossCadence.areaRangeMultiplier, undefined);
 assert.deepEqual(
@@ -23,7 +22,7 @@ assert.deepEqual(
     ringLife: R.bossAreaGeometry.ringLife,
   },
   {
-    cone: 227.7, sector: 386.4, ring: 144.9, first: 124.2,
+    cone: 350, sector: 386.4, ring: 144.9, first: 124.2,
     other: 158.7, multi: 103.5, double: 207, ringLife: 2.208,
   },
   'final geometry is explicit; there is no second runtime amplification',

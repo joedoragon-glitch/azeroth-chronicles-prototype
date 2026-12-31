@@ -7301,7 +7301,7 @@
   // These are gameplay values, not global bonuses; hit detection, warnings,
   // ring travel and eligibility must all consume the same committed geometry.
   const bossAreaGeometry = Object.freeze({
-    coneRadius: 227.7,
+    coneRadius: 350,
     sectorRadius: 386.4,
     ringInitialRadius: 144.9,
     firstCircleRadius: 124.2,

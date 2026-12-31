@@ -18,6 +18,7 @@
       depositPlans = new WeakMap(),
       deliveryAvoidance = new WeakMap();
     const companionJudgments = new WeakMap();
+    const avoidedCones = new WeakMap();
     const recoveryElapsed = new WeakMap();
     // Unsaved, per-game retreat-search allowance. Only critical planning is
     // metered: real movement, ordinary collision and combat checks never lie.
@@ -512,6 +513,62 @@
       }
       // Read current mechanical states, not the enemy's possible future range.
       // Shared native patch/board/trap geometry remains authoritative.
+      companionConeShape(e, a) {
+        return {
+          ...a,
+          shape: 'cone',
+          x: a.kind === 'volley' ? e.x : a.x,
+          y: a.kind === 'volley' ? e.y : a.y,
+          halfAngle: a.angleDegrees
+            ? (a.angleDegrees * Math.PI) / 360
+            : a.kind === 'sector'
+              ? 0.65
+              : a.kind === 'canister'
+                ? 0.46
+                : a.kind === 'volley'
+                  ? 0.22
+                  : 1.1,
+          radius: a.kind === 'volley'
+            ? R.volleyReach(a)
+            : a.radius,
+          source: e,
+        };
+      }
+      avoidBossCone(u, cones, dt) {
+        const margin = R.companionJudgment.criticalAreaMargin + 1;
+        const danger = p => this.companionAreaDanger(u, p, undefined, cones);
+        const a = cones.find(c => dist(u, c) <= c.radius + margin &&
+          this.companionAreaDanger(u, u, undefined, [c]));
+        if (!a) {
+          // Don't immediately pursue back into the same warning.
+          if (!cones.some(c => c.source.telegraph === avoidedCones.get(u))) return false;
+          this.criticalRangedFire(u);
+          return true;
+        }
+        // Compare the outer arc with perpendicular exits through either flank.
+        const dx = u.x - a.x, dy = u.y - a.y;
+        const theta = dx || dy ? Math.atan2(dy, dx) : a.angle;
+        const radius = a.radius + margin;
+        const exits = [{ x: a.x + radius * Math.cos(theta), y: a.y + radius * Math.sin(theta) }];
+        for (const sign of [-1, 1]) {
+          const edge = a.angle + sign * a.halfAngle;
+          const x = Math.cos(edge), y = Math.sin(edge);
+          const along = Math.max(0, dx * x + dy * y);
+          exits.push({ x: a.x + along * x - sign * margin * y,
+            y: a.y + along * y + sign * margin * x });
+        }
+        const body = this.actorRadius(u);
+        const exit = exits.sort((p, q) => dist(u, p) - dist(u, q)).find(p =>
+          !danger(p) && !this.blocked(p.x, p.y, this.zoneId, body) &&
+          !this.barricadeCrossing(u, p) && this.clearSegment(u, p, body));
+        if (!exit) return false;
+        avoidedCones.set(u, a.source.telegraph);
+        this.criticalRangedFire(u);
+        const speed = this.companionRallyMoveSpeed(u, R.companionJudgment.retreatSpeed) *
+          this.slowMovementFactor(u) * this.mireBogMovementFactor(u) * this.ashMovementFactor(u);
+        this.move(u, exit, speed, dt);
+        return true;
+      }
       companionDangerShapes(horizon = R.companionJudgment.criticalAvoidLookahead) {
         if (this.peace) return [];
         const out = [],
@@ -562,25 +619,7 @@
                 } else line(from, a, a.charge ? a.radius || 55 : R.combatGeometry.lineHalfWidth, e);
               }
             } else if (['cone', 'sector', 'canister', 'volley'].includes(a.kind)) {
-              out.push({
-                ...a,
-                shape: 'cone',
-                x: a.kind === 'volley' ? e.x : a.x,
-                y: a.kind === 'volley' ? e.y : a.y,
-                halfAngle: a.angleDegrees
-                  ? (a.angleDegrees * Math.PI) / 360
-                  : a.kind === 'sector'
-                    ? 0.65
-                    : a.kind === 'canister'
-                      ? 0.46
-                      : a.kind === 'volley'
-                        ? 0.22
-                        : 1.1,
-                radius: a.kind === 'volley'
-                  ? R.volleyReach(a)
-                  : a.radius,
-                source: e,
-              });
+              out.push(this.companionConeShape(e, a));
             } else if (a.kind === 'ring' && a.dreadMechanic === 'closure') {
               out.push({
                 ...a,
@@ -4577,6 +4616,13 @@
                 dist(a, this.hero) - dist(b, this.hero) ||
                 dist(a, u) - dist(b, u),
             )[0] || null;
+        // Share visible boss warnings across the squad. Anonymous casts give no tell.
+        let cones;
+        for (const e of context.threats) {
+          const a = e.telegraph;
+          if (e.type === 'boss' && a?.kind === 'cone' && a.timer > 0 && !a.anonymousCast)
+            (cones ||= []).push(this.companionConeShape(e, a));
+        }
         performanceMark?.('partySetupEnd');
         for (const u of living) {
           const recovery = this.cooldownRecoveryElapsed(u, dt);
@@ -4670,6 +4716,9 @@
               this.companionPreparingBasic(u, z.enemies.find(e => e.id === pending.targetId));
             continue;
           }
+          if (cones && !u.order && !this.peace && !this.s.recallActive &&
+              this.companyRanged(u) && !this.townBlocksOffense(u) &&
+              this.avoidBossCone(u, cones, dt)) continue;
           if (u.type === 'pet' && !this.canGatherTribute(u)) u.order = null;
           if (u.order?.type === 'build') {
             const b = z.buildings.find((b) => b.id === u.order.id);
