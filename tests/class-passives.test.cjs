@@ -73,11 +73,11 @@ ranger.hero.level = 15;
 // Single Armor formula, including a tier-4 reforge and the 3-damage minimum.
 paladin.hero.armorTier = 4;
 paladin.hero.reforges['armor:4'] = true;
-assert.equal(paladin.armor(), 39);
+assert.equal(paladin.armor(), 42);
 paladin.hero.hp = 100;
 delete paladin.hero.hpTarget;
 assert(paladin.hitParty(paladin.hero, 30));
-near(paladin.targetHp(paladin.hero), 89.5, 'L15 Paladin damage after 39 armor at 0.50');
+near(paladin.targetHp(paladin.hero), 91, 'L15 Paladin damage after 42 armor at 0.50');
 paladin.hero.hp = 100;
 delete paladin.hero.hpTarget;
 assert(paladin.hitParty(paladin.hero, 1));

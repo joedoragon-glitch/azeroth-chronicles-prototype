@@ -28,14 +28,14 @@ const make=(id,x,dy=0)=>{
   g.zone().enemies.unshift(e);
   return e;
 };
-function reset(rank=8){
+function reset(level=6){
   g.zone().enemies=[];
   g.s.projectiles=[];
   g.s.heroTarget=null;
   g.effects.length=0;
   g.skillBlocks=()=>false;
   h.cd[6]=h.chargedCd[6]=0;
-  h.skills[6]=rank;
+  h.rangerLevels[15]=level;
   h.order=null;
 }
 function finish(dt){
@@ -49,11 +49,12 @@ const cast=e=>{
   const [shot]=g.s.projectiles;
   assert(shot.charged && shot.piercing && !shot.slow);
   near(h.chargedCd[6],17.82);
-  assert(g.skillReady(7,false));
+  assert.equal(h.cd[6],0);
   return shot;
 };
-for(let rank=1;rank<=8;rank++){
-  reset(rank);
+for(let level=1;level<=6;level++){
+  const rank=1+(level-1)*7/5;
+  reset(level);
   const e=make('target',150), percent=25+rank*5, duration=3.8+.2*rank;
   e.testArmor=100;
   near(g.heroSkillRange(7,true),480);
@@ -61,13 +62,13 @@ for(let rank=1;rank<=8;rank++){
   const shot=cast(e);
   near(shot.damage,12*g.power()*(1+.15*(rank-1)));
   near(g.enemyArmor(e),100);
-  const card=Skills.describe(g,7,rank).charge;
+  const card=Skills.describe(g,15,level).charge;
   const metric=key=>card.metrics.find(m=>m.key===key)?.value;
   near(metric('armorReduction'),percent);
   near(metric('duration'),duration);
   assert.equal(metric('slow'),undefined);
   assert(Archive.translateArchive(card.effect).includes('Rompearmaduras'));
-  h.skills[6]=1;
+  h.rangerLevels[15]=1;
   assert(HeroArt.projectile(ctx,screen,shot,'ranger',false));
   finish(.025);
   near(e.maxHp-(e.hpTarget ?? e.hp),shot.damage);

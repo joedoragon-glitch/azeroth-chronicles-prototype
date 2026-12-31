@@ -33,7 +33,7 @@ assert.equal(R.ordinary.duration, 5);
 assert.equal(R.ordinary.cooldown, 7);
 assert.equal(R.fraction, 0.05);
 assert.equal(R.duration, 5);
-assert.equal(R.cooldown, 10);
+assert.equal(R.cooldown, 7);
 for (const species of Object.keys(R.species)) {
   const { g, mob } = scene();
   const healer = mob(species, 300, { ranged: true, hp: 1000 });
@@ -70,7 +70,7 @@ for (const kind of ['captain', 'boss', 'field-captain']) {
   assert(leader.supportHeal && !ordinary.supportHeal, 'no extra ten-second gate');
   cases++;
 }
-// Boss casters retain 5% / 5s / 10s; captain casters upgrade ordinary
+// Boss casters retain 5% / 5s / 7s; captain casters upgrade ordinary
 // recipients to full missing HP / 3s / 7s while keeping self-healing separate.
 for (const kind of ['captain', 'boss']) {
   const { g, z, mob } = scene();
@@ -88,7 +88,7 @@ for (const kind of ['captain', 'boss']) {
     'captain caster gives ordinary allies complete recovery',
   );
   near(ally.supportHeal.seconds, kind === 'captain' ? 3 : 5, 'leader support duration');
-  near(source.supportHealCd, kind === 'captain' ? 7 : 10, 'leader support cast cooldown');
+  near(source.supportHealCd, 7, 'leader support cast cooldown');
   cases++;
 }
 // Ordinary melee sources remain non-healers; no new persisted fields.

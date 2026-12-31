@@ -12,7 +12,12 @@ const g=new C('normal','ranger',()=>.9);
 completeFieldOpening(g);
 const h=g.hero, z=g.zone(), ctx=createCanvas(400,300).getContext('2d');
 const screen=p=>({x:p.x-420,y:p.y-1100});
-function reset(rank=8){
+function train(hero,level) {
+  for(const id of [3,8,11,16]) hero.rangerLevels[id]=level;
+}
+const treat=(game=g)=>game.cast(3,null,false,null,true);
+function reset(level=6){
+  train(h,level);
   g.clearTransientHeroEffects();
   for(const key of ['props','buildings','npcs','enemies']) z[key]=[];
   g.s.party=[];
@@ -20,7 +25,7 @@ function reset(rank=8){
   g.s.heroTarget=null;
   g.s.mercyTime=0;
   g.effects.length=0;
-  Object.assign(h,{x:500,y:1200,skills:Array(8).fill(rank),order:null,hp:1000,maxHp:1000,
+  Object.assign(h,{x:500,y:1200,order:null,hp:1000,maxHp:1000,
     basicCd:0,cd:Array(8).fill(0),chargedCd:Array(8).fill(0),supportEffects:[]});
   delete h.hpTarget;
 }
@@ -30,22 +35,23 @@ function ally(type='soldier',x=515){
   g.s.party.push(u);
   return u;
 }
-for(let rank=1;rank<=8;rank++){
-  reset(rank);
+for(let level=1;level<=6;level++){
+  const rank=1+(level-1)*7/5;
+  reset(level);
   const amount=(45+.5*g.power())*(1+.15*(rank-1)),ticks=2+Math.floor((rank-1)/2);
   h.hp=200;
   assert(g.cast(8));
   const f=g.activeLastLesson();
   near(f.duration,6+.4*(rank-1));
-  near(f.attackers,[1,1,1,2,2,2,3,3][rank-1]);
+  near(f.attackers,[1,1,1,2,2,3][level-1]);
   near(h.cd[7],39.6);
   assert(g.skillReady(8,true));
   const u=ally('soldier',1100),outside=ally('archer',1101);
-  assert(g.cast(3));
+  assert(treat());
   assert(g.skillReady(3,true));
   near(h.hp,200);
   near(h.cd[2],7.92);
-  const echo=[15,17,19,21,23,25,27,30][rank-1]/100;
+  const echo=[15,17.8,20.6,23.4,26.2,30][level-1]/100;
   for(let i=0;i<100;i++)g.updateRangerSupport(.05);
   near(h.hp,200+amount);
   near(u.hp,300+echo*amount);
@@ -55,7 +61,7 @@ for(let rank=1;rank<=8;rank++){
   near(h.hp,200+amount*(1+.05*ticks));
   near(u.hp,300+echo*amount*(1+.05*ticks));
   assert(!h.supportEffects.length);
-  reset(rank);
+  reset(level);
   assert(g.cast(8));
   assert(g.hitParty(h,1500,0,null,true));
   g.s.time+=10;
@@ -69,12 +75,12 @@ g.s.heroTarget='keep';
 g.autoRangerSupport();
 assert(patient.supportEffects.some(e=>e.rangerTicks));
 assert(!g.companionHealEligible(patient,true));
-assert(g.cast(3) && g.cast(3) && g._reserveRangerHeal);
+assert(!g.cast(3),'Field Treatment is automatic');
 h.hp=120;
 h.cd[2]=0;
 g.autoRangerSupport();
 assert(h.supportEffects.some(e=>e.rangerTicks));
-assert(!g._reserveRangerHeal);
+assert(g.primaryTreatment(h));
 assert.equal(g.s.heroTarget,'keep');
 assert(g.cast(8));
 patient.hp=15;
@@ -150,14 +156,14 @@ for(const method of ['tone','sweep','noiseBurst'])sound[method]=(...a)=>played.p
 for(const e of g.effects.filter(e=>e.type==='spell' && e.slot===8))sound.effect(e);
 assert(played.includes(55) && played.includes(83));
 assert(Archive.translateArchive('Echoes of Life').includes('Ecos'));
-console.log('PASS all ranks, solo, emergency queue, primary exclusion, lingering, Echoes, party radius, triage, rotation, pet, full basics, sound and Canvas');
+console.log('PASS all ranks, solo, automatic treatment, primary exclusion, lingering, Echoes, party radius, triage, rotation, pet, full basics, sound and Canvas');
 {
   const c=new C('normal','ranger',()=>.9);
   completeFieldOpening(c);
   Object.assign(c.hero,{x:500,y:1200,hp:20,order:null});
   c.s.mercyTime=0;
-  c.hero.skills.fill(8);
-  assert(c.cast(3));
+  train(c.hero,6);
+  assert(treat(c));
   assert(c.cast(8));
   assert(c.hitParty(c.hero,900,0,null,true));
   const loaded=C.restore(c.snapshot());
@@ -173,12 +179,12 @@ console.log('PASS all ranks, solo, emergency queue, primary exclusion, lingering
 reset();
 h.hp=100;
 const echo=ally();
-assert(g.cast(3));
+assert(treat());
 g.updateRangerSupport(5);
 const budget=g.rangerHealSpec(8).amount;
 assert(g.cast(8));
 h.cd[2]=0;
-assert(g.cast(3));
+assert(treat());
 g.updateRangerSupport(1);
 near(h.hp,100+budget*1.25);
 near(echo.hp,300+budget*.25*.3);
@@ -195,7 +201,7 @@ const a=ally(), wounded=ally(), medic=ally('archer');
 h.hp=100;
 assert(g.cast(8));
 assert(g.castCompanionHeal(medic,wounded));
-assert(g.cast(3));
+assert(treat());
 g.updateRangerSupport(1);
 near(wounded.hp,300+g.rangerSupportAmount('health')/5);
 near(a.hp,300+budget*.2*.3);
@@ -209,10 +215,10 @@ other.x=510;
 g.updateRangerSupport(5);
 near(other.hp,300);
 assert(!h.supportEffects.length);
-assert(g.cast(3));
+assert(treat());
 g.updateRangerSupport(1);
 near(other.hp,300+budget*.2*.3);
-console.log('PASS v4 queued and lingering treatment, concurrent ticks, end of echoes, no party echoes, primary exclusion');
+console.log('PASS v4 active and lingering treatment, concurrent ticks, end of echoes, no party echoes, primary exclusion');
 // Reproducible maximum-recovery ceiling, with damage keeping a single patient wounded.
 reset();
 h.hp=1;

@@ -419,3 +419,33 @@ for(const cls of ['paladin','mage','ranger','rogue']){
   }
 }
 console.log('PASS rolling HP, target selection, timing, interruption, delayed rewards, healing and v4 continuity');
+
+// Opt in to the slower paired cast matrix. Keep the default focused run fast.
+if (process.env.ROLLING_CAST_MATRIX === '1') {
+  C.enableRoguePlaytest();
+  for (const cls of ['paladin','mage','rogue','ranger']) {
+    for (let slot=1;slot<=8;slot++) for (const charged of [false,true]) {
+      const gearOnly=cls==='ranger' && (slot===5 || (slot===7 && !charged));
+      for (const red of [false,true]) {
+        const g=scene(cls), h=g.hero;
+        h.hp=50;
+        h.skills.fill(1);
+        if (cls==='ranger') for (const id of Object.keys(C.rules.rangerTraining.byId)) h.rangerLevels[id]=1;
+        const ally=g.unit('soldier',525,1200);
+        ally.hp=25;
+        g.s.party=[ally];
+        const e=g.makeEnemy({species:'goblin',name:'Test',level:1,hp:5000,damage:1,gold:0,xp:0},{x:560,y:1200});
+        g.zone().enemies=[e];
+        Object.assign(e,{aggro:true,introHeroProvoked:true,cd:5,specialCd:5});
+        if (cls==='mage' && slot===3) e.telegraph={timer:3,total:3,kind:'formation'};
+        if (red) g.hitParty(h,1e5,0,null,true);
+        assert(h.hp>0 && (g.targetHp(h)===0)===red);
+        const accepted=cls==='ranger' && slot===2 && charged
+          ? g.autoArrowVolley(e)
+          : g.cast(slot,e.id,charged,null,cls==='ranger' && slot===3 && !charged);
+        assert.equal(!!accepted,!gearOnly,JSON.stringify({cls,slot,charged,red}));
+      }
+    }
+    console.log('PASS paired rolling HP cast eligibility',cls);
+  }
+}

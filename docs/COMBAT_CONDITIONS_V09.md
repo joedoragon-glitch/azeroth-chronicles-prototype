@@ -1,5 +1,33 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Rolling HP and death
+
+Owner decision, 31 December 2026, dev.422–423. Apply the same rule to all four heroes, companions, pets, Charmed units and every enemy rank. A lethal destination predicts death. Only actual HP reaching zero confirms it.
+
+| State | Actor and effects | Targeting and recovery |
+| --- | --- | --- |
+| Actual HP positive, destination zero (red) | Keep movement, basics, skills, committed actions, buffs, debuffs, auras and support running. | Skip ordinary damage-only basics against this target. Extra damage cannot accumulate. Control, status and eligible healing still work, including Echoes of Life. |
+| Rescued before zero | Continue existing actions and timers. No new Last Breath or resurrection. | Resume normal damage eligibility once the destination is positive. |
+| Actual HP zero | Run the appropriate death, cleanup and reward logic once. | Ordinary healing cannot rescue a dead actor. Use the applicable revival or respawn rules. |
+
+Keep normal expiry, dispels, blocks, immunities, range, cooldowns and interruption rules. For ordinary single-target treatment the five-second effect prevents overlap. The seven-second cooldown belongs to the caster. Another ready healer can take over when treatment ends, even if the patient is red. Overkill remains unchanged.
+
+### Regression checks
+
+When changing actor eligibility, targeting, status cleanup, AI, skills or save restoration, review every HP check in context. Use actual HP for life checks. Use the destination for pending damage and healing decisions. Check both the source and recipient at selection, release, impact and subsequent ticks. A successful cast alone cannot prove that an effect landed or survived.
+
+Run from the repository root. The first command also compares 64 normal and charged slot combinations in matched healthy-destination and lethal-destination scenes. Three Ranger gear slots must reject manual activation in both states.
+
+```sh
+ROLLING_CAST_MATRIX=1 node tests/rolling-hp.test.cjs
+for suite in mortal-control ranger-integration ranger-countermand ranger-armorbreaker ranger-arrow-rain ranger-last-lesson hero-skill1-hawk-control lifebuilder-overtime enemy-ordinary-heal-balance wither-active-recovery automatic-companion-recovery save-update
+do
+  node "tests/$suite.test.cjs" || exit 1
+done
+```
+
+For new effects, cover a roll rescued before zero and one allowed to finish. Check ongoing effects, incoming control without extra damage, and save continuity for persistent state. See [class and encounter examples](HERO_SKILLS_PART_THREE_20261219.md#living-actors-during-rolling-hp).
+
 ## Shared direct damage
 
 dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.
@@ -96,7 +124,7 @@ Line blocks still protect allies behind the blocker on impact. High Polish caps 
 
 At 70% HP or below, the Lifebuilder unlocks Overtime until the encounter resets. Healing does not relock it. It starts on the next free action and can start again ten seconds later. The 1.25-second warning occupies a cast but does not advance the offensive rotation, inflict damage or reduce the remaining special cooldown artificially. Three hammer blows follow the simulation clock. An interruption cancels the remaining blows and recruitment, and leaves the cooldown running.
 
-At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, dying, summoned and site-bound units stay out. A cleared area produces an empty call. Ordinary respawns can answer later.
+At release he searches once within 900 units of his current position. He calls up to three living, idle field skeletons, including Ringleaders, preferring the nearest workers and reserving a place for an available bow. No whole-pack alert, new spawns or resurrection. Protected, departing, summoned and site-bound units stay out. A living worker with a lethal HP roll remains eligible. A cleared area produces an empty call. Ordinary respawns can answer later.
 
 Responders retain their roles and abilities. They have 30% extra movement speed for three seconds and postpone regrouping during that approach. They can fight near their displaced foreman beyond their usual home leash. Their original home positions stay intact. The call, boost and temporary leash do not survive encounter reset or save restoration. The Frontier overseer's Mandatory Overtime remains independent.
 
