@@ -7258,6 +7258,7 @@
     arrivalRadius: 45,
     // Local following, tactical withdrawal and visible boss cone avoidance.
     ordinarySpeed: 255,
+    bossConeReactionSeconds: 0.6,
     anchorDangerCost: 140,
     escapeDelay: 0.65,
     escapeSeconds: 1.5,

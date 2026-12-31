@@ -19,6 +19,10 @@
       deliveryAvoidance = new WeakMap();
     const companionJudgments = new WeakMap();
     const avoidedCones = new WeakMap();
+    // The warning clock belongs to the cast, so follow-ups start fresh and
+    // paused time never counts. The party acts before enemy timers advance.
+    const bossConeReady = a => !a.anonymousCast && a.timer > 0 &&
+      a.total - a.timer + 1e-8 >= R.companionJudgment.bossConeReactionSeconds;
     const recoveryElapsed = new WeakMap();
     // Unsaved, per-game retreat-search allowance. Only critical planning is
     // metered: real movement, ordinary collision and combat checks never lie.
@@ -517,6 +521,7 @@
         return {
           ...a,
           shape: 'cone',
+          pendingRangedReaction: e.type === 'boss' && a.kind === 'cone' && !bossConeReady(a),
           x: a.kind === 'volley' ? e.x : a.x,
           y: a.kind === 'volley' ? e.y : a.y,
           halfAngle: a.angleDegrees
@@ -752,6 +757,8 @@
         const padding = R.companionJudgment.criticalAreaMargin;
         let total = 0;
         for (const a of shapes || this.companionDangerShapes(horizon)) {
+          // Critical-health planning must observe the same warning delay.
+          if (a.pendingRangedReaction && this.companyRanged(u)) continue;
           if (a.shape === 'ring' && a.hit?.includes(u === this.hero ? 'hero' : u.id)) continue;
           const gap = dist(point, a),
             margin = padding;
@@ -4620,7 +4627,7 @@
         let cones;
         for (const e of context.threats) {
           const a = e.telegraph;
-          if (e.type === 'boss' && a?.kind === 'cone' && a.timer > 0 && !a.anonymousCast)
+          if (e.type === 'boss' && a?.kind === 'cone' && bossConeReady(a))
             (cones ||= []).push(this.companionConeShape(e, a));
         }
         performanceMark?.('partySetupEnd');

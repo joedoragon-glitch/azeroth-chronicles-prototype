@@ -39,12 +39,18 @@ function scene(type, angle = 0) {
 }
 for (const type of ['archer', 'pet']) {
   const { boss, u, cast, step } = scene(type);
-  assert(g.companyRanged(u) && g.companionAreaDanger(u) > 0);
+  assert(g.companyRanged(u));
+  for (let i = 0; i < 12; i++) {
+    assert.equal(g.companionAreaDanger(u), 0, 'no early reaction via survival planning');
+    step();
+    assert.equal(u.x, 1320, type + ' waits for 600 ms of warning');
+  }
+  assert(g.companionAreaDanger(u) > 0);
   step();
   assert.equal(u.x, 1320 + 255 * 0.05, type + ' dodges at ordinary speed');
   while (cast.timer > 0) {
     step();
-    if (cast.timer < 0.5) assert(u.x > 1350, type + ' stays clear until impact');
+    if (cast.timer < 0.051) assert(u.x > 1350, type + ' stays clear until impact');
   }
   const hp = g.targetHp(u);
   g.resolveAttack(boss);
@@ -55,7 +61,8 @@ for (const type of ['archer', 'pet']) {
   assert(u.x < safeX, type + ' resumes pursuit');
 }
 {
-  const { u, step } = scene('archer', 1.08);
+  const { u, cast, step } = scene('archer', 1.08);
+  cast.timer = cast.total - 0.6;
   assert(g.companionAreaDanger(u) > 0);
   step();
   step();
@@ -64,8 +71,27 @@ for (const type of ['archer', 'pet']) {
 {
   const { u, cast, step } = scene('archer');
   cast.anonymousCast = true;
+  cast.timer = cast.total - 0.65;
+  assert.equal(g.companionAreaDanger(u), 0);
   step();
   assert.equal(u.x, 1320, 'no privileged knowledge of hidden casts');
+}
+
+{
+  const { u, cast, boss } = scene('archer');
+  u.hp = u.maxHp * 0.15;
+  cast.timer = cast.total - 0.599;
+  assert.equal(g.companionAreaDanger(u), 0);
+  assert(g.companionAreaDanger(g.unit('soldier', u.x, u.y)) > 0, 'melee judgment unchanged');
+  cast.timer = cast.total - 0.6;
+  assert(g.companionAreaDanger(u) > 0, 'wounded ranged unit recognizes cone at 600 ms');
+  boss.telegraph = { ...cast, timer: cast.total };
+  assert.equal(g.companionAreaDanger(u), 0, 'fresh warning starts its own clock');
+  boss.telegraph.kind = 'sector';
+  assert(g.companionAreaDanger(u) > 0, 'sector judgment unchanged');
+  boss.telegraph.kind = 'cone';
+  boss.type = 'captain';
+  assert(g.companionAreaDanger(u) > 0, 'captain judgment unchanged');
 }
 
 // Force the regroup decision and a clear destination while retaining real movement.
@@ -91,7 +117,8 @@ for (const type of ['archer', 'pet']) {
   assert(bonus > 0);
   assert(Math.abs(retreatSpeed(type) - before - bonus) < 1e-8,
     type + ' inherits the same talent share during tactical retreat');
-  const { u, step } = scene(type);
+  const { u, cast, step } = scene(type);
+  cast.timer = cast.total - 0.6;
   step();
   assert(Math.abs(u.x - 1320 - (255 + passive + bonus) * 0.05) < 1e-8,
     type + ' inherits the movement talent once while dodging');
