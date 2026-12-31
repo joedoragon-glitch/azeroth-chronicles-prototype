@@ -456,12 +456,12 @@
           direction = len > 1e-7 ? { x: dx / len, y: dy / len } : { x: 1, y: 0 },
           perp = { x: -direction.y, y: direction.x },
           first = this.safe(
-            e.x + dx * 0.33 + perp.x * sign * 105,
-            e.y + dy * 0.33 + perp.y * sign * 105,
+            e.x + dx * 0.33 + perp.x * sign * R.skillTiming.bank,
+            e.y + dy * 0.33 + perp.y * sign * R.skillTiming.bank,
           ),
           second = this.safe(
-            e.x + dx * 0.67 - perp.x * sign * 105,
-            e.y + dy * 0.67 - perp.y * sign * 105,
+            e.x + dx * 0.67 - perp.x * sign * R.skillTiming.bank,
+            e.y + dy * 0.67 - perp.y * sign * R.skillTiming.bank,
           ),
           last = this.safe(target.x, target.y);
         // Never cut through walls to achieve an attractive pattern.
@@ -502,7 +502,7 @@
             flightPath: this.abyssFlightLegs(e, move, 1),
             target: { x: move.x, y: move.y },
             hit: [],
-            speed: 350,
+            speed: R.skillTiming.flightSpeed,
             life: 5,
             rogueMove: true,
             rogueSignature: false,
@@ -515,8 +515,8 @@
         if (move.rogueSignature && move.effect === 'scatter') {
           const origin = { x: e.x, y: e.y },
             side = this.safe(
-              e.x + Math.cos(move.angle + Math.PI / 2) * 105,
-              e.y + Math.sin(move.angle + Math.PI / 2) * 105,
+              e.x + Math.cos(move.angle + Math.PI / 2) * R.skillTiming.bank,
+              e.y + Math.sin(move.angle + Math.PI / 2) * R.skillTiming.bank,
             ),
             path =
               this.clearSegment(e, side, 15) && this.clearSegment(side, origin, 15)
@@ -527,7 +527,7 @@
             flightPath: path,
             target: origin,
             hit: [],
-            speed: 350,
+            speed: R.skillTiming.flightSpeed,
             life: 4,
             rogueMove: true,
             rogueSignature: true,
@@ -990,7 +990,7 @@
           [1, -1],
         ];
         const origin = { x: e.x, y: e.y };
-        for (const size of [150, 120, 90, 65]) {
+        for (const size of [R.skillTiming.patternSize, 120, 90, 65]) {
           const path = directions.map(([x, y]) => ({
             x: origin.x + x * size,
             y: origin.y + y * size,
@@ -1061,7 +1061,7 @@
           board.timer <= 1.9 &&
           Number.isInteger(board.beat) &&
           board.beat >= 0 &&
-          board.beat < 8 &&
+          board.beat < R.skillTiming.boardBeats &&
           ['warn', 'rest'].includes(board.phase) &&
           !this.blocked(
             board.x,
@@ -1078,7 +1078,7 @@
         if (b.timer > 0) return;
         if (b.phase === 'warn') {
           b.phase = 'rest';
-          b.timer += 0.45;
+          b.timer += R.skillTiming.boardRest;
           const hero = this.hero,
             zone = this.zoneId;
           for (const u of this.combatTargets()) {
@@ -1092,7 +1092,7 @@
             )
               continue;
             const landed = this.hitParty(
-              u, this.worldBossEffect(b, this.weakenedEnemyDamage(e), 'damage'), 0, e.id,
+              u, this.worldBossEffect(b, this.weakenedEnemyDamage(e) * R.attacks.citadel[3].coefficient, 'damage'), 0, e.id,
               false, { shape: 'area', criticalExecution: b.criticalExecution },
             );
             if (
@@ -1111,7 +1111,7 @@
           }
         } else {
           b.phase = 'warn';
-          b.beat = (b.beat + 1) % 8;
+          b.beat = (b.beat + 1) % R.skillTiming.boardBeats;
           b.timer += R.boardWarning;
         }
         b.timer = Math.max(0.05, b.timer);
@@ -1634,7 +1634,8 @@
       }
       buildBossAttack(e, index, target, includeTrue = true) {
         const b = this.boss(e.family),
-          plan = R.attacks[e.family][index],
+          variant = e.family === 'darklord' ? e.hp > e.maxHp * 0.5 : includeTrue && e.form === 'true',
+          plan = (variant && R.bossDamageVariants[e.family + '/' + index]) || R.attacks[e.family][index],
           kind = plan.kind === 'sector' && e.hp > e.maxHp * 0.5 ? 'cone' : plan.kind,
           angle = Math.atan2(target.y - e.y, target.x - e.x),
           from = { x: e.x, y: e.y },
@@ -1668,7 +1669,7 @@
           },
           sequence = [];
         if (e.family === 'mine' && index === 2 && a.doubleWave) {
-          sequence.push({ ...a, timer: 0.7, total: 0.7, name: 'Dynamic Compaction — second wave' });
+          sequence.push({ ...a, timer: R.skillTiming.mineRepeat, total: R.skillTiming.mineRepeat, name: 'Dynamic Compaction — second wave' });
         }
         if (e.family === 'crypt' && index === 3) {
           // Snapshot all Groundwork pads on cast. No chasing a dodging player.
@@ -1743,9 +1744,8 @@
             {
               ...a,
               angle: angle + 0.7,
-              timer: 0.5,
-              total: 0.5,
-              coefficient: 0.85,
+              timer: R.skillTiming.royalFeint,
+              total: R.skillTiming.royalFeint,
               name: a.name + ' — shield feint',
               royalSidestep: true,
               royalSidestepDirection: -1,
@@ -1754,9 +1754,8 @@
             {
               ...a,
               angle: angle - 0.7,
-              timer: 0.8,
-              total: 0.8,
-              coefficient: 1.3,
+              timer: R.skillTiming.royalThrust,
+              total: R.skillTiming.royalThrust,
               name: a.name + ' — final thrust',
               royalSidestep: false,
               royalSidestepDirection: 0,
@@ -1766,8 +1765,8 @@
           sequence.push({
             ...a,
             angle: angle + 0.7,
-            timer: 0.8,
-            total: 0.8,
+            timer: R.skillTiming.warlordRepeat,
+            total: R.skillTiming.warlordRepeat,
             name: a.name + ' — second arc',
           });
         if (e.family === 'darklord' && index === 4) {
@@ -1778,10 +1777,10 @@
         if (e.family === 'darklord' && index === 1) {
           // Warn the actual landing sites rather than teleporting to an aimed mark.
           const side = angle + Math.PI / 2;
-          const flank = this.safe(e.x + Math.cos(side) * 110, e.y + Math.sin(side) * 110);
+          const flank = this.safe(e.x + Math.cos(side) * R.skillTiming.flankOffset, e.y + Math.sin(side) * R.skillTiming.flankOffset);
           const crossing = this.safe(
-            target.x - Math.cos(side) * 110,
-            target.y - Math.sin(side) * 110,
+            target.x - Math.cos(side) * R.skillTiming.flankOffset,
+            target.y - Math.sin(side) * R.skillTiming.flankOffset,
           );
           const planned = [flank, crossing, { x: target.x, y: target.y }];
           let previous = e;
@@ -1794,24 +1793,22 @@
             previous = next;
             return next;
           });
-          Object.assign(a, { x: route[0].x, y: route[0].y, coefficient: 0.55 });
+          Object.assign(a, { x: route[0].x, y: route[0].y });
           sequence.push(
             {
               ...a,
               x: route[1].x,
               y: route[1].y,
-              timer: 0.85,
-              total: 0.85,
-              coefficient: 0.65,
+              timer: R.skillTiming.flankRepeat,
+              total: R.skillTiming.flankRepeat,
               name: a.name + ' — crossing',
             },
             {
               ...a,
               x: route[2].x,
               y: route[2].y,
-              timer: 0.85,
-              total: 0.85,
-              coefficient: 1.4,
+              timer: R.skillTiming.flankRepeat,
+              total: R.skillTiming.flankRepeat,
               name: a.name + ' — flank strike',
             },
           );
@@ -1878,6 +1875,7 @@
               persistent: true,
               timer: plan.warning,
               total: plan.warning,
+              coefficient: plan.followupCoefficient,
               name: 'Delayed flame patch',
               radius: R.bossAreaGeometry.delayedBlastRadius,
             });
@@ -2486,7 +2484,7 @@
             sign = a.royalSidestepDirection;
           // Try shorter travel on the SAME side when space is tight. No
           // opposite-side fallback, which would falsify left/right order.
-          for (const distance of [80, 55, 35]) {
+          for (const distance of [R.skillTiming.royalStep, 55, 35]) {
             const goal = this.safe(
               e.x + Math.cos(side) * distance * sign,
               e.y + Math.sin(side) * distance * sign,
@@ -2502,7 +2500,7 @@
                 ...a,
                 target: goal,
                 hit: [],
-                speed: 280,
+                speed: R.skillTiming.royalSpeed,
                 life: 0.5,
                 royalSidestepAfterStrike: true,
               };
@@ -2606,7 +2604,8 @@
           return;
         }
         if (e.family === 'citadel' && a.kind === 'canister') {
-          for (let i = -4; i <= 4; i++) {
+          const half = (R.skillTiming.canisterShots - 1) / 2;
+          for (let i = -half; i <= half; i++) {
             const angle = a.angle + i * 0.115;
             this.s.projectiles.push({
               id: 'projectile-' + this.s.nextId++,
@@ -2618,7 +2617,7 @@
               life: (a.radius - 7) / R.projectileFlight.boss.citadelCanister, // Keep the true warning footprint.
               preserveFootprint: true,
               hitRadius: R.combatGeometry.canisterHalfWidth,
-              damage: this.worldBossEffect(a, this.weakenedEnemyDamage(e) / 9, 'damage'),
+              damage: this.worldBossEffect(a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage'),
               ...(a.criticalExecution ? { criticalExecution: a.criticalExecution } : {}),
               manaDrain: 0,
               source: 'enemy',
@@ -2649,7 +2648,7 @@
             target: { ...a.path[0] },
             leg: 0,
             hit: [],
-            speed: 600,
+            speed: R.skillTiming.patternSpeed,
             life: 8,
             charge: true,
           };
@@ -2756,7 +2755,7 @@
             volleySpeed = e.family === 'crypt'
               ? R.projectileFlight.boss.cryptBoneVolley
               : R.projectileFlight.boss.defaultVolley;
-          for (const [i, delta] of [-0.22, 0, 0.22].entries())
+          for (const [i, delta] of R.skillTiming.volleyAngles.entries())
             this.s.projectiles.push({
               id: 'projectile-' + this.s.nextId++,
               x: e.x,
@@ -2766,7 +2765,7 @@
               speed: volleySpeed,
               preserveFootprint: true,
               life: R.volleyReach(a) / volleySpeed,
-              damage: this.worldBossEffect(a, this.weakenedEnemyDamage(e), 'damage'),
+              damage: this.worldBossEffect(a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage'),
               ...(a.criticalExecution ? { criticalExecution: a.criticalExecution } : {}),
               manaDrain: a.manaDrain || 0,
               source: 'enemy',
@@ -2808,7 +2807,7 @@
               : R.bossAreaGeometry.ringLife,
             tick: 0,
             damage: a.slowOnly ? 0 : this.worldBossEffect(
-              a, this.weakenedEnemyDamage(e), 'damage',
+              a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage',
             ),
             slowDuration: a.slowDuration
               ? this.worldBossEffect(a, a.slowDuration, 'slowDuration')
@@ -2824,7 +2823,7 @@
             ...a,
             target: { x: a.x, y: a.y },
             hit: [],
-            speed: a.advance ? 100 : 450,
+            speed: a.advance ? 100 : R.skillTiming.travelSpeed,
             ...(a.flightPath ? { flightPath: a.flightPath.map(({ x, y }) => ({ x, y })) } : {}),
             life: a.flightPath ? 7 : 5,
           };
@@ -2967,13 +2966,13 @@
                 // Calculate the original single-hit loss once. Each of the
                 // three roll ticks is already mitigated; armor must not apply thrice.
                 totalDamage: this.worldBossEffect(a, this.damageAfterArmor(
-                  u, this.weakenedEnemyDamage(e) * a.coefficient,
+                  u, this.weakenedEnemyDamage(e) * (a.rollCoefficient ?? R.attacks.mire[0].rollCoefficient),
                   u === this.hero ? this.armor() :
                     ['soldier', 'archer', 'pet'].includes(u.type)
                       ? this.companionArmor(u)
                       : 5 + this.hero.level * 0.5,
                 ), 'damage'),
-                life: 1.5,
+                life: R.skillTiming.rollHits * R.skillTiming.rollInterval,
                 elapsed: 0,
                 hits: 0,
               };
@@ -3039,7 +3038,9 @@
             !e.returning && !e.neutral && e.hp > 0 && !this.peace) {
           this.raiseBarricades(e, a);
         }
-        if (a.persistent)
+        if (a.persistent) {
+          // Each release owns its own contacts. Separate casts and later waves can stack.
+          const wave = patches.length > 1 ? {} : null;
           for (const p of patches) {
             // This is a separate native over-time hazard, not a second
             // critical strike. Do not persist its parent's release receipt.
@@ -3054,11 +3055,13 @@
               species: e.species,
               sourceId: e.id,
               kind: 'circle',
-              life: 4,
-              tick: 1,
-              damage: this.weakenedEnemyDamage(e) * 0.25,
+              wave,
+              life: R.skillTiming.floorLife,
+              tick: R.skillTiming.floorInterval,
+              damage: this.weakenedEnemyDamage(e) * a.floorCoefficient,
             });
           }
+        }
       }
       advanceMotion(e, dt) {
         const a = e.motion;
@@ -3069,7 +3072,7 @@
           before = { x: e.x, y: e.y };
         a.life -= dt;
         const leg = a.flightPath?.length ? a.flightPath[0] : a.target;
-        const moved = this.move(e, leg, a.speed || a.pounceSpeed || 450, dt);
+        const moved = this.move(e, leg, a.speed || a.pounceSpeed || R.skillTiming.travelSpeed, dt);
         if (a.flightPath?.length && dist(e, leg) < 10) a.flightPath.shift();
         const controlCharge = e.family === 'ridge' && a.index === 2;
         const lineContact = {};

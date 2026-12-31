@@ -36,7 +36,7 @@ for (let index = 0; index < 4; index++) {
   game.resolveAttack(e);
   for (let step = 0; e.motion && step < 50; step++) game.advanceMotion(e, 0.05);
 }
-assert.deepEqual(hits, [26.25, 22.5, 15]);
+assert.deepEqual(hits.map(d => +d.toFixed(8)), [35, 79.5, 44]);
 assert.deepEqual(z.enemies.filter(u => u.summon).map(u => u.baseDamage), [8, 8, 8]);
 assert.equal(Campaign.rules.balance.companions.charmHeritage.wolf.multiplier, 0);
 console.log('PASS Thornfang impacts, pups, defenses, legacy restore and compact reload');

@@ -6278,7 +6278,7 @@
           (e.captainProfile === 'supply-highlands' && !fatigued) ||
           (e.captainProfile === 'supply-march' && plan.warning === 0),
         rematch = R.rematchAdaptation.captain[Math.min(2, e.rematchTier || 0)],
-        baseWarning = anonymousCast ? 0.9 : plan.warning,
+        baseWarning = anonymousCast ? R.skillTiming.anonymous : plan.warning,
         attackWarning = baseWarning > 0
           ? R.rematchWarning(plan, baseWarning, { ...rematch, warningFloor: R.rematchAdaptation.captainWarningFloor })
           : 0,
@@ -6350,8 +6350,8 @@
           ...p,
           arenaPatches: [{ x: p.x, y: p.y, radius: p.radius }],
           count: 1,
-          timer: Math.max(R.rematchAdaptation.captainWarningFloor, attackWarning * 0.72),
-          total: Math.max(R.rematchAdaptation.captainWarningFloor, attackWarning * 0.72),
+          timer: Math.max(R.rematchAdaptation.captainWarningFloor, attackWarning * R.skillTiming.markerRepeat),
+          total: Math.max(R.rematchAdaptation.captainWarningFloor, attackWarning * R.skillTiming.markerRepeat),
           name: plan.name + ' follow-up',
         }));
       }
@@ -6414,7 +6414,7 @@
           manaDrain: cfg.manaDrain || 0,
           timer: cfg.warning,
           total: cfg.warning,
-          recovery: 0.55,
+          recovery: cfg.recovery,
         };
       } else if (e.species === 'stalker') {
         // Preserve the full 0.7s cast without leaking the pounce target,
@@ -6434,7 +6434,7 @@
           landing: true,
           timer: cfg.warning,
           total: cfg.warning,
-          recovery: 0.6,
+          recovery: cfg.recovery,
         };
       } else return false;
       e.specialCd = cfg.skillCooldown * (e.frenzy ? 0.7 : 1);
@@ -7701,7 +7701,7 @@
       const effect = isSignature ? profile.effect : null,
         centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
-          profile.warning || (e.type === 'boss' ? 1.05 : e.captain || e.roomCaptain ? 0.95 : 0.75),
+          R.rogueWarning(profile, e.type === 'boss' ? 'boss' : e.captain || e.roomCaptain ? 'captain' : 'other'),
         radius =
           profile.radius ||
           (e.type === 'boss'
@@ -7759,7 +7759,7 @@
         reinforceName: profile.reinforceName || null,
         timer: warning,
         total: warning,
-        recovery: isSignature ? 1.05 : 0.8,
+        recovery: isSignature ? R.skillTiming.signatureRecovery : R.skillTiming.rogueRecovery,
       };
       this.event(
         'warning',
@@ -8363,7 +8363,7 @@
             e,
             contactTarget,
             e.mountedCrownRider ? 395 : 300,
-            e.mountedCrownRider ? 0.36 : 0.3,
+            e.mountedCrownRider ? R.skillTiming.mountedDash : R.skillTiming.dash,
             85,
           );
           this.tacticalRecordRogueReposition(e, previous, contactTarget);
@@ -9231,12 +9231,12 @@
           } else {
             roll.life -= dt;
             roll.elapsed += dt;
-            while (roll.hits < 3 && roll.elapsed + 1e-9 >= (roll.hits + 1) * 0.5 && victim.hp > 0) {
+            while (roll.hits < R.skillTiming.rollHits && roll.elapsed + 1e-9 >= (roll.hits + 1) * R.skillTiming.rollInterval && victim.hp > 0) {
               roll.hits++;
               const hero = this.hero,
                 zone = this.zoneId,
                 deaths = this.s.statistics.deaths;
-              const landed = this.hitParty(victim, roll.totalDamage / 3, 0, e.id, true);
+              const landed = this.hitParty(victim, roll.totalDamage / R.skillTiming.rollHits, 0, e.id, true);
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed)
