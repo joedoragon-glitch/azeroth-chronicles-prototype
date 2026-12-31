@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.428 -->
-**Current code/build version:** `0.9.1+snapshot.dev.428` — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units, including during critical withdrawal. Ordinary companion advance is also 320 units. Pending publication and playtesting.
+**Current code/build version:** `0.9.1+snapshot.dev.428` — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units, including during critical withdrawal. Ordinary advance, local support and both threat radii also use 320 units. Pending publication and playtesting.
 
 At 20% current HP or less, ranged companions may fire basics and ranged pets may use instant first skills before following the hero or evading danger. Triple Shot reaches 320 units. While withdrawing, shots below 150 units require Expedition Rank 4 for Triple Shot and its first-arrow Slow. Ordinary arrows remain available at close range. A shot never directs movement or initiates pursuit. Existing targeting orders, Recall, melee behavior, charged-skill safety and rolling HP rules remain in force. This supersedes the stationary-only restriction for these ranged attacks in dev.143–145.
 
