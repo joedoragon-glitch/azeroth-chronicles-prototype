@@ -3,6 +3,8 @@
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.430 -->
 **Current code/build version:** `0.9.1+snapshot.dev.430` — [Standard boss and captain cones](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) reach 350 units. Impact effects follow the rim. After 600 ms ranged companions respond to visible attack shapes or back away from anonymous casts, breaking formation and returning when safe. [Automatic Heal](COMBAT_CONDITIONS_V09.md#automatic-healing-priority--dev430) prioritizes the eligible hero in boss and captain encounters. Hidden shapes are excluded from companion survival planning. Pending publication.
 
+**Dreadmaw damage · dev.430** — Subsoiling hits for 150% of attack power per mark, Transhumance for 150% per charge leg, and Ensiling and Evapotranspiration for 125% per initial impact. Purse-Seine Closure deals 30% per moving ring tick and 200% on the final blast. Ensiling and Evapotranspiration retain 15% and 12% vapor ticks respectively and 25% floor ticks. This damage pass preserves HP, armor, geometry and timing.
+
 **dev.429** — [Ranger basics and offensive targeting](ENEMY_RANGE_TUNING_SPLIT_20261027.md) use 400 units. Hawk Interception retains its own range.
 
 **dev.428** — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units, including during critical withdrawal. Ordinary advance, local support and both threat radii also use 320 units.
