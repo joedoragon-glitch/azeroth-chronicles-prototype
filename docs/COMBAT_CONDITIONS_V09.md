@@ -97,6 +97,8 @@ Greenwood wall segments block sight and projectile paths within 11 units of thei
 
 ## Lifebuilder at the Greenwood wagon
 
+Owner decision, 31 December 2026. Keep the skeletons at their current posts until a future balance review. At those posts the three skeletons in `vale-pack-6` benefit from the Lifebuilder’s captain aura and can answer Overtime while idle. Test both directions of support on fresh and restored scenes in Normal and Nightmare. The historical 180-unit proximity check is retired. Shared pack alerts remain a proposal. The captain currently belongs to `vale-mason` and his aura works across packs.
+
 From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |

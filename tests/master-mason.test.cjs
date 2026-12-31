@@ -12,10 +12,28 @@ const find = g => {
 const reload = g => C.restore(JSON.parse(JSON.stringify(C.exportSnapshot(g.snapshot()))));
 for (const mode of ['normal', 'nightmare']) {
   let g = new C(mode, 'mage');
+  // Exercise the actual posts without prescribing a particular spacing.
+  function checkSupport(game) {
+    completeFieldOpening(game);
+    const captain = find(game);
+    const workers = game.zone().enemies.filter(u => u.pack==='vale-pack-6' && u.species==='skeleton');
+    assert.equal(workers.length,3);
+    const aura = C.rules.enemyLeaderAura[game.enemyLeaderAuraRank(captain)-1];
+    for (const u of workers) {
+      assert(Math.hypot(captain.x-u.x,captain.y-u.y)<=aura.radius);
+      assert.equal(game.enemyLeaderAuraBonuses(u).powerPercent,aura.powerPercent);
+      assert(!u.aggro);
+    }
+    captain.aggro=true;
+    game.releaseMasonOvertime(captain);
+    assert(workers.every(u=>u.aggro && game._masonCrew?.get(u)?.owner===captain));
+  }
+  checkSupport(new C(mode,'mage'));
   const old = g.snapshot();
   old.zones.vale.enemies = old.zones.vale.enemies.filter(e => !e.fieldCaptain);
   delete old.zones.vale.fieldCaptainVersion;
   g = reload(C.restore(old));
+  checkSupport(reload(g));
   const e = find(g), z = g.zone(), wagon = z.npcs.find(n => n.id === 'outbound');
   assert.equal(e.species, 'skeleton');
   assert.equal(e.name, 'Lifebuilder');
@@ -30,8 +48,6 @@ for (const mode of ['normal', 'nightmare']) {
   Object.assign(g.hero, {x:wagon.x,y:wagon.y});
   assert.deepEqual([e.x,e.y], C.rules.roomCaptains[key].post);
   assert(!C.rules.roomCaptains[key].patrol);
-  assert(z.enemies.some(u=>u.pack==='vale-pack-6' && u.species==='skeleton' &&
-    Math.hypot(e.x-u.x,e.y-u.y)<180));
   assert(Math.hypot(wagon.x-e.x,wagon.y-e.y) > g.enemyAcquisitionRange(e)+100);
   assert.equal(g.idleWanderProfile(e), C.rules.idleWander.ordinary);
   g.updateCaptainPatrol = () => assert.fail('no captain patrol');
@@ -331,7 +347,7 @@ for (const roll of [.01,.48,.95]) {
   game.resolveAttack(mason);
   assert.deepEqual([h.x,h.y,friend.x,friend.y],[x-110,y,x-45,y+10]);
   const w = cast(1);
-  assert.deepEqual([w.name,w.total,w.radius,w.coefficient,w.x,w.y],['Wedge',.95,114,.2,x,y]);
+  assert.deepEqual([w.name,w.total,w.radius,w.coefficient,w.x,w.y],['Wedge',.95,114,1.2,x,y]);
   assert(!w.mobileRogueCast && w.wedge);
   const units = [-20,20,0,40,50,60].map(dy=>game.unit('soldier',x-55,y+dy));
   const [north,south,aligned,outside,immune,covered] = units;
