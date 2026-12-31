@@ -37,7 +37,7 @@ All hero classes already start with `hero.skills[0] = 1`; later specialists may 
 ## 1. Automatic basics (all hero classes; their combo stays automatic)
 
 - **Same basic damage and beat order:** `B * M(r)` on beat 1; `1.1 B * M(r)` on beat 2; `1.2 B * M(r)` on beat 3, subject to native hit/contact and defense rules. The third beat keeps **55% of the unmultiplied base hit** for eligible secondary splash geometry, and current class-specific fan/cleave visuals, no extra statuses. Four seconds without a compatible target/hit and target switch follow present combo reset rules.
-- Paladin basic reach **120**, Mage **400**, Ranger **450** (existing targeting limits). Preserve hit/LOS, manual priority, no passive chase, stationary eligibility via PR #436 reconciliation, protected boss/first Vale opening, Recall and navigation, Shield Stance's block on Paladin basics, relevant Mage Silence exemptions, charge-overlap behavior and real combat pausing.
+- Paladin basic reach **120**, Mage **400**, Ranger **400** (current targeting limits). Preserve hit/LOS, manual priority, no passive chase, stationary eligibility via PR #436 reconciliation, protected boss/first Vale opening, Recall and navigation, Shield Stance's block on Paladin basics, relevant Mage Silence exemptions, charge-overlap behavior and real combat pausing.
 - **Basic timer base = 0.85 s**, recovered under the same current cooldown reduction and Slow recovery accounting as it effectively received while attached to `hero.cd[0]`; preserve applicable night attack tempo. Basic attacks continue while charging or after activating Skill 1 if otherwise eligible. No passive basic suppresses a queued Skill 1.
 - Do not treat basics as a learned ninth button/slot or a separate talent. Avoid replacing `automaticBasic` projectile/damage attribution with an ordinary deliberate cast; opening guards require this flag.
 
@@ -47,7 +47,7 @@ All hero classes already start with `hero.skills[0] = 1`; later specialists may 
 | --- | --- | ---: | --- | ---: |
 | **Paladin** | **Focused holy projectile**, one hit, ordinary legal dodge/contact; no extra weaken/taunt | **120** | `3 B M(r)` | **3.0 s** |
 | **Mage** | **Thin arcane beam** to one target, one projectile/contact, no chain/splash/Slow; stays distinct from Skill 6's slowing Focused Beam | **400** | `3 B M(r)` | **3.0 s** |
-| **Ranger** | **Three rapid arrows** at one foe, `0, 0.08, 0.16s` launch offsets, each arrow independently dodgeable; no automatic Slow or piercing | **450** | `3 * [B M(r)]` as three equal `B M(r)` arrows **if all connect** | **3.0 s** |
+| **Ranger** | **Three rapid arrows** at one foe, `0, 0.08, 0.16s` launch offsets, each arrow independently dodgeable; no automatic Slow or piercing | **400** | `3 * [B M(r)]` as three equal `B M(r)` arrows **if all connect** | **3.0 s** |
 
 Every Tap uses a *normal* activation (no 0.65s wind-up, no `charged:true` misleading metadata, no charged-preparation interrupt) and its own `hero.cd[0]` while maintaining ordinary deliberate combat/targeting/line-of-sight. Retain the existing shot speeds: Paladin holy **550**, Mage beam **1000**, Ranger arrows **620** units/s, unless a focused visual/contact audit proves a required technical correction. New charged attacks do not silently overwrite these normal projectile mechanics.
 

@@ -57,7 +57,7 @@ for(let level=1;level<=6;level++){
   reset(level);
   const e=make('target',150), percent=25+rank*5, duration=3.8+.2*rank;
   e.testArmor=100;
-  near(g.heroSkillRange(7,true),480);
+  near(g.heroSkillRange(7,true),400);
   near(g.skillPreparationTime(7),.85);
   const shot=cast(e);
   near(shot.damage,12*g.power()*(1+.15*(rank-1)));

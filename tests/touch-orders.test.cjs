@@ -167,7 +167,7 @@ ranger.s.mercyTime = 0;
 ranger.s.party = [];
 ranger.zone().props = [];
 ranger.zone().buildings = [];
-for (const d of [30, 90, 149, 150, 450, 451]) {
+for (const d of [30, 90, 149, 150, 400, 401]) {
   Object.assign(ranger.hero, { x: 1100, y: 600, basicCd: 0, order: null });
   const e = ranger.makeEnemy(
     { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
@@ -176,7 +176,7 @@ for (const d of [30, 90, 149, 150, 450, 451]) {
   ranger.zone().enemies = [e];
   ranger.engage(e);
   ranger.s.projectiles = [];
-  assert.equal(ranger.castMovementBasic(), d <= 450);
-  assert.equal(ranger.s.projectiles.length, d <= 450 ? 1 : 0);
+  assert.equal(ranger.castMovementBasic(), d <= 400);
+  assert.equal(ranger.s.projectiles.length, d <= 400 ? 1 : 0);
 }
 console.log('PASS Ranger close and maximum basic range');
