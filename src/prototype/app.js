@@ -9905,11 +9905,34 @@
     const origin = project({ x: 0, y: 0 }),
       sx = (width - 2 * origin.x) / size,
       sy = (height - 2 * origin.y) / size;
-    ctx.fillStyle = outside
-      ? ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i]
-      : '#453e49';
-    ctx.fillRect(0, 0, width, height);
     if (outside) {
+      // Keep the touch gutter outside the world. Clip every painter, including
+      // oversized terrain washes and upright scenery, to the same projected bounds.
+      const x = origin.x, y = origin.y, w = width - 2 * x, h = height - 2 * y;
+      ctx.save();
+      ctx.fillStyle = '#21162d';
+      ctx.fillRect(0, 0, width, height);
+      if (w <= 0 || h <= 0) {
+        ctx.restore();
+        return;
+      }
+      ctx.strokeStyle = '#826342';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 3.5, y - 3.5, w + 7, h + 7);
+      ctx.fillStyle = '#d7b476';
+      for (const u of [x - 4, x + w + 4])
+        for (const v of [y - 4, y + h + 4]) {
+          ctx.save();
+          ctx.translate(u, v);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-2, -2, 4, 4);
+          ctx.restore();
+        }
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i];
+      ctx.fillRect(x, y, w, h);
       // Draw the same static terrain, saved roads and crossings as the field.
       // Keep the viewport in world units so the painters don't cull distant banks.
       const identity = (p) => p,
@@ -9947,23 +9970,6 @@
       if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
       PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
       ctx.restore();
-      // Extend only the outermost pixels into the touch-safe margin so a
-      // shoreline or a river reaching the world boundary continues to the edge.
-      const surface = ctx.canvas,
-        px = surface.width / width,
-        py = surface.height / height;
-      const x0 = Math.ceil(origin.x * px),
-        y0 = Math.ceil(origin.y * py);
-      const x1 = surface.width - x0,
-        y1 = surface.height - y0;
-      ctx.save();
-      ctx.resetTransform();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(surface, x0, y0, 1, y1 - y0, 0, y0, x0, y1 - y0);
-      ctx.drawImage(surface, x1 - 1, y0, 1, y1 - y0, x1, y0, x0, y1 - y0);
-      ctx.drawImage(surface, 0, y0, surface.width, 1, 0, 0, surface.width, y0);
-      ctx.drawImage(surface, 0, y1 - 1, surface.width, 1, 0, y1, surface.width, y0);
-      ctx.restore();
       // Small upright silhouettes at actual prop locations, independent of map aspect.
       const scale = Math.min(0.32, Math.max(0.13, Math.sqrt(sx * sy)));
       for (const p of z.props) {
@@ -9988,7 +9994,10 @@
         PrototypeVisuals.draw(ctx, { ...p, renderKind: 'prop' }, { x: 0, y: 0 }, i);
         ctx.restore();
       }
+      ctx.restore();
     } else {
+      ctx.fillStyle = '#453e49';
+      ctx.fillRect(0, 0, width, height);
       const step = size / 60;
       ctx.fillStyle = '#25202e';
       for (let x = 0; x < 60; x++)

@@ -1,11 +1,15 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.465 -->
-**Current code/build version:** `0.9.1+snapshot.dev.465` — [Boss and room captain returns](DECISIONS.md#boss-combat-territory). Candidate pending review and phone acceptance.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.466 -->
+**Current code/build version:** `0.9.1+snapshot.dev.466` — [Regional map](NPE_ONBOARDING_20261214.md) frame and terrain clipping on phone and desktop. Pending owner review.
 
-**dev.464** — [Field TRUE encounter continuity and respawn timer save fix](SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.465` — [Boss and room captain returns](DECISIONS.md#boss-combat-territory) (#1158) preserve wounds on ordinary returns and dungeon retries. [Pages run 53168408895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53168408895) published `9c7be90`.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.462` — [Flooded Marches](FLOODED_MARCHES.md) (#1149, #1150) expanded both axes by 20%, revised roads, crossings, water, Fisher Camp, Treasury, travel and old-save placement, reconciled quest and tribute locations, realigned water effects and kept Reedport music and ambience across services. [Pages run 53150949524](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53150949524) published `e31233a`.
+**dev.464** — [Field TRUE encounter continuity and respawn timer save fix](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) (#1157) prevents duplicate TRUE encounters and negative respawn timers. [Pages run 53159747276](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53159747276) published `b25f138`.
+
+**dev.463** — [Flooded Marches foliage](FLOODED_MARCHES.md) (#1156) separated overlapping plants, varied silhouettes and refreshed decorative positions on restore. [Pages run 53154827559](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53154827559) published `c6cddbb`.
+
+**dev.462** — [Flooded Marches](FLOODED_MARCHES.md) (#1149, #1150) expanded both axes by 20%, revised roads, crossings, water, Fisher Camp, Treasury, travel and old-save placement, reconciled quest and tribute locations, realigned water effects and kept Reedport music and ambience across services. [Pages run 53150949524](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53150949524) published `e31233a`.
 
 **dev.461** — [Individual growth and paid training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#individual-growth-and-paid-training). Includes the bilingual Barracks guide and individual estimates. [Pages run 53149083726](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53149083726) published `1574f3a` (#1155).
 
@@ -249,7 +253,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.465** | Preserve leader wounds on ordinary returns and dungeon retries. |
+| Source | **dev.466** | Regional map frame and terrain clipping. |
 | Previous source | **dev.455** | Unified 1,000-unit boss combat territory. |
 | Earlier source | **dev.454** | Boss and captain priority on Target and E. |
 | Earlier source | **dev.453** | Shared combat icons, live hero inspection and character sheet shortcut. |
@@ -264,7 +268,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.465`** | Preserve leader wounds on ordinary returns and dungeon retries. |
+| Build/cache version | **`0.9.1+snapshot.dev.466`** | Regional map frame and terrain clipping. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
