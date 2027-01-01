@@ -7700,9 +7700,6 @@
             : R.enemyRogueGeometry.acquisition.other;
       if (!target || dist(e, target) > maxRange || !this.line(e, target)) return false;
       if (profile.style === 'withdraw' && this.hawkRetreatLocked(e, 'withdraw')) return false;
-      if (this.callsForHelp(e) && e.dizzyDebt?.rogue > 0 && !profile.reinforceSpecies &&
-          !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
-      if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       const effect = isSignature ? profile.effect : null,
         centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
@@ -7714,6 +7711,14 @@
             : e.captain || e.roomCaptain
               ? R.enemyRogueGeometry.fallbackRadius.captain
               : R.enemyRogueGeometry.fallbackRadius.other);
+      // A targeted Guardian or Ringleader maneuver must already be able
+      // to connect. Keep the release check so stepping away still works.
+      // Fixed ground warnings and caster-centered sweeps have their own aim.
+      if ((tier === 'guardian' || tier === 'ringleader') && !centered &&
+          dist(e, target) > radius) return false;
+      if (this.callsForHelp(e) && e.dizzyDebt?.rogue > 0 && !profile.reinforceSpecies &&
+          !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
+      if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       e.telegraph = {
         rogueMove: true,
         rogueSignature: isSignature,
@@ -8774,7 +8779,12 @@
     // Route a real hit once. Reusing the exact alert prevents a previous
     // responder from retaining a stale order after a different attacker hits.
     healerProtectorEligible(e, healer) {
-      return e.type === 'mob' && e.pack && e.pack === healer.pack &&
+      // A generated pair shares one active wave key, even after reload.
+      // Keep that link local to protection: a pack would also spread aggro.
+      const sameGroup = e.pack ? e.pack === healer.pack :
+        !healer.pack && e.form === 'ringleader' && healer.form === 'ringleader' &&
+        e.eliteKey && e.eliteKey === healer.eliteKey;
+      return e.type === 'mob' && sameGroup &&
         !e.ranged && !e.summon && !e.captain && !e.roomCaptain && !e.fieldCaptain &&
         e.aggro && !e.neutral && !e.returning && e.hp > 0 && e.hpTarget !== 0 &&
         dist(e, healer) <= R.rangedEnemyCombat.guardianScreenRange;
@@ -8859,7 +8869,10 @@
           ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
           style,
           basicAttack: true,
-          slow: e.projectileSlow || 0,
+          // Wave profiles retain projectile style but may omit its control,
+          // including pending mixed pairs and Ringleaders in existing saves.
+          slow: e.projectileSlow ?? (e.form === 'ringleader' && style === 'spit'
+            ? R.rangedProfiles[e.species]?.projectileSlow ?? 0 : 0),
           manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
           source: 'enemy',
           sourceId: e.id,
