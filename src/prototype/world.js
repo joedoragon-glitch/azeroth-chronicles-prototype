@@ -2086,8 +2086,15 @@
   function install(Campaign, { D, R, dungeonIds, classes }) {
     // Keep the population generator on its original authored anchors. The
     // final wetland pass relocates those same actors, including rare roles.
-    R = {...R, sites:R.legacySites, harbors:{...R.harbors,march:R.legacyHarbor}};
-    const baseline = (a,p)=>a.map((item,i)=>i===1?p:item);
+    // Greenwood configures its layout and replaces its coordinate pairs after
+    // World.install. Only shadow the Marches slots, keeping later updates live.
+    R = Object.assign(Object.create(R),{sites:R.legacySites,harbors:{...R.harbors,march:R.legacyHarbor}});
+    const baseline = (a,p)=>{
+      const values=a.slice();
+      values[1]=p;
+      Object.defineProperty(values,0,{get:()=>a[0],enumerable:true});
+      return values;
+    };
     D = {...D, regions:baseline(D.regions,{...D.regions[1],size:3000}),
       minors:baseline(D.minors,[1050,500]),ports:baseline(D.ports,[1770,2860]),
       entrances:baseline(D.entrances,[500,2350]),fields:baseline(D.fields,[2180,1120])};
@@ -8834,7 +8841,9 @@
           z.npcs = z.npcs.filter((n) => n.kind !== 'bundle');
           const center = this.fieldCenter(this.regionIndex(z.id)),
             off = room.entryOffset || [240, -160],
-            target = this.safe(center.x + off[0], center.y + off[1], z.id),
+            target = z.marchWetlands===1
+              ? {x:R.marches.sites['supply-entrance'][0],y:R.marches.sites['supply-entrance'][1]}
+              : this.safe(center.x + off[0], center.y + off[1], z.id),
             existing = z.npcs.find((n) => n.id === 'supply-entrance'),
             data = {
               ...target,
@@ -8860,7 +8869,7 @@
                 ridge: ['trophy-rack', 'stone-seat', 'weapon-rack'],
                 cindermaw: ['roost', 'ember-pit', 'bone-pile'],
               }[room.boss] || [];
-          for (const [j, structure] of dressing.entries()) {
+          for (const [j, structure] of (z.marchWetlands===1 ? [] : dressing).entries()) {
             const a = -0.55 + j * 2.1,
               q = this.safe(target.x + Math.cos(a) * 88, target.y + Math.sin(a) * 72, z.id);
             if (roadNear(q)) continue;

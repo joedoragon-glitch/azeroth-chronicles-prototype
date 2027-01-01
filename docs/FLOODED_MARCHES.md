@@ -1,4 +1,4 @@
-# Flooded Marches · dev.456
+# Flooded Marches · dev.457
 
 This branch expands the outdoor map by 20% along each axis, from 3000 to 3600 units. Asset scale, the 40 daytime residents, Mirejaw, four night residents and the three interior maps retain their own existing rules. The extra area separates Reedport from the wallow. Guarded approaches remain dangerous by design.
 
@@ -15,3 +15,13 @@ Edit the ground in `tools/marches/terrain.js`. Run `CHROMIUM=/path/to/chromium n
 Run `MARCHES_PREVIOUS_ROOT=/path/to/previous-checkout node tests/coastal-marches.test.cjs` for predecessor migration, routes, deck traversal, both Treasury interactions, wall continuity and ferry timing. Also run field-patrol-homes, approved-regions, regional-handoffs, world-proportions and environment-atmosphere-source. Check the guard positions with the player away from the door.
 
 Local fixture coverage and Chromium captures do not establish earned campaign progression, physical-device acceptance, published availability or complete historical-save coverage. Keep #1054 open for playtesting. Recheck the redoubt approach from #1099 on device.
+
+## Quests and tribute
+
+The six objectives use the live locations of Mirejaw and Sela, outdoor Reed Beasts, the Archive, the guarded Treasury, Lantern Shore at night and the nesting bank survey. New surveys require the bank and two other sites. Legacy surveys retain the original any-three rule. Use the ferry deck for port discovery. Keep the three interior provision caches separate from the four finite outdoor tribute sources. The [regional economy table](SECONDARY_QUESTS_V2_PHASE_ONE.md) lists their coordinates and amounts. The old watchhouse-cache ID still refers to the nesting bank.
+
+Use `node tests/march-tribute.test.cjs` to check physical scouting, collection and delivery with combat isolated. The Marches cases in local-sites, marches-notices and quest-waypoints cover progress, payment, bilingual notices and navigation.
+
+## Polvillo follow-up · pending
+
+Revisit effects on the expanded exterior after the layout review. Check shallow margins, the causeway piers, the Treasury pier and independent eastern crossing, Lantern Shore lights and ferry wake. Review Fisher Camp, the nesting bank, the wallow and the redoubt in daylight, twilight and darkness. Compare Pixi and Canvas at gameplay zoom with optimization on and off. Check that ripples stay on water, roads and elevated decks remain clear, and glows follow their actual sources. Keep the existing outdoor budget and guard positions. This is a separate visual review.

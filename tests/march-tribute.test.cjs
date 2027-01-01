@@ -26,7 +26,7 @@ const restored = Campaign.restore(Campaign.restore(old).snapshot());
 assert.deepEqual(amounts(restored), [200, 150, 160, 47.5]);
 assert(restored.tributeKnown(restored.zone().nodes[3]));
 assert.deepEqual(restored.zone().nodes.map(n => [n.x, n.y]), z.nodes.map(n => [n.x, n.y]));
-assert.deepEqual([z.nodes[1], z.nodes[3]].map(n => [n.x, n.y]), [[1900, 1550], [1745, 2580]]);
+assert.deepEqual([z.nodes[1], z.nodes[3]].map(n => [n.x, n.y]), [[880, 2240], [2260, 3030]]);
 for (const n of z.nodes) {
   let h = Campaign.restore(g.snapshot());
   const camp = { id: 'search-base', kind: 'barracks', progress: 3, full: false, queue: 0,
@@ -54,5 +54,40 @@ for (const n of z.nodes) {
   assert(h.tributeKnown(source) && worker.carry > 0 && source.amount < n.amount, n.id);
   if (n.hidden) assert(Math.hypot(worker.x - n.x, worker.y - n.y) <= 48 && h.line(worker, source));
   assert.equal(h.hero.gold, g.hero.gold);
+  for(let tick=0;tick<1000 && h.hero.gold===g.hero.gold;tick++){
+    h.s.time+=.1;
+    h.updateParty(.1);
+  }
+  assert(h.hero.gold>g.hero.gold,n.id+' delivered');
+  assert(Math.abs(n.amount-source.amount-(h.hero.gold-g.hero.gold)-worker.carry-(h.s.tributeRemainder||0))<1e-5);
+
 }
-console.log('PASS Marches tribute allocation, placement, old saves, Barracks searches, reload and four harvest routes');
+
+// The first expanded layout used temporary coordinates. Preserve cargo and
+// assigned work, but discard the old trail across the changed channels.
+{
+  const h=Campaign.restore(g.snapshot()), node=h.zone().nodes[0];
+  h.s.party=[h.unit('soldier',supplier.x,supplier.y)];
+  assert(h.gather(node.id));
+  const snapshot=h.snapshot(), m=snapshot.zones.march, u=snapshot.party[0];
+  m.marchTributeVersion=1;
+  Object.assign(m.nodes[0],{x:1130,y:1440,amount:167.5});
+  u.carry=12.5;
+  u.order.type='deposit';
+  u.order.journey={returning:false,points:[{x:1130,y:1440}]};
+  const r=Campaign.restore(snapshot);
+  assert.equal(r.s.party[0].carry,12.5);
+  assert.equal(r.s.party[0].order.id,node.id);
+  assert(!r.s.party[0].order.journey);
+  assert.equal(r.zone().nodes[0].amount,167.5);
+  assert.equal(r.s.gatheringTarget.id,node.id);
+  assert.deepEqual(r.zone().nodes.map(n=>[n.x,n.y]),[[1160,2270],[880,2240],[1810,1530],[2260,3030]]);
+  const ancient=g.snapshot();
+  ancient.gathered.march=137;
+  ancient.zones.march.nodes=[{id:'gather-march',x:600,y:760,amount:223,icon:'💎'}];
+  delete ancient.zones.march.resourceDepositsVersion;
+  const converted=Campaign.restore(ancient);
+  assert.equal(converted.zone().nodes.reduce((a,n)=>a+n.amount,0),503);
+  assert.equal(converted.hiddenTributeNodes().length,2);
+}
+console.log('PASS Marches tribute, migrated cargo and orders, four searches or harvests and deliveries');

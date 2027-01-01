@@ -66,9 +66,44 @@
   }
   function move(p,xy){if(p&&xy)Object.assign(p,point(xy));}
   const night=[[2190,2905],[2270,3000],[2430,2994],[2210,3045]];
+  // Only change placement and labels. Some surviving deposits are partially
+  // exhausted or under active search. Their IDs and balances are save data.
+  function placeTribute(game,z,relocated){
+    for(const n of z.nodes){
+      if(!n.tribute||!Object.hasOwn(layout.tributeOffsets,n.tributeId))continue;
+      const plan=game.constructor.rules.tributePlans.march.find(p=>p.id===n.tributeId);
+      const marker=z.npcs.find(p=>p.id===plan.site);
+      if(!marker)continue;
+      const [dx,dy]=layout.tributeOffsets[n.tributeId];
+      const x=marker.x+dx,y=marker.y+dy;
+      if(game.s.zone===z.id&&(relocated||n.x!==x||n.y!==y)){
+        for(const u of game.s.party)if(u.order?.id===n.id){
+          delete u.order.journey;
+          game.clearGatheringIntent(u);
+        }
+      }
+      Object.assign(n,{x,y,site:marker.id,siteName:marker.name,context:plan.context});
+      if(n.hidden)n.concealedTribute=true;
+    }
+    z.marchTributeVersion=2;
+  }
   function apply(game,z,restoring=false){
     if(z.id!=='march')return z;
+    if(restoring){
+      // Older outdoor quest crates and the former single regional deposit
+      // must migrate before final placement, even when reopening an interior.
+      if(z.marchWetlands!==1)game.localSites(z);
+      game.retireResourceMini(z);
+      if(z.resourceDepositsVersion!==2){
+        if(z.nodes.some(n=>n.tribute))z.resourceDepositsVersion=2;
+        else game.resourceDeposits(z);
+        delete z.marchTributeVersion;
+      }
+      game.supplyInteriors(z);
+      move(z.npcs.find(n=>n.id==='board'),layout.sites.board);
+    }
     if(z.marchWetlands===1){
+      if(z.marchTributeVersion!==2)placeTribute(game,z,false);
       if(z.watchhousePondVersion===2){
         const posts=[...layout.homes['march-pack-2'],[2090,415],[2150,450]].map(point)
           .filter(p=>!game.blocked(p.x,p.y,z.id,22)&&!z.buildings.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<(b.r||32)+22));
@@ -104,12 +139,9 @@
     game.setSceneryTraversal(z);
     for(const n of z.npcs)if(Object.hasOwn(layout.sites,n.id))move(n,layout.sites[n.id]);
     for(const n of z.npcs)if(n.id==="minor")n.servicePoint={x:1300,y:383};
+    placeTribute(game,z,restoring);
     const outbound=z.npcs.find(n=>n.id==='outbound');
     if(outbound)Object.assign(outbound,harbor.boat);
-    for(const n of z.nodes){
-      const k=['wagon-levy','causeway-toll','watchhouse-cache','lantern-cache'].indexOf(n.tributeId);
-      if(k>=0)move(n,layout.nodes[k]);
-    }
     for(const m of z.minis||[])if(m.id==='field-mire')move(m,layout.homes.mire[0]);
     const traps={3204:[2405,1663],3206:[1470,1290],3207:[1480,1490],3208:[2365,2949],3209:[2260,3060]};
     for(const t of z.ownerDefensiveTraps||[])move(t,traps[t.index]);

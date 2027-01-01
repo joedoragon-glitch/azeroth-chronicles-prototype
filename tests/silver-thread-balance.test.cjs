@@ -24,17 +24,40 @@ function scene(level = 6) {
     h.cd[0] = 0; // Isolate binding from the cooldown between releases.
     assert(g.cast(1,e.id));
     const arrow = g.s.projectiles[0];
-    near(h.cd[0], 7.92);
+    near(h.cd[0], 0);
+    assert(!g.skillReady(1) && g.skillReady(1,true));
     for (let i=0; i<25 && g.s.projectiles.length; i++) {
       g.s.time += .025;
       g.updateProjectiles(.025);
     }
     assert(!g.s.projectiles.length);
+    near(h.cd[0], 7.92);
     return arrow;
   }
   return {g,h,e,fire};
 }
 
+for (const failure of ['sidestep','dead','wall','pinned']) {
+  const {g,h,e} = scene(1);
+  e.x = h.x + 399;
+  e.home.x = e.x;
+  assert(g.cast(1,e.id));
+  assert(!g.cast(1,e.id) && g.s.projectiles.length === 1);
+  if (failure === 'sidestep') e.y += 80;
+  if (failure === 'dead') e.hp = 0;
+  if (failure === 'wall') g.rangedSegment = () => false;
+  if (failure === 'pinned') g.shadowPinned = () => true;
+  for (let i=0; i<24 && g.s.projectiles.length; i++) g.updateProjectiles(.025);
+  assert(!g.s.projectiles.length && !g._threads && g.skillReady(1), failure);
+  near(h.cd[0], 0);
+  if (failure === 'sidestep') {
+    e.y -= 80;
+    assert(g.cast(1,e.id), 'immediate retry');
+    for (let i=0; i<24 && g.s.projectiles.length; i++) g.updateProjectiles(.025);
+    assert(g.isAbducted(e));
+    near(h.cd[0], 7.92);
+  }
+}
 const threadRules = Campaign.rules.heroTactics.ranger.thread;
 const originalTired = threadRules.tiredEnabled;
 threadRules.tiredEnabled = false;
@@ -165,7 +188,7 @@ for (const timing of ['before cast', 'in flight', 'at impact', 'after bind']) {
   assert(g.isAbducted(e) && !g.enemyHealTeammate(healer,e),timing);
   near(g._threads.get(e).until-g.s.time,3);
   if (timing === 'at impact') {
-    g.healHp(e,50);
+    g.healHp(e,50 + (e.hpDebt || 0)); // Clear overkill before restoring 50 HP.
     assert(g.isAbducted(e) && g.targetHp(e)===50);
     g.s.time += 3;
     g.settleThreads();

@@ -54,14 +54,14 @@ Placement revision 2 retains source IDs, depletion and previous discoveries. Obs
 
 | Site | Previous crowns | Current crowns | Access |
 | --- | ---: | ---: | --- |
-| Stranded supply wagon | 200 | 180 | Visible |
-| Lake causeway | 150 | 100 | Visible by the fish rack at (1900, 1550) |
-| Mire nesting bank | 160 | 200 | Search by the nests. Keep the historical watchhouse-cache ID |
-| Lantern Shore | 130 | 160 | Search by the landing at (1745, 2580) |
+| Stranded supply wagon | 200 | 180 | Visible beside the wagon at (1160, 2270) |
+| Lake causeway | 150 | 100 | Visible on the south bank at (880, 2240) |
+| Mire nesting bank | 160 | 200 | Search by the nests at (1810, 1530). Keep the historical watchhouse-cache ID |
+| Lantern Shore | 130 | 160 | Search inside Lantern Shore at (2260, 3030) |
 
 After Expedition 2, select either hidden destination at a completed Basic or Full Barracks. The first searching companion within 48 units and in sight reveals the reserve, then gathers it. Town Supplies handles known sources and deliveries. No night requirement for the search. The Wraith quest and ferry restrictions remain separate.
 
-Existing saves keep discoveries, cargo, paid quests and partial balances. An untouched set of all four former amounts adopts the new distribution. Unpaid quests use the new amounts, so totals can differ across versions. The two moved sources retain their IDs and shed stale routes. A saved search keeps its target and resumes after reload.
+Existing saves keep discoveries, cargo, paid quests and partial balances. An untouched set of all four former amounts adopts the new distribution. Unpaid quests use the new amounts, so totals can differ across versions. The wetland revision anchors all four sources to their landmarks and clears obsolete travel paths without cancelling work. A saved search keeps its target and resumes after reload.
 
 ## Ironroot crowns
 

@@ -38,7 +38,7 @@ const PrototypeData = {
       transport: 'Ferryman',
       fare: 60,
       route:
-        "The wagon stops at Reedport’s inland road junction at (290, 1199). Raised roads connect Fisher Camp at (1300, 383), Mirejaw's marsh territory near (2590, 1670), the Sunken Archive on the western bank at (500, 2620), and Lantern Shore’s southern ferry at (1960, 3300).",
+        "The wagon stops at Reedport’s inland road junction at (290, 1289). Raised roads connect Fisher Camp at (1300, 383), Mirejaw's marsh territory near (2590, 1670), the Sunken Archive on the western bank at (500, 2620), and Lantern Shore’s southern ferry at (1960, 3300).",
       obstacle:
         'Raised roads and timber crossings link the fishing villages, flooded grasslands and islands. Reeds are decorative or collision marked; open water is consistently impassable.',
       exploration:
@@ -420,7 +420,7 @@ const PrototypeData = {
     ['vale', 'Keeping Trade Open', 'Visit Mill bridge and wagon stand', 10, 40],
     ['vale', 'Who Owns the Woods?', 'Discover any 3 Greenwood Vale sites', 25, 65],
     ['march', 'The Island Prisoner', 'Defeat Mirejaw; free Sela', 100, 290],
-    ['march', 'Unsafe Crossings', 'Defeat 6 outdoor enemies in Flooded Marches', 50, 150],
+    ['march', 'Unsafe Crossings', 'Defeat 6 Reed Beasts outdoors in the Flooded Marches.', 50, 150],
     ['march', 'Records at Risk', 'Defeat Drowned Keeper; free Neri', 55, 330],
     ['march', 'Hidden Provisions', "Recover 3 caches from Mirejaw's Treasury", 120, 215],
     ['march', 'Shadows After Sundown', 'Visit Lantern Shore at night; defeat 2 wraiths', 30, 125],

@@ -328,7 +328,8 @@ for (const skillRank of [1, 4, 8])
         const event = g.effects.find((f) => f.type === 'heroSkillCast');
         assert(event && event.slot === slot && event.charged === charged);
         assert.equal(g.skillFormRank(slot, charged), rank);
-        const cooldown =
+        const thread = cls === 'ranger' && slot === 1 && !charged;
+        const cooldown = thread ||
           (cls === 'paladin' && slot === 3 && !charged) || (charged && g.independentSkillForms(slot)) ? 0 : g.skillCooldown(slot, false);
         near(g.hero.cd[slot - 1], cooldown);
         near(g.hero.chargedCd[slot - 1], charged ? g.skillCooldown(slot, true) : 0);
@@ -354,6 +355,7 @@ for (const skillRank of [1, 4, 8])
           g.updateProjectiles(0.05);
           observed.push(...g.effects);
         }
+        if (thread) near(g.hero.cd[0], g.skillCooldown(1, false));
         for (const receipt of observed) {
           audio.ctx.currentTime += 0.1;
           audio.effect(receipt);
