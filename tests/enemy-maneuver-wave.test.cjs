@@ -131,12 +131,12 @@ function scene() {
   assert(g.tacticalRogueMove(moving, attacker));
   assert.equal(g.hawkRetreatKind(moving), 'withdraw');
   g.updateEnemies(0.1);
-  assert.equal(moving.x, 1815, 'retreat from the attacking companion, not the closer hero');
+  assert.equal(moving.x, 1780, 'retreat from the attacking companion, not the closer hero');
   attacker.x = moving.x;
   attacker.y = moving.y + 80;
   g.updateEnemies(0.04);
-  assert.equal(moving.x, 1815);
-  assert.equal(moving.y, 1786, 'follow the new bearing at 350 units per second');
+  assert.equal(moving.x, 1780);
+  assert.equal(moving.y, 1772, 'follow the new bearing at 700 units per second');
   assert(g.hawkInterruptRetreat(moving, 'withdraw', 1));
   assert(!g.advanceGuardianWithdrawal(moving, 0.1, 500));
   g.s.party = [];
@@ -171,9 +171,22 @@ function scene() {
     for (let i = 1; i <= 6; i++) {
       g.s.time += 0.1;
       g.updateEnemies(0.1);
-      assert.equal(g.hero.x - e.x, Math.min(250, gap + i * 35));
+      assert.equal(g.hero.x - e.x, Math.min(250, gap + i * 70));
     }
     assert.equal(wards, 1);
+    const stop = e.x;
+    g.hero.x = stop - 151;
+    g.updateEnemies(0.05);
+    assert.equal(e.x, stop, 'no continuous backpedaling');
+    g.hero.x++;
+    g.updateEnemies(0.05);
+    assert.equal(e.x, stop + 35, 'chase triggers another dash on the same ward');
+    g.updateEnemies(0.1);
+    assert.equal(e.x - g.hero.x, 250);
+    assert.equal(wards, 1);
+    g.hero.x = e.x + 100;
+    g.s.time = g.activeWard(e, 'maneuver').until;
+    assert(!g.advanceGuardianWithdrawal(e, 0.05, 500), 'ward expiry ends pursuit response');
   }
 }
 console.log('PASS maneuver reach, cooldown admission, escape, ordinary warning and native Guardian loop');

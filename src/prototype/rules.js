@@ -8302,7 +8302,8 @@
       name: 'Guardian Covering Withdrawal',
       style: 'withdraw',
       coefficient: 0,
-      retreatSpeed: 350,
+      retreatSpeed: 700,
+      repeatDistance: 150,
       separation: 250,
     },
     rangedFallback: {

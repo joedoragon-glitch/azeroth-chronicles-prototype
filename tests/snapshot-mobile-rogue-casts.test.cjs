@@ -69,7 +69,7 @@ for (const [name, make, elite] of cases) {
   if (name === 'ranged guardian') {
     assert(!cast && enemy.x === 500, 'Covering Withdrawal has no warning or teleport');
     game.updateEnemies(0.1);
-    assert.equal(enemy.x, 465);
+    assert.equal(enemy.x, 430);
     continue;
   }
   assert.equal(cast.mobileRogueCast, elite, name + ' uses correct actor-only policy');

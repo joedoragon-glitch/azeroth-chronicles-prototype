@@ -6469,7 +6469,7 @@
     }
     hawkRetreatKind(e) {
       if (!e || e.hp <= 0 || !e.aggro || e.returning || this.attackResetProtected(e)) return null;
-      if (this._guardianWithdrawals?.has(e)) return 'withdraw';
+      if (this.guardianWithdrawal(e)?.dashing) return 'withdraw';
       const regroup = this.tacticalRogueRegroup(e);
       if (regroup && ['thinking', 'travel', 'escape', 'extended'].includes(regroup.phase))
         return 'regroup';
@@ -7625,7 +7625,7 @@
     // Each species keeps its basic maneuver and role-specific signature.
     tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
       if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim ||
-          this._guardianWithdrawals?.has(e)) return false;
+          this.guardianWithdrawal(e)) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
       const lastCast = this._tacticalRogueLastCast?.get(e.id);
@@ -8570,8 +8570,10 @@
         // The ward is immediate. Replace a generic escape order so it cannot
         // keep carrying this Guardian past its chosen separation.
         if (this.tacticalRogueRegroup(e)?.phase === 'escape') this.tacticalStopRogueRegroup(e);
-        if (dist(e, target) < withdrawal.separation)
-          (this._guardianWithdrawals ||= new WeakMap()).set(e, target);
+        const ward = this.activeWard(e, 'maneuver');
+        if (ward) (this._guardianWithdrawals ||= new WeakMap()).set(e, {
+          attacker: target, ward, dashing: dist(e, target) < withdrawal.separation,
+        });
       } else if (utility && move.retreat && target?.hp > 0) {
         const gap = Math.max(1, dist(e, target));
         const goal = { x: e.x + (e.x - target.x) * move.retreat / gap,
@@ -8626,6 +8628,7 @@
         e.motion ||
         e.rangedAim ||
         this.tacticalRogueRegroup(e) ||
+        this.guardianWithdrawal(e) ||
         // A called worker must get its short approach before it can anchor back
         // at its old post. Normal attacks, healing and movement remain available.
         this._masonCrew?.get(e)?.until > this.s.time ||
@@ -8734,17 +8737,28 @@
         ? R.rangedEnemyCombat.ringleaderHybridMeleeRange
         : R.balance.meleeBasicRange;
     }
+    guardianWithdrawal(e) {
+      const state = this._guardianWithdrawals?.get(e);
+      if (!state || this.activeWard(e, 'maneuver') === state.ward) return state;
+      this._guardianWithdrawals.delete(e);
+    }
     advanceGuardianWithdrawal(e, dt, territory) {
-      const attacker = this._guardianWithdrawals.get(e);
-      if (!attacker) return false;
-      const { retreatSpeed, separation } = R.tacticalFoundation.rogueMoves.rangedGuardian;
+      const state = this.guardianWithdrawal(e);
+      if (!state) return false;
+      const { attacker } = state;
+      const { retreatSpeed, separation, repeatDistance } = R.tacticalFoundation.rogueMoves.rangedGuardian;
       const gap = dist(e, attacker);
-      if (gap >= separation || attacker.hp <= 0 || attacker.hpTarget === 0 ||
+      if (attacker.hp <= 0 || attacker.hpTarget === 0 ||
           (attacker !== this.hero && !this.activeLivingParty().includes(attacker)) ||
           this.tacticalHidden(attacker) || this.hawkRetreatLocked(e, 'withdraw')) {
         this._guardianWithdrawals.delete(e);
         return false;
       }
+      // Let pursuit close a visible gap between dashes instead of matching
+      // every tiny step the attacker takes at the edge of the ward.
+      if (gap >= separation - 1e-7) state.dashing = false;
+      if (!state.dashing && gap > repeatDistance) return false;
+      state.dashing = true;
       if (dt <= 0) return true;
       // Recompute the outward direction every tick, including exact overlap.
       const step = Math.min(separation - gap, retreatSpeed * dt);
@@ -8753,8 +8767,9 @@
         y: e.y + (gap ? (e.y - attacker.y) / gap : 0) * step,
       };
       if (dist(next, e.home) > territory || !this.clearSegment(e, next, 12) ||
-          !this.move(e, next, retreatSpeed, dt) || dist(e, attacker) >= separation - 1e-7)
+          !this.move(e, next, retreatSpeed, dt))
         this._guardianWithdrawals.delete(e);
+      else if (dist(e, attacker) >= separation - 1e-7) state.dashing = false;
       e.noProgress = 0;
       return true;
     }
@@ -9773,7 +9788,8 @@
             (e.ranged ?? ['archer', 'crownguard'].includes(e.species)) &&
             !(e.hybrid && d <= hybridMeleeRange),
           range = ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e),
-          retreatRange = ranged ? this.enemyBackpedalThreshold(e) : 0,
+          waitingForDash = this._guardianWithdrawals?.has(e),
+          retreatRange = ranged && !waitingForDash ? this.enemyBackpedalThreshold(e) : 0,
           before = { x: e.x, y: e.y },
           visible = this.line(e, target),
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
@@ -9824,7 +9840,7 @@
         }
         // Hybrids inherit ranged spacing during melee recovery while keeping
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
-        if (!opportunity && e.hybrid && visible)
+        if (!opportunity && e.hybrid && visible && !waitingForDash)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
         // Reuse the real attack decision and line test. Committed actions
         // above own their ticks, so they cannot charge an escape timer.

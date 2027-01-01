@@ -32,7 +32,7 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     assert(e.cd > 0, tier + ' basic remains independent, ranged=' + ranged);
     assert.equal(e.telegraph, warning);
     if (tier === 'guardian' && ranged) {
-      assert.equal(e.x, 1263.5, '350 units/s while firing');
+      assert.equal(e.x, 1267, '700 units/s while firing');
       for (let i = 0; i < 5; i++) g.updateEnemies(0.05);
       assert.equal(e.x - g.hero.x, 250, 'last step stops at exact separation');
     }
@@ -45,7 +45,11 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     g.s.time = start + 1.99;
     assert(!g.tacticalRogueMove(e, g.hero, true), 'two-second minimum survives interruption');
     g.s.time = start + 2;
-    assert(g.tacticalRogueMove(e, g.hero, true), 'eligible again after two seconds');
+    if (tier === 'guardian' && ranged) {
+      assert(!g.tacticalRogueMove(e, g.hero, true), 'cannot refresh an active withdrawal');
+      g.s.time = g.activeWard(e, 'maneuver').until;
+    }
+    assert(g.tacticalRogueMove(e, g.hero, true), 'eligible after the cast floor and active maneuver');
     g.hero.x = 1100;
   }
 }
