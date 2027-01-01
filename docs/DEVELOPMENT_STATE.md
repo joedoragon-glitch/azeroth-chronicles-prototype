@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.457 -->
-**Current code/build version:** `0.9.1+snapshot.dev.457` — [Flooded Marches](FLOODED_MARCHES.md) exterior, quest routes and tribute gathering (#1149). Pending review and publication.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.458 -->
+**Current code/build version:** `0.9.1+snapshot.dev.458` — [Flooded Marches](FLOODED_MARCHES.md) exterior effects on the redesigned waterways. Depends on #1149. Pending review and publication.
+
+**Previous build:** `0.9.1+snapshot.dev.457` — [Flooded Marches](FLOODED_MARCHES.md) exterior, quest routes and tribute gathering (#1149). Pending review and publication.
 
 **Previous build:** `0.9.1+snapshot.dev.456` — [Silver Thread cooldown](COMBAT_CONDITIONS_V09.md#silver-thread-cooldown) starts on bind or block (#1147).
 

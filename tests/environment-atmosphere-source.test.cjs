@@ -351,3 +351,35 @@ console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
   }
 }
 console.log('PASS Marches wet bays, Archive, causeway, ferry, glass and source budgets');
+
+// Isolate water sources so the full-map view cannot crowd out a distant pier.
+{
+  const {blocked,harbor}=Rules.marches;
+  const zone={id:'march',npcs:[{...harbor.boat,harbor:true,icon:'⛵'}],
+    props:require('../src/prototype/marches-layout').props.filter(p=>p.portArt==='quaylight')};
+  const screen=p=>({x:2750+.76*(p.x-p.y),y:.27*(p.x+p.y)});
+  const rings=new Set();
+  for(let tick=0;tick<96;tick++) {
+    const time=tick/8;
+    const list=V.atmosphereMotes({zone,region:1,size:3600,screen,width:5500,height:2000,
+      time,darkness:[0,.5,1][tick%3]});
+    assert(list.length<=28);
+    for(const m of list) {
+      if(m.kind!=='ripple' && m.kind!=='reflection')continue;
+      if(m.rgb[0]===255) assert(tick%3!==0,'no daytime quay reflection');
+      const x=((m.x-2750)/.76+m.y/.27)/2, y=m.y/.27-x;
+      if(m.kind==='ripple') rings.add(Math.round(x)+','+Math.round(y));
+      for(let i=0;i<16;i++) {
+        const a=m.r*m.stretch*Math.cos(i*Math.PI/8)/1.52, b=m.r*Math.sin(i*Math.PI/8)/.54;
+        assert(blocked(x+a+b,y-a+b,0),'dry surface at '+x+','+y);
+      }
+    }
+  }
+  assert.equal(rings.size,11,'three open channels, six piers and both ends of the ferry');
+  for(let time=0;time<600;time+=10) {
+    const lines=V.terrainMotionLines(1,p=>p,null,time);
+    assert(lines.length>0 && lines.length<=320);
+    for(const {x1,y1,x2,y2} of lines) assert(blocked((x1+x2)/2,(y1+y2)/2,0));
+  }
+}
+console.log('PASS Marches ring footprints, quay timing and full-map drift budget');
