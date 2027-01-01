@@ -8761,38 +8761,58 @@
       }
       return target;
     }
-    enemyAttackerTarget(e, target, validTaunt, territory) {
-      // A real recent damaging actor takes priority over a merely closer
-      // bystander, provided they are visible and inside the ORIGINAL leash.
-      // Boss/captain scripting, taunts and unrelated pack acquisition retain
-      // their existing targeting rules.
-      if (
-        e.aggro &&
-        e.type !== 'boss' &&
-        !e.captain &&
-        !e.roomCaptain &&
-        !validTaunt
-      ) {
-        const alert = this.enemyUnderFireAlert(e);
-        if (alert?.source) {
-          const attacker =
-            alert.source === 'hero'
-              ? this.hero
-              : this.activeLivingParty().find((unit) => unit.id === alert.source);
-          if (
-            attacker?.hp > 0 &&
-            this.tacticalRogueLeashAllows(e, attacker, territory) &&
-            this.enemyRangedLine(e, attacker) &&
-            (this.isDungeon() ||
-              dist(attacker, {
-                x: D.towns[this.regionIndex()][0],
-                y: D.towns[this.regionIndex()][1],
-              }) >= this.townSafetyRadius('disengage'))
-          )
-            target = attacker;
-        }
+    // Route a real hit once. Reusing the exact alert prevents a previous
+    // responder from retaining a stale order after a different attacker hits.
+    healerProtectorEligible(e, healer) {
+      return e.type === 'mob' && e.pack && e.pack === healer.pack &&
+        !e.ranged && !e.summon && !e.captain && !e.roomCaptain && !e.fieldCaptain &&
+        e.aggro && !e.neutral && !e.returning && e.hp > 0 && e.hpTarget !== 0 &&
+        dist(e, healer) <= R.rangedEnemyCombat.guardianScreenRange;
+    }
+    assignHealerProtection(healer, alert, source) {
+      if (!healer.aggro || healer.returning || healer.neutral || healer.summon ||
+          this.peace || !source || this.tacticalHidden(source)) return;
+      let closest = Infinity, chosen;
+      for (const e of this.s.zones[this.zoneId].enemies) {
+        if (!this.healerProtectorEligible(e, healer)) continue;
+        const distance = dist(e, healer);
+        if (distance >= closest || this.provokeTarget(e) || this.enemyTauntTargetAllowed(e) ||
+            !this.line(e, healer) || !this.line(e, source) ||
+            !this.tacticalRogueLeashAllows(e, source, this.enemyTargetTerritory(e))) continue;
+        chosen = e;
+        closest = distance;
       }
-      return target;
+      if (chosen) (this._healerProtection ||= new WeakMap()).set(chosen, { healer, alert });
+    }
+    enemyAlertAttacker(e, alert, territory) {
+      if (!alert?.source) return null;
+      const attacker = alert.source === 'hero' ? this.hero :
+        this.activeLivingParty().find(unit => unit.id === alert.source);
+      return attacker?.hp > 0 && attacker.hpTarget !== 0 && !this.tacticalHidden(attacker) &&
+        this.tacticalRogueLeashAllows(e, attacker, territory) &&
+        this.enemyRangedLine(e, attacker) &&
+        (this.isDungeon() || dist(attacker, {
+          x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+        }) >= this.townSafetyRadius('disengage')) ? attacker : null;
+    }
+    healerProtectionTarget(e, territory) {
+      const order = this._healerProtection?.get(e);
+      if (!order) return null;
+      const { healer, alert } = order;
+      if (!this.peace && this.enemyUnderFireAlert(healer) === alert && healer.hpTarget !== 0 &&
+          this.s.zones[this.zoneId].enemies.includes(healer) &&
+          !healer.neutral && healer.ranged && this.enemyHealProfile(healer) &&
+          this.healerProtectorEligible(e, healer) && this.line(e, healer)) {
+        const attacker = this.enemyAlertAttacker(e, alert, territory);
+        if (attacker) return attacker;
+      }
+      this._healerProtection.delete(e);
+      return null;
+    }
+    enemyAttackerTarget(e, target, validTaunt, territory) {
+      if (!e.aggro || e.type === 'boss' || e.captain || e.roomCaptain || validTaunt) return target;
+      return this.healerProtectionTarget(e, territory) ||
+        this.enemyAlertAttacker(e, this.enemyUnderFireAlert(e), territory) || target;
     }
     releaseEnemyRangedBasic(e, target, nightTempo, elapsed = 0) {
       const angle = Math.atan2(target.y - e.y, target.x - e.x),
@@ -9396,36 +9416,7 @@
           if (e.veraEscort) this.updateVeraEscort(e, dt);
           continue;
         }
-        // A real recent damaging actor takes priority over a merely closer
-        // bystander, provided they are visible and inside the ORIGINAL leash.
-        // Boss/captain scripting, taunts and unrelated pack acquisition retain
-        // their existing targeting rules.
-        if (
-          e.aggro &&
-          e.type !== 'boss' &&
-          !e.captain &&
-          !e.roomCaptain &&
-          !validTaunt
-        ) {
-          const alert = this.enemyUnderFireAlert(e);
-          if (alert?.source) {
-            const attacker =
-              alert.source === 'hero'
-                ? this.hero
-                : this.activeLivingParty().find((unit) => unit.id === alert.source);
-            if (
-              attacker?.hp > 0 && attacker.hpTarget !== 0 && !this.tacticalHidden(attacker) &&
-              this.tacticalRogueLeashAllows(e, attacker, territory) &&
-              this.enemyRangedLine(e, attacker) &&
-              (this.isDungeon() ||
-                dist(attacker, {
-                  x: D.towns[this.regionIndex()][0],
-                  y: D.towns[this.regionIndex()][1],
-                }) >= this.townSafetyRadius('disengage'))
-            )
-              target = attacker;
-          }
-        }
+        target = this.enemyAttackerTarget(e, target, validTaunt, territory);
         if (observe) fighting = true;
         if (combatants && !engaged) combatants.push(e);
         const shadow = this.shadowTarget(e);
@@ -9880,10 +9871,10 @@
       e.sequence = [];
       e.motion = null;
       e.rangedAim = null;
-      if (e.hpTarget == null) {
-        e.hp = e.baseHp;
-        e.maxHp = e.baseHp;
-      }
+      // A completed reset ends the previous encounter, even mid-roll.
+      e.maxHp = e.baseHp;
+      this.restoreFullHp(e);
+      delete e.hpRollLeftAt;
       delete e.supportHeal;
       delete e.areaHeal;
       delete e.areaHealCd;
@@ -9894,6 +9885,7 @@
       e.returning = 0;
       e.heroParticipated = false;
       this._provokes?.delete(e);
+      this._healerProtection?.delete(e);
       this._heroPursuers?.delete(e);
       e.mercyProvoked = false;
       e.noProgress = 0;

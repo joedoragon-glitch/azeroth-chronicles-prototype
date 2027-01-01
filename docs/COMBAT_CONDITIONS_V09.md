@@ -22,6 +22,10 @@ Existing v4 enemies update from their final role, preserving health fractions, r
 
 All regrouping enemies use the same 320-unit boundary as Archer and ranged pet basic attacks. At or inside 320 units, they use their close response and may recruit nearby allies. Each eligible reinforcement must be within 320 units of both the regrouping enemy and its target. Beyond 320 units, a fresh damaging hit at the regroup point can prompt a regular monster or Ringleader to reassess its tactics. This covers Ranger basics out to 400 units. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
 
+### Completed encounter resets
+
+An enemy that finishes returning home alive starts fresh at full base HP. Pending damage, overkill debt and the previous hit’s kill credit clear together. Damage keeps rolling during the return. An enemy that dies before completion stays dead. Tactical retreats and regrouping alone grant no reset.
+
 ### Companion positioning and ability ranges
 
 Soldiers give threats within 320 units of a protected ally or the hero priority over more distant threats. The closest band stays below 150. Companions at critical health now consider safe positions 320 units from the hero.
@@ -495,3 +499,7 @@ records that work's original baseline; draft PR #761 updates its night-bonus
 copy to recognize legally owned monsters without expanding Block to basic attacks.
 
 Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remaining at the casting point. Two independent active fields may overlap; line of sight, radius, pulse cadence and positional protection continue to apply. Their persistent gold/violet boundary is rendered by the shared Canvas overlay.
+
+## Melee protection for ranged healers
+
+When a ranged healer takes damage, the nearest eligible melee packmate within 220 units can switch to the actual attacker for the existing four-second under-fire window. Later hits refresh the choice. Only engaged ordinary monsters, Guardians and Ringleaders respond. The attacker must be visible, alive and within the defender’s normal territory. Taunt, Provoke, committed moves and retreat keep priority. The response adds no damage, movement or healing bonuses and creates no saved state.
