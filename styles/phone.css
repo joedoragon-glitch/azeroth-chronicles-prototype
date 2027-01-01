@@ -1758,7 +1758,7 @@ body[data-experience='phone'] #modal-actions output {
    phone: all menu families share #modal, #modal-content and #modal-actions.
    The game stores only the player's preference; Platform caches the effective
    responsive mode until CSS viewport/safe-area geometry actually changes.
-   Never globally scale the DOM: text fields and 44px touch targets stay usable. */
+   Never globally scale the DOM: keep form fields and touch targets usable. */
 body[data-menu-density-effective='compact'] #modal {
   --compact-title-size: clamp(16px, 2.5dvh + 8px, 19px);
   padding: clamp(6px, 1.5dvh, 10px);
@@ -1814,7 +1814,7 @@ body[data-menu-density-effective='compact'] #modal[data-view='title-credits'] #m
   font-size: 14px;
   line-height: 1.5;
 }
-/* Compact is denser, not a 75% CSS transform; real taps remain large. */
+/* Compact is denser, not a 75% CSS transform; preserve legible type. */
 body[data-menu-density-effective='compact'] #title-screen nav {
   gap: clamp(4px, 0.8dvh, 7px);
 }
@@ -2072,7 +2072,7 @@ body[data-experience='phone'] #skills {
   /* Always reserve the full row. Hidden skills leave their touch positions free. */
   --skill-gap: 4px;
   width: min(
-    calc(var(--bar-count, 8) * 52px + (var(--bar-count, 8) - 1) * var(--skill-gap)),
+    calc(var(--bar-count, 8) * var(--phone-slot-width, 52px) + (var(--bar-count, 8) - 1) * var(--skill-gap)),
     calc(
       100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
         max(8px, var(--phone-safe-right, env(safe-area-inset-right))) - 180px
@@ -2121,7 +2121,7 @@ body[data-experience='phone'] #skills #quick-items {
   body[data-experience='phone'] #skills,
   body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
     width: min(
-      calc(var(--bar-count, 8) * 52px + (var(--bar-count, 8) - 1) * var(--skill-gap)),
+      calc(var(--bar-count, 8) * var(--phone-slot-width, 52px) + (var(--bar-count, 8) - 1) * var(--skill-gap)),
       calc(
         100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
           max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
@@ -2427,64 +2427,93 @@ body[data-experience].title-active #modal[data-view='class-select'].mill-picker,
 body[data-experience] #modal[data-view='class-select'].mill-picker {
   width: min(1260px, calc(100vw - 30px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px)));
 }
-body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content {
+/* Millhaven uses a stable stage, an independent reader and a compact footer. */
+body[data-experience] #modal[data-view='class-select'].mill-picker:not([hidden]) {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(10px, 1.5vw, 22px);
+  position: absolute;
+  grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: 8px 16px;
+  height: min(510px, calc(100dvh - 20px - var(--phone-safe-top,0px) - var(--phone-safe-bottom,0px)));
+  align-items: stretch;
 }
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content,
 body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  max-width: 750px;
-  overflow-x: auto;
-  flex-shrink: 0;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
+  display: contents;
 }
+#modal.mill-picker #modal-title { grid-area: 1 / 1 / 2 / -1; margin: 0; }
 body[data-experience] #modal[data-view='class-select'].mill-picker #modal-description {
-  grid-area: 1 / 2;
+  grid-area: 2 / 2;
   display: block;
-  font-size: clamp(14px, 1.32vw, 18px);
-  line-height: 1.38;
-  text-align: left;
-  margin: 0;
-  max-height: calc(100dvh - 148px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-#modal.mill-picker .hero-intro-copy p { margin: 7px 0; }
-#modal.mill-picker .hero-intro-copy strong { color: #ffe3ac; font-size: 1.25em; }
-#modal.mill-picker .hero-intro-growth { color: #eed198; }
-#modal.mill-picker #modal-actions .menu-primary { min-height: 44px; width: 100%; text-align: center; }
-@media (max-width: 680px) {
-  body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content {
-    grid-template-columns: 100%;
-    grid-template-rows: auto auto;
-  }
-  body[data-experience] #modal[data-view='class-select'].mill-picker #modal-description {
-    grid-area: 2 / 1;
-    width: 100%;
-  }
-}
-#modal[data-view='class-select'].mill-picker .mill-lineup-scene {
-  display: block;
-  width: 100%;
-  height: clamp(264px, 49dvh, 380px);
+  min-height: 0;
+  max-height: none;
   min-width: 0;
   max-width: none;
-  flex: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a88a60 #231931;
+  padding: 0 8px 0 0;
+  font-size: clamp(14px, 1.23vw, 17px);
+  line-height: 1.36;
+  text-align: left;
+  margin: 0;
+}
+#modal.mill-picker .hero-intro-copy p { margin: 10px 0; }
+#modal.mill-picker .hero-intro-copy strong { color: #ffe3ac; font-size: 1.23em; }
+#modal.mill-picker .hero-intro-story { font-style: italic; color: #f6ecdc; padding-bottom: 10px; border-bottom: 1px solid #745d795e; }
+#modal.mill-picker .hero-intro-copy b { color: #efd197; }
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions .menu-primary,
+body[data-experience] #modal[data-view='class-select'].mill-picker #close-button {
+  grid-area: 3 / 1;
+  justify-self: end;
+  align-self: center;
+  min-height: 0;
+  height: 38px;
+  width: auto;
+  min-width: 110px;
+  max-width: 100%;
+  font-size: 15px;
+  padding: 0 18px;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #close-button {
+  grid-area: 3 / 2;
+  justify-self: start;
+}
+#modal[data-view='class-select'].mill-picker .mill-lineup-scene {
+  grid-area: 2 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
   margin: 0;
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #30422d;
+}
+@media (max-height: 510px) {
+  body[data-experience] #modal[data-view='class-select'].mill-picker:not([hidden]) {
+    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+    gap: 5px 12px;
+  }
+  body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions .menu-primary,
+  body[data-experience] #modal[data-view='class-select'].mill-picker #close-button {
+    height: 34px;
+    font-size: 14px;
+    min-width: 88px;
+    padding: 0 14px;
+  }
+  #modal.mill-picker .hero-intro-copy p { margin: 6px 0; }
 }
 body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice {
   position: absolute;
   margin: 0;
+  grid-area: 2 / 1;
   left: var(--hero-spot);
   top: var(--hero-top);
   font-size: 14px;
@@ -2506,7 +2535,7 @@ body[data-experience] #modal[data-view='class-select'].mill-picker #modal-action
   color: #fff3d2;
   outline: none;
 }
-body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice:is(:hover,:focus-visible,.selected) {
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice:is(:hover,:focus-visible,.selected:not([aria-pressed='false'])) {
   border-color: #f9d995ad;
   background: transparent;
   box-shadow: 0 0 20px #f2cb6850;
@@ -2523,4 +2552,68 @@ body[data-experience] #modal[data-view='class-select'].mill-picker #modal-action
 body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice[aria-pressed='true'] {
   border: 2px solid #ffdb80;
   box-shadow: inset 0 0 19px #ffd88055, 0 0 9px #ffd88077;
+}
+
+/* Phone controls share smaller chrome. Keep text, wrapping, range inputs,
+   the joystick, tablet controls and the character hit areas independent. */
+@media (max-height: 560px), (max-width: 759px) {
+  body[data-experience='phone'] {
+    --phone-action-height: 36px;
+    --phone-trial-padding: 5px 10px;
+  }
+  body[data-experience='phone'][data-menu-density-effective='compact'] {
+    --phone-action-height: 34px;
+  }
+  body[data-experience='phone'] #title-screen nav button,
+  body[data-experience='phone'] .language-welcome-choices button,
+  body[data-experience='phone'] #modal[data-view] #modal-actions :is(button:not(.class-character-choice), .menu-import-picker, .menu-setting-checkbox),
+  body[data-experience='phone'] #modal:not(.mill-picker) #close-button,
+  body[data-experience='phone'] #modal[data-view='atlas'] .atlas-tools button,
+  body[data-experience='phone'] #modal-description button:not(.atlas-face) {
+    min-height: var(--phone-action-height);
+    padding-block: 4px;
+  }
+  body[data-experience='phone'] #modal:not(.mill-picker, [data-view='atlas']) #close-button {
+    width: min(124px, 100%);
+  }
+  body[data-experience='phone'] #modal[data-view] #modal-actions :is(.menu-setting-checkbox,.menu-setting) {
+    padding-block: 4px;
+  }
+  body[data-experience='phone'] #hud #menu-button,
+  body[data-experience='phone'] :is(#update-button, #update-retry, #scene-loading-retry, #sprint-button, #cancel-navigation-button,
+      #target-button, #recall-button, #squad-button, #developer-basic, #developer-finisher, #developer-summon),
+  body[data-experience='phone'] #developer-companion-monitor > button,
+  body[data-experience='phone'] #skills .potion-button {
+    min-height: var(--phone-action-height);
+    padding-block: 3px;
+  }
+  body[data-experience='phone'] #hud #menu-button { padding-block: 0; }
+  body[data-experience='phone'] #touch-interact-button { min-height: 40px; padding-block: 3px; }
+  body[data-experience='phone'] #skills {
+    --phone-slot-width: 46px;
+    grid-template-rows: repeat(2, 40px);
+  }
+  body[data-experience='phone'] #skills > button[data-skill-form] { min-height: 40px; padding-block: 2px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-experience='phone'] #modal[data-view='new-adventure'] #modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-experience='phone'] #modal[data-view='new-adventure'] #modal-actions .character-name-field {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: 6px;
+  }
+  body[data-experience='phone'] #modal[data-view='new-adventure'] #character-name {
+    min-height: 36px;
+    padding-block: 4px;
+    min-width: 0;
+    font-size: 16px;
+  }
+  body[data-experience='phone'] #modal[data-view='new-adventure'] #modal-actions > :is(.menu-setting-checkbox, .menu-primary) {
+    grid-column: auto;
+  }
+  body[data-experience='phone'] #modal[data-view='new-adventure'] #modal-actions .menu-primary { text-align: center; }
 }

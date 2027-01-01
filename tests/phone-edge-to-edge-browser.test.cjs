@@ -90,7 +90,7 @@ async function inspect(frame, expected, physicalSize) {
   for (const button of geometry.nav) {
     assert(button.left >= left - 2 && button.right <= right + 2,
       'title menu stays within touch-safe edges');
-    assert(button.height >= 44, 'title menu retains accessible tap height');
+    assert(button.height >= 34, 'title menu retains accessible tap height');
   }
   assert.equal(geometry.nav.length, 5, 'all original title actions are visible');
   console.log('PASS phone full-bleed geometry ' + physicalSize +

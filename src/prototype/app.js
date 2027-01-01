@@ -3020,12 +3020,12 @@
   const gpuKeep = document.createElement('button');
   const gpuRevert = document.createElement('button');
   gpuKeep.style.cssText =
-    'display:block;box-sizing:border-box;width:100%;min-height:52px;padding:12px 16px;' +
+    'display:block;box-sizing:border-box;width:100%;min-height:var(--phone-action-height,52px);padding:var(--phone-trial-padding,12px 16px);' +
     'border:2px solid #edd08b;border-radius:12px;background:#caaa68;color:#162730;' +
     'font-size:15px;font-weight:700;line-height:1.3;font-family:inherit;' +
     'cursor:pointer;touch-action:manipulation';
   gpuRevert.style.cssText =
-    'display:block;box-sizing:border-box;width:100%;min-height:52px;padding:12px 16px;' +
+    'display:block;box-sizing:border-box;width:100%;min-height:var(--phone-action-height,52px);padding:var(--phone-trial-padding,12px 16px);' +
     'border:2px solid #849ba6;border-radius:12px;background:#294551;color:#f4f1dc;' +
     'font-size:15px;font-weight:700;line-height:1.3;font-family:inherit;' +
     'cursor:pointer;touch-action:manipulation';
@@ -4984,7 +4984,7 @@
       }
       ctx.restore();
       ctx.textAlign = 'center';
-      ctx.font = width < 392 ? 'bold 12px Georgia, serif' : 'bold 15px Georgia, serif';
+      ctx.font = width < 302 ? 'bold 11px Georgia, serif' : width < 392 ? 'bold 12px Georgia, serif' : 'bold 15px Georgia, serif';
       ctx.lineWidth = 4;
       ctx.lineJoin = 'round';
       for (const { button, name, x, y } of cast) {
@@ -5004,13 +5004,13 @@
       canvas.height = Math.round(height * density);
       zoom = width >= 560 && height >= 342 && platform.cameraZoom >= 1.25 ? 1.25 : 1;
       left = Math.min(0, width / 2 - 378 * zoom);
-      top = Math.min(0, (height - 276 * zoom) / 2);
+      top = Math.min(0, (height - 276 * zoom) / 2, height - 270 * zoom);
       // Move the outside targets inward on portrait phones without shrinking the map.
       cast.forEach((hero, i) => {
         const { button, y } = hero;
         hero.x = width < 392 ? 378 + (i - 1.5) * width / 4 : hero.homeX;
         const x = hero.x;
-        button.style.setProperty('--hero-width', Math.min(78, width / 4) + 'px');
+        button.style.setProperty('--hero-width', Math.min(78, width / 4 - 2) + 'px');
         button.style.setProperty('--hero-spot', (left + x * zoom) + 'px');
         button.style.setProperty('--hero-top', (top + (y - 62) * zoom) + 'px');
         button.style.setProperty('--hero-height', (84 * zoom + 20) + 'px');
@@ -6856,38 +6856,65 @@
   // which buttons exist; a future class gets its own description, never Ranger's.
   const heroClassPresentation = Object.freeze({
     paladin: {
-      en: 'Paladin',
-      es: 'Paladín',
-      detail:
-        'He meets danger sword-first, shielding his companions with holy magic. The Paladin fights up close, heals wounds, and can briefly withstand an otherwise devastating strike.',
-      detailEs:
-        'Con espada y magia sagrada, el paladín se interpone entre el peligro y sus compañeros. Combate cuerpo a cuerpo, cura heridas y resiste durante unos instantes los golpes más terribles.',
+      en: 'Paladin', es: 'Paladín',
+      detail: 'Someone has to stand between the enemy and the rest of the company. Apparently, that someone is you.',
+      detailEs: 'Alguien tiene que interponerse entre el enemigo y el resto de la compañía. Al parecer, te ha tocado a ti.',
+      tap: 'Fire a holy projectile that inflicts Concussion.',
+      tapEs: 'Lanza un proyectil sagrado que causa Conmoción.',
+      hold: 'Close the distance and unleash two cross-shaped waves of holy damage.',
+      holdEs: 'Acércate al enemigo y desata dos ondas de daño sagrado en forma de cruz.',
     },
     mage: {
-      en: 'Mage',
-      es: 'Maga',
-      detail:
-        'She commands the fight from a distance with arcane beams, frost and protective barriers. The Mage wins by choosing when to strike, interrupt and defend.',
-      detailEs:
-        'La maga domina el combate a distancia con rayos arcanos, hielo y barreras protectoras. Prefiere decidir cuándo atacar, interrumpir al enemigo y defender a su compañía.',
+      en: 'Mage', es: 'Maga',
+      detail: 'Why risk getting blood on a perfectly good robe when you can destroy your enemies from a respectable distance?',
+      detailEs: '¿Para qué manchar de sangre una túnica perfectamente buena cuando puedes acabar con tus enemigos desde una distancia prudencial?',
+      tap: 'Fire a concentrated beam of arcane energy.',
+      tapEs: 'Dispara un haz concentrado de energía arcana.',
+      hold: 'Devastate enemies along a wider path until blocked.',
+      holdEs: 'Devasta a los enemigos en una trayectoria más ancha hasta que te bloqueen el ataque.',
     },
     ranger: {
-      en: 'Ranger',
-      es: 'Explorador',
-      detail:
-        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to intercept retreats and disrupt healers, then heals and rallies his companions.',
-      detailEs:
-        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas y hostigan a los sanadores, mientras sus curaciones y arengas mantienen en pie a la compañía.',
+      en: 'Ranger', es: 'Explorador',
+      detail: 'You have a bow, a trained hawk and very little interest in a fair fight.',
+      detailEs: 'Tienes un arco, un halcón adiestrado y muy poco interés en combatir en igualdad de condiciones.',
+      tap: 'Tether enemies with an arrow. Drag them as you move and deal additional damage when the threads snap.',
+      tapEs: 'Enlaza enemigos con una flecha. Arrástralos al desplazarte e inflige daño adicional al romperse los hilos.',
+      hold: 'Send your hawk over obstacles to attack. It also independently intercepts fleeing enemies and disrupts healers.',
+      holdEs: 'Envía a tu halcón a atacar por encima de los obstáculos. También intercepta por su cuenta a los enemigos que huyen y hostiga a los sanadores.',
     },
     rogue: {
-      en: 'Rogue',
-      es: 'Pícara',
-      detail:
-        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and eligible monsters may become Charmed allies before her bell strikes deal damage.',
-      detailEs:
-        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos aptos pueden convertirse en aliados encantados antes de recibir el daño del cascabel.',
+      en: 'Rogue', es: 'Pícara',
+      detail: 'You set out alone, armed with a jingle bell. As for your companions, some of them may currently be trying to kill you.',
+      detailEs: 'Partes sola, armada con un cascabel. En cuanto a tus futuros compañeros, es probable que algunos estén intentando matarte en estos momentos.',
+      tap: 'Damage nearby enemies and strengthen your company’s basic attacks.',
+      tapEs: 'Daña a los enemigos cercanos y potencia los ataques básicos de tu compañía.',
+      hold: 'Unleash a larger burst and grant a stronger basic attack bonus.',
+      holdEs: 'Desata una onda de mayor alcance y potencia aún más los ataques básicos.',
     },
   });
+  function heroPassive(id, es) {
+    const p = Campaign.rules.balance.classPassives[id];
+    if (id === 'paladin') {
+      const hp = p.hpPerLevel, armor = p.armorEffectivenessPerLevel.toFixed(2);
+      const block = Math.round(p.basicBlockBase * 100);
+      const gain = Math.round(p.basicBlockPerLevelGained * 100);
+      return es
+        ? ['Fortaleza', `+${hp} PV y +${armor.replace('.', ',')} de eficacia de armadura por nivel. Comienzas con un ${block} % de bloqueo de ataques básicos y ganas ${gain === 1 ? 'un' : gain} punto porcentual por nivel.`]
+        : ['Fortitude', `+${hp} HP and +${armor} armor effectiveness per level. Starts with ${block}% basic attack block chance, gaining ${gain === 1 ? 'one' : gain} percentage point per level.`];
+    }
+    if (id === 'mage') return es
+      ? ['Poder arcano', `+${p.powerPerLevel} de poder por nivel.`]
+      : ['Arcane Power', `+${p.powerPerLevel} Power per level.`];
+    if (id === 'ranger') {
+      const cooldown = Math.round(p.cooldownReductionPerLevel * 100);
+      return es
+        ? ['Agilidad', `+${p.speedPerLevel} de velocidad y −${cooldown} % de recarga por nivel.`]
+        : ['Agility', `+${p.speedPerLevel} speed and −${cooldown}% cooldown per level.`];
+    }
+    return es
+      ? ['Travesura', '+2 puntos porcentuales de probabilidad de crítico por nivel.']
+      : ['Mischief', '+2 percentage points of critical hit chance per level.'];
+  }
   function heroClassLabel(id, localized = language === 'es') {
     return (heroClassPresentation[id] || {})[localized ? 'es' : 'en'] || id;
   }
@@ -7012,20 +7039,26 @@
       copy.className = 'hero-intro-copy';
       const story = document.createElement('p');
       story.textContent = heroClassDetail(chosenClass);
-      const growth = document.createElement('p');
-      growth.className = 'hero-intro-growth';
-      growth.textContent = classGrowthLine(chosenClass);
-      const party = document.createElement('p');
-      party.textContent = company.length
-        ? say('Starting company: one soldier and one archer.', 'Compañía inicial: un soldado y un arquero.')
-        : say('Starting company: none. Charm eligible monsters to recruit allies.',
-            'Compañía inicial: ninguna. Encanta monstruos aptos para reclutar aliados.');
+      story.className = 'hero-intro-story';
       const heading = document.createElement('strong');
-      heading.textContent = heroClassLabel(chosenClass);
-      const skill = document.createElement('p');
-      skill.textContent = say('First skill (tap / hold) · ', 'Primera habilidad (pulsa / mantén) · ') +
-        skillLabel(1, chosenClass);
-      copy.append(heading, story, skill, growth, party);
+      heading.textContent = heroClassLabel(id);
+      copy.append(heading, story);
+      const row = (name, description) => {
+        const line = document.createElement('p');
+        const label = document.createElement('b');
+        label.textContent = name;
+        line.append(label, ' · ' + description);
+        copy.append(line);
+      };
+      const intro = heroClassPresentation[id];
+      const [tap, hold] = skillLabel(1, id).split(' / ');
+      row(tap, say(intro.tap, intro.tapEs));
+      row(hold, say(intro.hold, intro.holdEs));
+      row(...heroPassive(id, es));
+      row(say('Companions', 'Compañeros'), company.length
+        ? say('One soldier and one archer.', 'Un soldado y un arquero.')
+        : say('None. Your bell can Charm eligible monsters into joining you.',
+            'Ninguno. Tu cascabel puede encantar a ciertos monstruos para que se unan a ti.'));
       host.append(copy);
     }
     function render() {

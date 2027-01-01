@@ -191,6 +191,87 @@ const server = http.createServer((req, res) => {
         Prototype.updateHUD();
       }, dt);
     fs.mkdirSync(path.join(root, 'test-artifacts'), { recursive: true });
+    // Check compact button geometry independently of later class-specific combat scenarios.
+    await reset('mage', 0);
+    for (const size of [
+      { width: 844, height: 390 },
+      { width: 375, height: 800 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const layout of ['right-hand', 'left-hand']) {
+        await page.evaluate((layout) => {
+          document.body.dataset.phoneLayout = layout;
+          Prototype.updateHUD();
+        }, layout);
+        // Exercise every unlock plus gaps without moving a previously learned pair.
+        const positions = await page.evaluate(() => {
+          const g = Prototype.game;
+          return [1, 3, 7, 15, 31, 63, 127, 129, 255].map(mask => {
+            g.hero.skills = Array.from({length: 8}, (_, i) => (mask >> i) & 1);
+            Prototype.updateHUD();
+            return Array.from(document.querySelectorAll('#skills > button[data-skill-form]'), b => {
+              const r = b.getBoundingClientRect();
+              return r.width ? [b.id, r.x, r.y, r.width, r.height] : null;
+            });
+          });
+        });
+        for (const row of positions)
+          row.forEach((box, i) => { if (box) assert.deepEqual(box, positions.at(-1)[i]); });
+        const bounds = await page.evaluate(() => {
+          return Array.from({ length: 8 }, (_, i) => {
+            const a = document.getElementById('skill-' + (i + 1)).getBoundingClientRect();
+            const b = document.getElementById('charged-skill-' + (i + 1)).getBoundingClientRect();
+            return {
+              x: a.x,
+              y: a.y,
+              w: a.width,
+              h: a.height,
+              cx: b.x,
+              cy: b.y,
+              cw: b.width,
+              ch: b.height,
+            };
+          });
+        });
+        const landscape = size.width > size.height;
+        const anchor = await page.locator('#skills').boundingBox();
+        if (landscape) assert.equal(anchor.width, 396);
+        for (const [i,b] of bounds.entries()) {
+          assert.equal(b.h, 40);
+          assert.equal(b.ch, 40);
+          assert.equal(b.w, b.cw);
+          if (landscape) assert.equal(b.w, 46);
+          assert(Math.abs(b.x - anchor.x - i * (b.w + (landscape ? 4 : 2))) < 0.5);
+        }
+        assert.deepEqual(await page.locator('#skills [data-skill-form="charged"] small').allTextContents(), Array(8).fill(''));
+        assert.equal(new Set(bounds.map(b => b.x)).size, 8);
+        for (const b of bounds) {
+          assert(b.cy + b.ch <= b.y + 1 && Math.abs(b.cx - b.x) < 1, JSON.stringify(b));
+          assert(
+            b.x >= 0 &&
+              b.x + b.w <= size.width &&
+              b.y + b.h <= size.height &&
+              b.w >= 39 &&
+              b.h >= 40,
+            JSON.stringify(b),
+          );
+        }
+        await page.screenshot({
+          path: path.join(
+            root,
+            'test-artifacts',
+            'phone-skill-' + size.width + '-' + layout + '.png',
+          ),
+        });
+      }
+    }
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.evaluate(() => {
+      document.body.dataset.phoneLayout = 'right-hand';
+      Prototype.updateHUD();
+    });
+    console.log('PASS phone skill rows, unlock positions and both handedness layouts');
+
     // Normal is immediate even during independent Charged recovery.
     await reset('mage', 0);
     await page.evaluate(() => {
@@ -440,78 +521,11 @@ const server = http.createServer((req, res) => {
       );
     }
     await reset('mage', 0);
-    for (const size of [
-      { width: 844, height: 390 },
-      { width: 375, height: 800 },
-    ]) {
-      await page.setViewportSize(size);
-      for (const layout of ['right-hand', 'left-hand']) {
-        await page.evaluate((layout) => {
-          document.body.dataset.phoneLayout = layout;
-          Prototype.updateHUD();
-        }, layout);
-        // Exercise every unlock plus gaps without moving a previously learned pair.
-        const positions = await page.evaluate(() => {
-          const g = Prototype.game;
-          return [1, 3, 7, 15, 31, 63, 127, 129, 255].map(mask => {
-            g.hero.skills = Array.from({length: 8}, (_, i) => (mask >> i) & 1);
-            Prototype.updateHUD();
-            return Array.from(document.querySelectorAll('#skills > button[data-skill-form]'), b => {
-              const r = b.getBoundingClientRect();
-              return r.width ? [b.id, r.x, r.y, r.width, r.height] : null;
-            });
-          });
-        });
-        for (const row of positions)
-          row.forEach((box, i) => { if (box) assert.deepEqual(box, positions.at(-1)[i]); });
-        const bounds = await page.evaluate(() => {
-          return Array.from({ length: 8 }, (_, i) => {
-            const a = document.getElementById('skill-' + (i + 1)).getBoundingClientRect();
-            const b = document.getElementById('charged-skill-' + (i + 1)).getBoundingClientRect();
-            return {
-              x: a.x,
-              y: a.y,
-              w: a.width,
-              h: a.height,
-              cx: b.x,
-              cy: b.y,
-              cw: b.width,
-              ch: b.height,
-            };
-          });
-        });
-        const landscape = size.width > size.height;
-        const anchor = await page.locator('#skills').boundingBox();
-        if (landscape) assert.equal(anchor.width, 444);
-        for (const [i,b] of bounds.entries()) {
-          assert.equal(b.h, 46);
-          assert.equal(b.ch, 46);
-          assert.equal(b.w, b.cw);
-          if (landscape) assert.equal(b.w, 52);
-          assert(Math.abs(b.x - anchor.x - i * (b.w + (landscape ? 4 : 2))) < 0.5);
-        }
-        assert.deepEqual(await page.locator('#skills [data-skill-form="charged"] small').allTextContents(), Array(8).fill(''));
-        assert.equal(new Set(bounds.map(b => b.x)).size, 8);
-        for (const b of bounds) {
-          assert(b.cy + b.ch <= b.y + 1 && Math.abs(b.cx - b.x) < 1, JSON.stringify(b));
-          assert(
-            b.x >= 0 &&
-              b.x + b.w <= size.width &&
-              b.y + b.h <= size.height &&
-              b.w >= 39 &&
-              b.h >= 40,
-            JSON.stringify(b),
-          );
-        }
-        await page.screenshot({
-          path: path.join(
-            root,
-            'test-artifacts',
-            'phone-skill-' + size.width + '-' + layout + '.png',
-          ),
-        });
-      }
-    }
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.evaluate(() => {
+      document.body.dataset.phoneLayout = 'left-hand';
+      Prototype.updateHUD();
+    });
     await page.locator('#menu-button').click();
     await page.getByRole('button', { name: /^Settings/ }).click();
     await page.getByRole('button', { name: /^Language/ }).click();

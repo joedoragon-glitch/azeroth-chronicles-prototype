@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
  const webkitSecond=page.locator('#modal-actions button').nth(1);await webkitSecond.tap();assert.equal(await page.evaluate(()=>globalThis.webkitMenuProbe),'second','WebKit direct touch activates the second choice');
  await page.keyboard.press('f');assert.equal(await page.evaluate(()=>globalThis.webkitMenuProbe),'second','WebKit touch then F does not activate the wrong choice');
  const targetSizes=await page.evaluate(()=>{const height=el=>el.getBoundingClientRect().height;return {action:height(document.querySelector('#modal-actions button')),back:height(document.querySelector('#close-button'))};});
- assert(targetSizes.action>=44&&targetSizes.back>=44,'WebKit phone dialog actions and Back keep 44px targets');console.log('UX_WEBKIT_TARGETS '+size.width+'x'+size.height+' '+JSON.stringify(targetSizes));
+ assert(targetSizes.action>=34&&targetSizes.back>=34,'WebKit phone dialog actions and Back keep compact targets of at least 34px');console.log('UX_WEBKIT_TARGETS '+size.width+'x'+size.height+' '+JSON.stringify(targetSizes));
  await page.keyboard.press('Escape');
  const npc=await page.evaluate(()=>{const c=Prototype.game,n=c.zone().npcs.find(n=>n.kind==='quests');c.zone().npcs=[n];c.zone().nodes=[];c.zone().buildings=[];Object.assign(c.hero,{x:n.x,y:n.y});Prototype.updateHUD();return {x:n.x,y:n.y};});
  const prompt=await page.locator('#touch-interact-button').boundingBox();assert(prompt.x+prompt.width<=all.x||prompt.y+prompt.height<=all.y||prompt.y>=all.y+all.height,'contextual Interact stays clear of all learned controls');

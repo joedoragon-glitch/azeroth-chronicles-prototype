@@ -1,7 +1,11 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.437 -->
-**Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate; not published.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.438 -->
+**Current code/build version:** `0.9.1+snapshot.dev.438` — Bilingual class introductions and compact phone buttons. Unpublished candidate.
+
+**dev.437** — The Millhaven selector, joined road surfaces and waterwheel shipped in [#1129](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1129). [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53075837526) and the public service worker confirmed 69165012bfc0.
+
+**Phone layout.** Ordinary single-line buttons use 34px minimum height in compact mode and 36px in standard mode. Allow wrapping for long labels. Skill slots are up to 46×40px on phones, with unchanged row order, left/right layouts and gestures. Tablet slot sizes and desktop controls retain their previous defaults. Keep the joystick and character touch areas independent of button styling.
 
 **Renderer policy (owner decision, 31 December 2026).** Pixi is the primary gameplay renderer. Prioritize its performance and visual quality. Canvas is the playable fallback. Preserve gameplay, essential cues and input behavior there, but allow simpler or static decorative effects. Visual parity with Canvas must never impose a performance cost or design limit on Pixi.
 
@@ -195,7 +199,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.437** | Tap to compare heroes at the mill, then confirm to open setup. Save and challenge mechanics are unchanged. |
+| Source | **dev.438** | Compare both starting moves, passive growth and companions. Phone controls use shorter buttons and fixed skill slots. No combat or persistence changes. |
 | Previous source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
@@ -203,7 +207,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.437`** | Candidate; not published. |
+| Build/cache version | **`0.9.1+snapshot.dev.438`** | Candidate; not published. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |

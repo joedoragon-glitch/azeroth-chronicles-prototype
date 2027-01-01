@@ -45,10 +45,26 @@ for (const language of ['en', 'es']) {
   assert(actions().find(entry => entry.textContent.startsWith(t('Confirm Hero', 'Confirmar personaje'))).disabled);
   assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
   assert(actions().some(node => node.className === 'mill-lineup-scene'));
-  const intro = () => elements.get('modal-description').children[0].children.map(el => el.textContent).join(' ');
+  const readCopy = el => typeof el === 'string' ? el : el.textContent + el.children.map(readCopy).join(' ');
+  const intro = () => readCopy(elements.get('modal-description').children[0]).trim();
+  const skillPairs = [
+    ['Radiant Strike', 'Radiant Cross', 'Fortitude', 'Golpe radiante', 'Cruz radiante', 'Fortaleza'],
+    ['Arcane Beam', 'Wide Arcane Beam', 'Arcane Power', 'Rayo arcano', 'Rayo arcano amplio', 'Poder arcano'],
+    ['Silver Thread', 'Hawk Interception', 'Agility', 'Hilo de plata', 'Intercepción del halcón', 'Agilidad'],
+    ['Ding and Sting', 'Raise a Racket', 'Mischief', 'Campanada y picotazo', 'Alboroto', 'Travesura'],
+  ];
   for (const [i, name] of [t('Paladin','Paladín'), t('Mage','Maga'), t('Ranger','Explorador'), t('Rogue','Pícara')].entries()) {
     cards()[i].click();
     assert(intro().startsWith(name));
+    const lines = elements.get('modal-description').children[0].children.map(readCopy);
+    assert.equal(lines.length, 6);
+    assert(lines[1].length > 50);
+    const [tap, hold, passive] = skillPairs[i].slice(es ? 3 : 0);
+    assert(lines[2].startsWith(tap) && lines[2].length > tap.length+25);
+    assert(lines[3].startsWith(hold) && lines[3].length > hold.length+25);
+    assert(lines[4].includes(passive));
+    assert(lines[5].includes(i === 3 ? t('None.', 'Ninguno.') : t('one archer','un arquero')));
+
     assert.equal(cards().length, 4);
     assert.equal(cards().filter(el => el.getAttribute('aria-pressed') === 'true').length, 1);
     assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
@@ -230,7 +246,7 @@ assert.match(phone, /font-size: clamp\(16px, calc\(9px \+ 2dvh\), 18px\)/);
 assert.match(phone, /#modal-actions \.menu-setting-label \{\s*min-height: 0/);
 assert.match(phone, /#modal\[data-menu-layout='choices'\] #modal-actions \{\s*grid-template-columns: repeat\(2/);
 assert.match(phone, /#modal\[data-menu-layout='form'\] #modal-actions \{\s*grid-template-columns: repeat\(2/);
-assert.match(phone, /#modal-actions button,[\s\S]*?min-height: 44px/);
+assert.match(phone, /--phone-action-height: 34px/);
 assert.match(phone, /#close-button small \{\s*display: none/);
 assert.match(phone, /#modal\[data-view='new-adventure'\]/);
 console.log('PASS Stage 4 icon-led menu, bilingual new game, Help, saves and CSS contracts');

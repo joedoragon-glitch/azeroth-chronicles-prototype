@@ -53,7 +53,7 @@ async function measure(frame, selector, { minFont = 15, targets = false } = {}) 
   assert(items.length, selector);
   for (const item of items) {
     assert(item.font >= minFont, selector + ': ' + JSON.stringify(item));
-    if (targets) assert(item.width >= 44 && item.height >= 44, JSON.stringify(item));
+    if (targets) assert(item.width >= 44 && item.height >= 34, JSON.stringify(item));
   }
   return items;
 }
@@ -63,7 +63,7 @@ async function measure(frame, selector, { minFont = 15, targets = false } = {}) 
 async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
   const bounds = await frame.locator('#modal').evaluate((dialog) => {
     const r = dialog.getBoundingClientRect(),
-      content = dialog.querySelector('#modal-content'),
+      content = dialog.querySelector('.mill-lineup-scene') || dialog.querySelector('#modal-content'),
       back = dialog.querySelector('#close-button'),
       c = content.getBoundingClientRect(),
       b = back.getBoundingClientRect();
@@ -86,7 +86,7 @@ async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
       targetMinimums: controls.every((node) => {
         const target = node.matches('input[type="checkbox"]') ? node.closest('label') : node;
         const x = (target || node).getBoundingClientRect();
-        return x.height >= 44 && x.width >= 44;
+        return x.height >= 34 && x.width >= 44;
       }),
     };
   });
@@ -102,7 +102,7 @@ async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
       : back.top >= content.bottom - 2 && back.bottom <= modal.bottom + 1,
     label + ': ' + JSON.stringify(bounds),
   );
-  assert(back.width >= 44 && back.height >= 44, label + ': ' + JSON.stringify(bounds));
+  assert(back.width >= 44 && back.height >= 34, label + ': ' + JSON.stringify(bounds));
   assert(bounds.targetMinimums, label + ': undersized action ' + JSON.stringify(bounds));
   if (noScroll)
     assert(
@@ -327,6 +327,12 @@ function contrast(item) {
         assert.equal(await frame.locator('#character-name').count(), 0);
         await lastHero.tap();
         assert(await frame.locator('.hero-intro-copy').isVisible());
+        const moves = await frame.locator('.hero-intro-copy p b').allTextContents();
+        assert.deepEqual(moves.slice(0, 2), language === 'es'
+          ? ['Campanada y picotazo', 'Alboroto'] : ['Ding and Sting', 'Raise a Racket']);
+        const confirm = await frame.locator('#modal-actions button.menu-primary').boundingBox();
+        assert(confirm.height >= 34 && confirm.y >= heroFit.content.bottom - 2);
+        assert(confirm.y + confirm.height <= heroFit.modal.bottom);
         assert.equal(await frame.locator('.class-character-choice[aria-pressed="true"]').count(), 1);
         assert.equal(await frame.locator('#character-name').count(), 0);
         await frame.locator('#modal-actions button.menu-primary').tap();
@@ -334,7 +340,7 @@ function contrast(item) {
         assert.equal(await frame.locator('#modal-actions input[type=checkbox]').count(), 3);
         await frame.locator('#character-name').scrollIntoViewIfNeeded();
         const back = await frame.locator('#close-button').boundingBox();
-        assert(back.height >= 44 && back.y + back.height <= 365);
+        assert(back.height >= 34 && back.y + back.height <= 365);
         assert.equal(
           await frame.locator('#character-name').evaluate((x) => x === document.activeElement),
           false,
