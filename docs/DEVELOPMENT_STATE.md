@@ -1,9 +1,11 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.468 -->
-**Current code/build version:** `0.9.1+snapshot.dev.468` — [Regional map](NPE_ONBOARDING_20261214.md) illustrated atlas on phone and desktop with live geography, a shared icon key, compact portraits and clipped map edges. Owner authorized publication after visual review and checks.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.469 -->
+**Current code/build version:** `0.9.1+snapshot.dev.469` — [Manual bridge steering](ARCHITECTURE.md#manual-bridge-steering) in the five outdoor regions. Owner authorized publication after review and checks. Physical phone acceptance remains open.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.467` — [Hawk Interception](COMBAT_CONDITIONS_V09.md#hawk-interception-and-healing) (#1162) applies 50% Wither alongside Dizzy for manual and anti-healer hits. [Pages run 53208719811](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53208719811).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.468` — [Regional map](NPE_ONBOARDING_20261214.md) on phone and desktop (#1160). [Pages run 53209703946](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53209703946).
+
+**dev.467** — [Hawk Interception](COMBAT_CONDITIONS_V09.md#hawk-interception-and-healing) (#1162) applies 50% Wither alongside Dizzy for manual and anti-healer hits. [Pages run 53208719811](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53208719811).
 
 **dev.466** — [Paired Arrow Rain impacts](COMBAT_CONDITIONS_V09.md) (#1159, #1161) split damage across two arrows, rolled Slow independently, reduced decorative arrows to eight and refreshed offline fingerprints. [Pages run 53207884875](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53207884875).
 
@@ -257,8 +259,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.468** | Illustrated atlas, legend, habitat portraits and fortifications. |
-| Previous source | **dev.455** | Unified 1,000-unit boss combat territory. |
+| Source | **dev.469** | Soft bridge steering for manual movement. |
+| Previous source | **dev.468** | Illustrated atlas, legend, habitat portraits and fortifications. |
+| Earlier source | **dev.455** | Unified 1,000-unit boss combat territory. |
 | Earlier source | **dev.454** | Boss and captain priority on Target and E. |
 | Earlier source | **dev.453** | Shared combat icons, live hero inspection and character sheet shortcut. |
 | Earlier source | **dev.452** | Companion withdrawal and hero rescue. |
@@ -272,7 +275,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.468`** | Illustrated atlas, legend, habitat portraits and fortifications. |
+| Build/cache version | **`0.9.1+snapshot.dev.469`** | Manual bridge steering and refreshed offline fingerprints. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
