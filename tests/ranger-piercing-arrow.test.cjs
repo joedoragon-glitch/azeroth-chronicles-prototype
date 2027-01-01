@@ -64,7 +64,7 @@ for(let rank=1;rank<=8;rank++)for(const dt of [1/60,1/30,1/20,1]){
   near(m('travel'),750);
   near(m('reach'),480);
   near(m('retained'),70);
-  near(m('damage'),10*g.power()*(1+.15*(rank-1)));
+  near(m('damage'),6*g.power()*(1+.15*(rank-1)));
   assert.equal(impacts().length,0);
   finish(dt);
   assert.deepEqual(impacts().map(x=>x.target),foes.slice(0,cap).map(x=>x.id));

@@ -24,12 +24,14 @@ for (const [tier,bonus] of [0,.1,.15,.2,.25].entries()) {
   s.g.updateProjectiles(.25);
   assert.ok(s.foes[0].hpTarget<5000);
 }
-for (const [tier,roll,expected] of [[1,.1,0],[2,.2,0],[2,.1,1],[4,.1,1]]) {
+for (const [tier,roll,expected] of [[1,.1,0],[2,.2,0],[2,.1,1],[3,.1,1],[4,.1,1]]) {
   const s=scene(tier,0,3,roll);
   fire(s);
   const shots=()=>s.g.s.projectiles.filter(p=>p.pierceFlight).length;
   assert.equal(shots(),expected);
   if (expected) {
+    const shaft=s.g.s.projectiles.find(p=>p.pierceFlight);
+    assert.ok(Math.abs(shaft.damage/s.g.power()-[6,8.7,12.3][tier-2])<1e-8);
     assert.ok(s.h.cd[6]>0);
     fire(s);
     assert.equal(shots(),1);
@@ -267,6 +269,10 @@ for (const [i,radius] of [370,390,410,440].entries()) {
       assert.equal(g.skillLevel(id),level);
       assert.equal(g.skillFormRank(slot,charged),1+(level-1)*7/5);
       const ref=journal.describe(g,id);
+      if(id===15) {
+        const damage=ref.charge.metrics.find(m=>m.key==="damage").value;
+        assert.ok(Math.abs(damage/g.power()-(6+1.26*(level-1)))<1e-8);
+      }
       if(id===3 || id===10) {
         assert.equal(ref.role,'Automatic');
         assert.ok(!(ref.tap || ref.charge).metrics.some(m=>m.key==='preparation'));
