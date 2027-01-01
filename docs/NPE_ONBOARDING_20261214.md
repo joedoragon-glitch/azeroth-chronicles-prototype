@@ -16,6 +16,10 @@ The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:exc
 
 **#993 · Skill discovery.** During the guided warm-up, show both bars in the field before combat once the Captain briefing and any Rogue Charm prerequisite are complete. In quiet moments before practice, invite a one-second hold or desktop hover, then a tap or click on the description for that form’s Journal entry. Opening it retires the hint via the optional discovery map. No required menu visit, simulated casts, extra Captain dialogue or change to the two guided cast receipts.
 
+## Companion recovery guidance
+
+After the two warm-up attacks, the Captain’s coordination/Recall lesson includes a separate English/Spanish instruction: on the field, retreat from nearby combat and a fallen active companion returns after five safe seconds with 30% HP. Preserve the approved Captain dialogue and lesson sequence. On first inspection of each dungeon entrance, briefly explain that enemy reinforcements may arrive every 18 seconds and fallen companions return individually at full HP after 18 seconds even in combat. Record that inspection in the existing discovery map; no new required tutorial stage, rewards or save schema.
+
 ## 20 December 2026 — owner-approved Captain narrative reconciliation (#974)
 
 The adventurer arrives with existing basic abilities. The introductory outing is a warm-up and exposure to Greenwood’s dangers, not the Captain teaching class skills. The Captain is a cautious local authority under the occupation, not an open rebel or replacement for captured specialists. His welcome, Rogue-specific companion advice, early-return discouragement, earned debrief on the occupation, company coordination, Recall acknowledgment, town services and camp offer follow Joel’s approved dialogue. English retains his wording with minor grammar and punctuation corrections; Spanish follows the current Writing Training profile and character voice. Keep UI-specific controls and mechanical probabilities in contextual guidance and the Skill Journal, not attributed to the Captain.

@@ -4107,25 +4107,29 @@
       }
       advanceCompanionRecovery(dt) {
         if (this.s.mode === 'arena') return;
-        let blocked;
+        let dungeon, blocked;
         for (const u of this.s.party) {
           if (u.hp > 0 || u.active === false || u.expeditionId) {
             recoveryElapsed.delete(u);
             continue;
           }
-          // Share one existing 400-unit check, only when someone has fallen.
-          blocked ??= this.hero.hp <= 0 || this.recoveryThreat();
+          // Dungeon reinforcements and fallen companions share the delay,
+          // not a collective wave. Only field recovery requires safety.
+          dungeon ??= this.isDungeon();
+          blocked ??= this.hero.hp <= 0 || (!dungeon && this.recoveryThreat());
           if (blocked) {
             recoveryElapsed.delete(u);
             continue;
           }
-          const seconds = (recoveryElapsed.get(u) || 0) + dt;
-          if (seconds + 1e-9 < R.companionJudgment.recoverySeconds) {
-            recoveryElapsed.set(u, seconds);
+          const previous = recoveryElapsed.get(u);
+          const seconds = (previous?.dungeon === dungeon ? previous.seconds : 0) + dt;
+          const delay = dungeon ? R.dungeonReinforcement.delay : R.companionJudgment.recoverySeconds;
+          if (seconds + 1e-9 < delay) {
+            recoveryElapsed.set(u, { dungeon, seconds });
             continue;
           }
           this.removeCompanionRecoveryRequest(u.id);
-          this.restoreFallenCompanion(u, R.companionJudgment.recoveryHpFraction);
+          this.restoreFallenCompanion(u, dungeon ? 1 : R.companionJudgment.recoveryHpFraction);
         }
       }
       restoreFallenCompanion(dead, hpFraction = 1) {

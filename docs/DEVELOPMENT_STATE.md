@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.433 -->
-**Current code/build version:** `0.9.1+snapshot.dev.433` — Ranger Armorbreaker and Piercing Arrow start at 600% of Power and retain their existing progression to 1,230%. Piercing Arrow retains 70% per subsequent target. Arrow Volley is unchanged. Paladin Oath Strike and the primary hits of Mage Arcane Chain, Chainstorm and Arcane Cataclysm now follow the same progression. Secondary hits, splash and Rogue skills are unchanged.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.434 -->
+**Current code/build version:** `0.9.1+snapshot.dev.434` — Candidate: individual dungeon companion recovery uses the existing 18-second guardian reinforcement interval, returns at full HP even during combat, and preserves the field’s five safe seconds at 30% HP. Bilingual tutorial and first dungeon inspection explain the rules. No enemy return, hero defeat or save format changes. Awaiting owner approval; not published.
+
+**dev.433** — Ranger Armorbreaker and Piercing Arrow start at 600% of Power and retain their existing progression to 1,230%. Piercing Arrow retains 70% per subsequent target. Arrow Volley is unchanged. Paladin Oath Strike and the primary hits of Mage Arcane Chain, Chainstorm and Arcane Cataclysm now follow the same progression. Secondary hits, splash and Rogue skills are unchanged.
 
 **dev.432** — [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke). Combines #1121, [timing-based damage and shared skills](ENEMY_SKILL_DAMAGE.md) from #1122, and #1123. The formula supersedes earlier individual damage percentages. Pending publication.
 
@@ -37,9 +39,9 @@ At 20% current HP or less, ranged companions may fire basics and ranged pets may
 
 **dev.417** — Automatic companion recovery published through [#1104](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1104).
 
-Fallen active companions return near the hero at 30% of current maximum HP after five consecutive seconds without a recovery threat, on the field and inside dungeons. Each clock starts at actual defeat, resets on renewed danger and starts fresh on reload. Recovery costs no crowns and clears that companion’s pending recovery request. Paid care can still restore full HP first. Reserves, expedition members and the combat arena are excluded. A Rogue’s released Charmed companion stays in reserve. Hero defeat and dungeon resets are unchanged.
+At dev.417, fallen active companions returned near the hero at 30% of current maximum HP after five consecutive seconds without a recovery threat, on the field and inside dungeons. The dev.434 candidate retains this only on the field; all interiors use the 18-second independent full-health return described above. Each clock starts at actual defeat, resets on renewed danger and starts fresh on reload. Recovery costs no crowns and clears that companion’s pending recovery request. Paid care can still restore full HP first. Reserves, expedition members and the combat arena are excluded. A Rogue’s released Charmed companion stays in reserve. Hero defeat and dungeon resets are unchanged.
 
-Keep the existing engaged-hostile check strictly within 400 units of the hero. [#1103](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1103) remains open for ranged playtesting. Party-wide disengagement is deferred. Run `node tests/automatic-companion-recovery.test.cjs` for the field, dungeon, interruption, queue and reload cases.
+Keep the existing engaged-hostile check strictly within 400 units of the hero for field recovery. [#1103](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1103) remains open for ranged playtesting. Party-wide disengagement is deferred. Run `node tests/automatic-companion-recovery.test.cjs` for the field, dungeon, interruption, queue and reload cases.
 
 **dev.416** — Ranger Hawk Dizzy-debt save validation correction ([#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007)). Published through [#1101](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1101).
 
@@ -187,7 +189,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.433`** | Pending publication. |
+| Build/cache version | **`0.9.1+snapshot.dev.434`** | Candidate pending approval. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |

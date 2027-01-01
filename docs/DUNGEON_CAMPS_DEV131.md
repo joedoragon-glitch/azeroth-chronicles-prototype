@@ -20,6 +20,9 @@ The new preparation menu covers five main dungeons and four Treasuries. Side dun
 | Ashen Frontier | Abyss Bastion | No interior: roaming captain unchanged |
 | Dark Crown | Citadel of Ashes | Cindermaw's Treasury |
 
+
+> **Recovery guidance update:** The existing first inspection menu shows the normal site briefing plus a bilingual explanation: reinforcements may arrive every 18 seconds, and each fallen active companion returns at full HP after 18 seconds even during combat. Later inspections keep the ordinary location description and camp/entry actions. Existing hero recovery point and enemy return mechanics are unchanged.
+
 ## Preparation without repeated prompts
 
 The first unprepared interaction offers exactly Enter dungeon and Build Barracks & set recovery, plus Back. An idle active Soldier/Ranger builds on a physically reachable nearby outdoor plot. Existing prices remain: first camp free, later Basic camps 20 crowns. Recovery switches only when normal construction finishes. Missing builders, funds, nearby combat and Succession restrictions are explained. No free healing, companion recovery or instantly completed building is added. Little Treasurer's resource exception does not add construction.

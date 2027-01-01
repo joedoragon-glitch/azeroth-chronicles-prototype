@@ -3449,6 +3449,7 @@
     translate: tr,
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
+    onDungeonInspection: () => save(),
     onQuestAccepted: () => save(),
     onRefugeRest: () => { save(); updateHUD(); },
     Campaign,
