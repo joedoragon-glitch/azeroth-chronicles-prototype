@@ -47,7 +47,7 @@ for (const charged of [false, true]) {
     g.makeEnemy({ species:'goblin', name:'Relay', level:1, hp:100000, damage:1, xp:0, gold:0 },
       {x:650 + i * (charged ? 380 : 300), y:1200}));
   const n = charged ? 5 : 3, power = g.power();
-  const values = charged ? [9,6,4,4,4,0] : [6.5,4.5,3,0,0,0];
+  const values = charged ? [6,6,4,4,4,0] : [6,4.5,3,0,0,0];
   assert(g.cast(7,foes[0].id,charged));
   const fx = g.effects.find(f=>f.slot===7 && f.chain);
   assert.deepEqual(fx.chain.map(p=>p.target),foes.slice(0,n).map(e=>e.id));
@@ -103,7 +103,7 @@ for (const charged of [false, true]) {
     assert(fx.chain.at(-1).blocked);
     assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === foes[stop].id));
     assert(foes.slice(0, stop).every(e => g.targetHp(e) < 100000));
-    const coefficients = charged ? [9, 6, 4, 4, 4] : [6.5, 4.5, 3];
+    const coefficients = charged ? [6, 6, 4, 4, 4] : [6, 4.5, 3];
     const remaining = coefficients.slice(stop).map((n, index) =>
       g.enemyDamageAfterArmor(foes[stop], n * g.power()) * (index ? 1 : 0.25));
     near(100000 - g.targetHp(foes[stop]), remaining.reduce((a,b) => a + b, 0));
@@ -135,7 +135,7 @@ for (const scenario of ['alone', 'pair', 'gap', 'protected', 'partial', 'lethal'
   assert.equal(last.intercepted, scenario === 'partial' ? 2 : 0);
   assert(foes.slice(2).every(e => g.targetHp(e) === 100000 && !e.aggro));
   if (scenario === 'lethal') assert.equal(g.targetHp(blocker), 0);
-  else near(100000 - g.targetHp(blocker), 0.25 * g.enemyDamageAfterArmor(blocker, (count === 1 ? 9 : 6) * g.power()) +
+  else near(100000 - g.targetHp(blocker), 0.25 * g.enemyDamageAfterArmor(blocker, 6 * g.power()) +
     last.intercepted * g.enemyDamageAfterArmor(blocker, 4 * g.power()));
 }
 // A dash hits a moving target, never the lane behind the Mage.
@@ -313,16 +313,21 @@ for (const skillRank of [1, 4, 8])
     for (let slot = 1; slot <= 8; slot++) {
       for (const charged of [false, true]) {
         const { g, e } = arena(cls);
-        g.hero.skills.fill(skillRank);
+        if (cls === 'ranger') {
+          const id = g.skillLesson(slot, charged);
+          // Equipment passives and automatic Volley / Field Treatment use ranger-gear-draft instead.
+          if (!id || id === 10 || id === 3) continue;
+          g.hero.rangerLevels[id] = Math.min(skillRank, 6);
+        } else g.hero.skills.fill(skillRank);
         if (cls === 'mage' && slot === 3 && !charged) {
           e.species = 'wraith';
           assert(g.startNightSkill(e, g.hero));
         }
-        const rank = g.hero.skills[slot - 1];
+        const rank = g.skillFormRank(slot, charged);
         assert(g.cast(slot, e.id, charged), `${cls} ${slot} ${charged} admission`);
         const event = g.effects.find((f) => f.type === 'heroSkillCast');
         assert(event && event.slot === slot && event.charged === charged);
-        assert.equal(g.hero.skills[slot - 1], rank);
+        assert.equal(g.skillFormRank(slot, charged), rank);
         const cooldown =
           (cls === 'paladin' && slot === 3 && !charged) || (charged && g.independentSkillForms(slot)) ? 0 : g.skillCooldown(slot, false);
         near(g.hero.cd[slot - 1], cooldown);
@@ -540,6 +545,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
 }
 {
   const { g, e, u } = arena('ranger');
+  g.hero.rangerLevels[4] = 1;
   u.dizzy = 1;
   assert(g.cast(4, undefined, true));
   assert(g.companionRallyMoveSpeed(u, 250) > g.companionMoveSpeed(250));
@@ -555,6 +561,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
 }
 {
   const { g, e } = arena('ranger');
+  g.hero.rangerLevels[16] = 1;
   assert(g.cast(8, e.id, true));
   assert.equal(g.s.projectiles.length, 0, 'Countermand sends the hawk alone');
   assert.equal(g.effects.filter(f => f.type === 'heroHawk' && f.phase === 'launch').length, 1);

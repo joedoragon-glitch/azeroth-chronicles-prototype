@@ -7509,7 +7509,7 @@
         radius: 260,
         radiusStep: 10,
         maxTargets: 7,
-        primaryDamage: 9,
+        primaryDamage: 6,
         splashDamage: 5,
         // Brief 25–39% burst window beats same-rank Skill 4's fracture,
         // but remains shorter; distinct Mage techniques stack additively.
@@ -7522,7 +7522,7 @@
         radius: 300,
         radiusStep: 5,
         targets: 3,
-        primaryDamage: 6.5,
+        primaryDamage: 6,
         secondaryDamage: 4.5,
         tertiaryDamage: 3,
       },
@@ -7530,7 +7530,7 @@
         radius: 380,
         radiusStep: 10,
         targets: 5,
-        primaryDamage: 9,
+        primaryDamage: 6,
         secondaryDamage: 6,
         extraDamage: 4,
       },
@@ -7563,8 +7563,8 @@
       ranger: { damage: 4.2, leap: 150, leapStep: 10, seconds: .35 },
     },
     7: {
-      paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },
-      mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
+      paladin: { radius: 500, radiusStep: 8, damage: 6, push: 150, pushStep: 10 },
+      mage: { radius: 380, radiusStep: 10, damage: 6, chain: true },
       ranger: { damage: 6 },
     },
     8: {
