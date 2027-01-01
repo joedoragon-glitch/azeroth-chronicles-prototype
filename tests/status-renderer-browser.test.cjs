@@ -91,6 +91,8 @@ async function keepPixiTrial(page, phone, checkpoint) {
     const top = document.elementFromPoint(x, y);
     return {
       x, y, width: rect?.width || 0, height: rect?.height || 0,
+      // #1130 compact phone actions are 34px, standard phone actions 36px.
+      phoneMin: parseFloat(getComputedStyle(document.body).getPropertyValue('--phone-action-height')) || 44,
       hit: !!button && (top === button || button.contains(top)),
       panelVisible: !!panel && !panel.hidden,
       graphics: Prototype.experimentalGraphics,
@@ -100,7 +102,8 @@ async function keepPixiTrial(page, phone, checkpoint) {
     checkpoint + ': confirmation requires an active, unexpired trial: ' + JSON.stringify(target));
   assert(target.graphics.secondsRemaining > 0 && target.panelVisible,
     checkpoint + ': Keep prompt disappeared before user confirmation: ' + JSON.stringify(target));
-  assert(target.hit && target.width >= 44 && target.height >= 44,
+  const minHeight = phone ? Math.max(34, target.phoneMin) : 44;
+  assert(target.hit && target.width >= 44 && target.height >= minHeight,
     checkpoint + ': Keep must be touchable at its visible center: ' + JSON.stringify(target));
   if (phone)
     await page.touchscreen.tap(target.x, target.y);
