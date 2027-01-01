@@ -6127,7 +6127,7 @@
     // Match the actual rounded ordinary spawn before applying the premium.
     const hp = Math.round((65 + 105 * region) * role.hp);
     const power = Math.round((7 + 8 * region) * role.damage);
-    return { hp: Math.round(hp * guardianBonus.hp), damage: Math.round(power * guardianBonus.damage * 100) / 100 };
+    return { hp: Math.round(hp * guardianBonus.hp), damage: Math.ceil(power * guardianBonus.damage) };
   }
   const awakenedGuardianScaling = { hp: 1.35, damage: 1.25 };
   const summonScaling = [

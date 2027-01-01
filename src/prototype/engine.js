@@ -1828,7 +1828,19 @@
       const ri = this.regionIndex(z.id);
       if (!R.guardianScaling[ri] || this.s.mode === 'arena') return;
       const scale = (e) => {
-        if (!e?.guard || e.neutral || e.summon || (!reassigned && e.guardianBalanceVersion === 3)) return;
+        if (!e?.guard || e.neutral || e.summon) return;
+        if (!reassigned && e.guardianBalanceVersion === 3) {
+          // dev.439 stored fractional Power. Keep the live damage multiplier
+          // and leave all health/rolling state untouched on this upgrade.
+          if (!Number.isInteger(e.baseDamage)) {
+            const multiplier = e.damage / e.baseDamage;
+            const ring = e.form === 'ringleader';
+            const stats = R.guardianStats(ri, e.ranged, e.awakenedGuard && (e.level - (ring ? 2 : 0)));
+            e.baseDamage = ring ? Math.ceil(stats.damage * R.ringleaderScaling.damage) : stats.damage;
+            e.damage = e.baseDamage * multiplier;
+          }
+          return;
+        }
         const captain = e.captain || e.roomCaptain;
         if (captain && e.guardianBalanceVersion === 2) return;
         if (e.form === 'ringleader') this.upgradeRingleader(e);
@@ -1847,7 +1859,7 @@
             (e.level - (e.form === 'ringleader' ? 2 : 0))),
             ring = e.form === 'ringleader';
           e.baseHp = stats.hp * (ring ? R.ringleaderScaling.hp : 1);
-          e.baseDamage = stats.damage * (ring ? R.ringleaderScaling.damage : 1);
+          e.baseDamage = ring ? Math.ceil(stats.damage * R.ringleaderScaling.damage) : stats.damage;
           delete e.meleeBalanceVersion;
           delete e.rangedBalanceVersion;
           e.guardianBalanceVersion = 3;
@@ -7134,7 +7146,9 @@
         }
         if (!point) break;
         const baseHp = e.baseHp / R.ringleaderScaling.hp,
-          baseDamage = e.baseDamage / R.ringleaderScaling.damage;
+          baseDamage = e.guard
+            ? Math.floor(e.baseDamage / R.ringleaderScaling.damage)
+            : e.baseDamage / R.ringleaderScaling.damage;
         const add = this.makeEnemy(
           {
             species: e.species,
@@ -10137,7 +10151,9 @@
                     icon: profile.icon,
                     form: 'ringleader',
                     hp: (guardStats?.hp ?? profile.baseHp) * R.ringleaderScaling.hp,
-                    damage: (guardStats?.damage ?? profile.baseDamage) * R.ringleaderScaling.damage,
+                    damage: guardStats
+                      ? Math.ceil(guardStats.damage * R.ringleaderScaling.damage)
+                      : profile.baseDamage * R.ringleaderScaling.damage,
                     level: profile.level + 2,
                     ...this.ringleaderRewards(profile),
                   },

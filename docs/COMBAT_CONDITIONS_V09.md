@@ -2,9 +2,9 @@
 
 ## Guardian strength by role
 
-Compare each campaign guardian with an ordinary monster of the same region and combat role. Guardians have 18% more base Power and 30% more HP. Base armor is 25% higher for the same species, role and rank. Round HP and armor to the nearest point. Keep fractional Power so even early encounters use the same percentage.
+Compare each campaign guardian with an ordinary monster of the same region and combat role. Guardians gain 18% base Power and 30% HP before rounding. Base armor is 25% higher for the same species, role and rank. Round HP and armor to the nearest point. Round base Power up to the next whole point, leaving whole values unchanged. Apply the same rounding after the guardian Ringleader multiplier.
 
-A ranged guardian gives up HP and Power for reach. In the Dark Crown, for example, the ranged soldier has 978 HP and 62.54 Power. The melee soldier has 1,387 HP and 82.6 Power. The same distinction applies to field posts, Treasuries, main dungeons and replacement guards. Each Ringleader inherits its own role before the usual ×2.5 HP and ×1.5 Power. Rank auras, burst compression, skills, rewards and respawn timing are unchanged.
+A ranged guardian gives up HP and Power for reach. In the Dark Crown, for example, the ranged soldier has 978 HP and 63 Power. The melee soldier has 1,387 HP and 83 Power. The same distinction applies to field posts, Treasuries, main dungeons and replacement guards. Each Ringleader inherits its own role before the usual ×2.5 HP and ×1.5 Power. Rank auras, burst compression, skills, rewards and respawn timing are unchanged.
 
 Awakened waves keep the TRUE encounter level, melee baseline and separate armor table. Their ranged guards follow the region’s ranged-to-melee HP and Power ratios. Captains, summons and Arena fixtures retain their separate stat rules. Existing v4 guardians update once, preserving health fractions, rolling targets, overkill and death.
 

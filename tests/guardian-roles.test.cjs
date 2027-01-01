@@ -14,7 +14,7 @@ for (const id of [...Campaign.data.regions.map(r => r.id), ...Campaign.dungeonId
     const hp = Math.round((65 + i * 105) * role.hp);
     const power = Math.round((7 + i * 8) * role.damage);
     assert.equal(e.baseHp, Math.round(hp * 1.3), id);
-    assert.equal(e.baseDamage, power * 118 / 100, id);
+    assert.equal(e.baseDamage, Math.ceil(power * 118 / 100), id);
     assert.equal(c.enemyBaseArmor(e), Math.round(R.enemyArmor.regular[e.species][+!!e.ranged] * 1.25));
   }
   const front = guards.find(e => !e.ranged);
@@ -54,8 +54,23 @@ const again = Campaign.restore(restored.snapshot());
 for (const e of leaders) {
   const source = e.ranged ? first : second;
   assert.equal(e.baseHp, source.baseHp * 2.5);
-  assert.equal(e.baseDamage, source.baseDamage * 1.5);
+  assert.equal(e.baseDamage, Math.ceil(source.baseDamage * 1.5));
   assert.equal(again.zone().enemies.find(u => u.id === e.id).baseHp, e.baseHp);
 }
 assert.equal(find(again, 0).hp, wounded.hp);
 console.log('PASS v4 rolling HP, overkill, death, mixed pending Ringleaders and repeat load');
+
+const previous = restored.snapshot();
+for (const e of previous.zones.crypt.enemies.filter(e => e.guard)) {
+  e.baseDamage = (e.ranged ? 8.26 : 9.44) * (e.form === 'ringleader' ? 1.5 : 1);
+  e.damage = e.baseDamage * 1.25;
+}
+const upgraded = Campaign.restore(previous);
+for (const e of upgraded.zone().enemies.filter(e => e.guard)) {
+  const power = e.ranged ? 9 : 10;
+  assert.equal(e.baseDamage, e.form === 'ringleader' ? Math.ceil(power * 1.5) : power);
+}
+assert.equal(find(upgraded, 0).hpTarget, wounded.hpTarget);
+assert.equal(find(upgraded, 1).hpDebt, dying.hpDebt);
+assert.equal(find(upgraded, 2).hp, 0);
+console.log('PASS dev.439 fractional guardian and Ringleader migration');
