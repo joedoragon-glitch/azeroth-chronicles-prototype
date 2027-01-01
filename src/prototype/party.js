@@ -2793,6 +2793,85 @@
         });
         return true;
       }
+      // Charmed Skeletons keep the same *repertoire*, not an invented new
+      // paid fourth slot: within an eligible native/earned elite slot, an
+      // alternating activation uses the corresponding estate craft technique.
+      // Mastery and original native/signature abilities remain obtainable.
+      charmedSkeletonCraft(u, target, elite, charged) {
+        // Never let a forged/partially migrated origin bypass the same owned
+        // capture receipt required by every other Charmed action.
+        if (!['vale', 'crypt'].includes(this.zoneId) || !this.isCharmedCompanion(u) || u.charmOrigin.species !== 'skeleton' ||
+            (elite && !this.charmedEliteTrained(u)) ||
+            !target || target.hp <= 0 || !this.tacticalDirectTargetable(target) ||
+            !this.line(u, target)) return false;
+        const ranged = u.type === 'archer',
+          craft = R.skeletonCraftPlan(ranged, elite, charged),
+          distance = Math.max(1, dist(u, target));
+        // Admission must precede the critical release. A rejected cast cannot
+        // consume the ally's native critical-stream decision.
+        if (distance > this.companionCombatReach(u) + 20) return false;
+        const receipt = this._criticalPartyNative?.enabled
+            ? this._criticalPartyNative.release(
+                this, elite ? 'charm/rogue/signature' : 'charm/rogue/basic', u.id)
+            : null,
+          baseline = this.troopCriticalDamage(receipt,
+            this.rogueCompanionSpecialDamage(u, this.companionAttackDamage(u) *
+              craft.coefficient *
+              (1 + this.companionMasteryTier(u) *
+                R.balance.companions.mastery.nativeDamagePerTier))),
+          angle = Math.atan2(target.y - u.y, target.x - u.x),
+          side = u.id.endsWith('0') || u.id.endsWith('2') || u.id.endsWith('4') ||
+            u.id.endsWith('6') || u.id.endsWith('8') ? 1 : -1;
+        if (ranged) {
+          const flight = this.charmedProjectileFlight(u);
+          for (const [offset, delay, lateral] of R.skeletonBolts(craft, elite, charged, side))
+            this.queueFriendlyProjectile(u, {
+              id: 'projectile-' + this.s.nextId++,
+              x: u.x - Math.sin(angle) * lateral, y: u.y + Math.cos(angle) * lateral,
+              dx: Math.cos(angle + offset), dy: Math.sin(angle + offset),
+              target: target.id, source: u.id, damage: baseline, slow: 0, skillShape: 'single',
+              ...(receipt ? { criticalExecution: receipt } : {}),
+              ...flight, delay,
+            });
+          this.event('projectileLaunch', {
+            actor: 'companion', role: 'archer', source: u.id, style: 'arrow',
+            x: u.x, y: u.y, target: target.id,
+          });
+          return true;
+        }
+        const strikes = !elite
+          ? [angle]
+          : charged
+            ? [angle - side * 0.2, angle + side * 1.1]
+            : [angle - side * 0.32, angle + side * 0.34];
+        const previous = this.developerCompanionBeginDirect(u, craft.name);
+        for (const [index, bearing] of strikes.entries()) {
+          const length = elite ? (charged ? 150 : 124) : 90,
+            end = {
+              x: u.x + Math.cos(bearing) * length,
+              y: u.y + Math.sin(bearing) * length,
+            },
+            notch = {
+              x: end.x - Math.sin(bearing) * 65 * side,
+              y: end.y + Math.cos(bearing) * 65 * side,
+            };
+          for (const enemy of this.zone().enemies.filter((e) => e.hp > 0 &&
+            !e.neutral && !e.returning && this.tacticalDirectTargetable(e) &&
+            this.line(u, e) &&
+            (this.distanceToSegment(e, u, end) <= (elite ? 30 : 24) ||
+              (!elite && this.distanceToSegment(e, end, notch) <= 24)))) {
+            this.damage(enemy, baseline, u.id, {
+              area: true, skillShape: 'area', criticalExecution: receipt,
+            });
+          }
+          if (!elite || index === strikes.length - 1) break;
+        }
+        this.developerCompanionEndDirect(previous);
+        // A dodged/blocked committed swing still spends its skill activation.
+        // Returning false here would incorrectly fall through to another
+        // native attack and could double-consume critical decisions.
+        return true;
+      }
       charmedCompanionSkill(u, target, wardOnly = false) {
         if (this.townBlocksOffense(u)) return false;
         if (!this.isCharmedCompanion(u) ||
@@ -2864,6 +2943,30 @@
         const profile = elite ? signature : ordinary;
         const spec = R.tacticalUtility[profile.name];
         const slot = elite ? 2 : 1;
+        const key = elite ? 'elite' : 'basic';
+        const pilot = species === 'skeleton' && !wardOnly && ['vale', 'crypt'].includes(this.zoneId);
+        const turns = pilot && (this._charmedSkeletonTurns ||= new WeakMap());
+        const record = pilot && (turns.get(u) || { basic: 0, elite: 0 });
+        const finish = (skill) => {
+          if (pilot) {
+            record[key]++;
+            turns.set(u, record);
+          }
+          u[elite ? 'skill2Cd' : 'skill1Cd'] =
+            this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
+          u.skillGlobalCd = cfg.globalCooldown;
+          u.cd = Math.max(u.cd, 0.35);
+          team[elite ? 'elite' : 'basic'] = this.s.time +
+            (elite ? cfg.eliteSquadSpacing : cfg.basicSquadSpacing);
+          charmedSquadSkills.set(this, team);
+          this.event('companionSkill', {
+            source: u.id, unitType: u.type,
+            skill, targetId: target.id, slot,
+          });
+          return true;
+        };
+        if (pilot && record[key] % 2 && this.charmedSkeletonCraft(u, target, elite, elite && record[key] % 4 === 3))
+          return finish(R.skeletonCraftPlan(ranged, elite, false).name);
         // Native Ringleaders have both a species basic and a separate
         // signature. Slot 2 never replaces, disables or consumes Slot 1.
         // Skill 1 is single-target; skill 2 is max two actual contacts.
@@ -2965,18 +3068,7 @@
           };
           if (this.clearSegment(u, point, 12)) this.move(u, point, 300, 0.22);
         }
-        u[elite ? 'skill2Cd' : 'skill1Cd'] =
-          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
-        u.skillGlobalCd = cfg.globalCooldown;
-        u.cd = Math.max(u.cd, 0.35);
-        team[elite ? 'elite' : 'basic'] = this.s.time +
-          (elite ? cfg.eliteSquadSpacing : cfg.basicSquadSpacing);
-        charmedSquadSkills.set(this, team);
-        this.event('companionSkill', {
-          source: u.id, unitType: u.type,
-          skill: profile.name, targetId: target.id, slot,
-        });
-        return true;
+        return finish(profile.name);
       }
       companionControlReach(u) {
         if (u.charmOrigin) {

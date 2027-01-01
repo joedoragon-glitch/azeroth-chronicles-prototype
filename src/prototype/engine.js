@@ -7599,6 +7599,152 @@
       }
       return false;
     }
+    // Greenwood craft pilot. These proactive actions are independent of the
+    // conditional Rogue repertoire, and borrow the existing specialCd,
+    // telegraph and sequence lifecycles rather than introducing saved counters.
+    startSkeletonCraft(e, target) {
+      if (
+        !e || e.type !== 'mob' || e.species !== 'skeleton' ||
+        !['vale', 'crypt'].includes(this.zoneId) ||
+        e.summon || e.developerSummon || e.captain || e.roomCaptain ||
+        e.fieldCaptain || e.neutral || e.returning || !e.aggro ||
+        e.hp <= 0 || e.hpTarget === 0 || this.peace || e.telegraph || e.motion || e.rangedAim ||
+        e.sequence?.length || e.specialCd > 0 || e.cd > 0 ||
+        this.mageSilenceActive(e) || this.rogueEnemySilenced(e) ||
+        !target || target.hp <= 0 || target.hpTarget === 0 || !this.line(e, target)
+      ) return false;
+      const ranged = !!e.ranged,
+        elite = e.form === 'ringleader',
+        role = ranged ? 'ranged' : 'melee',
+        cfg = R.tacticalFoundation.skeletonCraftSkills[role][elite ? 'ringleader' : 'ordinary'],
+        gap = dist(e, target);
+      if (gap > cfg.reach || gap < (ranged ? 55 : 0)) return false;
+      // A Guardian protects its actual post. No teleport, extra aggro radius,
+      // arbitrary group courtesy timer or extra Guardian skill tree.
+      if (e.guard && (dist(e, e.home) > 120 || dist(target, e.home) > 165))
+        return false;
+      const turns = this._skeletonCraftTurns ||= new WeakMap(),
+        turn = turns.get(e) || 0,
+        charged = elite && (turn % 2 === 1 || (!!e.frenzy && turn > 0)),
+        plan = R.skeletonCraftPlan(ranged, elite, charged),
+        cast = plan.cast,
+        angle = Math.atan2(target.y - e.y, target.x - e.x);
+      turns.set(e, turn + 1);
+      e.telegraph = {
+        skeletonCraft: true,
+        role,
+        elite,
+        charged,
+        craftStep: 1,
+        mobileRogueCast: true,
+        kind: ranged ? 'line' : 'cone',
+        name: cfg.name,
+        angle,
+        turnSign: turn % 2 ? -1 : 1,
+        fromX: e.x, fromY: e.y,
+        x: target.x, y: target.y,
+        targetId: target === this.hero ? 'hero' : target.id,
+        radius: cfg.reach,
+        timer: cast,
+        total: cast,
+        recovery: plan.recovery,
+      };
+      e.specialCd =
+        (charged ? cfg.chargedCooldown : e.guard && !elite ? cfg.guardianCooldown : cfg.cooldown) *
+        (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
+      // Existing reusable actor cast bar, not yet another carpet telegraph.
+      this.event('warning', { family: 'skeleton', name: cfg.name, craft: true });
+      e.noProgress = 0;
+      return true;
+    }
+    resolveSkeletonCraft(e, a) {
+      if (!a?.skeletonCraft || !e || e.hp <= 0 || !e.aggro || e.returning || this.peace)
+        return;
+      const cfg = R.skeletonCraftPlan(a.role === 'ranged', a.elite, a.charged),
+        receipt = a.craftStep === 2
+          ? a.criticalExecution || null
+          : this.worldCriticalRelease(e, a.role, undefined, this.enemyLeaderAuraBonuses(e).criticalChancePoints),
+        damage = (coefficient) =>
+          this.worldCriticalDamage(receipt, this.weakenedEnemyDamage(e) * coefficient);
+      if (a.role === 'ranged') {
+        // These are *physical* arrows. Lock the surveyed orientation at cast
+        // admission; neither a delayed shot nor a changed target can home.
+        const launch = (angle, coefficient, delay = 0, lateral = 0) => {
+          const x = e.x - Math.sin(a.angle) * lateral,
+            y = e.y + Math.cos(a.angle) * lateral,
+            flight = R.projectileFlight,
+            speed = e.forcedRole === 'ranged' ? flight.ordinaryDefault.arrow : R.rangedProfiles.skeleton.shotSpeed,
+            life = (e.forcedRole === 'ranged' ? 650 : flight.ordinaryDistance.skeleton ?? 650) / speed,
+            shot = {
+              id: 'projectile-' + this.s.nextId++,
+              x, y,
+              dx: Math.cos(angle), dy: Math.sin(angle),
+              speed, life,
+              damage: damage(coefficient),
+              ...(receipt ? { criticalExecution: receipt } : {}),
+              delay, source: 'enemy', sourceId: e.id,
+              species: 'skeleton', style: 'arrow',
+              slow: 0, skillShape: 'single',
+            };
+          this.prepareFortProjectile(shot, e, a);
+          this.s.projectiles.push(shot);
+        };
+        for (const [offset, delay, lateral] of R.skeletonBolts(cfg, a.elite, a.charged, a.turnSign))
+          launch(a.angle + offset, cfg.coefficient, delay, lateral);
+        this.event('projectileLaunch', {
+          actor: 'enemy', source: e.id, species: 'skeleton',
+          style: 'arrow', x: e.x, y: e.y,
+        });
+        return;
+      }
+      const origin = { x: e.x, y: e.y },
+        angle = !a.elite
+          ? a.angle
+          : a.craftStep === 1
+            ? a.angle - a.turnSign * (a.charged ? 0.2 : 0.32)
+            : a.angle,
+        length = a.elite ? (a.charged ? 150 : 124) : 90,
+        forward = { x: e.x + Math.cos(angle) * length, y: e.y + Math.sin(angle) * length },
+        notch = {
+          x: forward.x - Math.sin(angle) * 65 * a.turnSign,
+          y: forward.y + Math.cos(angle) * 65 * a.turnSign,
+        },
+        width = a.elite ? 30 : 24,
+        victims = this.combatTargets().filter((u) => u.hp > 0 && u.hpTarget !== 0 &&
+          this.line(e, u) &&
+          (this.distanceToSegment(u, origin, forward) <= width ||
+            (!a.elite && this.distanceToSegment(u, forward, notch) <= width)));
+      // MORTISE CUT: an L-shaped joined cut, not a conventional circular sweep.
+      // DOUBLE SHEAR: first measured diagonal, then a distinct pivoted second
+      // cut. Charged rotates farther to punish habitual lateral escapes.
+      if (a.elite && a.craftStep === 1) {
+        const second = a.angle + a.turnSign * (a.charged ? 1.1 : 0.34);
+        e.sequence ||= [];
+        e.sequence.push({
+          ...a, craftStep: 2, angle: second,
+          criticalExecution: receipt || null,
+          timer: cfg.follow,
+          total: cfg.follow,
+        });
+        const pivot = {
+          x: e.x - Math.sin(a.angle) * a.turnSign * 24,
+          y: e.y + Math.cos(a.angle) * a.turnSign * 24,
+        };
+        if (this.clearSegment(e, pivot, 12)) this.move(e, pivot, 210, 0.14);
+      }
+      const coefficient = cfg.coefficient,
+        hero = this.hero,
+        zone = this.zoneId,
+        deaths = this.s.statistics.deaths;
+      for (const victim of victims) {
+        this.hitParty(victim, damage(coefficient), 0, e.id, false,
+          { shape: 'area', criticalExecution: receipt });
+        if (this.hero !== hero || this.zoneId !== zone ||
+            this.s.statistics.deaths !== deaths ||
+            this.s.challenge.pending || this.s.challenge.gameOver)
+          return;
+      }
+    }
     // Tactical one-action repertoire: each species keeps its basic maneuver;
     // elite signatures are authored for the species AND its actual combat role.
     tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
@@ -9667,6 +9813,8 @@
           this.startAttack(e, scriptedBossTarget, null, false, e.cd > 0)
         ) {
           opportunity = true;
+        } else if (e.species === 'skeleton' && this.startSkeletonCraft(e, target)) {
+          opportunity = true;
         } else if (
           e.nightOnly &&
           !this.mageSilenceActive(e) &&
@@ -9943,6 +10091,7 @@
         if (e.controlRolls) delete e.controlRolls.cd;
         if (e.dizzyDebt) delete e.dizzyDebt.cd;
       }
+      this._skeletonCraftTurns?.delete(e);
       e.specialCd = e.nightOnly ? 1.5 : 0;
       e.summonCd = 0;
       e.sabotageCd = 0;

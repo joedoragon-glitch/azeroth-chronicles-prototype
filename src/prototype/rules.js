@@ -8862,6 +8862,69 @@
       delete profile.slow;
     }
   }
+  // One narrow Greenwood pilot: explicit new offensive decisions, not
+  // replacements for existing reactive Rogue signatures or ordinary attacks.
+  // The same skill/role repertoire applies to Vale and Forest Crypt.
+  // Reuse the native enemy special cooldown and cast/sequence lifecycle.
+  const skeletonCraftSkills = Object.freeze({
+    melee: Object.freeze({
+      ordinary: Object.freeze({
+        name: 'Mortise Cut',
+        cast: 0.82,
+        cooldown: 11.5,
+        guardianCooldown: 14,
+        reach: 132,
+      }),
+      ringleader: Object.freeze({
+        name: 'Double Shear',
+        cast: 0.95,
+        chargedCast: 1.25,
+        secondBeat: 0.46,
+        chargedSecondBeat: 0.62,
+        cooldown: 12,
+        chargedCooldown: 16,
+        reach: 162,
+      }),
+    }),
+    ranged: Object.freeze({
+      ordinary: Object.freeze({
+        name: 'Datum Line',
+        cast: 0.95,
+        cooldown: 13,
+        guardianCooldown: 16,
+        reach: 350,
+        boltCount: 3,
+        interval: 0.27,
+      }),
+      ringleader: Object.freeze({
+        name: 'Resection',
+        cast: 0.9,
+        chargedCast: 1.25,
+        cooldown: 12,
+        chargedCooldown: 16,
+        reach: 370,
+        flankDelay: 0.38,
+      }),
+    }),
+  });
+
+  function skeletonCraftPlan(ranged, elite, charged) {
+    const move = skeletonCraftSkills[ranged ? 'ranged' : 'melee'][elite ? 'ringleader' : 'ordinary'];
+    const cast = Math.min(warningLimit, elite && charged ? move.chargedCast : move.cast);
+    const recovery = elite ? 1.15 : 0.85;
+    const follow = ranged || !elite ? 0 : charged ? move.chargedSecondBeat : move.secondBeat;
+    const span = !ranged ? 0 : elite ? (charged ? move.flankDelay : 0) : (move.boltCount - 1) * move.interval;
+    const hits = elite ? 2 : ranged ? move.boltCount : 1;
+    const coefficient = damageBudget(cast, follow, Math.max(span, recovery),
+      ranged ? rangedInterval : meleeInterval, hits);
+    return { ...move, cast, recovery, follow, hits, coefficient };
+  }
+  function skeletonBolts(plan, elite, charged, side) {
+    // [bearing offset, firing delay, lateral origin] for both factions.
+    if (!elite) return Array.from({length: plan.boltCount}, (_, i) => [0, i * plan.interval, 0]);
+    return charged ? [[0, 0, 0], [side * 0.32, plan.flankDelay, 0]]
+      : [[0.045, 0, -11], [-0.045, 0, 11]];
+  }
   const tacticalFoundation = Object.freeze({
     enabled: true,
     // Boss records use their unique family ID as species, even where their
@@ -8904,6 +8967,7 @@
     thinkingSeconds: 0.3,
     initialAssessmentSeconds: 0.4,
     escapeSeconds: 5.5,
+    skeletonCraftSkills,
     rogueMoves,
     rogueRingleaderSignatures,
     rogueSignatures,
@@ -9256,6 +9320,7 @@
   const R = {
     warningLimit,
     boardWarning: skillTiming.boardWarning,
+    skeletonCraftPlan, skeletonBolts,
     skillTiming, damageBudget, bossDamageVariants, rogueWarning,
     rematchWarning(plan, seconds, tuning) {
       const base = plan && seconds === plan.warning ? authoredWarnings.get(plan) ?? seconds : seconds;

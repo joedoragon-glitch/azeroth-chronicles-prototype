@@ -2676,6 +2676,12 @@
               Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
               potency(signature.coefficient, mastery.nativeDamagePerTier),
             eliteLock);
+        if (species === 'skeleton') {
+          const moves = R.tacticalFoundation.skeletonCraftSkills[ranged ? 'ranged' : 'melee'];
+          const region = spanish ? 'Greenwood · Cripta del Bosque' : 'Greenwood · Forest Crypt';
+          entry('1 · ' + moves.ordinary.name, region + ' · ' + native.name + ' ↔ ' + moves.ordinary.name, nativeLock);
+          if (signature) entry('2 · ' + moves.ringleader.name, region + ' · ' + signature.name + ' ↔ ' + moves.ringleader.name, eliteLock);
+        }
         if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
           entry('Third heritage · ' + heritage.name,
             detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
