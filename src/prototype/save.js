@@ -65,7 +65,7 @@
     },
   );
   const firstRole = record(
-    'name icon baseHp baseDamage level gold xp ranged hybrid shotRange shotSpeed projectileStyle meleeBalanceVersion',
+    'name icon baseHp baseDamage level gold xp ranged hybrid shotRange shotSpeed projectileStyle projectileSlow meleeBalanceVersion',
   );
   const enemy = record(
     `aggro arenaFixture attackIndex awakenedGuard awakeningStatsLevel baseDamage baseHp captain
@@ -1678,7 +1678,7 @@
             throw Error('Invalid first Ringleader profile');
           for (const f of ['level', 'baseHp', 'baseDamage', 'gold', 'xp'])
             finite(first[f], 0, 1e9);
-          for (const f of ['shotRange', 'shotSpeed'])
+          for (const f of ['shotRange', 'shotSpeed', 'projectileSlow'])
             if (first[f] !== undefined) finite(first[f], 0, 1e9);
         }
         for (const p of Object.values(s.pending))
@@ -2124,6 +2124,7 @@
           );
           c.roadNetwork(z);
           for (const e of z.enemies) {
+            c.restoreProjectileControl(e);
             if (e.family === 'thorn' && e.type === 'boss' && (e.aggro || e.returning))
               e.thornReturn = true;
             if (e.family === 'cindermaw' && e.type === 'boss' && (e.aggro || e.returning))

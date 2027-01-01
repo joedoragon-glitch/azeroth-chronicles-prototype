@@ -562,7 +562,7 @@
           expires: this.s.time + 4,
           nextSidestep: previous?.zone === this.zoneId ? previous.nextSidestep : 0,
         });
-        if (realAttacker && e.ranged && e.pack && e.hpTarget !== 0 && this.enemyHealProfile(e))
+        if (realAttacker && e.ranged && (e.pack || e.eliteKey) && e.hpTarget !== 0 && this.enemyHealProfile(e))
           this.assignHealerProtection(e, underFireAlerts.get(e), origin);
       }
 

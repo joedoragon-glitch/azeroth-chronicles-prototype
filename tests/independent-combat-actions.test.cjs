@@ -12,7 +12,8 @@ g.line = g.enemyRangedLine = () => true;
 Object.assign(g.hero, { x: 1100, y: 500, hp: 10000, maxHp: 10000, hpTarget: 10000 });
 function spawn(species, ranged, tier) {
   const e = g.makeEnemy({ species, name: species, level: 1, hp: 10000, damage: 1, gold: 0, xp: 0 },
-    { x: ranged ? 1260 : 1140, y: 500 });
+    // Guardian withdrawal requires a target within 96 units.
+    { x: ranged ? (tier === 'guardian' ? 1180 : 1260) : 1140, y: 500 });
   Object.assign(e, { ranged, aggro: true, cd: 0, guard: tier === 'guardian' });
   if (tier === 'ringleader') e.form = tier;
   zone.enemies = [e];

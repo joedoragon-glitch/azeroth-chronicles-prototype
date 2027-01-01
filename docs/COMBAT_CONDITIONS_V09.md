@@ -517,3 +517,13 @@ Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remain
 ## Melee protection for ranged healers
 
 When a ranged healer takes damage, the nearest eligible melee packmate within 220 units can switch to the actual attacker for the existing four-second under-fire window. Later hits refresh the choice. Only engaged ordinary monsters, Guardians and Ringleaders respond. The attacker must be visible, alive and within the defender’s normal territory. Taunt, Provoke, committed moves and retreat keep priority. The response adds no damage, movement or healing bonuses and creates no saved state.
+
+A mixed Ringleader pair from one active wave also qualifies when neither has a pack. The protection check uses the existing wave key. It does not change pack membership, wake idle enemies or connect different waves.
+
+## Guardian and Ringleader maneuvers
+
+Targeted maneuvers must be in contact range both when preparation begins and when it ends. An out-of-range attempt spends no maneuver cooldown or control roll. A target can still escape after the warning begins. Fixed ground marks, caster-centered sweeps and basic attack ranges retain their own rules.
+
+After #1085, Guardians and Ringleaders hold position during preparation. The old targeting check still assumed they could close the gap. Check their move radius before spending a cast and again on release. Boss and captain movement stays independent. The two-second tactical minimum is unchanged.
+
+Mixed waves (#1052) store the first role separately and use the second kill for encounter identity. The first role, spawned actors and replacement dungeon defenders now copy projectile control with the other role fields. Older pending and live spitters recover missing values from the matching native projectile when spawned or restored. Explicit values survive. Mireling and Reed Beast spit carries 1.6 seconds of control. The ordinary rank applies Slow and the Ringleader applies Dizzy under the normal control rules. This covers pending and already active waves in existing saves. See `tests/enemy-maneuver-wave.test.cjs`.

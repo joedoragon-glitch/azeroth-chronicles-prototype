@@ -75,6 +75,9 @@
   const expeditionCeilings = R.balance.instructors.expeditionCeilings;
   const dungeonIds = D.bosses.filter((b) => b.kind === 'dungeon').map((b) => b.id);
 
+  // The first kill, either wave slot and replacement defenders must carry
+  // the same combat role. Encounter ownership and pack identity stay separate.
+  const roleFields = ['ranged', 'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'projectileSlow'];
   const pursuitBurstSeconds = R.balance.pursuit.burstSeconds,
     pursuitBurstMultiplier = R.balance.pursuit.burstMultiplier,
     mercyStartRadius =
@@ -2335,6 +2338,14 @@
         name: sp[1] + ' guardian',
       };
     }
+    // Older saves can lack control on either a pending role or a live actor.
+    // Recover only a matching native projectile, preserving explicit overrides.
+    restoreProjectileControl(e) {
+      if (e.type !== 'mob' || !e.ranged || e.projectileSlow != null) return;
+      const role = R.rangedProfiles[e.species];
+      if (role?.projectileSlow != null && e.projectileStyle === role.projectileStyle)
+        e.projectileSlow = role.projectileSlow;
+    }
     configureEnemy(e, index) {
       if (e.type !== 'mob' || e.summon || e.neutral) return;
       if (e.forcedRole === 'melee') {
@@ -2343,6 +2354,7 @@
         delete e.shotRange;
         delete e.shotSpeed;
         delete e.projectileStyle;
+        delete e.projectileSlow;
         return;
       }
       if (e.forcedRole === 'ranged') {
@@ -3660,11 +3672,7 @@
             'visualScale',
             'pack',
             'forcedRole',
-            'ranged',
-            'hybrid',
-            'shotRange',
-            'shotSpeed',
-            'projectileStyle',
+            ...roleFields,
             'mountedCrownRider',
             'crownTroop',
             'crownAncestry',
@@ -3676,6 +3684,7 @@
           ].includes(key)
         )
           fresh[key] = old[key];
+      this.restoreProjectileControl(fresh);
       fresh.specialCd = 0;
       return fresh;
     }
@@ -5180,8 +5189,8 @@
         // spawn site, encounter flags, delay and the only population roll.
         const first = {};
         for (const field of [
-          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp', 'ranged',
-          'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'meleeBalanceVersion',
+          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp',
+          ...roleFields, 'meleeBalanceVersion',
         ]) {
           if (e[field] !== undefined) first[field] = e[field];
         }
@@ -7704,9 +7713,6 @@
             : R.enemyRogueGeometry.acquisition.other;
       if (!target || dist(e, target) > maxRange || !this.line(e, target)) return false;
       if (profile.style === 'withdraw' && this.hawkRetreatLocked(e, 'withdraw')) return false;
-      if (this.callsForHelp(e) && e.dizzyDebt?.rogue > 0 && !profile.reinforceSpecies &&
-          !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
-      if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       const effect = isSignature ? profile.effect : null,
         centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
@@ -7718,6 +7724,14 @@
             : e.captain || e.roomCaptain
               ? R.enemyRogueGeometry.fallbackRadius.captain
               : R.enemyRogueGeometry.fallbackRadius.other);
+      // A targeted Guardian or Ringleader maneuver must already be able
+      // to connect. Keep the release check so stepping away still works.
+      // Fixed ground warnings and caster-centered sweeps have their own aim.
+      if ((tier === 'guardian' || tier === 'ringleader') && !centered &&
+          dist(e, target) > radius) return false;
+      if (this.callsForHelp(e) && e.dizzyDebt?.rogue > 0 && !profile.reinforceSpecies &&
+          !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
+      if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       e.telegraph = {
         rogueMove: true,
         rogueSignature: isSignature,
@@ -8778,7 +8792,12 @@
     // Route a real hit once. Reusing the exact alert prevents a previous
     // responder from retaining a stale order after a different attacker hits.
     healerProtectorEligible(e, healer) {
-      return e.type === 'mob' && e.pack && e.pack === healer.pack &&
+      // A generated pair shares one active wave key, even after reload.
+      // Keep that link local to protection: a pack would also spread aggro.
+      const sameGroup = e.pack ? e.pack === healer.pack :
+        !healer.pack && e.form === 'ringleader' && healer.form === 'ringleader' &&
+        e.eliteKey && e.eliteKey === healer.eliteKey;
+      return e.type === 'mob' && sameGroup &&
         !e.ranged && !e.summon && !e.captain && !e.roomCaptain && !e.fieldCaptain &&
         e.aggro && !e.neutral && !e.returning && e.hp > 0 && e.hpTarget !== 0 &&
         dist(e, healer) <= R.rangedEnemyCombat.guardianScreenRange;
@@ -10124,15 +10143,9 @@
             e.site = p.base.site;
             e.miniRewardVersion = 1;
           }
-          for (const f of [
-            'ranged',
-            'hybrid',
-            'shotRange',
-            'shotSpeed',
-            'projectileStyle',
-            'meleeBalanceVersion',
-          ])
+          for (const f of [...roleFields, 'meleeBalanceVersion'])
             if (profile[f] !== undefined) e[f] = profile[f];
+          this.restoreProjectileControl(e);
           for (const f of [
             'guardianBalanceVersion',
             'nightBalanceVersion',
