@@ -173,6 +173,7 @@
     translate = text => text,
     isPhone = () => false,
     onSpecialistIntroduction = () => {},
+    onDungeonInspection = () => {},
     onQuestAccepted = () => {},
     onRefugeRest = () => {},
     Campaign,
@@ -211,8 +212,8 @@
       openMenu(
         current.name,
         !showHelp ? '' : getLanguage() === 'es'
-          ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nPuedes recuperar a los caídos con el capitán o en el cuartel.'
-          : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
+          ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nEl capitán o el cuartel pueden recuperar a los caídos con toda su salud.'
+          : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFull recovery for fallen companions: Captain or Barracks.',
         [
           action(
             'Rest now',
@@ -320,8 +321,20 @@
       const camp = side ? null : game.dungeonCamp(entrance),
         reason = side ? '' : game.dungeonCampReason(entrance),
         cost = camp || side ? 0 : game.barracksBuildCost();
-      // Keep the entrance about the place, not repeated instructions on encounter mechanics.
-      const description = siteBriefing(entrance.family) || '';
+      // Preserve the place description. Teach recovery once per entrance.
+      const recoveryHelp = 'dungeon:recovery-help:' + entrance.family;
+      const firstInspection = !game.s.discovered[recoveryHelp];
+      const seconds = Campaign.rules.dungeonReinforcement.delay;
+      const recoveryText = localPair([
+        `Enemy reinforcements can arrive every ${seconds} seconds. Each fallen companion returns after ${seconds} seconds at full health, even if you’re still fighting.`,
+        `Los refuerzos enemigos pueden llegar cada ${seconds} segundos. Cada compañero caído volverá después de ${seconds} segundos con toda su salud, aunque sigas luchando.`,
+      ]);
+      const description = [siteBriefing(entrance.family), firstInspection ? recoveryText : '']
+        .filter(Boolean).join('\n\n');
+      if (firstInspection) {
+        game.s.discovered[recoveryHelp] = true;
+        onDungeonInspection();
+      }
       const enterLabel = treasury ? 'Enter Treasury' : side ? 'Go inside' : 'Enter dungeon';
       openMenu(
         entrance.name,
@@ -3503,6 +3516,12 @@
         'Be mindful of your companions, particularly when fighting several monsters at once. You don’t want them chasing one enemy while you’re surrounded by others.',
         'No pierdas de vista a tus compañeros, sobre todo cuando luches contra varios monstruos a la vez. No querrás que se pongan a perseguir a uno mientras los demás te rodean.',
       );
+      const fieldSeconds = Campaign.rules.companionJudgment.recoverySeconds;
+      const fieldHealth = Campaign.rules.companionJudgment.recoveryHpFraction * 100;
+      const fieldRecoveryHelp = say(
+        `In the field, move away from the fight if a companion falls. After ${fieldSeconds} seconds without nearby combat, they return with ${fieldHealth}% of their health.`,
+        `Si un compañero cae en el campo, aléjate del combate. Tras ${fieldSeconds} segundos sin combate cerca, volverá con un ${fieldHealth}% de su salud.`,
+      );
       const rogueRecovery = say(
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
         '¿Qué le pasó a tu compañero? Aquí puedes recuperar a un aliado caído, o puedes buscarte otro ahí fuera.',
@@ -3533,7 +3552,7 @@
             : step === 'return-captain' ? debrief + '\n\n' + coordination : coordination;
       openMenu(
         rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
-        description,
+        description + (step === 'return-captain' || step === 'recall' ? '\n\n' + fieldRecoveryHelp : ''),
         [
           ...(showPracticed
             ? [
