@@ -305,11 +305,11 @@ try {
     assert.equal(count(), 2, 'one additional roll for the signature');
     assert.equal(ally.skill2Cd, R.balance.companions.charmedSkills.signatureCooldown);
     ally.skill1Cd = 0;
+    assert.equal(ally.skillGlobalCd, R.tacticalFoundation.thinkingSeconds);
     ally.skillGlobalCd = 0;
     // The shove can move the target away; restore lawful melee reach.
     ally.x = foe.x - 55;
     ally.y = foe.y;
-    game.s.time += R.balance.companions.charmedSkills.basicSquadSpacing;
     assert.equal(game.companionTrySkill(ally, foe), true,
       'species basic stays usable while the signature is cooling down');
     assert.equal(count(), 3);

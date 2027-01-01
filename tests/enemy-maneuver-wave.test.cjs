@@ -26,9 +26,13 @@ function scene() {
   for (const species of Object.keys(Campaign.rules.enemySupportHealing.species)) {
     const e = actor(species, false, 'ringleader');
     const reach = Campaign.rules.tacticalFoundation.rogueRingleaderSignatures.ranged[species].radius;
+    e.dizzyDebt = { rogue: 0.5 };
     g.hero.x = e.x + reach + 1;
     assert(!g.tacticalRogueMove(e, g.hero, true), species + ' outside contact range');
     assert(!e.telegraph);
+    assert.equal(e.dizzyDebt.rogue, 0.5);
+    assert(!g._tacticalRogueLastCast?.has(e.id));
+    delete e.dizzyDebt;
     g.hero.x--;
     assert(g.tacticalRogueMove(e, g.hero, true), species + ' boundary still available');
     assert(e.telegraph.rogueSignature);
@@ -74,18 +78,33 @@ for (const [species, rangedFirst] of [['mireling', true], ['reedbeast', false]])
   const candidates = g.zone().enemies.filter(e => e.species === species && !e.guard);
   for (const ranged of [rangedFirst, !rangedFirst]) {
     const e = candidates.find(u => !!u.ranged === ranged);
+    if (ranged) {
+      assert.equal(e.projectileSlow, 1.6);
+      const fresh = g.freshDungeonDefender(e, e.home);
+      assert.equal(fresh.projectileSlow, 1.6, 'replacement keeps the native projectile');
+    }
     e.hp = 0;
     e.heroParticipated = true;
     g.kill(e);
   }
-  g = Campaign.restore(g.snapshot(), random);
+  const pending = g.snapshot();
+  const profile = rangedFirst ? pending.pending[species].first : pending.pending[species].base;
+  assert.equal(profile.projectileSlow, 1.6, 'saved wave carries the ranged role');
+  if (rangedFirst) delete profile.projectileSlow; // Earlier first-kill records omitted it.
+  g = Campaign.restore(pending, random);
   g.updateElites(3);
-  g = Campaign.restore(g.snapshot(), random);
+  const active = g.snapshot();
+  const actors = active.zones.march.enemies.filter(e => e.form === 'ringleader' && e.species === species);
+  assert.equal(actors.find(e => e.ranged).projectileSlow, 1.6, 'present before any shot');
+  assert.equal(actors.find(e => !e.ranged).projectileSlow, undefined);
+  delete actors.find(e => e.ranged).projectileSlow;
+  g = Campaign.restore(active, random);
   const pair = g.zone().enemies.filter(e => e.form === 'ringleader' && e.species === species);
   assert.equal(pair.length, 2);
   const melee = pair.find(e => !e.ranged), ranged = pair.find(e => e.ranged);
   assert(melee && ranged && ranged.eliteKey && ranged.eliteKey === melee.eliteKey);
   assert(!melee.pack && !ranged.pack);
+  assert.equal(ranged.projectileSlow, 1.6, 'legacy live actor repaired on restore');
   g.s.party = [];
   g.zone().props = [];
   g.zone().enemies = pair;

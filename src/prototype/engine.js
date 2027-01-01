@@ -75,6 +75,9 @@
   const expeditionCeilings = R.balance.instructors.expeditionCeilings;
   const dungeonIds = D.bosses.filter((b) => b.kind === 'dungeon').map((b) => b.id);
 
+  // The first kill, either wave slot and replacement defenders must carry
+  // the same combat role. Encounter ownership and pack identity stay separate.
+  const roleFields = ['ranged', 'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'projectileSlow'];
   const pursuitBurstSeconds = R.balance.pursuit.burstSeconds,
     pursuitBurstMultiplier = R.balance.pursuit.burstMultiplier,
     mercyStartRadius =
@@ -89,6 +92,9 @@
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
   const captainSelfHealRecovery = new WeakMap();
+  // Instant heals have no warning. Give the actor one decision to release
+  // the heal before selecting another special. Ongoing ticks are independent.
+  const healDecision = new WeakMap();
   // Like aggro, this assessment is transient. A restored game starts a new fight.
   const disgorgement = new WeakMap();
   const archiveRepairSites = [
@@ -2332,6 +2338,14 @@
         name: sp[1] + ' guardian',
       };
     }
+    // Older saves can lack control on either a pending role or a live actor.
+    // Recover only a matching native projectile, preserving explicit overrides.
+    restoreProjectileControl(e) {
+      if (e.type !== 'mob' || !e.ranged || e.projectileSlow != null) return;
+      const role = R.rangedProfiles[e.species];
+      if (role?.projectileSlow != null && e.projectileStyle === role.projectileStyle)
+        e.projectileSlow = role.projectileSlow;
+    }
     configureEnemy(e, index) {
       if (e.type !== 'mob' || e.summon || e.neutral) return;
       if (e.forcedRole === 'melee') {
@@ -2340,6 +2354,7 @@
         delete e.shotRange;
         delete e.shotSpeed;
         delete e.projectileStyle;
+        delete e.projectileSlow;
         return;
       }
       if (e.forcedRole === 'ranged') {
@@ -3657,11 +3672,7 @@
             'visualScale',
             'pack',
             'forcedRole',
-            'ranged',
-            'hybrid',
-            'shotRange',
-            'shotSpeed',
-            'projectileStyle',
+            ...roleFields,
             'mountedCrownRider',
             'crownTroop',
             'crownAncestry',
@@ -3673,6 +3684,7 @@
           ].includes(key)
         )
           fresh[key] = old[key];
+      this.restoreProjectileControl(fresh);
       fresh.specialCd = 0;
       return fresh;
     }
@@ -5177,8 +5189,8 @@
         // spawn site, encounter flags, delay and the only population roll.
         const first = {};
         for (const field of [
-          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp', 'ranged',
-          'hybrid', 'shotRange', 'shotSpeed', 'projectileStyle', 'meleeBalanceVersion',
+          'name', 'icon', 'baseHp', 'baseDamage', 'level', 'gold', 'xp',
+          ...roleFields, 'meleeBalanceVersion',
         ]) {
           if (e[field] !== undefined) first[field] = e[field];
         }
@@ -7198,6 +7210,7 @@
       this.cancelEncounter(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      healDecision.delete(e);
       // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
       delete e.hpTarget;
       delete e.hpDebt;
@@ -8869,10 +8882,7 @@
           ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
           style,
           basicAttack: true,
-          // Wave profiles retain projectile style but may omit its control,
-          // including pending mixed pairs and Ringleaders in existing saves.
-          slow: e.projectileSlow ?? (e.form === 'ringleader' && style === 'spit'
-            ? R.rangedProfiles[e.species]?.projectileSlow ?? 0 : 0),
+          slow: e.projectileSlow || 0,
           manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
           source: 'enemy',
           sourceId: e.id,
@@ -9462,9 +9472,9 @@
         // An eligible basic and a special can both release on this frame.
         // Reuse the lawful combat target without touching any committed aim.
         const leader = basicClock === 'basicCd';
-        // Ordinary actors retain their normal decisions outside warnings.
-        // During a warning their cd still belongs to the basic attack.
-        if ((leader || e.telegraph) && !e[basicClock]) {
+        // Check before healing, regroup and night casts can consume the
+        // decision. Legacy aimed shots retain their committed release.
+        if (!e[basicClock]) {
           const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
           this.enemyParallelBasic(e, target);
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
@@ -9702,10 +9712,6 @@
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
         if (!opportunity && e.hybrid && visible)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
-        if (!opportunity && basicClock === 'cd' && d <= range && e.cd <= 0 && firingLine) {
-          this.enemyStartBasic(e, target, ranged);
-          opportunity = true;
-        }
         // Reuse the real attack decision and line test. Committed actions
         // above own their ticks, so they cannot charge an escape timer.
         if ((e.fieldCaptain || e.type === 'boss') &&
@@ -9885,6 +9891,7 @@
       this.clearEnemyUnderFire(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      healDecision.delete(e);
       e.aggro = false;
       delete e.ashCloud;
       delete e.ashNextAt;
@@ -10136,15 +10143,9 @@
             e.site = p.base.site;
             e.miniRewardVersion = 1;
           }
-          for (const f of [
-            'ranged',
-            'hybrid',
-            'shotRange',
-            'shotSpeed',
-            'projectileStyle',
-            'meleeBalanceVersion',
-          ])
+          for (const f of [...roleFields, 'meleeBalanceVersion'])
             if (profile[f] !== undefined) e[f] = profile[f];
+          this.restoreProjectileControl(e);
           for (const f of [
             'guardianBalanceVersion',
             'nightBalanceVersion',
@@ -10873,7 +10874,11 @@
     'tacticalRogueMove', 'tacticalEmergencyCall', 'enemySupportHeal', 'enemyHybridSelfHeal']) {
     const start = Campaign.prototype[key];
     Campaign.prototype[key] = function (enemy, ...args) {
+      const ordinary = enemy && this.enemyBasicClock(enemy) === 'cd';
+      if (ordinary && healDecision.get(enemy) > this.s.time) return false;
       const started = start.call(this, enemy, ...args);
+      if (ordinary && started && (key === 'enemySupportHeal' || key === 'enemyHybridSelfHeal'))
+        healDecision.set(enemy, this.s.time + R.tacticalFoundation.thinkingSeconds);
       if (started && this._countermand) this.countermandAttempt(enemy);
       return started;
     };
