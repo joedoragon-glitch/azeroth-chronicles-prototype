@@ -10,7 +10,7 @@ Enemy Slow, Dizzy, Silence, Wither and Weaken use the regular status rows. An in
 
 ### Inspecting the hero
 
-With world tapping enabled, briefly tap or click the hero to expand both columns. The hero keeps moving and fighting. Timers follow combat time and show the remaining duration of the last active source of each icon, rounded up to tenths. A stack can drop before that timer expires. Standing effects can end early on leaving their area. The hero can see all queued effects. Other actors keep four rows per side. Tap again or tap the ground to dismiss. The Character button below the hero opens the existing character sheet, even when there are no active effects. Enemy and NPC hits retain priority. Holding, dragging and secondary clicks keep their previous controls.
+With world tapping enabled, briefly tap or click the hero to expand both columns. The hero keeps moving and fighting. Timers follow combat time and show the remaining duration of the last active source of each icon, rounded up to tenths. A stack can drop before that timer expires. Standing effects can end early on leaving their area. The hero can see all queued effects. Other actors keep four rows per side. Tap again or tap the ground to dismiss. The parchment scroll below the hero opens the existing character sheet, even when there are no active effects. Enemy and NPC hits retain priority. Holding, dragging and secondary clicks keep their previous controls.
 
 ### Reading skill effects
 

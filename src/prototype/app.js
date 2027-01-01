@@ -12453,7 +12453,15 @@
     left.className = 'harmful';
     right.className = 'beneficial';
     button.type = 'button';
-    button.textContent = tr('Character');
+    button.setAttribute('aria-label', tr('Character'));
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+        fill="#ffe1a1" stroke="#51311e" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="#ce8d45" d="M5 2h14q3 0 3 5H6Z"/>
+      <path d="M3 18V5q0-3 3-3h13q-2 1-2 4v13q0 3-3 3H6q-3 0-3-4Z"/>
+      <path fill="#eab867" d="M2 17h13q0 4 3 5H6q-4 0-4-5Z"/>
+      <path d="M7 7h7M7 10h5M7 13h3" stroke="#926039" stroke-linecap="round"/>
+      <circle cx="16" cy="15" r="3.5" fill="#d54b38"/>
+    </svg>`;
     button.onclick = () => {
       if (!selfView || !activePlay()) return;
       hideSelfView();

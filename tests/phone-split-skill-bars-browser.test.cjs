@@ -458,7 +458,12 @@ const server = http.createServer((req, res) => {
       });
       assert.match(await row.innerText(), /×1 .*s/);
     }
-    await page.locator('#hero-inspection button').tap({timeout:3000});
+    const sheet = page.locator('#hero-inspection').getByRole('button', {name:'Character'});
+    assert.equal(await sheet.innerText(), '');
+    assert(await sheet.locator('svg').isVisible());
+    const bounds = await sheet.boundingBox();
+    assert(bounds.width <= 32 && bounds.height <= 29);
+    await sheet.tap({timeout:3000});
     assert.equal(await page.locator('#modal').getAttribute('data-view'), 'character');
     assert.equal(await page.locator('#hero-inspection').count(),0);
     await page.evaluate(() => Prototype.closeMenu());
