@@ -2245,7 +2245,7 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.armorBreak || p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.armorBreak || p.veteranArrow || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
@@ -2483,6 +2483,18 @@
             if (landed && p.utility) {
               const actor = this.s.party.find(u => u.id === p.source);
               if (actor) this.tacticalEffect(actor, victim, p.utility, true);
+            }
+            if (landed && p.veteranArrow && p.companionSkill === 'triple-shot') {
+              // Each shaft owns its own effect, even after a miss or interception.
+              const spec = R.companionSkills.veteran.tripleShot;
+              if (p.veteranArrow === 1) {
+                const current = this.activeArmorBreak(victim);
+                if (!current || current.percent <= spec.armorBreak.percent)
+                  this.applyArmorBreak(victim, spec.armorBreak);
+              } else if (p.veteranArrow === 2)
+                this.applyWeaken(victim, spec.weakenStacks, spec.weakenSeconds);
+              else if (p.veteranArrow === 3)
+                this.applyWither(victim, spec.witherSeconds, spec.witherFraction);
             }
             if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
             if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);

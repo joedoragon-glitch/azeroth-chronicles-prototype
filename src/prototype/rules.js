@@ -7955,7 +7955,13 @@
       soldierWard: 0.2,
       soldierWardSeconds: 2,
       coveringRange: 150,
-      coveringSlow: 1,
+      tripleShot: {
+        armorBreak: { percent: 20, duration: 3 },
+        weakenStacks: 1,
+        weakenSeconds: 3,
+        witherFraction: 0.25,
+        witherSeconds: 3,
+      },
     },
     first: {
       cooldown: 4,

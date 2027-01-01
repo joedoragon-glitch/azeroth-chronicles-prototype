@@ -1348,8 +1348,9 @@
               : 'At half health or less, or when a warned attack cannot be avoided, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
           troops.has('archer') && { showConditions: true, title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
-              (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
-              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },
+              (veteran ? rank + (es
+                ? 'Durante 3 s, la primera flecha reduce la armadura un 20%, la segunda reduce el daño y la curación que produce el enemigo un 10% y la tercera reduce la curación que recibe un 25%. Cada flecha debe acertar.'
+                : 'Each effect lasts 3s. The first arrow cuts armor by 20%. The second cuts damage dealt and healing given by 10%. The third cuts healing received by 25%.') : '') },
           troops.has('archer') && { title: es ? 'Ranger · Curación' : 'Ranger · Heal',
             text: es ? 'Cura por su cuenta a un miembro herido del grupo.' : 'Automatically heals a wounded party member.' },
           ready && troops.has('soldier') && { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second),

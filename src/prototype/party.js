@@ -2258,7 +2258,10 @@
           def = cfg?.[u.type];
         if (!cfg || !def || !target || !this.companionReady(u, 'skill1Cd', true)) return false;
         const base = this.companionAttackDamage(u);
-        if (target.hpTarget === 0 && dist(u, target) >= this.companionControlReach(u)) return false;
+        if (target.hpTarget === 0) {
+          const reach = this.companionControlReach(u);
+          if (!reach || dist(u, target) > reach) return false;
+        }
         if (u.type === 'soldier') {
           if (dist(u, target) > 80 || !this.line(u, target)) return false;
           const criticalReceipt = this.troopCriticalRelease(u, 'first');
@@ -2334,10 +2337,8 @@
             style: this.charmedCompanionProfile(u)?.style || 'arrow',
             rapid: true,
             companionSkill: 'triple-shot',
-            ...(j === 0 &&
-            (this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank &&
-            dist(u, target) < R.companionSkills.veteran.coveringRange
-              ? { slow: R.companionSkills.veteran.coveringSlow }
+            ...((this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank
+              ? { veteranArrow: j + 1 }
               : {}),
           });
           if (volleyMove)
@@ -2983,7 +2984,7 @@
         }
         const veteran = R.companionSkills.veteran;
         return u.type === 'archer' && (this.s.expeditionRank || 1) >= veteran.expeditionRank
-          ? veteran.coveringRange : 0;
+          ? this.companionCombatReach(u) : 0;
       }
       // Only consider an in-place control cast. Never feed a mortal fallback
       // into pursuit, basic attacks, or the squad's standing focus order.
@@ -3007,8 +3008,7 @@
         if (this.townBlocksOffense(u)) return false;
         if (target?.hpTarget === 0) {
           const reach = this.companionControlReach(u);
-          if (!reach || dist(u, target) > reach ||
-              (u.type === 'archer' && !u.charmOrigin && dist(u, target) >= reach)) return false;
+          if (!reach || dist(u, target) > reach) return false;
         }
         // Charmed species never inherit the generic Soldier/Ranger skills.
         if (u.charmOrigin) return this.charmedCompanionSkill(u, target);

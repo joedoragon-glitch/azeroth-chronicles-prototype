@@ -4,7 +4,9 @@
 
 Power Strike and Triple Shot have a four-second base cooldown. Holy Cleave and Piercing Volley have an eight-second base cooldown, starting after the 0.65-second preparation. Each skill recovers independently. Interruption delays only the next charge. The AI still finishes its current action and respects silence and control. Existing saved timers finish at their recorded values.
 
-Triple Shot fires at 0, 0.30 and 0.60 seconds. Only the firing Archer delays ordinary shots until the final arrow leaves or is cancelled. The basic timer keeps running. Piercing Volley deals 240% per target on projectile contact. It ignores armor alone. Cover, misses, blocks, wards and encounter defenses still apply. Heal keeps its own seven-second base cooldown.
+Triple Shot fires at 0, 0.30 and 0.60 seconds. Only the firing Archer delays ordinary shots until the final arrow leaves or is cancelled. The basic timer keeps running. At Expedition Rank 4, Triple Shot replaces the former close-range Slow with three independent effects out to 320 units. Each lasts three seconds from its own unblocked contact. The first arrow reduces armor by 20% after dealing damage and preserves a stronger active Armor Break. The second applies one Weaken stack (10% less damage and healing dealt). The third applies Wither (25% less healing received, no added damage over time). Misses and blocks never move an effect to the next arrow. The 150-unit threshold still controls close defensive firing.
+
+Piercing Volley deals 240% per target on projectile contact. It ignores armor alone. Cover, misses, blocks, wards and encounter defenses still apply. Heal keeps its own seven-second base cooldown.
 
 Soldier Guard grants 2.5 seconds of immunity on its own eight-second cooldown. A critical can extend immunity to three seconds. Guard doctrine permits a ready Power Strike against an engaged enemy within reach while the Soldier closes on another target. Focus and Recall do not grant that extra target choice.
 

@@ -73,7 +73,7 @@ Six focused Node suites passed (regional junction pixels, Greenwood bridge, wate
 
 **dev.428** — [Archer and ranged pet basic attacks](ENEMY_RANGE_TUNING_SPLIT_20261027.md) reach 320 units, including during critical withdrawal. Ordinary advance, local support and both threat radii also use 320 units.
 
-At 20% current HP or less, ranged companions may fire basics and ranged pets may use instant first skills before following the hero or evading danger. Triple Shot reaches 320 units. While withdrawing, shots below 150 units require Expedition Rank 4 for Triple Shot and its first-arrow Slow. Ordinary arrows remain available at close range. A shot never directs movement or initiates pursuit. Existing targeting orders, Recall, melee behavior, charged-skill safety and rolling HP rules remain in force. This supersedes the stationary-only restriction for these ranged attacks in dev.143–145.
+At 20% current HP or less, ranged companions may fire basics and ranged pets may use instant first skills before following the hero or evading danger. Triple Shot reaches 320 units. While withdrawing, Triple Shot below 150 units requires Expedition Rank 4. At that rank, each arrow carries its own effect across the full 320 units. Ordinary arrows remain available at close range. A shot never directs movement or initiates pursuit. Existing targeting orders, Recall, melee behavior, charged-skill safety and rolling HP rules remain in force. This supersedes the stationary-only restriction for these ranged attacks in dev.143–145.
 
 **dev.426** — [Shared 30% overkill cap](COMBAT_CONDITIONS_V09.md#rolling-hp-and-death). Balance awaits playtesting.
 
@@ -237,7 +237,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.459** | Independent Soldier and Archer attacks, staggered Triple Shot and armor penetration. |
+| Source | **dev.459** | Independent Soldier and Archer attacks, three veteran arrow effects and armor penetration. |
 | Previous source | **dev.455** | Unified 1,000-unit boss combat territory. |
 | Earlier source | **dev.454** | Boss and captain priority on Target and E. |
 | Earlier source | **dev.453** | Shared combat icons, live hero inspection and character sheet shortcut. |
