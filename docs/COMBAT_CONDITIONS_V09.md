@@ -1,5 +1,15 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Hero skill damage at level 1
+
+In dev.433, six individual hits start at 600% of Power before criticals and mitigation. All six reach 1,230% through their existing training curves.
+
+- Ranger Armorbreaker scales across six levels. Piercing Arrow starts at 600% on its first target, advances to 870% and then 1,230% with weapon training, and retains 70% of the previous hit on each subsequent target.
+- Paladin Oath Strike deals the adjusted damage to each affected enemy. Holy Assault already starts at 600%.
+- Mage Arcane Chain, Chainstorm and Arcane Cataclysm use 600% for the primary target. Chain jumps and splash retain their previous values.
+
+This adjustment leaves Rogue skills and Arrow Volley unchanged. Multiple hits can still total more than 600% at level 1.
+
 ## Rolling HP and death
 
 Owner decision, 31 December 2026, dev.422–423. Apply the same rule to all four heroes, companions, pets, Charmed units and every enemy rank. A lethal destination predicts death. Only actual HP reaching zero confirms it.
