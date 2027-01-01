@@ -253,7 +253,7 @@
       rangerSupport: record('heal mana'),
       rogueNicknameCursor: record('en es'),
       criticalStreams: record('party world'),
-      challenge: record('succession pending gameOver', { fallen: values }),
+      challenge: record('nightmare succession pending gameOver', { fallen: values }),
       statistics: record('kills deaths goldEarned suppliesUsed', {
         bossSeconds: flags,
         events: (events) =>
@@ -1105,6 +1105,11 @@
         if (s.phase === 'peace' && !dungeonIds.every((id) => s.true[id]))
           throw Error('Invalid peace');
         if (s.phase === 'adventure' && s.true.darklord) throw Error('Missing awakening');
+        const nightmare = s.mode === 'nightmare' || s.challenge?.nightmare === true;
+        if (s.challenge?.nightmare !== undefined && typeof s.challenge.nightmare !== 'boolean')
+          throw Error('Invalid Nightmare challenge');
+        if (nightmare && !['normal', 'nightmare'].includes(s.mode))
+          throw Error('Nightmare requires a campaign');
         // Missing fields belong to pre-twilight v4 runs; never grant a new grace
         // period or replay the victory dawn on an established save.
         for (const key of ['nightmareIntroRemaining', 'victoryDawnRemaining']) {
@@ -1112,7 +1117,7 @@
           finite(s[key], 0, R.dayCycle.twilightSeconds);
           if (
             s[key] > 0 &&
-            (s.mode !== 'nightmare' ||
+            (!nightmare ||
               (key === 'nightmareIntroRemaining' ? s.phase === 'peace' : s.phase !== 'peace'))
           )
             throw Error('Invalid twilight state');
@@ -1245,6 +1250,7 @@
         if (!s.challenge)
           s.challenge = { succession: false, fallen: [], pending: false, gameOver: false };
         const ch = s.challenge;
+        ch.nightmare = nightmare;
         const classCount = Object.keys(classes).length;
         if (
           typeof ch.succession !== 'boolean' ||

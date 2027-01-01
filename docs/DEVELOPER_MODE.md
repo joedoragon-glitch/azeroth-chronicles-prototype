@@ -6,9 +6,9 @@ On later visits, continue the saved run or choose a new one. Replacing an
 existing Developer run requires confirmation.
 
 Developer Mode uses the separate `azeroth-v5-developer` save and its own recovery
-checkpoints. Normal and Nightmare retain their own saves. Opening Developer Mode
+checkpoints. New campaign adventures share the standard slot regardless of Nightmare or Succession. Opening Developer Mode
 enables its save management for this session. On a regular launch the game
-still remembers the last Normal or Nightmare campaign. The optional
+resumes the saved campaign. The optional
 `?developer=1` shortcut continues to prefer the Developer save on startup.
 
 For the one-time transition from retired formats, see [campaign storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). New Developer games in #1005 start with the same optional lessons as Normal. Automatic basic attacks remain off. Use the manual basic attack for a natural Rogue Charm target.

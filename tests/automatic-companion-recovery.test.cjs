@@ -179,4 +179,19 @@ for (const language of ['en', 'es']) {
   catalog.dungeonEntranceMenu(door);
   assert.doesNotMatch(menu.description, hint, 'inspection survives reload');
 }
-console.log('PASS automatic companion recovery across field, dungeon, combat, roster, v5 reload and bilingual guidance');
+// Nightmare and Succession are independent challenge flags on the same run.
+{
+  let g = new Campaign('normal', 'ranger', () => 0.2, { nightmare: true, succession: true });
+  g.enter('crypt');
+  const [u] = g.s.party;
+  u.hp = 0;
+  g.finishPartyDeath(u);
+  g = Campaign.restore(g.snapshot());
+  assert(g.s.challenge.nightmare && g.s.challenge.succession);
+  const [fallen] = g.s.party;
+  g.advanceCompanionRecovery(Campaign.rules.dungeonReinforcement.delay - 0.1);
+  assert.equal(fallen.hp, 0);
+  g.advanceCompanionRecovery(0.1);
+  assert.equal(fallen.hp, fallen.maxHp);
+}
+console.log('PASS automatic companion recovery across field, dungeon, combat, roster, v5 reload, bilingual guidance and combined challenges');

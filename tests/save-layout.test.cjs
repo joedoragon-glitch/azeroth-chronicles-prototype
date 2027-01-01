@@ -82,7 +82,7 @@ assert.equal(C.validate(local).zones.vale.props[1].x, z.props[1].x);
 const exported = JSON.parse(P.prepareExternalExport(normal, C).text);
 assert.equal(exported.zones.vale.props.layout, 5);
 assert(C.restore(exported));
-const nightmare = new C('nightmare', 'ranger', () => 0.2, { succession: true });
+const nightmare = new C('normal', 'ranger', () => 0.2, { nightmare: true, succession: true });
 checkLayout(nightmare);
 for (const game of [dev, normal, nightmare]) {
   const mode = game.s.mode;

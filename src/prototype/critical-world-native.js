@@ -31,7 +31,7 @@
       if (sample.critical && Array.isArray(game.effects))
         game.effects.push({ type: 'criticalExecutionRelease', source, group: 'world',
           zone: game.zoneId, deaths: game.s.statistics?.deaths });
-      const intensity = tuning.effectFor(key, 'world', game.s.mode || 'normal');
+      const intensity = tuning.effectFor(key, 'world', game.isNightmare?.() ? 'nightmare' : game.s.mode || 'normal');
       return Object.freeze({
         ...sample, source, group: 'world', intensity: intensity.level,
         effect: sample.critical ? intensity : null,

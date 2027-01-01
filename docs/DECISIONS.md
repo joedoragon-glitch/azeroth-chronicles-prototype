@@ -334,7 +334,7 @@ Currency, loss and retrieval of crowns, Treasury ownership, regional recovery an
 
 #### Death penalty and Barracks protection
 
-- Death in Standard runs (Normal or Nightmare, no Succession) removes ceil(20% of positive carried crowns), reduced to ceil(15%) when at least one completed Basic Barracks exists in the death region, or ceil(5%) when at least one completed Full Barracks exists there. Use the containing overworld region for dungeon, side-dungeon and supply-room deaths; construction sites do not count. Succession deaths remove no crowns because class loss/replacement is the entire penalty. The balance floors at zero with no debt. A Standard player may choose any completed Barracks as a persistent death respawn point through its menu, or return to the last refuge; the choice does not affect which region grants crown protection. Fallback to the last refuge if the chosen Barracks ceases to be valid. No change to save version 4.
+- Death in campaign runs without Succession (with or without Nightmare) removes ceil(20% of positive carried crowns), reduced to ceil(15%) when at least one completed Basic Barracks exists in the death region, or ceil(5%) when at least one completed Full Barracks exists there. Use the containing overworld region for dungeon, side-dungeon and supply-room deaths; construction sites do not count. Succession deaths remove no crowns because class loss/replacement is the entire penalty. The balance floors at zero with no debt. A Standard player may choose any completed Barracks as a persistent death respawn point through its menu, or return to the last refuge; the choice does not affect which region grants crown protection. Fallback to the last refuge if the chosen Barracks ceases to be valid. No change to save version 4.
 
 #### Crowns as the only public currency
 
@@ -824,7 +824,7 @@ The sources serve different purposes:
 
 Succession, backups, save compatibility, PWA/application boundaries and cross-system release decisions. The dated Snapshot authorization does not override current owner consent.
 
-**Decision intent at a glance:** Standard and Succession modes retain their distinct persistence semantics; exports remain portable local backups. Current owner authorization, not a dated Community Snapshot approval or waiver, governs implementation, testing and release.
+**Decision intent at a glance:** New standard adventures share a save slot; Nightmare and Succession are independent, permanent choices for the run. Succession retains its distinct death/inheritance rules. Exports remain portable local backups. Current owner authorization, not a dated Community Snapshot approval or waiver, governs implementation, testing and release.
 
 ### 25–26 December 2026 — Save progress across updates · #1007 and #1011
 
@@ -870,7 +870,8 @@ The multi-file GitHub Pages PWA is canonical. The service worker caches its asse
 
 #### Succession persistence and reset
 
-- Succession is optional for a fresh Normal or Nightmare run. Crowns, boss facts, prisoners, services, quests, resources, equipment, supplies and party survive. Class, level, XP, learned skills, ranks, discipline-training ranks and temporary buffs reset. In draft PR #934, Shared Training retains knowledge of the fallen classes and evaluates their innate growth at the successor's current level for companions only; the successor's personal passives and talents still reset. Inherited equipment and supplies are an interpretation of retained progress and a playtest tuning point.
+- **31 December 2026 · [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) (candidate):** Nightmare and Succession are independent challenges available to every new campaign without an ending unlock. Both are chosen at character creation and persist for that adventure; Nightmare retains permanent night, its existing scaling, the opening sunset and victory dawn. New adventures always use the standard v5 slot. No special migration or deletion of legacy Nightmare saves is authorized or required. Developer and Combat Diagnostics remain separate.
+- Succession is optional for a fresh adventure, with or without Nightmare. Crowns, boss facts, prisoners, services, quests, resources, equipment, supplies and party survive. Class, level, XP, learned skills, ranks, discipline-training ranks and temporary buffs reset. In draft PR #934, Shared Training retains knowledge of the fallen classes and evaluates their innate growth at the successor's current level for companions only; the successor's personal passives and talents still reset. Inherited equipment and supplies are an interpretation of retained progress and a playtest tuning point.
 
 #### Portable backups and Succession rewind
 

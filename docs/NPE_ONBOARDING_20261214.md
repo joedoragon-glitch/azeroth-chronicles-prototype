@@ -6,7 +6,7 @@ Preserve the sequence played in the later Normal Mage run. The earlier Ranger re
 
 Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Millhaven Quest Board → Western road observer. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
 
-[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh Normal, Nightmare and Developer adventures enroll. Arena remains excluded.
+[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh campaign and Developer adventures enroll. Arena remains excluded. Under [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126), both optional challenges are available on the standard character picker from the start, independently of tutorial enrollment or ending completion.
 
 For other heroes and returning campaigns, follow [Greenwood opening protection](FIELD_ONBOARDING_DEV161.md). A healer that treats a fighting ally joins combat. Continue can retain a wounded enemy’s eligibility even after aggro clears.
 
@@ -30,7 +30,7 @@ First visit and incomplete warm-up use the existing Captain briefing and native 
 
 ## Skip tutorial · 19 December 2026 · #964 in merged #965
 
-Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. In the Developer picker, set the checkbox before choosing a class. The class card starts the adventure directly. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+The standard character picker includes an unchecked Skip tutorial checkbox beside Begin Adventure, regardless of the Nightmare or Succession selection. In the Developer picker, set the checkbox before choosing a class. The class card starts the adventure directly. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
 
 Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
 
@@ -74,7 +74,7 @@ Run `node tests/navigation-map-visual.test.cjs` with Playwright Chromium or set 
 
 ## Merged #954 baseline · 19 December
 
-These decisions describe the dev.309 baseline. The Captain suggests a warm-up. The board follows it and omits its old story recap and rescue counter. The separate journal keeps story context. Confirming Skip tutorial at the Millhaven Captain ends pending lessons, map prompts and guided restrictions for this adventure. It grants no rewards or earned unlocks. Existing v4 discovery flags hold the skip, first Normal sunset, talent reminder and most recent Thornfang report. No schema change. The Normal sunset notice excludes Nightmare and skipped lessons. Each usable level-up point lights Menu and Talents until Talents opens. Level two keeps the introductory explanation.
+These decisions describe the dev.309 baseline. The Captain suggests a warm-up. The board follows it and omits its old story recap and rescue counter. The separate journal keeps story context. Confirming Skip tutorial at the Millhaven Captain ends pending lessons, map prompts and guided restrictions for this adventure. It grants no rewards or earned unlocks. Existing v4 discovery flags hold the skip, first Normal sunset, talent reminder and most recent Thornfang report. No schema change. The ordinary day/night sunset notice excludes adventures with the Nightmare challenge and skipped lessons. Each usable level-up point lights Menu and Talents until Talents opens. Level two keeps the introductory explanation.
 
 All five regions share the full-screen desktop and landscape phone map. Use region rules and current zone roads, services, discoveries and quest targets as the source of geography. Art swaps need no new atlas. Change terrain definitions with playable terrain. Draw terrain on open and resize, lay out accessible buttons separately and compute a path only for a selected destination. Keep the town board and journal separate. The witness gives a fixed report, never a moving Thornfang pin. Patrols without a place stay in the journal. Arena keeps its own destination flow.
 

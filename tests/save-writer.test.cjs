@@ -170,11 +170,12 @@ function lockManager() {
     navigator: { locks: lockManager() },
   });
   await settle();
-  assert.equal(
-    JSON.parse(completedApp.storage.get(P.profileKey)).nightmareUnlocked,
-    true,
-    'Earned Nightmare access is reconciled after the owning fresh load',
+  assert(completedApp.scope.Prototype.game.peace, 'The valid completed campaign remains loaded');
+  completedApp.elements.get('title-new').click();
+  const challenge = completedApp.elements.get('modal-actions').children.find(
+    (entry) => entry.textContent.startsWith('Nightmare'),
   );
+  assert(challenge && !challenge.disabled, 'Nightmare never requires a profile entitlement');
   for (const listener of completedApp.events.pagehide || []) listener();
 
   const repairedStorage = new Map([[P.saveKey('normal'), '{broken']]);

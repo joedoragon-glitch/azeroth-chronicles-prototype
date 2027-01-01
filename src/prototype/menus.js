@@ -3818,10 +3818,7 @@
       };
 
       if (game.peace) {
-        present('Campaign complete · Nightmare unlocked', [
-          action('New Normal adventure', () => chooseNewRun('normal')),
-          action('New Nightmare adventure', () => chooseNewRun('nightmare')),
-        ]);
+        present('Campaign complete', [action('New game', () => chooseNewRun('normal'))]);
         return;
       }
 

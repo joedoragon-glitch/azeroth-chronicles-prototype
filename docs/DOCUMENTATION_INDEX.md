@@ -2,7 +2,7 @@
 
 **So I Became the Dark Lord's Problem** · Maintained directory · **503 Markdown documents indexed**.
 
-**Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
+**Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates. The 31 December owner decision in [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) makes Nightmare and Succession independent creation-time challenges sharing the standard campaign slot. Earlier references to a separate Nightmare mode, completion unlock or new Nightmare save are historical; consult [Decisions](DECISIONS.md#saves), [Architecture](ARCHITECTURE.md) and [storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
 
 Each tracked Markdown file has **one directory entry** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; other entries include dated records and superseded handoffs. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -501,7 +501,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 ## Menus, controls, HUD and usability
 
 - [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
-- [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help.
+- [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help and #1126 changes Nightmare availability and storage.
 - [Tutorial recovery and companion disclosure](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) — #1005 findings and controlled v5 checks, with the later #1035 Charm correction.
 - **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract, published implementation and outstanding playtest findings.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
 

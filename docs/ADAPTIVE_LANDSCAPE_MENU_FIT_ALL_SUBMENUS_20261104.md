@@ -1,5 +1,7 @@
 # SIBDLP — adaptive landscape menu fit across all submenu families
 
+> **Current-use note (31 December 2026):** [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) supersedes the old Normal/Nightmare mode-slot inventory below. Shared layout and safe-area rules remain; new standard adventures share a slot and show active challenges, without a separate Nightmare mode tile.
+
 **Date:** 4 November 2026 (owner iPhone screenshots)  
 **Source baseline:** PR #800, merged and published as development build 256.  
 **Status:** Working implementation branch, **not** merged, published, or confirmed on the owner's device.
