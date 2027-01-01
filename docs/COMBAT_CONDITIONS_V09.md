@@ -30,9 +30,21 @@ done
 
 For new effects, cover a roll rescued before zero and one allowed to finish. Check ongoing effects, incoming control without extra damage, and save continuity for persistent state. See [class and encounter examples](HERO_SKILLS_PART_THREE_20261219.md#living-actors-during-rolling-hp).
 
+## Automatic healing priority · dev.430
+
+- Allied single-target Heal uses the existing eligibility thresholds. An eligible hero below 30% target HP always comes first, including after solid ring damage. An active boss or captain encounter gives an eligible hero first claim on the next Heal regardless of the caster’s injuries. This includes active boss summon phases. Idle, neutral, defeated or returning leaders and ordinary Ringleaders do not trigger this rule. Never reserve a cast for later. Outside these encounters, at exactly 30% and above, an eligible healer treats itself before other companions unless the eligible hero has an equal or lower target HP fraction. Otherwise retain normal triage. Reevaluate after every cast. Manual and queued hero requests keep priority. One primary treatment per recipient. The separate native Little Lifebinder heal still restores the pet and an ally.
+- Enemy single-target healers likewise prefer themselves when eligible. A reachable eligible boss, captain or Ringleader at an equal or lower projected HP fraction takes precedence. Include incoming healing and select the lowest fraction among those leaders. If self is ineligible, retain the existing patient order.
+- Area care is ally-first. An eligible ally triggers a Ringleader pulse and the wounded caster also receives it. If only the caster qualifies, use the single-target decision instead. Captain and boss group treatments retain their own self and ally clocks. Ranges, amounts, thresholds and recovery times are unchanged.
+- See [ranged warning responses](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md#warning-response-and-formation-recovery) for solid ring defense and post-damage care. The ring response can treat a fresh wound above the normal automatic threshold, subject to the same cooldown and coverage rules.
+
+
 ## Shared direct damage
 
 dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.
+
+When a regular enemy or Charmed companion shares a damaging boss or captain move, use the leader’s damage percentage for every version. Keep each user's attack power, geometry and cooldown independent. Hydraulic Jump deals 140% for both Mirejaw and the Charmed Mireling. Utility moves still deal zero direct damage.
+
+In dev.430 Scornfang’s Dust Entrainment deals 125% and Direjaw’s Mud Pumping deals 110% on impact. Charmed Goblins and Reedbeasts share those same rates. Scornfang’s Encapsulation deals 110% and Hot Zone deals 100% per wave. Tracking stays at 45% per shot. Cinder Warlord’s Violation Marker deals 100% per impact. Persistent floors retain 25% per tick.
 
 Damage criticals multiply the new impact by 1.08, 1.20 or 1.40. Charmed heritage retains its existing control critical where applicable. Dust Entrainment and Mud Pumping add 0.20, 0.50 or 1.00 seconds of Slow. Disarticulation and Reversal multiply push distance by 1.08, 1.18 or 1.30. Terrain damage still depends only on blocked displacement. Mud Pumping changes only its initial contact, leaving the hazard at 25% per tick. Repeated strikes and zero-damage utility retain their existing rules.
 

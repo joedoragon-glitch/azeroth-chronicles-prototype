@@ -18,6 +18,11 @@
       depositPlans = new WeakMap(),
       deliveryAvoidance = new WeakMap();
     const companionJudgments = new WeakMap();
+    const rangedEvasions = new WeakMap();
+    // The warning clock belongs to the cast, so follow-ups start fresh and
+    // paused time never counts. The party acts before enemy timers advance.
+    const warningReady = a => a.timer > 0 &&
+      a.total - a.timer + 1e-8 >= R.companionJudgment.rangedReactionSeconds;
     const recoveryElapsed = new WeakMap();
     // Unsaved, per-game retreat-search allowance. Only critical planning is
     // metered: real movement, ordinary collision and combat checks never lie.
@@ -512,7 +517,220 @@
       }
       // Read current mechanical states, not the enemy's possible future range.
       // Shared native patch/board/trap geometry remains authoritative.
-      companionDangerShapes(horizon = R.companionJudgment.criticalAvoidLookahead) {
+      companionConeShape(e, a) {
+        return {
+          ...a,
+          shape: 'cone',
+          x: a.kind === 'volley' ? e.x : a.x,
+          y: a.kind === 'volley' ? e.y : a.y,
+          halfAngle: a.angleDegrees
+            ? (a.angleDegrees * Math.PI) / 360
+            : a.kind === 'sector'
+              ? 0.65
+              : a.kind === 'canister'
+                ? 0.46
+                : a.kind === 'volley'
+                  ? 0.22
+                  : 1.1,
+          radius: a.kind === 'volley'
+            ? R.volleyReach(a)
+            : a.radius,
+          source: e,
+        };
+      }
+      rangedWarningShapes(e, out, solid = null) {
+        const a = e.telegraph;
+        // Only a public footprint can guide a precise exit. A checkerboard
+        // exposes the selected tiles on each beat, never during setup.
+        if (a && warningReady(a) && !a.anonymousCast && !a.mobileRogueCast &&
+            !a.bossHeal && !a.masonCall && !a.selfDefense && !(e.family === 'ridge' && e.ledgerOpen)) {
+          for (const shape of R.warningFootprints(a, this.attackPatches(a))) {
+            shape.source = e;
+            shape.cue = a;
+            // A solid wave has no opening. Keep fighting and let normal
+            // mitigation and post-hit care handle it.
+            if (shape.gaps?.length || a.kind !== 'ring') out.push(shape);
+            else if (!a.slowOnly && solid) solid.push(shape);
+          }
+        }
+        // A released charge still occupies its remaining lane. Do not steer
+        // back across it on the frame the public warning disappears.
+        const m = e.motion;
+        if (m?.charge && !m.anonymousCast && !m.mobileRogueCast && m.target &&
+            m.total >= R.companionJudgment.rangedReactionSeconds) {
+          out.push({ shape: 'line', source: e, cue: m, from: e, to: m.target,
+            width: m.dreadMechanic === 'rush' ? m.radius : R.combatGeometry.chargeHalfWidth });
+        }
+        const ring = e.dreadClosure || e.cinderCordon;
+        if (ring) {
+          const shape = { shape: 'ring', source: ring, cue: ring, x: ring.x, y: ring.y,
+            inner: ring.radius, outer: ring.radius, width: ring.width,
+            gaps: ring.gaps || [ring.gapAngle], gapWidth: ring.gapWidth };
+          // The change of opening gets its own public warning before it moves.
+          const plan = R.attacks.cindermaw[0];
+          if (ring.warning && ring.elapsed - (plan.switchAt - plan.switchWarning) + 1e-8 >=
+              R.companionJudgment.rangedReactionSeconds) shape.gaps = [ring.nextGap];
+          out.push(shape);
+        }
+        const board = e.board;
+        if (board?.phase === 'warn' && board.timer > 0 &&
+            R.boardWarning - board.timer + 1e-8 >= R.companionJudgment.rangedReactionSeconds)
+          for (const cell of this.sentinelBoardCells(e))
+            if (cell.selected) out.push({ ...cell, shape: 'box', source: e, cue: board });
+      }
+      rangedExitCandidates(u, a, exits) {
+        const margin = R.companionJudgment.criticalAreaMargin + 1;
+        if (a.shape === 'line') {
+          const dx = a.to.x - a.from.x, dy = a.to.y - a.from.y;
+          const length = Math.hypot(dx, dy) || 1;
+          const nx = -dy / length, ny = dx / length;
+          const side = (u.x - a.from.x) * nx + (u.y - a.from.y) * ny;
+          for (const sign of [-1, 1]) {
+            const step = sign * (a.width + R.companionJudgment.criticalAreaMargin + 0.1) - side;
+            exits.push({ x: u.x + nx * step, y: u.y + ny * step });
+          }
+          for (const p of [a.from, a.to]) {
+            const d = dist(u, p);
+            if (d > 0 && d < a.width + margin)
+              exits.push({ x: p.x + (u.x - p.x) * (a.width + margin) / d,
+                y: p.y + (u.y - p.y) * (a.width + margin) / d });
+          }
+          return;
+        }
+        if (a.shape === 'box') {
+          for (const sign of [-1, 1]) {
+            const offset = sign * (a.size / 2 + margin);
+            exits.push({ x: a.x + offset, y: u.y }, { x: u.x, y: a.y + offset });
+          }
+          return;
+        }
+        const dx = u.x - a.x, dy = u.y - a.y;
+        const theta = dx || dy ? Math.atan2(dy, dx)
+          : a.angle ?? Math.atan2(u.y - a.source.y, u.x - a.source.x);
+        const radial = (angle, radius) =>
+          exits.push({ x: a.x + radius * Math.cos(angle), y: a.y + radius * Math.sin(angle) });
+        if (a.shape === 'ring') {
+          // Aim through an advertised opening. Never infer the next gap.
+          const outside = Math.max(a.inner, a.outer) + a.width + margin;
+          if (dist(u, a) >= a.outer + a.width) radial(theta, outside);
+          else for (const angle of a.gaps || []) radial(angle, outside);
+          return;
+        }
+        radial(theta, a.radius + margin);
+        if (a.shape !== 'cone') return;
+        for (const sign of [-1, 1]) {
+          const edge = a.angle + sign * a.halfAngle;
+          const x = Math.cos(edge), y = Math.sin(edge);
+          const along = Math.max(0, dx * x + dy * y);
+          exits.push({ x: a.x + along * x - sign * margin * y,
+            y: a.y + along * y + sign * margin * x });
+        }
+      }
+      rangedWarningExit(u, threats, shapes) {
+        const exits = [], body = this.actorRadius(u);
+        for (const a of threats) this.rangedExitCandidates(u, a, exits);
+        const clear = p => !this.companionAreaDanger(u, p, undefined, shapes) &&
+          !this.blocked(p.x, p.y, this.zoneId, body) &&
+          !this.barricadeCrossing(u, p) && this.clearSegment(u, p, body);
+        const nearest = () => exits.sort((p, q) => dist(u, p) - dist(u, q)).find(clear);
+        const direct = nearest();
+        if (direct || threats.some(a => a.shape === 'ring')) return direct;
+        // A wall or another patch can cover every normal exit. Try a bounded
+        // set of alternate bearings, without a map search or faster movement.
+        const distance = Math.max(16, dist(u, exits[0] || u));
+        exits.length = 0;
+        for (const scale of [1, 2, 4])
+          for (let i = 0; i < 8; i++) {
+            const angle = i * Math.PI / 4;
+            const p = { x: u.x + Math.cos(angle) * distance * scale,
+              y: u.y + Math.sin(angle) * distance * scale };
+            if (clear(p)) return p;
+          }
+      }
+      anonymousCastExit(u, caster, speed, dt, footprints) {
+        // Only the caster and the generic preparation bar are public.
+        const limit = R.companionJudgment.anonymousCastDistance;
+        const distance = dist(u, caster);
+        const step = Math.min(limit - distance, speed * dt);
+        if (step <= 0) return null;
+        const away = Math.atan2(u.y - caster.y, u.x - caster.x);
+        const body = this.actorRadius(u);
+        for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2.5, -Math.PI / 2.5]) {
+          const p = { x: u.x + step * Math.cos(away + turn), y: u.y + step * Math.sin(away + turn) };
+          if ((!footprints.length || !this.companionAreaDanger(u, p, undefined, footprints)) &&
+              !this.blocked(p.x, p.y, this.zoneId, body) &&
+              !this.barricadeCrossing(u, p) && this.clearSegment(u, p, body)) return p;
+        }
+        return null;
+      }
+      rangedWarningResponse(u, living, dt, footprints, casters) {
+        const cfg = R.companionJudgment;
+        let state = rangedEvasions.get(u);
+        if (state && state.zone !== this.zoneId) {
+          rangedEvasions.delete(u);
+          state = null;
+        }
+        const speed = this.companionRallyMoveSpeed(u, cfg.ordinarySpeed) *
+          this.slowMovementFactor(u) * this.mireBogMovementFactor(u) * this.ashMovementFactor(u);
+        const threats = footprints.filter(a => {
+          // An enclosed ally must keep moving through the opening until
+          // outside, even while standing in the currently safe angular gap.
+          if (a.shape === 'ring' && a.gaps?.length && dist(u, a) < a.outer + a.width)
+            return this.line(a.source, u);
+          return this.companionAreaDanger(u, u, undefined, [a]) > 0;
+        });
+        let caster = null, nearest = cfg.anonymousCastDistance;
+        for (const e of casters || []) {
+          const d = dist(u, e);
+          if (d <= nearest) {
+            nearest = d;
+            caster = e;
+          }
+        }
+        const cast = threats[0]?.cue || caster?.telegraph;
+        if (cast) {
+          if (state?.cast !== cast) {
+            this.clearCompanionTravel(u);
+            rangedEvasions.set(u, { zone: this.zoneId, cast });
+          }
+          if (!u.order) this.criticalRangedFire(u);
+          const exit = threats.length ? this.rangedWarningExit(u, threats, footprints)
+            : this.anonymousCastExit(u, caster, speed, dt, footprints);
+          if (exit) this.move(u, exit, speed, dt);
+          return true;
+        }
+        if (!state) return false;
+        if (footprints.some(a => a.cue === state.cast) ||
+            casters?.some(e => e.telegraph === state.cast)) {
+          if (!u.order) this.criticalRangedFire(u);
+          return true;
+        }
+        // Once back in support range let normal combat choose the right position.
+        // The hero may have moved since the dodge, so never retrace a stale path.
+        const shapes = this.companionDangerShapes(undefined, u);
+        const danger = p => this.companionAreaDanger(u, p, undefined, shapes);
+        const outside = dist(u, this.hero) > cfg.maxAdvanceFromHero;
+        const anchor = this.partyFollowPoint(u, living);
+        const unsafe = danger(anchor);
+        if (!outside && !unsafe) {
+          rangedEvasions.delete(u);
+          return false;
+        }
+        if (!u.order) this.criticalRangedFire(u);
+        if (unsafe) return true;
+        this._tacticalPartyTargets?.delete(u.id);
+        const before = { x: u.x, y: u.y };
+        this.followPartyMember(u, living, dt);
+        // Check the actual terrain-routed step, including slides around obstacles.
+        if (shapes.length && danger(u) > danger(before)) {
+          u.x = before.x;
+          u.y = before.y;
+          this.clearCompanionTravel(u);
+        }
+        return true;
+      }
+      companionDangerShapes(horizon = R.companionJudgment.criticalAvoidLookahead, unit = null) {
+        const ranged = unit && this.companyRanged(unit);
         if (this.peace) return [];
         const out = [],
           circle = (p, radius, source = p) => {
@@ -562,25 +780,7 @@
                 } else line(from, a, a.charge ? a.radius || 55 : R.combatGeometry.lineHalfWidth, e);
               }
             } else if (['cone', 'sector', 'canister', 'volley'].includes(a.kind)) {
-              out.push({
-                ...a,
-                shape: 'cone',
-                x: a.kind === 'volley' ? e.x : a.x,
-                y: a.kind === 'volley' ? e.y : a.y,
-                halfAngle: a.angleDegrees
-                  ? (a.angleDegrees * Math.PI) / 360
-                  : a.kind === 'sector'
-                    ? 0.65
-                    : a.kind === 'canister'
-                      ? 0.46
-                      : a.kind === 'volley'
-                        ? 0.22
-                        : 1.1,
-                radius: a.kind === 'volley'
-                  ? R.volleyReach(a)
-                  : a.radius,
-                source: e,
-              });
+              out.push(this.companionConeShape(e, a));
             } else if (a.kind === 'ring' && a.dreadMechanic === 'closure') {
               out.push({
                 ...a,
@@ -597,6 +797,7 @@
         for (const a of this.s.hazards) {
           if (!(a.life > 0)) continue;
           if (a.kind === 'ring') {
+            if (ranged && !a.gaps?.length) continue;
             const radius = a.radius || 0;
             out.push({
               ...a,
@@ -611,7 +812,10 @@
         }
         for (const e of this.zone().enemies) {
           if (e.hp <= 0 || e.neutral || e.returning) continue;
-          attack(e, e.telegraph);
+          // Only the preparation bar is visible. Do not construct a hidden
+          // footprint for any companion, even in critical survival mode.
+          if (ranged) this.rangedWarningShapes(e, out);
+          else if (!e.telegraph?.anonymousCast) attack(e, e.telegraph);
           if (
             e.motion &&
             !e.motion.bossHeal &&
@@ -636,7 +840,7 @@
                   })
                 : circle(v, v.radius);
           const ring = e.dreadClosure;
-          if (ring) {
+          if (ring && !ranged) {
             const remaining = Math.max(0, ring.duration - ring.age),
               radius = ring.radius;
             out.push({
@@ -651,7 +855,7 @@
             });
             if (remaining <= horizon) circle(ring, ring.finalBlastRadius);
           }
-          if (e.cinderCordon) {
+          if (e.cinderCordon && !ranged) {
             const c = e.cinderCordon,
               p = R.attacks.cindermaw[0],
               remaining = Math.max(0, p.cordonLife - c.elapsed);
@@ -679,7 +883,7 @@
                 source: c,
               });
           }
-          if (e.board?.phase === 'warn')
+          if (!ranged && e.board?.phase === 'warn')
             for (const cell of this.sentinelBoardCells(e))
               if (cell.selected) out.push({ ...cell, shape: 'box', source: e });
           if (e.ashCloud?.expires > this.s.time) circle(e.ashCloud, 180);
@@ -712,7 +916,7 @@
       ) {
         const padding = R.companionJudgment.criticalAreaMargin;
         let total = 0;
-        for (const a of shapes || this.companionDangerShapes(horizon)) {
+        for (const a of shapes || this.companionDangerShapes(horizon, u)) {
           if (a.shape === 'ring' && a.hit?.includes(u === this.hero ? 'hero' : u.id)) continue;
           const gap = dist(point, a),
             margin = padding;
@@ -774,7 +978,7 @@
       }
       companionSurvivalScore(u, p, preferred, threats, shapes = null) {
         const cfg = R.companionJudgment;
-        shapes ||= this.companionDangerShapes();
+        shapes ||= this.companionDangerShapes(undefined, u);
         let crossing = threats.reduce(
           (cost, e) =>
             cost + Math.max(0, Math.min(90, dist(u, e)) - this.distanceToSegment(e, u, p)) / 90,
@@ -861,7 +1065,7 @@
           u,
           () => {
             const cfg = R.companionJudgment,
-              shapes = this.companionDangerShapes(),
+              shapes = this.companionDangerShapes(undefined, u),
               preferred = this.partyFollowPoint(u, living),
               radius = this.companionSurvivalRadius(),
               // Spend the first checks on nearby steps *away* from the
@@ -1061,7 +1265,7 @@
           const speed =
             this.companionRallyMoveSpeed(
               u,
-              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.retreatSpeed,
+              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.ordinarySpeed,
             ) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
@@ -1141,7 +1345,7 @@
           speed =
             this.companionRallyMoveSpeed(
               u,
-              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.retreatSpeed,
+              distance > 650 ? 500 : distance > 350 ? 390 : distance > 200 ? 315 : cfg.ordinarySpeed,
             ) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
@@ -1213,7 +1417,7 @@
         if (dist(point, this.hero) > R.companionRecall.arrivalRadius - 10) point = this.hero;
         const d = dist(u, this.hero),
           speed =
-            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : 255) *
+            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : R.companionJudgment.ordinarySpeed) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u);
@@ -1500,7 +1704,7 @@
           this.followCompanion(
             u,
             point,
-            this.companionRallyMoveSpeed(u, cfg.retreatSpeed) *
+            this.companionRallyMoveSpeed(u, cfg.ordinarySpeed) *
               this.slowMovementFactor(u) *
               this.mireBogMovementFactor(u) *
               this.ashMovementFactor(u),
@@ -2287,7 +2491,7 @@
         )
           return false;
         const target = this.selectCompanionHealTarget(
-          [this.hero, ...living], false, this.alliedHealCooldownRecoveryMultiplier() === 1,
+          [this.hero, ...living], false, this.alliedHealCooldownRecoveryMultiplier() === 1, u,
         );
         if (!target) return false;
         return this.castCompanionHeal(u, target);
@@ -2445,7 +2649,7 @@
         });
         return true;
       }
-      charmedCompanionSkill(u, target) {
+      charmedCompanionSkill(u, target, wardOnly = false) {
         if (this.townBlocksOffense(u)) return false;
         if (!this.isCharmedCompanion(u) ||
             (this.hero.class !== 'rogue' && !u.charmRingleaderTrained) ||
@@ -2484,7 +2688,10 @@
             !(nightNative && distance <= nightNative.range) &&
             !(this.charmedEliteTrained(u) && heritage &&
               distance <= heritage.range)) return false;
-        const eliteReady = distance <= reach && !!signature &&
+        // A solid wave can favor a native ward, never a substitute attack.
+        if (wardOnly && (!R.tacticalUtility[ordinary.name]?.ward || distance > reach ||
+            !this.companionReady(u, 'skill1Cd', true) || this.s.time < team.basic)) return false;
+        const eliteReady = !wardOnly && distance <= reach && !!signature &&
           this.companionReady(u, 'skill2Cd', true) && this.s.time >= team.elite;
         const nearby = eliteReady && ['scatter', 'sweep'].includes(signature.effect)
           ? this.zone().enemies.filter((e) =>
@@ -2989,6 +3196,14 @@
               this.petSkillDefinition(u, 2)?.allyHeal);
         });
       }
+      trySolidRingCare(u) {
+        // Use the unit's own Heal and its regular clock. Never consume another
+        // caster's turn, duplicate primary care or displace a queued hero heal.
+        if (u === this.hero || !this.companyRanged(u) || this.primaryTreatment(u) ||
+            this.queuedRangerHeal()) return;
+        if (!this.companionHealEligible(u, true)) return;
+        this.castCompanionHeal(u, this.healerOrHero(u, this.companionHealEligible(this.hero)));
+      }
       companionHealClock(u) {
         return u.charmOrigin ? 'charmSupportCd' : 'healCd';
       }
@@ -3039,10 +3254,36 @@
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
         return manual || !engaged || patient.ratio < patient.threshold;
       }
-      selectCompanionHealTarget(living, manual = false, engaged = true) {
+      heroHealEncounter() {
+        if (this.peace) return false;
+        const enemies = this.liveZone().enemies;
+        return enemies.some(e => {
+          if (!this.enemyHealLeader(e) || e.hp <= 0 || e.neutral || e.returning) return false;
+          // Match boss engagement (including its summon phase) and the
+          // hero's ordinary combat check for captains. No healer reservation.
+          if (e.type !== 'boss') return e.aggro && dist(e, this.hero) < 700;
+          if (dist(e, this.hero) >= R.bossCadence.specialRange) return false;
+          return e.aggro || (this.s.squadEngagement === 'boss' && enemies.some(add =>
+            add.summon && add.owner === e.id && add.hp > 0 && add.aggro &&
+            !add.neutral && !add.returning && dist(add, this.hero) < R.bossCadence.specialRange));
+        });
+      }
+      healerOrHero(caster, heroEligible) {
+        if (!heroEligible) return caster;
+        // Critical hero rescue takes precedence even if the caster is worse off.
+        const heroRatio = this.careHp(this.hero) / this.hero.maxHp;
+        if (heroRatio < R.rangerSupport.criticalHealThreshold ||
+            heroRatio <= this.careHp(caster) / caster.maxHp) return this.hero;
+        return this.heroHealEncounter() ? this.hero : caster;
+      }
+      selectCompanionHealTarget(living, manual = false, engaged = true, caster = null) {
         const candidates = living.filter((u) => this.companionHealEligible(u, manual, engaged))
           .map((u) => this.companionHealPatient(u));
-        if (manual && candidates.some((p) => p.u === this.hero)) return this.hero;
+        const heroEligible = candidates.some(p => p.u === this.hero);
+        if (manual && heroEligible) return this.hero;
+        if (!manual && caster && candidates.some(p => p.u === caster))
+          return this.healerOrHero(caster, heroEligible);
+        if (heroEligible && candidates.length > 1 && this.heroHealEncounter()) return this.hero;
         return candidates.sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0]?.u || null;
       }
       castCompanionHeal(caster, target) {
@@ -3326,7 +3567,7 @@
         for (const ranger of this.availablePartyHealers().slice()) {
           // Recompute after each successful release, including its actual
           // critical/mastery-adjusted incoming amount. Never reserve a healer.
-          const target = this.selectCompanionHealTarget([h, ...this.activeLivingParty()], false, engaged);
+          const target = this.selectCompanionHealTarget([h, ...this.activeLivingParty()], false, engaged, ranger);
           if (!target) break;
           if (!this.castCompanionHeal(ranger, target)) continue;
         }
@@ -3984,7 +4225,7 @@
       squadDefaultDoctrine() {
         return this.hero.class === 'paladin' ? 'focus' : 'guard';
       }
-      squadThreats(mortalTargets = null) {
+      squadThreats(mortalTargets = null, warnings = null) {
         // The existing hero-centered encounter radius stays intact, but an
         // active ranged ally can recognize an already-engaged visible foe
         // throughout its *own* basic firing reach even beyond that radius.
@@ -3997,6 +4238,14 @@
         );
         return this.zone().enemies.filter(
           (e) => {
+            // Evasion may carry a companion outside the hero's acquisition
+            // radius. Collect visible cues before filtering offensive targets.
+            if (warnings && (e.telegraph || e.board || e.motion?.charge || e.dreadClosure || e.cinderCordon) &&
+                e.hp > 0 && !e.neutral && !e.returning) {
+              if (e.telegraph?.anonymousCast && warningReady(e.telegraph))
+                (warnings.casters ||= []).push(e);
+              this.rangedWarningShapes(e, warnings.footprints, warnings.solid);
+            }
             if (!(e.hp > 0 && e.aggro) || e.neutral || e.returning ||
                 !this.tacticalDirectTargetable(e, !!mortalTargets)) return false;
             if (dist(e, this.hero) >= (e.type === 'boss' || e.summon ? 720 : 540) &&
@@ -4008,8 +4257,8 @@
           },
         );
       }
-      squadContext(mortalTargets = null) {
-        const threats = this.squadThreats(mortalTargets),
+      squadContext(mortalTargets = null, warnings = null) {
+        const threats = this.squadThreats(mortalTargets, warnings),
           liveBosses = this.zone().enemies.filter(
             (e) =>
               e.type === 'boss' &&
@@ -4048,8 +4297,8 @@
           threats,
         };
       }
-      syncSquadDoctrine(mortalTargets = null) {
-        const context = this.squadContext(mortalTargets),
+      syncSquadDoctrine(mortalTargets = null, warnings = null) {
+        const context = this.squadContext(mortalTargets, warnings),
           phase = context.engaged ? (context.boss ? 'boss' : 'field') : null;
         if (!phase) {
           if (this.s.squadEngagement) {
@@ -4224,7 +4473,7 @@
       followPartyMember(u, living, dt) {
         const d = dist(u, this.hero),
           speed =
-            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : 255) *
+            this.companionRallyMoveSpeed(u, d > 650 ? 500 : d > 350 ? 390 : d > 200 ? 315 : R.companionJudgment.ordinarySpeed) *
             this.slowMovementFactor(u) *
             this.mireBogMovementFactor(u) *
             this.ashMovementFactor(u);
@@ -4502,7 +4751,9 @@
         performanceMark?.('partyGuidanceEnd');
         const z = this.zone(),
           living = this.activeLivingParty(),
-          context = this.syncSquadDoctrine(mortalTargets),
+          warnings = { footprints: [], solid: [] },
+          context = this.syncSquadDoctrine(mortalTargets, warnings),
+          { footprints, casters } = warnings,
           claimed = new Set(),
           idleHealRecovery = this.alliedHealCooldownRecoveryMultiplier(),
           // A working, reserved or forged Charmed unit cannot exploit the
@@ -4577,6 +4828,10 @@
                 dist(a, this.hero) - dist(b, this.hero) ||
                 dist(a, u) - dist(b, u),
             )[0] || null;
+        for (const p of this.s.hazards)
+          if (p.persistent && p.kind === 'circle' && p.life > 0 && !p.anonymousCast &&
+              p.total >= R.companionJudgment.rangedReactionSeconds)
+            footprints.push({ shape: 'circle', x: p.x, y: p.y, radius: p.radius, source: p, cue: p });
         performanceMark?.('partySetupEnd');
         for (const u of living) {
           const recovery = this.cooldownRecoveryElapsed(u, dt);
@@ -4628,6 +4883,18 @@
               if (!found && fallback) this.companionTrySkill(u, fallback);
             }
             continue;
+          }
+          // Steering away from a warning outranks formation, even during
+          // critical follow and Recall. Preserve control and committed casts.
+          if ((footprints.length || casters || rangedEvasions.has(u)) && !this.peace &&
+              !this._companionCharges?.has(u.id) && this.companyRanged(u) &&
+              this.rangedWarningResponse(u, living, dt, footprints, casters)) continue;
+          if (warnings.solid.length && u.charmOrigin && !u.order && this.companyRanged(u) &&
+              !this.activeWard(u, 'maneuver') && warnings.solid.some(a =>
+                dist(u, a) <= a.radius && this.line(a.source, u))) {
+            const target = context.threats.find(e => dist(u, e) <= this.companionCombatReach(u) &&
+              this.line(u, e));
+            if (target && this.charmedCompanionSkill(u, target, true)) continue;
           }
           // Run the existing judgment early for critical wounds, so a cast or
           // job cannot hide danger. No independent recovery state or HP gate.

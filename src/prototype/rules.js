@@ -86,9 +86,9 @@
   });
   const attacks = {
     thorn: [
-      attack('cone', 0.8, 0.8),
-      attack('circle', 1.3, 1.5, { landing: true, coefficient: 1.4 }),
-      attack('line', 1.2, 1, { slow: true }),
+      attack('cone', 0.8, 0.8, { coefficient: 1.75 }),
+      attack('circle', 1.3, 1.5, { landing: true, coefficient: 1.5 }),
+      attack('line', 1.2, 1, { slow: true, dizzyApplications: 2 }),
       attack('summon', 0.9, 1.5, { species: 'wolf', ranged: false }),
     ],
     crypt: [
@@ -6614,9 +6614,9 @@
     'Rotational Slump': 1,
     'Garun’s Passive Earth Pressure': 1.6,
     'Abyss Dragon’s Wingover': 1.75,
-    'Dust Entrainment': 0.65,
+    'Dust Entrainment': 1.25,
     'Sand Boil': 1.25,
-    'Mud Pumping': 0.8,
+    'Mud Pumping': 1.1,
     'Bad Deal': 1,
     'Soul Drain': 1.1,
     'Territorial Shove': 0.75,
@@ -6649,6 +6649,7 @@
       slow: 3,
     },
   };
+  const enemyLeaderConeRadius = 350;
   const roomCaptains = {
     'vale-mason': {
       mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
@@ -6713,7 +6714,7 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.15,
-          coefficient: 0.75,
+          coefficient: 1.1,
           persistent: true,
           slow: true,
           radius: 144,
@@ -6726,7 +6727,7 @@
           recovery: 0.95,
           coefficient: maneuverDamage['Dust Entrainment'],
           slow: true,
-          radius: 227.7,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Cradle-to-Grave Tracking',
@@ -6749,7 +6750,7 @@
           pairWarning: 0.65,
           warning: 0.95,
           recovery: 1.1,
-          coefficient: 0.7,
+          coefficient: 1,
           persistent: true,
           radius: 88.32,
         },
@@ -6785,7 +6786,7 @@
           recovery: 1.05,
           coefficient: maneuverDamage['Sand Boil'],
           slow: true,
-          radius: 207,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Mud Pumping',
@@ -6851,7 +6852,7 @@
           warning: 0.8,
           recovery: 1.0,
           coefficient: maneuverDamage['Bad Deal'],
-          radius: 200.1,
+          radius: enemyLeaderConeRadius,
         },
       ],
     },
@@ -6891,7 +6892,7 @@
           warning: 1.1,
           nextWarning: 0.8,
           recovery: 1,
-          coefficient: 0.9,
+          coefficient: 1.5,
           radius: 78,
           count: 2,
           orbit: 84,
@@ -6905,7 +6906,7 @@
           warning: 1,
           nextWarning: 0.9,
           recovery: 1.1,
-          coefficient: 0.85,
+          coefficient: 1.5,
           radius: 66.24,
           legLength: 204,
           speed: 340,
@@ -6917,11 +6918,12 @@
           name: 'Ensiling',
           kind: 'cone',
           dreadMechanic: 'ensiling',
+          floorRadius: enemyLeaderConeRadius, // Separate circular hazard beneath the directional vapor.
           warning: 1,
           recovery: 1,
-          coefficient: 0.7,
+          coefficient: 1.25,
           slow: true,
-          radius: 228,
+          radius: enemyLeaderConeRadius,
           angleDegrees: 105,
           vaporLife: 2.2,
           vaporCoefficient: 0.15,
@@ -6946,7 +6948,7 @@
           dreadMechanic: 'closure',
           warning: 1.1,
           recovery: 1.1,
-          coefficient: 0.23,
+          coefficient: 0.3,
           radius: 204,
           initialRadius: 204,
           finalRadius: 132,
@@ -6954,7 +6956,7 @@
           gapWidth: 1.15,
           duration: 3.2,
           finalBlastRadius: 102,
-          finalCoefficient: 0.95,
+          finalCoefficient: 2,
           fixedRadius: true,
           centerSearchRadius: 60,
           allowedRadii: [204, 174, 144, 120, 108],
@@ -6983,7 +6985,7 @@
           warning: 1.1,
           nextWarning: 0.8,
           recovery: 1.1,
-          coefficient: 0.7,
+          coefficient: 1.25,
           radius: 66,
           count: 3,
           orbit: 120,
@@ -7037,7 +7039,7 @@
           warning: 0.85,
           recovery: 1.0,
           coefficient: 1.0,
-          radius: 207,
+          radius: enemyLeaderConeRadius,
         },
         {
           name: 'Violation Marker',
@@ -7045,7 +7047,7 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.0,
-          coefficient: 0.95,
+          coefficient: 1,
           count: 2,
           sequential: true,
           radius: 209.76,
@@ -7256,7 +7258,10 @@
     heroCommittedRange: 165,
     regroupSeconds: 1.4,
     arrivalRadius: 45,
-    retreatSpeed: 260,
+    // Local following, tactical withdrawal and visible boss cone avoidance.
+    ordinarySpeed: 255,
+    rangedReactionSeconds: 0.6,
+    anonymousCastDistance: 400,
     anchorDangerCost: 140,
     escapeDelay: 0.65,
     escapeSeconds: 1.5,
@@ -7301,7 +7306,7 @@
   // These are gameplay values, not global bonuses; hit detection, warnings,
   // ring travel and eligibility must all consume the same committed geometry.
   const bossAreaGeometry = Object.freeze({
-    coneRadius: 227.7,
+    coneRadius: enemyLeaderConeRadius,
     sectorRadius: 386.4,
     ringInitialRadius: 144.9,
     firstCircleRadius: 124.2,
@@ -7310,7 +7315,7 @@
     doubleCircleRadius: 207,
     ringLife: 2.208,
     delayedBlastRadius: 124.2,
-    captainDefaultConeRadius: 200.1,
+    captainDefaultConeRadius: enemyLeaderConeRadius,
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
@@ -8182,7 +8187,8 @@
       charmHeritage: Object.freeze({
         goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: maneuverDamage['Dust Entrainment'], cooldown: 26, cap: 2, slow: 1.3 },
         skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: maneuverDamage['Disarticulation'], cooldown: 28, cap: 1, push: 100 },
-        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 1.2, cooldown: 32, cap: 1, dash: 90 },
+        // Hydraulic Jump shares Mirejaw's damage while retaining the companion leap.
+        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: attacks.mire[1].coefficient, cooldown: 32, cap: 1, dash: 90 },
         reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: maneuverDamage['Mud Pumping'], cooldown: 34, cap: 2, slow: 1.5 },
         wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0.7, cooldown: 32, cap: 2, push: 100 },
         ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: maneuverDamage['Garun’s Lateral Load Transfer'], cooldown: 30, cap: 2 },
@@ -8923,6 +8929,97 @@
 
   // Specialized boss and Crown captain footprints are final authored world units.
   // No hidden second enemy special reach expansion is applied here.
+  // The warning renderer and companion steering use the same world-space
+  // primitives. Keep separate lanes separate, including their end caps.
+  function warningFootprints(a, patches, includeFloor = true) {
+    const G = combatGeometry;
+    const lane = (from, to, width) => ({ shape: 'line', from, to, width });
+    const disk = (p, radius) => ({ shape: 'circle', x: p.x, y: p.y, radius });
+    if (a.kind === 'summon' || a.selfDefense) return [];
+    if (a.arenaLines)
+      return a.arenaLines.map((line) =>
+        lane({ x: line.fromX, y: line.fromY }, line, line.halfWidth),
+      );
+    if (a.dreadMechanic === 'closure')
+      return [{ ...a, shape: 'ring', inner: a.radius, outer: a.radius }];
+    if (a.cinderMechanic === 'cordon' && Number.isFinite(a.gapAngle))
+      return [{ ...a, shape: 'ring', inner: a.initialRadius, outer: a.initialRadius,
+        radius: a.initialRadius, gaps: [a.gapAngle] }];
+    if (a.kind === 'pattern-charge') {
+      const points = [{ x: a.fromX, y: a.fromY }, ...(a.path || [])];
+      return points.slice(1).map((to, i) => lane(points[i], to, G.chargeHalfWidth));
+    }
+    if (a.kind === 'canister') {
+      const from = { x: a.fromX, y: a.fromY };
+      return Array.from({ length: 9 }, (_, i) => {
+        const angle = a.angle + (i - 4) * 0.115;
+        return lane(
+          from,
+          { x: from.x + Math.cos(angle) * a.radius, y: from.y + Math.sin(angle) * a.radius },
+          G.canisterHalfWidth,
+        );
+      });
+    }
+    if (a.kind === 'formation' || a.kind === 'checkerboard') return [];
+    if (a.kind === 'line' || a.kind === 'volley')
+      return (
+        a.kind === 'volley'
+          ? a.tracking
+            ? [0]
+            : [-0.22, 0, 0.22]
+          : a.count === 2
+            ? [-85, 85]
+            : [0]
+      ).map((o) => {
+        const angle = a.angle + (a.kind === 'volley' ? o : 0),
+          offset = a.kind === 'volley' ? 0 : o,
+          side = { x: -Math.sin(angle), y: Math.cos(angle) },
+          from = { x: a.fromX + side.x * offset, y: a.fromY + side.y * offset },
+          to =
+            a.kind === 'volley'
+              ? {
+                  x:
+                    from.x +
+                    Math.cos(angle) * volleyReach(a),
+                  y:
+                    from.y +
+                    Math.sin(angle) * volleyReach(a),
+                }
+              : { x: a.x + side.x * offset, y: a.y + side.y * offset },
+          width =
+            a.kind === 'volley'
+              ? 22
+              : a.charge
+                ? a.dreadMechanic === 'rush'
+                  ? a.radius
+                  : G.chargeHalfWidth
+                : a.count === 2
+                  ? G.dualLineHalfWidth
+                  : G.lineHalfWidth;
+        return lane(from, to, width);
+      });
+    if (a.kind === 'cone' || a.kind === 'sector') {
+      if (a.angleDegrees === 360) return [disk(a, a.radius)];
+      const halfAngle = a.angleDegrees
+        ? (a.angleDegrees * Math.PI) / 360
+        : a.kind === 'sector'
+          ? 0.65
+          : 1.1;
+      const cone = { shape: 'cone', x: a.x, y: a.y, radius: a.radius, angle: a.angle, halfAngle };
+      // One shared cast warns the entire floor. Only the strike art uses the cone.
+      return includeFloor && a.floorRadius ? [disk(a, a.floorRadius)] : [cone];
+    }
+    if (a.kind === 'ring')
+      return [
+        disk(
+          { x: a.fromX, y: a.fromY },
+          (a.slowOnly
+            ? a.waveSpeed * a.waveLife
+            : G.ringSpeed * bossAreaGeometry.ringLife) + G.ringHalfWidth,
+        ),
+      ];
+    return patches.map((p) => disk(p, p.radius));
+  }
   function volleyReach(plan) {
     // Older active Crypt warnings in v4 saves may lack the explicit reach.
     return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
@@ -8952,6 +9049,7 @@
       return Math.min(warningLimit, Math.max(tuning.warningFloor, base * tuning.warningScale));
     },
     volleyReach,
+    warningFootprints,
     meleeReachTuning,
     meleeReach,
     resourceMode,

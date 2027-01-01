@@ -42,6 +42,37 @@ function attach(g,level=1,roll=0){
 }
 const near=(a,b,label)=>assert(Math.abs(a-b)<1e-6,label+': '+a+' versus '+b);
 assert.equal(Campaign.prototype._criticalWorldNative,undefined,'not auto-installed in production');
+{
+  const {g,e}=scene(), a=e.telegraph;
+  const FX=require('../src/prototype/combat-visuals.js');
+  const warning=FX.warningShapes(a,[]);
+  assert.equal(warning.length,1,'one warning for the entire cast');
+  assert(warning[0].every(p=>Math.abs(Math.hypot(p.x-a.x,p.y-a.y)-350)<1e-6));
+  assert.equal(FX.warningShapes(a,[],false)[0][0],a,'strike art stays directional');
+  const shapes=[];
+  a.timer=a.total-0.599;
+  g.rangedWarningShapes(e,shapes);
+  assert.equal(shapes.length,0);
+  a.timer=a.total-0.6;
+  g.rangedWarningShapes(e,shapes);
+  assert.deepEqual(shapes.map(s=>[s.shape,s.radius]),[['circle',350]]);
+  g.line=()=>true;
+  const behind=d=>Object.assign(g.hero,{x:a.x-d*Math.cos(a.angle),y:a.y-d*Math.sin(a.angle)});
+  behind(349);
+  const hp=g.targetHp(g.hero);
+  g.resolveAttack(e);
+  assert.equal(g.targetHp(g.hero),hp,'no immediate strike behind caster');
+  const floor=g.s.hazards[0];
+  assert.equal(floor.life,4);
+  behind(351);
+  floor.tick=0;
+  g.updateProjectiles(0.01);
+  assert.equal(g.targetHp(g.hero),hp);
+  behind(349);
+  floor.tick=0;
+  g.updateProjectiles(0.01);
+  assert(g.targetHp(g.hero)<hp,'floor reaches behind caster');
+}
 for(const context of ['normal','nightmare-night']){
   for(const level of [1,2,3]){
     const x=scene(context),y=scene(context),t=attach(y.g,level);
@@ -66,6 +97,8 @@ for(const context of ['normal','nightmare-night']){
     assert.equal(y.e.cd,x.e.cd,'unchanged captain cooldown');
     assert.equal(y.e.specialCd,x.e.specialCd);
     assert.equal(y.g.s.hazards.length,x.g.s.hazards.length,'same original persistent floors');
+    assert.equal(y.g.s.hazards[0].radius,350,'floor matches warning');
+    assert.equal(y.e.dreadVapors[0].radius,350,'vapor follows the extended cone');
     for(let i=0;i<x.g.s.hazards.length;i++){
       const a=x.g.s.hazards[i],b=y.g.s.hazards[i];
       for(const key of ['x','y','radius','life','damage','tick'])

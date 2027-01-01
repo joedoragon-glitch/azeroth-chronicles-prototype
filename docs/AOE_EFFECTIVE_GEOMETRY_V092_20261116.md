@@ -1,5 +1,23 @@
 # v0.9.2 area-of-effect geometry
 
+## Standard boss and captain cones · dev.430
+
+The first attack of `thorn`, `crypt`, `mire`, `archive`, `ridge`, `warlord`, `abyss` and `darklord` uses 350 units in both forms. The existing 25-unit selection allowance does not extend the hit. A target at 320 on the centerline is exposed, while one at 400 is clear. All five captain cones share this reach, including the full circle of Bad Deal and the lingering vapor of Ensiling. Ensiling gives one standard gold warning during its one-second cast. The 350-unit circle covers the entire danger area, with a stronger tint toward the immediate strike. Ranged companions respond to the same circle. The four-second floor ticks behind the caster as well. The Dark Lord’s sector stays at 386.4.
+
+Warnings, companion danger estimates, collision and impact animation use the cast radius. The material arc reaches the clipped rim during impact, with radial fractures for the slam. Weapon size, windup, angle, damage and recovery are unchanged.
+
+### Warning response and formation recovery
+
+Archers and ranged pets, including critically wounded ones, react after 600 ms of each warning. They may continue ordinary actions and retreat for independent reasons before then. Each new cast starts its own clock. A preparation ending within 600 ms gives no time for a response.
+
+- For visible enemy skill warnings, try the nearest clear exit. The renderer and ranged steering share `warningFootprints` for cones, sectors, circles, multiple patches, lines, charge paths, volleys and canisters. Only visibly selected checkerboard cells count, with each beat timed independently. Check overlapping warnings and terrain before moving. No attack range changes beyond the standard cone adjustment.
+- Seek the visible gaps in Closure and Cordon. A change in the Cordon opening has its own warning delay. Ordinary solid rings provoke no evasive movement. Charmed ranged units with a ready native ward maneuver can use it against a legal target before a damaging wave. After actual HP loss, capable ranged healers may attempt their own Heal, respecting the hero exception and queued requests. No new defensive skill or immunity is granted. The slow-only wave never triggers healing.
+- For any enemy showing an anonymous preparation bar, increase distance from the nearest preparing enemy until 400 units away or the cast ends. Do not infer the attack, angle, target or radius. No companion, including a wounded melee unit, receives hidden footprints in survival planning. The new precautionary movement applies only to ranged companions.
+- Evasion may break formation, including during Recall and critical follow. Work pauses without losing the assignment. Existing holds, forced movement, control effects and committed charges still take precedence. A free ranged companion can keep firing subject to normal restrictions.
+- After the attack, check the current formation point and the next movement step for danger. If displaced beyond the 320-unit support distance, close the gap when safe. Resume ordinary positioning within support range. A new warning can interrupt the return. This temporary exception never extends offensive pursuit.
+
+Movement uses the ordinary 255 units/s base plus the existing Shared Training share of movement talents and passive speed, with normal buffs and terrain modifiers. Tactical retreat and local critical withdrawal share that base. Long-distance catch-up tiers remain unchanged. See `tests/boss-cone-350.test.cjs`.
+
 > **Combined-release integration note (PR #908, 16 November 2026, subsequently merged and published):** Reconciled with projectile speed PR #899. Scornfang's already-authored 600-unit/s tracking volley retains its pre-normalization actual **1.68-second** life (PR #899 authored 1.4 seconds, formerly scaled ×1.2 at runtime). The earlier pre-#899 source used 400-speed shots and an effective 2.52-second life. Do not restore that obsolete lifetime when combining these PRs; verify the effective flight budget and warning semantics in exact integrated CI. This note is integration evidence, not a change to #902's standalone historical checkpoint.
 
 **Published.** Stages 1–2 shipped through #908. [#914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914) combined the specialized work with #910 and #911 and shipped in [dev.324](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51221061007). Earlier holds and draft baselines do not reopen that work. [#896](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/896) owns the broader audit.
@@ -16,7 +34,7 @@ Merged [PR #136](https://github.com/joedoragon-glitch/azeroth-chronicles-prototy
 
 | Conventional footprint | Old derivation | Effective definition | Consumer |
 | --- | --- | --- | --- |
-| Boss cone | 165 × 1.38 | 227.7 | Cast geometry and selection |
+| Boss cone | Originally 165 × 1.38 | 350 | Replaces 227.7 for standard boss cones in dev.430 |
 | Boss sector | 280 × 1.38 | 386.4 | Cast geometry and selection |
 | Boss first circle | 90 × 1.38 | 124.2 | Ground warning and hits |
 | Boss other circle | 115 × 1.38 | 158.7 | Ground warning and hits |
@@ -25,7 +43,7 @@ Merged [PR #136](https://github.com/joedoragon-glitch/azeroth-chronicles-prototy
 | Captain doubled patch | 75 × 1.38 × 2 | 207 | Frontier Violation Marker |
 | Conventional ring lifetime | 1.6 × 1.38 | 2.208 s | Actual hazards and warning calculation |
 | TRUE Abyss delayed blast | 90 × 1.38 | 124.2 | Extra warned impact |
-| Captain cone fallback | 145 × 1.38 | 200.1 | Missing authored radius only |
+| Captain cone fallback | 145 × 1.38 | 350 | Missing authored radius only |
 | Captain other fallback | 85 × 1.38 | 117.3 | Missing authored radius only |
 | Boss special activation | 600 × 1.20 | 720 | Acquisition/eligible attacks |
 
@@ -35,11 +53,11 @@ All authored *captain* `specialRange` and `radius` fields in `roomCaptains` now 
 
 | Captain | Effective activation | Cast radii and notes |
 | --- | ---: | --- |
-| Scornfang | 672 | Encapsulation 144; Dust Entrainment cone 227.7; Hot Zone source spacing radius 88.32, individual multi-circle patches 103.5; tracking volley duration **1.68 s** in combined #899/#902 source (historical original 2.52 s) |
-| Direjaw | 588 | Sand Boil cone 207; Mud Pumping source spacing 121.44, individual pads 103.5 |
-| Crag Tyrant | 642 | Margin Call source spacing 118.68, individual pads 103.5; Bad Deal full-circle 200.1 |
-| Dreadmaw | 654 | Subsoiling 78; Transhumance charge 66.24; Ensiling 228; Closure nominal 204; Evapotranspiration 66; dedicated non-radius geometry (ring, orbit, separation and stages) still uses the established specialist rules |
-| Cinder Warlord | 654 | Inspection Cleave 207; Violation Marker source 209.76 and two damage patches 207 each |
+| Scornfang | 672 | Encapsulation 144; Dust Entrainment cone 350; Hot Zone source spacing radius 88.32, individual multi-circle patches 103.5; tracking volley duration **1.68 s** in combined #899/#902 source (historical original 2.52 s) |
+| Direjaw | 588 | Sand Boil cone 350; Mud Pumping source spacing 121.44, individual pads 103.5 |
+| Crag Tyrant | 642 | Margin Call source spacing 118.68, individual pads 103.5; Bad Deal full-circle 350 |
+| Dreadmaw | 654 | Subsoiling 78; Transhumance charge 66.24; Ensiling cone, vapor and floor 350; Closure nominal 204; Evapotranspiration 66; dedicated non-radius geometry (ring, orbit, separation and stages) still uses the established specialist rules |
+| Cinder Warlord | 654 | Inspection Cleave 350; Violation Marker source 209.76 and two damage patches 207 each |
 
 The `radius` field of a multi-pad captain move can control **spacing** while individual patches determine the actual struck area. Those are distinct authored dimensions and should not be conflated. Dreadmaw's special shape fields and Crown arena mechanics are deliberately not flattened by this first slice. The previous `fixedRadius` and `captainRadiusMultiplier` arithmetic is no longer used by the captain cast-radius owner; Frontier's actual doubled patch size is written directly as `patchRadius: 207`.
 

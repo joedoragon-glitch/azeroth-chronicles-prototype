@@ -20,6 +20,8 @@ The friendly effect uses the **companion's damage**, not hostile boss damage or 
 
 ## Owner-selected third skills
 
+The original table below records the October design. For current damage and utility use [the combat rules](COMBAT_CONDITIONS_V09.md#shared-direct-damage). From dev.430, shared moves use the same damage percentage for leaders, regular enemies and Charmed companions. Dust Entrainment deals 125%, Mud Pumping 110% and Hydraulic Jump 140% on impact.
+
 | Charmed species | Heritage skill | Adapted effect | Cooldown |
 | --- | --- | --- | --- |
 | Goblin | Dust Entrainment (Scornfang) | 0.8×, 110-unit cone, up to two, Slow 1.3s | 26s |

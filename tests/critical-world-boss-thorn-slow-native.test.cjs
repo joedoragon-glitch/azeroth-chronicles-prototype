@@ -45,6 +45,17 @@ function near(a, b, label) {
 }
 assert.equal(Campaign.prototype._criticalWorldNative, undefined);
 
+for (const prior of [0, 3, 4]) {
+  const {g,e} = scene();
+  const h = g.hero;
+  Object.assign(h, {dizzy: prior ? 1 : 0, dizzyStacks: prior, basicCd: 1, shieldStance: 5});
+  const duration = 4.25 * g.ordinaryStatusResidual(h);
+  assert(duration < 4.25);
+  g.resolveAttack(e);
+  assert.equal(h.dizzyStacks, Math.min(prior + 2, 4));
+  near(h.dizzy, duration, 'resistance applies to the shared duration');
+  near(h.basicCd, 1 + Math.min(2,4-prior) * duration * 0.35, 'only new stacks delay recovery');
+}
 for (const context of ['normal', 'nightmare-night']) {
   for (const form of ['normal', 'true']) {
     for (const level of [1, 2, 3]) {
@@ -76,7 +87,9 @@ for (const context of ['normal', 'nightmare-night']) {
         Levels.LEVERS.slowDuration.values[level - 1],
         'only original Slow duration is enhanced',
       );
-      assert.equal(altered.g.hero.dizzyStacks, baseline.g.hero.dizzyStacks);
+      assert.equal(baseline.g.hero.dizzyStacks, 2);
+      near(baseline.g.hero.dizzy, 4.25, 'two stacks share the original duration');
+      assert.equal(altered.g.hero.dizzyStacks, 2);
       assert.equal(warning.timer, originalTimer);
       assert.equal(warning.recovery, originalRecovery);
       assert.deepEqual(

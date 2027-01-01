@@ -7,8 +7,7 @@ const R = C.rules;
 const close = (actual, expected, why) =>
   assert(Math.abs(actual - expected) < 1e-7, why + ': ' + actual + ' vs ' + expected);
 
-// These values were already effective in v0.9.1 after historical range
-// multipliers, before the authorized v0.9.2 source normalization.
+// Standard boss and captain cones now reach 350. Other footprints keep their normalized values.
 assert.equal(R.bossCadence.specialRange, 720);
 assert.equal(R.bossCadence.areaRangeMultiplier, undefined);
 assert.deepEqual(
@@ -23,14 +22,17 @@ assert.deepEqual(
     ringLife: R.bossAreaGeometry.ringLife,
   },
   {
-    cone: 227.7, sector: 386.4, ring: 144.9, first: 124.2,
+    cone: 350, sector: 386.4, ring: 144.9, first: 124.2,
     other: 158.7, multi: 103.5, double: 207, ringLife: 2.208,
   },
   'final geometry is explicit; there is no second runtime amplification',
 );
 assert.equal(R.roomCaptains['supply-vale'].specialRange, 672);
 assert.equal(R.roomCaptains['supply-vale'].attacks[1].radius, 144);
-assert.equal(R.roomCaptains['supply-vale'].attacks[2].radius, 227.7);
+assert.equal(R.bossAreaGeometry.captainDefaultConeRadius, 350);
+for (const profile of Object.values(R.roomCaptains))
+  for (const plan of profile.attacks)
+    if (plan.kind === 'cone') assert.equal(plan.radius, 350, plan.name);
 assert.equal(R.roomCaptains['supply-vale'].attacks[3].shotSpeed, 600,
   'the projectile-authoring workstream owns tracking volley speed');
 close(R.roomCaptains['supply-vale'].attacks[3].shotLife, 1.68,
@@ -141,7 +143,7 @@ for (const [key, oldRange] of Object.entries({
   g.s.party = [];
   const front = { x: e.x + 90, y: e.y };
   Object.assign(g.hero, { x: e.x + 360, y: e.y });
-  g.random = () => 0;
+  g.random = () => 0.45; // Select Margin Call explicitly. Repeats are allowed.
   g.line = () => true;
   e.lastCaptainAttack = 0;
   assert(g.startCaptainAttack(e, front), 'visible-hero ground pressure is valid');

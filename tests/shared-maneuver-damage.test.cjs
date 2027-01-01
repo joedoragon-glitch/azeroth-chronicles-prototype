@@ -41,9 +41,9 @@ const expected =
   "Rotational Slump": 100,
   "Garun’s Passive Earth Pressure": 160,
   "Abyss Dragon’s Wingover": 175,
-  "Dust Entrainment": 65,
+  "Dust Entrainment": 125,
   "Sand Boil": 125,
-  "Mud Pumping": 80,
+  "Mud Pumping": 110,
   "Bad Deal": 100,
   "Soul Drain": 110,
   "Territorial Shove": 75,
@@ -63,6 +63,11 @@ for (const group of [m,m.species,m.ranged,m.captains,m.bosses,t.rogueRingleaderS
 }
 for (const captain of Object.values(R.roomCaptains))
   for (const p of captain.attacks) if (p.name in expected) check(p.name,p.coefficient);
+assert.deepEqual(R.roomCaptains['supply-vale'].attacks.map(a=>a.coefficient),[1.15,1.1,1.25,0.45,1]);
+assert.equal(R.roomCaptains['frontier-overseer'].attacks[1].coefficient,1);
+assert.equal(R.attacks.mire[1].coefficient,1.4);
+assert.equal(R.balance.companions.charmHeritage.mireling.multiplier,
+  R.attacks.mire[1].coefficient, 'Hydraulic Jump shares Mirejaw’s damage percentage');
 check('Soul Drain',R.nightEnemyCombat.wraith.coefficient);
 for (const p of [...Object.values(R.balance.companions.charmHeritage), R.balance.companions.charmNightNative.wraith]) {
   const name = ({'Lateral Load Transfer':'Garun’s Lateral Load Transfer',Reversal:'Ash Sentinel’s Reversal'})[p.name] || p.name;

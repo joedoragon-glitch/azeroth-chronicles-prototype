@@ -2156,6 +2156,13 @@
             if (e.family === 'crypt' && e.type === 'boss')
               e.name = e.form === 'true' ? 'Lifebinder TRUE' : 'Lifebinder';
             if (e.family === 'thorn' && e.type === 'boss') {
+              // Old saves persist both values. Preserve any encounter multiplier once.
+              const formScale = e.form === 'true' ? 1.25 : 1;
+              if (e.baseDamage === 10 * formScale) {
+                const scale = e.damage / e.baseDamage;
+                e.baseDamage = c.boss('thorn').damage * formScale;
+                e.damage = e.baseDamage * scale;
+              }
               const base = c.boss('thorn').hp * (e.form === 'true' ? 1.8 : 1),
                 fraction = e.hp / e.maxHp,
                 m = e.maxHp / e.baseHp;

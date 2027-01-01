@@ -136,7 +136,7 @@ test('F37 all normal and TRUE boss families preserve warnings and authored area 
       assert.equal(a.total,plan.warning,def.id+' '+form+' keeps warning time');
       assert.equal(a.recovery,plan.recovery,def.id+' '+form+' keeps recovery time');
       const kind=plan.kind==='sector'&&e.hp>e.maxHp*.5?'cone':plan.kind;
-      if(kind==='cone')assert.equal(a.radius,227.7,def.id+' '+form+' cone');
+      if(kind==='cone')assert.equal(a.radius,350,def.id+' '+form+' cone');
       if(kind==='sector')assert.equal(a.radius,386.4,def.id+' '+form+' sector');
       if(kind==='ring'){
         c.s.hazards=[];c.resolveAttack(e);

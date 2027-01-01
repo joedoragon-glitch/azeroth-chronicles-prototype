@@ -3024,10 +3024,10 @@
               });
             if (landed && (a.slow || a.slowDuration)) {
               const seconds = this.regularSlowDuration(e, a, a.slowDuration || 4);
-              this.applyDizzy(
-                u,
-                this.worldCriticalSlowSeconds(a.criticalExecution, seconds),
-              );
+              const duration = this.worldCriticalSlowSeconds(a.criticalExecution, seconds);
+              // One contact and one critical roll. Each stack respects the ordinary cap.
+              this.applyDizzy(u, duration);
+              if (a.dizzyApplications === 2) this.applyDizzy(u, duration);
             }
             if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
@@ -3048,6 +3048,7 @@
             this.s.hazards.push({
               skillShape: 'area',
               ...patch,
+              radius: patch.floorRadius ?? patch.radius,
               ...(p.slow && bonus ? { slowBonus: bonus } : {}),
               family: e.family,
               species: e.species,
