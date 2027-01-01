@@ -136,7 +136,7 @@ test('Basic Skill 1 rewards sustained pressure on one target and third hit cleav
 test('Companions gain two solid automatic combat skills with Skill 2 progression', () => {
   assert.equal(Campaign.rules.companionSkills.first.cooldown, 7);
   assert.equal(Campaign.rules.companionSkills.second.cooldown, 12);
-  assert.equal(Campaign.rules.companionSkills.globalCooldown, 1.5);
+  assert.equal(Campaign.rules.tacticalFoundation.thinkingSeconds, 0.3);
   assert.equal(Campaign.rules.chargedSkills.holdSeconds, 0.65);
   const c = fresh();
   completeFieldOpening(c); Object.assign(c.hero,{x:1100,y:500});
@@ -176,7 +176,8 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   c.advancePartyChargeClock(0.64);
   c.updateParty(0.64);
   c.resolveCompanionCharges();
-  assert.equal(a.hpTarget, a.maxHp, 'still preparing before 0.65s');
+  assert(c._companionCharges.has(soldier.id) && soldier.skill2Cd === 0, 'still preparing before 0.65s');
+  assert(a.hpTarget < a.maxHp && soldier.cd > 0, 'basic attack continues during preparation');
   c.advancePartyChargeClock(0.01);
   c.updateParty(0.01);
   c.resolveCompanionCharges();
@@ -205,7 +206,7 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   c.advancePartyChargeClock(0.65);
   c.updateParty(0.65);
   c.resolveCompanionCharges();
-  assert.equal(soldier.skillGlobalCd, Campaign.rules.companionSkills.globalCooldown, 'shared lockout starts on release');
+  assert.equal(soldier.skillGlobalCd, Campaign.rules.tacticalFoundation.thinkingSeconds, 'one AI decision on release');
   assert(soldier.skill2Cd > 0 && soldier.skill1Cd === 0, 'second skill used instead of first');
   soldier.skill1Cd = 0;
   soldier.skill2Cd = 0;

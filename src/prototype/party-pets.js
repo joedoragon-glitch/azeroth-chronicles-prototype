@@ -290,8 +290,7 @@
             ? R.balance.companions.petFirstCooldown
             : R.balance.companions.petSecondCooldown,
         );
-        u.skillGlobalCd = R.companionSkills.globalCooldown;
-        if (slot === 1) u.cd = Math.max(u.cd, 0.5);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.petSkillEvent(u, target, slot, 0, 'release');
         if (!projectile && hits)
           this.petSkillContact(u, target, slot, hits, criticalReceipt);
@@ -519,7 +518,7 @@
           visible = ranged ? this.rangedLine(u, target) : this.line(u, target);
         // Like Soldiers, melee pets can start a legal skill before closing to
         // basic-attack distance. Each skill still owns its range/line checks.
-        if (!ranged && visible && this.companionTrySkill(u, target)) return;
+        if (!ranged && visible && this.companionCombatAction(u, target)) return;
         const speed =
           this.companionRallyMoveSpeed(u, 255) *
           this.monsterNightBonuses(u).tempo *
@@ -551,7 +550,7 @@
         // A shorter second skill must not suppress an otherwise usable first/basic.
         const attackDistance = dist(u, target);
         if (attackDistance > (ranged ? cfg.petBasicRange : cfg.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target))) return;
-        if (this.companionTrySkill(u, target)) return;
+        if (this.companionCombatAction(u, target)) return;
         if (u.cd > 0) return;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
