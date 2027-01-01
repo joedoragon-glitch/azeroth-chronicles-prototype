@@ -101,4 +101,18 @@ for (const dungeon of [false, true]) {
   assert.equal(g.zoneId, 'crypt');
   assert(a.hp && b.hp);
 }
+{
+  const g = make(), [,healer] = g.s.party;
+  g.hero.hp = 0;
+  healer.keeperHeld = 'captor';
+  g.finishPartyDeath(g.hero);
+  assert(g.heroRescue);
+  g.settleHeroRescue(2);
+  assert.equal(g.heroRescue.safe, 0);
+  assert(!g.healCompanionCasters().includes(healer));
+  healer.keeperHeld = null;
+  ticks(g, 20);
+  assert.equal(g.hero.hp, g.hero.maxHp * 0.3);
+  assert.equal(g.s.statistics.deaths, 0);
+}
 console.log('PASS rescue, prepaid pair, succession, leadership, dungeon withdrawal and timeout');

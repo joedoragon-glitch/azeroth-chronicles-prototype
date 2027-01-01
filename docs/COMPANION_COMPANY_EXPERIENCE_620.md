@@ -4,7 +4,7 @@
 
 ## Hero rescue
 
-After rolling HP reaches zero and any available Rogue Endure has resolved, a living melee companion and a different living ally capable of healing can attempt a rescue. No unlock or consumable is required. The pair must be active and free of assignments and captures. Heal cooldown does not gate rescue. Arena, Developer immortality and already resolved deaths keep their own rules.
+After rolling HP reaches zero and any available Rogue Endure has resolved, a living melee companion and a different living ally capable of healing can attempt a rescue. No unlock or consumable is required. The pair must be active and free of work assignments. A captured rescuer can be replaced. Otherwise the safety timer waits until release while the overall deadline keeps running. Heal cooldown does not gate rescue. Arena, Developer immortality and already resolved deaths keep their own rules.
 
 The healthiest melee ally by HP fraction leads, with roster order breaking ties. The camera follows the leader while the fallen hero is hidden and controls are suspended. The company retreats using walkable routes, avoids warnings and can protect and heal its members. A replacement leader or healer can take over. Prepaid returns still resolve at actual death, even for the last healer or current leader. The group has 15 active seconds total, including any replacements.
 

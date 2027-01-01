@@ -3320,9 +3320,9 @@
       // The Heal command is an ability, not a hero-class check. A legitimate
       // Charmed ranged creature uses its existing support cooldown; a boss pet
       // qualifies only when an authored skill explicitly heals an ally.
-      healCompanionCasters() {
+      healCompanionCasters(includeCaptured = false) {
         return this.activeLivingParty().filter((u) => {
-          if (u.keeperHeld || u.deathRollHeld) return false;
+          if (!includeCaptured && (u.keeperHeld || u.deathRollHeld)) return false;
           if (u.type === 'archer')
             return !u.charmOrigin || (!u.order && this.isCharmedCompanion(u));
           return u.type === 'pet' && !u.order && this.petUnlocked(u.petFamily) &&
@@ -4968,9 +4968,10 @@
       }
       // Use capability, not the ordinary Heal cooldown. A dual-role pet
       // cannot fill both seats. Keep the same pair until a replacement is needed.
-      rescuePair(previous = null) {
-        const available = u => !u.expeditionId && !u.order && !u.keeperHeld && !u.deathRollHeld;
-        const healers = this.healCompanionCasters().filter(available);
+      rescuePair(previous = null, includeCaptured = false) {
+        const available = u => !u.expeditionId && !u.order &&
+          (includeCaptured || (!u.keeperHeld && !u.deathRollHeld));
+        const healers = this.healCompanionCasters(includeCaptured).filter(available);
         const melee = this.activeLivingParty().filter(u => available(u) && !this.companyRanged(u));
         const rank = (a, b) => b.hp / b.maxHp - a.hp / a.maxHp;
         melee.sort(rank);
@@ -4988,7 +4989,7 @@
       }
       beginHeroRescue(cause) {
         if (this.s.mode === 'arena' || this.peace || this.heroRescue) return false;
-        const pair = this.rescuePair();
+        const pair = this.rescuePair() || this.rescuePair(null, true);
         if (!pair) return false;
         this.heroRescue = { ...pair, cause, elapsed: 0, safe: 0, planAt: 0 };
         this.clearTransientHeroEffects();
@@ -5015,7 +5016,9 @@
         this.hero.y = leader.y;
       }
       refreshRescuePair() {
-        const r = this.heroRescue, pair = this.rescuePair(r);
+        // Prefer free replacements. A temporary capture can delay the
+        // attempt, but only losing a role outright should end it early.
+        const r = this.heroRescue, pair = this.rescuePair(r) || this.rescuePair(r, true);
         if (!pair) {
           delete this.heroRescue;
           this.die(r.cause);
@@ -5092,7 +5095,9 @@
         const r = this.heroRescue, cfg = R.companionJudgment.rescue;
         const {leader, healer} = r;
         r.elapsed += dt;
-        const secure = !this.rescueThreats().length && dist(leader,healer) <= cfg.rendezvous &&
+        const secure = !leader.keeperHeld && !leader.deathRollHeld &&
+          !healer.keeperHeld && !healer.deathRollHeld &&
+          !this.rescueThreats().length && dist(leader,healer) <= cfg.rendezvous &&
           this.line(leader,healer) && !this.concussionActive(healer) && !this.mageSilenceActive(healer) &&
           leader.hpTarget !== 0 && healer.hpTarget !== 0;
         r.safe = secure ? r.safe + dt : 0;

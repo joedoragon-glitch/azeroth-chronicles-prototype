@@ -292,3 +292,21 @@ console.log('PASS automatic companion recovery across field, dungeon, combat, ro
   assert.equal(care.pendingCredits,0);
   assert.equal(saved.hero.gold,80);
 }
+
+// An active boss capture must end even when no frame sees the casualty at zero.
+{
+  const g = make(), [u] = g.s.party, boss = g.zone().enemies[0];
+  g.s.companionCareRequests.credits = 2;
+  boss.deathRoll = { victim: u.id };
+  u.deathRollHeld = true;
+  u.hp = 0;
+  g.finishPartyDeath(u);
+  assert.equal(u.hp, u.maxHp);
+  assert(!u.deathRollHeld && !boss.deathRoll);
+  u.keeperHeld = boss.id;
+  boss.hookedVictim = u.id;
+  u.hp = 0;
+  g.finishPartyDeath(u);
+  assert(!u.keeperHeld && !boss.hookedVictim);
+  assert.equal(g.s.companionCareRequests.credits, 0);
+}
