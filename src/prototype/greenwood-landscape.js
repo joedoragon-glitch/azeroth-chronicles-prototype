@@ -2658,7 +2658,12 @@
     ctx.restore();
   }
 
-  function drawFacility(ctx, e, p) {
+  // Eight identical spokes and sixteen paddles repeat every eighth turn.
+  const wheelFrames = 20, wheelStep = Math.PI / 4 / wheelFrames;
+  function wheelFrame(seconds = 0) {
+    return Math.floor(seconds * .34 / wheelStep) % wheelFrames;
+  }
+  function drawFacility(ctx, e, p, layer) {
     if (e.greenwoodFacility?.startsWith('thorn-')) return drawThornHomestead(ctx, e, p);
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -2678,7 +2683,59 @@
       ctx.lineTo(...b);
       ctx.stroke();
     };
+    function drawWheel(angle) {
+      // Project both rims, spokes and paddle edges in one plane. The
+      // mill's fascia, aged oak, ironwork and race supply the palette.
+      ctx.save();ctx.translate(6,-6);
+      const tau = Math.PI * 2;
+      const point=(a,r,d=0)=>[-89+Math.cos(a)*r*.68+d,-34+Math.sin(a)*r+Math.cos(a)*r*.23-d*.34];
+      const post=(a,b,w,c)=>{line(a,b,'#49372d',w+2);line(a,b,c,w)};
+      const rim=(d)=>{
+        const ring=(width,color)=>{
+          ctx.beginPath();
+          for(let j=0;j<64;j++)ctx.lineTo(...point(j*tau/64,35,d));
+          ctx.closePath();
+          ctx.lineWidth=width;
+          ctx.strokeStyle=color;
+          ctx.stroke();
+        };
+        ring(7,'#49372d');ring(4.5,d?'#795e40':'#987549');
+        for(let j=0;j<8;j++){
+          const a=angle+j*tau/8;
+          post(point(a,0,d),point(a,33,d),3.2,d?'#705739':'#92734b');
+          line(point(a,7,d-1),point(a,32,d-1),'#c2a47a',.9);
+          line(point(a,32,d),point(a,38,d),'#584231',1.3);
+          line(point(a,34,d),point(a,36,d),'#d1ad7b',1.5);
+        }
+      };
+      post(point(0,0,0),point(0,0,46),8,'#544b3b');
+      rim(20);
+      const paddle=j=>{
+        const a=angle+j*tau/16;
+        const plank=[point(a,32,-1),point(a,32,21),point(a,41,21),point(a,41,-1)];
+        poly(plank,Math.sin(a)>.56?'#525141':Math.cos(a)>.1?'#806342':'#a58559');
+        ctx.strokeStyle='#49372d';ctx.lineWidth=1.3;ctx.stroke();
+        line(point(a,40,0),point(a,40,20),Math.sin(a)>.56?'#918562':'#d1ad7b',1.4);
+        line(point(a,36,2),point(a,36,19),'#58423188',.9);
+      };
+      for(let j=0;j<16;j++)if(Math.sin(angle+j*tau/16)<0)paddle(j);
+      for(let j=0;j<16;j++)if(Math.sin(angle+j*tau/16)>=0)paddle(j);
+      rim(0);
+      const oval=(x,y,w,h,c)=>{ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,tau);ctx.fillStyle=c;ctx.fill()};
+      for(const [r,col] of [[9,'#49372d'],[7,'#ad8864'],[5,'#65665a'],[3,'#393b32']])oval(-90,-34,r*.8,r,col);
+      oval(-91,-35,1.3,1.5,'#a5a18b');
+      for(let j=0;j<5;j++){
+        const t=(angle*16/tau+j*.21)%1;
+        oval(-100+j*5-3*t,4+j%2*2+t*4,2.7-t,1,'#a5d1c5ab');
+      }
+      ctx.restore();
+    }
     if (e.greenwoodFacility === 'mill') {
+      if (layer?.mode === 'part') {
+        drawWheel(layer.index * wheelStep);
+        ctx.restore();
+        return;
+      }
       // One timber-on-stone industrial building with a single coherent
       // three-quarter projection. The old overlapping roof/wall rectangles
       // looked like multiple unrelated houses sharing a wheel.
@@ -2933,39 +2990,10 @@
       line([-73, -107], [0, -84], '#d1ad7b', 1.5);
       line([0, -84], [74, -107], '#ad8864', 1.3);
       line([0, -150], [0, -84], '#533d2b', 2.7);
-      // Bank-side wheel and its real wood axle; the authored channel meets
-      // the wheel near the shared headrace/tailrace coordinate.
-      const wx = -79.8,
-        wy = -56.25;
-      line([-62, -56], [wx + 4, wy], '#4b4130', 7);
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#513b2c';
-      ctx.beginPath();
-      ctx.ellipse(wx, wy, 25, 36, -0.13, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#b59a69';
-      ctx.stroke();
-      for (let j = 0; j < 12; j++) {
-        const a = (j * Math.PI) / 6 + (e.previewWheelAngle || 0),
-          sx = wx + Math.cos(a) * 24,
-          sy = wy + Math.sin(a) * 35;
-        line([wx, wy], [sx, sy], j % 2 ? '#bfa576' : '#92734b', 2.6);
-        line(
-          [sx - Math.sin(a) * 6, sy + Math.cos(a) * 6],
-          [sx + Math.sin(a) * 6, sy - Math.cos(a) * 6],
-          '#c2a77a',
-          3.2,
-        );
-      }
-      ctx.fillStyle = '#d1bc8c';
-      ctx.beginPath();
-      ctx.arc(wx, wy, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#574a36';
-      ctx.beginPath();
-      ctx.arc(wx, wy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (layer?.mode === 'static') {
+        for (let index=0; index<wheelFrames; index++)
+          layer.onPart({ index, wheel:true, x:0, y:0 });
+      } else drawWheel(wheelFrame(e.wheelTime) * wheelStep);
       line([-15,-59],[-15,-51],'#704c30',3);
       // Understated functional lantern on the dry-side door post, not the roof.
       line([-15, -58], [-8, -63], '#544b3b', 2.8);
@@ -4258,6 +4286,7 @@ return {drawEstateGround,drawEstateAsset};
     drawFlowers,
     drawNature,
     drawFacility,
+    wheelFrame,
     drawRoofCourses,
     drawRoads,
     prepareRoadPaint,

@@ -4974,7 +4974,7 @@
         ctx.lineTo(line.x2, line.y2);
         ctx.stroke();
       }
-      if (mill) PrototypeVisuals.draw(ctx, { ...mill.actor, previewWheelAngle: time * .34 }, mill.p, 0, false);
+      if (mill) PrototypeVisuals.draw(ctx, { ...mill.actor, wheelTime: time }, mill.p, 0, false);
       for (const { body, x, y } of cast) {
         ctx.fillStyle = '#15201580';
         ctx.beginPath();

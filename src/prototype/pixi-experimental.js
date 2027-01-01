@@ -341,7 +341,10 @@
     const readClock = trace ? clock || Date.now : null;
     // The procedural artist draws vectors. Bake at the same final display
     // density as Canvas (camera zoom × backing ratio), not a 1x bitmap.
-    const width = Math.round(576 * density),
+    // Only the wheel moves. Bake its small crop independently of the mill.
+    const mill = visual.greenwoodFacility === 'mill';
+    const wheel = mill && Number.isInteger(visual._ambientPart);
+    const width = Math.round((wheel ? 128 : 576) * density),
       work = makeCanvas(width, width),
       raw = work.getContext('2d');
     requireValue(raw, 'Original procedural artist is unavailable');
@@ -349,10 +352,10 @@
       c = tracked.ctx;
     requireValue(c, 'Original procedural artist is unavailable');
     c.setTransform(density, 0, 0, density, 0, 0);
-    const center = { x: 288, y: 460 };
+    const center = wheel ? { x: 136, y: 108 } : { x: 288, y: 460 };
     const ambientParts = [];
     const painterAt = trace ? readClock() : 0;
-    const ambient = root.Campaign?.rules?.ambientLife?.[visual.structure || visual.id];
+    const ambient = mill || root.Campaign?.rules?.ambientLife?.[visual.structure || visual.id];
     root.PrototypeVisuals.draw(
       c,
       visual,
@@ -443,6 +446,7 @@
     };
   }
   function create(options) {
+    const motionPreference = root.matchMedia?.('(prefers-reduced-motion: reduce)');
     const { worldCanvas, viewport, platform, getGame, canvasRenderer, getRendererOptions } =
       options;
     let app = null,
@@ -2080,8 +2084,11 @@
             ground,
             depth: visual.x + visual.y,
           });
-          // Move each retained original animal, never rerasterize its scenery.
+          // Select one retained wheel frame or move each original animal.
+          const wheelIndex = painted.greenwoodFacility === 'mill' && !motionPreference?.matches
+            ? root.PrototypeVisuals.wheelFrame(root.PrototypeSprites.timeMs() / 1000) : 0;
           for (const part of b.ambientParts || []) {
+            if (part.wheel && part.index !== wheelIndex) continue;
             const partRevision = revision + ':ambient:' + part.index;
             protectedRevisions.add(partRevision);
             const body = ensureProcedural(
@@ -2094,9 +2101,9 @@
               detachForEviction,
               trace,
             );
-            requireValue(body, 'Missing original ambient animal: ' + partRevision);
+            requireValue(body, 'Missing animated scenery part: ' + partRevision);
             body.lastUsedFrame = actorFrameNumber;
-            const motion = root.PrototypeVisuals.ambientAnimalPose(
+            const motion = part.wheel ? { x:0, y:0, facing:1 } : root.PrototypeVisuals.ambientAnimalPose(
               painted,
               part.index,
               painted.ambientTime || 0,
@@ -2105,7 +2112,7 @@
               root.PrototypeVisuals.featureScale(painted) > 1 ? painted.visualScale || 1 : 1;
             const homeX = part.x * scale;
             records.push({
-              key: key + ':ambient:' + part.index,
+              key: key + (part.wheel ? ':wheel' : ':ambient:' + part.index),
               textureId: body.id,
               x:
                 bodyPoint.x +

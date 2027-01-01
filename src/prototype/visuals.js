@@ -5803,7 +5803,7 @@
     // Optional bake-time separation of original animal pixels from their home.
     // The normal Canvas artist takes the unchanged direct path.
     let paintingAmbient = false;
-    if (ambientLayer?.mode === 'part') {
+    if (ambientLayer?.mode === 'part' && e.greenwoodFacility !== 'mill') {
       const target = ctx;
       const paintMethods = new Set([
         'fill',
@@ -5845,7 +5845,7 @@
       return;
     }
     if (region === 0 && e.renderKind === 'prop' && e.greenwoodFacility) {
-      GreenwoodLandscape.drawFacility(ctx, e, p);
+      GreenwoodLandscape.drawFacility(ctx, e, p, ambientLayer);
       return;
     }
     // A Charmed ally always keeps its canonical species silhouette, abroad too.
@@ -31977,7 +31977,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         // Bottom of the oval wheel in greenwood-landscape, or the sill of the weir.
         for (let j=0;j<(wheel?5:2);j++) {
           const u=(time*(1.2+j*.13)+phase+j*.38)%1;
-          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?-15:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
+          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?0:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
             1+j*.1,.78,0,{kind:'spray',rgb:[207,241,247],alpha:.83*Math.sin(Math.PI*u)},0);
         }
         continue;
@@ -33621,6 +33621,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     hasInteriorFloor,
     drawInteriorFloor,
     draw:drawYardRoof,
+    wheelFrame: GreenwoodLandscape.wheelFrame,
     drawDarkLordProfile,
     frontierTreeShoots,
     frontierGroundRecoveryAt,

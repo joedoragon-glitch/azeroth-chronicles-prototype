@@ -3,6 +3,10 @@
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.437 -->
 **Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate; not published.
 
+**Renderer policy (owner decision, 31 December 2026).** Pixi is the primary gameplay renderer. Prioritize its performance and visual quality. Canvas is the playable fallback. Preserve gameplay, essential cues and input behavior there, but allow simpler or static decorative effects. Visual parity with Canvas must never impose a performance cost or design limit on Pixi.
+
+Millhaven uses Greenwood timber, iron and water colors. Pixi retains the mill and cycles through 20 small wheel textures. Character selection uses the same poses. Reduced motion and fallback Canvas gameplay use a static wheel. The mill and bilingual menu tests passed. A Node harness verified the Pixi texture crops at 1×, 1.25× and 2.5× and compared all 20 poses to direct draws at 1×. Browser GPU and physical-device verification remain open.
+
 All five outdoor regions paint road borders before surfaces so branches open into larger roads. Millhaven gains a dry footpath from the bridge to the town road, short mill steps and three decorative pond trees where space permits. Existing crossings stay in place. Small riverbank plants grow 18% wider and 23% taller, with 15% larger stone, shrub, driftwood and lava crust details. The historical Crown street rollback remains intact.
 
 Six focused Node suites passed (regional junction pixels, Greenwood bridge, watermill restoration, mill river visuals, menu and persistence). Seeded Greenwood scenes previously contained 499 props and now have 502. The old watermill fixture expected at most 400. Canvas previews cover the five regions. Browser and physical-device review remain pending. The broader roads and regional-crossings suites reproduce the baseline Crown collision fixture and wagon artwork failures.
