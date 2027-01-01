@@ -18,7 +18,7 @@
       depositPlans = new WeakMap(),
       deliveryAvoidance = new WeakMap();
     const companionJudgments = new WeakMap();
-    const rangedEvasions = new WeakMap();
+    const rangedEvasions = new WeakMap(), meleeEvasions = new WeakMap();
     // The warning clock belongs to the cast, so follow-ups start fresh and
     // paused time never counts. The party acts before enemy timers advance.
     const warningReady = a => a.timer > 0 &&
@@ -399,6 +399,150 @@
         this.say('Recall active. Tap Recall again or wait for the five-second hold before assigning work.');
         return true;
       }
+      // Low HP is still observable for support and UI. Only ranged combatants
+      // and assigned workers use the old withdrawal and safe-fire restrictions.
+      companionWithdrawalMode(u) {
+        return (this.companyRanged(u) || !!u.order) && this.companionSurvivalMode(u);
+      }
+      assignInterceptors(living, threats) {
+        const assignments = this._intercepts = new Map();
+        if (this.hero.class === 'paladin' || this.hero.hp <= 0 || this.hero.hpTarget === 0 ||
+            this.peace || this.s.recallActive) return;
+        const pending = [];
+        for (const e of threats) {
+          const holder = this.provokeTarget(e);
+          if (holder) assignments.set(holder, e);
+          else if (this._heroPursuers?.has(e) && !this.attackResetProtected(e)) pending.push(e);
+        }
+        // One defender per attacker. Handle the nearest danger to the hero first.
+        pending.sort((a, b) => dist(a, this.hero) - dist(b, this.hero));
+        for (const e of pending) {
+          let best, ready = false, nearest = Infinity;
+          for (const u of living) {
+            if (u.order || this.companyRanged(u) || assignments.has(u) || u.deathRollHeld ||
+                u.keeperHeld || this._tacticalScatter?.has(u.id) || this.concussionActive(u) ||
+                this._companionCharges?.has(u.id) || this.townBlocksOffense(u)) continue;
+            // If nobody can taunt, the nearest fighter can still screen physically.
+            const d = dist(e, u);
+            const canCast = u.hpTarget !== 0 && !this.mageSilenceActive(u) &&
+              this.ordinaryReady(u, 'provokeCd') && this.line(u, e);
+            if ((canCast && !ready) || (canCast === ready && d < nearest)) {
+              best = u;
+              ready = canCast;
+              nearest = d;
+            }
+          }
+          if (best) assignments.set(best, e);
+        }
+      }
+      tryProvoke(u, e) {
+        const cfg = R.companionSkills.provoke;
+        if (this.s.recallActive || this.hero.class === 'paladin' || this.companyRanged(u) ||
+            !this._heroPursuers?.has(e) || this._intercepts?.get(u) !== e ||
+            this.provokeTarget(e) || u.hpTarget === 0 || this.mageSilenceActive(u) ||
+            dist(u, e) > cfg.range || !this.line(u, e) || !this.companionReady(u, 'provokeCd')) return false;
+        const duration = e.type === 'boss' ? cfg.bossDuration : cfg.duration;
+        (this._provokes ||= new WeakMap()).set(e, { unit: u, until: this.s.time + duration, zone: this.zoneId });
+        if (!this.provokeTarget(e)) return false;
+        if (u.dizzyDebt) delete u.dizzyDebt.provokeCd;
+        if (u.controlRolls) delete u.controlRolls.provokeCd;
+        u.provokeCd = cfg.cooldown;
+        this.event('provoke', { source: u.id, target: e.id, duration });
+        return true;
+      }
+      meleeStepSpeed(u) {
+        return this.companionRallyMoveSpeed(u, R.companionJudgment.ordinarySpeed) *
+          this.slowMovementFactor(u) * this.mireBogMovementFactor(u) * this.ashMovementFactor(u);
+      }
+      meleeWarningResponse(u, enemy, dt, warnings) {
+        const { footprints, casters } = warnings;
+        const danger = p => this.companionAreaDanger(u, p, undefined, footprints);
+        const hidden = casters?.some(c => dist(c, u) <= R.companionJudgment.anonymousCastDistance);
+        const exposed = footprints.length && danger(u);
+        const previous = meleeEvasions.get(u);
+        if (!exposed && !hidden) {
+          if (previous && footprints.some(a => a.cue === previous)) return true;
+          meleeEvasions.delete(u);
+          return false;
+        }
+        meleeEvasions.set(u, exposed ? footprints.find(a =>
+          this.companionAreaDanger(u, u, undefined, [a]))?.cue : null);
+        // Walk the arc around the engaged enemy in bounded steps. A tangent
+        // would increase range slightly on every frame. Never slide outward.
+        const r = dist(u, enemy), speed = this.meleeStepSpeed(u);
+        if (r < 1 || dt <= 0 || speed <= 0) {
+          if (exposed) this.frontlineDefense(u, enemy);
+          return true;
+        }
+        const theta = Math.atan2(u.y - enemy.y, u.x - enemy.x);
+        const step = Math.min(Math.PI / 4, speed * dt / r);
+        const point = (turn, radius = r) => ({
+          x: enemy.x + radius * Math.cos(theta + turn),
+          y: enemy.y + radius * Math.sin(theta + turn),
+        });
+        const body = this.actorRadius(u);
+        const walk = p => {
+          if (this.blocked(p.x, p.y, this.zoneId, body) || this.barricadeCrossing(u, p) ||
+              !this.clearSegment(u, p, body)) return false;
+          const x = u.x, y = u.y;
+          if (!this.move(u, p, speed, dt)) return false;
+          if (dist(u, enemy) <= r + 1e-8) return true;
+          Object.assign(u, {x, y});
+          return false;
+        };
+        // Search only public space. Hidden casts have no angle or radius.
+        // A known solid ring never enters footprints.
+        for (let i = 1; i <= 12; i++) {
+          const angle = i * Math.PI / 12;
+          for (const sign of [1, -1]) {
+            const p = point(sign * Math.min(step, angle));
+            if (!danger(point(sign * angle)) && (exposed || !danger(p)) && walk(p)) return true;
+          }
+        }
+        // A targeted patch can also be cleared by advancing straight in.
+        if (exposed && !danger(enemy) && r > body && walk(point(0, Math.max(body, r - speed * dt))))
+          return true;
+        if (exposed) this.frontlineDefense(u, enemy);
+        return true;
+      }
+      frontlineDefense(u, enemy) {
+        if (u.immune > 0 || this.mageSilenceActive(u)) return;
+        if (u.charmOrigin) {
+          if (!this.activeWard(u, 'maneuver')) this.charmedCompanionSkill(u, enemy, true);
+        } else if (u.type === 'soldier') this.soldierGuard(u);
+      }
+      soldierGuard(u) {
+        if (this.mageSilenceActive(u) || !this.companionReady(u, 'survivalCd')) return;
+        const guardReceipt = this.troopCriticalRelease(u, 'guard');
+        u.survivalCd = R.companionSkills.guardCooldown;
+        const protection = guardReceipt?.critical
+          ? this._criticalPartyNative.enhance(guardReceipt, 2.5, 'guardDuration', { max: 3 })
+          : 2.5;
+        u.immune = Math.max(u.immune || 0, protection);
+        this.event('spell', { x: u.x, y: u.y, target: u.id, kind: 'soldierGuard' });
+      }
+      meleeHold(u, e, living, dt, warnings, threats) {
+        const protecting = this._intercepts.get(u) === e;
+        if (protecting) this.tryProvoke(u, e);
+        if (warnings.solid.some(a => dist(u, a) <= a.radius && this.line(a.source, u)))
+          this.frontlineDefense(u, e);
+        const dodging = (warnings.footprints.length || warnings.casters || meleeEvasions.has(u)) &&
+          this.meleeWarningResponse(u, e, dt, warnings);
+        const pack = this.hero.class === 'paladin' && (this.companionSurvivalMode(u) ||
+          this.companionSafetyAssessment(u, e, living).unsafe);
+        const reach = this.companionCombatReach(u);
+        const radius = R.companionJudgment.paladinPackRadius;
+        if (!dodging && (!pack || (dist(u, this.hero) <= radius && dist(e, this.hero) <= radius + reach)))
+          return false;
+        this._tacticalPartyTargets.set(u.id, e.id);
+        if (!dodging && dist(u, this.hero) > radius)
+          this.follow(u, this.hero, this.meleeStepSpeed(u), dt, 55);
+        // Keep normal skills and basics available while moving or holding.
+        const foe = dist(u, e) <= reach && this.line(u, e) ? e :
+          threats.find(t => t.hp > 0 && t.hpTarget !== 0 && dist(u, t) <= reach && this.line(u, t)) || e;
+        if (this.line(u, foe) && !this.companionTrySkill(u, foe)) this.companionCoverAttack(u, foe, true);
+        return true;
+      }
       companionSurvivalMode(u) {
         if (u === this.hero || u.hp <= 0 || u.active === false || !this.s.party.includes(u))
           return false;
@@ -730,7 +874,7 @@
         return true;
       }
       companionDangerShapes(horizon = R.companionJudgment.criticalAvoidLookahead, unit = null) {
-        const ranged = unit && this.companyRanged(unit);
+        const publicWarnings = !!unit;
         if (this.peace) return [];
         const out = [],
           circle = (p, radius, source = p) => {
@@ -797,7 +941,7 @@
         for (const a of this.s.hazards) {
           if (!(a.life > 0)) continue;
           if (a.kind === 'ring') {
-            if (ranged && !a.gaps?.length) continue;
+            if (publicWarnings && !a.gaps?.length) continue;
             const radius = a.radius || 0;
             out.push({
               ...a,
@@ -814,7 +958,7 @@
           if (e.hp <= 0 || e.neutral || e.returning) continue;
           // Only the preparation bar is visible. Do not construct a hidden
           // footprint for any companion, even in critical survival mode.
-          if (ranged) this.rangedWarningShapes(e, out);
+          if (publicWarnings) this.rangedWarningShapes(e, out);
           else if (!e.telegraph?.anonymousCast) attack(e, e.telegraph);
           if (
             e.motion &&
@@ -840,7 +984,7 @@
                   })
                 : circle(v, v.radius);
           const ring = e.dreadClosure;
-          if (ring && !ranged) {
+          if (ring && !publicWarnings) {
             const remaining = Math.max(0, ring.duration - ring.age),
               radius = ring.radius;
             out.push({
@@ -855,7 +999,7 @@
             });
             if (remaining <= horizon) circle(ring, ring.finalBlastRadius);
           }
-          if (e.cinderCordon && !ranged) {
+          if (e.cinderCordon && !publicWarnings) {
             const c = e.cinderCordon,
               p = R.attacks.cindermaw[0],
               remaining = Math.max(0, p.cordonLife - c.elapsed);
@@ -883,7 +1027,7 @@
                 source: c,
               });
           }
-          if (!ranged && e.board?.phase === 'warn')
+          if (!publicWarnings && e.board?.phase === 'warn')
             for (const cell of this.sentinelBoardCells(e))
               if (cell.selected) out.push({ ...cell, shape: 'box', source: e });
           if (e.ashCloud?.expires > this.s.time) circle(e.ashCloud, 180);
@@ -1475,7 +1619,7 @@
       }
       companionCoverAttack(u, e, basicOnly = false, followUp = false, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0, null, withdrawalTargets)) return false;
+        if (this.companionWithdrawalMode(u) && !this.companionSafeContribution(u, e, 0, null, withdrawalTargets)) return false;
         if (!basicOnly && this.companionCoveringShot(u, e)) return true;
         if (
           !e ||
@@ -2090,7 +2234,7 @@
       companionUseFirstSkill(u, target, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
         if (u.charmOrigin) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 1, null, withdrawalTargets))
+        if (this.companionWithdrawalMode(u) && !this.companionSafeContribution(u, target, 1, null, withdrawalTargets))
           return false;
         if (u.type === 'pet') return this.usePetSkill(u, target, 1, undefined, withdrawalTargets);
         if (!['soldier', 'archer'].includes(u.type)) return false;
@@ -2232,7 +2376,7 @@
         if (this.townBlocksOffense(u)) return false;
         if (u.charmOrigin) return false;
         if (
-          (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 2)) ||
+          (this.companionWithdrawalMode(u) && !this.companionSafeContribution(u, target, 2)) ||
           !this.companionSecondSkillUnlocked() ||
           !(u.type === 'pet' ? this.petDefinition(u) : R.companionSkills.second?.[u.type]) ||
           !target ||
@@ -2395,7 +2539,7 @@
             !u.keeperHeld &&
             !this._tacticalScatter?.has(u.id) &&
             !this.peace &&
-            (!this.companionSurvivalMode(u) ||
+            (!this.companionWithdrawalMode(u) ||
               this.companionSafeContribution(
                 u,
                 z.enemies.find((foe) => foe.id === pending.targetId),
@@ -2622,7 +2766,7 @@
           const angle = Math.atan2(target.y - u.y, target.x - u.x),
             flank = { x: u.x - Math.sin(angle) * def.dash,
               y: u.y + Math.cos(angle) * def.dash };
-          if (this.clearSegment(u, flank, 12))
+          if (!meleeEvasions.has(u) && this.clearSegment(u, flank, 12))
             this.move(u, flank, 560, 0.16);
         }
         u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
@@ -2658,7 +2802,7 @@
             target.neutral || target.returning || !this.tacticalDirectTargetable(target, true) ||
             this.mageSilenceActive(u) || this._companionCharges?.has(u.id) ||
             !this.ordinaryReady(u, 'skillGlobalCd') || !this.line(u, target) ||
-            this.companionSurvivalMode(u))
+            this.companionWithdrawalMode(u))
           return false;
         const cfg = R.balance.companions.charmedSkills,
           species = u.charmOrigin.species,
@@ -2812,7 +2956,7 @@
         if (profile.style === 'dash' && !elite &&
             distance > Math.max(45, this.companionCombatReach(u) - 15))
           this.move(u, target, 300, 0.25, 65);
-        if ((profile.style === 'withdraw' || profile.effect === 'pivot') &&
+        if (ranged && (profile.style === 'withdraw' || profile.effect === 'pivot') &&
             distance < 310) {
           const gap = Math.max(1, dist(u, target));
           const point = {
@@ -2951,6 +3095,7 @@
           healCd: 0,
           manaCd: 0,
           survivalCd: 0,
+          provokeCd: 0,
           immune: 0,
           supportEffects: [],
           order: null,
@@ -4248,7 +4393,8 @@
             }
             if (!(e.hp > 0 && e.aggro) || e.neutral || e.returning ||
                 !this.tacticalDirectTargetable(e, !!mortalTargets)) return false;
-            if (dist(e, this.hero) >= (e.type === 'boss' || e.summon ? 720 : 540) &&
+            if (!this._heroPursuers?.has(e) && !this._provokes?.has(e) &&
+                dist(e, this.hero) >= (e.type === 'boss' || e.summon ? 720 : 540) &&
                 !rangedAllies.some(u => dist(e, u) <= this.companionCombatReach(u) &&
                   this.rangedLine(u, e))) return false;
             if (e.hpTarget !== 0) return true;
@@ -4357,6 +4503,9 @@
           ? { zone: this.zoneId, ids: gathering.map((u) => u.id) }
           : null;
         this.s.recallActive = true;
+        this._provokes = null;
+        this._intercepts = null;
+        this._heroPursuers = null;
         if (this.hero.class === 'ranger') this.rangerGearRain(true);
         this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
         // Do not erase hero skill-approach or navigation. Recall belongs to
@@ -4365,6 +4514,7 @@
         for (const u of this.activeLivingParty()) {
           this.clearCompanionJudgment(u);
           this.clearGatheringIntent(u);
+          meleeEvasions.delete(u);
           this.clearPartyCharge(u);
           u.order = null;
           u.path = [];
@@ -4609,7 +4759,7 @@
         if (u.charmOrigin || u.order || this.s.recallActive || this.peace ||
             !this.ordinaryReady(u, 'skill1Cd') || !this.ordinaryReady(u, 'skillGlobalCd') ||
             this._companionCharges?.has(u.id) || this.mageSilenceActive(u) ||
-            this.companionSurvivalMode(u)) return false;
+            this.companionWithdrawalMode(u)) return false;
         const ranged = u.type === 'archer';
         const available = foe => {
           if (foe.hp <= 0 || foe.neutral || foe.returning || this.attackResetProtected(foe) ||
@@ -4717,6 +4867,7 @@
         if (threats?.length > 1) this.companionMovingStrike(u, e, threats, true);
         if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e)) {
           const point = this.hero.class === 'rogue' && !u.order && !this.s.recallActive &&
+            this._intercepts?.get(u) !== e &&
             this.rogueCombatPoint(u, e, living, this.companionCombatReach(u));
           this.follow(
             u,
@@ -4790,23 +4941,13 @@
         }
         // Target intent is transient: active selection, not proximity or party size.
         this._tacticalPartyTargets = new Map();
+        this.assignInterceptors(living, context.threats);
         for (const u of living)
           if (
             context.engaged &&
             u.type === 'soldier' && !u.charmOrigin &&
-            u.hp <= u.maxHp * 0.5 &&
-            !this.mageSilenceActive(u) && this.companionReady(u, 'survivalCd')
-          ) {
-            // This survival trigger is its own action: no basic-attack roll,
-            // no new activation, no cooldown or immunity bypass.
-            const guardReceipt = this.troopCriticalRelease(u, 'guard');
-            u.survivalCd = R.companionSkills.guardCooldown;
-            const protection = guardReceipt?.critical
-              ? this._criticalPartyNative.enhance(guardReceipt, 2.5, 'guardDuration', { max: 3 })
-              : 2.5;
-            u.immune = Math.max(u.immune || 0, protection);
-            this.event('spell', { x: u.x, y: u.y, target: u.id, kind: 'soldierGuard' });
-          }
+            u.hp <= u.maxHp * 0.5
+          ) this.soldierGuard(u);
         // Recall is a standing defensive order. Reaching formation never
         // silently authorizes companions to re-enter the previous fight.
         const midline = this.hero.class === 'rogue',
@@ -4840,7 +4981,7 @@
           this.tickControl(u, dt);
           u.cd = this.controlTick(u, 'cd', u.cd, recovery,
             this.cooldownRecoveryElapsed(u, dt, false, false, true));
-          for (const key of ['skill1Cd', 'skill2Cd', 'skill3Cd', 'skillNightCd', 'skillGlobalCd'])
+          for (const key of ['skill1Cd', 'skill2Cd', 'skill3Cd', 'skillNightCd', 'provokeCd', 'skillGlobalCd'])
             u[key] = this.controlTick(u, key, u[key], specialRecovery, ordinary, key !== 'skillGlobalCd');
           if (u.charmOrigin) {
             const factor = idleCharmHealers?.has(u) ? idleHealRecovery : 1;
@@ -4898,7 +5039,7 @@
           }
           // Run the existing judgment early for critical wounds, so a cast or
           // job cannot hide danger. No independent recovery state or HP gate.
-          if (this.companionSurvivalMode(u)) {
+          if (this.companionWithdrawalMode(u)) {
             const threat =
               this.companionSurvivalThreats()
                 .filter(
@@ -5151,7 +5292,10 @@
             }
             continue;
           }
-          let e = rallyTarget && this.rangerRallyActive(u) ? rallyTarget : null;
+          const melee = !this.companyRanged(u);
+          let e = this._intercepts.get(u);
+          if (e && (e.hp <= 0 || e.hpTarget === 0 || e.neutral || e.returning)) e = null;
+          if (!e && rallyTarget && this.rangerRallyActive(u)) e = rallyTarget;
           if (!e && context.engaged) {
             if (context.boss) {
               if (this.s.squadDoctrine === 'focus') e = context.bossEnemy;
@@ -5204,15 +5348,26 @@
             if (!mortalTargets.includes(e)) mortalTargets.push(e);
             e = context.threats.find(x => x.hpTarget !== 0 && x.hp > 0);
           }
-          if (mortalTargets.length && (!e || dist(u, e) > this.companionControlReach(u) ||
+          if (!this._intercepts.has(u) && mortalTargets.length && (!e || dist(u, e) > this.companionControlReach(u) ||
               !this.line(u, e)) && this.companionControlFallback(u, context.threats, mortalTargets))
             continue;
+          if (!e && melee && (footprints.length || casters)) {
+            const source = footprints.find(a => a.source?.aggro && this.companionAreaDanger(u,u,undefined,[a]))?.source ||
+              casters?.find(c => c.aggro && dist(u,c) <= R.companionJudgment.anonymousCastDistance);
+            if (source && this.meleeWarningResponse(u,source,dt,warnings)) continue;
+          }
           if (!e) {
+            meleeEvasions.delete(u);
             this.clearCompanionJudgment(u);
             this.followPartyMember(u, living, dt);
             continue;
           }
-          if (this.companionCautiousCombat(u, e, living, dt)) continue;
+          if (melee) {
+            if (this.meleeHold(u,e,living,dt,warnings,context.threats)) {
+              claimed.add(e.id);
+              continue;
+            }
+          } else if (this.companionCautiousCombat(u, e, living, dt)) continue;
           claimed.add(e.id);
           // Only ordinary field screening may borrow another engaged target.
           const flexible = !context.boss && this.s.squadDoctrine === 'guard' &&

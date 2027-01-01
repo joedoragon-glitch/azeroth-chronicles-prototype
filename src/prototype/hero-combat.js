@@ -2229,7 +2229,7 @@
         for (const e of z.enemies) {
           if (!e.aggro || e.returning || e.neutral || !(e.hp > 0)) continue;
           const territory = this.enemyTargetTerritory(e);
-          const taunt = this.enemyTauntTargetAllowed(e, territory);
+          const taunt = this.provokeTarget(e, territory) || this.enemyTauntTargetAllowed(e, territory);
           const target = this.enemyGuardTarget(e, z, this.enemyInitialTarget(e, z), taunt);
           if (this.enemyAttackerTarget(e, target, taunt, territory) === h &&
               this.tacticalRogueLeashAllows(e, h, territory)) fooled.add(e);

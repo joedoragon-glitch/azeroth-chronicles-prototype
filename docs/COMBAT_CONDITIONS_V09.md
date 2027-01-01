@@ -30,6 +30,18 @@ done
 
 For new effects, cover a roll rescued before zero and one allowed to finish. Check ongoing effects, incoming control without extra damage, and save continuity for persistent state. See [class and encounter examples](HERO_SKILLS_PART_THREE_20261219.md#living-actors-during-rolling-hp).
 
+## Melee companions and Provoke
+
+Soldiers, melee pets and Charmed melee companions hold the line. The existing critical threshold of 20% rolling HP remains observable. Crossing it alone never cancels a melee combat skill, charge or basic. A dying defender can keep fighting while actual HP remains positive. The game still excludes a dying actor as a new ordinary attack target. Existing control, interruption and death rules apply.
+
+- **Paladin.** At critical health or when ordinary safety judgment would call for regrouping, close to within 80 units of the Paladin. Fight nearby threats as a pack. Leave taunting to the Paladin.
+- **Ranger, Mage and Rogue.** Actual hostile target decisions trigger interception in any doctrine. Assign one available melee defender per attacker, nearest threats first. Prefer a ready defender. A fighter without Provoke can still physically intercept. The assigned defender takes precedence over formation limits, including Rogue pursuit limits, during interception and active Provoke. Ordinary formation rules resume afterward.
+- **Provoke.** At 260 units with clear sight, draw a single attacker for four seconds, or three for a boss. Deals zero damage, with a six-second cooldown per defender. Use the existing taunt marker. Subsequent eligible decisions redirect to the defender. Committed casts, projectiles, fixed patterns and scripted victims retain their original behavior. No duplicate taunt on the same target. Recall ends all Provokes and overrides melee engagement. Invalid defenders, disengagement, loss of sight and territory rules also end the effect.
+- **Warnings.** After 600 ms of visible preparation, sidestep around the engaged enemy or close distance at ordinary movement speed with inherited speed modifiers. Do not increase separation while dodging. Anonymous preparations only prompt lateral caution. Use visible ring gaps where possible. If there is no legal exit, hold and use an available defense. Soldier Guard retains its half-health trigger and can also respond to unavoidable warned attacks on the same cooldown.
+- **Persistence.** The cooldown is saved and defaults to ready in older saves. Current assignments and taunts are transient. Ranged retreat behavior and assigned workers retain their separate safety rules.
+
+Focused checks cover critical melee skills and rolling HP, charge completion, Charmed abilities, a Rogue interception outside formation, subsequent basic targeting, Recall, boss targeting, visible warnings and saved cooldowns. See `tests/melee-provoke.test.cjs`, `tests/critical-companion-survival.test.cjs`, `tests/boss-cone-350.test.cjs` and `tests/soldier-interception.test.cjs`. Device and campaign acceptance remain open.
+
 ## Automatic healing priority · dev.430
 
 - Allied single-target Heal uses the existing eligibility thresholds. An eligible hero below 30% target HP always comes first, including after solid ring damage. An active boss or captain encounter gives an eligible hero first claim on the next Heal regardless of the caster’s injuries. This includes active boss summon phases. Idle, neutral, defeated or returning leaders and ordinary Ringleaders do not trigger this rule. Never reserve a cast for later. Outside these encounters, at exactly 30% and above, an eligible healer treats itself before other companions unless the eligible hero has an equal or lower target HP fraction. Otherwise retain normal triage. Reevaluate after every cast. Manual and queued hero requests keep priority. One primary treatment per recipient. The separate native Little Lifebinder heal still restores the pet and an ally.
@@ -115,7 +127,7 @@ Dialogue check for dev.425 (#1114). The Lifebuilder asks whether the hero came f
 
 Run `tests/master-mason.test.cjs` and `tests/lifebuilder-overtime.test.cjs`. Check actual aura and reinforcement behavior on fresh and restored scenes, in Normal and Nightmare. The historical 180-unit proximity assumption is retired. Wedge uses 120% attack.
 
-From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
+From dev.373 the Lifebuilder prefers the hero for his first special and every other special thereafter, subject to range, visibility, territory, town protection, Provoke and Shadow Step. Other casts use normal targeting. Each warning locks its aim once. Movement can avoid the entire strike. Each victim takes at most one direct hit per cast, including at the center of the split. Damage below precedes armor, block, criticals and other modifiers.
 
 | Skill | Warning | Damage | Counterplay |
 | --- | --- | --- | --- |

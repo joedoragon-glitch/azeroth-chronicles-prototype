@@ -6150,7 +6150,24 @@
       }
       return made;
     }
-    // A single lawful free-decision predicate for basic and special targeting.
+    // Provoke is encounter-local. Never serialize actor references, or turn
+    // a missing defender into a Paladin taunt on the player.
+    provokeTarget(e, territory = null) {
+      const mark = this._provokes?.get(e);
+      if (!mark) return null;
+      territory ??= this.enemyTargetTerritory(e);
+      const u = mark.unit;
+      if (mark.until <= this.s.time || mark.zone !== this.zoneId || this.s.recallActive ||
+          this.hero.class === 'paladin' || this.peace || !e.aggro || e.neutral || e.returning ||
+          e.hp <= 0 || e.hpTarget === 0 || u.hp <= 0 || u.hpTarget === 0 ||
+          u.active === false || !this.s.party.includes(u) || this.tacticalHidden(u) ||
+          dist(e, u) > 620 || !this.line(e, u) ||
+          !this.tacticalRogueLeashAllows(e, u, territory) || this.townBlocksOffense(u)) {
+        this._provokes.delete(e);
+        return null;
+      }
+      return u;
+    }
     enemyTauntTargetAllowed(e, territory = null) {
       if (this.hero.hpTarget === 0) return false;
       territory ??= e.type === 'boss'
@@ -6214,7 +6231,7 @@
       if (!plans.length) return false;
       // Alternate only committed specials. Keep Shadow Step and mortal-control targeting intact.
       const mason = e.captainProfile === 'vale-mason';
-      if (mason && !e.masonNormalTurn && target !== this.hero && !target.shadowStep &&
+      if (mason && !this.provokeTarget(e) && !e.masonNormalTurn && target !== this.hero && !target.shadowStep &&
           !withdrawal && target.hpTarget !== 0 && this.hero.hp > 0 && this.hero.hpTarget !== 0 &&
           dist(e, this.hero) < profile.specialRange &&
           this.tacticalRogueLeashAllows(e, this.hero, this.enemyTargetTerritory(e)) &&
@@ -6359,6 +6376,8 @@
       delete a.sequence;
       if (!this.prepareAttackSequence(e, a, sequence)) return false;
       if (mason) e.masonNormalTurn = !e.masonNormalTurn;
+      if (actualTarget === this.hero && !plan.selfDefense && plan.kind !== 'summon')
+        (this._heroPursuers ||= new WeakSet()).add(e);
       e.lastCaptainAttack = index;
       e.sequence = sequence;
       e.telegraph = a;
@@ -7651,7 +7670,7 @@
           !!this.tacticalRogueRegroup(e)?.anchor,
         wantsSignature =
           tier === 'ringleader' ? pressured || this.tacticalRogueWounded(e) : pressured,
-        threat = this.shadowTarget(e) || this.tacticalHighestThreatTarget(e, fallback),
+        threat = this.shadowTarget(e) || this.provokeTarget(e) || this.tacticalHighestThreatTarget(e, fallback),
         closeTargets =
           signature && ['scatter', 'sweep'].includes(signature.effect)
             ? this.combatTargets(true)
@@ -8744,6 +8763,8 @@
                 : 500;
     }
     enemyGuardTarget(e, z, target, validTaunt) {
+      const defender = this.provokeTarget(e);
+      if (defender) return defender;
       if (validTaunt) target = this.hero;
       if (e.guard && !e.ranged && this.hero.hp > 0) {
         const screenFor = z.enemies.find(
@@ -8897,6 +8918,8 @@
       return true;
     }
     updateEnemyFrame(dt, beforeEscape) {
+      // The party acts first next tick. Use real decisions, never proximity.
+      this._heroPursuers = new WeakSet();
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {
@@ -9353,9 +9376,10 @@
         const territory = this.enemyTargetTerritory(e);
         // Only a lawful, uncommitted target decision can be redirected.
         // A live deadline alone must not suppress native attacker selection.
-        const validTaunt = this.enemyTauntTargetAllowed(e, territory);
-        if (validTaunt) target = this.hero;
-        if (e.guard && !e.ranged && this.hero.hp > 0 && this.hero.hpTarget !== 0) {
+        const defender = this.provokeTarget(e, territory);
+        const validTaunt = !!defender || this.enemyTauntTargetAllowed(e, territory);
+        if (validTaunt) target = defender || this.hero;
+        if (!defender && e.guard && !e.ranged && this.hero.hp > 0 && this.hero.hpTarget !== 0) {
           const screenFor = z.enemies.find(
             (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
           );
@@ -9433,6 +9457,8 @@
           this.disengage(e, dt);
           continue;
         }
+        if (target === this.hero && !shadow && this.hero.hpTarget !== 0)
+          this._heroPursuers.add(e);
         // An eligible basic and a special can both release on this frame.
         // Reuse the lawful combat target without touching any committed aim.
         const leader = basicClock === 'basicCd';
@@ -9881,6 +9907,8 @@
       e.damage = e.baseDamage;
       e.returning = 0;
       e.heroParticipated = false;
+      this._provokes?.delete(e);
+      this._heroPursuers?.delete(e);
       e.mercyProvoked = false;
       e.noProgress = 0;
       e.pursuitBurstUsed = false;

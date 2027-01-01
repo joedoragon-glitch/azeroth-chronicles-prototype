@@ -7178,6 +7178,7 @@
     recoverySeconds: 5,
     recoveryHpFraction: 0.3,
     assessSeconds: 0.4,
+    paladinPackRadius: 80,
     supportRadius: 320,
     threatRadius: 320,
     nearThreatRadius: 320,
@@ -7906,6 +7907,7 @@
   };
   const companionSkills = {
     guardCooldown: 12,
+    provoke: Object.freeze({ range: 260, duration: 4, bossDuration: 3, cooldown: 6 }),
     globalCooldown: 1.5,
     veteran: {
       expeditionRank: 4,

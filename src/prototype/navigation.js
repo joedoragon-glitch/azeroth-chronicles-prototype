@@ -853,6 +853,7 @@
         return unsupportedPursuits.has(u);
       }
       companionPursuitRouteAllowed(u, path, stop = 0, target = null) {
+        if (target && this._intercepts?.get(u) === target && !this.s.recallActive) return true;
         const midline = this.hero.class === 'rogue' && !u.order && !this.s.recallActive,
           max = R.companionJudgment.maxAdvanceFromHero,
           intercept = this.soldierInterceptRange(u, target),

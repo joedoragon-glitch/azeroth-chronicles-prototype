@@ -1,5 +1,7 @@
 # Companion judgment refinement — dev.142
 
+Historical behavior. [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke) supersede melee combat withdrawal and critical skill suppression in dev.432.
+
 Joel clarified that the work must improve the established companion combat behavior, keeping its working tactical logic, rather than replace it with a new survival policy. The dev.141 mandatory recovery to 40% HP is removed. There is **no replacement 25% recovery gate**.
 
 ## One tactical decision system
