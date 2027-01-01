@@ -82,14 +82,23 @@ mask=roadMap.getImageData(0,0,N,N).data;function marsh(ctx){
  let proj=(x,y)=>[2940+.76*(x-y),246+.27*(x+y)]
  function seg(x,y,X,Y,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
  ctx.save()
+ // Keep dense banks, but separate tuft centers in projected pixels.
+ const tufts=[]
  for(let j=0;j<23400;j++){
  let x=rand()*3600,y=rand()*3600,h=wet(x,y)
  if(h<24||h>169||mask[((x|0)+(y|0)*3600)*4]||noise(x/72,y/122)+.38*noise(x/36,y/47)<-.1||x>2350&&x<3000&&y>1290&&y<1950||x>2030&&x<2620&&y>2740&&y<3170)continue
  let [u,v]=proj(x,y),ht=(h>95?9:6)+rand()*13
+ // Consume the same random sequence even when skipping a clump.
+ if(tufts.some(([a,b])=>((a-u)/17)**2+((b-v)/9)**2<1)){
+   for(let n=0;n<27;n++)rand()
+   continue
+ }
+ tufts.push([u,v])
+ const facing=j%2?1:-1
  seg(u-10,v,u+13,v,'#182e2b55',3)
  for(let l=-4;l<5;l++){
- let X=u+l*2+rand()*2
- seg(X,v,X+l*1.4-1,v-ht*(.4+rand()*.6),['#515936','#b7ad5b','#777e40','#898b45','#b9a758'][rand()*5|0],1.8)
+ let X=u+facing*(l*2+rand()*2)
+ seg(X,v,X+facing*(l*1.4-1),v-ht*(.4+rand()*.6),['#515936','#b7ad5b','#777e40','#898b45','#b9a758'][rand()*5|0],1.8)
  }
  }
  for(let [x,y,X,Y,w] of spans){

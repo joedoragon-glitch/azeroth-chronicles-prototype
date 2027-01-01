@@ -2207,8 +2207,11 @@
       let v = (i || 0) % 5;
       if (k === 'mangrove' || k === 'cypress') {
         let tidal = k === 'mangrove';
+        // Let the two close cypress pairs grow apart without moving solid roots.
+        if (i === 2 || i === 3) c.rotate(.21);
+        if (i === 15 || i === 16) c.rotate(-.21);
         if (i === 9) c.scale(.72, .72);
-        c.scale(i % 3 === 1 ? -.96 : 1, .88 + v * .045);
+        c.scale(i % 3 === 1 ? -.96 : i % 5 === 0 ? -1 : 1, .88 + v * .045);
         oval(0, 6, 32, 8, '#18291e55');
         if (tidal) {
           // Crooked forks, overlapping roots and a low, spreading crown.
@@ -2248,6 +2251,7 @@
           c.restore();
         }
       } else if (k === 'marsh-bush') {
+        if (i % 2) c.scale(-1, 1);
         oval(0, 5, 29, 6, '#25312d66');
         for (let [a, b, r] of [[-16, -8, -1], [12, -16, .75], [-3, -22, -.1], [5, -6, 1.2]]) {
           line('M0 5 L' + a + ' ' + b, light, 2);
@@ -2265,6 +2269,7 @@
           c.restore();
         }
       } else if (['wet-grass', 'reeds', 'cattails'].includes(k)) {
+        if (i % 2) c.scale(-1, 1);
         let low = k === 'wet-grass';
         c.scale(.86 + v * .04, low ? .53 : .95);
         oval(0, 4, 22, 4, '#25312d44');

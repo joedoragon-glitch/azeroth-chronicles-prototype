@@ -253,6 +253,25 @@ console.log(
   assert.equal(z.marchWetlands,1);
   assert.equal(z.props.find(p=>p.id==='settlement-minor-3').structure,'march-boathouse');
   assert(!z.props.some(p=>p.id==='settlement-minor-4'));
+  // Check projected silhouettes. World distance alone misses plants lined up
+  // along the viewing axis. Wildlife can still shelter behind the vegetation.
+  const palms=z.props.filter(p=>p.structure==='marsh-bush');
+  assert.equal(palms.length,16);
+  for(const p of palms){
+    for(const q of z.props){
+      if(p===q)continue;
+      const tree=q.icon==='🌲'||['regrowth-willow','mangrove'].includes(q.structure);
+      if(!tree && !['marsh-bush','reeds','cattails','wet-grass'].includes(q.structure))continue;
+      const dx=.76*(p.x-p.y-q.x+q.y),dy=.27*(p.x+p.y-q.x-q.y);
+      const radius=tree || q.structure==='marsh-bush' ? 63 : 40;
+      assert(Math.hypot(dx/radius,(dy+(tree?38:0))/26)>=1,p.id+' hidden by '+q.id);
+    }
+  }
+  const prior=g.snapshot();
+  const palm=prior.zones.march.props.find(p=>p.id==='aesthetic-nature-49');
+  Object.assign(palm,{x:2038,y:2274});
+  const refreshed=C.restore(prior).zone().props.find(p=>p.id===palm.id);
+  assert.equal(dist(refreshed,palms.find(p=>p.id===palm.id)),0);
   const houses=[z.npcs.find(n=>n.id==='minor'), ...z.props.filter(p=>p.id.startsWith('settlement-minor')&&p.structure!=='march-boardwalk')];
   houses.forEach((a,i)=>houses.slice(i+1).forEach(b=>{
     assert(Math.abs(a.x-a.y-b.x+b.y)*.76>119 || Math.abs(a.x+a.y-b.x-b.y)*.27>115,'Fisher Camp roof clearance');

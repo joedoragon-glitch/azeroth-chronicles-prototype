@@ -103,6 +103,17 @@
       for(const id of ['board','rest'])move(z.npcs.find(n=>n.id===id),layout.sites[id]);
     }
     if(z.marchWetlands===1){
+      // Full snapshots may still carry the original crowding. Only refresh
+      // authored, nonblocking foliage on load. Leave player props untouched.
+      if(restoring){
+        const plants=new Map(layout.props.filter(p=>p.decorative && !p.r &&
+          ['marsh-bush','mangrove','wet-grass','reeds','cattails'].includes(p.structure)).map(p=>[p.id,p]));
+        for(const p of z.props){
+          const plant=plants.get(p.id);
+          if(plant && p.structure===plant.structure && !p.r && !p.owned && !p.custom && !p.playerOwned)
+            Object.assign(p,{x:plant.x,y:plant.y});
+        }
+      }
       if(z.marchTributeVersion!==2)placeTribute(game,z,false);
       if(z.watchhousePondVersion===2){
         const posts=[...layout.homes['march-pack-2'],[2090,415],[2150,450]].map(point)
