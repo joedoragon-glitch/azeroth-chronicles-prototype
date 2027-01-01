@@ -1617,9 +1617,14 @@
         // #965 splits the old cooldown status into Dizzy and damage-only Slow.
         // Its native resolver owns critical reservations, debt and the stack cap.
         const duration = seconds - R.cooldownBalance.slowDurationBonusSeconds;
+        // One Wither per hit, using this hit's resisted duration even if a
+        // longer Dizzy was already active. No periodic damage component.
+        const contact = {};
         for (let i = 0; i < stacks; i++) {
-          if (!this.applyDizzy(target, duration)) break;
+          if (!this.applyDizzy(target, duration, contact)) break;
         }
+        if (contact.appliedDuration > 0)
+          this.applyWither(target, contact.appliedDuration, R.chargedSkills.first.ranger.witherFraction);
       }
       skillReady(slot, charged = false) {
         // A live arrow reserves only the manual tap. Removal on miss or zone exit releases it.
