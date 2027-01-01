@@ -28,10 +28,7 @@ function choose(label) {
 }
 el(developer ? 'title-developer' : 'title-new').click();
 choose(heroClass[0].toUpperCase() + heroClass.slice(1));
-if (!developer) {
-  choose('Confirm Hero');
-  choose('Begin Adventure');
-}
+if (!developer) choose('Begin Adventure');
 frame(now);
 const game = api.game, hero = game.hero;
 assert.equal(hero.class, heroClass);

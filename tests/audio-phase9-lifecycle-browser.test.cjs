@@ -56,7 +56,6 @@ const server = http.createServer((req, res) => {
         'title must have an active nonzero recorded output, not just a selected ID');
       await page.locator('#title-new').click();
       await page.locator('#modal-actions').getByRole('button', { name: /Paladin/ }).first().click();
-      await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
       await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
       // started=true precedes completion of the asynchronous arrival scene.
       // A real playable transition also dismisses the loading and menu

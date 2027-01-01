@@ -6849,7 +6849,7 @@
             if (special) return commitHero(id);
             rememberName();
             chosenClass = id;
-            render();
+            renderSetup();
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
@@ -6859,17 +6859,8 @@
         if (!special) entry.saveCampaign = false;
         return special ? entry : chosen(entry, chosenClass === id);
       });
-      const begin = action(
-        say('Confirm Hero', 'Confirmar personaje'),
-        () => { if (chosenClass) renderSetup(); },
-        '',
-        !chosenClass,
-      );
       const skipChoice = () => menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'),
         skipTutorial, value => { skipTutorial = value; }, false);
-      begin.uiPrimary = true;
-      begin.uiWide = true;
-      begin.saveCampaign = false;
       openMenu(
         mode === 'arena'
           ? 'New Combat Diagnostics adventure'
@@ -6887,7 +6878,6 @@
           ...(mode === 'developer' ? [skipChoice()] : []),
           ...(!special
             ? [
-                begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
                   : []),

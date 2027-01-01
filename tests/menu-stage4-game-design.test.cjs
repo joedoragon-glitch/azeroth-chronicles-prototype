@@ -42,14 +42,13 @@ for (const language of ['en', 'es']) {
   const cards = () => actions().filter((node) => node.classList.contains('class-character-choice'));
   assert.equal(cards().length, 4);
   assert.equal(actions().flatMap(row => row.children).filter(el => el.type === 'checkbox').length, 0);
-  assert(actions().find(entry => entry.textContent.startsWith(t('Confirm Hero', 'Confirmar personaje'))).disabled);
+  assert(!actions().some(entry => entry.classList.contains('menu-primary')), 'no redundant confirmation button');
   assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
   cards()[0].click();
-  assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
-  button(elements, t('Confirm Hero', 'Confirmar personaje')).click();
+
   assert.equal(elements.get('modal-title').textContent, t('New Adventure', 'Nueva aventura'));
   assert.equal(cards().length, 0);
-  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot, 'confirming hero is not starting');
+  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot, 'tapping hero is not starting');
   assert(!storage.has('azeroth-v5-normal'));
   const successionLabel = t('Succession', 'Sucesión');
   const nightmareLabel = t('Nightmare', 'Pesadilla');
@@ -62,11 +61,13 @@ for (const language of ['en', 'es']) {
   nameField().value = 'Alex';
   elements.get('close-button').click();
   assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
-  button(elements, t('Confirm Hero', 'Confirmar personaje')).click();
+  cards()[1].click();
+  assert.equal(elements.get('modal-title').textContent, t('New Adventure', 'Nueva aventura'));
   assert.equal(nameField().value, 'Alex');
   assert.equal(checkbox(elements, successionLabel).checked, true);
   assert.equal(checkbox(elements, nightmareLabel).checked, false);
   button(elements, t('Begin Adventure', 'Comenzar aventura')).click();
+  assert.equal(scope.Prototype.game.hero.class, 'mage');
   assert.equal(scope.Prototype.game.s.challenge.succession, true);
   assert.equal(scope.Prototype.game.s.mode, 'normal');
   assert(storage.has('azeroth-v5-normal'));
@@ -163,7 +164,6 @@ for (const language of ['en', 'es']) {
     );
     assert.equal(cards.length, 4);
     cards[['paladin', 'mage', 'ranger', 'rogue'].indexOf(classId)].click();
-    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
     button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(app.scope.Prototype.game.hero.class, classId);
     assert.equal(app.scope.Prototype.game.s.challenge.succession, false);
@@ -178,7 +178,6 @@ for (const language of ['en', 'es']) {
     app.scope.confirm = () => { confirms++; return false; };
     app.elements.get('title-new').click();
     app.elements.get('modal-actions').children.find(x => x.classList.contains('class-character-choice')).click();
-    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
     assert.equal(confirms, 0);
     setCheck(app.elements, t('Nightmare', 'Pesadilla'), true);
     button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
@@ -191,7 +190,6 @@ for (const language of ['en', 'es']) {
     const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
     app.elements.get('title-new').click();
     app.elements.get('modal-actions').children.find(x => x.classList.contains('class-character-choice')).click();
-    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
     setCheck(app.elements, t('Nightmare', 'Pesadilla'), true);
     setCheck(app.elements, t('Succession', 'Sucesión'), succession);
     setCheck(app.elements, t('Nightmare', 'Pesadilla'), false);

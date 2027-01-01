@@ -331,7 +331,6 @@ function contrast(item) {
         );
         assert.equal(await frame.locator('#character-name').count(), 0);
         await lastHero.tap();
-        await frame.locator('#modal-actions button.menu-primary').tap();
         await assertDialogGeometry(frame, 'New Adventure');
         assert.equal(await frame.locator('#modal-actions input[type=checkbox]').count(), 3);
         await frame.locator('#character-name').scrollIntoViewIfNeeded();
@@ -528,7 +527,6 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-new').tap();
         await frame.getByRole('button', { name: /Palad/i }).tap();
-        await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.waitForFunction(
           () =>

@@ -87,7 +87,6 @@ async function capture(page,label) {
           assert(choice && choice.height >= 58, config.name + ' class choices remain finger-sized');
         }
         await page.getByRole('button',{name:/Palad[ií]n/i}).first().click();
-        await page.getByRole('button',{name:config.spanish?'Confirmar personaje':'Confirm Hero',exact:true}).click();
         assert(await page.locator('#character-name').isVisible());
         await page.getByRole('button',{name:config.spanish?'Comenzar aventura':'Begin Adventure',exact:true}).click();
         await page.waitForFunction(()=>window.Prototype?.started &&
@@ -296,7 +295,6 @@ async function capture(page,label) {
       // must advance, and rotating must not remount or pause the Campaign.
       await inside.locator('#title-new').tap();
       await inside.getByRole('button',{name:/Palad[ií]n/i}).first().tap();
-      await inside.getByRole('button',{name:'Confirm Hero',exact:true}).tap();
       await inside.getByRole('button',{name:'Begin Adventure',exact:true}).tap();
       await outer.waitForFunction(() =>
         document.querySelector('#phone-game-frame')?.contentWindow?.Prototype?.started,

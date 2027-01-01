@@ -42,7 +42,6 @@ async function enterGame(page){
     else{
       await page.locator('#title-new').click();
       await page.getByRole('button',{name:/Paladin/}).first().click();
-      await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
       await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
     }
   }
