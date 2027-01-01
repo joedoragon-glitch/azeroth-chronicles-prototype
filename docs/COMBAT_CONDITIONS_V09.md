@@ -2,11 +2,21 @@
 
 ## Guardian strength by role
 
-Compare each campaign guardian with an ordinary monster of the same region and combat role. Guardians gain 18% base Power and 30% HP before rounding. Base armor is 25% higher for the same species, role and rank. Round HP and armor to the nearest point. Round base Power up to the next whole point, leaving whole values unchanged. Apply the same rounding after the guardian Ringleader multiplier.
+Each region uses its former regular melee HP and Power as the regular ranged baseline. Melee units hold the line with 25% more HP, 25% more armor and 5% more Power. Armor starts from the ranged value for the same species and rank. Where needed, the ranged value rises enough to preserve existing melee armor.
 
-A ranged guardian gives up HP and Power for reach. In the Dark Crown, for example, the ranged soldier has 978 HP and 63 Power. The melee soldier has 1,387 HP and 83 Power. The same distinction applies to field posts, Treasuries, main dungeons and replacement guards. Each Ringleader inherits its own role before the usual ×2.5 HP and ×1.5 Power. Rank auras, burst compression, skills, rewards and respawn timing are unchanged.
+Apply the guardian bonus to the finished regular role. Guardians gain another 30% HP, 25% armor and 18% Power. Round HP and armor to the nearest point at each step and round Power up. Small early values make the percentage difference more visible. Ringleaders take ×2.5 HP and ×1.5 Power after role and guardian bonuses, rounding Power up again. Their armor uses the Ringleader row.
 
-Awakened waves keep the TRUE encounter level, melee baseline and separate armor table. Their ranged guards follow the region’s ranged-to-melee HP and Power ratios. Captains, summons and Arena fixtures retain their separate stat rules. Existing v4 guardians update once, preserving health fractions, rolling targets, overkill and death.
+| Region | Ranged HP / Power | Melee HP / Power | Guardian ranged HP / Power | Guardian melee HP / Power |
+| --- | --- | --- | --- | --- |
+| Greenwood | 81 / 8 | 101 / 9 | 105 / 10 | 131 / 11 |
+| Marches | 238 / 19 | 298 / 20 | 309 / 23 | 387 / 24 |
+| Ironroot | 454 / 32 | 568 / 34 | 590 / 38 | 738 / 41 |
+| Ashen Frontier | 722 / 50 | 903 / 53 | 939 / 59 | 1,174 / 63 |
+| Dark Crown | 1,067 / 70 | 1,334 / 74 | 1,387 / 83 | 1,734 / 88 |
+
+Awakened waves use their existing level-based guardian progression as the ranged baseline and add the melee bonus once. Their armor uses the separate Awakening table. Captains, bosses, night-exclusive species, summons and Arena fixtures retain their own scaling. The Power-based healing multiplier follows regional scaling. Missing-health treatments, rewards, burst compression and respawn rules retain their formulas.
+
+Existing v4 enemies update from their final role, preserving health fractions, rolling targets, overkill and death. Mixed pending Ringleader pairs use each member’s role even when the first kill predates the change.
 
 ## Hero skill damage at level 1
 

@@ -6081,20 +6081,32 @@
     },
   };
   const progression = { ordinaryXpMultiplier: 0.5, levelGapRewards: [1, 0.75, 0.4, 0.1, 0] };
-  const ordinaryMeleeScaling = [
+  // The previous field melee progression now anchors both combat roles.
+  // Field captains keep the original multipliers independently of frontline bonuses.
+  const ordinaryRangedScaling = [
     { hp: 1.25, damage: 1.15 },
     { hp: 1.4, damage: 1.25 },
     { hp: 1.65, damage: 1.4 },
     { hp: 1.9, damage: 1.6 },
     { hp: 2.2, damage: 1.8 },
   ];
-  const ordinaryRangedScaling = [
-    { hp: 1.05, damage: 1.0 },
-    { hp: 1.1, damage: 1.05 },
-    { hp: 1.2, damage: 1.1 },
-    { hp: 1.35, damage: 1.2 },
-    { hp: 1.55, damage: 1.35 },
-  ];
+  const fieldCaptainScaling = ordinaryRangedScaling;
+  const frontline = { hp: 1.25, damage: 1.05, armor: 1.25 };
+  function roleStats(hp, damage, ranged) {
+    return ranged ? { hp, damage } : {
+      hp: Math.round(hp * frontline.hp),
+      damage: Math.ceil(damage * frontline.damage),
+    };
+  }
+  function ordinaryStats(region, ranged) {
+    const scale = ordinaryRangedScaling[region];
+    return roleStats(Math.round((65 + region * 105) * scale.hp),
+      Math.round((7 + region * 8) * scale.damage), ranged);
+  }
+  const ordinaryMeleeScaling = ordinaryRangedScaling.map((scale, region) => {
+    const stats = ordinaryStats(region, false);
+    return { hp: stats.hp / (65 + region * 105), damage: stats.damage / (7 + region * 8) };
+  });
   const guardianLegacyScaling = [
     { hp: 1.15, damage: 1.1 },
     { hp: 1.3, damage: 1.2 },
@@ -6112,22 +6124,19 @@
   ];
   const guardianBonus = { hp: 1.30, damage: 1.18, armor: 1.25 };
   function guardianStats(region, ranged, awakenedLevel) {
-    const role = (ranged ? ordinaryRangedScaling : ordinaryMeleeScaling)[region];
     if (awakenedLevel) {
-      // Keep TRUE progression and the original melee budget. Apply the same
-      // regional role gap to the level-scaled wave and its replacements.
-      const melee = ordinaryMeleeScaling[region], scale = guardianScaling[region];
+      // TRUE waves have their own level-based guardian budget. The former
+      // melee value becomes the ranged baseline without a second premium.
+      const scale = guardianScaling[region];
       const hp = Math.round((120 + 35 * awakenedLevel) * awakenedGuardianScaling.hp);
       const power = Math.round((12 + awakenedLevel) * awakenedGuardianScaling.damage);
-      return {
-        hp: Math.round(Math.round(hp * scale.hp) * (role.hp / melee.hp)),
-        damage: Math.round(Math.round(power * scale.damage) * (role.damage / melee.damage)),
-      };
+      return roleStats(Math.round(hp * scale.hp), Math.round(power * scale.damage), ranged);
     }
-    // Match the actual rounded ordinary spawn before applying the premium.
-    const hp = Math.round((65 + 105 * region) * role.hp);
-    const power = Math.round((7 + 8 * region) * role.damage);
-    return { hp: Math.round(hp * guardianBonus.hp), damage: Math.ceil(power * guardianBonus.damage) };
+    const regular = ordinaryStats(region, ranged);
+    return {
+      hp: Math.round(regular.hp * guardianBonus.hp),
+      damage: Math.ceil(regular.damage * guardianBonus.damage),
+    };
   }
   const awakenedGuardianScaling = { hp: 1.35, damage: 1.25 };
   const summonScaling = [
@@ -6559,6 +6568,18 @@
     },
     broodling: [22, 18],
   };
+  // Keep each existing species and rank as a floor. Where a 25% bonus
+  // would lower existing melee armor, raise the ranged starting point.
+  function frontlineArmor(row) {
+    for (const slot of [0, 2]) {
+      const minimum = Math.ceil((row[slot] - 0.5) / frontline.armor);
+      row[slot + 1] = Math.max(row[slot + 1], minimum);
+      row[slot] = Math.round(row[slot + 1] * frontline.armor);
+    }
+  }
+  for (const [species, row] of Object.entries(enemyArmor.regular))
+    if (!['wraith', 'stalker'].includes(species)) frontlineArmor(row);
+  for (const entry of Object.values(enemyArmor.awakened)) frontlineArmor(entry.guards);
   enemyArmor.guardian = Object.fromEntries(
     Object.entries(enemyArmor.regular).map(([species, row]) => [
       species, row.map(value => Math.round(value * guardianBonus.armor)),
@@ -9323,6 +9344,9 @@
     rogueCharmNicknames,
     companionSkills,
     petCompanions,
+    ordinaryStats,
+    fieldCaptainScaling,
+    frontline,
     ordinaryMeleeScaling,
     ordinaryRangedScaling,
     guardianBonus,

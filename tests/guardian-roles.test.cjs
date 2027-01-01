@@ -3,12 +3,18 @@ const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const R = Campaign.rules;
 const c = new Campaign('normal', 'paladin', () => .2);
-for (const id of [...Campaign.data.regions.map(r => r.id), ...Campaign.dungeonIds,
+for (const id of [...Campaign.data.regions.map(r => r.id), ...Campaign.dungeonIds, ...R.sideDungeons.map(d => d.id),
   'supply-vale', 'supply-march', 'supply-highlands', 'supply-crown']) {
   c.enter(id);
   const i = c.regionIndex();
   const guards = c.zone().enemies.filter(e => e.guard && !e.captain && !e.roomCaptain);
-  assert(guards.length, id);
+  if (!c.sideDungeon()) assert(guards.length, id);
+  const baseline = [[81, 8], [238, 19], [454, 32], [722, 50], [1067, 70]][i];
+  for (const e of c.zone().enemies.filter(e => e.type === 'mob' && !e.guard &&
+    !e.neutral && !e.captain && !e.fieldCaptain && !e.nightOnly && !e.summon)) {
+    assert.equal(e.baseHp, e.ranged ? baseline[0] : Math.round(baseline[0] * 1.25), id);
+    assert.equal(e.baseDamage, e.ranged ? baseline[1] : Math.ceil(baseline[1] * 1.05), id);
+  }
   for (const e of guards) {
     const role = (e.ranged ? R.ordinaryRangedScaling : R.ordinaryMeleeScaling)[i];
     const hp = Math.round((65 + i * 105) * role.hp);
@@ -21,8 +27,11 @@ for (const id of [...Campaign.data.regions.map(r => r.id), ...Campaign.dungeonId
   const back = guards.find(e => e.ranged);
   if (front && back) assert(back.maxHp < front.maxHp, id);
 }
-for (const [species, row] of Object.entries(R.enemyArmor.regular))
+for (const [species, row] of Object.entries(R.enemyArmor.regular)) {
+  if (!['wraith', 'stalker'].includes(species))
+    for (const index of [0, 2]) assert.equal(row[index], Math.round(row[index + 1] * 1.25));
   assert.deepEqual(R.enemyArmor.guardian[species], row.map(x => Math.round(x * 1.25)));
+}
 console.log('PASS field, dungeon and Treasury roles plus ordinary and Ringleader armor');
 
 const g = new Campaign('normal', 'paladin', () => .2);
@@ -62,15 +71,35 @@ console.log('PASS v4 rolling HP, overkill, death, mixed pending Ringleaders and 
 
 const previous = restored.snapshot();
 for (const e of previous.zones.crypt.enemies.filter(e => e.guard)) {
+  e.guardianBalanceVersion = 3;
   e.baseDamage = (e.ranged ? 8.26 : 9.44) * (e.form === 'ringleader' ? 1.5 : 1);
   e.damage = e.baseDamage * 1.25;
 }
 const upgraded = Campaign.restore(previous);
 for (const e of upgraded.zone().enemies.filter(e => e.guard)) {
-  const power = e.ranged ? 9 : 10;
+  const power = e.ranged ? 10 : 11;
   assert.equal(e.baseDamage, e.form === 'ringleader' ? Math.ceil(power * 1.5) : power);
 }
 assert.equal(find(upgraded, 0).hpTarget, wounded.hpTarget);
 assert.equal(find(upgraded, 1).hpDebt, dying.hpDebt);
 assert.equal(find(upgraded, 2).hp, 0);
 console.log('PASS dev.439 fractional guardian and Ringleader migration');
+
+const field = new Campaign('normal', 'paladin', () => .2);
+const pack = field.zone().enemies.filter(e => e.species === 'goblin' && !e.guard);
+field.streak(pack.find(e => e.ranged));
+field.streak(pack.find(e => !e.ranged));
+const pending = field.snapshot();
+Object.assign(pending.pending.goblin.first, { baseHp: 68, baseDamage: 7 });
+Object.assign(pending.pending.goblin.base, { baseHp: 81, baseDamage: 8, meleeBalanceVersion: 1 });
+const wave = Campaign.restore(pending, () => .2);
+wave.updateElites(3);
+const checkWave = game => {
+  const pair = game.zone().enemies.filter(e => e.form === 'ringleader');
+  assert.equal(pair.length, 2);
+  assert.deepEqual(pair.map(e => [!!e.ranged, e.baseHp, e.baseDamage]),
+    [[true, 81 * 2.5, 12], [false, 101 * 2.5, 14]]);
+};
+checkWave(wave);
+checkWave(Campaign.restore(wave.snapshot()));
+console.log('PASS legacy mixed ordinary wave keeps each role through reload');

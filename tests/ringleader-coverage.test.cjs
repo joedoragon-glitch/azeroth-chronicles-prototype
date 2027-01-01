@@ -47,7 +47,7 @@ for(const zone of zones){
    const restored=Campaign.restore(c.snapshot(),()=>roll);restored.updateElites(3);
    const leaders=restored.zone().enemies.filter(e=>e.species===species&&e.form==='ringleader'&&e.hp>0);
    assert.equal(leaders.length,count,zone+' '+profile+' spawns the saved roll');
-   for(const [index,e] of leaders.entries()){const source=count===2&&index===0&&!!victims[0].ranged!==!!victims[1].ranged?victims[0]:victims[1];assert.equal(!!e.guard,guard==='true');assert.equal(!!e.nightOnly,!!victims[1].nightOnly);assert.equal(e.baseHp,source.baseHp*Campaign.rules.ringleaderScaling.hp);assert.equal(e.baseDamage,source.baseDamage*Campaign.rules.ringleaderScaling.damage);assert.equal(e.gold,source.gold*1.5);assert.equal(e.xp,source.xp*1.5);assert.equal(!!e.ranged,!!source.ranged);}
+   for(const [index,e] of leaders.entries()){const source=count===2&&index===0&&!!victims[0].ranged!==!!victims[1].ranged?victims[0]:victims[1];assert.equal(!!e.guard,guard==='true');assert.equal(!!e.nightOnly,!!victims[1].nightOnly);assert.equal(e.baseHp,source.baseHp*Campaign.rules.ringleaderScaling.hp);const power=source.baseDamage*Campaign.rules.ringleaderScaling.damage;assert.equal(e.baseDamage,e.nightOnly?power:Math.ceil(power));assert.equal(e.gold,source.gold*1.5);assert.equal(e.xp,source.xp*1.5);assert.equal(!!e.ranged,!!source.ranged);}
    cases++;
   }
  }
