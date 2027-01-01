@@ -9,6 +9,10 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
+    // Remember the best eligible rank at the last tap, never in a save.
+    const lastCycleRank = new WeakMap();
+    const targetRank = e => e.type === 'boss' ? 2 :
+      (e.captain || e.roomCaptain || e.fieldCaptain) ? 1 : 0;
     // Wither spends its full native HP budget each simulation update. Only its
     // damage *presentation* is sampled; no new saved timers or combat rolls.
     const witherVisualDue = new WeakMap();
@@ -1720,7 +1724,8 @@
               this.line(this.hero, e) &&
               visible(e),
           )
-          .sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
+          .sort((a, b) => targetRank(b) - targetRank(a) ||
+            dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
         if (!enemies.length) {
           // A deliberate quick press releases a lock even offscreen, including
           // its legacy squad-focus target, so automatic combat can resume.
@@ -1730,7 +1735,13 @@
           this.manualHeroTargetZone = null;
           return null;
         }
-        const index = enemies.findIndex((e) => e.id === current?.id);
+        // Start with a newly available higher rank or leave a lower-rank lock.
+        // Subsequent taps must still reach every add.
+        const best = targetRank(enemies[0]);
+        const restart = current && targetRank(current) < best &&
+          (this.manualHeroTargetLocked || best > (lastCycleRank.get(this) ?? 0));
+        lastCycleRank.set(this, best);
+        const index = restart ? -1 : enemies.findIndex((e) => e.id === current?.id);
         const target = enemies[(index + 1) % enemies.length];
         this.manualHeroTargetId = target.id;
         this.manualHeroTargetZone = this.zoneId;
