@@ -3511,7 +3511,7 @@
       if (game.s.mode !== 'arena') add(z.buildings, 'building');
       add(z.enemies, 'enemy');
       add(game.activeLivingParty(), 'ally');
-      add([game.hero], 'hero');
+      if (!game.heroRescue) add([game.hero], 'hero');
       if (z.escort) add([{ ...z.escort, icon: '🧑‍🌾', name: 'Supply escort' }], 'ally');
       entities.sort((a, b) => a.x + a.y + (a.province?70:a.tower?48:0) - b.x - b.y - (b.province?70:b.tower?48:0));
       stats.entitiesDrawn = entities.length;
@@ -3798,7 +3798,8 @@
         // before screen projection, not inside the paint loop.
         const enemies = z.enemies.filter((u) => enemyHudVisible(u));
         const allies = game.activeLivingParty();
-        const actors = [...enemies, ...allies, game.hero];
+        const actors = [...enemies, ...allies];
+        if (!game.heroRescue) actors.push(game.hero);
         for (let index = 0; index < actors.length; index++) {
           const e = actors[index];
           if (e !== game.hero && e.hp <= 0) continue;
@@ -3834,7 +3835,7 @@
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-        drawHeroStatuses();
+        if (!game.heroRescue) drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
@@ -4327,7 +4328,7 @@
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-      drawHeroStatuses();
+      if (!game.heroRescue) drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);

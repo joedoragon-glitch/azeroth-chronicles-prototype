@@ -377,6 +377,7 @@
     };
     class Save {
       snapshot() {
+        if (this.heroRescue) throw Error('Wait for companion rescue to finish before saving.');
         const out = selectCampaign(this.s);
         for (const [key, wave] of Object.entries(out.pending))
           if (wave.kind === 'mob' && this.s.pending[key].active) wave.active = true;

@@ -3714,7 +3714,7 @@
           this.rangerSupport('mana', false);
       }
       companionServiceReason({ recovery = false, paid = false } = {}) {
-        if (this.hero.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver)
+        if ((this.hero.hp <= 0 && !(paid && this.heroRescue)) || this.s.challenge.pending || this.s.challenge.gameOver)
           return 'Companion services require a living, available hero.';
         if (!paid && (recovery ? this.recoveryThreat() : this.refugeThreat())) return 'Companion services wait until nearby combat has ended.';
         return '';
@@ -4161,7 +4161,7 @@
             recoveryElapsed.delete(u);
             continue;
           }
-          if (this.hero.hp <= 0 || this.useRecoveryCredit(u)) continue;
+          if ((this.hero.hp <= 0 && !this.heroRescue) || this.useRecoveryCredit(u)) continue;
           dungeon ??= this.isDungeon();
           const previous = recoveryElapsed.get(u);
           const seconds = (previous?.dungeon === dungeon ? previous.seconds : 0) + dt;
@@ -4175,7 +4175,7 @@
         }
       }
       companionReturnPoint(dead) {
-        const anchor = this.hero;
+        const anchor = this.heroRescue?.leader || this.hero;
         let threat, nearest = Infinity;
         for (const e of this.liveZone().enemies) {
           if (!e.aggro || e.hp <= 0 || e.neutral || e.returning) continue;
@@ -4966,6 +4966,149 @@
             });
         }
       }
+      // Use capability, not the ordinary Heal cooldown. A dual-role pet
+      // cannot fill both seats. Keep the same pair until a replacement is needed.
+      rescuePair(previous = null) {
+        const available = u => !u.expeditionId && !u.order && !u.keeperHeld && !u.deathRollHeld;
+        const healers = this.healCompanionCasters().filter(available);
+        const melee = this.activeLivingParty().filter(u => available(u) && !this.companyRanged(u));
+        const rank = (a, b) => b.hp / b.maxHp - a.hp / a.maxHp;
+        melee.sort(rank);
+        healers.sort(rank);
+        if (previous && melee.includes(previous.leader)) {
+          melee.splice(melee.indexOf(previous.leader), 1);
+          melee.unshift(previous.leader);
+        }
+        for (const leader of melee) {
+          const healer = previous && previous.healer !== leader && healers.includes(previous.healer)
+            ? previous.healer : healers.find(u => u !== leader);
+          if (healer) return { leader, healer };
+        }
+        return null;
+      }
+      beginHeroRescue(cause) {
+        if (this.s.mode === 'arena' || this.peace || this.heroRescue) return false;
+        const pair = this.rescuePair();
+        if (!pair) return false;
+        this.heroRescue = { ...pair, cause, elapsed: 0, safe: 0, planAt: 0 };
+        this.clearTransientHeroEffects();
+        this.clearPartyCharges();
+        this._waterball = null;
+        this.s.heroTarget = null;
+        this.hero.order = null;
+        this.hero.path = [];
+        this.hero.supportEffects = [];
+        this.hero.shieldStance = 0;
+        this.hero.keeperHeld = null;
+        this.hero.deathRollHeld = false;
+        this.cancelRangerHealRequest();
+        this.anchorRescueCamera();
+        this.notice('Your companions are trying to rescue you.', 2, '', 'warning',
+          { textEs: 'Tus compañeros intentan rescatarte.' });
+        return true;
+      }
+      anchorRescueCamera() {
+        // Both renderers and the encounter simulation center on these coordinates.
+        // The hero stays at zero HP and is absent from the combat target list.
+        const { leader } = this.heroRescue;
+        this.hero.x = leader.x;
+        this.hero.y = leader.y;
+      }
+      refreshRescuePair() {
+        const r = this.heroRescue, pair = this.rescuePair(r);
+        if (!pair) {
+          delete this.heroRescue;
+          this.die(r.cause);
+          return false;
+        }
+        if (pair.leader !== r.leader || pair.healer !== r.healer) {
+          Object.assign(r, pair, { safe: 0, planAt: 0, destination: null });
+        }
+        this.anchorRescueCamera();
+        return true;
+      }
+      rescueThreats() {
+        const { leader, healer } = this.heroRescue;
+        const radius = R.companionJudgment.rescue.radius;
+        return this.liveZone().enemies.filter(e => e.hp > 0 && e.aggro && !e.neutral &&
+          (dist(e, leader) < radius || dist(e, healer) < radius));
+      }
+      planRescueWithdrawal(warnings) {
+        const r = this.heroRescue, u = r.leader;
+        const foes = r.pursuers = this.rescueThreats();
+        if (!foes.length) { r.destination = null; r.planAt = 0; return; }
+        if (r.elapsed < r.planAt && (!r.destination || dist(u, r.destination) > 30)) return;
+        r.planAt = r.elapsed + 0.45;
+        r.destination = null;
+        let best = -Infinity;
+        const nearby = this.liveZone().enemies.filter(e => e.hp > 0 && !e.neutral &&
+          !e.returning && dist(e, u) < 850);
+        const closest = foes.reduce((a,b) => dist(a,u) <= dist(b,u) ? a : b);
+        const away = Math.atan2(u.y - closest.y, u.x - closest.x);
+        // Enemy regroup destinations lead to monster packs. Use the same
+        // collision and route solver but score exits by separation instead.
+        for (const reach of [360, 180, 80]) {
+          for (let i = 0; i < 12; i++) {
+            const angle = away + i * Math.PI / 6;
+            const p = { x: u.x + reach * Math.cos(angle), y: u.y + reach * Math.sin(angle) };
+            if (this.blocked(p.x,p.y) || this.barricadeCrossing(u,p) ||
+                this.companionAreaDanger(u,p,undefined,warnings.footprints)) continue;
+            let clearance = 700, exposure = 0;
+            for (const e of nearby) {
+              const d = dist(p,e);
+              clearance = Math.min(clearance, d + (e.aggro ? 0 : 100));
+              exposure += Math.max(0, 240 - d);
+            }
+            const score = clearance - exposure - 0.2 * dist(p, r.healer) -
+              (this.clearSegment(u,p) ? 0 : 250);
+            if (score > best) { best = score; r.destination = p; }
+          }
+          if (r.destination && this.clearSegment(u,r.destination)) break;
+        }
+      }
+      withdrawRescuer(u, living, warnings, dt) {
+        const r = this.heroRescue;
+        if (u.order || this.concussionActive(u)) return;
+        const patient = (u.type === 'archer' || u.type === 'pet') &&
+          this.selectCompanionHealTarget(living, false, true, u);
+        const healed = patient && this.castCompanionHeal(u, patient);
+        const pursuer = r.pursuers.find(e => !e.returning && dist(e,u) < 250 && this.line(u,e));
+        if (pursuer && !healed) {
+          if (!this.companyRanged(u) && u.hp <= u.maxHp * 0.5) this.frontlineDefense(u,pursuer);
+          else if (u.type === 'archer' && !u.charmOrigin) this.companionCoveringShot(u,pursuer);
+        }
+        if (this.masonRooted(u) || this._companionCharges?.has(u.id)) return;
+        if (this.rangedWarningResponse(u,living,dt,warnings.footprints,warnings.casters)) return;
+        const lead = u === r.leader;
+        const target = lead ? r.destination : r.leader;
+        if (!target) return;
+        const speed = this.meleeStepSpeed(u);
+        // Leave room for the healer to catch up without teleporting the party.
+        const pace = lead && dist(u,r.healer) > 100 ? 0.7 : 1;
+        this.follow(u, target, speed * pace, dt, lead ? 12 : u === r.healer ? 45 : 75);
+      }
+      settleHeroRescue(dt) {
+        if (!this.refreshRescuePair()) return;
+        const r = this.heroRescue, cfg = R.companionJudgment.rescue;
+        const {leader, healer} = r;
+        r.elapsed += dt;
+        const secure = !this.rescueThreats().length && dist(leader,healer) <= cfg.rendezvous &&
+          this.line(leader,healer) && !this.concussionActive(healer) && !this.mageSilenceActive(healer) &&
+          leader.hpTarget !== 0 && healer.hpTarget !== 0;
+        r.safe = secure ? r.safe + dt : 0;
+        if (r.safe + 1e-9 >= cfg.safeSeconds) {
+          delete this.heroRescue;
+          this.clearControl(this.hero);
+          this.hero.hp = this.hero.maxHp * cfg.hpFraction;
+          this.hero.order = null;
+          this.notice('Your companions rescued you.', 4, '', 'feedback',
+            { textEs: 'Tus compañeros te han rescatado.' });
+          this.event('heroRescued', { leader: leader.id, healer: healer.id });
+        } else if (r.elapsed + 1e-9 >= cfg.deadline) {
+          delete this.heroRescue;
+          this.die(r.cause);
+        }
+      }
       updateParty(dt, performanceMark = null) {
         // Collect fallback candidates in the existing threat scan, once per tick.
         const mortalTargets = [];
@@ -5044,6 +5187,7 @@
           if (p.persistent && p.kind === 'circle' && p.life > 0 && !p.anonymousCast &&
               p.total >= R.companionJudgment.rangedReactionSeconds)
             footprints.push({ shape: 'circle', x: p.x, y: p.y, radius: p.radius, source: p, cue: p });
+        if (this.heroRescue) this.planRescueWithdrawal(warnings);
         performanceMark?.('partySetupEnd');
         for (const u of living) {
           const recovery = this.cooldownRecoveryElapsed(u, dt);
@@ -5066,6 +5210,10 @@
               this._companionCharges.delete(u.id);
               this.clearPartyCharge(u);
             }
+            continue;
+          }
+          if (this.heroRescue) {
+            this.withdrawRescuer(u, living, warnings, dt);
             continue;
           }
           if (this.concussionActive(u)) {

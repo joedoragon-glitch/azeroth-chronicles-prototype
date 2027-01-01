@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.451 -->
-**Current code/build version:** `0.9.1+snapshot.dev.451` — Full-health combat returns and prepaid recovery balances. See [company rules](COMPANION_COMPANY_EXPERIENCE_620.md). Candidate pending review.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.452 -->
+**Current code/build version:** `0.9.1+snapshot.dev.452` — Companion-led hero rescue and spectator mode. See [company rules](COMPANION_COMPANY_EXPERIENCE_620.md). Candidate pending review.
+
+**Previous build:** `0.9.1+snapshot.dev.451` — Full-health combat returns and prepaid recovery balances. See [company rules](COMPANION_COMPANY_EXPERIENCE_620.md). Candidate pending review.
 
 **Previous build:** `0.9.1+snapshot.dev.450` — [Armor effectiveness](COMBAT_CONDITIONS_V09.md#armor-effectiveness). Candidate pending publication.
 

@@ -5559,6 +5559,118 @@
         u.immune = Math.max(0, (u.immune || 0) - dt);
       }
       this.syncCompanionLevelStats();
+      if (this.heroRescue) {
+        if (!this.refreshRescuePair()) return;
+      } else this.advanceHeroMovement(dt, input, h, z, formationStart);
+      // Optional presentation timing marks, without exposing a browser clock to rules.
+      const performanceMark =
+        typeof input.performanceMark === 'function' ? input.performanceMark : null;
+      performanceMark?.('partyStart');
+      this.updateParty(dt, performanceMark);
+      if (this.heroRescue) this.anchorRescueCamera();
+      performanceMark?.('partyEnd');
+      // Only the optional renderer recorder supplies the detailed callback.
+      // These markers never alter which simulation methods execute or in what order.
+      const enemyMark = typeof input.performanceEnemyMark === 'function'
+        ? input.performanceEnemyMark : null;
+      enemyMark?.('rosterStart');
+      // An escape can cross both launch range and the escape threshold in one step.
+      // Move the existing reaction forward for that case, at most once per tick.
+      let hawkPending = !this.heroRescue && h.class === 'ranger' && !input.suppressReactiveHawk;
+      // Reuse the enemy update for ordinary reactions. An imminent escape
+      // still needs the entire field of contenders, including actors whose
+      // turns have not run yet, to preserve nearest-target priority.
+      const hawkCandidates = this.updateEnemies(dt, hawkPending ? () => {
+        if (!hawkPending) return;
+        hawkPending = false;
+        this.castReactiveHawk();
+      } : null);
+      enemyMark?.('rosterEnd');
+      enemyMark?.('rogueStationsStart');
+      this.tickRogueStations();
+      enemyMark?.('rogueStationsEnd');
+      // Scripted charges, pulls and teleports can bypass ordinary path collision.
+      // Keep every arena combatant inside the same marked, walkable perimeter.
+      if (this.s.mode === 'arena') this.arenaContainActors();
+      performanceMark?.('enemyEnd');
+      if (
+        h !== this.hero ||
+        z !== this.liveZone() ||
+        this.s.challenge.pending ||
+        this.s.challenge.gameOver
+      )
+        return;
+      // Otherwise include newly announced withdrawals before flight advances.
+      if (this._shadowPins) this.settleShadowPins();
+      if (this._threads) this.settleThreads();
+      if (hawkPending) this.castReactiveHawk(hawkCandidates);
+      this.advanceHeroSkillEffects(dt);
+      this.updateProjectiles(dt);
+      if (this.s.mode === 'arena') this.arenaContainActors();
+      if (
+        h !== this.hero ||
+        z !== this.liveZone() ||
+        this.s.challenge.pending ||
+        this.s.challenge.gameOver
+      )
+        return;
+      performanceMark?.('enemyExtraStart');
+      enemyMark?.('elitesStart');
+      this.updateElites(dt);
+      enemyMark?.('elitesEnd');
+      enemyMark?.('packsStart');
+      this.updatePacks(dt);
+      enemyMark?.('packsEnd');
+      enemyMark?.('reinforcementsStart');
+      this.updateIronrootDispatch(z);
+      this.updateGuardianReinforcements(dt);
+      enemyMark?.('reinforcementsEnd');
+      performanceMark?.('enemyExtraEnd');
+      this.updateTraps(dt);
+      if (
+        h !== this.hero ||
+        z !== this.liveZone() ||
+        this.s.challenge.pending ||
+        this.s.challenge.gameOver
+      )
+        return;
+      // Friendly preparation resolves only after every damage phase above.
+      this.resolveCompanionCharges();
+      if (
+        h !== this.hero ||
+        z !== this.liveZone() ||
+        this.s.challenge.pending ||
+        this.s.challenge.gameOver
+      )
+        return;
+      this.updateRangerSupport(dt);
+      if (this.heroRescue) {
+        this.resolveCompanionCareRequests();
+        this.advanceCompanionRecovery(dt);
+        this.settleHeroRescue(dt);
+        return;
+      }
+      this.autoRangerSupport();
+      if (R.resourceMode.manaEnabled) h.mp = Math.min(h.maxMp, h.mp + this.manaRegenRate() * dt);
+      this.updateNight();
+      this.updateEscort(dt);
+      this.updateArchiveRestoration(dt);
+      this.checkClear();
+      this.checkMinis();
+      for (const l of [...this.s.loot])
+        if (l.zone === this.s.zone && dist(l, h) < 65) {
+          this.grant(l.gold, 0);
+          this.s.loot.splice(this.s.loot.indexOf(l), 1);
+          this.event('gold');
+        }
+      this.resolveCompanionCareRequests();
+      this.advanceCompanionRecovery(dt);
+      this.resolveRecruitmentRequest();
+      if (this._shadowPins) this.settleShadowPins();
+      if (this.s.mode === 'arena') this.arenaContainActors();
+    }
+
+    advanceHeroMovement(dt, input, h, z, formationStart) {
       const vault = this._vault;
       let vaultStep = false;
       if (h.deathRollHeld || h.keeperHeld) {
@@ -5690,105 +5802,6 @@
           this.setRefuge(this.s.zone, 'minor');
         }
       }
-      // Optional presentation timing marks, without exposing a browser clock to rules.
-      const performanceMark =
-        typeof input.performanceMark === 'function' ? input.performanceMark : null;
-      performanceMark?.('partyStart');
-      this.updateParty(dt, performanceMark);
-      performanceMark?.('partyEnd');
-      // Only the optional renderer recorder supplies the detailed callback.
-      // These markers never alter which simulation methods execute or in what order.
-      const enemyMark = typeof input.performanceEnemyMark === 'function'
-        ? input.performanceEnemyMark : null;
-      enemyMark?.('rosterStart');
-      // An escape can cross both launch range and the escape threshold in one step.
-      // Move the existing reaction forward for that case, at most once per tick.
-      let hawkPending = h.class === 'ranger' && !input.suppressReactiveHawk;
-      // Reuse the enemy update for ordinary reactions. An imminent escape
-      // still needs the entire field of contenders, including actors whose
-      // turns have not run yet, to preserve nearest-target priority.
-      const hawkCandidates = this.updateEnemies(dt, hawkPending ? () => {
-        if (!hawkPending) return;
-        hawkPending = false;
-        this.castReactiveHawk();
-      } : null);
-      enemyMark?.('rosterEnd');
-      enemyMark?.('rogueStationsStart');
-      this.tickRogueStations();
-      enemyMark?.('rogueStationsEnd');
-      // Scripted charges, pulls and teleports can bypass ordinary path collision.
-      // Keep every arena combatant inside the same marked, walkable perimeter.
-      if (this.s.mode === 'arena') this.arenaContainActors();
-      performanceMark?.('enemyEnd');
-      if (
-        h !== this.hero ||
-        z !== this.liveZone() ||
-        this.s.challenge.pending ||
-        this.s.challenge.gameOver
-      )
-        return;
-      // Otherwise include newly announced withdrawals before flight advances.
-      if (this._shadowPins) this.settleShadowPins();
-      if (this._threads) this.settleThreads();
-      if (hawkPending) this.castReactiveHawk(hawkCandidates);
-      this.advanceHeroSkillEffects(dt);
-      this.updateProjectiles(dt);
-      if (this.s.mode === 'arena') this.arenaContainActors();
-      if (
-        h !== this.hero ||
-        z !== this.liveZone() ||
-        this.s.challenge.pending ||
-        this.s.challenge.gameOver
-      )
-        return;
-      performanceMark?.('enemyExtraStart');
-      enemyMark?.('elitesStart');
-      this.updateElites(dt);
-      enemyMark?.('elitesEnd');
-      enemyMark?.('packsStart');
-      this.updatePacks(dt);
-      enemyMark?.('packsEnd');
-      enemyMark?.('reinforcementsStart');
-      this.updateIronrootDispatch(z);
-      this.updateGuardianReinforcements(dt);
-      enemyMark?.('reinforcementsEnd');
-      performanceMark?.('enemyExtraEnd');
-      this.updateTraps(dt);
-      if (
-        h !== this.hero ||
-        z !== this.liveZone() ||
-        this.s.challenge.pending ||
-        this.s.challenge.gameOver
-      )
-        return;
-      // Friendly preparation resolves only after every damage phase above.
-      this.resolveCompanionCharges();
-      if (
-        h !== this.hero ||
-        z !== this.liveZone() ||
-        this.s.challenge.pending ||
-        this.s.challenge.gameOver
-      )
-        return;
-      this.updateRangerSupport(dt);
-      this.autoRangerSupport();
-      if (R.resourceMode.manaEnabled) h.mp = Math.min(h.maxMp, h.mp + this.manaRegenRate() * dt);
-      this.updateNight();
-      this.updateEscort(dt);
-      this.updateArchiveRestoration(dt);
-      this.checkClear();
-      this.checkMinis();
-      for (const l of [...this.s.loot])
-        if (l.zone === this.s.zone && dist(l, h) < 65) {
-          this.grant(l.gold, 0);
-          this.s.loot.splice(this.s.loot.indexOf(l), 1);
-          this.event('gold');
-        }
-      this.resolveCompanionCareRequests();
-      this.advanceCompanionRecovery(dt);
-      this.resolveRecruitmentRequest();
-      if (this._shadowPins) this.settleShadowPins();
-      if (this.s.mode === 'arena') this.arenaContainActors();
     }
 
     captainProfile(e) {
@@ -9514,7 +9527,8 @@
           this.updateIdleWander(e, dt);
         // A dying hero can still be selected by a Rogue maneuver. Keep
         // existing warnings ticking even if every potential victim is dying.
-        if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
+        if (!target || target.hp <= 0 || target.hpTarget === 0)
+          target = candidates[0] || this.heroRescue?.leader || this.hero;
         if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
           this._guardianWithdrawals?.delete(e);
           if (e.returning) this.disengage(e, dt);
@@ -9530,7 +9544,7 @@
         // A live deadline alone must not suppress native attacker selection.
         const defender = this.provokeTarget(e, territory);
         const validTaunt = !!defender || this.enemyTauntTargetAllowed(e, territory);
-        if (validTaunt) target = defender || this.hero;
+        if (validTaunt) target = defender || this.heroRescue?.leader || this.hero;
         if (!defender && e.guard && !e.ranged && this.hero.hp > 0 && this.hero.hpTarget !== 0) {
           const screenFor = z.enemies.find(
             (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,

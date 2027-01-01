@@ -205,7 +205,7 @@
     if (game.s.mode !== 'arena') add(zone.buildings, 'building');
     add(zone.enemies, 'enemy');
     add(game.activeLivingParty(), 'ally');
-    add([game.hero], 'hero');
+    if (!game.heroRescue) add([game.hero], 'hero');
     if (zone.escort) add([{ ...zone.escort, icon: '🧑‍🌾', name: 'Supply escort' }], 'ally');
     // Canvas sorts the presented body, not a ferry's separate boarding location.
     return result.sort((a, b) => a.visual.x + a.visual.y - (b.visual.x + b.visual.y));
