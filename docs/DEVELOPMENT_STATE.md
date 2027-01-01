@@ -5,7 +5,7 @@
 
 **dev.437** — The Millhaven selector, joined road surfaces and waterwheel shipped in [#1129](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1129). [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53075837526) and the public service worker confirmed 69165012bfc0.
 
-**Phone layout.** Ordinary single-line buttons use 34px minimum height in compact mode and 36px in standard mode. Allow wrapping for long labels. Skill slots are up to 46×40px on phones, with unchanged row order, left/right layouts and gestures. Tablet slot sizes and desktop controls retain their previous defaults. Keep the joystick and character touch areas independent of button styling.
+**Phone layout.** Ordinary single-line buttons use 34px minimum height in compact mode and 36px in standard mode. Allow wrapping for long labels. Phone skill slots retain their original 52×46px size (width can contract on narrow screens), with unchanged row order, left/right layouts and gestures. Tablet slot sizes and desktop controls retain their previous defaults. Keep the joystick and character touch areas independent of button styling.
 
 **Renderer policy (owner decision, 31 December 2026).** Pixi is the primary gameplay renderer. Prioritize its performance and visual quality. Canvas is the playable fallback. Preserve gameplay, essential cues and input behavior there, but allow simpler or static decorative effects. Visual parity with Canvas must never impose a performance cost or design limit on Pixi.
 

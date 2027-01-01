@@ -130,6 +130,11 @@ const server = http.createServer((req, res) => {
         });
         delete g.hero.silenceField;
         g.hero.skills = Array(8).fill(1);
+        if (cls === 'ranger') {
+          g.hero.rangerLevels = Object.fromEntries(PrototypeRules.rangerTraining.lessons.map(l => [l.id,1]));
+          g.hero.rangerGearTraining = { heart:0, pierce:0, rain:0 };
+          g.hero.hawkHealCd = g.hero.hawkRetreatCd = 0;
+        }
         g.hero.talents = [0, 0, 0, 0];
         g.hero.cd = Array(8).fill(0);
         g.hero.chargedCd = Array(8).fill(0);
@@ -159,6 +164,7 @@ const server = http.createServer((req, res) => {
         g.s.heroTarget = e.id;
         g.s.projectiles = [];
         g.effects = [];
+        g._heroSkillEffects = [];
         queueCasts = [];
         Prototype.updateHUD();
       };
@@ -235,12 +241,12 @@ const server = http.createServer((req, res) => {
         });
         const landscape = size.width > size.height;
         const anchor = await page.locator('#skills').boundingBox();
-        if (landscape) assert.equal(anchor.width, 396);
+        if (landscape) assert.equal(anchor.width, 444);
         for (const [i,b] of bounds.entries()) {
-          assert.equal(b.h, 40);
-          assert.equal(b.ch, 40);
+          assert.equal(b.h, 46);
+          assert.equal(b.ch, 46);
           assert.equal(b.w, b.cw);
-          if (landscape) assert.equal(b.w, 46);
+          if (landscape) assert.equal(b.w, 52);
           assert(Math.abs(b.x - anchor.x - i * (b.w + (landscape ? 4 : 2))) < 0.5);
         }
         assert.deepEqual(await page.locator('#skills [data-skill-form="charged"] small').allTextContents(), Array(8).fill(''));
@@ -457,16 +463,29 @@ const server = http.createServer((req, res) => {
     await step(1);
     assert.equal((await state()).casts.length, 0);
 
-    // Every learned slot is independently addressable on the two rows.
-    for (let slot = 1; slot <= 8; slot++) {
-      for (const charged of [false, true]) {
+    // Shared cooldown relationships, advanced skill timing, and row geometry.
+    for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+      await reset(cls, 0, 8);
+      const timing = await page.evaluate(() => Prototype.game.skillPreparationTime(8));
+      await tap(8, true);
+      await step(timing - 0.01);
+      assert.equal((await state()).casts.length, 0, cls);
+      await step(0.02);
+      assert.deepEqual(
+        (await state()).casts.map((c) => c.charged),
+        [true],
+        cls,
+      );
+    }
+    // Ranger has five visible buttons per row. Check both the public
+    // arrangement and the actual dispatch for every addressable form.
+    for (const [charged, slots] of [[false,[1,2,4,6,8]], [true,[1,3,6,7,8]]]) {
+      for (const slot of slots) {
         await reset('ranger', 1, slot);
+        const row = page.locator('#skills > button[data-skill-form="' +
+          (charged ? 'charged' : 'normal') + '"]:visible');
+        assert.deepEqual(await row.evaluateAll(nodes => nodes.map(n => Number(n.id.split('-').pop()))),slots);
         await tap(slot, charged);
-        if (slot === 3 && !charged) {
-          assert(await page.evaluate(() => Prototype.game._reserveRangerHeal));
-          assert.equal((await state()).queue.length, 0);
-          continue;
-        }
         assert.deepEqual(
           (await state()).queue.map((q) => [q.slot, q.charged]),
           [[slot, charged]],
@@ -506,20 +525,6 @@ const server = http.createServer((req, res) => {
     assert(await page.locator('#skill-2').isHidden());
     assert(await page.locator('#charged-skill-2').isHidden());
 
-    // Shared cooldown relationships, advanced skill timing, and row geometry.
-    for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
-      await reset(cls, 0, 8);
-      const timing = await page.evaluate(() => Prototype.game.skillPreparationTime(8));
-      await tap(8, true);
-      await step(timing - 0.01);
-      assert.equal((await state()).casts.length, 0, cls);
-      await step(0.02);
-      assert.deepEqual(
-        (await state()).casts.map((c) => c.charged),
-        [true],
-        cls,
-      );
-    }
     await reset('mage', 0);
     await page.setViewportSize({ width: 375, height: 800 });
     await page.evaluate(() => {
@@ -535,11 +540,12 @@ const server = http.createServer((req, res) => {
     const spanishRows = {
       paladin: ['GOLPE MERMA ESCUDO RETA SACRO CARGA ASALTO AMPARO', 'CRUZ CORTE EMPUJA PROVOCA ONDA IMPACTO VOTO BASTIÓN'],
       mage: ['RAYO HIELO CORTA GRIETA ATRAE CARGA CADENA AGUA', 'ANCHO RÁFAGA CALLA RUPTURA EMPUJA DRENA RAYOS CATA'],
-      ranger: ['HILO CLAVA CURA SEÑUELO REMATE REPELE PERFORA MANDO', 'HALCÓN SALVA GRUPO ARENGA LLUVIA SALTO QUIEBRA ANULA'],
+      ranger: ['HILO CLAVA SEÑUELO REPELE MANDO', 'HALCÓN GRUPO SALTO QUIEBRA ANULA'],
       rogue: ['TILÍN FRENA CORTA DRENA PEGAJ. ROBA EMPUJA FINAL', 'JALEO MAREO CALLA CORO ZARZA RETRASA PÁNICO RISA'],
     };
     const readRows = () => page.evaluate(() => ['skill-', 'charged-skill-'].map(prefix =>
-      Array.from({ length: 8 }, (_, i) => document.getElementById(prefix + (i + 1)).firstChild.textContent).join(' ')));
+      Array.from({ length: 8 }, (_, i) => document.getElementById(prefix + (i + 1)))
+        .filter(button => !button.disabled).map(button => button.firstChild.textContent).join(' ')));
     for (const [cls, expected] of Object.entries(spanishRows)) {
       await reset(cls, 0);
       assert.deepEqual(await readRows(), expected);
