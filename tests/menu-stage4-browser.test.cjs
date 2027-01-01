@@ -214,7 +214,7 @@ function contrast(item) {
           language === 'es' ? 'Elegir personaje' : 'Choose Hero',
         );
         await measure(frame, '#modal-title', { minFont: 16 });
-        const newGameFit = await assertDialogGeometry(frame, 'Direct hero and challenge picker');
+        const newGameFit = await assertDialogGeometry(frame, 'Hero picker');
         const cards = await measure(frame, '#modal-actions button.class-character-choice', {
           targets: true,
           minFont: 13,
@@ -318,8 +318,8 @@ function contrast(item) {
         await measure(frame, '#modal-actions .detail', { minFont: 11.5 });
         // A two-sentence protagonist introduction is intentional reading
         // content, not a truncated skill tag. On a 375px-tall landscape
-        // phone, keep complete copy scrollable and ensure the fourth hero and
-        // optional name remain reachable without moving the Back control.
+        // phone, keep complete copy scrollable and ensure both the fourth hero
+        // and the separate setup form remain reachable without moving Back.
         const heroFit = await assertDialogGeometry(frame, 'Choose Hero');
         const lastHero = frame.locator('#modal-actions button.class-character-choice').last();
         await lastHero.scrollIntoViewIfNeeded();
@@ -329,6 +329,11 @@ function contrast(item) {
             lastHeroBox.y + lastHeroBox.height <= heroFit.content.bottom + 2,
           'last playable hero is fully reachable in short landscape',
         );
+        assert.equal(await frame.locator('#character-name').count(), 0);
+        await lastHero.tap();
+        await frame.locator('#modal-actions button.menu-primary').tap();
+        await assertDialogGeometry(frame, 'New Adventure');
+        assert.equal(await frame.locator('#modal-actions input[type=checkbox]').count(), 3);
         await frame.locator('#character-name').scrollIntoViewIfNeeded();
         const back = await frame.locator('#close-button').boundingBox();
         assert(back.height >= 44 && back.y + back.height <= 365);
@@ -336,7 +341,8 @@ function contrast(item) {
           await frame.locator('#character-name').evaluate((x) => x === document.activeElement),
           false,
         );
-        await page.screenshot({ path: path.join(output, language + '-heroes.png') });
+        await page.screenshot({ path: path.join(output, language + '-setup.png') });
+        await frame.locator('#close-button').tap();
         await frame.locator('#close-button').tap();
         assert(await frame.locator('#modal').isHidden());
         await frame.locator('#title-saves').tap();
@@ -522,6 +528,7 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-new').tap();
         await frame.getByRole('button', { name: /Palad/i }).tap();
+        await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.waitForFunction(
           () =>

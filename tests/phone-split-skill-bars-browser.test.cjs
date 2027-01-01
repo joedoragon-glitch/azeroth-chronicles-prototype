@@ -49,7 +49,8 @@ const server = http.createServer((req, res) => {
       .getByRole('button', { name: /paladin/i })
       .first()
       .click();
-    await page.locator('#modal-actions button.menu-primary').click();
+    await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+    await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
     await page.waitForFunction(
       () => Prototype.started && !Prototype.sceneLoading && document.getElementById('modal').hidden,
     );

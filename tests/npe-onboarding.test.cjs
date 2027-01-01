@@ -14,13 +14,16 @@ for (const language of ['en', 'es']) {
   const creator = shell(language, 'paladin', {stayOnTitle: true, seedSave: false});
   creator.elements.get('title-new').click();
   const rows = () => creator.elements.get('modal-actions').children;
-  const checkbox = () => rows().flatMap(row => row.children).find(el => el.type === 'checkbox');
+  const checkbox = () => rows().flatMap(row => row.children).find(el => el.type === 'checkbox' && el.getAttribute('aria-label') === (language === 'es' ? 'Omitir tutorial' : 'Skip tutorial'));
+  rows().find(b => b.classList.contains('class-character-choice')).click();
+  rows().find(b => b.classList.contains('menu-primary')).click();
   assert.equal(checkbox().checked, false);
   assert.equal(checkbox().getAttribute('aria-label'), language === 'es' ? 'Omitir tutorial' : 'Skip tutorial');
   checkbox().checked = true;
   checkbox().onchange();
-  rows().find(b => b.classList.contains('class-character-choice')).click();
-  assert(checkbox().checked, 'class selection retains the choice');
+  creator.elements.get('close-button').click();
+  rows().find(b => b.classList.contains('menu-primary')).click();
+  assert(checkbox().checked, 'returning to setup retains the choice');
   rows().find(b => b.classList.contains('menu-primary')).click();
   const skipped = Campaign.restore(JSON.parse(creator.storage.get('azeroth-v5-normal')));
   assert(skipped.tutorialSkipped());
@@ -43,6 +46,7 @@ for (const language of ['en', 'es']) {
     const cards = buttons().filter((b) => b.classList.contains('class-character-choice'));
     assert.equal(cards.length, classes.length);
     cards[classes.indexOf(cls)].click();
+    buttons().find(b => b.classList.contains('menu-primary')).click();
     const begin = buttons().find((b) => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent));
     assert(begin && !begin.disabled, 'explicit begin after hero selection');
     begin.click();
@@ -337,6 +341,7 @@ for (const language of ['en', 'es']) {
   const initialButtons = () => first.elements.get('modal-actions').children;
   first.elements.get('title-new').click();
   initialButtons().filter(b => b.classList.contains('class-character-choice'))[3].click();
+  initialButtons().find(b => b.classList.contains('menu-primary')).click();
   initialButtons().find(b => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent)).click();
   first.frame(now);
   assert(first.scope.Prototype.save());

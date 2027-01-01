@@ -6795,37 +6795,51 @@
       entry.uiWide = true;
       return entry;
     };
-    function challengeConfirm(kind) {
-      rememberName();
-      const isNightmare = kind === 'nightmare';
-      const enabled = isNightmare ? chosenNightmare : chosenSuccession;
-      if (enabled) {
-        if (isNightmare) chosenNightmare = false;
-        else chosenSuccession = false;
-        return render();
-      }
-      const accept = action(say('Activate', 'Activar'), () => {
-        if (isNightmare) chosenNightmare = true;
-        else chosenSuccession = true;
-        render();
+    function renderSetup() {
+      const checkbox = (label, value, change, detail = '') => ({
+        ...menuControls.checkbox(label, value, change, false),
+        detail,
       });
-      accept.uiPrimary = true;
-      openMenu(
-        isNightmare
-          ? say('Nightmare challenge', 'Desafío Pesadilla')
-          : say('Succession challenge', 'Desafío de sucesión'),
-        isNightmare
-          ? say(
-              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Activate Nightmare for this adventure?',
-              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. ¿Activar Pesadilla para esta aventura?',
-            )
-          : say(
-              'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
-              'Si tu personaje cae, continúa con otra clase. Las clases caídas no regresan en esta partida. Si pierdes las cuatro, termina la aventura.',
-            ),
-        [action(say('Cancel', 'Cancelar'), render), accept],
-        render,
+      const begin = action(
+        say('Begin Adventure', 'Comenzar aventura'),
+        () => commitHero(chosenClass),
       );
+      begin.uiPrimary = true;
+      begin.uiWide = true;
+      begin.saveCampaign = false;
+      openMenu(
+        say('New Adventure', 'Nueva aventura'),
+        heroClassLabel(chosenClass),
+        [
+          checkbox(
+            say('Succession', 'Sucesión'),
+            chosenSuccession,
+            value => { chosenSuccession = value; },
+            say(
+              'When you die, continue with another class. Each fallen class is lost for this adventure. Lose all four and the adventure ends.',
+              'Al morir, continúas con otra clase. Cada clase caída se pierde para esta aventura. Si pierdes las cuatro, termina la partida.',
+            ),
+          ),
+          checkbox(
+            say('Nightmare', 'Pesadilla'),
+            chosenNightmare,
+            value => { chosenNightmare = value; },
+            say(
+              'After sunset, night lasts until you restore peace. Enemies are stronger and night-exclusive creatures remain present.',
+              'Tras el atardecer, la noche dura hasta que restaures la paz. Los enemigos son más fuertes y las criaturas nocturnas permanecen presentes.',
+            ),
+          ),
+          checkbox(say('Skip tutorial', 'Omitir tutorial'), skipTutorial, value => { skipTutorial = value; }),
+          begin,
+        ],
+        () => {
+          rememberName();
+          field = null;
+          render();
+        },
+        { view: 'new-adventure' },
+      );
+      field = appendNameField(enteredName);
     }
     function render() {
       const cards = Object.entries(Campaign.classes).map(([id, c]) => {
@@ -6842,17 +6856,20 @@
           false,
           id,
         );
+        if (!special) entry.saveCampaign = false;
         return special ? entry : chosen(entry, chosenClass === id);
       });
       const begin = action(
-        say('Begin Adventure', 'Comenzar aventura'),
-        () => { if (chosenClass) commitHero(chosenClass); },
+        say('Confirm Hero', 'Confirmar personaje'),
+        () => { if (chosenClass) renderSetup(); },
         '',
         !chosenClass,
       );
       const skipChoice = () => menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'),
         skipTutorial, value => { skipTutorial = value; }, false);
       begin.uiPrimary = true;
+      begin.uiWide = true;
+      begin.saveCampaign = false;
       openMenu(
         mode === 'arena'
           ? 'New Combat Diagnostics adventure'
@@ -6870,23 +6887,6 @@
           ...(mode === 'developer' ? [skipChoice()] : []),
           ...(!special
             ? [
-                chosen(
-                  action(
-                    say('Succession', 'Sucesión') + (chosenSuccession ? ' ✓' : ''),
-                    () => challengeConfirm('succession'),
-                    say('Fallen classes are lost permanently.', 'Las clases caídas se pierden permanentemente.'),
-                  ),
-                  chosenSuccession,
-                ),
-                chosen(
-                  action(
-                    say('Nightmare', 'Pesadilla') + (chosenNightmare ? ' ✓' : ''),
-                    () => challengeConfirm('nightmare'),
-                    say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.'),
-                  ),
-                  chosenNightmare,
-                ),
-                skipChoice(),
                 begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
@@ -6900,12 +6900,7 @@
         special ? specialBack : newAdventureBack,
         { view: 'class-select' },
       );
-      field = appendNameField(enteredName);
-      if (!special) {
-        const host = $('modal-actions');
-        const nameRow = host.children[host.children.length - 1];
-        host.insertBefore?.(nameRow, host.children[cards.length]);
-      }
+      if (special) field = appendNameField(enteredName);
     }
     render();
   }

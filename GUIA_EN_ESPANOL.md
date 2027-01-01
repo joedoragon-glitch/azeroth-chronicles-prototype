@@ -26,7 +26,7 @@ Es una aventura para un jugador. Puedes elegir entre Paladín, Mago, Explorador 
 
 ## Tus primeros pasos
 
-Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. Cuando por fin haya paz, todavía te queda algo por hacer. Descansa en un refugio, una fuente o un cuartel terminado para ver el final. También puedes activar **Pesadilla** al comenzar una aventura, con o sin Sucesión. Tras un breve atardecer, no volverá a amanecer hasta que restaures la paz.
+Elige y confirma tu personaje al comenzar una partida. En la siguiente pantalla puedes ponerle un nombre, activar los desafíos y seleccionar **Comenzar aventura**. Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. Cuando por fin haya paz, todavía te queda algo por hacer. Descansa en un refugio, una fuente o un cuartel terminado para ver el final. También puedes activar **Pesadilla** al comenzar una aventura, con o sin Sucesión. Tras un breve atardecer, no volverá a amanecer hasta que restaures la paz.
 
 Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis. Cruza el arroyo y detente en la curva antes del puente norte. Ahí puedes construirlo durante el tutorial.
 

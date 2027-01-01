@@ -86,7 +86,8 @@ function overlaps(a, b) {
       );
       await f.locator('#title-new').click();
       await f.getByRole('button', { name: /Palad/i }).click();
-      await f.locator('#modal-actions button.menu-primary').click();
+      await f.locator('#modal[data-view="class-select"] button.menu-primary').click();
+      await f.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
       await f.waitForFunction(
         () =>
           window.Prototype?.started &&

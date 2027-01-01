@@ -74,7 +74,8 @@ const root = path.resolve(__dirname, '..'),
       await page.locator('#title-new').waitFor({ state: 'visible' });
       await page.locator('#title-new').click();
       await page.locator('#modal-actions button').filter({ hasText: 'Paladin' }).first().click();
-      await page.locator('#modal-actions button.menu-primary').click();
+      await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+      await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
       await page.waitForFunction(() => Prototype.audio.ctx?.state === 'running');
       try {
         await page.waitForFunction(() => !!Prototype.audio.recordedScore);

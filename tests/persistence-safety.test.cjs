@@ -103,6 +103,7 @@ console.log(
   // The saved language is reused; a new campaign does not choose language again.
   app.scope.confirm = () => false;
   click('🛡');
+  click('Confirm Hero');
   click('Begin Adventure');
   assert.equal(
     app.storage.get(P.saveKey('normal')),
@@ -116,7 +117,7 @@ console.log(
     setItem(key, value);
   };
   const before = app.scope.Prototype.game;
-  click('🛡');
+  click('Begin Adventure');
   assert.equal(
     app.scope.Prototype.game,
     before,
