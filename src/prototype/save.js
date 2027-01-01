@@ -218,6 +218,7 @@
       late: flags,
       victories: flags,
       rescued: flags,
+      legacyInventory: values,
       keys: flags,
       paid: flags,
       tickets: flags,

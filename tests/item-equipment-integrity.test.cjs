@@ -153,6 +153,7 @@ test('Manual legacy and tier equipment selections persist across save, reload an
   assert.equal(c.hero.legacyEquipped, true);
   assert(c.equipLegacy('Espada de Cruzado'));
   let r = Campaign.restore(c.snapshot());
+  assert.deepEqual(r.s.legacyInventory, c.s.legacyInventory);
   assert.equal(r.hero.weaponSelection, 'Espada de Cruzado');
   assert.equal(r.hero.legacyWeaponName, 'Espada de Cruzado');
   assert.equal(r.hero.legacyEquipped, true);
@@ -193,17 +194,21 @@ test('Inventory exposes active equipment, reforges and hero-only tonic stock', (
   c.hero.weapon = 1;
   c.hero.armorTier = 1;
   c.hero.reforges['armor:1'] = true;
+  const tonics = () => opened.description.sections.find(s => s.title === 'Preparation Tonics').text;
+  const equipment = () => opened.actions.find(a => a.label === 'Equipment').action();
   ui.inventory();
+  assert.match(tonics(), /^Stored: 2\n\+10%/);
+  equipment();
   assert(opened.description.includes('Equipped weapon: tier 1'));
   assert(opened.description.includes('Armor reforge: active'));
-  assert(opened.description.includes('Preparation Tonics: 2 stored · inactive'));
   assert(c.usePreparationTonic());
   ui.inventory();
-  assert(opened.description.includes('ACTIVE on hero only'));
+  assert.match(tonics(), /^Stored: 1\nACTIVE/);
   c.s.legacyInventory = ['Arma de las Cumbres'];
   c.hero.reforges['weapon:1'] = true;
   assert(c.equipLegacy('Arma de las Cumbres'));
   ui.inventory();
+  equipment();
   assert(opened.description.includes('Equipped weapon: Arma de las Cumbres'));
   assert(
     opened.description.includes('Weapon reforge: owned (inactive while legacy weapon equipped)'),

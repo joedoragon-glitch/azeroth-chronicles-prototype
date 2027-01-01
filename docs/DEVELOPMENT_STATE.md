@@ -1,9 +1,11 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.449 -->
-**Current code/build version:** `0.9.1+snapshot.dev.449` — [Armor effectiveness](COMBAT_CONDITIONS_V09.md#armor-effectiveness). Candidate pending publication.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.450 -->
+**Current code/build version:** `0.9.1+snapshot.dev.450` — [Armor effectiveness](COMBAT_CONDITIONS_V09.md#armor-effectiveness). Candidate pending publication.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.446` — [#1140](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1140) separated basic attacks and specials. [Pages run 53102052455](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53102052455) succeeded. Live marker, worker and combat modules verified at `d074a3c531c5`. Installed-device uptake remains unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.449` — [#1143](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1143). [Pages run 53113381396](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53113381396) published `06bb76491`. Live build marker, combat sources and worker fingerprints verified. Installed-device uptake remains unverified.
+
+**Earlier publication** `0.9.1+snapshot.dev.446` — [#1140](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1140) separated basic attacks and specials. [Pages run 53102052455](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53102052455) succeeded. Live marker, worker and combat modules verified at `d074a3c531c5`. Installed-device uptake remains unverified.
 
 **Earlier publication** `0.9.1+snapshot.dev.444` — [Pages run 53093929097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53093929097) succeeded for `98fad7f96210` with Ranger combo Slow, leader auras, pursuit, regrouping, companion ranges and reset recovery. Installed-device uptake remains unverified.
 
@@ -217,9 +219,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.449** | Base armor effectiveness 100%. Paladin starts with 9 armor and gains 3 percentage points per level. |
-| Earlier source | **dev.448** | Shared hero damage bonus remains 12. Basic attacks for all four classes, terrain impacts and Ranger previews checked at 12, 0 and 16. |
-| Earlier source | **dev.447** | Check reach before casting, restore spitter control and let mixed Ringleader pairs defend their healer. |
+| Source | **dev.450** | 100% base effectiveness. Paladin starts at 9 armor and gains 3 percentage points per level. Soldiers start at 8. Snapshots retain legacy weapon inventory. |
+| Earlier source | **dev.449** | All four heroes share a configurable bonus of 12 in the existing Power + 12 formulas. Pure Power moves remain unchanged. |
+| Earlier source | **dev.448** | Restore movement during monster preparation. Ranged tactics use 320/416 reach. Guardian withdrawal grants an immediate ward and dashes at 700 units/s to 250 separation. It repeats at 150 while the ward lasts. |
 | Earlier source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
@@ -227,17 +229,18 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.449`** | Armor effectiveness and Paladin Fortitude, pending publication. |
+| Build/cache version | **`0.9.1+snapshot.dev.450`** | Armor effectiveness, pending publication. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
-| Focused automation | **dev.447** | Maneuver admission, both spitter waves, healer protection, Guardian roles and save restoration passed. The separate Abyss trap proximity failure remains outside this change. |
+| Focused automation | **dev.450** | Passed shared damage, Goblin armor, class passives, Paladin block, melee pets, boss armor and equipment tests including save reload and Succession. |
+| Previous automation | **dev.448** | Tactical range, withdrawal, movement, damage, independent attacks and healing checks passed. The separate Abyss trap proximity failure remains outside this change. |
 | Previous automation | **dev.430** | Ranged warning, healer priority and area healing checks passed. Two older suites also fail on main (captain special range and line vs circle). |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
-| Last independently read live build marker | **dev.446** | Public build.txt matched `d074a3c531c5`. |
-| GitHub Pages publication | **dev.446** | [Pages run 53102052455](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53102052455) succeeded. |
+| Last independently read live build marker | **dev.447** | Public build.txt matched `4abe948262d1`. |
+| GitHub Pages publication | **dev.447** | [Pages run 53103012694](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53103012694) succeeded. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 

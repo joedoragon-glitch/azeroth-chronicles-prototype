@@ -238,8 +238,8 @@ console.log('PASS two-second Rogue cast floor prevents spam without retaining a 
   assert(!a.returning, 'active synthetic Rogue fixture must not start its escape in returning state');
   c.s.time += 0.1;
   c.updateEnemies(0.1);
-  assert(a.x === originalX,
-    'escape pauses during warning: ' + JSON.stringify({
+  assert(a.x === originalX - 8 && a.telegraph?.rogueMove,
+    'escape takes exactly one outward step during warning: ' + JSON.stringify({
       before: originalX, after: a.x, phase: c.tacticalRogueRegroup(a)?.phase,
       returning: a.returning, aggro: a.aggro, motion: a.motion?.kind,
       warning: a.telegraph?.name, heroX: c.hero.x, calls: approachOrders,
@@ -309,11 +309,12 @@ console.log('PASS isolated Ringleader summons first instead of standing and repe
   const before = a.x;
   c.s.time += 0.1;
   c.updateEnemies(0.1);
-  assert.equal(a.x, before, 'Ringleader holds position during Smoke Trick warning');
+  assert.equal(a.x, before - 9, 'Ringleader takes one outward step during Smoke Trick');
+  assert(a.telegraph?.rogueMove, 'Smoke Trick remains committed while moving');
   assert.equal(inbound, 0, 'mobile Smoke Trick does not turn escaping Ringleader toward hero');
   assert.equal(c.tacticalRogueRegroup(a).phase, 'escape');
 }
-console.log('PASS blocked Ringleader reinforcement holds position during Smoke Trick');
+console.log('PASS Ringleader without reinforcements withdraws during Smoke Trick');
 
 {
   const { c, z, a } = encounter();

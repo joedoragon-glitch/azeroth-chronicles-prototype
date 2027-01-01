@@ -6,14 +6,14 @@ const levels = require('../src/prototype/critical-levels');
 // Calculated baseline snapshot, as percentages before display rounding.
 const expected = {
   "Bone Hook": 306.6666666667,
-  "Disengaging Shot": 234.7826086957,
+  "Disengaging Shot": 169.5652173913,
   "Battle Shove": 306.6666666667,
   "Rockside Slam": 306.6666666667,
   "Retreating Bog Spit": 234.7826086957,
   "Reed Spit Screen": 234.7826086957,
   "Cinder Spit Screen": 234.7826086957,
-  "Retreating Axe": 234.7826086957,
-  "Covering Stone": 234.7826086957,
+  "Retreating Axe": 169.5652173913,
+  "Covering Stone": 169.5652173913,
   "Alpha Crossbite": 393.3333333333,
   "Ossuary Rattle": 406.6666666667,
   "Nightclaw Reversal": 386.6666666667,
