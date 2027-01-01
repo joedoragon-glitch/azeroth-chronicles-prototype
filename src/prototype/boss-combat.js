@@ -1281,7 +1281,7 @@
         // withdrawal cast. Neither Silence stops the normal covering basic
         // selected below this block.
         if (!this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            visible && this.ordinaryReady(e, 'cd')) {
+            visible && (this.enemyBasicClock(e) === 'cd' || this.ordinaryReady(e, 'cd'))) {
           if (
             (e.captain || e.roomCaptain) &&
             gap < (this.captainProfile(e)?.specialRange || 420)
@@ -1294,7 +1294,7 @@
             skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
             e.nightOnly &&
-            e.species === 'wraith' && e.cd <= 0 &&
+            e.species === 'wraith' &&
             e.specialCd <= 0 &&
             gap < R.nightEnemyCombat.wraith.radius
           )

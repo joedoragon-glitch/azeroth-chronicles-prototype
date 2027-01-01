@@ -35,7 +35,6 @@
     // are weak keys; a zone or class change automatically invalidates them.
     const roguePerformanceBoons = new WeakMap();
     const charmedPursuitWindows = new WeakMap();
-    const charmedSquadSkills = new WeakMap();
     // A charge fizzle earns the pet's ready first special one brief turn.
     // Kept outside unit/save state; never shared across pets or campaigns.
     const petFirstAfterFailedCharge = new WeakMap();
@@ -540,7 +539,7 @@
         // Keep normal skills and basics available while moving or holding.
         const foe = dist(u, e) <= reach && this.line(u, e) ? e :
           threats.find(t => t.hp > 0 && t.hpTarget !== 0 && dist(u, t) <= reach && this.line(u, t)) || e;
-        if (this.line(u, foe) && !this.companionTrySkill(u, foe)) this.companionCoverAttack(u, foe, true);
+        if (this.line(u, foe) && !this.companionCombatAction(u, foe)) this.companionCoverAttack(u, foe, true);
         return true;
       }
       companionSurvivalMode(u) {
@@ -1475,7 +1474,7 @@
           state.point = { x: u.x, y: u.y };
           this.clearCompanionTravel(u);
           const fired = contribution.slot
-            ? this.companionTrySkill(u, contribution.target)
+            ? this.companionCombatAction(u, contribution.target)
             : this.companionCoverAttack(u, contribution.target);
           if (fired) this._tacticalPartyTargets?.set(u.id, contribution.target.id);
           return true;
@@ -2260,8 +2259,7 @@
               this.s.time + veteran.soldierWardSeconds);
           }
           u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-          u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
-          u.cd = Math.max(u.cd, 0.4);
+          u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
           // A blocked Power Strike still spends its cooldown and shows the
           // swing, but must not emit a landed melee impact or grant its ward.
           if (landed) this.event('melee', {
@@ -2298,8 +2296,7 @@
         if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
         u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
-        u.cd = Math.max(u.cd, 0.4);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         const shot = Math.max(1, dist(u, target));
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
@@ -2464,7 +2461,7 @@
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
         u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -2649,14 +2646,12 @@
           spec = R.tacticalUtility[def?.name],
           native = kind === 'native',
           cooldown = native ? 'skillNightCd' : 'skill3Cd',
-          cfg = R.balance.companions.charmedSkills,
-          team = charmedSquadSkills.get(this) ||
-            { basic: 0, elite: 0, heritage: 0, lastTime: this.s.time };
+          cfg = R.balance.companions.charmedSkills;
         if (!this.isCharmedCompanion(u) || u.active === false ||
             u.hp <= 0 ||
             (this.hero.class !== 'rogue' && !u.charmRingleaderTrained) ||
+            !this.ordinaryReady(u, 'skillGlobalCd') ||
             !def || (target.hpTarget === 0 && !spec && !def.slow && !def.push) || (u[cooldown] || 0) > 0 ||
-            this.s.time < (team[native ? 'basic' : 'heritage'] || 0) ||
             dist(u, target) > def.range) return false;
         const from = { x: u.x, y: u.y },
           targetRange = Math.max(1, dist(u, target));
@@ -2770,12 +2765,7 @@
             this.move(u, flank, 560, 0.16);
         }
         u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
-        u.skillGlobalCd = cfg.globalCooldown;
-        u.cd = Math.max(u.cd, 0.35);
-        team[native ? 'basic' : 'heritage'] =
-          this.s.time + (native ? cfg.basicSquadSpacing : cfg.eliteSquadSpacing);
-        team.lastTime = this.s.time;
-        charmedSquadSkills.set(this, team);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
           kind, x: visualCenter.x, y: visualCenter.y,
@@ -2818,25 +2808,17 @@
             ? this.companionCombatReach(u)
             : Math.min(cfg.meleeManeuverReach, this.companionCombatReach(u) + 25),
           distance = dist(u, target),
-          team = charmedSquadSkills.get(this) ||
-            { basic: 0, elite: 0, heritage: 0, lastTime: this.s.time },
           nightNative = R.balance.companions.charmNightNative[species],
           heritage = R.balance.companions.charmHeritage[species];
-        if (this.s.time < team.lastTime) {
-          team.basic = 0;
-          team.elite = 0;
-          team.heritage = 0;
-        }
-        team.lastTime = this.s.time;
         if (distance > reach &&
             !(nightNative && distance <= nightNative.range) &&
             !(this.charmedEliteTrained(u) && heritage &&
               distance <= heritage.range)) return false;
         // A solid wave can favor a native ward, never a substitute attack.
         if (wardOnly && (!R.tacticalUtility[ordinary.name]?.ward || distance > reach ||
-            !this.companionReady(u, 'skill1Cd', true) || this.s.time < team.basic)) return false;
+            !this.companionReady(u, 'skill1Cd', true))) return false;
         const eliteReady = !wardOnly && distance <= reach && !!signature &&
-          this.companionReady(u, 'skill2Cd', true) && this.s.time >= team.elite;
+          this.companionReady(u, 'skill2Cd', true);
         const nearby = eliteReady && ['scatter', 'sweep'].includes(signature.effect)
           ? this.zone().enemies.filter((e) =>
             e.hp > 0 && !e.neutral && !e.returning &&
@@ -2848,14 +2830,12 @@
         const elite = eliteReady &&
           (signature.effect === 'scatter' || signature.effect === 'sweep'
             ? nearby.length > 0 : true);
-        // Native then Ringleader retain priority when their timers are ready.
-        // Heritage is a genuine third skill, never a replacement or a reason
-        // to starve a ready existing action. It fills the next legal opening.
+        // One choice per decision. Only the released skill starts a cooldown.
+        // Signatures and native moves take priority over heritage.
         // Night-native powers are ADDITIONAL, not a replacement for the
         // species' Rogue basic. This preserves the authored ordinary,
         // Skill-2 Ringleader, night signature and third heritage identities.
-        if (!elite && (!this.companionReady(u, 'skill1Cd', true) ||
-            this.s.time < team.basic || distance > reach)) {
+        if (!elite && (!this.companionReady(u, 'skill1Cd', true) || distance > reach)) {
           if (nightNative && this.charmedSpeciesSpecial(
               u, target, nightNative, 'native')) return true;
           return this.charmedEliteTrained(u) &&
@@ -2967,11 +2947,7 @@
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
           this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
-        u.skillGlobalCd = cfg.globalCooldown;
-        u.cd = Math.max(u.cd, 0.35);
-        team[elite ? 'elite' : 'basic'] = this.s.time +
-          (elite ? cfg.eliteSquadSpacing : cfg.basicSquadSpacing);
-        charmedSquadSkills.set(this, team);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('companionSkill', {
           source: u.id, unitType: u.type,
           skill: profile.name, targetId: target.id, slot,
@@ -3009,6 +2985,13 @@
         if (threats.some(e => e.hpTarget !== 0 && inReach(e))) return false;
         const fallback = mortalTargets.find(inReach);
         return !!fallback && this.companionTrySkill(u, fallback);
+      }
+      // A successful special owns this AI decision. A due basic still uses
+      // its own line, range, survival and target checks after any movement.
+      companionCombatAction(u, target) {
+        if (!this.companionTrySkill(u, target)) return false;
+        this.companionPreparingBasic(u, target);
+        return true;
       }
       companionTrySkill(u, target) {
         if (this.townBlocksOffense(u)) return false;
@@ -4806,7 +4789,7 @@
             // cone and circle heritage options could never become reachable.
             // Ordinary Rangers keep their original covering-shot behavior.
             const defensiveSkill = !!monster && !!u.charmOrigin &&
-              this.companionTrySkill(u, e);
+              this.companionCombatAction(u, e);
             const covered = defensiveSkill || this.companionCoveringShot(u, e);
             if (!monster && !covered && visible && d <= this.companionCombatReach(u))
               this.archerBasic(u, e, d);
@@ -4861,13 +4844,13 @@
             );
             return;
           }
-          if (this.companionTrySkill(u, e)) return;
+          if (this.companionCombatAction(u, e)) return;
           if (!monster && threats?.length > 1 && this.companionMovingStrike(u, e, threats, true)) return;
           this.archerBasic(u, e, d);
           return;
         }
         if (u.type !== 'soldier') return;
-        if (this.line(u, e) && dist(u, e) <= 185 && this.companionTrySkill(u, e)) return;
+        if (this.line(u, e) && dist(u, e) <= 185 && this.companionCombatAction(u, e)) return;
         if (threats?.length > 1) this.companionMovingStrike(u, e, threats, true);
         if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e)) {
           const point = this.hero.class === 'rogue' && !u.order && !this.s.recallActive &&
@@ -5018,7 +5001,7 @@
                 }
                 if (!this.tacticalDirectTargetable(foe)) continue;
                 found = true;
-                if (!this.s.recallActive && this.companionTrySkill(u, foe)) break;
+                if (!this.s.recallActive && this.companionCombatAction(u, foe)) break;
                 if (this.companionReady(u, 'cd')) {
                   if (u.type === 'pet') this.petDefensiveCounter(u, foe);
                   else this.companionCoverAttack(u, foe, true);

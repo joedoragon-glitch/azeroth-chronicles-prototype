@@ -89,6 +89,9 @@
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
   const captainSelfHealRecovery = new WeakMap();
+  // Instant heals have no warning. Give the actor one decision to release
+  // the heal before selecting another special. Ongoing ticks are independent.
+  const healDecision = new WeakMap();
   // Like aggro, this assessment is transient. A restored game starts a new fight.
   const disgorgement = new WeakMap();
   const archiveRepairSites = [
@@ -7198,6 +7201,7 @@
       this.cancelEncounter(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      healDecision.delete(e);
       // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
       delete e.hpTarget;
       delete e.hpDebt;
@@ -9449,9 +9453,9 @@
         // An eligible basic and a special can both release on this frame.
         // Reuse the lawful combat target without touching any committed aim.
         const leader = basicClock === 'basicCd';
-        // Ordinary actors retain their normal decisions outside warnings.
-        // During a warning their cd still belongs to the basic attack.
-        if ((leader || e.telegraph) && !e[basicClock]) {
+        // Check before healing, regroup and night casts can consume the
+        // decision. Legacy aimed shots retain their committed release.
+        if (!e[basicClock]) {
           const hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
           this.enemyParallelBasic(e, target);
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
@@ -9689,10 +9693,6 @@
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
         if (!opportunity && e.hybrid && visible)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
-        if (!opportunity && basicClock === 'cd' && d <= range && e.cd <= 0 && firingLine) {
-          this.enemyStartBasic(e, target, ranged);
-          opportunity = true;
-        }
         // Reuse the real attack decision and line test. Committed actions
         // above own their ticks, so they cannot charge an escape timer.
         if ((e.fieldCaptain || e.type === 'boss') &&
@@ -9872,6 +9872,7 @@
       this.clearEnemyUnderFire(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      healDecision.delete(e);
       e.aggro = false;
       delete e.ashCloud;
       delete e.ashNextAt;
@@ -10860,7 +10861,11 @@
     'tacticalRogueMove', 'tacticalEmergencyCall', 'enemySupportHeal', 'enemyHybridSelfHeal']) {
     const start = Campaign.prototype[key];
     Campaign.prototype[key] = function (enemy, ...args) {
+      const ordinary = enemy && this.enemyBasicClock(enemy) === 'cd';
+      if (ordinary && healDecision.get(enemy) > this.s.time) return false;
       const started = start.call(this, enemy, ...args);
+      if (ordinary && started && (key === 'enemySupportHeal' || key === 'enemyHybridSelfHeal'))
+        healDecision.set(enemy, this.s.time + R.tacticalFoundation.thinkingSeconds);
       if (started && this._countermand) this.countermandAttempt(enemy);
       return started;
     };
