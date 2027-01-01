@@ -5,6 +5,8 @@
 
 **dev.460** — [Companion growth and Mastery](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#companion-growth-and-mastery).
 
+**Temporary v0.9.2 companion progression.** Resume the full project after v0.9.2. All changes in #1154 and #1155 remain open to revision, including HP growth, tier effects, per-point benefits, inheritance and paid training. See the [post-release handoff](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#temporary-implementation-for-v092).
+
 **dev.459** — [Companion skill timing](COMBAT_CONDITIONS_V09.md#soldier-and-archer-skills).
 
 **dev.458** — [Interior wall collision](TREASURY_FORTS_AND_ARCHIVE_DEV125.md#interior-walls) applies to both sides. Publication pending.

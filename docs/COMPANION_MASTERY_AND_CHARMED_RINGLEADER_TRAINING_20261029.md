@@ -2,6 +2,12 @@
 
 > **Owner design contract dated 29 October 2026; subsequently implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) at [main@b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** The original design/checklist sections are preserved as the decision history, not an open implementation queue. The current post-merge status and genuinely deferred work are recorded at the bottom. [PR #609](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/609) was closed unmerged after being consolidated into #608.
 
+## Temporary implementation for v0.9.2
+
+**Owner decision, 1 January 2027.** Resume the entire companion progression project after v0.9.2. The role-specific HP gains and skill tier changes in [#1154](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1154) and the per-point benefits, inheritance and paid upgrades in [#1155](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1155) are temporary. Every mechanic, rate, threshold, price and interaction remains open to revision.
+
+For the post-release review, start with the then-current runtime and saved purchases. Compare new recruits and veterans at the same hero level with no training, partial training and full inheritance. Reassess how quickly the party grows, what players gain from paying early, and whether individual specialization is still desirable. The historical design below records earlier decisions. This review does not block v0.9.2.
+
 ## Companion growth and Mastery
 
 From dev.460, a hired Soldier starts at 120 HP and gains 24 per hero level after the first. A hired Archer starts at 105 and gains 18. Pets and Charmed monsters retain 12 per level, including monsters assigned Soldier or Archer roles. Recruitment and restoration use the same calculation. Existing saves keep purchased Vitality and earned Mastery. Restoring a wounded troop preserves missing HP, and fallen troops stay down.
