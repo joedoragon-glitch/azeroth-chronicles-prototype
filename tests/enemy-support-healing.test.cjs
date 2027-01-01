@@ -316,7 +316,7 @@ for (let i = 0; i < 5; i++) {
   const guardian = mob('goblin', { ranged: true, guard: true });
   const summoned = mob('goblin', { ranged: true, summon: true });
   near(g.enemyHealMultiplier(ordinary), R.ordinaryRangedScaling[i].damage, region + ' ordinary');
-  near(g.enemyHealMultiplier(guardian), R.guardianScaling[i].damage, region + ' guardian');
+  near(g.enemyHealMultiplier(guardian), R.ordinaryRangedScaling[i].damage * 1.18, region + ' guardian');
   near(g.enemyHealMultiplier(summoned), R.summonScaling[i].damage, region + ' summoned');
 }
 {

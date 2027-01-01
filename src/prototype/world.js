@@ -2251,7 +2251,10 @@
         !Object.hasOwn(e, 'projectileStyle')
       )
         return;
+      const wasRanged = !!e.ranged;
       game.configureEnemy(e, index);
+      if (e.guard && e.guardianBalanceVersion === 3 && wasRanged !== !!e.ranged)
+        game.guardianPopulation(z, e);
       // Later layout changes can also switch a distance-selected post.
       reconcileFieldScaling(game, z, e);
     }
