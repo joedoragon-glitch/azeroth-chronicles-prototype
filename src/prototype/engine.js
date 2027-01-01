@@ -8610,7 +8610,7 @@
     }
     // Pursuit and tactical withdrawal spend the same burst. Changing direction,
     // choosing another ally or switching to a longer route cannot refresh it.
-    tryEnemyMovementBurst(e, canStart) {
+    tryEnemyMovementBurst(e, canStart, bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent')) {
       const ordinary = this.ordinaryPursuitBurstEligible(e),
         duration = ordinary && !this.enemyRanged(e)
           ? R.balance.pursuit.meleeBurstSeconds : pursuitBurstSeconds,
@@ -8619,19 +8619,24 @@
       // Clamp older long deadlines without restarting an active burst.
       if (ordinary && e.pursuitBurstReadyAt > this.s.time + interval)
         e.pursuitBurstReadyAt = this.s.time + interval;
-      if (!canStart || e.pursuitBurst > 0 || this.s.time < (e.pursuitBurstReadyAt || 0)) return;
+      // Store the ordinary deadline. Check the live aura at renewal so leaving
+      // its radius or losing the leader immediately removes the shorter wait.
+      const advance = bonus > 0 ? interval - duration - R.balance.pursuit.auraRecoverySeconds : 0;
+      if (!canStart || e.pursuitBurst > 0 || this.s.time + advance < (e.pursuitBurstReadyAt || 0)) return;
       e.pursuitBurst = duration;
       e.pursuitBurstUsed = true;
       e.pursuitBurstReadyAt = this.s.time + interval;
     }
-    enemyPursuitSpeed(e) {
-      if (e.type === 'boss') return R.balance.pursuit.bossSpeed;
-      return e.captain || e.roomCaptain || e.fieldCaptain || this.ordinaryPursuitBurstEligible(e)
-        ? R.balance.pursuit.ordinarySpeed : R.balance.enemyOrdinaryMeleePursuitSpeed;
+    enemyPursuitSpeed(e, bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent')) {
+      const base = e.type === 'boss' ? R.balance.pursuit.bossSpeed
+        : e.captain || e.roomCaptain || e.fieldCaptain || this.ordinaryPursuitBurstEligible(e)
+          ? R.balance.pursuit.ordinarySpeed : R.balance.enemyOrdinaryMeleePursuitSpeed;
+      return base * (100 + bonus) / 100;
     }
     tacticalWithdrawalSpeed(e) {
-      this.tryEnemyMovementBurst(e, !this.shadowPinned(e));
-      return this.enemyPursuitSpeed(e) *
+      const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
+      this.tryEnemyMovementBurst(e, !this.shadowPinned(e), bonus);
+      return this.enemyPursuitSpeed(e, bonus) *
         this.mountedMovementFactor(e) * this.nightTempo() *
         (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
         this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
@@ -9694,12 +9699,13 @@
             this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
               nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
+          const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
           if (target === this.hero)
-            this.tryEnemyMovementBurst(e, visible && d > range);
+            this.tryEnemyMovementBurst(e, visible && d > range, bonus);
           this.follow(
             e,
             target,
-            this.enemyPursuitSpeed(e) *
+            this.enemyPursuitSpeed(e, bonus) *
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader' ? R.ringleaderScaling.pursuit : 1) *
               (e.captainPhaseMove || 1) *

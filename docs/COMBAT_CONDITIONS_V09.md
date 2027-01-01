@@ -26,6 +26,12 @@ All regrouping enemies use the same 320-unit boundary as Archer and ranged pet b
 
 Ordinary melee and ranged enemies, including native guardians and Ringleaders, pursue at 201.25 units per second before modifiers, up 15% from 175. The Ringleader pursuit bonus brings that to 241.5. A burst adds 50% speed for 2.4 seconds in melee roles and 1.2 seconds in ranged roles, including ranged hybrids. Both recover for two seconds, giving 4.4 and 3.2 seconds between starts respectively. The same timer runs during tactical withdrawal and continues through decisions and casts. Captains now pursue at 201.25 units/s and bosses at 166.75, also a 15% increase. Their 1.2-second bursts still renew every 7 and 5.5 seconds respectively. This increase also applies to ordinary repositioning after a blocked approach. Special attacks, summons, emergency reinforcements, Overtime and Charmed companions retain their prior movement rules.
 
+### Leader auras and movement
+
+A higher-ranking captain or boss within 600 units adds 10% to base combat movement. A TRUE boss projects the same bonus within 800. Each superior rank contributes once, so two captains give 10% and a captain plus a boss give 20%. Ringleaders grant no movement aura. Their own 20% pursuit bonus still multiplies the adjusted base.
+
+While any of these movement auras applies, burst recovery is 1.5 seconds for eligible recipients, including lower-ranking leaders and summoned allies. Overlap never reduces it further. The game checks current range and leader status when deciding whether another burst can start. Leaving range or losing the leader restores the usual deadline without cutting short a burst in progress. A dying leader projects until actual death. Tactical withdrawal shares these effects. Detection and pursuit boundaries stay unchanged.
+
 ### Completed encounter resets
 
 An enemy that finishes returning home alive starts fresh at full base HP. Pending damage, overkill debt and the previous hit’s kill credit clear together. Damage keeps rolling during the return. An enemy that dies before completion stays dead. Tactical retreats and regrouping alone grant no reset.

@@ -6521,10 +6521,10 @@
   };
   // Superior ranks contribute once each. Attack and armor share a percentage.
   const enemyLeaderAura = Object.freeze([
-    Object.freeze({ radius: 400, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
-    Object.freeze({ radius: 600, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
-    Object.freeze({ radius: 600, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
-    Object.freeze({ radius: 800, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
+    Object.freeze({ radius: 400, pursuitPercent: 0, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, pursuitPercent: 10, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, pursuitPercent: 10, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
+    Object.freeze({ radius: 800, pursuitPercent: 10, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
   ]);
   // #951 armor audit. Entries are keyed by combat identity, never localized
   // names, mutable HP, displayed levels, ancestry, or the order of a spawn.
@@ -8143,6 +8143,7 @@
       ordinarySpeed: 201.25, // Includes captains.
       bossSpeed: 166.75,
       meleeBurstSeconds: 2.4,
+      auraRecoverySeconds: 1.5,
       meleeRecoverySeconds: 2, // Existing tuning key shared by both enemy roles.
     },
     growth: { xpPerLevel: 120, hpPerLevel: 25 },
