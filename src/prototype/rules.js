@@ -7717,6 +7717,7 @@
     endure: Object.freeze({ duration: 2, floorHp: 1 }),
   });
   const basicAttackCombo = {
+    rangerSecondSlowSeconds: 3,
     steps: 3,
     resetSeconds: 4,
     multipliers: [1, 1.1, 1.2],
