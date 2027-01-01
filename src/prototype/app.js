@@ -1744,8 +1744,8 @@
       'Rayo arcano amplio: golpea en una línea ancha hasta que alguien lo bloquee',
     'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
       'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
-    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':
-      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada una de las tres órdenes se recarga por separado. Solo los ataques manuales y los que responden a una cura causan Mareo. Espera a que regrese para volver a enviarlo.',
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy and Wither. While Dizzy from this hit, the target receives 50% less healing. The hawk must return before flying again.':
+      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada orden tiene su propia recarga. Solo los ataques manuales y contra sanadores causan Mareo y Marchitamiento. Mientras dure ese Mareo, el objetivo recibe un 50 % menos de curación. El halcón debe regresar antes de volver a salir.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Use your charged attack on a monster. Tap Skill 1 on the upper bar.':
@@ -6904,8 +6904,8 @@
       detailEs: 'Tienes un arco, un halcón adiestrado y muy poco interés en combatir en igualdad de condiciones.',
       tap: 'Tether enemies with an arrow. Drag them as you move and deal additional damage when the threads snap.',
       tapEs: 'Enlaza enemigos con una flecha. Arrástralos al desplazarte e inflige daño adicional al romperse los hilos.',
-      hold: 'Send your hawk over obstacles to attack. It also independently intercepts fleeing enemies and disrupts healers.',
-      holdEs: 'Envía a tu halcón a atacar por encima de los obstáculos. También intercepta por su cuenta a los enemigos que huyen y hostiga a los sanadores.',
+      hold: 'Send your hawk over obstacles to attack. Manual hits and automatic strikes against healers inflict Dizzy and halve healing received. It also intercepts retreats.',
+      holdEs: 'Envía a tu halcón a atacar por encima de los obstáculos. Los ataques manuales y contra sanadores causan Mareo y reducen a la mitad la curación recibida. También intercepta retiradas.',
     },
     rogue: {
       en: 'Rogue', es: 'Pícara',
@@ -11811,7 +11811,7 @@
     "Waterball": ["Take less damage while moving and casting. Damage and Concussion won’t interrupt preparation. Your chains now inflict Dizzy.", "Muévete y usa habilidades mientras recibes menos daño. Ni el daño ni la Conmoción interrumpen la preparación. Tus cadenas ahora causan Mareo."],
     "Arcane Cataclysm": ["Blast a group and briefly inflict Vulnerability. Stacks with Fracture and Rupture.", "Daña a varios enemigos y causa Vulnerabilidad por un instante. Se suma a la de Fractura y Ruptura."],
     "Silver Thread": ["Bind enemies and move away to pull them. They lose leader auras and new heals from allies. The threads hurt when they snap.", "Ata a tus enemigos y aléjate para arrastrarlos. Pierden las auras de liderazgo y no reciben nuevas curas de aliados. El hilo hace daño al romperse."],
-    "Hawk Interception": ["Send your hawk over obstacles to inflict Dizzy. It also stops fleeing enemies and strikes healers after they heal. Wait for it to return.", "Envía al halcón por encima de obstáculos para causar Mareo. También frena a quienes huyen y ataca a los sanadores después de que curen. Espera a que vuelva."],
+    "Hawk Interception": ["Send your hawk over obstacles. A manual hit or a strike against a healer inflicts Dizzy and Wither, halving healing received for as long as Dizzy lasts. It also intercepts retreats without applying either effect.", "Envía al halcón por encima de los obstáculos. Los ataques manuales y contra sanadores causan Mareo y Marchitamiento. El objetivo recibe la mitad de la curación mientras dure el Mareo. Al interceptar retiradas no aplica ninguno de los dos efectos."],
     "Shadow Pin": ["Pin an enemy in place. It can still fight and heal. Silver Thread can’t bind it. Recovery doubles against captains and bosses.", "Inmoviliza a un enemigo. Aún puede luchar y curar. No puedes atarlo con Hilo de plata. La recarga se duplica contra capitanes y jefes."],
     "Party Heal": ["Heal yourself and nearby wounded allies over 5 s, even through walls. Anyone already receiving treatment skips this heal. No lingering healing.", "Cúrate y cura a tus aliados cercanos durante 5 s, incluso a través de paredes. Quien ya esté en tratamiento no recibe esta cura. No deja curación posterior."],
     "Shadow Step": ["Leave a decoy and move 30% faster. A boss or captain you hit with a manual skill will see you. Automatic shots are safe.", "Deja un señuelo y muévete un 30 % más rápido. Si golpeas a un jefe o capitán con una habilidad manual, te verá. Los disparos automáticos no te delatan."],

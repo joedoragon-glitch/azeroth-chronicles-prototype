@@ -7381,6 +7381,7 @@
         speedStep: 40,
         dizzySeconds: 2,
         dizzyStep: 0.2,
+        witherFraction: 0.5,
         pathBudget: 680,
         pathStep: 10,
         lifetime: 1.25,

@@ -52,6 +52,10 @@ With world tapping enabled, briefly tap or click the hero to expand both columns
 
 The #993 phone hold and desktop hover reminders, journal, instructor previews and companion descriptions reuse the combat symbols in English and Spanish. A skill form shows each symbol once, on the first recognized phrase or matching statistic. The next-rank comparison can show the icon independently. Charged Lead Feet and Sticky Shuffle use Dizzy even though both forms share a timing key called `slow`. Only the inspection view adds timers to the hero’s world icons.
 
+## Hawk Interception and healing
+
+A successful manual or anti-healer Hawk hit applies one 50% Wither for the duration of that hit’s Dizzy after resistance, regardless of stack count. This reduces healing received on each tick, including ongoing self-heals. It deals no periodic damage and does not cancel casts. Normal additive Wither rules apply, so overlapping Archer Wither (25%) leaves 25% healing. Blocked hits and automatic retreat interception apply neither status. See `tests/hero-skill1-hawk-control.test.cjs`.
+
 ## Hawk retreat lock
 
 The boot under a red prohibition sign beside an enemy indicates Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. The icon disappears when the last lock expires. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.

@@ -71,9 +71,13 @@ const near = (x, y) => assert(Math.abs(x - y) < 1e-6, x + ' vs ' + y);
   returnHome(g);
   assert.equal(e.dizzyStacks ?? e.slowStacks, 1);
   near(e.dizzy ?? e.slow, 2);
+  near(g.witherHealingFactor(e), 0.5);
+  near(g.witherHealingFactor(b), 1); // Retreat interception.
+  near(g.witherHealingFactor(a), 1); // Healer's patient.
   assert(g.cast(1, a.id, true));
   returnHome(g);
   assert.equal(a.dizzyStacks ?? a.slowStacks, 1);
+  near(g.witherHealingFactor(a), 0.5);
   assert.deepEqual(clocks(g.hero), [cd, cd, cd]);
   g.hero.hawkHealCd = 0;
   g.advanceEnemySupportHeal(a, 0.1);
@@ -85,6 +89,7 @@ const near = (x, y) => assert(Math.abs(x - y) < 1e-6, x + ' vs ' + y);
   assert(g.cast(1, e.id, true));
   returnHome(g);
   assert(!(e.dizzyStacks || e.slowStacks));
+  near(g.witherHealingFactor(e), 1);
   assert(!g.cast(1, e.id, true));
 }
 {
@@ -95,6 +100,27 @@ const near = (x, y) => assert(Math.abs(x - y) < 1e-6, x + ' vs ' + y);
   returnHome(g);
   assert.equal(e.dizzyStacks ?? e.slowStacks, 4);
   near(e.dizzy ?? e.slow, 3.4);
+  near(g.witherHealingFactor(e), 0.5); // Four stacks still mean one Wither.
+}
+{
+  const { g, e } = arena();
+  e.hp = 4000;
+  delete e.hpTarget;
+  e.hybrid = true;
+  assert(g.enemyHybridSelfHeal(e));
+  g.ordinaryStatusResidual = () => 0.5;
+  e.dizzy = 8;
+  g.applyHawkDizzy(e, 3);
+  near(e.dizzy, 8);
+  const start = g.targetHp(e);
+  g.advanceHybridSelfHeal(e, 0.3);
+  near(g.targetHp(e) - start, 50);
+  g.applyWither(e, 3, 0.25);
+  near(g.healHp(e, 100), 25);
+  g.s.time += 1.2; // This Hawk's 2.4 seconds after 50% resistance.
+  near(g.healHp(e, 100), 75);
+  g.s.time += 2;
+  near(g.healHp(e, 100), 100);
 }
 {
   const { g, e } = arena();

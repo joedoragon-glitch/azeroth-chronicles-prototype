@@ -122,7 +122,7 @@
         'Silver Thread',
         'Automatic bow combo / Silver Thread / hunting hawk',
         'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.',
-        'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.',
+        'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy and Wither. While Dizzy from this hit, the target receives 50% less healing. The hawk must return before flying again.',
         'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue.',
       ],
       [
@@ -479,6 +479,8 @@
         const dizzy = game.hawkDizzy(rank);
         add(charge, 'dizzyStacks', 'Dizzy stacks', dizzy.stacks);
         add(charge, 'dizzyDuration', 'Dizzy duration', dizzy.seconds, 's');
+        add(charge, 'hawkWither', 'Enemy healing reduced', c.witherFraction * 100, '%');
+        add(charge, 'witherDuration', 'Wither duration', dizzy.seconds, 's');
         add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
@@ -759,6 +761,7 @@
   // The same metric appears in the current form and instructor comparisons.
   const commonMarks = {
     retreatLock: 'retreat-prevented', dizzy: 'dizzy', dizzyStacks: 'dizzy', dizzyDuration: 'dizzy',
+    hawkWither: 'wither', witherDuration: 'wither',
     fracture: 'fracture', fractureDuration: 'fracture', secondSlow: 'slow',
     slow: 'slow', ward: 'ward', armorReduction: 'armorbreak', taunt: 'taunt',
     silence: 'silence', casterSilence: 'silence', weakenStacks: 'weaken', weakenDuration: 'weaken',
