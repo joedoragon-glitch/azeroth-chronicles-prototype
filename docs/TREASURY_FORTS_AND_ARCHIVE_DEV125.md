@@ -10,7 +10,15 @@ Add a shared floor connector inside the existing footprint, without changing the
 
 An independent rectangle-union audit scans Archive floor at five-unit steps with strict 15.01-unit outer clearance, excluding real partition clearance. The prior geometry has 280 falsely blocked samples; the repaired geometry has zero among 52,076 checked samples. Exact arrangement-cell comparison confirms the exterior floor footprint is unchanged. This is bounded static geometry evidence, not an every-frame full-campaign claim. Evidence: `tools/visual-review/archive-treasury-dev125/floor-audit.cjs` and `floor-audit.json`.
 
-## Four treasury garrisons
+## Interior walls
+
+From dev.458, a short cap in the isometric view represents a solid wall. Structural partitions, including former screen and shelf exceptions, block movement and fire from both sides. The Flooded Marches Treasury divider occupies y=435–495, with openings at x=285–430 and 635–790. Movement needs 15 units of clearance. The raised cap projects over the floor behind the wall and does not enlarge its base.
+
+Check the entire path through a partition, including diagonal corner clips. Check airborne Ranger attacks and hostile area hits too. An already embedded Silver Thread still resolves locally. Fortified rooms keep their combat bonuses. Firing over a defensive wall requires explicit permission for that wall. No interior partition inherits it from room membership. Field fortifications and low scenery such as carts keep their own rules.
+
+Focused checks live in `tests/fortifications.test.cjs` and `tests/treasury-fortifications.test.cjs`. No save migration is required.
+
+## Four treasury garrisons (historical dev.125 behavior)
 
 Reuse the existing fort owner: 40% less ordinary incoming damage, 30% greater ranged basic reach, 30% faster fort projectiles, existing firing arcs/own-partition permissions and shield indicator. Piercing bypass and existing individual captain defenses remain. No extra base HP, damage, enemy count, reward or spawn changes.
 

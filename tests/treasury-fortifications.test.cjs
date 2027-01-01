@@ -23,21 +23,10 @@ for (const room of C.rules.supplyRooms) {
     assert.equal(areas.length, architecture.walkable.length, 'authored rooms define fort coverage');
   const partitions = architecture?.partitions || C.rules.treasuryWalls[room.id];
   for (const wall of partitions) {
-    assert(
-      areas.every((a) => a.partitions.has(wall.id)),
-      'own wall firing permission retained',
-    );
-    let checked = false;
-    for (let x = wall.x1 + 1; x < wall.x2 && !checked; x += 8)
-      for (let y = wall.y1 + 1; y < wall.y2 && !checked; y += 8) {
-        if (!g.blocked(x, y, room.id, 0)) continue;
-        // Some authored partitions extend into outer walls or meet another
-        // obstacle. Find an actual clear floor crossing of this partition.
-        if (g.fortShotBlocked({ x, y }, g.enemyShotCover(areas[0]))) continue;
-        assert(g.blocked(x, y), 'movement does not receive firing permissions');
-        checked = true;
-      }
-    assert(checked, 'real partition checked');
+    const point = { x: wall.x1 + 1, y: wall.y1 + 1 };
+    assert(g.blocked(point.x, point.y), wall.id + ' blocks movement');
+    for (const area of areas)
+      assert(g.fortShotBlocked(point, g.enemyShotCover(area)), wall.id + ' blocks garrison fire');
   }
   assert(
     g.fortShotBlocked({ x: 20, y: 20 }, g.enemyShotCover(areas[0])),
@@ -45,16 +34,16 @@ for (const room of C.rules.supplyRooms) {
   );
   for (const e of residents) {
     Object.assign(g.hero, { x: e.x, y: e.y });
-    const before = e.hp;
+    const before = g.targetHp(e);
+    const expected = g.enemyDamageAfterArmor(e, 10) * 0.6 * g.snapshotBossIncomingFactor(e);
     assert(g.damage(e, 10));
-    assert.equal(
-      before - e.hp,
-      e.captainProfile === 'supply-highlands' ? 4.5 : 6,
+    assert(
+      Math.abs(before - g.targetHp(e) - expected) < 1e-7,
       'fort reduction composes with native defenses for ' + e.name,
     );
-    const piercing = e.hp;
+    const piercing = g.targetHp(e);
     assert(g.damage(e, 10, 'hero', { piercing: true }));
-    assert.equal(piercing - e.hp, 10, 'piercing bypass remains');
+    assert(Math.abs(piercing - g.targetHp(e) - 10) < 1e-7, 'piercing bypass remains');
     assert(
       Math.abs(
         g.enemyRangedRange(e) -
@@ -71,7 +60,7 @@ for (const room of C.rules.supplyRooms) {
       speed: 300,
       life: 1,
     };
-    g.prepareFortProjectile(p, e);
+    g.prepareFortProjectile(p, e, { x: e.x + 50, y: e.y });
     assert.equal(p.speed, 390, 'full garrison projectile bonus');
     assert(p.fortId && p.rangedArc, 'fort flight and launch rights');
   }

@@ -11,7 +11,7 @@
  const wallEdges=boundary.map((a,i)=>{let b=boundary[(i+1)%boundary.length],dx=b[0]-a[0],dy=b[1]-a[1];return {a,b,dx,dy,len2:dx*dx+dy*dy}})
  const extent=j=>[Math.min(...boundary.map(v=>v[j]))-m,Math.max(...boundary.map(v=>v[j]))+m]
  const [x,X]=extent(0),[y,Y]=extent(1)
- let f={zone:z.id,id,wallBoundary:boundary,wallEdges,points:[[x,y],[X,y],[X,Y],[x,Y]],props:new Set(walls.filter(e=>!e.decorative).map(e=>e.id)),partitions:new Set()}
+ let f={zone:z.id,id,wallBoundary:boundary,wallEdges,points:[[x,y],[X,y],[X,Y],[x,Y]],props:new Set(walls.filter(e=>!e.decorative).map(e=>e.id))}
  const at=areas.findIndex(a=>a.id===id);if(at<0)areas.push(f);else areas[at]=f
  }
  const rect=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]]
@@ -113,13 +113,12 @@
             y1 - cfg.outdoorLeeway,
             y2 + cfg.outdoorLeeway,
           );
-        const add = (id, points, walls, partitions = []) =>
+        const add = (id, points, walls) =>
           areas.push({
             id,
             zone: z.id,
             points,
             props: new Set(walls.map((p) => p.id)),
-            partitions: new Set(partitions),
           });
         for (const plan of R.creatureStrongholds.filter((p) => p.region === z.id)) {
           const walls = z.props.filter((p) => p.stronghold === plan.id && !p.decorative && p.r > 0);
@@ -234,19 +233,14 @@
         if (cfg.interiorZones.includes(z.id)) {
           const architecture = R.dungeonArchitecture[z.id] || R.treasuryArchitecture[z.id];
           if (architecture) {
-            const partitions = architecture.partitions.map((p) => p.id);
+            // Interior fort bonuses do not grant firing rights through room dividers.
             for (const area of architecture.walkable)
-              add(z.id + '-' + area.id, rectangle(...area.bounds), [], partitions);
+              add(z.id + '-' + area.id, rectangle(...area.bounds), []);
           } else {
             const size = this.zoneSize(),
               treasury = !!this.supplyRoom(z.id),
               edge = treasury ? 40 : 70;
-            add(
-              z.id,
-              rectangle(edge, size - edge, edge, size - edge),
-              z.props.filter((p) => String(p.id).startsWith('side-wall-')),
-              treasury ? (R.treasuryWalls[z.id] || []).map((p) => p.id) : [],
-            );
+            add(z.id, rectangle(edge, size - edge, edge, size - edge), []);
           }
         }
         if (z.regionalWorks) applyCourtyards(z, areas, cfg.outdoorLeeway);
@@ -305,19 +299,12 @@
         frame.cover ||= new Map();
         const key = fort?.id || '';
         if (frame.cover.has(key)) return frame.cover.get(key);
-        const cfg = R.balance.fortifications,
-          architecture = R.dungeonArchitecture[z.id] || R.treasuryArchitecture[z.id];
+        const cfg = R.balance.fortifications;
         const cover = {
           props: new Set([
             ...(fort?.props || []),
             ...z.props
               .filter((p) => !p.decorative && cfg.lowObstacleStructures.includes(p.structure))
-              .map((p) => p.id),
-          ]),
-          partitions: new Set([
-            ...(fort?.partitions || []),
-            ...(architecture?.partitions || [])
-              .filter((p) => cfg.lowPartitionIds.includes(p.id))
               .map((p) => p.id),
           ]),
         };
@@ -328,6 +315,7 @@
         return this.blocked(p.x, p.y, this.zoneId, 0, false, fort, true);
       }
       fortShotClear(a, b, fort) {
+        if (this.interiorWallBetween(a, b)) return false;
         const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
         for (let j = 0; j <= n; j++)
           if (

@@ -1861,6 +1861,11 @@
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
+        const attacker = rangedSourceId
+          ? this.zone().enemies.find((e) => e.id === rangedSourceId)
+          : null;
+        const origin = skillBlock?.impactOrigin || attacker;
+        if (origin && this.interiorAttackBlocked(origin, u)) return false;
         if ((skillBlock?.basicAttack || skillBlock?.shape === 'single') && this.tacticalHidden(u)) return false;
         // Jaw Snap decides its grab before entering this shared damage path.
         // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
@@ -1879,9 +1884,6 @@
         if (u.hpTarget === 0) return !blocked && !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
-        const attacker = rangedSourceId
-          ? this.zone().enemies.find((e) => e.id === rangedSourceId)
-          : null;
         if (!alreadyMitigated) amount *= this.snapshotPassiveOutgoingFactor(attacker);
         const armor =
           u === this.hero
@@ -2194,7 +2196,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
+                false, { impactOrigin: before, basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
@@ -2562,7 +2564,7 @@
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
             for (const u of this.combatTargets(true)) {
-              if (u.hp <= 0 || dist(u, a) >= a.radius) continue;
+              if (u.hp <= 0 || dist(u, a) >= a.radius || this.interiorAttackBlocked(a, u)) continue;
               if ((u.mireBogLastAt || -100) < this.s.time - dt * 1.5) u.mireBogExposure = 0;
               if (u.mireBogLastAt !== this.s.time)
                 u.mireBogExposure = Math.min(4, (u.mireBogExposure || 0) + dt);
@@ -2600,7 +2602,7 @@
                 else {
                   const before = this.targetHp(u);
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                  false, { impactOrigin: a, shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });
                   if (
                     this.hero !== hero ||
@@ -2629,7 +2631,7 @@
                   this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 contacts?.add(u);
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                  false, { impactOrigin: a, shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });
                 if (
                   this.hero !== hero ||
