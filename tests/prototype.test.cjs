@@ -134,8 +134,8 @@ test('Charged early skills preserve native class geometry, recovery and healing'
 });
 test('Basic Skill 1 rewards sustained pressure on one target and third hit cleaves forward',()=>{const cfg=Campaign.rules.basicAttackCombo;assert.equal(cfg.steps,3);assert.equal(cfg.resetSeconds,4);assert.deepEqual(cfg.multipliers,[1,1.1,1.2]);assert.equal(cfg.finisher.secondaryMultiplier,.55);for(const cls of ['paladin','mage','ranger']){const c=new Campaign('normal',cls,()=>.9);completeFieldOpening(c);c.rollSkillBlock=()=>0.999;c.s.party=[];c.zone().props=[];c.s.mercyTime=0;Object.assign(c.hero,{x:500,y:1200,weapon:0,legacyWeaponPower:0,legacyEquipped:false,talents:[0,0,0,0]});const target=c.makeEnemy({species:'goblin',name:'Combo target',level:1,hp:10000,damage:0,gold:0,xp:0},{x:580,y:1200}),splash=c.makeEnemy({species:'goblin',name:'Combo splash',level:1,hp:10000,damage:0,gold:0,xp:0},{x:610,y:1230}),other=c.makeEnemy({species:'goblin',name:'Other target',level:1,hp:10000,damage:0,gold:0,xp:0},{x:570,y:1140});c.zone().enemies=[target,splash,other];const base=c.power()+12,seen=[];for(let step=1;step<=3;step++){c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];const before=target.hp,splashBefore=splash.hp;assert(c.cast(1,target.id,false,null,true),cls+' combo hit '+step);const meta=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert(meta,cls+' publishes combo presentation');seen.push(meta.combo);for(let n=0;n<10;n++)c.updateProjectiles(.1);const primaryHit=c.effects.filter(e=>e.type==='hit'&&Math.abs(e.x-target.x)<1e-9&&Math.abs(e.y-target.y)<1e-9)[0];assert(primaryHit&&Math.abs(primaryHit.amount-base*cfg.multipliers[step-1])<1e-8,cls+' combo multiplier '+step);if(step<3)assert(!c.effects.some(e=>e.type==='hit'&&Math.abs(e.x-splash.x)<1e-9&&Math.abs(e.y-splash.y)<1e-9),cls+' early combo hits stay single target');else{const splashHit=c.effects.find(e=>e.type==='hit'&&Math.abs(e.x-splash.x)<1e-9&&Math.abs(e.y-splash.y)<1e-9);assert(splashHit&&Math.abs(splashHit.amount-base*cfg.finisher.secondaryMultiplier)<1e-8,cls+' third hit adds modest frontal splash');assert(c.effects.some(e=>e.type==='basicComboFinisher'&&e.class===cls),cls+' third hit publishes class finisher VFX');}}assert.deepEqual(seen,[1,2,3],cls+' has three distinct beats');c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];const otherBefore=other.hp;assert(c.cast(1,other.id,false,null,true),cls+' can deliberately change target');const switched=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert.equal(switched.combo,1,cls+' changing target resets combo');for(let n=0;n<10;n++)c.updateProjectiles(.1);assert(Math.abs((otherBefore-other.hp)-base)<1e-8);c.s.time+=cfg.resetSeconds+.1;c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];assert(c.cast(1,other.id,false,null,true));const timed=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert.equal(timed.combo,1,cls+' long dodge window eventually resets combo');c.resetBasicCombo();c.s.heroTarget=target.id;c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];other.x=520;other.y=1200;assert(c.cast(1,undefined,false,null,true),cls+' basic can use current target without explicit id');if(cls!=='paladin')assert.equal(c.s.projectiles[0].target,target.id,cls+' nearer add cannot steal maintained target');else assert.equal(c.s.heroTarget,target.id);}});
 test('Companions gain two solid automatic combat skills with Skill 2 progression', () => {
-  assert.equal(Campaign.rules.companionSkills.first.cooldown, 7);
-  assert.equal(Campaign.rules.companionSkills.second.cooldown, 12);
+  assert.equal(Campaign.rules.companionSkills.first.cooldown, 4);
+  assert.equal(Campaign.rules.companionSkills.second.cooldown, 8);
   assert.equal(Campaign.rules.tacticalFoundation.thinkingSeconds, 0.3);
   assert.equal(Campaign.rules.chargedSkills.holdSeconds, 0.65);
   const c = fresh();
@@ -154,13 +154,13 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   const soldierBase = c.companionAttackDamage(soldier);
   const archerBase = c.companionAttackDamage(archer);
   assert(c.companionUseFirstSkill(soldier, a), 'Soldier starts with Power Strike');
-  assert.equal(soldier.skill1Cd, 7);
+  assert.equal(soldier.skill1Cd, 4);
   assert(Math.abs((a.maxHp - a.hpTarget) - c.enemyDamageAfterArmor(a, soldierBase * 3)) < 1e-9);
   a.hp = a.hpTarget = a.maxHp;
   soldier.skill1Cd = soldier.skillGlobalCd = 0;
   assert(!c.companionUseSecondSkill(soldier, a), 'second companion skill waits for hero Skill 2');
   assert(c.companionUseFirstSkill(archer, a), 'Ranger starts with Triple Shot');
-  assert.equal(archer.skill1Cd, 7);
+  assert.equal(archer.skill1Cd, 4);
   assert.equal(c.s.projectiles.filter(p => p.companionSkill === 'triple-shot').length, 3);
   assert(Math.abs(c.s.projectiles.filter(p => p.companionSkill === 'triple-shot').reduce((n, p) => n + p.damage, 0) - archerBase * 3) < 1e-9);
   c.s.projectiles = [];
@@ -181,7 +181,7 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   c.advancePartyChargeClock(0.01);
   c.updateParty(0.01);
   c.resolveCompanionCharges();
-  assert.equal(soldier.skill2Cd, 12, 'cooldown begins on successful release');
+  assert.equal(soldier.skill2Cd, 8, 'cooldown begins on successful release');
   assert(a.hpTarget < a.maxHp && b.hpTarget < b.maxHp, 'Holy Cleave hits a small cone on release');
   Object.assign(archer, { x: 1100, y: 500, skill2Cd: 0, skill1Cd: 0 });
   Object.assign(a, { x: 1250, y: 500, hp: a.maxHp, hpTarget: a.maxHp });
@@ -191,7 +191,7 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   c.advancePartyChargeClock(0.65);
   c.updateParty(0.65);
   c.resolveCompanionCharges();
-  assert.equal(archer.skill2Cd, 12);
+  assert.equal(archer.skill2Cd, 8);
   for(let n=0;n<20&&!(b.hpTarget<b.maxHp);n++)c.updateProjectiles(.05);
   assert(a.hpTarget < a.maxHp && b.hpTarget < b.maxHp, 'Piercing Volley hits along the line after the hold');
   soldier.skill1Cd = 0;
@@ -206,7 +206,7 @@ test('Companions gain two solid automatic combat skills with Skill 2 progression
   c.advancePartyChargeClock(0.65);
   c.updateParty(0.65);
   c.resolveCompanionCharges();
-  assert.equal(soldier.skillGlobalCd, Campaign.rules.tacticalFoundation.thinkingSeconds, 'one AI decision on release');
+  assert.equal(soldier.skillGlobalCd, 0, 'no shared recovery on release');
   assert(soldier.skill2Cd > 0 && soldier.skill1Cd === 0, 'second skill used instead of first');
   soldier.skill1Cd = 0;
   soldier.skill2Cd = 0;

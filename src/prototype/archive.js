@@ -727,7 +727,7 @@
             percent(R.companionSkills.veteran.soldierWard) +
             '% ward for ' +
             R.companionSkills.veteran.soldierWardSeconds +
-            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
+            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 8-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
             R.companionSkills.veteran.coveringRange +
             ' units; only the first arrow applies ' +
             slowDuration(R.companionSkills.veteran.coveringSlow) +
@@ -2030,8 +2030,8 @@
     ['Power Strike grants a self-only ', 'Golpe potente concede solo al soldado una barrera del '],
     ['% ward for ', '% durante '],
     [
-      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
-      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 12 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
+      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 8-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
+      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 8 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
     ],
     [' units; only the first arrow applies ', ' unidades; solo la primera flecha aplica '],
     [

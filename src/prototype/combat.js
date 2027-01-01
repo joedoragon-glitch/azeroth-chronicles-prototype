@@ -409,6 +409,10 @@
           unit,
           this.partyChargeNow() + retry,
         );
+        // A failed troop charge delays only the next charge. Other
+        // companions retain their shared interruption recovery.
+        if (unit !== this.hero && (unit.type === 'pet' || unit.charmOrigin))
+          unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, retry);
         // This marks the next legal first-special opportunity; it never
         // changes the 8/12-second clocks or the interruption recovery.
         this.rememberFailedPetCharge?.(unit);
@@ -433,8 +437,6 @@
         if (cast.lostHp + 1e-9 < threshold && unit.hp > 0) return false;
         cast.interrupted = true;
         this.recoverPartyCharge(unit);
-        if (unit !== this.hero)
-          unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, rule.recoverySeconds);
         this.event('chargeInterrupted', {
           zone: this.zoneId,
           actor: unit === this.hero ? 'hero' : 'companion',
@@ -1287,8 +1289,6 @@
             { utility: true, control: true, shape: 'single', criticalExecution: receipt })) return false;
         action.interrupted = true;
         this.recoverPartyCharge(target, spec.retry);
-        if (target !== this.hero)
-          target.skillGlobalCd = Math.max(target.skillGlobalCd || 0, spec.retry);
         this.event('chargeInterrupted', { zone: this.zoneId, actor: target === this.hero ? 'hero' : 'companion',
           target: target === this.hero ? 'hero' : target.id, slot: action.slot,
           reason: 'feint', x: target.x, y: target.y });
@@ -1356,8 +1356,6 @@
           if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
-            if (unit !== this.hero)
-              unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, R.chargedSkills.interrupt.recoverySeconds);
             this.event('chargeInterrupted', { zone: this.zoneId,
               actor: unit === this.hero ? 'hero' : 'companion',
               target: unit === this.hero ? 'hero' : unit.id,
@@ -1581,7 +1579,8 @@
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
         // Wither already paid armor once on its full damage budget.
-        if (!piercing && !options?.periodicDamage) amount = this.enemyDamageAfterArmor(e, amount);
+        if (!piercing && !options?.periodicDamage && !options?.ignoreArmor)
+          amount = this.enemyDamageAfterArmor(e, amount);
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
         if (!piercing && e.roomCaptain && e.captainGuard > 0) amount *= 0.7;
         if (!piercing && e.roomCaptain) {
@@ -2467,6 +2466,7 @@
                             : {}),
                           ...(p.area ? { area: true } : {}),
                           ...(p.piercing ? { piercing: true } : {}),
+                          ...(p.companionSkill === 'piercing-volley' ? { ignoreArmor: true } : {}),
                           ...(p.automaticBasic ? { automaticBasic: true } : {}),
                           ...(p.automaticVolley ? { automaticVolley: true } : {}),
                           ...(skillShape ? { skillShape } : {}),

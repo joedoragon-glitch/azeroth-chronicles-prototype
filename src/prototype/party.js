@@ -445,7 +445,7 @@
         if (!this.provokeTarget(e)) return false;
         if (u.dizzyDebt) delete u.dizzyDebt.provokeCd;
         if (u.controlRolls) delete u.controlRolls.provokeCd;
-        u.provokeCd = cfg.cooldown;
+        u.provokeCd = u.type === 'soldier' && !u.charmOrigin ? cfg.soldierCooldown : cfg.cooldown;
         this.event('provoke', { source: u.id, target: e.id, duration });
         return true;
       }
@@ -1609,6 +1609,13 @@
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
+      // Wait only for arrows still on this bow. Flight and another Archer's
+      // pending shots never hold a basic, and the basic clock keeps ticking.
+      tripleShotPending(u) {
+        return u.type === 'archer' && !u.charmOrigin && this.s.projectiles.some(
+          p => p.source === u.id && p.companionDelayedLaunch && p.companionSkill === 'triple-shot',
+        );
+      }
       companionPreparingBasic(u, target) {
         if (u.cd > 0 || this.peace || this.s.recallActive || !target || target.hpTarget === 0 ||
             this.concussionActive(u) || (u.type === 'archer' && !this.rangedLine(u, target)))
@@ -1625,7 +1632,7 @@
           e.hp <= 0 ||
           e.neutral ||
           e.returning ||
-          (!followUp && u.cd > 0) ||
+          (!followUp && u.cd > 0) || this.tripleShotPending(u) ||
           dist(u, e) > this.companionCombatReach(u) ||
           !(this.companionSurvivalMode(u) && this.companyRanged(u) ? this.rangedSegment(u, e) : this.line(u, e)) ||
           !this.tacticalDirectTargetable(e)
@@ -1784,14 +1791,18 @@
           dist(p, u) * 0.1;
         return points.sort((a, b) => score(a) - score(b))[0];
       }
-      companionCautiousCombat(u, target, living, dt) {
-        const cfg = R.companionJudgment,
-          critical = this.companionSurvivalMode(u);
+      companionJudgmentState(u) {
         let state = companionJudgments.get(u);
         if (!state || state.zone !== this.zoneId) {
           state = { zone: this.zoneId, next: 0, regrouping: false, safeSince: null };
           companionJudgments.set(u, state);
         }
+        return state;
+      }
+      companionCautiousCombat(u, target, living, dt) {
+        const cfg = R.companionJudgment,
+          critical = this.companionSurvivalMode(u),
+          state = this.companionJudgmentState(u);
         // Arrival completes the rejected pursuit. Do not let its stale route
         // flag prevent a fresh safety assessment forever at the regroup point.
         if (state.regrouping && state.point && dist(u, state.point) <= cfg.arrivalRadius)
@@ -1905,7 +1916,7 @@
           receipt.zone !== this.zoneId ||
           receipt.until <= this.s.time ||
           this.peace ||
-          u.cd > 0
+          u.cd > 0 || this.tripleShotPending(u)
         )
           return;
         const e = this.zone().enemies.find(
@@ -2265,7 +2276,6 @@
               this.s.time + veteran.soldierWardSeconds);
           }
           u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-          u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
           // A blocked Power Strike still spends its cooldown and shows the
           // swing, but must not emit a landed melee impact or grant its ward.
           if (landed) this.event('melee', {
@@ -2302,7 +2312,6 @@
         if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
         u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         const shot = Math.max(1, dist(u, target));
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
@@ -2320,7 +2329,7 @@
             ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
             speed: R.projectileFlight.companion.archerTriple,
             life: 520 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.companion.archerTriple,
-            delay: j * 0.08,
+            delay: j * def.interval,
             ...(j > 0 ? { companionDelayedLaunch: true } : {}),
             style: this.charmedCompanionProfile(u)?.style || 'arrow',
             rapid: true,
@@ -2467,7 +2476,6 @@
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
         u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -2565,10 +2573,6 @@
           this.clearPartyCharge(u);
           if (!selected || !this.resolveCompanionSecondSkill(u, selected)) {
             this.recoverPartyCharge(u);
-            u.skillGlobalCd = Math.max(
-              u.skillGlobalCd || 0,
-              R.chargedSkills.interrupt.recoverySeconds,
-            );
           }
         }
       }
@@ -4794,7 +4798,7 @@
       }
       // Movement does not consume a ready shot. All paths share its release and recovery.
       archerBasic(u, e, d) {
-        if (this.townBlocksOffense(u)) return false;
+        if (this.townBlocksOffense(u) || this.tripleShotPending(u)) return false;
         if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
@@ -4840,8 +4844,10 @@
             this.rangedSegment(u, foe) : d <= 80 && this.line(u, foe);
         };
         if (available(primary)) return !alreadyTried && this.companionUseFirstSkill(u, primary);
-        const state = companionJudgments.get(u);
-        if (!state || !threats || threats.length < 2 || this.s.time < (state.nextStrikeCheck || 0))
+        if (!threats || threats.length < 2) return false;
+        // Soldiers skip ranged retreat assessment but still need the screening timer.
+        const state = this.companionJudgmentState(u);
+        if (this.s.time < (state.nextStrikeCheck || 0))
           return false;
         state.nextStrikeCheck = this.s.time + R.companionJudgment.assessSeconds;
         const other = threats.find(foe => foe !== primary && available(foe));
@@ -5478,7 +5484,7 @@
                     this.tacticalDirectTargetable(e) && this.line(u, e),
                 )
                 .sort((a, b) => dist(a, u) - dist(b, u) || this.idOrder(a, b))[0];
-              if (pursuer) {
+              if (pursuer && !this.tripleShotPending(u)) {
                 // Pet defensive basic keeps pet range and effects; never Soldier fallback.
                 if (u.type === 'pet') {
                   this.petDefensiveCounter(u, pursuer);

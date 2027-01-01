@@ -1325,12 +1325,18 @@
       const power = x => Math.round(x * 100) + '%';
       const troops = companyTroops(g);
       const veteran = g.s.expeditionRank >= v.expeditionRank;
+      const otherMelee = g.activeLivingParty().some(u => !g.companyRanged(u) &&
+        (u.type !== 'soldier' || u.charmOrigin));
+      const provokeTime = !troops.has('soldier') ? time(provoke)
+        : otherMelee ? (es ? ' · Soldado ' : ' · Soldier ') + provoke.soldierCooldown +
+          (es ? ' s · Otros ' : ' s · Others ') + provoke.cooldown + ' s'
+        : ' · ' + provoke.soldierCooldown + ' s';
       openMenu('Companion combat skills', {
         sections: [
           { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
           : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
-          g.hero.class !== 'paladin' && g.activeLivingParty().some(u => !g.companyRanged(u)) &&
-            { condition: 'taunt', title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
+          g.hero.class !== 'paladin' && (troops.has('soldier') || otherMelee) &&
+            { condition: 'taunt', title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + provokeTime,
               text: es ? `Si te atacan, un defensor a menos de ${provoke.range} unidades atrae al enemigo durante ${provoke.duration} s (${provoke.bossDuration} s contra jefes). No causa daño. Reagrupar cancela la provocación.`
                 : `When you are targeted, a defender within ${provoke.range} units draws the attacker for ${provoke.duration} s (${provoke.bossDuration} s for bosses). Deals no damage. Recall ends Provoke.` },
           troops.has('soldier') && { condition: veteran ? 'ward' : undefined, title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
@@ -1349,7 +1355,7 @@
           ready && troops.has('soldier') && { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second),
             text: power(second.soldier.multiplier) + (es ? ' a cada enemigo en un cono frontal.' : ' to each enemy in a forward cone.') },
           ready && troops.has('archer') && { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second),
-            text: power(second.archer.multiplier) + (es ? ' por impacto contra enemigos en línea.' : ' per hit against enemies in a line.') },
+            text: power(second.archer.multiplier) + (es ? ' por impacto contra enemigos en línea. Ignora la armadura.' : ' per hit against enemies in a line. Ignores armor.') },
         ].filter(Boolean),
         note: ready ? '' : es ? 'Aprende tu segunda habilidad para desbloquear las de tus compañeros.'
           : 'Learn your second skill to unlock theirs.',

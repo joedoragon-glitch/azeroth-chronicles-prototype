@@ -64,7 +64,7 @@ for (const type of ['soldier', 'archer']) {
   assert.equal(tally.count(), 1, type + ' defensive basic rolls once at release');
   assert.equal(a.unit.cd, b.unit.cd, type + ' original basic cooldown');
   if (type === 'soldier') {
-    assert(b.target.hp < a.target.hp, 'Soldier basic improves existing contact damage');
+    assert(b.target.hpTarget < a.target.hpTarget, 'Soldier basic improves existing contact damage');
   } else {
     assert.equal(a.g.s.projectiles.length, 1);
     assert.equal(b.g.s.projectiles.length, 1);
@@ -84,7 +84,7 @@ for (const type of ['soldier', 'archer']) {
   assert.equal(ordinary.unit.skill1Cd, enhanced.unit.skill1Cd);
   assert.equal(ordinary.unit.skillGlobalCd, enhanced.unit.skillGlobalCd);
   if (type === 'soldier') {
-    assert(enhanced.target.hp < ordinary.target.hp, 'Power Strike damage improves');
+    assert(enhanced.target.hpTarget < ordinary.target.hpTarget, 'Power Strike damage improves');
     assert.equal(ordinary.g.activeWard(ordinary.unit)?.reduction || 0, enhanced.g.activeWard(enhanced.unit)?.reduction || 0,
       'critical cannot invent or amplify a locked veteran ward');
   } else {
@@ -108,12 +108,12 @@ for (const type of ['soldier', 'archer']) {
   // admitted target inherits one already-selected bonus, not separate rolls.
   const baseArea = arena(type, true), critArea = arena(type, true);
   const charge = critical(critArea.g);
-  const hpA = baseArea.enemies.map(e => e.hp);
-  const hpB = critArea.enemies.map(e => e.hp);
+  const hpA = baseArea.enemies.map(e => baseArea.g.targetHp(e));
+  const hpB = critArea.enemies.map(e => critArea.g.targetHp(e));
   assert(baseArea.g.companionUseSecondSkill(baseArea.unit, baseArea.target));
   assert(critArea.g.companionUseSecondSkill(critArea.unit, critArea.target));
   assert.equal(charge.count(), 0, type + ' hold consumes zero RNG');
-  assert.deepEqual(critArea.enemies.map(e => e.hp), hpB, 'windup deals no early damage');
+  assert.deepEqual(critArea.enemies.map(e => critArea.g.targetHp(e)), hpB, 'windup deals no early damage');
   baseArea.g.advancePartyChargeClock(0.65);
   critArea.g.advancePartyChargeClock(0.65);
   baseArea.g.resolveCompanionCharges();
@@ -122,9 +122,9 @@ for (const type of ['soldier', 'archer']) {
   assert.equal(baseArea.unit.skill2Cd, critArea.unit.skill2Cd);
   assert(baseArea.unit.skill2Cd > 0, 'charged cooldown starts only after release');
   if (type === 'archer') {
-    assert.deepEqual(baseArea.enemies.map(e => e.hp), hpA,
+    assert.deepEqual(baseArea.enemies.map(e => baseArea.g.targetHp(e)), hpA,
       'Archer Piercing Volley cannot deal phantom release-time damage');
-    assert.deepEqual(critArea.enemies.map(e => e.hp), hpB,
+    assert.deepEqual(critArea.enemies.map(e => critArea.g.targetHp(e)), hpB,
       'critical Archer Piercing Volley cannot deal phantom release-time damage');
     const baseline = baseArea.g.s.projectiles, arrows = critArea.g.s.projectiles;
     assert.equal(arrows.length, baseline.length, 'critical adds no arrows');
@@ -143,8 +143,8 @@ for (const type of ['soldier', 'archer']) {
     }
     assert.equal(charge.count(), 1, 'Archer physical impacts do not reroll');
   }
-  const baseLosses = baseArea.enemies.map((e, i) => hpA[i] - e.hp);
-  const criticalLosses = critArea.enemies.map((e, i) => hpB[i] - e.hp);
+  const baseLosses = baseArea.enemies.map((e, i) => hpA[i] - baseArea.g.targetHp(e));
+  const criticalLosses = critArea.enemies.map((e, i) => hpB[i] - critArea.g.targetHp(e));
   assert(baseLosses.some(v => v > 0), 'native second skill must hit a legal target');
   assert(criticalLosses.every((v, i) => v >= baseLosses[i]),
     'critical cannot weaken native Area release');
@@ -211,7 +211,7 @@ for (const type of ['soldier', 'archer']) {
     assert.equal(counter.count(), 1, type + ' ' + owner + ' rolls at genuine basic release');
     assert.equal(baseline.unit.cd, enhanced.unit.cd, 'original attack clock retained');
     if (type === 'soldier') {
-      assert(enhanced.target.hp < baseline.target.hp,
+      assert(enhanced.target.hpTarget < baseline.target.hpTarget,
         'native Soldier ' + owner + ' improves the original sword hit');
     } else {
       assert.equal(baseline.g.s.projectiles.length, 1, owner + ' ordinary arrow exists');

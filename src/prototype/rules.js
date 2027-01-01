@@ -7948,8 +7948,8 @@
     },
   };
   const companionSkills = {
-    guardCooldown: 12,
-    provoke: Object.freeze({ range: 260, duration: 4, bossDuration: 3, cooldown: 6 }),
+    guardCooldown: 8,
+    provoke: Object.freeze({ range: 260, duration: 4, bossDuration: 3, cooldown: 6, soldierCooldown: 5 }),
     veteran: {
       expeditionRank: 4,
       soldierWard: 0.2,
@@ -7958,13 +7958,13 @@
       coveringSlow: 1,
     },
     first: {
-      cooldown: 7,
+      cooldown: 4,
       multiplier: 3,
       soldier: { name: 'Power Strike' },
-      archer: { name: 'Triple Shot' },
+      archer: { name: 'Triple Shot', interval: 0.3 },
     },
     second: {
-      cooldown: 12,
+      cooldown: 8,
       unlockHeroSlot: 2,
       soldier: {
         name: 'Holy Cleave',
