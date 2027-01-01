@@ -2750,7 +2750,7 @@
               !e.captain && !e.roomCaptain) {
             this.ordinaryKnockback(u, e,
               enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true,
-              { terrainImpact: true, seconds: 2 + tier * 0.15 });
+              { terrainImpact: true, seconds: 2 + tier * mastery.impactSecondsPerTier });
           }
         }
         this.developerCompanionEndDirect(previousDirect);
@@ -2853,6 +2853,7 @@
             this.charmedSpeciesSpecial(u, target, heritage);
         }
         const profile = elite ? signature : ordinary;
+        const tier = this.companionMasteryTier(u), mastery = R.balance.companions.mastery;
         const spec = R.tacticalUtility[profile.name];
         const slot = elite ? 2 : 1;
         // Native Ringleaders have both a species basic and a separate
@@ -2876,8 +2877,7 @@
           this.rogueCompanionSpecialDamage(
             u, this.companionAttackDamage(u) *
             profile.coefficient *
-              (1 + this.companionMasteryTier(u) *
-                R.balance.companions.mastery.nativeDamagePerTier)),
+              (1 + tier * mastery.nativeDamagePerTier)),
         );
         // Direct melee or elite ranged maneuvers commit at legal release,
         // not only on HP damage. Only the ordinary ranged branch needs to
@@ -2901,8 +2901,7 @@
             skillShape: 'single',
             ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
             ...this.charmedProjectileFlight(u),
-            utility, slow: utility ? 0 : cfg.basicSlowSeconds + this.companionMasteryTier(u) *
-              R.balance.companions.mastery.slowSecondsPerTier,
+            utility, slow: utility ? 0 : cfg.basicSlowSeconds + tier * mastery.slowSecondsPerTier,
           });
           if (this.s.mode === 'developer')
             this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
@@ -2928,18 +2927,17 @@
               if (enemy.type !== 'boss' && !enemy.captain &&
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
                 this.ordinaryKnockback(u, enemy, cfg.signaturePushDistance +
-                  this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                  { terrainImpact: true, seconds: 2 + this.companionMasteryTier(u) * 0.15 });
+                  tier * mastery.pushUnitsPerTier, true,
+                  { terrainImpact: true, seconds: 2 + tier * mastery.impactSecondsPerTier });
               }
             } else if (profile.style === 'shove' &&
                        enemy.type === 'mob' && enemy.form === 'normal') {
               this.ordinaryKnockback(u, enemy, cfg.pushDistance +
-                this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                { terrainImpact: true, seconds: 1.5 + this.companionMasteryTier(u) * 0.15 });
+                tier * mastery.pushUnitsPerTier, true,
+                { terrainImpact: true, seconds: 1.5 + tier * mastery.impactSecondsPerTier });
             } else this.applySlow(enemy, (elite
               ? cfg.signatureSlowSeconds : cfg.basicSlowSeconds) +
-                this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.slowSecondsPerTier);
+                tier * mastery.slowSecondsPerTier);
           }
           this.developerCompanionEndDirect(previousDirect);
         }

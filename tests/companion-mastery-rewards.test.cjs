@@ -85,4 +85,41 @@ duplicate.party[0].masteryGuardianKeys = [key, key];
 assert.throws(() => Campaign.validate(duplicate), /guardian mastery/i,
   'duplicate guardian receipts must be rejected');
 
+// Compare the same hero level across hired troops and monster role aliases.
+{
+  const g = new Campaign('normal', 'paladin', () => 0.9);
+  const [s, a] = g.s.party;
+  assert.deepEqual([s.maxHp, a.maxHp], [120, 105]);
+  for (const role of ['soldier', 'archer']) {
+    const monster = { type: role, charmOrigin: { role, species: 'goblin' } };
+    assert.equal(g.companionMaxHp(monster, 10) - g.companionMaxHp(monster, 1), 108);
+  }
+  assert.equal(g.companionMaxHp('pet', 10), 220);
+  g.xp(g.xpRequired());
+  assert.deepEqual([s.maxHp, a.maxHp], [144, 123]);
+  assert.deepEqual([g.companionMaxHp('soldier', 10), g.companionMaxHp('archer', 10)], [336, 267]);
+  const prior = g.snapshot();
+  Object.assign(prior.party[0], { maxHp: 132, hp: 102 });
+  Object.assign(prior.party[1], { maxHp: 117, hp: 0 });
+  const restored = Campaign.restore(prior);
+  for (const run of [restored, Campaign.restore(restored.snapshot())]) {
+    assert.deepEqual(run.s.party.map(u => [u.maxHp, u.hp]), [[144, 114], [123, 0]]);
+  }
+  const pet = g.unit('pet', s.x, s.y, 'mine');
+  let ward;
+  g.applyWard = (unit, key, amount) => { ward = amount; };
+  const basic = g.companionBasicAttackDamage(s);
+  for (const [tier, points] of [0, 4, 10, 18].entries()) {
+    s.masteryPoints = a.masteryPoints = pet.masteryPoints = points;
+    for (const troop of [s, a])
+      assert(Math.abs(g.rogueCompanionSpecialDamage(troop, 100) - (100 + tier * 5)) < 1e-8);
+    const strike = g.rogueCompanionSpecialDamage(s, 100 * R.companionSkills.first.multiplier);
+    assert(Math.abs(strike - [300, 315, 330, 345][tier]) < 1e-8);
+    assert.equal(g.companionBasicAttackDamage(s), basic);
+    g.petSkillContact(pet, g.hero, 1);
+    assert.equal(ward, 0.25 + tier * 0.01);
+    assert(g.petSkillSummary('mine', 1, true, tier).includes((25 + tier) + '%'));
+  }
+}
+
 console.log('PASS individual mastery: four companion-family model, 0–III thresholds, active-only rewards, quest/level, guardian receipts, v4 save validation');

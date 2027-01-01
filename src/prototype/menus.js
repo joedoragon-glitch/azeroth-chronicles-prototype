@@ -2777,7 +2777,7 @@
         if (def) for (const slot of [1, 2]) {
           const skill = slot === 1 ? def.first : def.second;
           entry((slot === 1 ? 'First · ' : 'Charged · ') + skill.name,
-            g.petSkillSummary(u.petFamily, slot, true) + ' · ' +
+            g.petSkillSummary(u.petFamily, slot, true, tier) + ' · ' +
               potency(skill.multiplier, mastery.nativeDamagePerTier),
             slot === 2 && !g.companionSecondSkillUnlocked() ? combatGate : '');
         }

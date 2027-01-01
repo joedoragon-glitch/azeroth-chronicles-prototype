@@ -184,8 +184,11 @@ try {
     }
     assert.equal(rawDamage.length, 4, species + ' one strike per mastery case');
     assert(tierDamage[0] > 0, species + ' attack penetrates armor');
-    assert(rawDamage[3] <= rawDamage[0] * 1.13 + 0.01,
-      species + ' mastery cannot inflate heritage damage excessively');
+    const perTier = def.slow || def.push ? 0.04 : 0.06;
+    rawDamage.forEach((hit, tier) => {
+      assert(Math.abs(hit - rawDamage[0] * (1 + tier * perTier)) < 1e-6,
+        species + ' exact heritage damage at tier ' + tier);
+    });
     if (def.slow) assert(e.slow > 0, species + ' real Slow on contact');
   }
 
