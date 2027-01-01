@@ -1,5 +1,11 @@
 # Campaign storage and recovery
 
+## Leader wounds · dev.465 candidate
+
+A snapshot keeps settled and rolling wounds for surviving bosses and room captains in the active campaign zone. It still removes live attacks, paths and aggression. The v5 projection retains spent phases, the Marches health minimum and stabilization flag, and remaining support and area healing cooldowns. The additions are optional. Earlier v5 saves remain readable. Damage already erased by an older build cannot be recovered. This change leaves the existing v5-only format boundary, layout mask and storage keys in place.
+
+Exercise packed continue, retry and outside restart with `tests/leader-return.test.cjs`. See [leader return rules](DECISIONS.md#boss-combat-territory).
+
 ## Field TRUE encounters · dev.464 candidate
 
 Continue and import restore the existing TRUE boss. Earlier v5 snapshots kept the actor but lost the active flag on its pending encounter. Reloading could spawn a second boss. The snapshot now carries the flag, and restore checks the living actors in the encounter's region, including when the hero is elsewhere. An unspawned encounter keeps its warning delay.

@@ -250,6 +250,9 @@
         const next = u.hp - u.maxHp * R.balance.hpLossPerSecond * dt;
         const rolling = next > u.hpTarget + 1e-9;
         u.hp = rolling ? next : Math.min(u.hp, u.hpTarget);
+        // A return or heal before the next hit must not restore shed scales.
+        if (enemy && u.type === 'boss' && u.family === 'mire' && u.hp > 0)
+          u.mireLowestHpRatio = Math.min(u.mireLowestHpRatio ?? 1, u.hp / u.maxHp);
         if (enemy && u.captainProfile === 'vale-mason' && u.hp > 0) this.masonHardness(u);
         if (rolling) return;
         delete u.hpTarget;

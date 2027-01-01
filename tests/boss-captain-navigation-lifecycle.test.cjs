@@ -169,7 +169,7 @@ function observe(g,e,ticks) {
     v5Restored:true,travel:true}));
 }
 // Source-authored Treasury and Frontier captains. Cross the real phase
-// thresholds, resolve a warned attack, reset phase and restart a new fight.
+// thresholds, resolve a warned attack, return and reengage.
 for(const [zone,match,expectedPhase] of [
   ['supply-highlands',e=>e.roomCaptain&&e.captainProfile==='supply-highlands','howl'],
   ['frontier',e=>e.fieldCaptain&&e.captainProfile==='frontier-overseer','overtime']
@@ -186,18 +186,20 @@ for(const [zone,match,expectedPhase] of [
   assert(e.captainPhase,'native captain phase remains one-shot until reset');
   assert(!g.triggerCaptainPhase(e),'same encounter cannot retrigger phase');
   assert(first.warningTicks>0,'captain warning persisted through native ticks');
+  const keep=!!e.roomCaptain, move=e.captainPhaseMove, rate=e.captainAttackRate;
   g.disengage(e,1.1);
-  assert(!e.aggro&&!e.returning&&!e.captainPhase,'reset retires combat and one-shot phase');
+  assert(!e.aggro&&!e.returning);
+  assert.equal(e.captainPhase,keep);
   assert(!e.telegraph&&!e.motion,'reset retires committed telegraph/motion');
-  assert.equal(e.captainPhaseMove,1);
-  assert.equal(e.captainAttackRate,1);
+  assert.equal(e.captainPhaseMove,keep?move:1);
+  assert.equal(e.captainAttackRate,keep?rate:1);
   const saved=g.snapshot(),again=Campaign.restore(saved,()=>.73);
   const restored=again.zone().enemies.find(u=>u.id===e.id);
-  assert(restored&&!restored.aggro&&!restored.captainPhase,'v5 restored clean captain reset');
+  assert(restored&&!restored.aggro&&restored.captainPhase===keep);
   positionNear(again,restored,85);
   restored.hp=restored.maxHp*(profile.phase.threshold-.06);
   assert.notEqual(again.engage(restored,true,false),false);
-  assert(again.triggerCaptainPhase(restored),'fresh restored encounter may phase once');
+  assert.equal(!!again.triggerCaptainPhase(restored),!keep,'only field captain re-arms');
   const obstacle=reachableObstruction(again,restored);
   assert(obstacle,zone+' phased captain needs a reachable authored obstacle lane');
   Object.assign(restored,obstacle.a);

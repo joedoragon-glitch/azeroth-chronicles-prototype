@@ -7,6 +7,9 @@ for (const family of ['thorn', 'cindermaw'])
     for (const mode of ['normal', 'nightmare', 'developer'])
       for (const form of ['normal', 'true']) {
         const g = new C(mode, cls, () => 0.73);
+        require('./helpers/field-opening.cjs').completeFieldOpening(g);
+        g.xp(120);
+        g.s.thornHeroInitiated = true;
         g.enter(family === 'thorn' ? 'vale' : 'crown');
         const z = g.zone(),
           e = z.enemies.find((e) => e.family === family && e.type === 'boss');

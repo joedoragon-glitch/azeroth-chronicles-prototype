@@ -89,6 +89,8 @@
   const tacticalExtendedRouteSearches = new WeakMap();
   // Only captain casters retain an independent leader-treatment clock.
   // Runtime-only WeakMap: no additional fields on saved enemy actors.
+  // Only verified recovery failures use a full reset during a live return.
+  const blockedReturns = new WeakSet();
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
   const captainSelfHealRecovery = new WeakMap();
@@ -3790,7 +3792,7 @@
         delete e.idleWanderTarget;
       }
     }
-    enter(zone, arrival = null) {
+    enter(zone, arrival = null, retry = false) {
       if (
         !D.regions.some((r) => r.id === zone) &&
         !dungeonIds.includes(zone) &&
@@ -3898,6 +3900,12 @@
         z.enemies = z.enemies.filter((e) => !e.summon);
         for (const e of z.enemies) {
           if (e.hpTarget != null && z !== this.zone()) e.hpRollLeftAt ??= this.s.time;
+          if (retry && z === this.zone() && this.continuingLeader(e)) {
+            this.retireLeaderActions(e);
+            Object.assign(e, e.home);
+            this.finishLeaderReturn(e);
+            continue;
+          }
           const thornReturn =
             e.family === 'thorn' && e.type === 'boss' && (e.aggro || e.returning || e.thornReturn);
           this.clearEncounterState(e);
@@ -4658,7 +4666,7 @@
       e.hp = e.maxHp * ratio;
       e.damage = e.baseDamage * m.damage;
       e.fightStart = this.s.time;
-      if (e.type === 'boss' && e.family === 'mire') e.mireLowestHpRatio = 1;
+      if (e.type === 'boss' && e.family === 'mire') e.mireLowestHpRatio ??= 1;
       if (e.family === 'ridge' && e.type === 'boss') {
         e.ledgerOpen = true;
         e.ledgerNextAt = this.s.time + 12;
@@ -4674,7 +4682,7 @@
       if (e.type === 'boss' && e.form === 'true') {
         const first = !e.trueEntourageSpawned;
         e.trueEntourageSpawned = true;
-        this.summonBossAdds(e, this.trueSummonPlan(e), this.bossSummonCap(e));
+        if (first) this.summonBossAdds(e, this.trueSummonPlan(e), this.bossSummonCap(e));
         if (first) this.say(e.name + ' calls a TRUE warband.');
       }
       if (spreadPack && this.zoneId === 'crown' && (e.veraEscort || this.cinderPatroller(e)) &&
@@ -4703,13 +4711,6 @@
 
     retryDungeonAtEntrance() {
       const z = this.zone();
-      // Restart unfinished leaders, including pending HP rolls. Leave dead
-      // defenders, victory flags, loot and scheduled returns in place.
-      z.enemies = z.enemies.map(e =>
-        (e.type === 'boss' || e.roomCaptain) && e.hp > 0 && !e.neutral && !e.summon
-          ? this.freshDungeonDefender(e, e.home || e)
-          : e,
-      );
       for (const u of this.activeParty()) {
         if (u.hp <= 0) {
           this.removeCompanionRecoveryRequest(u.id);
@@ -4720,7 +4721,7 @@
         }
       }
       // Same-zone entry uses the authored landing and skips the door reset.
-      this.enter(z.id);
+      this.enter(z.id, null, true);
     }
     die(cause = null) {
       // Endure is per life; a genuine defeat starts a new one, never an infinite loop.
@@ -4777,6 +4778,9 @@
       this.s.hazards = [];
       this.event('death', { goldLost, region: this.definition().id, ...(cause ? { cause } : {}) });
       if (goldLost) this.say('Defeat penalty: lost ' + goldLost + ' crowns.');
+      const dungeonDeath = this.isDungeon() && ['normal', 'nightmare'].includes(this.s.mode);
+      const retry = dungeonDeath && (this.s.lastDungeonDeathAt === undefined ||
+        this.s.time - this.s.lastDungeonDeathAt + 1e-9 >= R.balance.dungeonRetrySeconds);
       if (this.s.lastEdge) this.s.recovery[this.s.lastEdge] = true;
       for (const z of Object.values(this.s.zones))
         for (const e of z.enemies) {
@@ -4784,6 +4788,9 @@
             e.thornReturn = true;
           if (e.family === 'cindermaw' && e.type === 'boss' && (e.aggro || e.returning))
             e.cinderReturn = true;
+          // The same-zone retry below retires these actions once, with phase history intact.
+          if (retry && !this.s.challenge.succession && z === this.zone() && this.continuingLeader(e))
+            continue;
           this.clearEncounterState(e);
           delete e.rogueDustCoverUntil;
           e.telegraph = null;
@@ -4818,9 +4825,6 @@
       this.hero.haste = 0;
       // One campaign clock across all interiors. Even a failed retry
       // restarts the interval. Field deaths neither grant nor spend a retry.
-      const dungeonDeath = this.isDungeon() && ['normal', 'nightmare'].includes(this.s.mode);
-      const retry = dungeonDeath && (this.s.lastDungeonDeathAt === undefined ||
-        this.s.time - this.s.lastDungeonDeathAt + 1e-9 >= R.balance.dungeonRetrySeconds);
       if (dungeonDeath) this.s.lastDungeonDeathAt = this.s.time;
       const chosen = this.selectedBarracksRespawn();
       if (retry) {
@@ -9311,7 +9315,10 @@
         }
         e.quotaOvertime = Math.max(0, (e.quotaOvertime || 0) - dt);
         if (!e.quotaOvertime) delete e.quotaTarget;
-        if (this._tacticalScatter?.has(e.id) && this.tacticalAdvanceScatter(e, dt)) continue;
+        if (this._tacticalScatter?.has(e.id) && this.tacticalAdvanceScatter(e, dt)) {
+          e.noProgress = 0;
+          continue;
+        }
         if (this.concussionActive(e) && !e.telegraph && !e.rangedAim) {
           // Hold position. Only a reserved critical can begin a new action.
           // Interrupted telegraphs were retired by applyConcussion.
@@ -9860,7 +9867,8 @@
           this.advanceEnemyPursuit(e, target, dt, nightTempo, visible, d, range);
         }
         const progress = dist(before, e) > Math.max(0.1, dt * 10);
-        if (opportunity || progress || (this._shadowPins && this.shadowPinned(e))) e.noProgress = 0;
+        if (opportunity || progress || this.shadowPinned(e) ||
+            (this.continuingLeader(e) && this.leaderControlled(e))) e.noProgress = 0;
         else e.noProgress += dt;
         // A blocked pursuit after a genuine hit must not look like an inert
         // target dummy. Only sidestep when movement was needed and impossible;
@@ -9893,7 +9901,11 @@
               this.tacticalStopRogueRegroup(e);
               e.noProgress = 0;
             }
-          } else this.disengage(e, dt);
+          } else {
+            // Time alone is ambiguous. Require a blocked pursuit as well.
+            const stuck = this.continuingLeader(e) && this.failedLeaderRoute(e, target);
+            this.disengage(e, dt, null, false, stuck);
+          }
         }
       }
       this.updateThornCaptive(dt);
@@ -9901,7 +9913,43 @@
       if (this._tired && (!fighting || !this.tiredStacks() || this.inTownProtection())) delete this._tired;
       return combatants;
     }
-    disengage(e, dt, resetPoint = null, shelteredTarget = false) {
+    continuingLeader(e) {
+      return this.s.mode !== 'arena' && (e.type === 'boss' || e.roomCaptain) &&
+        !e.summon && !e.neutral && e.hp > 0;
+    }
+    leaderControlled(e) {
+      return this.shadowPinned(e) || this.isAbducted(e) || this.concussionActive(e) ||
+        e.slow > 0 || e.dizzy > 0 || this.mageSilenceActive(e) || this.rogueEnemySilenced(e);
+    }
+    retireLeaderActions(e, cancel = false, units) {
+      // Run all family-specific cleanup, including holds and active spells.
+      // Keep the cost of spent moves, never the in-flight action itself.
+      const kept = {};
+      for (const key of [
+        'captainPhase', 'captainPhaseMove', 'captainAttackRate', 'captainOpeningSummon',
+        'captainOvertimeCd', 'trueEntourageSpawned', 'trueHalfSummonWave',
+        'emergencyStabilizationUsed', 'mireLowestHpRatio', 'supportHealCd', 'areaHealCd',
+        'sabotageCd', 'anastylosisCd', 'cinderProtectionCd', 'dreadFeedCd', 'passiveRepairReadyAt',
+      ]) if (e[key] !== undefined) kept[key] = e[key];
+      if (cancel) this.cancelEncounter(e);
+      else this.clearEncounterState(e, units);
+      delete e.hybridSelfHeal;
+      Object.assign(e, kept);
+    }
+    finishLeaderReturn(e) {
+      this._cragHaste?.delete(e);
+      this._cragWards?.delete(e);
+      this.clearEnemyUnderFire(e);
+      healDecision.delete(e);
+      this._provokes?.delete(e);
+      this._healerProtection?.delete(e);
+      this._heroPursuers?.delete(e);
+      delete e.rogueDustCoverUntil;
+      Object.assign(e, { aggro: false, returning: 0, frozen: false, noProgress: 0,
+        mercyProvoked: false, pursuitBurst: 0, path: [], routeAge: 0 });
+      this.releasePatrolResume(e);
+    }
+    disengage(e, dt, resetPoint = null, shelteredTarget = false, stuck = false) {
       this._shadowStep?.fooled.delete(e);
       const resume = this.patrolResume(e);
       if (!e.returning) {
@@ -9917,7 +9965,11 @@
         this._tacticalScatterLeash?.delete(e.id);
         this._tacticalRepositions?.delete(e.id);
         delete e.rogueDustCoverUntil;
-        this.cancelEncounter(e);
+        blockedReturns.delete(e);
+        if (this.continuingLeader(e) && (resetPoint || stuck) && !this.leaderControlled(e))
+          blockedReturns.add(e);
+        if (this.continuingLeader(e) && !blockedReturns.has(e)) this.retireLeaderActions(e, true);
+        else this.cancelEncounter(e);
         this.clearConcussion(e);
         this._utilityEffects?.delete(e);
         this._wards?.delete(e);
@@ -10000,12 +10052,12 @@
               fromY,
             });
         }
-        this.finishDisengage(e);
+        if (this.continuingLeader(e) && !blockedReturns.delete(e)) this.finishLeaderReturn(e);
+        else this.finishDisengage(e);
       }
     }
 
-    // Shared post-return combat reset: ordinary leashes and emergency rescue
-    // must retire identical cooldowns, boss phases and summon flags.
+    // Non-leaders, emergency recovery, verified stalls and actual respawns.
     finishDisengage(e) {
       this._cragHaste?.delete(e);
       this._cragWards?.delete(e);

@@ -103,8 +103,7 @@
           return false;
         }
         // A fresh hold after the one-time cleanse is legitimate too.
-        if (this.shadowPinned(e) || this.isAbducted(e) || this.concussionActive(e) ||
-            e.slow > 0 || e.dizzy > 0 || this.mageSilenceActive(e) || this.rogueEnemySilenced(e)) {
+        if (this.leaderControlled(e)) {
           e.noProgress = 0;
           if (state) mobility.delete(e);
           return false;
