@@ -251,6 +251,35 @@ console.log(
   assert.equal(g.zoneSize(),3600);
   assert.equal(z.enemies.length,41);
   assert.equal(z.marchWetlands,1);
+  // Compare ink to world coordinates, independent of the isometric field bitmap.
+  // Keep marks on both sides of Mirejaw, the main basin, the coast and the
+  // western arrival. Test every crossing, including the short landing decks.
+  const visuals = require('../src/prototype/visuals');
+  const canvas = createCanvas(1504,558), pen = canvas.getContext('2d');
+  const project = ({x,y}) => ({x:x*752/3600,y:y*279/3600});
+  pen.scale(2,2);
+  const priorPath2D = globalThis.Path2D;
+  try {
+    globalThis.Path2D = require('@napi-rs/canvas').Path2D;
+    // Test the ground under the buildings. The Fisher Camp boathouse at
+    // (1610,315) deliberately stands over the north pier.
+    visuals.atlasLandscape(pen,{ ...z, props: [], npcs: [] },project,1,g.zoneSize());
+  } finally {
+    if (priorPath2D === undefined) delete globalThis.Path2D;
+    else globalThis.Path2D = priorPath2D;
+  }
+  const pixels=pen.getImageData(0,0,1504,558).data;
+  function blue(x,y) {
+    const p=project({x,y});
+    const i=4*(Math.floor(p.y*2)*1504+Math.floor(p.x*2));
+    return pixels[i+2]>pixels[i];
+  }
+  for(const [x,y] of [[1200,2000],[2100,1400],[3200,1600],[3000,3200],
+      [900,200],[2700,1650],[20,1240],[500,700]]) {
+    assert.equal(blue(x,y),R.marches.deep(x,y),'atlas bank at '+[x,y]);
+  }
+  for(const [x,y,X,Y] of spans)
+    assert(!blue((x+X)/2,(y+Y)/2),'atlas deck at '+[x,y]);
   assert.equal(z.props.find(p=>p.id==='settlement-minor-3').structure,'march-boathouse');
   assert(!z.props.some(p=>p.id==='settlement-minor-4'));
   // Check projected silhouettes. World distance alone misses plants lined up

@@ -62,6 +62,14 @@ Remove the unused order-button from the page template. Keep direct taps, Interac
 
 The gold exclamation mark for the current Millhaven tutorial destination has a separate 286-unit range in both render paths. Ordinary NPC names still appear within 220 units. Enemy names and health bars still depend on combat. The marker moves beside the destination when space above it is limited. Use the browser test below to check the Captain at 220, 221, 286 and 287 units in both the full Canvas pass and the overlay used by Pixi.
 
+## Regional atlas · dev.468 candidate, PR #1160
+
+All five outdoor maps draw illustrated terrain directly in map coordinates. The Flooded Marches use the same six-unit deep-water rows and 17 timber spans as movement. The western road continues past the first safe waypoint to the map edge. Other regions use authored channel banks, ponds, harbors, hazards and crossing gaps. Main roads, minor lanes and dotted trails use current routes. The active field image is never resampled into the atlas.
+
+Shore outlines round the grid at display scale and omit tiny flecks. Reeds, groves, relief and deck widths are illustrative. Keep the landforms and shared coordinates authoritative when updating a region. The north-up projection retains the established wide field of view. The map uses saved scenery to draw miniature buildings and vegetation, stonework, timber defenses and towers. Authored wall runs stop at openings. Isolated posts mark individual pieces where a course has no endpoints. This is a guide to the landscape. The movement solver still decides which paths are walkable.
+
+The legend groups guidance, destinations and habitats. Its icons reuse the same drawings as the map and nearby-site chooser. Crossed swords select a boss route. A crown marks an identified boss portrait and a shield identifies a captain. Paired portraits sit side by side, with blade and bow badges at the outer edges. Habitats are approximate, never live tracking. Defeat still reveals each variant independently. Phone players tap for details. Desktop captions include known level ranges. Discovery counters, existing navigation, witness rules and saved progress are unchanged.
+
 ## Regional map review · published in dev.316
 
 The dev.309 playtest exposed excessive marker size, displaced pins and confusing connector lines. The old legend omitted symbols and the map exposed undiscovered locations. The initial browser geometry checks did not establish visual acceptance.
@@ -75,6 +83,8 @@ Run `node tests/navigation-map-visual.test.cjs` with Playwright Chromium or set 
 ## Merged #954 baseline · 19 December
 
 These decisions describe the dev.309 baseline. The Captain suggests a warm-up. The board follows it and omits its old story recap and rescue counter. The separate journal keeps story context. Confirming Skip tutorial at the Millhaven Captain ends pending lessons, map prompts and guided restrictions for this adventure. It grants no rewards or earned unlocks. Existing v4 discovery flags hold the skip, first Normal sunset, talent reminder and most recent Thornfang report. No schema change. The ordinary day/night sunset notice excludes adventures with the Nightmare challenge and skipped lessons. Each usable level-up point lights Menu and Talents until Talents opens. Level two keeps the introductory explanation.
+
+The outdoor map clips terrain, roads and scenery to the projected world. A fine gold frame sits in the 24-pixel touch margin. Keep that space free of stretched terrain pixels. Markers and route previews use the same coordinates as before and can extend into the margin. Interior maps retain their own background.
 
 All five regions share the full-screen desktop and landscape phone map. Use region rules and current zone roads, services, discoveries and quest targets as the source of geography. Art swaps need no new atlas. Change terrain definitions with playable terrain. Draw terrain on open and resize, lay out accessible buttons separately and compute a path only for a selected destination. Keep the town board and journal separate. The witness gives a fixed report, never a moving Thornfang pin. Patrols without a place stay in the journal. Arena keeps its own destination flow.
 

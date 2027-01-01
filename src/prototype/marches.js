@@ -198,6 +198,6 @@
     }
     return z;
   }
-  const api={sites:layout.sites,apply,blocked,deep,paint,harbor,legacyIds:layout.legacyIds,ready};
+  const api={atlas:{rows,spans},sites:layout.sites,apply,blocked,deep,paint,harbor,legacyIds:layout.legacyIds,ready};
   if(typeof module!=='undefined')module.exports=api;else root.PrototypeMarches=api;
 })(globalThis);

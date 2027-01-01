@@ -9902,93 +9902,41 @@
     const i = game.regionIndex(),
       z = game.zone(),
       size = game.zoneSize();
-    const origin = project({ x: 0, y: 0 }),
-      sx = (width - 2 * origin.x) / size,
-      sy = (height - 2 * origin.y) / size;
-    ctx.fillStyle = outside
-      ? ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i]
-      : '#453e49';
-    ctx.fillRect(0, 0, width, height);
+    const origin = project({ x: 0, y: 0 });
     if (outside) {
-      // Draw the same static terrain, saved roads and crossings as the field.
-      // Keep the viewport in world units so the painters don't cull distant banks.
-      const identity = (p) => p,
-        bounds = { width: size, height: size };
+      // Keep the touch gutter outside the world. Clip every painter, including
+      // oversized terrain washes and upright scenery, to the same projected bounds.
+      const x = origin.x, y = origin.y, w = width - 2 * x, h = height - 2 * y;
       ctx.save();
-      ctx.translate(origin.x, origin.y);
-      ctx.scale(sx, sy);
-      // The terrain artist also draws isometric soil washes internally.
-      // Invert the field projection so these align with north-up world points.
-      const iso = ({ x, y }) => ({ x: (size + x - y) * 0.76, y: (x + y) * 0.27 });
-      ctx.save();
-      ctx.transform(1 / 1.52, -1 / 1.52, 1 / 0.54, 1 / 0.54, -size / 2, size / 2);
-      PrototypeVisuals.terrain(
-        ctx,
-        iso,
-        i,
-        size,
-        null,
-        { width: size * 1.52, height: size * 0.54 },
-        z.crownInheritedDecks || [],
-        0,
-        true,
-      );
-      ctx.restore();
-      const pathsPainted = PrototypeVisuals.roads(
-        ctx,
-        z.roads || [],
-        identity,
-        i,
-        null,
-        bounds,
-        z.footpaths || [],
-        z.greenwoodRoadKinds || [],
-      );
-      if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
-      PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
-      ctx.restore();
-      // Extend only the outermost pixels into the touch-safe margin so a
-      // shoreline or a river reaching the world boundary continues to the edge.
-      const surface = ctx.canvas,
-        px = surface.width / width,
-        py = surface.height / height;
-      const x0 = Math.ceil(origin.x * px),
-        y0 = Math.ceil(origin.y * py);
-      const x1 = surface.width - x0,
-        y1 = surface.height - y0;
-      ctx.save();
-      ctx.resetTransform();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(surface, x0, y0, 1, y1 - y0, 0, y0, x0, y1 - y0);
-      ctx.drawImage(surface, x1 - 1, y0, 1, y1 - y0, x1, y0, x0, y1 - y0);
-      ctx.drawImage(surface, 0, y0, surface.width, 1, 0, 0, surface.width, y0);
-      ctx.drawImage(surface, 0, y1 - 1, surface.width, 1, 0, y1, surface.width, y0);
-      ctx.restore();
-      // Small upright silhouettes at actual prop locations, independent of map aspect.
-      const scale = Math.min(0.32, Math.max(0.13, Math.sqrt(sx * sy)));
-      for (const p of z.props) {
-        const kind = p.structure || p.greenwoodNature || '';
-        const building =
-          /house|cottage|workshop|smithy|mill$|watchpost|ore-crane|foundry-yard-flue|command-post/.test(
-            kind,
-          );
-        if (
-          !building &&
-          !/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|roost|wet-grass|marsh-bush/.test(
-            kind,
-          ) &&
-          !/🌳|🌲/.test(p.icon || '')
-        )
-          continue;
-        const { x, y } = project(p);
-        ctx.save();
-        ctx.translate(x, y);
-        const factor = scale * (building ? 1.45 : 0.95);
-        ctx.scale(factor, factor);
-        PrototypeVisuals.draw(ctx, { ...p, renderKind: 'prop' }, { x: 0, y: 0 }, i);
+      ctx.fillStyle = '#21162d';
+      ctx.fillRect(0, 0, width, height);
+      if (w <= 0 || h <= 0) {
         ctx.restore();
+        return;
       }
+      ctx.strokeStyle = '#826342';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 3.5, y - 3.5, w + 7, h + 7);
+      ctx.fillStyle = '#d7b476';
+      for (const u of [x - 4, x + w + 4])
+        for (const v of [y - 4, y + h + 4]) {
+          ctx.save();
+          ctx.translate(u, v);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-2, -2, 4, 4);
+          ctx.restore();
+        }
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i];
+      ctx.fillRect(x, y, w, h);
+      const routes = PrototypeVisuals.atlasLandscape(ctx, z, project, i, size);
+      ctx.restore();
+      return routes;
     } else {
+      ctx.fillStyle = '#453e49';
+      ctx.fillRect(0, 0, width, height);
       const step = size / 60;
       ctx.fillStyle = '#25202e';
       for (let x = 0; x < 60; x++)
@@ -10157,42 +10105,49 @@
       // Keep the hero visible while reading the key.
       card.dataset.side = project(game.hero).x > root.clientWidth / 2 ? 'left' : 'right';
 
-      const entries = add(card, 'div', 'atlas-symbols');
-      function entry(icon, text, cls = '') {
-        const row = add(entries, 'div', '');
-        add(row, 'b', cls, icon);
+      const columns = add(card, 'div', 'atlas-symbols');
+      let entries = add(columns, 'div', 'atlas-column');
+      function section(title) {
+        add(entries, 'strong', 'atlas-heading', title);
+      }
+      function entry(icon, text) {
+        const row = add(entries, 'div', 'atlas-entry');
+        PrototypeMenus.atlasIcon(add, row, icon);
         add(row, 'span', '', text);
       }
-      entry('▼', local('You', 'Tú'), 'hero');
-      if (visible.some((p) => badge(p) === '◆'))
-        entry('◆', local('Main story', 'Historia'), 'story');
-      if (fauna.buttons.length) {
-        entry('?', local('Defeat to identify', 'Sin identificar'));
-        entry('◆', local('Captain', 'Capitán'), 'captain');
-        entry('♛', local('Boss', 'Jefe'));
-      }
-      if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
-      if ([...groups.values()].some((g) => g.length > 1))
-        entry('2+', local('Nearby sites', 'Lugares cercanos'));
+      section(local('Guidance', 'Orientación'));
+      entry('hero', local('You', 'Tú'));
+      if (visible.some(p => badge(p) === 'story')) entry('story', local('Main story', 'Historia'));
+      if (visible.some(p => badge(p) === 'quest')) entry('quest', local('Quest', 'Misión'));
+      if ([...groups.values()].some(g => g.length > 1))
+        entry('group', local('Nearby sites', 'Sitios cercanos'));
       const keys = {
-        '⌂': local('Refuge', 'Refugio'),
-        '⇄': local('Travel', 'Viaje'),
-        '▲': local('Dungeon', 'Mazmorra'),
-        '⚐': tr('Barracks'),
-        '↩': local('Exit', 'Salida'),
-        '⚔': local('Boss', 'Jefe'),
-        '◎': local('Last sighting', 'Avistamiento'),
-        '⚑': local('Stronghold', 'Fortín'),
-        '!': local('Witness', 'Testigo'),
-        '◇': local('Landmark', 'Lugar'),
+        rest: local('Refuge', 'Refugio'), transport: local('Travel', 'Viaje'),
+        dungeon: local('Dungeon', 'Mazmorra'), barracks: tr('Barracks'),
+        exit: local('Exit', 'Salida'), boss: local('Boss route', 'Ruta al jefe'),
+        report: local('Last sighting', 'Avistamiento'), mini: local('Stronghold', 'Fortín'),
+        witness: local('Witness', 'Testigo'), landmark: local('Landmark', 'Lugar'),
       };
-      for (const [icon, text] of Object.entries(keys))
-        if (visible.some((p) => symbol(p) === icon)) entry(icon, text);
+      const sitesShown = Object.keys(keys).filter(k => visible.some(p => symbol(p) === k));
+      if (sitesShown.length) section(local('Destinations', 'Destinos'));
+      for (const k of sitesShown) entry(k, keys[k]);
+      entries = add(columns, 'div', 'atlas-column');
+      if (fauna.buttons.length) {
+        section(local('Habitats', 'Hábitats'));
+        entry('melee', local('Melee', 'Cuerpo a cuerpo'));
+        entry('ranged', local('Ranged', 'A distancia'));
+        entry('captain', local('Captain', 'Capitán'));
+        entry('crown', local('Boss', 'Jefe'));
+        entry('unknown', local('Defeat to identify', 'Sin identificar'));
+      }
       const sites = places.filter(discoverable);
       const volumes = sites.filter((p) => p.sideDungeon);
+      const rescues = regional.filter((q) => q.kind === 'rescue');
+      if (volumes.length || (outside && sites.length) || rescues.length)
+        section(local('Progress', 'Progreso'));
       if (volumes.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Codices collected', 'Códices obtenidos') +
@@ -10201,10 +10156,9 @@
             '/' +
             volumes.length,
         );
-      const rescues = regional.filter((q) => q.kind === 'rescue');
       if (outside && sites.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Sites visited', 'Lugares visitados') +
@@ -10215,7 +10169,7 @@
         );
       if (rescues.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Specialists rescued', 'Especialistas rescatados') +
@@ -10358,18 +10312,9 @@
                   ? 0
                   : 1;
     const visible = places.filter((p) => !unknown(p)).sort((a, b) => priority(b) - priority(a));
-    const icons = {
-      rest: '⌂',
-      transport: '⇄',
-      dungeon: '▲',
-      mini: '⚑',
-      barracks: '⚐',
-      boss: '⚔',
-      exit: '↩',
-      report: '◎',
-    };
-    const symbol = (p) => (p.thornReport ? '!' : icons[p.kind] || '◇');
-    const badge = (p) => (pins.get(p)?.some(isMain) ? '◆' : pins.has(p) ? '✦' : '');
+    const symbol = (p) => p.thornReport ? 'witness' :
+      ['rest','transport','dungeon','mini','barracks','boss','exit','report'].includes(p.kind) ? p.kind : 'landmark';
+    const badge = (p) => pins.get(p)?.some(isMain) ? 'story' : pins.has(p) ? 'quest' : '';
     const groups = new Map();
     let choosing = null;
     function choose(p) {
@@ -10379,8 +10324,11 @@
       dismiss();
       choosing = p;
       card.dataset.side = project(p).x > root.clientWidth / 2 ? 'left' : 'right';
-      for (const n of group)
-        button(card, 'atlas-choice', symbol(n) + ' ' + label(n) + ' ' + badge(n), () => select(n));
+      for (const n of group) {
+        const choice = button(card, 'atlas-choice', label(n), () => select(n));
+        PrototypeMenus.atlasIcon(add, choice, symbol(n));
+        if (badge(n)) PrototypeMenus.atlasIcon(add, choice, badge(n));
+      }
       finishCard(markers.get(p));
     }
     for (const p of visible) {
@@ -10443,7 +10391,7 @@
     function layout() {
       const w = root.clientWidth,
         h = root.clientHeight,
-        scale = Math.min(2, window.devicePixelRatio || 1);
+        scale = Math.min(2, Math.sqrt(6000000 / (w * h)));
       if (!w || !h) return;
       for (const layer of [canvas, overlay]) {
         layer.width = Math.round(w * scale);
@@ -10452,7 +10400,15 @@
       }
       const size = game.zoneSize();
       project = (p) => ({ x: 24 + (p.x * (w - 48)) / size, y: 24 + (p.y * (h - 48)) / size });
-      atlasTerrain(canvas.getContext('2d'), w, h, project, outside);
+      const routes = atlasTerrain(canvas.getContext('2d'), w, h, project, outside) || [];
+      const routeCost = (x,y,width,height) => {
+        let cost = 0;
+        for (const point of routes) {
+          if (Math.abs(x-point.x)<width/2 && Math.abs(y-point.y)<height/2)
+            cost += point.weight;
+        }
+        return Math.min(cost,12);
+      };
       groups.clear();
       for (const [p, b] of markers) {
         const a = project(p);
@@ -10466,19 +10422,27 @@
         if (host) groups.get(host).push(p);
         else groups.set(p, [p]);
       }
-      const occupied = [...groups.keys(), game.hero].map((p) => ({ ...project(p), w: 34, h: 36 }));
+      const occupied = [...groups.keys()].map(p => ({ ...project(p), w: 44, h: 44 }));
+      const pointer = project(game.hero);
+      occupied.push({x:pointer.x, y:pointer.y-10, w:28, h:28});
       for (const [p, group] of groups) {
         const b = markers.get(p);
         b.replaceChildren();
         b.setAttribute('aria-pressed', String(group.includes(selected)));
-        add(b, 'span', 'atlas-icon', symbol(p));
-        const tag = group.some((n) => badge(n) === '◆')
-          ? '◆'
-          : group.some((n) => badge(n))
-            ? '✦'
-            : '';
-        if (tag) add(b, 'span', tag === '◆' ? 'primary' : 'quest', tag);
-        if (group.length > 1) add(b, 'span', 'atlas-count', String(group.length));
+        PrototypeMenus.atlasIcon(add, add(b, 'span', 'atlas-icon'), symbol(p));
+        const tag = group.some(n => badge(n) === 'story') ? 'story' : group.some(badge) ? 'quest' : '';
+        // Move corner badges away from the pointer without moving the destination.
+        const anchor = project(p);
+        const corner = (kind, side, text = '') => {
+          const el = add(b, 'span', kind, text);
+          if (Math.abs(pointer.x - anchor.x - side * 13) < 20 &&
+              Math.abs(pointer.y - 11 - (anchor.y - 13)) < 20) {
+            el.style.top = '27px';
+          }
+          return el;
+        };
+        if (tag) PrototypeMenus.atlasIcon(add, corner(tag === 'story' ? 'primary' : 'quest', 1), tag);
+        if (group.length > 1) corner('atlas-count', -1, String(group.length));
         b.setAttribute(
           'aria-label',
           group
@@ -10488,36 +10452,46 @@
         if (p.kind !== 'rest' && !(p.kind === 'dungeon' && !p.sideDungeon) && !active(p)) continue;
         const caption = add(b, 'span', 'atlas-town', label(p));
         if (p.kind !== 'rest') caption.classList.add('atlas-site');
-        const a = project(p),
+        const a = anchor,
           width = caption.offsetWidth || 100,
           height = caption.offsetHeight || 20;
+        const inset = outside ? 27 : 4;
+        const half = width / 2;
+        let best, score = Infinity;
         for (const [dx, dy] of [
-          [0, 24],
-          [0, -31],
-          [width / 2 + 19, 0],
-          [-width / 2 - 19, 0],
+          [0, 32], [0, -32], [half + 22, 0], [-half - 22, 0],
+          [half, 32], [-half, 32], [half, -31], [-half, -31],
         ]) {
-          const x = Math.min(w - width / 2 - 3, Math.max(width / 2 + 3, a.x + dx)),
-            y = a.y + dy;
-          if (
-            y < height / 2 ||
-            y > h - height / 2 ||
-            occupied.some(
-              (o) =>
-                Math.abs(x - o.x) < (width + o.w) / 2 &&
-                Math.abs(y - o.y) < (height + o.h) / 2 &&
-                (o.x !== a.x || o.y !== a.y),
-            )
-          )
-            continue;
-          caption.style.left = 22 + x - a.x + 'px';
-          caption.style.top = 22 + dy + 'px';
-          occupied.push({ x, y, w: width, h: height });
-          break;
+          const x = Math.min(w-half-inset, Math.max(half+inset, a.x+dx));
+          const y = a.y+dy;
+          if (y < height/2+inset || y > h-height/2-inset ||
+              (Math.abs(x-a.x)<half+18 && Math.abs(dy)<height/2+17) ||
+              occupied.some(o => Math.abs(x-o.x)<(width+o.w)/2 &&
+                Math.abs(y-o.y)<(height+o.h)/2 && (o.x!==a.x || o.y!==a.y))) continue;
+          const cost = Math.hypot(x-a.x,dy)+routeCost(x,y,width,height)*6;
+          if (cost < score) {
+            best = {x,y,w:width,h:height};
+            score = cost;
+          }
+        }
+        if (best) {
+          caption.style.left = 22 + best.x - a.x + 'px';
+          caption.style.top = 22 + best.y - a.y + 'px';
+          occupied.push(best);
         }
         if (!caption.style.left) caption.remove();
       }
-      fauna.layout(project, occupied);
+      // A free slot across the coast can falsely imply an offshore habitat.
+      // Prefer the nearer bank, keeping every real destination anchored.
+      const habitatCost = (x,y,width,height) => {
+        let cost = routeCost(x,y,width,height);
+        if (outside && game.zoneId === 'march') {
+          const wx = (x-24)*size/(w-48), wy = (y-24)*size/(h-48);
+          if (PrototypeRules.marches.deep(wx,wy)) cost += 12;
+        }
+        return cost;
+      };
+      fauna.layout(project, occupied, habitatCost);
       paint();
     }
     canvas.onclick = dismiss;

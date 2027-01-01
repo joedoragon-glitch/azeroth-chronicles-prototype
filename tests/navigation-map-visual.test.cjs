@@ -63,6 +63,7 @@ function overlaps(a, b) {
       const page = await browser.newPage({
         viewport: phone ? { width: 800, height: 375 } : { width: 1280, height: 720 },
         hasTouch: phone,
+        deviceScaleFactor: phone ? 2 : 1,
       });
       const errors = [];
       page.on('pageerror', (err) => errors.push(err.message));
@@ -149,6 +150,21 @@ function overlaps(a, b) {
         }, id);
         await page.keyboard.press('z');
         await f.locator('.atlas-ground').waitFor({ timeout: 5000 });
+        // Check the actual ground layer underneath badges, at both pixel ratios.
+        const edgeLeaks = await f.locator('.atlas-ground').evaluate((canvas) => {
+          const { width, height } = canvas;
+          const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+          const inset = Math.floor(12 * width / canvas.clientWidth);
+          for (let y = 0; y < height; y++)
+            for (let x = 0; x < width; x++) {
+              if (x >= inset && x < width - inset && y >= inset && y < height - inset) continue;
+              const offset = 4 * (y * width + x);
+              if (data[offset] !== 33 || data[offset + 1] !== 22 ||
+                  data[offset + 2] !== 45 || data[offset + 3] !== 255) return { x, y };
+            }
+          return null;
+        });
+        assert.equal(edgeLeaks, null, id + ' must keep terrain out of all four margins');
         const capture = (suffix) =>
           page.screenshot({ path: path.join(output, lang + id + suffix + '.png') });
         const visible = f.locator('.atlas-pin:visible');
@@ -193,7 +209,12 @@ function overlaps(a, b) {
         assert(await unknown.isVisible());
         await press(unknown);
         assert.match(await f.locator('.atlas-fact').innerText(), /Defeat it|Derrótalo/);
-        assert.equal(await f.locator('.atlas-species').count(), 0);
+        // Previous regions can reveal a shared species. An unknown face must
+        // not add a caption, but known packs keep their desktop labels.
+        const knownPacks = await f.evaluate(() =>
+          Prototype.game.atlasPopulations().filter(p => p.faces.some(face => face.known)).length,
+        );
+        assert.equal(await f.locator('.atlas-species').count(), phone ? 0 : knownPacks);
         assert.deepEqual(await geometry(), before);
         await press(unknown);
         assert.equal(await f.locator('.atlas-fact').count(), 0);
@@ -204,6 +225,15 @@ function overlaps(a, b) {
           await f.locator('#modal-actions').innerText(),
           /Sites visited|Lugares visitados/,
         );
+        // Generic menu canvas margins once pushed the drawings below their badges.
+        const misaligned = await f.locator('.atlas-pin:visible .atlas-icon > canvas, .atlas-face > canvas')
+          .evaluateAll(nodes => nodes.filter(node => {
+            const a = node.getBoundingClientRect(), b = node.parentElement.getBoundingClientRect();
+            return Math.abs(a.x + a.width / 2 - b.x - b.width / 2) > 1 ||
+              Math.abs(a.y + a.height / 2 - b.y - b.height / 2) > 1;
+          }).length);
+        assert.equal(misaligned, 0, id + ' centered artwork');
+        assert.equal(await f.locator('.atlas-column').count(), 2);
         await capture('key');
         await press(f.locator('.atlas-dismiss'));
         assert.deepEqual(await geometry(), before);
