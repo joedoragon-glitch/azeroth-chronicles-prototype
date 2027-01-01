@@ -7517,7 +7517,7 @@
           (this._tacticalRogueNext?.get(e.id) || 0) <= this.s.time &&
           source?.hp > 0 &&
           target === source &&
-          dist(e, source) > 280 &&
+          dist(e, source) > R.balance.regroupResponseRange &&
           this.enemyRangedLine(e, source) &&
           this.tacticalRogueLeashAllows(e, source, 500) &&
           (this.isDungeon() ||
@@ -7547,7 +7547,7 @@
             return false;
           }
         }
-        if (dist(target, e) > 280) {
+        if (dist(target, e) > R.balance.regroupResponseRange) {
           state.holdRemaining -= dt;
           if (state.holdRemaining <= 0) {
             if (this.tacticalDefenderTerritory(e)) {
@@ -8548,7 +8548,7 @@
       }
     }
     tacticalRecruitRegroupAllies(e, state, target) {
-      if (state.recruited || dist(target, e) > 280) return;
+      if (state.recruited || dist(target, e) > R.balance.regroupResponseRange) return;
       state.recruited = true;
       let recruited = 0;
       for (const ally of this.tacticalRegroupCandidates(e)) {

@@ -7989,6 +7989,7 @@
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const rangedCompanionBasicRange = 320;
   const balance = {
+    regroupResponseRange: rangedCompanionBasicRange,
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
     overkillFraction: 0.30,

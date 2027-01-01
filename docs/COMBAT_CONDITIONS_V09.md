@@ -20,7 +20,7 @@ Existing v4 enemies update from their final role, preserving health fractions, r
 
 ## Distant hits after regrouping
 
-Once a regular monster or Ringleader reaches its regroup point, a fresh damaging hit from more than 280 units away can prompt another tactical decision. This includes Archer and ranged pet basics at up to 320 units and Ranger basics at up to 400. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
+All regrouping enemies use the same 320-unit boundary as Archer and ranged pet basic attacks. At or inside 320 units, they use their close response and may recruit nearby allies. Beyond 320 units, a fresh damaging hit at the regroup point can prompt a regular monster or Ringleader to reassess its tactics. This covers Ranger basics out to 400 units. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
 
 ## Hero skill damage at level 1
 
