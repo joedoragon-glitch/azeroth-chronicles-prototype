@@ -1,5 +1,15 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Soldier and Archer skills
+
+Power Strike and Triple Shot have a four-second base cooldown. Holy Cleave and Piercing Volley have an eight-second base cooldown, starting after the 0.65-second preparation. Each skill recovers independently. Interruption delays only the next charge. The AI still finishes its current action and respects silence and control. Existing saved timers finish at their recorded values.
+
+Triple Shot fires at 0, 0.30 and 0.60 seconds. Only the firing Archer delays ordinary shots until the final arrow leaves or is cancelled. The basic timer keeps running. At Expedition Rank 4, Triple Shot replaces the former close-range Slow with three independent effects out to 320 units. Each lasts three seconds from its own unblocked contact. The first arrow reduces armor by 20% after dealing damage and preserves a stronger active Armor Break. The second applies one Weaken stack (10% less damage and healing dealt). The third applies Wither (25% less healing received, no added damage over time). Misses and blocks never move an effect to the next arrow. The 150-unit threshold still controls close defensive firing.
+
+Piercing Volley deals 240% per target on projectile contact. It ignores armor alone. Cover, misses, blocks, wards and encounter defenses still apply. Heal keeps its own seven-second base cooldown.
+
+Soldier Guard grants 2.5 seconds of immunity on its own eight-second cooldown. A critical can extend immunity to three seconds. Guard doctrine permits a ready Power Strike against an engaged enemy within reach while the Soldier closes on another target. Focus and Recall do not grant that extra target choice.
+
 ## Ranger critical Heal
 
 Automatic Heal uses the normal slot 3 healing roll. A critical increases the healing amount at the configured intensity, including the lingering ticks derived from that amount. The basic attack keeps its own roll. Only an automatic slot 1 basic uses the basic attack critical effect. Charged Heal retains its separate skill roll.
@@ -138,7 +148,7 @@ Soldiers, melee pets and Charmed melee companions hold the line. The existing cr
 
 - **Paladin.** At critical health or when ordinary safety judgment would call for regrouping, close to within 80 units of the Paladin. Fight nearby threats as a pack. Leave taunting to the Paladin.
 - **Ranger, Mage and Rogue.** Actual hostile target decisions trigger interception in any doctrine. Assign one available melee defender per attacker, nearest threats first. Prefer a ready defender. A fighter without Provoke can still physically intercept. The assigned defender takes precedence over formation limits, including Rogue pursuit limits, during interception and active Provoke. Ordinary formation rules resume afterward.
-- **Provoke.** At 260 units with clear sight, draw a single attacker for four seconds, or three for a boss. Deals zero damage, with a six-second cooldown per defender. Use the existing taunt marker. Subsequent eligible decisions redirect to the defender. Committed casts, projectiles, fixed patterns and scripted victims retain their original behavior. No duplicate taunt on the same target. Recall ends all Provokes and overrides melee engagement. Invalid defenders, disengagement, loss of sight and territory rules also end the effect.
+- **Provoke.** At 260 units with clear sight, draw a single attacker for four seconds, or three for a boss. Deals zero damage. Trained Soldiers recover in five seconds. Melee pets and Charmed defenders recover in six. Use the existing taunt marker. Subsequent eligible decisions redirect to the defender. Committed casts, projectiles, fixed patterns and scripted victims retain their original behavior. No duplicate taunt on the same target. Recall ends all Provokes and overrides melee engagement. Invalid defenders, disengagement, loss of sight and territory rules also end the effect.
 - **Warnings.** After 600 ms of visible preparation, sidestep around the engaged enemy or close distance at ordinary movement speed with inherited speed modifiers. Do not increase separation while dodging. Anonymous preparations only prompt lateral caution. Use visible ring gaps where possible. If there is no legal exit, hold and use an available defense. Soldier Guard retains its half-health trigger and can also respond to unavoidable warned attacks on the same cooldown.
 - **Persistence.** The cooldown is saved and defaults to ready in older saves. Current assignments and taunts are transient. Ranged retreat behavior and assigned workers retain their separate safety rules.
 

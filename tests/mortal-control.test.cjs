@@ -140,7 +140,7 @@ for(const charged of [false,true]) {
   archer.skill1Cd=archer.skillGlobalCd=0;
   g.updateParty(.05);
   fly(g);
-  assert(e.slow>0 && e.hpTarget===0,'veteran covering shot');
+  assert(g.activeArmorBreak(e)?.percent===20 && e.hpTarget===0,'veteran covering shot');
 }
 {
   const g=scene(), e=mortal(g), live=mob(g), pet=g.unit('pet',520,1200,'thorn');
@@ -179,7 +179,8 @@ for (const [slot, charged] of [[6, false], [6, true], [7, false], [7, true]]) {
   g.applySlow(h,2);
   assert(h.slow>0 && h.hpTarget===0);
   assert(!g.hitParty(h,200));
-  g.healHp(h,10);
+  assert(h.hpDebt > 0);
+  g.healHp(h,h.hpDebt + 10);
   assert(h.slow>0 && g.targetHp(h)===10);
 }
 {
