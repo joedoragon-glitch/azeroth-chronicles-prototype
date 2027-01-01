@@ -1,5 +1,9 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Hawk retreat lock
+
+The coral wing and stop bar beside an enemy show how long Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. One countdown shows the longest remaining lock, rounded up to whole seconds. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.
+
 ## Guardian strength by role
 
 Each region uses its former regular melee HP and Power as the regular ranged baseline. Melee units hold the line with 25% more HP, 25% more armor and 5% more Power. Armor starts from the ranged value for the same species and rank. Where needed, the ranged value rises enough to preserve existing melee armor.

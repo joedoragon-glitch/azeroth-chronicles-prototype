@@ -434,6 +434,15 @@
       ctx.lineTo(x + size * 0.9, y + size * 0.32);
       ctx.moveTo(x - size * 0.9, y);
       ctx.lineTo(x + size * 0.9, y);
+    } else if (motif === 'hawk-lock') {
+      // Swept wings meeting a stop bar.
+      ctx.moveTo(x - size, y - size);
+      ctx.lineTo(x + size * .35, y);
+      ctx.lineTo(x - size, y + size);
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size * .35, y);
+      ctx.moveTo(x + size, y - size);
+      ctx.lineTo(x + size, y + size);
     } else if (motif === 'hawk') {
       ctx.moveTo(x + size, y);
       ctx.lineTo(x + size * 0.25, y - size * 0.12);
@@ -2959,6 +2968,12 @@
       const marks = [];
       // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
+      // Multiple interrupted retreat types share one badge until the last expires.
+      const locks = game._hawkRetreatLocks?.get(e);
+      if (locks) {
+        const left = Math.max(locks.regroup || 0, locks.withdraw || 0, locks.backpedal || 0) - now;
+        if (left > 0) marks.push(['hawk-lock', '#ff9477', null, left]);
+      }
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
       if (game.masonRooted?.(e) || game.shadowPinned?.(e)) marks.push(['root','#b4e983']);
@@ -3038,13 +3053,15 @@
         glyph(ctx, x, y, motif, size);
         if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
-          ctx.fillRect(x + 6, y - 5, seconds ? 44 : 21, 10);
+          const wide = seconds && stacks != null;
+          ctx.fillRect(x + 6, y - 5, wide ? 44 : 21, 10);
           ctx.fillStyle = '#e2fbff';
           ctx.font = 'bold 9px system-ui';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('×' + stacks + (seconds ? ' ' + Math.ceil(seconds) + 's' : ''),
-            x + (seconds ? 28 : 16), y);
+          const count = stacks == null ? '' : '×' + stacks;
+          ctx.fillText(count + (seconds ? (count ? ' ' : '') + Math.ceil(seconds) + 's' : ''),
+            x + (wide ? 28 : 16), y);
         }
       }
       if (marks.length > 3) {
