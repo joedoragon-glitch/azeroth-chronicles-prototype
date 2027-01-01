@@ -23,7 +23,8 @@ async function enterPlayableGame(page) {
       await page.getByRole('button', {
         name: /Paladin/
       }).first().click();
-      await page.locator('#modal-actions button.menu-primary').click();
+      await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+      await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
     }
   }
   await page.waitForFunction(() => !!window.Prototype?.started && document.querySelector('#title-screen')?.hidden && document.querySelector('#scene-loading')?.hidden !== false, null, {

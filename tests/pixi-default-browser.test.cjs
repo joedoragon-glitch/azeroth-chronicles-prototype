@@ -160,7 +160,10 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         .getByRole('button', { name: new RegExp(hero) })
         .first()
         .click();
-      if (!developer) await page.locator('#modal-actions button.menu-primary').click();
+      if (!developer) {
+        await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+        await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
+      }
     }
   }
   await page.waitForFunction(

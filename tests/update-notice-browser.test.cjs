@@ -149,7 +149,8 @@ const server = http.createServer((req, res) => {
         !document.getElementById('title-new').disabled);
       await page.locator('#title-new').click();
       await page.locator('#modal-actions button.class-character-choice').first().click();
-      await page.locator('#modal-actions button.menu-primary').click();
+      await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+      await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
       await page.waitForFunction(() => window.Prototype?.started, null, { timeout: 90000 });
       await page.evaluate(() => {
         Prototype.game.hero.gold = 42424;

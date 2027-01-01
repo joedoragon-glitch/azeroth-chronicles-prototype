@@ -52,7 +52,8 @@ const server = http.createServer((req, res) => {
     await page.locator('#language-welcome [data-language=en]').click();
     await page.locator('#title-new').click();
     await page.getByRole('button', { name: /paladin/i }).first().click();
-    await page.locator('#modal-actions button.menu-primary').click();
+    await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
+    await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
     await page.waitForFunction(() => Prototype.started && !Prototype.sceneLoading &&
       document.querySelector('#modal').hidden);
     await page.evaluate(() => {

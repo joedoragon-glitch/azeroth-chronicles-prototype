@@ -13,6 +13,17 @@ const button = (elements, prefix) => {
   assert(match, 'Expected selectable action ' + prefix);
   return match;
 };
+const checkbox = (elements, label) => {
+  const choice = elements.get('modal-actions').children.flatMap(row => row.children)
+    .find(el => el.type === 'checkbox' && el.getAttribute('aria-label') === label);
+  assert(choice, 'Expected checkbox ' + label);
+  return choice;
+};
+const setCheck = (elements, label, value) => {
+  const field = checkbox(elements, label);
+  field.checked = value;
+  field.onchange();
+};
 for (const language of ['en', 'es']) {
   const es = language === 'es';
   const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
@@ -30,28 +41,31 @@ for (const language of ['en', 'es']) {
   const actions = () => elements.get('modal-actions').children;
   const cards = () => actions().filter((node) => node.classList.contains('class-character-choice'));
   assert.equal(cards().length, 4);
-  const nightmare = actions().find((entry) => entry.textContent.startsWith(t('Nightmare', 'Pesadilla')));
-  assert(nightmare && !nightmare.disabled, 'Nightmare is available on a fresh profile');
-  assert.equal(nightmare.getAttribute('aria-pressed'), 'false');
-  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
-  assert(actions().find((entry) => entry.textContent.startsWith(t('Begin Adventure', 'Comenzar aventura'))).disabled);
+  assert.equal(actions().flatMap(row => row.children).filter(el => el.type === 'checkbox').length, 0);
+  assert(actions().find(entry => entry.textContent.startsWith(t('Confirm Hero', 'Confirmar personaje'))).disabled);
   assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
   cards()[0].click();
   assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
-  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot, 'selecting is not starting');
-  button(elements, t('Succession', 'Sucesión')).click();
-  assert.equal(elements.get('modal-title').textContent, t('Succession challenge', 'Desafío de sucesión'));
-  assert(elements.get('modal-description').textContent.includes(t('Lose all four', 'pierdes las cuatro')));
-  button(elements, t('Cancel', 'Cancelar')).click();
-  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
+  button(elements, t('Confirm Hero', 'Confirmar personaje')).click();
+  assert.equal(elements.get('modal-title').textContent, t('New Adventure', 'Nueva aventura'));
+  assert.equal(cards().length, 0);
+  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot, 'confirming hero is not starting');
+  assert(!storage.has('azeroth-v5-normal'));
+  const successionLabel = t('Succession', 'Sucesión');
+  const nightmareLabel = t('Nightmare', 'Pesadilla');
+  assert.equal(checkbox(elements, successionLabel).checked, false);
+  assert.equal(checkbox(elements, nightmareLabel).checked, false);
+  setCheck(elements, successionLabel, true);
+  setCheck(elements, nightmareLabel, true);
+  setCheck(elements, nightmareLabel, false);
+  const nameField = () => actions().flatMap(row => row.children).find(el => el.id === 'character-name');
+  nameField().value = 'Alex';
+  elements.get('close-button').click();
   assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
-  button(elements, t('Succession', 'Sucesión')).click();
-  button(elements, t('Activate', 'Activar')).click();
-  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'true');
-  button(elements, t('Succession', 'Sucesión')).click();
-  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
-  button(elements, t('Succession', 'Sucesión')).click();
-  button(elements, t('Activate', 'Activar')).click();
+  button(elements, t('Confirm Hero', 'Confirmar personaje')).click();
+  assert.equal(nameField().value, 'Alex');
+  assert.equal(checkbox(elements, successionLabel).checked, true);
+  assert.equal(checkbox(elements, nightmareLabel).checked, false);
   button(elements, t('Begin Adventure', 'Comenzar aventura')).click();
   assert.equal(scope.Prototype.game.s.challenge.succession, true);
   assert.equal(scope.Prototype.game.s.mode, 'normal');
@@ -149,6 +163,7 @@ for (const language of ['en', 'es']) {
     );
     assert.equal(cards.length, 4);
     cards[['paladin', 'mage', 'ranger', 'rogue'].indexOf(classId)].click();
+    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
     button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(app.scope.Prototype.game.hero.class, classId);
     assert.equal(app.scope.Prototype.game.s.challenge.succession, false);
@@ -162,11 +177,10 @@ for (const language of ['en', 'es']) {
     let confirms = 0;
     app.scope.confirm = () => { confirms++; return false; };
     app.elements.get('title-new').click();
-    button(app.elements, t('Nightmare', 'Pesadilla')).click();
-    button(app.elements, t('Activate', 'Activar')).click();
-    app.elements.get('modal-actions').children.find((x) =>
-      x.classList.contains('class-character-choice'),
-    ).click();
+    app.elements.get('modal-actions').children.find(x => x.classList.contains('class-character-choice')).click();
+    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
+    assert.equal(confirms, 0);
+    setCheck(app.elements, t('Nightmare', 'Pesadilla'), true);
     button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(confirms, 1);
     assert.equal(app.storage.get('azeroth-v5-normal'), saved);
@@ -176,25 +190,13 @@ for (const language of ['en', 'es']) {
   for (const succession of [false, true]) {
     const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
     app.elements.get('title-new').click();
-    button(app.elements, t('Nightmare', 'Pesadilla')).click();
-    button(app.elements, t('Cancel', 'Cancelar')).click();
-    assert.equal(button(app.elements, t('Nightmare', 'Pesadilla')).getAttribute('aria-pressed'), 'false');
-    button(app.elements, t('Nightmare', 'Pesadilla')).click();
-    button(app.elements, t('Activate', 'Activar')).click();
-    if (succession) {
-      button(app.elements, t('Succession', 'Sucesión')).click();
-      button(app.elements, t('Activate', 'Activar')).click();
-    }
-    button(app.elements, t('Nightmare', 'Pesadilla')).click();
-    assert.equal(button(app.elements, t('Nightmare', 'Pesadilla')).getAttribute('aria-pressed'), 'false');
-    assert.equal(button(app.elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), String(succession));
-    button(app.elements, t('Nightmare', 'Pesadilla')).click();
-    button(app.elements, t('Activate', 'Activar')).click();
-    const card = app.elements.get('modal-actions').children.find((x) =>
-      x.classList.contains('class-character-choice'),
-    );
-    card.click();
-    assert.equal(button(app.elements, t('Nightmare', 'Pesadilla')).getAttribute('aria-pressed'), 'true');
+    app.elements.get('modal-actions').children.find(x => x.classList.contains('class-character-choice')).click();
+    button(app.elements, t('Confirm Hero', 'Confirmar personaje')).click();
+    setCheck(app.elements, t('Nightmare', 'Pesadilla'), true);
+    setCheck(app.elements, t('Succession', 'Sucesión'), succession);
+    setCheck(app.elements, t('Nightmare', 'Pesadilla'), false);
+    assert.equal(checkbox(app.elements, t('Succession', 'Sucesión')).checked, succession);
+    setCheck(app.elements, t('Nightmare', 'Pesadilla'), true);
     button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(app.scope.Prototype.game.s.mode, 'normal');
     assert.equal(app.scope.Prototype.game.s.challenge.nightmare, true);

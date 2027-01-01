@@ -6,7 +6,7 @@ Preserve the sequence played in the later Normal Mage run. The earlier Ranger re
 
 Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Millhaven Quest Board → Western road observer. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
 
-[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh campaign and Developer adventures enroll. Arena remains excluded. Under [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126), both optional challenges are available on the standard character picker from the start, independently of tutorial enrollment or ending completion.
+[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.352, fresh campaign and Developer adventures enroll. Arena remains excluded. Under [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126), both optional challenges are available on the standard adventure setup screen from the start, independently of tutorial enrollment or ending completion.
 
 For other heroes and returning campaigns, follow [Greenwood opening protection](FIELD_ONBOARDING_DEV161.md). A healer that treats a fighting ally joins combat. Continue can retain a wounded enemy’s eligibility even after aggro clears.
 
@@ -30,7 +30,7 @@ First visit and incomplete warm-up use the existing Captain briefing and native 
 
 ## Skip tutorial · 19 December 2026 · #964 in merged #965
 
-The standard character picker includes an unchecked Skip tutorial checkbox beside Begin Adventure, regardless of the Nightmare or Succession selection. In the Developer picker, set the checkbox before choosing a class. The class card starts the adventure directly. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+In the standard campaign, choose and confirm the hero first. The next screen contains the optional name, independent unchecked Succession and Nightmare checkboxes with their rules, and the unchecked Skip tutorial checkbox above Begin Adventure. No intermediate challenge dialogs. Back returns to hero selection, preserving setup values within the session. In the Developer picker, set Skip tutorial before choosing a class; the card still starts the adventure directly. The first save records a skip before arrival. The Captain can still end the remaining lessons.
 
 Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
 

@@ -82,15 +82,13 @@ async function capture(page,label) {
           const columns = await page.locator('#modal[data-view="class-select"] #modal-actions')
             .evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
           assert.equal(columns, 2, config.name + ' four-class selection is two columns');
-          const nameField = await box(page, '#modal[data-view="class-select"] .character-name-field');
-          const firstClass = await page.locator('#modal[data-view="class-select"] #modal-actions button')
-            .first().boundingBox();
-          assert(nameField && firstClass && nameField.width > firstClass.width * 1.8,
-            config.name + ' hero-name field spans both class columns');
+          assert.equal(await page.locator('#character-name').count(), 0);
           const choice = await page.getByRole('button',{name:/Palad[ií]n/i}).first().boundingBox();
           assert(choice && choice.height >= 58, config.name + ' class choices remain finger-sized');
         }
         await page.getByRole('button',{name:/Palad[ií]n/i}).first().click();
+        await page.getByRole('button',{name:config.spanish?'Confirmar personaje':'Confirm Hero',exact:true}).click();
+        assert(await page.locator('#character-name').isVisible());
         await page.getByRole('button',{name:config.spanish?'Comenzar aventura':'Begin Adventure',exact:true}).click();
         await page.waitForFunction(()=>window.Prototype?.started &&
           document.querySelector('#title-screen')?.hidden &&
@@ -298,6 +296,7 @@ async function capture(page,label) {
       // must advance, and rotating must not remount or pause the Campaign.
       await inside.locator('#title-new').tap();
       await inside.getByRole('button',{name:/Palad[ií]n/i}).first().tap();
+      await inside.getByRole('button',{name:'Confirm Hero',exact:true}).tap();
       await inside.getByRole('button',{name:'Begin Adventure',exact:true}).tap();
       await outer.waitForFunction(() =>
         document.querySelector('#phone-game-frame')?.contentWindow?.Prototype?.started,
