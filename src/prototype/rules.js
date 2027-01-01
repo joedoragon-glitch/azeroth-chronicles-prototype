@@ -81,13 +81,12 @@
     kind,
     warning,
     recovery,
-    coefficient: 1,
     ...extra,
   });
   const attacks = {
     thorn: [
-      attack('cone', 0.8, 0.8, { coefficient: 1.75 }),
-      attack('circle', 1.3, 1.5, { landing: true, coefficient: 1.5 }),
+      attack('cone', 0.8, 0.8),
+      attack('circle', 1.3, 1.5, { landing: true }),
       attack('line', 1.2, 1, { slow: true, dizzyApplications: 2 }),
       attack('summon', 0.9, 1.5, { species: 'wolf', ranged: false }),
     ],
@@ -105,14 +104,12 @@
       }),
       attack('ring', 1.1, 1.2, {
         slowOnly: true,
-        coefficient: 0,
         waveSpeed: 360,
         waveLife: 1.44,
         slowDuration: 2,
       }),
       attack('circle', 0.8, 1.1, {
         selfDefense: true,
-        coefficient: 0,
         defenseDuration: 4,
         defenseFactor: 0.8,
         defenseCooldown: 8,
@@ -120,7 +117,7 @@
     ],
     mire: [
       attack('cone', 0.9, 1),
-      attack('line', 1.4, 1.5, { charge: true, coefficient: 1.4 }),
+      attack('line', 1.4, 1.5, { charge: true }),
       attack('circle', 1.5, 1.4, { count: 3, persistent: true }),
       attack('summon', 1.6, 1.5, { species: 'mireling', ranged: false }),
     ],
@@ -133,40 +130,39 @@
     ],
     ridge: [
       attack('cone', 1, 1),
-      attack('line', 1.5, 1.5, { coefficient: 1.4, cargo: true }),
-      attack('line', 1.5, 2, { charge: true, coefficient: 1.4 }),
+      attack('line', 1.5, 1.5, { cargo: true }),
+      attack('line', 1.5, 2, { charge: true }),
       attack('summon', 1.8, 1.5, { species: 'archer', ranged: true }),
     ],
     mine: [
-      attack('circle', 1.6, 2.5, { coefficient: 1.4, opening: 2.5 }),
-      attack('circle', 1.7, 1.5, { count: 3, sequential: true, coefficient: 1.4 }),
+      attack('circle', 1.6, 2.5, { opening: 2.5 }),
+      attack('circle', 1.7, 1.5, { count: 3, sequential: true }),
       attack('ring', 1.6, 1.6, { slowDuration: 1.5, doubleWave: true }),
-      attack('line', 1.7, 3, { charge: true, coefficient: 1.4, opening: 3 }),
+      attack('line', 1.7, 3, { charge: true, opening: 3 }),
       attack('summon', 1.8, 1.5, { species: 'ogre', ranged: false }),
     ],
     warlord: [
       attack('cone', 1.2, 1.5, { combo: true }),
       attack('circle', 1.8, 1.5, { count: 6, patchRadius: 86.4 }),
       attack('summon', 1.8, 1.5, { species: 'orc', ranged: false }),
-      attack('line', 1.6, 2.5, { charge: true, coefficient: 1.4 }),
+      attack('line', 1.6, 2.5, { charge: true }),
     ],
     abyss: [
       attack('cone', 1.5, 1.5, { manaDrain: 0.08 }),
       attack('ring', 1.7, 1.6, { manaDrain: 0.1 }),
-      attack('circle', 1.8, 2, { count: 2, sequential: true, landing: true, coefficient: 1.4 }),
+      attack('circle', 1.8, 2, { count: 2, sequential: true, landing: true }),
       attack('summon', 2, 1.6, { species: 'hatchling', ranged: true }),
     ],
     citadel: [
-      attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
-      attack('formation', 1.8, 1.6, { coefficient: 0 }),
-      attack('pattern-charge', 1.8, 2.5, { charge: true, coefficient: 1 }),
-      attack('checkerboard', 2, 1.5, { coefficient: 0 }),
+      attack('canister', 1.6, 3, { radius: 432 }),
+      attack('formation', 1.8, 1.6),
+      attack('pattern-charge', 1.8, 2.5, { charge: true }),
+      attack('checkerboard', 2, 1.5),
       attack('summon', 1.9, 1.5, { species: 'crownguard', ranged: true }),
     ],
     cindermaw: [
       attack('ring', 1.4, 1.2, {
         cinderMechanic: 'cordon',
-        coefficient: 0.6,
         initialRadius: 300,
         finalRadius: 186,
         width: 24,
@@ -175,31 +171,26 @@
         switchAt: 1.6,
         switchWarning: 0.8,
         tickInterval: 0.4,
-        blastCoefficient: 1.35,
       }),
       attack('line', 1.15, 1.4, {
         cinderMechanic: 'distraint',
-        coefficient: 1.2,
         charge: true,
         speed: 380,
         life: 2,
       }),
       attack('circle', 0.9, 1.1, {
         cinderMechanic: 'protection',
-        coefficient: 0,
         selfDefense: true,
         radius: 320,
         duration: 3,
         protectionFactor: 0.65,
         protectionCooldown: 7,
-        retaliationCoefficient: 0.2,
         retaliationLimit: 4,
         retaliationCooldown: 0.75,
         retaliationRange: 350,
       }),
       attack('circle', 1.2, 1.3, {
         cinderMechanic: 'seals',
-        coefficient: 0.7,
         radius: 64.8,
         sealOrbit: 174,
         count: 7,
@@ -208,13 +199,11 @@
       }),
       attack('circle', 1.2, 1.35, {
         cinderMechanic: 'equalisation',
-        coefficient: 1.15,
         radius: 81.6,
         allyRange: 360,
       }),
       attack('circle', 1.25, 1.6, {
         cinderMechanic: 'delegation',
-        coefficient: 0,
         selfDefense: true,
         radius: 360,
         delegateCap: 4,
@@ -222,23 +211,21 @@
         approachSpeed: 220,
         rushSpeed: 420,
         delegateWarning: 0.7,
-        delegateCoefficient: 0.8,
         delegateLife: 2,
         delegationLife: 14,
         finisherWarning: 1.1,
-        finisherCoefficient: 1.7,
         finisherRadius: 66,
       }),
       attack('summon', 1.8, 1.5, { species: 'ashbeast', ranged: false }),
     ],
     darklord: [
       // The veteran's six authored primary moves. Reactions and Second Wind stay separate.
-      attack('cone', 1.1, 1.5, { coefficient: 0.85, manaDrain: 0.08 }),
-      attack('circle', 1.2, 1.6, { landing: true, coefficient: 0.55 }),
+      attack('cone', 1.1, 1.5, { manaDrain: 0.08 }),
+      attack('circle', 1.2, 1.6, { landing: true }),
       attack('summon', 2, 1.6, { species: 'crownguard', ranged: true }),
-      attack('sector', 1.4, 2, { sequential: true, count: 3, coefficient: 1.1, manaDrain: 0.12 }),
-      attack('line', 1.5, 8, { coefficient: 1.5 }),
-      attack('circle', 1.25, 1.6, { royalTaxation: true, coefficient: 0 }),
+      attack('sector', 1.4, 2, { sequential: true, count: 3, manaDrain: 0.12 }),
+      attack('line', 1.5, 8),
+      attack('circle', 1.25, 1.6, { royalTaxation: true }),
     ],
   };
   const sites = [
@@ -6575,63 +6562,61 @@
     slabWarningFromOffset: 72,
     slabWarningToOffset: 120,
   });
-  // Fraction of one basic attack before mastery, criticals and mitigation.
-  // The same constants feed both teams and the combat reference.
-  const maneuverDamage = Object.freeze({
-    'Bone Hook': 1,
-    'Disengaging Shot': 0.9,
-    'Battle Shove': 0.7,
-    'Rockside Slam': 1.5,
-    'Retreating Bog Spit': 0.65,
-    'Reed Spit Screen': 0.7,
-    'Cinder Spit Screen': 1,
-    'Retreating Axe': 1.1,
-    'Covering Stone': 1.2,
-    'Alpha Crossbite': 1.5,
-    'Ossuary Rattle': 0.9,
-    'Nightclaw Reversal': 1.4,
-    'Reedquake Kick': 1.5,
-    'Bow Captain Shoulder Break': 1.1,
-    'Shieldwall Counterturn': 1.25,
-    'Ashmane Backlash': 1.4,
-    'Warband Shoulder Drive': 1.35,
-    'Boulderhand Sweep': 1.75,
-    'Bone Archer Pinning Volley': 1.1,
-    'Broodspit Barrage': 0.9,
-    'Veteran Archer Denial Shot': 1.25,
-    'Crown Volley Screen': 1,
-    'Axe Thrower Crossfire': 1.4,
-    'Stone Thrower Denial': 1.5,
-    'Crown Direwolf Archer Dash': 1,
-    'Crown Direwolf Lance Dash': 1.75,
-    'Wedge': 1.2,
-    'Disarticulation': 1.5,
-    'Drowned Keeper’s Undertow': 1,
-    'Garun’s Lateral Load Transfer': 1.75,
-    'Abyss Dragon’s High Yo-Yo': 1.5,
-    'Ash Sentinel’s Reversal': 1.4,
-    'Cindermaw’s Ember Hook': 1.25,
-    'Rotational Slump': 1,
-    'Garun’s Passive Earth Pressure': 1.6,
-    'Abyss Dragon’s Wingover': 1.75,
-    'Dust Entrainment': 1.25,
-    'Sand Boil': 1.25,
-    'Mud Pumping': 1.1,
-    'Bad Deal': 1,
-    'Soul Drain': 1.1,
-    'Territorial Shove': 0.75,
-    'Captain Reversal': 1.2,
-    'Battlefield Reversal': 1.3,
-    'TRUE Countermaneuver': 1.3,
-  });
+  // Stable order for the bilingual combat reference. Values are compiled below.
+  const maneuverDamage = Object.fromEntries([
+    'Bone Hook',
+    'Disengaging Shot',
+    'Battle Shove',
+    'Rockside Slam',
+    'Retreating Bog Spit',
+    'Reed Spit Screen',
+    'Cinder Spit Screen',
+    'Retreating Axe',
+    'Covering Stone',
+    'Alpha Crossbite',
+    'Ossuary Rattle',
+    'Nightclaw Reversal',
+    'Reedquake Kick',
+    'Bow Captain Shoulder Break',
+    'Shieldwall Counterturn',
+    'Ashmane Backlash',
+    'Warband Shoulder Drive',
+    'Boulderhand Sweep',
+    'Bone Archer Pinning Volley',
+    'Broodspit Barrage',
+    'Veteran Archer Denial Shot',
+    'Crown Volley Screen',
+    'Axe Thrower Crossfire',
+    'Stone Thrower Denial',
+    'Crown Direwolf Archer Dash',
+    'Crown Direwolf Lance Dash',
+    'Wedge',
+    'Disarticulation',
+    'Drowned Keeper’s Undertow',
+    'Garun’s Lateral Load Transfer',
+    'Abyss Dragon’s High Yo-Yo',
+    'Ash Sentinel’s Reversal',
+    'Cindermaw’s Ember Hook',
+    'Rotational Slump',
+    'Garun’s Passive Earth Pressure',
+    'Abyss Dragon’s Wingover',
+    'Dust Entrainment',
+    'Sand Boil',
+    'Mud Pumping',
+    'Bad Deal',
+    'Soul Drain',
+    'Territorial Shove',
+    'Captain Reversal',
+    'Battlefield Reversal',
+    'TRUE Countermaneuver',
+  ].map(name => [name, 0]));
   const nightEnemyCombat = {
     wraith: {
       hp: 2.4,
       damage: 1.8,
-      skillCooldown: 4.8,
+      skillCooldown: 4.8, recovery: 0.55,
       warning: 0.85,
       radius: 252,
-      coefficient: maneuverDamage['Soul Drain'],
       slow: 2.5,
       heal: 0.08,
       manaDrain: 0.12,
@@ -6639,10 +6624,9 @@
     stalker: {
       hp: 2.6,
       damage: 2.0,
-      skillCooldown: 4.2,
+      skillCooldown: 4.2, recovery: 0.6,
       warning: 0.7,
       radius: 93.6,
-      coefficient: 1.6,
       pounceSpeed: 560,
       // Night stalker acquisition is wider than its actual 93.6-unit strike area.
       approachRange: 432,
@@ -6676,10 +6660,10 @@
       ],
       phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
       attacks: [
-        { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, coefficient: 1.6 },
+        { name: 'Setting Out', kind: 'line', warning: 1.55, recovery: 1.2, },
         // Captain control uses Dizzy. The shared 0.25 s bonus brings this to 1.25 s.
-        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, coefficient: 1.1, slowDuration: 1, knockback: 100 },
-        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, coefficient: 2.1, rootSeconds: 1.5 },
+        { name: 'Double Refraction', kind: 'line', warning: 1.35, recovery: 1, slowDuration: 1, knockback: 100 },
+        { name: 'Perfect Cleavage', kind: 'line', warning: 1.65, recovery: 1.35, rootSeconds: 1.5 },
       ],
     },
     'supply-vale': {
@@ -6706,7 +6690,6 @@
           kind: 'line',
           warning: 0.9,
           recovery: 1.15,
-          coefficient: 1.15,
           charge: true,
         },
         {
@@ -6714,7 +6697,6 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.15,
-          coefficient: 1.1,
           persistent: true,
           slow: true,
           radius: 144,
@@ -6725,7 +6707,6 @@
           kind: 'cone',
           warning: 0.7,
           recovery: 0.95,
-          coefficient: maneuverDamage['Dust Entrainment'],
           slow: true,
           radius: enemyLeaderConeRadius,
         },
@@ -6739,7 +6720,6 @@
           shotSpeed: 600,
           shotLife: 1.68,
           recovery: 1.1,
-          coefficient: 0.45,
         },
         {
           name: 'Hot Zone',
@@ -6750,7 +6730,6 @@
           pairWarning: 0.65,
           warning: 0.95,
           recovery: 1.1,
-          coefficient: 1,
           persistent: true,
           radius: 88.32,
         },
@@ -6775,7 +6754,6 @@
           kind: 'line',
           warning: 0,
           recovery: 1.2,
-          coefficient: 1.2,
           charge: true,
         },
         {
@@ -6784,7 +6762,6 @@
           kind: 'cone',
           warning: 1.0,
           recovery: 1.05,
-          coefficient: maneuverDamage['Sand Boil'],
           slow: true,
           radius: enemyLeaderConeRadius,
         },
@@ -6795,7 +6772,6 @@
           kind: 'circle',
           warning: 1.2,
           recovery: 1.1,
-          coefficient: maneuverDamage['Mud Pumping'],
           persistent: true,
           slow: true,
           radius: 121.44,
@@ -6830,7 +6806,6 @@
           kind: 'line',
           warning: 0.95,
           recovery: 1.25,
-          coefficient: 1.25,
           charge: true,
         },
         {
@@ -6840,7 +6815,6 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.05,
-          coefficient: 1,
           witherSeconds: 5, antiHeal: 0.30, wardSeconds: 6,
           radius: 118.68,
         },
@@ -6851,7 +6825,6 @@
           kind: 'cone',
           warning: 0.8,
           recovery: 1.0,
-          coefficient: maneuverDamage['Bad Deal'],
           radius: enemyLeaderConeRadius,
         },
       ],
@@ -6892,7 +6865,6 @@
           warning: 1.1,
           nextWarning: 0.8,
           recovery: 1,
-          coefficient: 1.5,
           radius: 78,
           count: 2,
           orbit: 84,
@@ -6906,7 +6878,6 @@
           warning: 1,
           nextWarning: 0.9,
           recovery: 1.1,
-          coefficient: 1.5,
           radius: 66.24,
           legLength: 204,
           speed: 340,
@@ -6921,12 +6892,10 @@
           floorRadius: enemyLeaderConeRadius, // Separate circular hazard beneath the directional vapor.
           warning: 1,
           recovery: 1,
-          coefficient: 1.25,
           slow: true,
           radius: enemyLeaderConeRadius,
           angleDegrees: 105,
           vaporLife: 2.2,
-          vaporCoefficient: 0.15,
           fixedRadius: true,
           persistent: true,
           vaporTick: 0.55,
@@ -6938,7 +6907,6 @@
           dreadMechanic: 'herd',
           warning: 1.15,
           recovery: 0.9,
-          coefficient: 0,
           species: 'ashbeast',
           summonCap: 4,
         },
@@ -6948,7 +6916,6 @@
           dreadMechanic: 'closure',
           warning: 1.1,
           recovery: 1.1,
-          coefficient: 0.3,
           radius: 204,
           initialRadius: 204,
           finalRadius: 132,
@@ -6956,7 +6923,6 @@
           gapWidth: 1.15,
           duration: 3.2,
           finalBlastRadius: 102,
-          finalCoefficient: 2,
           fixedRadius: true,
           centerSearchRadius: 60,
           allowedRadii: [204, 174, 144, 120, 108],
@@ -6971,7 +6937,6 @@
           selfDefense: true,
           warning: 0.9,
           recovery: 1,
-          coefficient: 0,
           radius: 0,
           duration: 5,
           cooldown: 10,
@@ -6985,12 +6950,10 @@
           warning: 1.1,
           nextWarning: 0.8,
           recovery: 1.1,
-          coefficient: 1.25,
           radius: 66,
           count: 3,
           orbit: 120,
           vaporLife: 2,
-          vaporCoefficient: 0.12,
           fixedRadius: true,
           persistent: true,
           vaporTick: 0.55,
@@ -7038,7 +7001,6 @@
           kind: 'cone',
           warning: 0.85,
           recovery: 1.0,
-          coefficient: 1.0,
           radius: enemyLeaderConeRadius,
         },
         {
@@ -7047,7 +7009,6 @@
           kind: 'circle',
           warning: 1.15,
           recovery: 1.0,
-          coefficient: 1,
           count: 2,
           sequential: true,
           radius: 209.76,
@@ -7057,7 +7018,6 @@
           kind: 'line',
           warning: 1.0,
           recovery: 1.2,
-          coefficient: 1.2,
           charge: true,
         },
       ],
@@ -8185,24 +8145,24 @@
       // Owner-selected third heritage skill for each Charmed species (#589).
       // This is a friendly adaptation, not the hostile boss's attack/AI.
       charmHeritage: Object.freeze({
-        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: maneuverDamage['Dust Entrainment'], cooldown: 26, cap: 2, slow: 1.3 },
-        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: maneuverDamage['Disarticulation'], cooldown: 28, cap: 1, push: 100 },
+        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: 0, cooldown: 26, cap: 2, slow: 1.3 },
+        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: 0, cooldown: 28, cap: 1, push: 100 },
         // Hydraulic Jump shares Mirejaw's damage while retaining the companion leap.
-        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: attacks.mire[1].coefficient, cooldown: 32, cap: 1, dash: 90 },
-        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: maneuverDamage['Mud Pumping'], cooldown: 34, cap: 2, slow: 1.5 },
-        wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0.7, cooldown: 32, cap: 2, push: 100 },
-        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: maneuverDamage['Garun’s Lateral Load Transfer'], cooldown: 30, cap: 2 },
-        orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 1.2, cooldown: 28, cap: 1, dash: 65 },
-        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: maneuverDamage['Bad Deal'], cooldown: 30, cap: 2 },
-        ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0.5, cooldown: 36, cap: 2, push: 100 },
-        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: maneuverDamage['Ash Sentinel’s Reversal'], cooldown: 28, cap: 1, push: 100 },
-        wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0.65, cooldown: 34, cap: 2, slow: 1.7 },
-        stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 1.15, cooldown: 30, cap: 1, dash: 70 },
+        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 0, cooldown: 32, cap: 1, dash: 90 },
+        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: 0, cooldown: 34, cap: 2, slow: 1.5 },
+        wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0, cooldown: 32, cap: 2, push: 100 },
+        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: 0, cooldown: 30, cap: 2 },
+        orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 0, cooldown: 28, cap: 1, dash: 65 },
+        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: 0, cooldown: 30, cap: 2 },
+        ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0, cooldown: 36, cap: 2, push: 100 },
+        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: 0, cooldown: 28, cap: 1, push: 100 },
+        wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0, cooldown: 34, cap: 2, slow: 1.7 },
+        stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 0, cooldown: 30, cap: 1, dash: 70 },
       }),
       // Night skills keep separate clocks and effects. Soul Drain shares direct potency.
       charmNightNative: Object.freeze({
-        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: maneuverDamage['Soul Drain'], cap: 2, slow: 1.35, siphon: 0.08 },
-        stalker: { name: 'Shadow Pounce', shape: 'single', range: 165, multiplier: 0.85, cap: 1, slow: 1.6, dash: 85 },
+        wraith: { name: 'Soul Drain', shape: 'circle', radius: 160, range: 200, multiplier: 0, cap: 2, slow: 1.35, siphon: 0.08 },
+        stalker: { name: 'Shadow Pounce', shape: 'single', range: 165, multiplier: 0, cap: 1, slow: 1.6, dash: 85 },
       }),
       // Native friendly creature baselines, keyed by actual authored subtype.
       // These values do not inherit hostile region/night/elite scaling.
@@ -8951,8 +8911,8 @@
     }
     if (a.kind === 'canister') {
       const from = { x: a.fromX, y: a.fromY };
-      return Array.from({ length: 9 }, (_, i) => {
-        const angle = a.angle + (i - 4) * 0.115;
+      return Array.from({ length: skillTiming.canisterShots }, (_, i) => {
+        const angle = a.angle + (i - (skillTiming.canisterShots - 1) / 2) * 0.115;
         return lane(
           from,
           { x: from.x + Math.cos(angle) * a.radius, y: from.y + Math.sin(angle) * a.radius },
@@ -9041,9 +9001,221 @@
     }
   }
   capWarnings({ attacks, roomCaptains, bossRecovery, rogueMoves, rogueRingleaderSignatures, rogueSignatures });
+  // Compile after the warning ceiling and utility classification, before publishing R.
+  // No live actor, rematch, distance, random roll or status enters this calculation.
+  const skillTiming = Object.freeze({
+    volleyAngles: [-0.22, 0, 0.22],
+    travelSpeed: 450, boardWarning: Math.min(1.45, warningLimit), boardRest: 0.45,
+    boardBeats: 8, patternSize: 150, patternSpeed: 600, canisterShots: 9,
+    floorLife: 4, floorInterval: 1, mineRepeat: 0.7, warlordRepeat: 0.8,
+    royalStep: 80, royalSpeed: 280, royalFeint: 0.5, royalThrust: 0.8,
+    flankOffset: 110, flankRepeat: 0.85, captainWarningFloor: 0.62, markerRepeat: 0.72, anonymous: 0.9,
+    rogueWarning: {boss: 1.05, captain: 0.95, other: 0.75},
+    rogueRecovery: 0.8, signatureRecovery: 1.05, dash: 0.3, mountedDash: 0.36,
+    flightSpeed: 350, bank: 105, rollHits: 3, rollInterval: 0.5,
+  });
+  function damageBudget(warning, execution, recovery, interval, hits = 1) {
+    return (1 + (warning + execution + recovery) / interval) / hits;
+  }
+  const timing = skillTiming;
+  const meleeInterval = balance.enemyMeleeBasicInterval, rangedInterval = rangedEnemyCombat.cooldown;
+  const flightLength = distance => 2 * Math.hypot(distance * 0.33, timing.bank) +
+    Math.hypot(distance * 0.34, 2 * timing.bank);
+  const ticks = (life, period) => Math.ceil(life / period - 1e-9);
+  const floorTicks = ticks(timing.floorLife, timing.floorInterval);
+
+  // Divide only between successive contacts, never between victims or parallel pads.
+  function allocate(plan, warning, travel, recovery, interval, hits, lingering = plan.persistent) {
+    const share = damageBudget(warning, travel, recovery, interval, hits);
+    plan.coefficient = lingering ? share / 2 : share;
+    if (lingering) {
+      const vaporTicks = plan.vaporLife ? ticks(plan.vaporLife, plan.vaporTick) : 0;
+      plan.floorCoefficient = share / 2 / (floorTicks + vaporTicks);
+      if (vaporTicks) plan.vaporCoefficient = plan.floorCoefficient;
+    }
+  }
+  function allocateRing(plan, share, life, blast) {
+    plan[blast] = share / 2;
+    plan.coefficient = share / 2 / ticks(life, plan.tickInterval);
+  }
+  function bossDamage(family, index, plan, trueForm = false, highHealth = false) {
+    let warning = plan.warning, recovery = plan.recovery * bossCadence.specialRecoveryMultiplier;
+    const reach = bossCadence.specialRange, key = family + '/' + index;
+    let travel = plan.charge || plan.landing ? reach / timing.travelSpeed : 0;
+    let hits = 1;
+    plan.coefficient = 0;
+    if (plan.kind === 'summon' || (plan.selfDefense && !plan.cinderMechanic) || plan.slowOnly || plan.sabotage || plan.royalTaxation ||
+        plan.kind === 'formation') return;
+    if (key === 'mire/0') {
+      // Only a successful grab locks the boss into the roll. The cooldown
+      // keeps ticking during the hold. Armor is applied once before splitting.
+      plan.rollCoefficient = damageBudget(warning, timing.rollHits * timing.rollInterval,
+        Math.max(0, recovery - timing.rollHits * timing.rollInterval), meleeInterval);
+    }
+    if (plan.kind === 'volley') {
+      hits = timing.volleyAngles.length;
+      const span = (hits - 1) * (trueForm ? plan.trueShotInterval : plan.normalShotInterval);
+      // The volley releases all delayed projectiles up front. Recovery overlaps.
+      travel = span;
+      recovery = Math.max(0, recovery - span);
+    } else if (plan.paired) {
+      hits = 2;
+      warning += plan.pairWarning;
+    } else if (plan.doubleWave) {
+      hits = 2;
+      warning += timing.mineRepeat;
+    } else if (plan.combo) {
+      hits = 2;
+      warning += timing.warlordRepeat;
+    } else if (key === 'darklord/0') {
+      hits = 3;
+      warning += timing.royalFeint + timing.royalThrust;
+      travel = 2 * timing.royalStep / timing.royalSpeed;
+    } else if (key === 'darklord/1') {
+      hits = 3;
+      warning += 2 * timing.flankRepeat;
+      travel = (2 * timing.flankOffset + Math.hypot(reach, 2 * timing.flankOffset)) / timing.travelSpeed;
+    } else if (plan.kind === 'canister') {
+      hits = timing.canisterShots;
+    } else if (plan.kind === 'pattern-charge') {
+      hits = 5;
+      travel = 8 * timing.patternSize / timing.patternSpeed;
+    } else if (plan.kind === 'checkerboard') {
+      // A repeating cycle has eight independently warned beats, not sixteen victims.
+      hits = timing.boardBeats;
+      warning = hits * timing.boardWarning;
+      recovery = hits * timing.boardRest;
+    } else if (plan.cinderMechanic === 'cordon') {
+      allocateRing(plan, damageBudget(warning, 0, recovery, meleeInterval), plan.cordonLife, 'blastCoefficient');
+      return;
+    } else if (plan.cinderMechanic === 'protection') {
+      plan.retaliationCoefficient = damageBudget(warning, 0, recovery, meleeInterval, plan.retaliationLimit);
+      return;
+    } else if (plan.cinderMechanic === 'distraint') {
+      travel = Math.min(plan.life, reach / plan.speed);
+      recovery = plan.recovery;
+    } else if (plan.cinderMechanic === 'delegation') {
+      const n = plan.delegateCap;
+      warning += n * plan.delegateWarning + plan.finisherWarning;
+      travel = n * plan.approachRadius / plan.rushSpeed + reach / attacks.cindermaw[1].speed;
+      plan.delegateCoefficient = plan.finisherCoefficient =
+        damageBudget(warning, travel, plan.recovery, meleeInterval, n + 1);
+      return;
+    } else if (plan.sequential && !highHealth) {
+      hits = plan.count;
+      warning += (hits - 1) * (plan.stageWarning ?? plan.warning);
+      if (plan.landing) travel = hits * flightLength(reach) / timing.travelSpeed;
+    } else if (trueForm && (key === 'archive/1' || key === 'abyss/0')) {
+      hits = 2;
+      warning *= 2;
+    }
+    allocate(plan, warning, travel, recovery, meleeInterval, hits);
+    if (trueForm && key === 'abyss/0') {
+      // Only the second beat leaves a floor.
+      plan.followupCoefficient = plan.coefficient / 2;
+      plan.floorCoefficient = plan.followupCoefficient / floorTicks;
+    }
+  }
+  const bossDamageVariants = {};
+  for (const [family, plans] of Object.entries(attacks)) {
+    plans.forEach((plan, index) => {
+      bossDamage(family, index, plan);
+      const key = family + '/' + index;
+      if (['crypt/1', 'archive/1', 'abyss/0', 'darklord/3'].includes(key)) {
+        const variant = { ...plan };
+        bossDamage(family, index, variant, true, key === 'darklord/3');
+        bossDamageVariants[key] = variant;
+      }
+    });
+  }
+  for (const [id, profile] of Object.entries(roomCaptains)) {
+    const ranged = ['supply-vale', 'supply-march', 'supply-crown'].includes(id);
+    const interval = ranged ? rangedInterval : meleeInterval;
+    for (const plan of profile.attacks) {
+      if (plan.kind === 'summon' || plan.selfDefense) {
+        plan.coefficient = 0;
+        continue;
+      }
+      let warning = plan.warning || timing.anonymous;
+      let hits = 1, travel = plan.charge ? profile.specialRange / timing.travelSpeed : 0;
+      if (plan.tracking) {
+        hits = plan.shots;
+        warning += (hits - 1) * plan.shotWarning;
+      } else if (plan.paired) {
+        hits = 2;
+        warning += plan.pairWarning;
+      } else if (plan.sequential) {
+        hits = plan.count;
+        warning += (hits - 1) * Math.max(timing.captainWarningFloor, warning * timing.markerRepeat);
+      } else if (plan.nextWarning) {
+        hits = plan.legLength ? 2 : plan.count;
+        warning += (hits - 1) * plan.nextWarning;
+        if (plan.legLength) travel = hits * plan.legLength / plan.speed;
+      } else if (plan.dreadMechanic === 'closure') {
+        allocateRing(plan, damageBudget(warning, 0, plan.recovery, interval), plan.duration, 'finalCoefficient');
+        continue;
+      }
+      allocate(plan, warning, travel, plan.recovery, interval, hits);
+      if (Object.hasOwn(maneuverDamage, plan.name)) maneuverDamage[plan.name] = plan.coefficient;
+    }
+  }
+  for (const p of Object.values(nightEnemyCombat)) {
+    allocate(p, p.warning, p.pounceSpeed ? p.approachRange / p.pounceSpeed : 0,
+      p.recovery, meleeInterval, 1);
+  }
+  maneuverDamage['Soul Drain'] = nightEnemyCombat.wraith.coefficient;
+  const rogueWarning = (plan, rank) => plan.warning || timing.rogueWarning[rank];
+  function rogueBudget(plan, rank, ranged, signature) {
+    if (tacticalUtility[plan.name]) return 0;
+    const boss = rank === 'boss';
+    const warning = rogueWarning(plan, rank);
+    const recovery = (signature ? timing.signatureRecovery : timing.rogueRecovery) *
+      (boss ? bossCadence.specialRecoveryMultiplier : 1);
+    let travel = plan.style === 'dash' ? timing.dash : 0;
+    if (plan === rogueMoves.bosses.abyss)
+      travel = flightLength(enemyRogueGeometry.acquisition.boss) / timing.flightSpeed;
+    if (plan === rogueSignatures.bosses.abyss) travel = 2 * timing.bank / timing.flightSpeed;
+    return damageBudget(warning, travel, recovery, ranged ? rangedInterval : meleeInterval);
+  }
+  function registerMoves(group, rank, ranged, signature = false) {
+    for (const p of Object.values(group)) {
+      if (!p.name || tacticalUtility[p.name]) continue;
+      p.coefficient = rogueBudget(p, rank, ranged, signature);
+      maneuverDamage[p.name] = p.coefficient;
+    }
+  }
+  registerMoves({ guardian: rogueMoves.guardian }, 'other', false);
+  registerMoves({ captain: rogueMoves.captain }, 'captain', false);
+  registerMoves({ boss: rogueMoves.boss, trueBoss: rogueMoves.trueBoss }, 'boss', false);
+  registerMoves(rogueMoves.species, 'other', false);
+  registerMoves(rogueMoves.ranged, 'other', true);
+  registerMoves(rogueMoves.captains, 'captain', false);
+  registerMoves(rogueMoves.bosses, 'boss', false);
+  registerMoves(rogueSignatures.captains, 'captain', false, true);
+  registerMoves(rogueSignatures.bosses, 'boss', false, true);
+  registerMoves(rogueRingleaderSignatures.melee, 'other', false, true);
+  registerMoves(rogueRingleaderSignatures.ranged, 'other', true, true);
+  // Disengaging Shot is also used by the non-ranged archer profile.
+  for (const p of Object.values(rogueMoves.species))
+    if (!tacticalUtility[p.name]) p.coefficient = maneuverDamage[p.name];
+  for (const ranged of [true, false]) {
+    const name = ranged ? 'Crown Direwolf Archer Dash' : 'Crown Direwolf Lance Dash';
+    maneuverDamage[name] = damageBudget(timing.rogueWarning.other, timing.mountedDash,
+      timing.rogueRecovery, ranged ? rangedInterval : meleeInterval);
+  }
+  Object.freeze(maneuverDamage);
+  const charmAliases = { 'Lateral Load Transfer': 'Garun’s Lateral Load Transfer', Reversal: 'Ash Sentinel’s Reversal' };
+  for (const p of Object.values(balance.companions.charmHeritage)) {
+    if (tacticalUtility[p.name]) continue;
+    p.multiplier = p.name === 'Hydraulic Jump' ? attacks.mire[1].coefficient :
+      maneuverDamage[charmAliases[p.name] || p.name];
+  }
+  for (const [species, p] of Object.entries(balance.companions.charmNightNative))
+    p.multiplier = nightEnemyCombat[species].coefficient;
   const R = {
     warningLimit,
-    boardWarning: Math.min(1.45, warningLimit),
+    boardWarning: skillTiming.boardWarning,
+    skillTiming, damageBudget, bossDamageVariants, rogueWarning,
     rematchWarning(plan, seconds, tuning) {
       const base = plan && seconds === plan.warning ? authoredWarnings.get(plan) ?? seconds : seconds;
       return Math.min(warningLimit, Math.max(tuning.warningFloor, base * tuning.warningScale));
@@ -9100,7 +9272,7 @@
         Object.freeze({ warningScale: 0.9, cooldownScale: 0.88 }),
         Object.freeze({ warningScale: 0.82, cooldownScale: 0.76 }),
       ]),
-      captainWarningFloor: 0.62,
+      captainWarningFloor: timing.captainWarningFloor,
     }),
     bossSummoning,
     bossScores,
