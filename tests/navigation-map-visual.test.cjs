@@ -209,7 +209,12 @@ function overlaps(a, b) {
         assert(await unknown.isVisible());
         await press(unknown);
         assert.match(await f.locator('.atlas-fact').innerText(), /Defeat it|Derrótalo/);
-        assert.equal(await f.locator('.atlas-species').count(), 0);
+        // Previous regions can reveal a shared species. An unknown face must
+        // not add a caption, but known packs keep their desktop labels.
+        const knownPacks = await f.evaluate(() =>
+          Prototype.game.atlasPopulations().filter(p => p.faces.some(face => face.known)).length,
+        );
+        assert.equal(await f.locator('.atlas-species').count(), phone ? 0 : knownPacks);
         assert.deepEqual(await geometry(), before);
         await press(unknown);
         assert.equal(await f.locator('.atlas-fact').count(), 0);
