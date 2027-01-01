@@ -2349,8 +2349,22 @@
       if (role?.projectileSlow != null && e.projectileStyle === role.projectileStyle)
         e.projectileSlow = role.projectileSlow;
     }
+    configureDefaultRanged(e, species) {
+      e.ranged = true;
+      e.shotRange = 280;
+      e.projectileStyle = species === 'wraith' ? 'spectral' : 'arrow';
+      e.shotSpeed = R.projectileFlight.ordinaryDefault[e.projectileStyle];
+    }
+    // First-kill records only carry role fields. The wave owns the species.
+    configureNightRole(e, species) {
+      const profile = R.nightEnemyCombat[species];
+      if (!profile || !e) return;
+      if (profile.ranged) this.configureDefaultRanged(e, species);
+      else e.ranged = false;
+    }
     configureEnemy(e, index) {
       if (e.type !== 'mob' || e.summon || e.neutral) return;
+      if (e.nightOnly && R.nightEnemyCombat[e.species]) return this.configureNightRole(e, e.species);
       if (e.forcedRole === 'melee') {
         e.ranged = false;
         delete e.hybrid;
@@ -2361,12 +2375,7 @@
         return;
       }
       if (e.forcedRole === 'ranged') {
-        e.ranged = true;
-        e.shotRange = 280;
-        e.shotSpeed = e.species === 'wraith'
-          ? R.projectileFlight.ordinaryDefault.spectral
-          : R.projectileFlight.ordinaryDefault.arrow;
-        e.projectileStyle = e.species === 'wraith' ? 'spectral' : 'arrow';
+        this.configureDefaultRanged(e, e.species);
         return;
       }
       const profile = R.rangedProfiles[e.species];
@@ -2379,12 +2388,7 @@
         Object.assign(e, profile, { ranged: true });
         if (!e.name.includes(profile.variant)) e.name += ' ' + profile.variant;
       } else if (['archer', 'crownguard', 'wraith'].includes(e.species)) {
-        e.ranged = true;
-        e.shotRange = 280;
-        e.shotSpeed = e.species === 'wraith'
-          ? R.projectileFlight.ordinaryDefault.spectral
-          : R.projectileFlight.ordinaryDefault.arrow;
-        e.projectileStyle = e.species === 'wraith' ? 'spectral' : 'arrow';
+        this.configureDefaultRanged(e, e.species);
       }
     }
     combatPopulation(z) {
@@ -10924,6 +10928,7 @@
                 p,
               );
             e.nightOnly = true;
+            this.configureEnemy(e, j);
             e.nightBalanceVersion = 1;
             e.specialCd = 1 + j * 0.35;
             e.stronghold = hold?.id || null;

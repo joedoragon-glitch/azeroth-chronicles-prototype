@@ -2108,6 +2108,17 @@
           c.syncCompanionLevelStats();
           return c;
         }
+        // Older Lantern Shore spawns missed role assignment even in up-to-date
+        // zones. Repair combat metadata without replaying balance or spawn logic.
+        for (const e of c.s.zones.march?.enemies || [])
+          if (e.nightOnly && e.species === 'wraith') c.configureNightRole(e, e.species);
+        for (const streak of [c.s.streak, c.s.fieldStreak])
+          if (streak?.key === 'wraith') c.configureNightRole(streak.first, 'wraith');
+        for (const wave of Object.values(c.s.pending)) {
+          if (wave.zone !== 'march' || !wave.base?.nightOnly || wave.base.species !== 'wraith') continue;
+          c.configureNightRole(wave.base, 'wraith');
+          c.configureNightRole(wave.first, 'wraith');
+        }
         for (const z of Object.values(c.s.zones)) {
           // Before joining the old trio and sentry, attribute any legacy
           // shared timers to their original members. Individual clocks win.

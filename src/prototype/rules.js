@@ -2114,6 +2114,7 @@
     ],
   }; // Creature strongholds are centers of ordinary-monster life and territorial power, not resource wrappers.
   // Named sites reuse existing map destinations; unmarked holds fill quiet territory without adding map clutter.
+  const marches = root.PrototypeMarches || require('./marches.js');
   const creatureStrongholds = [
     {
       id: 'goblin-road-fort',
@@ -2192,12 +2193,9 @@
       id: 'lantern-wraith-hold',
       relocationVersion: 1,
       reanchorSite: true,
-      nightSpots: [
-        [-130, -25],
-        [-50, 70],
-        [110, 64],
-        [-110, 115],
-      ],
+      nightSpots: marches.night.map(([x, y]) => [
+        x - marches.sites['night-site'][0], y - marches.sites['night-site'][1],
+      ]),
       defenseStyle: 'ruin',
       region: 'march',
       site: 'night-site',
@@ -6655,6 +6653,7 @@
   ].map(name => [name, 0]));
   const nightEnemyCombat = {
     wraith: {
+      ranged: true,
       hp: 2.4,
       damage: 1.8,
       skillCooldown: 4.8, recovery: 0.55,
@@ -6665,6 +6664,7 @@
       manaDrain: 0.12,
     },
     stalker: {
+      ranged: false,
       hp: 2.6,
       damage: 2.0,
       skillCooldown: 4.2, recovery: 0.6,
@@ -9214,7 +9214,7 @@
   }
   for (const p of Object.values(nightEnemyCombat)) {
     allocate(p, p.warning, p.pounceSpeed ? p.approachRange / p.pounceSpeed : 0,
-      p.recovery, meleeInterval, 1);
+      p.recovery, p.ranged ? rangedInterval : meleeInterval, 1);
   }
   maneuverDamage['Soul Drain'] = nightEnemyCombat.wraith.coefficient;
   // Withdrawal is the action itself. Runtime and damage use the same zero windup.
@@ -9267,7 +9267,6 @@
   }
   for (const [species, p] of Object.entries(balance.companions.charmNightNative))
     p.multiplier = nightEnemyCombat[species].coefficient;
-  const marches = root.PrototypeMarches || require('./marches.js');
   const R = {
     marches, legacyHarbor: harbors.march,
     warningLimit,

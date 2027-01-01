@@ -45,7 +45,7 @@ const expected = {
   "Sand Boil": 278.2608695652,
   "Mud Pumping": 150.0,
   "Bad Deal": 340.0,
-  "Soul Drain": 286.6666666667,
+  "Soul Drain": 221.7391304348,
   "Territorial Shove": 306.6666666667,
   "Captain Reversal": 333.3333333333,
   "Battlefield Reversal": 306.6666666667,
