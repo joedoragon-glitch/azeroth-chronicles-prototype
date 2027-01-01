@@ -18,6 +18,34 @@ Awakened waves use their existing level-based guardian progression as the ranged
 
 Existing v4 enemies update from their final role, preserving health fractions, rolling targets, overkill and death. Mixed pending Ringleader pairs use each member’s role even when the first kill predates the change.
 
+## Distant hits after regrouping
+
+All regrouping enemies use the same 320-unit boundary as Archer and ranged pet basic attacks. At or inside 320 units, they use their close response and may recruit nearby allies. Each eligible reinforcement must be within 320 units of both the regrouping enemy and its target. Beyond 320 units, a fresh damaging hit at the regroup point can prompt a regular monster or Ringleader to reassess its tactics. This covers Ranger basics out to 400 units. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
+
+### Ranger basic attacks
+
+Keep shooting the same target to repeat the three-arrow combo. The second arrow applies one stack of Slow on impact for two seconds before resistance. It normally expires before the next combo reaches step two. Overlapping Slow effects still stack. Slow halves ordinary movement once and reduces ordinary outgoing damage by ten percentage points per stack. A miss or block adds no stack. Switching targets or waiting more than four seconds restarts the combo. The third arrow still triggers Resonant Shot without spreading Slow.
+
+### Enemy pursuit and withdrawal
+
+Ordinary melee and ranged enemies, including native guardians and Ringleaders, pursue at 201.25 units per second before modifiers, up 15% from 175. The Ringleader pursuit bonus brings that to 241.5. A burst adds 50% speed for 2.4 seconds in melee roles and 1.2 seconds in ranged roles, including ranged hybrids. Both recover for two seconds, giving 4.4 and 3.2 seconds between starts respectively. The same timer runs during tactical withdrawal and continues through decisions and casts. Captains now pursue at 201.25 units/s and bosses at 166.75, also a 15% increase. Their 1.2-second bursts still renew every 7 and 5.5 seconds respectively. This increase also applies to ordinary repositioning after a blocked approach. Special attacks, summons, emergency reinforcements, Overtime and Charmed companions retain their prior movement rules.
+
+### Leader auras and movement
+
+A higher-ranking captain or boss within 600 units adds 10% to base combat movement. A TRUE boss projects the same bonus within 800. Each superior rank contributes once, so two captains give 10% and a captain plus a boss give 20%. Ringleaders grant no movement aura. Their own 20% pursuit bonus still multiplies the adjusted base.
+
+While any of these movement auras applies, burst recovery is 1.5 seconds for eligible recipients, including lower-ranking leaders and summoned allies. Overlap never reduces it further. The game checks current range and leader status when deciding whether another burst can start. Leaving range or losing the leader restores the usual deadline without cutting short a burst in progress. A dying leader projects until actual death. Tactical withdrawal shares these effects. Detection and pursuit boundaries stay unchanged.
+
+### Completed encounter resets
+
+An enemy that finishes returning home alive starts fresh at full base HP. Pending damage, overkill debt and the previous hit’s kill credit clear together. Damage keeps rolling during the return. An enemy that dies before completion stays dead. Tactical retreats and regrouping alone grant no reset.
+
+### Companion positioning and ability ranges
+
+Soldiers give threats within 320 units of a protected ally or the hero priority over more distant threats. The closest band stays below 150. Companions at critical health now consider safe positions 320 units from the hero.
+
+Algor Mortis, Water Jet, Compressor Puff and Precise Contouring reach 320 units. Their other effect dimensions stay unchanged. Stay Alive retains its 280-unit attack and ally healing ranges.
+
 ## Hero skill damage at level 1
 
 In dev.433, six individual hits start at 600% of Power before criticals and mitigation. All six reach 1,230% through their existing training curves.
@@ -312,7 +340,7 @@ source caused the state change.
 
 | Source family | Resolved effects and exclusions | Owner |
 | --- | --- | --- |
-| Hero skills | Mage Frost and Ranger Arrow Rain apply Slow. Shadow Pin roots even during fatal HP drain while visible HP remains. Mage Skill 3 interrupts or creates a bilateral field with a shared 0.75-second friendly window; Skill 4 Fracture/Rupture and charged Skill 8 Cataclysm increase damage received additively. Paladin Weakens, taunts and protects through stance/wards; implemented #934 repertoire revision restricts Weaken to both Skill 2 forms and charged Skill 5, replaces charged Skill 7 Weaken with radial knockback, and removes charged Skill 8 Weaken; the approved universal layered hierarchy above supersedes historical nonstacking policy. Ranger Skill 4 owns Shadow Step and the separately taught Rally command, Skill 6 repels on tap or vaults on charge, and Skill 3 heals **living** actors. No reworked Skill 8 grants immunity. Other attacks can damage or cleave without applying a condition. | `hero-combat.js` / `combat.js` |
+| Hero skills | Mage Frost, Ranger Arrow Rain and the second automatic Ranger arrow in each same-target combo apply Slow. Shadow Pin roots even during fatal HP drain while visible HP remains. Mage Skill 3 interrupts or creates a bilateral field with a shared 0.75-second friendly window; Skill 4 Fracture/Rupture and charged Skill 8 Cataclysm increase damage received additively. Paladin Weakens, taunts and protects through stance/wards; implemented #934 repertoire revision restricts Weaken to both Skill 2 forms and charged Skill 5, replaces charged Skill 7 Weaken with radial knockback, and removes charged Skill 8 Weaken; the approved universal layered hierarchy above supersedes historical nonstacking policy. Ranger Skill 4 owns Shadow Step and the separately taught Rally command, Skill 6 repels on tap or vaults on charge, and Skill 3 heals **living** actors. No reworked Skill 8 grants immunity. Other attacks can damage or cleave without applying a condition. | `hero-combat.js` / `combat.js` |
 | Companion actions | Soldier survival guard briefly makes the Soldier immune; Ranger party support applies a timed Heal. Power Strike, Triple Shot, Holy Cleave and Piercing Volley are damage/area skills, **not automatic stuns, blinds or roots**. Doctrine and Recall are commands, not status ailments. | `party.js` / `rules.js` |
 | Ordinary/ranged enemies | Reedbeast and Mireling spitters apply timed Slow on successful projectile contact. Ash-beast cinder attacks can feed HP to the attacking spitter; spectral Wraith projectiles may siphon HP. For the 50 tactical maneuvers, hostile effects require successful contact. Caster protection resolves independently. See [Tactical maneuvers](#tactical-maneuvers). | `engine.js` / `combat.js` |
 | Night encounters | Wraith Soul Drain hits an area, adds Slow and siphons actual lost HP in cooldown-only mode. Stalker Shadow Pounce moves the attacker to a warned landing location and can Slow on successful area impact; it does **not** automatically force the victim to move. | `engine.js` / `boss-combat.js` |
@@ -451,7 +479,7 @@ The older certification plan included desktop Chromium, phone Chromium/WebKit, e
 
 **#970 published · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
 
-**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
+**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. Ordinary enemies use the [role-specific burst durations](#enemy-pursuit-and-withdrawal). Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
 
 **Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
 

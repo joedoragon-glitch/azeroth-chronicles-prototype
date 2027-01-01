@@ -9,7 +9,7 @@
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
       hybridSpacing = new WeakMap(),
       leaderAuraFrames = new WeakMap();
-    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
+    const noLeaderAura = Object.freeze({ pursuitPercent: 0, criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
       fieldBossOpenDirections(point, needed = R.fieldBossMobility.directions) {
         const cfg = R.fieldBossMobility;
@@ -147,7 +147,7 @@
             state.probe < cfg.directions * cfg.relocationRings.length)
           state.point = this.fieldRelocationPoint(e, state);
         if (state.point) {
-          const speed = (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+          const speed = this.enemyPursuitSpeed(e) *
             this.mountedMovementFactor(e) * (e.captainPhaseMove || 1) * tempo;
           this.move(e, state.point, speed, dt);
           const reached = dist(e, state.point) < 1;
@@ -1367,7 +1367,7 @@
         if (this.s.mode === 'arena' || this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
         const index = this.enemyLeaderAuraIndex();
         if (!index.members.has(unit)) return noLeaderAura;
-        let seen = 0, chance = 0, frequency = 0, powerPercent = 0;
+        let seen = 0, chance = 0, frequency = 0, powerPercent = 0, pursuitPercent = 0;
         const superiorMask = ((1 << (R.enemyLeaderAura.length + 1)) - 1) &
           ~((1 << (rank + 1)) - 1);
         for (const leader of index.leaders) {
@@ -1379,12 +1379,13 @@
           if (dx * dx + dy * dy <= aura.radius * aura.radius) {
             seen |= 1 << superior;
             powerPercent += aura.powerPercent;
+            pursuitPercent += aura.pursuitPercent;
             chance += aura.criticalChancePoints;
             frequency += aura.basicFrequencyPercent;
             if (seen === superiorMask) break;
           }
         }
-        return seen ? { powerPercent, criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
+        return seen ? { powerPercent, pursuitPercent, criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
       }
       enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
         return this.enemyLeaderAuraBonuses(unit)[effect];

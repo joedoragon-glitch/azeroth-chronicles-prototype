@@ -4017,7 +4017,9 @@
                   ? slot === 2
                     ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
                     : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
-                  : 0,
+                  : this.hero.class === 'ranger' && automatic && slot === 1 && combo === 2
+                    ? R.basicAttackCombo.rangerSecondSlowSeconds
+                    : 0,
               ...(slot === 1 && combo === 3
                 ? {
                     basicComboFinisher: true,

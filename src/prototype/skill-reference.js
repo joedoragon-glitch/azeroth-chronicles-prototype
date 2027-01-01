@@ -419,7 +419,7 @@
       auto = {
         title: 'Automatic basics',
         effect: cls === 'ranger'
-          ? 'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.'
+          ? 'While moving or standing, fire three times at the same foe. The second arrow adds one stack of Slow on hit. The third triggers Resonant Shot on hit, damaging nearby enemies. Tapping or holding Skill 1 keeps the combo.'
           : 'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.',
         metrics: [],
       };
@@ -442,6 +442,7 @@
       if (cls === 'paladin')
         add(auto, 'finisherAngle', 'Third-hit cleave angle', game.basicFinisherHalfAngle(cls, rank) * 360 / Math.PI, '°');
       if (cls === 'ranger') {
+        add(auto, 'secondSlow', 'Second arrow Slow duration', R.basicAttackCombo.rangerSecondSlowSeconds, 's');
         add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
         const thread = game.silverThreadSpec(rank);
         if (R.heroTactics.ranger.thread.tiredEnabled) {

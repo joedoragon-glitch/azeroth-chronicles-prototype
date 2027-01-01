@@ -6521,10 +6521,10 @@
   };
   // Superior ranks contribute once each. Attack and armor share a percentage.
   const enemyLeaderAura = Object.freeze([
-    Object.freeze({ radius: 400, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
-    Object.freeze({ radius: 600, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
-    Object.freeze({ radius: 600, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
-    Object.freeze({ radius: 800, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
+    Object.freeze({ radius: 400, pursuitPercent: 0, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, pursuitPercent: 10, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, pursuitPercent: 10, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
+    Object.freeze({ radius: 800, pursuitPercent: 10, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
   ]);
   // #951 armor audit. Entries are keyed by combat identity, never localized
   // names, mutable HP, displayed levels, ancestry, or the order of a spawn.
@@ -7232,7 +7232,8 @@
     woundedFraction: 0.4,
     criticalFraction: 0.2,
     criticalFollowRadius: 420,
-    criticalPreferredRadius: 280,
+    soldierScreenRadius: 320,
+    criticalPreferredRadius: 320,
     criticalEnemyMargin: 80,
     criticalArrivalRadius: 18,
     criticalHeroMotionEpsilon: 0.05,
@@ -7716,6 +7717,7 @@
     endure: Object.freeze({ duration: 2, floorHp: 1 }),
   });
   const basicAttackCombo = {
+    rangerSecondSlowSeconds: 2,
     steps: 3,
     resetSeconds: 4,
     multipliers: [1, 1.1, 1.2],
@@ -7761,7 +7763,7 @@
       second: {
         name: 'Algor Mortis',
         shape: 'circle',
-        range: 280,
+        range: 320,
         radius: 85,
         multiplier: 1.2,
         cap: 3,
@@ -7788,7 +7790,7 @@
       role: 'ranged',
       specialty: 'A wide Undertow damages and slows enemies in a line.',
       color: '#75b3b9',
-      first: { name: 'Water Jet', shape: 'target', range: 280, multiplier: 2.4 },
+      first: { name: 'Water Jet', shape: 'target', range: 320, multiplier: 2.4 },
       second: {
         name: 'Undertow',
         shape: 'line',
@@ -7865,7 +7867,7 @@
       role: 'ranged',
       specialty: 'Powerful single-target burst and vortex splash.',
       color: '#b692d0',
-      first: { name: 'Compressor Puff', shape: 'target', range: 280, multiplier: 3.6 },
+      first: { name: 'Compressor Puff', shape: 'target', range: 320, multiplier: 3.6 },
       second: {
         name: 'Wake Vortex',
         shape: 'circle',
@@ -7884,7 +7886,7 @@
       first: {
         name: 'Precise Contouring',
         shape: 'line',
-        range: 280,
+        range: 320,
         halfWidth: 25,
         multiplier: 1.9,
         cap: 2,
@@ -7989,6 +7991,7 @@
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const rangedCompanionBasicRange = 320;
   const balance = {
+    regroupResponseRange: rangedCompanionBasicRange,
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
     overkillFraction: 0.30,
@@ -8137,10 +8140,12 @@
       burstSeconds: 1.2,
       burstMultiplier: 1.5,
       mercyStartRadius: 300,
-      // Ordinary/guardian/melee Ringleader actors share the one native burst:
-      // 1.2s boosted + 2s ordinary speed, all regions; summons of bosses
-      // and captains are ineligible. No new ability, attack or Slow.
-      meleeRecoverySeconds: 2,
+      // Ordinary melee gets the longer burst. Ranged roles retain burstSeconds.
+      ordinarySpeed: 201.25, // Includes captains.
+      bossSpeed: 166.75,
+      meleeBurstSeconds: 2.4,
+      auraRecoverySeconds: 1.5,
+      meleeRecoverySeconds: 2, // Existing tuning key shared by both enemy roles.
     },
     growth: { xpPerLevel: 120, hpPerLevel: 25 },
     barracks: { buildCost: 20, fullUpgradeCost: 100 },

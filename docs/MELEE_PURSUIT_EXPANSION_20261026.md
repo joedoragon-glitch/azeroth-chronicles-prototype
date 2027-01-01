@@ -1,6 +1,8 @@
 # Strict ordinary-melee Pursuit Burst expansion — PR #508 (26 October 2026)
 
-**Current disposition — 27 October 2026: MERGED/PUBLISHED.** [#508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/508) integrated this strict scope. It applies **only to nonsummoned ordinary native melee enemies and native melee Ringleaders**; old drafts expanding to summons, reinforcements or captain Overtime are superseded. [#504](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/504) is prior rollout context. The separate reproduced [territory/reset defect #510](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/510) is **open**, while [#514](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/514) is **closed unmerged**. Testing and approval discussion below describes the pre-merge checkpoint, not a new merge order.
+**Current tuning in #1137.** See [Enemy pursuit and withdrawal](COMBAT_CONDITIONS_V09.md#enemy-pursuit-and-withdrawal). Both ordinary roles now pursue at 201.25 units/s before modifiers and recover for two seconds. Melee gets 2.4 seconds of burst and ranged roles get 1.2 seconds. The scope and values below record the October rollout.
+
+**Historical disposition — 27 October 2026: MERGED/PUBLISHED.** [#508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/508) integrated this strict scope. It applies **only to nonsummoned ordinary native melee enemies and native melee Ringleaders**; old drafts expanding to summons, reinforcements or captain Overtime are superseded. [#504](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/504) is prior rollout context. The separate reproduced [territory/reset defect #510](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/510) is **open**, while [#514](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/514) is **closed unmerged**. Testing and approval discussion below describes the pre-merge checkpoint, not a new merge order.
 
 ## Exact permitted enemies
 
@@ -16,7 +18,7 @@
 
 The code intentionally uses a **simple constant-time eligibility check**. No summon owner graph traversal, separate cooldowns, new reset behavior or special-case movement is needed.
 
-## Balance remains exactly the approved native formula
+## Original October balance
 
 One existing `pursuitBurst` and `pursuitBurstReadyAt`: **1.2 seconds** at **1.5×** native move speed, then **2.0 seconds** of ordinary-speed recovery (nominal **3.2s between starts**, maximum 37.5% theoretical uptime during uninterrupted pursuit). Native ordinary 175 → 262.5 world units/s; melee Ringleader retains native 1.2× movement advantage, 210 → 315 world units/s. No extra dash, Slow, hit, status, warning or guaranteed catch.
 

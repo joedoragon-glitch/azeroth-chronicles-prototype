@@ -7508,7 +7508,7 @@
         if (
           state.hitWhileAnchored &&
           e.type === 'mob' &&
-          e.form === 'normal' &&
+          (e.form === 'normal' || e.form === 'ringleader') &&
           !e.summon &&
           !e.rogueEmergencyReinforcement &&
           !e.captain &&
@@ -7517,7 +7517,7 @@
           (this._tacticalRogueNext?.get(e.id) || 0) <= this.s.time &&
           source?.hp > 0 &&
           target === source &&
-          dist(e, source) > 280 &&
+          dist(e, source) > R.balance.regroupResponseRange &&
           this.enemyRangedLine(e, source) &&
           this.tacticalRogueLeashAllows(e, source, 500) &&
           (this.isDungeon() ||
@@ -7547,7 +7547,7 @@
             return false;
           }
         }
-        if (dist(target, e) > 280) {
+        if (dist(target, e) > R.balance.regroupResponseRange) {
           state.holdRemaining -= dt;
           if (state.holdRemaining <= 0) {
             if (this.tacticalDefenderTerritory(e)) {
@@ -8548,14 +8548,14 @@
       }
     }
     tacticalRecruitRegroupAllies(e, state, target) {
-      if (state.recruited || dist(target, e) > 280) return;
+      if (state.recruited || dist(target, e) > R.balance.regroupResponseRange) return;
       state.recruited = true;
       let recruited = 0;
       for (const ally of this.tacticalRegroupCandidates(e)) {
         if (
           ally.aggro ||
-          dist(ally, e) > R.tacticalFoundation.supportRadius ||
-          dist(target, ally) > 320
+          dist(ally, e) > R.balance.regroupResponseRange ||
+          dist(target, ally) > R.balance.regroupResponseRange
         )
           continue;
         // No global limit or faction restrictions. Nearby reinforcements can
@@ -8610,31 +8610,42 @@
     }
     // Pursuit and tactical withdrawal spend the same burst. Changing direction,
     // choosing another ally or switching to a longer route cannot refresh it.
-    tryEnemyMovementBurst(e, canStart) {
-      const melee = this.meleePursuitBurstEligible(e),
-        interval = melee ? pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
+    tryEnemyMovementBurst(e, canStart, bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent')) {
+      const ordinary = this.ordinaryPursuitBurstEligible(e),
+        duration = ordinary && !this.enemyRanged(e)
+          ? R.balance.pursuit.meleeBurstSeconds : pursuitBurstSeconds,
+        interval = ordinary ? duration + R.balance.pursuit.meleeRecoverySeconds
           : e.type === 'boss' ? 5.5 : 7;
-      // Preserve the existing migration of long melee deadlines in v4 saves.
-      if (melee && e.pursuitBurstReadyAt > this.s.time + interval)
+      // Clamp older long deadlines without restarting an active burst.
+      if (ordinary && e.pursuitBurstReadyAt > this.s.time + interval)
         e.pursuitBurstReadyAt = this.s.time + interval;
-      if (!canStart || e.pursuitBurst > 0 || this.s.time < (e.pursuitBurstReadyAt || 0)) return;
-      e.pursuitBurst = pursuitBurstSeconds;
+      // Store the ordinary deadline. Check the live aura at renewal so leaving
+      // its radius or losing the leader immediately removes the shorter wait.
+      const advance = bonus > 0 ? interval - duration - R.balance.pursuit.auraRecoverySeconds : 0;
+      if (!canStart || e.pursuitBurst > 0 || this.s.time + advance < (e.pursuitBurstReadyAt || 0)) return;
+      e.pursuitBurst = duration;
       e.pursuitBurstUsed = true;
       e.pursuitBurstReadyAt = this.s.time + interval;
     }
+    enemyPursuitSpeed(e, bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent')) {
+      const base = e.type === 'boss' ? R.balance.pursuit.bossSpeed
+        : e.captain || e.roomCaptain || e.fieldCaptain || this.ordinaryPursuitBurstEligible(e)
+          ? R.balance.pursuit.ordinarySpeed : R.balance.enemyOrdinaryMeleePursuitSpeed;
+      return base * (100 + bonus) / 100;
+    }
     tacticalWithdrawalSpeed(e) {
-      this.tryEnemyMovementBurst(e, !this.shadowPinned(e));
-      return (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+      const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
+      this.tryEnemyMovementBurst(e, !this.shadowPinned(e), bonus);
+      return this.enemyPursuitSpeed(e, bonus) *
         this.mountedMovementFactor(e) * this.nightTempo() *
         (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
         this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
     }
-    // Only ordinary, nonsummoned melee and melee Ringleaders receive the
-    // validated short native recovery. Captain Overtime already grants
-    // workers its own four-second burst and is deliberately excluded.
-    // Leave summons, ranged/hybrid actors, bosses, captains and reset logic
-    // on their existing behavior pending the separate territory audit #510.
     meleePursuitBurstEligible(e) {
+      return this.ordinaryPursuitBurstEligible(e) && !this.enemyRanged(e);
+    }
+    // A hybrid keeps its ranged timing even when fighting at melee reach.
+    ordinaryPursuitBurstEligible(e) {
       return !!(
         !this.peace &&
         e &&
@@ -8649,8 +8660,7 @@
         !e.summon &&
         !e.developerSummon &&
         !e.rogueEmergencyReinforcement &&
-        !(e.quotaOvertime > 0) &&
-        !this.enemyRanged(e)
+        !(e.quotaOvertime > 0)
       );
     }
 
@@ -9526,7 +9536,7 @@
                     : Math.min(e.shotRange || 280, 205)
                   : 70,
                 pace =
-                  (e.type === 'boss' ? 145 : 175) *
+                  this.enemyPursuitSpeed(e) *
                   this.mountedMovementFactor(e) *
                   (e.form === 'ringleader' ? R.ringleaderScaling.pursuit : 1) *
                   (e.captainPhaseMove || 1) *
@@ -9689,12 +9699,13 @@
             this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
               nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
+          const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
           if (target === this.hero)
-            this.tryEnemyMovementBurst(e, visible && d > range);
+            this.tryEnemyMovementBurst(e, visible && d > range, bonus);
           this.follow(
             e,
             target,
-            (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+            this.enemyPursuitSpeed(e, bonus) *
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader' ? R.ringleaderScaling.pursuit : 1) *
               (e.captainPhaseMove || 1) *
@@ -9871,10 +9882,10 @@
       e.sequence = [];
       e.motion = null;
       e.rangedAim = null;
-      if (e.hpTarget == null) {
-        e.hp = e.baseHp;
-        e.maxHp = e.baseHp;
-      }
+      // A completed reset ends the previous encounter, even mid-roll.
+      e.maxHp = e.baseHp;
+      this.restoreFullHp(e);
+      delete e.hpRollLeftAt;
       delete e.supportHeal;
       delete e.areaHeal;
       delete e.areaHealCd;

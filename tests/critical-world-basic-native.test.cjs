@@ -283,13 +283,15 @@ console.log('PASS native hostile Leader Aura hierarchy, range, critical release 
 console.log('PASS Leader Aura bounded workload, live eligibility and roster invalidation');
 
 // #965 reservations survive leadership changes, consume one roll and never leak
-// party crit into World. Rolling deaths stop projecting before the bar drains.
+// party crit into World. Auras last until the visible bar drains.
 {
   const {g,e}=arena(), tally=attach(g,1,.29);
   const ring=addLeader(g,1,e.x+400,e.y);
   assert(g.reserveControlRoll(e,'cd'));
   ring.hpTarget=0;
-  close(g.enemyLeaderAuraBonus(e),0,'dying leader');
+  close(g.enemyLeaderAuraBonus(e),.10,'dying leader retains its aura');
+  ring.hp=0;
+  close(g.enemyLeaderAuraBonus(e),0,'dead leader');
   const retained=g.worldCriticalRelease(e,'melee');
   assert(retained.critical);
   close(retained.chance,.30,'reserved roll keeps the original aura');
@@ -301,21 +303,21 @@ console.log('PASS Leader Aura bounded workload, live eligibility and roster inva
   const {g,e}=arena(), ring=addLeader(g,1,e.x,e.y+60);
   const captain=addLeader(g,2,e.x+600,e.y);
   const boss=addLeader(g,4,e.x+800,e.y);
-  assert.equal(g.enemyBaseArmor(e),7);
-  assert.equal(g.enemyArmor(e),10);
+  assert.equal(g.enemyBaseArmor(e),8);
+  assert.equal(g.enemyArmor(e),12);
   close(g.weakenedEnemyDamage(e),140*1.41,'attack scales once');
   close(g.enemyLeaderBasicFrequency(e),1.4,'combined tempo');
   close(g.enemyLeaderAuraBonus(e),.30,'flat crit per rank');
   const before=g.targetHp(e);
   assert(g.damage(e,50,'hero',{automaticBasic:true}));
-  close(before-g.targetHp(e),46.5,'armor applies before rolling');
+  close(before-g.targetHp(e),45.8,'armor applies before rolling');
   const after=g.targetHp(e);
   assert(g.damage(e,50,'hero',{piercing:true,automaticBasic:true}));
   close(after-g.targetHp(e),50,'explicit piercing bypass');
   ring.hp=0;
   captain.x+=1;
   boss.x+=1;
-  assert.equal(g.enemyArmor(e),7);
+  assert.equal(g.enemyArmor(e),8);
   close(g.enemyDamageAfterArmor(e,1),3,'same minimum as hero');
   close(g.weakenedEnemyDamage(e),140,'no baked-in attack');
 }
