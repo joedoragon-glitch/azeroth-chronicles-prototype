@@ -252,7 +252,7 @@
         return e.hp > 0 && !e.neutral && !e.returning &&
           !this.attackResetProtected(e) && !this.inMillhavenSanctuary(e) &&
           this.tacticalDirectTargetable(e, true) && !this.invalidChargedOpener(e, encountersAtStart) &&
-          this.tacticalRogueLeashAllows(e, this.hero, e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500);
+          this.tacticalRogueLeashAllows(e, this.hero, e.type === 'boss' ? R.balance.bossTerritory : 500);
       }
       releaseArrowRain(targets, spec, power, criticalExecution, encountersAtStart) {
         const { x, y } = this.hero;
@@ -986,7 +986,7 @@
               this.invalidChargedOpener(e, receipt)) continue;
           const distance = dist(from, e);
           if (distance > best || (nearest && distance === best && this.idOrder(e, nearest) >= 0)) continue;
-          const territory = e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500;
+          const territory = e.type === 'boss' ? R.balance.bossTerritory : 500;
           if (!this.tacticalRogueLeashAllows(e, from, territory) || !this.line(from, e)) continue;
           nearest = e;
           best = distance;
@@ -1849,7 +1849,7 @@
           halfWidth = cfg.halfWidth + steps * cfg.halfWidthStep;
         if (dist(from, target) > reach || !this.line(from, target) ||
             !this.tacticalRogueLeashAllows(target, this.hero,
-              target.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500)) return false;
+              target.type === 'boss' ? R.balance.bossTerritory : 500)) return false;
         const f = { from, reach, halfWidth,
           angle: Math.atan2(target.y - from.y, target.x - from.x) };
         return !!this.radiantCrossContact(f, this.radiantCrossArms(f), target);
