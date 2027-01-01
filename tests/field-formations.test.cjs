@@ -85,8 +85,8 @@ function checkBudgets(zones) {
   const shield = slots(zones.crown).find(e => e.pack === 'crown-pack-7');
   assert.equal(riders.length, 2);
   for (const e of riders)
-    assert.deepEqual([e.baseHp, e.baseDamage, e.level], [330, 25, 7]);
-  assert.deepEqual([shield.baseHp, shield.baseDamage, shield.level], [1067, 70, 14]);
+    assert.deepEqual([e.baseHp, e.baseDamage, e.level], [454, 32, 7]);
+  assert.deepEqual([shield.baseHp, shield.baseDamage, shield.level], [1334, 74, 14]);
   for (const z of Object.values(zones)) {
     for (const e of slots(z).filter(e => e.crownTroop && !e.guard))
       assert.deepEqual([!!e.meleeBalanceVersion, !!e.rangedBalanceVersion],
@@ -126,8 +126,8 @@ Object.assign(guard, { ranged: true, baseHp: 1654, maxHp: 1654, hp: 827, baseDam
 let restored = Campaign.restore(save, random);
 checkBudgets(restored.s.zones);
 const corrected = restored.s.zones.highlands.enemies.find(e => e.id === rider.id);
-assert.deepEqual([corrected.hp, corrected.hpTarget], [247.5, 165]);
-assert.equal(restored.s.zones.crown.enemies.find(e => e.id === shield.id).hp, 533.5);
+assert.deepEqual([corrected.hp, corrected.hpTarget], [340.5, 227]);
+assert.equal(restored.s.zones.crown.enemies.find(e => e.id === shield.id).hp, 667);
 const wounded = restored.zone().enemies.find(e => e.id === guard.id);
 assert.equal(wounded.hp, wounded.maxHp / 2);
 restored = Campaign.restore(JSON.parse(JSON.stringify(Campaign.exportSnapshot(restored.snapshot()))), random);
@@ -141,7 +141,7 @@ for (const id of Object.keys(original).reverse()) {
     restored.updatePacks(17);
     assert.equal(dead.hp, 0);
     restored.updatePacks(1);
-    assert.equal(dead.hp, 330);
+    assert.equal(dead.hp, 454);
     checkBudgets(restored.s.zones);
   }
   if (id === 'frontier') {

@@ -521,8 +521,7 @@
           e.type === 'boss' || e.nightOnly
             ? 1
             : e.awakenedGuard
-              ? R.awakenedGuardianScaling.damage * (e.ranged
-                ? R.ordinaryRangedScaling[i].damage / R.ordinaryMeleeScaling[i].damage : 1)
+              ? R.awakenedGuardianScaling.damage * (e.ranged ? 1 : R.frontline.damage)
               : e.summon && !e.developerSummon
                 ? R.summonScaling[i]?.damage || 1
                 : e.guard
@@ -531,7 +530,7 @@
                     : (e.ranged ? R.ordinaryRangedScaling : R.ordinaryMeleeScaling)[i].damage *
                       R.guardianBonus.damage
                   : e.fieldCaptain
-                    ? R.ordinaryMeleeScaling[i]?.damage || 1
+                    ? R.fieldCaptainScaling[i]?.damage || 1
                     : // Ordinary ranged population scaling is deliberately
                       // absent inside main boss dungeons and Treasury rooms.
                       // Apply the same exclusion here, or support healing would
@@ -1829,54 +1828,34 @@
       if (!R.guardianScaling[ri] || this.s.mode === 'arena') return;
       const scale = (e) => {
         if (!e?.guard || e.neutral || e.summon) return;
-        if (!reassigned && e.guardianBalanceVersion === 3) {
-          // dev.439 stored fractional Power. Keep the live damage multiplier
-          // and leave all health/rolling state untouched on this upgrade.
-          if (!Number.isInteger(e.baseDamage)) {
-            const multiplier = e.damage / e.baseDamage;
-            const ring = e.form === 'ringleader';
-            const stats = R.guardianStats(ri, e.ranged, e.awakenedGuard && (e.level - (ring ? 2 : 0)));
-            e.baseDamage = ring ? Math.ceil(stats.damage * R.ringleaderScaling.damage) : stats.damage;
-            e.damage = e.baseDamage * multiplier;
-          }
-          return;
-        }
+        if (!reassigned && e.guardianBalanceVersion === 4) return;
         const captain = e.captain || e.roomCaptain;
         if (captain && e.guardianBalanceVersion === 2) return;
         if (e.form === 'ringleader') this.upgradeRingleader(e);
-        const hpState = e.baseHp ? e.maxHp / e.baseHp : 1,
-          damageState = e.baseDamage ? e.damage / e.baseDamage : 1,
-          oldMax = e.maxHp;
+        let stats;
         if (captain) {
           const legacy = e.guardianBalanceVersion === 1 ? R.guardianLegacyScaling[ri] : null;
-          e.baseHp = Math.round(Math.round(e.baseHp / (legacy?.hp || 1)) * R.guardianScaling[ri].hp);
-          e.baseDamage = Math.round((legacy ? Math.round(e.baseDamage / legacy.damage) : e.baseDamage) *
-            R.guardianScaling[ri].damage);
+          stats = {
+            hp: Math.round(Math.round(e.baseHp / (legacy?.hp || 1)) * R.guardianScaling[ri].hp),
+            damage: Math.round((legacy ? Math.round(e.baseDamage / legacy.damage) : e.baseDamage) *
+              R.guardianScaling[ri].damage),
+          };
           e.guardianBalanceVersion = 2;
         } else {
           // Rebuild from the final role so older field multipliers never stack.
-          const stats = R.guardianStats(ri, e.ranged, e.awakenedGuard &&
-            (e.level - (e.form === 'ringleader' ? 2 : 0))),
-            ring = e.form === 'ringleader';
-          e.baseHp = stats.hp * (ring ? R.ringleaderScaling.hp : 1);
-          e.baseDamage = ring ? Math.ceil(stats.damage * R.ringleaderScaling.damage) : stats.damage;
+          stats = R.guardianStats(ri, e.ranged, e.awakenedGuard &&
+            (e.level - (e.form === 'ringleader' ? 2 : 0)));
           delete e.meleeBalanceVersion;
           delete e.rangedBalanceVersion;
-          e.guardianBalanceVersion = 3;
+          e.guardianBalanceVersion = 4;
         }
-        e.maxHp = e.baseHp * hpState;
-        const ratio = oldMax ? e.maxHp / oldMax : 0;
-        e.hp = Math.min(e.maxHp, e.hp * ratio);
-        if (e.hpTarget != null) e.hpTarget = Math.min(e.hp, e.hpTarget * ratio);
-        if (e.hpDebt != null)
-          e.hpDebt = Math.min(e.maxHp * R.balance.overkillFraction, e.hpDebt * ratio);
-        e.damage = e.baseDamage * damageState;
+        this.applyRoleStats(e, stats);
       };
       if (reassigned) return scale(reassigned);
       for (const e of z.enemies) scale(e);
       for (const p of Object.values(this.s.pending))
         if (p.kind === 'mob' && p.zone === z.id) scale(p.base);
-      z.guardianBalanceVersion = 3;
+      z.guardianBalanceVersion = 4;
     }
     summonPopulation(z) {
       const cfg = R.summonScaling[this.regionIndex(z.id)];
@@ -2237,7 +2216,7 @@
       if (!captain) {
         const i = this.regionIndex(z.id),
           r = D.regions[i],
-          scale = R.ordinaryMeleeScaling[i],
+          scale = R.fieldCaptainScaling[i],
           sp = D.species[i].find(row => row[0] === profile.species) || D.species[i][0],
           raw = profile.post || profile.patrol?.[0] || [1200, 950],
           p = this.safe(raw[0], raw[1], z.id),
@@ -2395,69 +2374,41 @@
       z.combatVersion = 1;
       z.enemies.forEach((e, j) => this.configureEnemy(e, j));
     }
-    ordinaryMeleePopulation(z) {
-      if (dungeonIds.includes(z.id) || this.supplyRoom(z.id)) return;
-      const cfg = R.ordinaryMeleeScaling[this.regionIndex(z.id)];
-      if (!cfg) return;
-      const eligible = (e) =>
-        e &&
-        !e.meleeBalanceVersion &&
-        e.type === 'mob' &&
-        e.form !== 'true' &&
-        !e.guard &&
-        !e.summon &&
-        !e.neutral &&
-        !e.nightOnly &&
-        !e.ranged;
-      const scale = (e) => {
-        if (!eligible(e)) return;
-        const alive = e.hp > 0,
-          fraction = e.maxHp ? e.hp / e.maxHp : 0,
-          hpState = e.baseHp ? e.maxHp / e.baseHp : 1,
-          damageState = e.baseDamage ? e.damage / e.baseDamage : 1;
-        e.baseHp = Math.round(e.baseHp * cfg.hp);
-        e.maxHp = e.baseHp * hpState;
-        e.hp = alive ? e.maxHp * fraction : 0;
-        e.baseDamage = Math.round(e.baseDamage * cfg.damage);
-        e.damage = e.baseDamage * damageState;
-        e.meleeBalanceVersion = 1;
-      };
-      for (const e of z.enemies) scale(e);
-      for (const p of Object.values(this.s.pending))
-        if (p.kind === 'mob' && p.zone === z.id) scale(p.base);
-      z.meleeBalanceVersion = 1;
+    applyRoleStats(e, stats) {
+      const ring = e.form === 'ringleader';
+      const oldMax = e.maxHp, hpState = e.baseHp ? oldMax / e.baseHp : 1;
+      const damageState = e.baseDamage ? e.damage / e.baseDamage : 1;
+      e.baseHp = stats.hp * (ring ? R.ringleaderScaling.hp : 1);
+      e.baseDamage = ring ? Math.ceil(stats.damage * R.ringleaderScaling.damage) : stats.damage;
+      e.maxHp = e.baseHp * hpState;
+      const ratio = oldMax ? e.maxHp / oldMax : 0;
+      e.hp = Math.min(e.maxHp, e.hp * ratio);
+      if (e.hpTarget != null) e.hpTarget = Math.min(e.hp, e.hpTarget * ratio);
+      if (e.hpDebt != null)
+        e.hpDebt = Math.min(e.maxHp * R.balance.overkillFraction, e.hpDebt * ratio);
+      e.damage = e.baseDamage * damageState;
     }
-    ordinaryRangedPopulation(z) {
-      if (dungeonIds.includes(z.id) || this.supplyRoom(z.id)) return;
-      const cfg = R.ordinaryRangedScaling[this.regionIndex(z.id)];
-      if (!cfg) return;
-      const eligible = (e) =>
-        e &&
-        !e.rangedBalanceVersion &&
-        e.type === 'mob' &&
-        e.form === 'normal' &&
-        !e.guard &&
-        !e.summon &&
-        !e.neutral &&
-        !e.nightOnly &&
-        e.ranged;
+    ordinaryPopulation(z, reassigned = null) {
+      if (dungeonIds.includes(z.id) || this.supplyRoom(z.id) || this.s.mode === 'arena') return;
+      const region = this.regionIndex(z.id);
+      if (!R.ordinaryRangedScaling[region]) return;
       const scale = (e) => {
-        if (!eligible(e)) return;
-        const alive = e.hp > 0,
-          fraction = e.maxHp ? e.hp / e.maxHp : 0,
-          hpState = e.baseHp ? e.maxHp / e.baseHp : 1,
-          damageState = e.baseDamage ? e.damage / e.baseDamage : 1;
-        e.baseHp = Math.round(e.baseHp * cfg.hp);
-        e.maxHp = e.baseHp * hpState;
-        e.hp = alive ? e.maxHp * fraction : 0;
-        e.baseDamage = Math.round(e.baseDamage * cfg.damage);
-        e.damage = e.baseDamage * damageState;
-        e.rangedBalanceVersion = 1;
+        if (!e || e.type !== 'mob' || e.form === 'true' || e.guard || e.summon ||
+            e.neutral || e.nightOnly || e.captain || e.roomCaptain || e.fieldCaptain ||
+            e.developerSummon || e.arenaFixture) return;
+        const key = e.ranged ? 'rangedBalanceVersion' : 'meleeBalanceVersion';
+        if (e[key] === 2 && !(e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) return;
+        if (e.form === 'ringleader') this.upgradeRingleader(e);
+        this.applyRoleStats(e, R.ordinaryStats(region, e.ranged));
+        delete e.meleeBalanceVersion;
+        delete e.rangedBalanceVersion;
+        e[key] = 2;
       };
+      if (reassigned) return scale(reassigned);
       for (const e of z.enemies) scale(e);
       for (const p of Object.values(this.s.pending))
         if (p.kind === 'mob' && p.zone === z.id) scale(p.base);
-      z.rangedBalanceVersion = 1;
+      z.meleeBalanceVersion = z.rangedBalanceVersion = 2;
     }
     decorateDungeon(z) {
       const targetVersion =
@@ -2919,7 +2870,7 @@
           : this.s.zones[option.profile]?.enemies.find((e) => e.roomCaptain);
         // Match the production spawn formulas even when the treasury has not
         // yet been visited. Existing originals retain their authored balance.
-        const scaling = field ? R.ordinaryMeleeScaling[region] : R.guardianScaling[region];
+        const scaling = field ? R.fieldCaptainScaling[region] : R.guardianScaling[region];
         enemy = this.makeEnemy(
           {
             // A named captain's locked identity outranks the region's generic
@@ -10138,9 +10089,11 @@
             ? p.first : p.base;
           // A mixed-role first kill can predate migration or come from an
           // ordinary field pack. The second kill owns guardian status.
-          const guardStats = p.kind === 'mob' && p.base.guard
-            ? R.guardianStats(this.regionIndex(), profile.ranged, p.base.awakenedGuard && profile.level)
-            : null;
+          const role = p.kind !== 'mob' || p.base.nightOnly || this.s.mode === 'arena'
+            ? null
+            : p.base.guard
+              ? R.guardianStats(this.regionIndex(), profile.ranged, p.base.awakenedGuard && profile.level)
+              : R.ordinaryStats(this.regionIndex(), profile.ranged);
           const e =
             p.kind === 'field'
               ? this.bossEnemy(this.boss(key), 'true', point)
@@ -10150,9 +10103,9 @@
                     name: profile.name + ' Ringleader',
                     icon: profile.icon,
                     form: 'ringleader',
-                    hp: (guardStats?.hp ?? profile.baseHp) * R.ringleaderScaling.hp,
-                    damage: guardStats
-                      ? Math.ceil(guardStats.damage * R.ringleaderScaling.damage)
+                    hp: (role?.hp ?? profile.baseHp) * R.ringleaderScaling.hp,
+                    damage: role
+                      ? Math.ceil(role.damage * R.ringleaderScaling.damage)
                       : profile.baseDamage * R.ringleaderScaling.damage,
                     level: profile.level + 2,
                     ...this.ringleaderRewards(profile),
@@ -10189,6 +10142,10 @@
             'trueSummonRole',
           ])
             if (p.base[f] !== undefined) e[f] = p.base[f];
+          if (role && !p.base.guard) {
+            delete e.meleeBalanceVersion;
+            e[e.ranged ? 'rangedBalanceVersion' : 'meleeBalanceVersion'] = 2;
+          }
           if (p.base.nightOnly) {
             e.nightOnly = true;
             const bonus = p.nightBonus || {

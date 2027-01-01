@@ -2181,33 +2181,10 @@
         reconcileFieldScaling(game, z, e);
       }
     }
-    // Older saves may already have one or both ordinary multipliers. Undo
-    // them in reverse assignment order before applying the final role once.
+    // Rebuild from the final role, including saves that had both old multipliers.
     function reconcileFieldScaling(game, z, e) {
-      if (e.guard || e.hybrid || e.summon || e.form !== 'normal' || e.type !== 'mob') return;
-      if (!(e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)) return;
-      const region = game.regionIndex(z.id);
-      const hp = e.baseHp, damage = e.baseDamage;
-      const scales = [
-        ['meleeBalanceVersion', R.ordinaryMeleeScaling[region]],
-        ['rangedBalanceVersion', R.ordinaryRangedScaling[region]],
-      ];
-      const [role, scale] = scales[e.ranged ? 1 : 0];
-      // Ironroot wolves started as melee. Crown soldiers started as ranged.
-      if (e.mountedCrownRider && z.id === 'highlands') scales.reverse();
-      for (const [key, previous] of scales) {
-        if (!e[key]) continue;
-        e.baseHp = Math.round(e.baseHp / previous.hp);
-        e.baseDamage = Math.round(e.baseDamage / previous.damage);
-        delete e[key];
-      }
-      e.baseHp = Math.round(e.baseHp * scale.hp);
-      e.baseDamage = Math.round(e.baseDamage * scale.damage);
-      e[role] = 1;
-      if (e.hpTarget != null) e.hpTarget = (e.hpTarget / hp) * e.baseHp;
-      e.maxHp = (e.maxHp / hp) * e.baseHp;
-      e.hp = (e.hp / hp) * e.baseHp;
-      e.damage = (e.damage / damage) * e.baseDamage;
+      if (e.ranged ? e.meleeBalanceVersion : e.rangedBalanceVersion)
+        game.ordinaryPopulation(z, e);
     }
     const crownLineages = ['crownguard', 'goblin', 'orc', 'archer', 'ogre'];
     const crownAnchors = {
@@ -2253,7 +2230,7 @@
         return;
       const wasRanged = !!e.ranged;
       game.configureEnemy(e, index);
-      if (e.guard && e.guardianBalanceVersion === 3 && wasRanged !== !!e.ranged)
+      if (e.guard && e.guardianBalanceVersion === 4 && wasRanged !== !!e.ranged)
         game.guardianPopulation(z, e);
       // Later layout changes can also switch a distance-selected post.
       reconcileFieldScaling(game, z, e);
@@ -5886,8 +5863,7 @@
               z.enemies.push(e);
             }
             if (z.id === 'side-crown-foundry') fieldFormations(this, z);
-            this.ordinaryMeleePopulation(z);
-            this.ordinaryRangedPopulation(z);
+            this.ordinaryPopulation(z);
           }
           z.sideDungeonVersion = 1;
           this.interiorCoherence(z);
@@ -7464,8 +7440,7 @@
         if (this.sideDungeon(z.id)) {
           if (z.id === 'side-crown-foundry' && !z.sideCleared) fieldFormations(this, z);
           this.combatPopulation(z);
-          this.ordinaryMeleePopulation(z);
-          this.ordinaryRangedPopulation(z);
+          this.ordinaryPopulation(z);
           return;
         }
         this.harborLayout(z);
@@ -7543,8 +7518,7 @@
         // Determine both distance-selected and authored posts before scaling.
         this.crownMilitaryRoster(z);
         fieldFormations(this, z);
-        this.ordinaryMeleePopulation(z);
-        this.ordinaryRangedPopulation(z);
+        this.ordinaryPopulation(z);
         this.guardianPopulation(z);
         this.summonPopulation(z);
         for (const e of z.enemies)

@@ -334,7 +334,7 @@ for (let i = 0; i < 5; i++) {
   g.s.normal = { thorn: true, crypt: true, mire: true, archive: true, ridge: true };
   const archer = mob('goblin', { ranged: true });
   archer.damage *= g.multipliers().damage;
-  near(g.enemyHealMultiplier(archer), 1.25, 'night progress five increments');
+  near(g.enemyHealMultiplier(archer), R.ordinaryRangedScaling[0].damage * 1.25, 'night progress five increments');
   const wraith = mob('wraith', { ranged: true, nightOnly: true });
   wraith.damage *= g.multipliers().damage;
   near(
@@ -347,12 +347,12 @@ for (let i = 0; i < 5; i++) {
   const { g, mob } = fixture('vale', 'nightmare');
   const archer = mob('goblin', { ranged: true });
   assert.equal(g.night(), false, 'new Nightmare begins with the authored sunset');
-  near(g.enemyHealMultiplier(archer), 1, 'sunset healing uses day scaling');
+  near(g.enemyHealMultiplier(archer), R.ordinaryRangedScaling[0].damage, 'sunset healing uses day scaling');
   const hpFraction = archer.hp / archer.maxHp;
   g.advanceDaylight(g.s.nightmareIntroRemaining);
   assert.equal(g.night(), true, 'the actual intro boundary starts permanent night');
   near(archer.hp / archer.maxHp, hpFraction, 'boundary preserves existing wounds');
-  near(g.enemyHealMultiplier(archer), 1.15, 'post-sunset Nightmare inherits night scaling once');
+  near(g.enemyHealMultiplier(archer), R.ordinaryRangedScaling[0].damage * 1.15, 'post-sunset Nightmare inherits night scaling once');
 }
 {
   const { g, mob } = fixture();
