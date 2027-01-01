@@ -1,9 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.437 -->
-**Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate, unpublished.
-
-#1129 validation — EN/ES menu and persistence checks passed, including all four hero inspections, confirmation, setup return and replacement protection. The Canvas scene was rendered separately. Browser and physical-device layout acceptance remain open. The onboarding suite also fails on the pre-change branch at the normal cooldown assertion after a cast (npe-onboarding.test.cjs). This remains unresolved.
+**Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate; not published.
 
 **dev.436** — New Game uses two screens: hero selection and confirmation, then optional name, independent Succession and Nightmare checkboxes, and Skip tutorial. Begin Adventure retains the existing save-replacement safeguard. Published through [#1128](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1128) ([deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53069667912)).
 

@@ -972,7 +972,8 @@ function contrast(item) {
         'PC title-owned character selection must be centered',
       );
       assert(
-        Math.abs(boxes[0].top - boxes[1].top) <= 4 && boxes[1].left > boxes[0].right,
+        boxes[0].top < boxes[1].top && boxes[3].top < boxes[2].top &&
+          boxes.every((box, i) => !i || box.left >= boxes[i - 1].right - 1),
         'PC lineup has distinct adjacent hero targets',
       );
       await page.screenshot({ path: path.join(output, 'desktop-en-heroes.png') });

@@ -4900,7 +4900,8 @@
   }
   // A title-only view of the real Greenwood map. This isolated map is never
   // installed as the active game, ticked, or persisted.
-  const millSpots = [125, 320, 647, 843];
+  // Feet follow the bend in the road, in unzoomed map pixels.
+  const millSpots = [[222, 169], [328, 223], [449, 222], [530, 193]];
   let millLineupScene;
   function paintMillLineup(canvas, portraits) {
     if (!PrototypeVisuals.floor || !PrototypeVisuals.terrain) return;
@@ -4946,17 +4947,26 @@
       millLineupScene = { stage, mill, screen };
     }
     const { stage, mill, screen } = millLineupScene;
-    const cast = portraits.map((sprite, index) => ({
-      sprite, name: heroClassLabel(sprite.dataset.heroClass), x: millSpots[index],
-      y: [309, 330, 344, 324][index],
-    }));
-    const shade = ctx.createLinearGradient(0, 0, 0, 400);
-    shade.addColorStop(0, '#101b101c');
-    shade.addColorStop(.45, '#101b1000');
-    shade.addColorStop(1, '#101910df');
+    const cast = portraits.map((sprite, index) => {
+      const id = sprite.dataset.heroClass;
+      const [x, y] = millSpots[index];
+      const actor = { renderKind: 'hero', class: id, crowned: false, x: 0, y: 0, hp: 100, maxHp: 100 };
+      const body = document.createElement('canvas');
+      body.width = 240;
+      body.height = 240;
+      const artist = body.getContext('2d');
+      artist.scale(2, 2);
+      PrototypeVisuals.draw(artist, actor, { x: 60, y: 90 }, 0, false);
+      return { body, button: sprite.parentElement, name: heroClassLabel(id), x, y, homeX: x };
+    });
+    let zoom, left, top, width, height;
     const paint = time => {
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      ctx.save();
+      ctx.translate(left, top);
+      ctx.scale(zoom, zoom);
       ctx.drawImage(stage, 0, 0);
-      for (const line of PrototypeVisuals.terrainMotionLines(0, screen, canvas, time)) {
+      for (const line of PrototypeVisuals.terrainMotionLines(0, screen, stage, time)) {
         ctx.strokeStyle = line.color;
         ctx.lineWidth = line.width;
         ctx.beginPath();
@@ -4965,31 +4975,59 @@
         ctx.stroke();
       }
       if (mill) PrototypeVisuals.draw(ctx, { ...mill.actor, previewWheelAngle: time * .34 }, mill.p, 0, false);
-      ctx.fillStyle = shade;
-      ctx.fillRect(0, 0, 960, 400);
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 24px Georgia, serif';
-      for (const { sprite, name, x, y } of cast) {
-        ctx.fillStyle = '#121e15a0';
+      for (const { body, x, y } of cast) {
+        ctx.fillStyle = '#15201580';
         ctx.beginPath();
-        ctx.ellipse(x, y, 55, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 10, 23, 7, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.drawImage(sprite, x - 82, y - 165);
-        ctx.lineWidth = 5;
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#172015';
-        ctx.strokeText(name, x, y + 36);
-        ctx.fillStyle = '#fff1cf';
-        ctx.fillText(name, x, y + 36);
+        ctx.drawImage(body, x - 60, y - 90, 120, 120);
+      }
+      ctx.restore();
+      ctx.textAlign = 'center';
+      ctx.font = width < 392 ? 'bold 12px Georgia, serif' : 'bold 15px Georgia, serif';
+      ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      for (const { button, name, x, y } of cast) {
+        const px = left + x * zoom, py = top + (y + 18) * zoom + 14;
+        ctx.strokeStyle = '#162016';
+        ctx.strokeText(name, px, py);
+        ctx.fillStyle = button.getAttribute('aria-pressed') === 'true' ? '#ffd166' : '#fff7dc';
+        ctx.fillText(name, px, py);
       }
     };
-    paint(0);
-    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      const timer = setInterval(() => {
-        if (!document.hidden && canvas.isConnected) paint(performance.now() / 1000);
+    const frame = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      zoom = width >= 560 && height >= 342 && platform.cameraZoom >= 1.25 ? 1.25 : 1;
+      left = Math.min(0, width / 2 - 378 * zoom);
+      top = Math.min(0, (height - 276 * zoom) / 2);
+      // Move the outside targets inward on portrait phones without shrinking the map.
+      cast.forEach((hero, i) => {
+        const { button, y } = hero;
+        hero.x = width < 392 ? 378 + (i - 1.5) * width / 4 : hero.homeX;
+        const x = hero.x;
+        button.style.setProperty('--hero-width', Math.min(78, width / 4) + 'px');
+        button.style.setProperty('--hero-spot', (left + x * zoom) + 'px');
+        button.style.setProperty('--hero-top', (top + (y - 62) * zoom) + 'px');
+        button.style.setProperty('--hero-height', (84 * zoom + 20) + 'px');
+      });
+      paint(0);
+    };
+    frame();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(frame) : null;
+    observer?.observe(canvas);
+    const timer = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? null :
+      setInterval(() => {
+        if (width && height && !document.hidden && canvas.isConnected) paint(performance.now() / 1000);
       }, 100);
-      menu.dispose = () => clearInterval(timer);
-    }
+    menu.dispose = () => {
+      observer?.disconnect();
+      clearInterval(timer);
+    };
   }
   function renderActions() {
     const host = $('modal-actions');
@@ -5186,9 +5224,7 @@
           name.className = 'class-choice-name';
           name.textContent = translateMenu(a.label);
           copy.append(name);
-          if (scenery) {
-            b.style.setProperty('--hero-spot', millSpots[index] / 9.6 + '%');
-          } else details(copy, a);
+          if (!scenery) details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
           if (scenery) portraits.push(preview);

@@ -2438,7 +2438,9 @@ body[data-experience] #modal[data-view='class-select'].mill-picker #modal-action
   display: flex;
   flex-direction: column;
   position: relative;
-  container-type: inline-size;
+  max-width: 750px;
+  overflow-x: auto;
+  flex-shrink: 0;
   gap: 7px;
   width: 100%;
   min-width: 0;
@@ -2458,24 +2460,25 @@ body[data-experience] #modal[data-view='class-select'].mill-picker #modal-descri
 #modal.mill-picker .hero-intro-copy strong { color: #ffe3ac; font-size: 1.25em; }
 #modal.mill-picker .hero-intro-growth { color: #eed198; }
 #modal.mill-picker #modal-actions .menu-primary { min-height: 44px; width: 100%; text-align: center; }
-@media (max-width: 620px) and (orientation: portrait) {
+@media (max-width: 680px) {
   body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto;
   }
   body[data-experience] #modal[data-view='class-select'].mill-picker #modal-description {
-    min-height: 0;
+    grid-area: 2 / 1;
     width: 100%;
   }
 }
 #modal[data-view='class-select'].mill-picker .mill-lineup-scene {
   display: block;
   width: 100%;
-  height: auto;
+  height: clamp(264px, 49dvh, 380px);
+  min-width: 0;
+  max-width: none;
+  flex: none;
   margin: 0;
   border: none;
-  aspect-ratio: 12 / 5;
   border-radius: 12px;
   background: #30422d;
 }
@@ -2483,12 +2486,12 @@ body[data-experience] #modal[data-view='class-select'].mill-picker #modal-action
   position: absolute;
   margin: 0;
   left: var(--hero-spot);
-  top: 15cqw;
+  top: var(--hero-top);
   font-size: 14px;
   transform: translateX(-50%);
-  width: 17cqw;
+  width: var(--hero-width);
   min-width: 44px;
-  height: 25cqw;
+  height: var(--hero-height);
   min-height: 44px;
   display: flex;
   flex-direction: column;
