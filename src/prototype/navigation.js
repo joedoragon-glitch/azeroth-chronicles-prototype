@@ -1936,6 +1936,67 @@
           }
         }
       }
+      // Manual input only. Use the same spans and 15-unit footprint as blocked().
+      // No retained heading or destination: releasing or reversing takes effect now.
+      manualHeroMove(dx, dy, speed, dt) {
+        if (!dx && !dy) return false;
+        const h = this.hero, zone = this.s.zone;
+        const raw = { x: h.x + dx * speed, y: h.y + dy * speed };
+        let best = Infinity, target = raw;
+        const consider = (x, y, X, Y, width) => {
+          if (h.x < Math.min(x, X) - 55 || h.x > Math.max(x, X) + 55 ||
+              h.y < Math.min(y, Y) - 55 || h.y > Math.max(y, Y) + 55) return;
+          const length = Math.hypot(X - x, Y - y);
+          if (!length) return;
+          const u = (X - x) / length, v = (Y - y) / length;
+          const forward = dx * u + dy * v, lateral = dy * u - dx * v;
+          // Full help within ~10 degrees, fading to zero by ~20 degrees.
+          const weight = Math.min(1, (0.342 - Math.abs(lateral)) / 0.168);
+          if (weight <= 0) return;
+          const along = (h.x - x) * u + (h.y - y) * v;
+          const entry = forward > 0 ? -along : along - length;
+          const remaining = length + entry;
+          if (entry >= 42 || remaining <= 0) return;
+          const offset = (h.y - y) * u - (h.x - x) * v;
+          const room = width / 2 - 15;
+          // Short approach funnel. Do not pull someone off a parallel bank.
+          if (Math.abs(offset) > room + (entry > 0 ? 10 : 0.01)) return;
+          const score = Math.abs(offset) + Math.max(0, entry) + Math.abs(lateral) * 20;
+          if (score >= best) return;
+          best = score;
+          target = raw;
+          // Keep fine positioning in the middle and any input already steering
+          // back to safety. Blend only as drift threatens the deck edge.
+          const safe = room * 0.55;
+          const lookAhead = entry > 0 ? Math.min(36, entry + 6) : 36;
+          const drift = offset + lateral * lookAhead;
+          if (Math.abs(drift) <= safe) return;
+          if (entry <= 0 && offset * lateral < 0 && drift * offset >= 0) return;
+          const correction = Math.max(-0.38, Math.min(0.38, (Math.sign(drift) * safe - drift) / lookAhead));
+          const blend = weight * Math.min(1, (42 - entry) / 14, remaining / 12);
+          const side = lateral + correction * blend;
+          const ahead = Math.sign(forward) * Math.sqrt(1 - side * side);
+          target = { x: h.x + (ahead * u - side * v) * speed, y: h.y + (ahead * v + side * u) * speed };
+        };
+        if (zone === 'march' && this.s.zones.march?.marchWetlands === 1) {
+          for (const span of R.marches.atlas.spans) consider(...span);
+        } else {
+          const i = D.regions.findIndex(r => r.id === zone);
+          if (i >= 0) {
+            for (const [lo, hi] of R.barriers[i].gaps) {
+              const y = (lo + hi) / 2;
+              if (Math.abs(h.y - y) > (hi - lo) / 2) continue;
+              const [left, right] = R.channelBanks(i, y);
+              consider(left - 15, y, right + 15, y, hi - lo);
+            }
+            if (zone === 'vale') {
+              const deck = R.greenwoodLayout?.millBridge;
+              if (deck) consider(deck.from.x, deck.from.y, deck.to.x, deck.to.y, deck.width);
+            }
+          }
+        }
+        return this.move(h, target, speed, dt);
+      }
       move(entity, target, speed, dt, stop = 0) {
         if (this.masonRooted(entity) || (this._shadowPins && this.shadowPinned(entity))) return false;
         const d = dist(entity, target);

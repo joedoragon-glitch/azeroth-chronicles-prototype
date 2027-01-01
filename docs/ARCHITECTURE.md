@@ -243,3 +243,11 @@ Cindermaw’s attack selection has its own 1,024-probe, 240-node route pool. Pen
 The shell attempts a save on hiding. A healthy, successfully saved interruption under 2.5 seconds can resume in place. Longer or interrupted graphics transitions use guarded Continue. Failed writes and lost writer ownership require protecting the in-memory campaign. Check BFCache separately. See [the lifecycle record](BACKGROUND_RETURN_TO_TITLE_20261028.md).
 
 Diagnostic continuity is local and separate from saves. Distinguish recovered clock segments from a single uninterrupted session. Optional Pixi stage times include nested actor work. Do not add the nested times twice or infer GPU completion from scene submission. Compare cold and warm draws at matched zoom and backing density.
+
+### Manual bridge steering
+
+The manual branch of `Campaign.tick` passes a normalized world direction to `manualHeroMove` in `navigation.js`. The helper uses the current field's channel gaps and banks, Greenwood's mill deck or the Flooded Marches depth spans. It keeps the 15-unit hero radius. A short approach starts within 42 units of an entrance and at most 10 units outside the usable lane.
+
+Small heading errors get help when projected movement drifts toward an edge. Assistance fades from about 10° to 20° off the crossing axis and over the last 12 units of the deck. Each frame uses the player's current direction. Reversing changes the direction immediately and releasing input leaves no steering order. The ordinary movement check still enforces speed, roots, barricades, water and scenery. Orders, combat displacement and AI bypass the helper. No save fields are needed.
+
+Run `node tests/bridge-steering.test.cjs` for both directions across five regions, including the angled mill bridge, deliberate turns, release, reversal and the occupied Fisher Camp pier. Physical joystick feel remains a playtest check.

@@ -5703,7 +5703,7 @@
             this.mireBogMovementFactor(h) *
             this.ashMovementFactor(h) *
             clamp(input.speedFactor || 1, 1, 1.35);
-        this.move(h, { x: h.x + (input.x / n) * speed, y: h.y + (input.y / n) * speed }, speed, dt);
+        this.manualHeroMove(input.x / n, input.y / n, speed, dt);
       } else if (h.order) {
         const pendingSkill = h.order.type === 'skill-approach' ? h.order : null;
         if (pendingSkill) {
