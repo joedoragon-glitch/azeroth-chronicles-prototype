@@ -28,11 +28,11 @@ function step(phase,expected) {
 }
 for (const phase of ['travel','extended','escape']) {
   for (const [slow,dizzy] of [[0,0],[2,0],[0,2],[2,2]]) {
-    const base = slow || dizzy ? 87.5 : 175;
+    const base = slow || dizzy ? 100.625 : 201.25;
     Object.assign(e,{slow,dizzy,pursuitBurst:0,pursuitBurstReadyAt:0});
     step(phase,base*1.5);
-    near(e.pursuitBurst,1.2);
-    near(e.pursuitBurstReadyAt,33.2);
+    near(e.pursuitBurst,2.4);
+    near(e.pursuitBurstReadyAt,34.4);
     e.pursuitBurst = 0;
     step(phase,base);
   }
@@ -40,18 +40,18 @@ for (const phase of ['travel','extended','escape']) {
 Object.assign(e,{slow:2,dizzy:0,pursuitBurst:.35,pursuitBurstReadyAt:32,mountedCrownRider:true});
 g.s.clock = 500;
 for (const phase of ['escape','travel','extended']) {
-  step(phase,87.5*1.5*1.3*1.1);
+  step(phase,100.625*1.5*1.3*1.1);
   near(e.pursuitBurst,.35);
   near(e.pursuitBurstReadyAt,32);
 }
 e.pursuitBurst = 0;
-step('travel',87.5*1.3*1.1);
+step('travel',100.625*1.3*1.1);
 g.s.time = 32;
-step('travel',87.5*1.5*1.3*1.1);
-near(e.pursuitBurstReadyAt,35.2);
+step('travel',100.625*1.5*1.3*1.1);
+near(e.pursuitBurstReadyAt,36.4);
 Object.assign(e,{mountedCrownRider:false,slow:0,dizzy:2,pursuitBurst:0,pursuitBurstReadyAt:0});
 g.s.clock = 100;
-for (const [type,ranged,pace,interval] of [['mob',true,175,7],['boss',false,145,5.5]]) {
+for (const [type,ranged,pace,interval] of [['mob',true,201.25,3.2],['boss',false,166.75,5.5]]) {
   Object.assign(e,{type,ranged,pursuitBurst:0,pursuitBurstReadyAt:0});
   near(g.tacticalWithdrawalSpeed(e),pace*.5*1.5);
   near(e.pursuitBurstReadyAt,g.s.time+interval);
@@ -74,22 +74,23 @@ console.log('PASS local and extended regroup, escape, statuses, mounted night tr
   Object.assign(runner,{aggro:true, fightStart:0, ranged:false, cd:100});
   const tick = () => { c.s.time += .1; c.updateEnemies(.1); };
   tick();
-  near(runner.pursuitBurst,1.2);
+  near(runner.pursuitBurst,2.4);
   const ready = runner.pursuitBurstReadyAt;
   c._tacticalRegroups = new Map([[runner.id,{phase:'escape',anchor:{x,y},fleeRemaining:5,seekDelay:5,stalled:0}]]);
   runner.slow = 4;
   const before = runner.x;
   tick();
-  near(runner.pursuitBurst,1.1);
-  near(before-runner.x,13.125);
+  near(runner.pursuitBurst,2.3);
+  near(before-runner.x,15.09375);
   near(runner.pursuitBurstReadyAt,ready);
-  for (let i=0;i<13;i++) {
-    c.hero.x = runner.x+180;
+  for (let i=0;i<25;i++) {
+    // Keep the shooter beyond the 320-unit covering cast during the longer retreat.
+    c.hero.x = runner.x+350;
     tick();
   }
   const recovering = runner.x;
   tick();
-  near(recovering-runner.x,8.75);
+  near(recovering-runner.x,10.0625);
   near(runner.pursuitBurstReadyAt,ready);
   c.disengage(runner,1.1);
   assert.ok(!runner.pursuitBurst && !runner.pursuitBurstReadyAt);

@@ -7,7 +7,7 @@ const pursuit = Campaign.rules.balance.pursuit;
 const melee = Campaign.rules.meleeReach;
 
 assert.equal(pursuit.burstMultiplier, 1.5, 'the native speed formula must not change');
-assert.equal(pursuit.burstSeconds, 1.2, 'the native burst duration must not change');
+assert.equal(pursuit.meleeBurstSeconds, 2.4, 'melee burst duration');
 assert.equal(pursuit.meleeRecoverySeconds, 2, '2s at normal pursuit speed between boosts');
 assert.equal(Campaign.rules.balance.meleeBasicRange, melee.enemy);
 assert.equal(Campaign.rules.rangedEnemyCombat.ringleaderHybridMeleeRange, melee.ringleaderHybridStance);
@@ -77,12 +77,12 @@ for (const [species, guard] of [
   assert.equal(c.enemyMeleeBasicRange(e), melee.enemy);
   const hp = c.hero.hp;
   tick(c);
-  assert.equal(e.pursuitBurst, 1.2, 'real combat tick activates the native burst');
+  assert.equal(e.pursuitBurst, 2.4, 'real combat tick activates the native burst');
   assert(e.pursuitBurstUsed);
-  assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 26.25) < 0.1,
-    'native 175 units/s x 1.5 speed, no 1400-unit/s leap');
-  assert(Math.abs(e.pursuitBurstReadyAt - (c.s.time + 3.2)) < 1e-7,
-    '1.2-second burst and 2-second recovery give 3.2s start-to-start cadence');
+  assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 30.1875) < 0.1,
+    'native 201.25 units/s x 1.5 speed, no 1400-unit/s leap');
+  assert(Math.abs(e.pursuitBurstReadyAt - (c.s.time + 4.4)) < 1e-7,
+    '2.4-second burst and 2-second recovery give 4.4s start-to-start cadence');
   assert(!e.telegraph, 'no ground target or warned interception');
   assert(!e.motion, 'no separate rush motion');
   assert.equal(c.hero.slow, 0, 'pursuit cannot apply Slow');
@@ -92,33 +92,33 @@ for (const [species, guard] of [
   // actors between ticks to isolate pursuit cadence; every tick still moves
   // the native enemy through Campaign.move() and the real collision system.
   let normalSteps = 0, burstStarts = [c.s.time], lastBurst = e.pursuitBurst;
-  for (let i = 0; i < 85; i++) {
+  for (let i = 0; i < 100; i++) {
     Object.assign(e, { x: first.x, y: first.y });
     Object.assign(c.hero, { x: last.x, y: last.y });
     tick(c);
-    if (e.pursuitBurst === pursuit.burstSeconds && lastBurst <= 0)
+    if (e.pursuitBurst === pursuit.meleeBurstSeconds && lastBurst <= 0)
       burstStarts.push(c.s.time);
     if (e.pursuitBurst <= 0) {
       normalSteps++;
-      assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 17.5) < 0.1,
-        'ordinary recovery frames move at native 175 units/s, not burst speed');
+      assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 20.125) < 0.1,
+        'ordinary recovery frames move at native 201.25 units/s, not burst speed');
     }
     lastBurst = e.pursuitBurst;
     assert(!e.telegraph);
     assert(!e.motion);
     assert.equal(c.hero.hp, hp);
     assert.equal(c.hero.slow, 0);
-    assert(Math.hypot(e.x - first.x, e.y - first.y) <= 26.25 + 0.1,
+    assert(Math.hypot(e.x - first.x, e.y - first.y) <= 30.1875 + 0.1,
       'one tick is bounded by the native pursuit formula');
   }
   assert(burstStarts.length >= 3, 'sustained kiting renews the same native burst');
   for (let i = 1; i < burstStarts.length; i++) {
     const interval = burstStarts[i] - burstStarts[i - 1];
-    assert(interval >= 3.2 - 1e-6 && interval <= 3.301,
-      'boosts have a full 3.2-second cadence (allowing one frame of quantization)');
+    assert(interval >= 4.4 - 1e-6 && interval <= 4.501,
+      'boosts have a full 4.4-second cadence (allowing one frame of quantization)');
   }
   assert(normalSteps >= 30, 'long ordinary-speed recovery is visible and sustained');
-  assert(e.pursuitBurstReadyAt - c.s.time <= 3.21,
+  assert(e.pursuitBurstReadyAt - c.s.time <= 4.41,
     'no original seven-second renewal delay for eligible Greenwood melee');
 }
 
@@ -173,10 +173,10 @@ for (const [species, guard] of [
   assert(c.meleePursuitBurstEligible(e), 'melee Ringleader included');
   tick(c);
   assert(e.pursuitBurstUsed);
-  assert(Math.abs(e.pursuitBurstReadyAt - (c.s.time + 3.2)) < 1e-7,
+  assert(Math.abs(e.pursuitBurstReadyAt - (c.s.time + 4.4)) < 1e-7,
     'same 2s recovery as ordinary melee');
-  assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 31.5) < 0.1,
-    'native Ringleader 175 x 1.2 x 1.5 = 315 units/s');
+  assert(Math.abs(Math.hypot(e.x - first.x, e.y - first.y) - 36.225) < 0.1,
+    'native Ringleader 201.25 x 1.2 x 1.5 = 362.25 units/s');
 }
 
 {
@@ -186,8 +186,8 @@ for (const [species, guard] of [
   e.pursuitBurst = 0;
   e.pursuitBurstReadyAt = c.s.time + 7;
   tick(c);
-  assert(e.pursuitBurstReadyAt <= c.s.time + 3.2 + 1e-7,
-    'old-save seven-second readiness is clamped to the updated Vale 3.2s cadence');
+  assert(e.pursuitBurstReadyAt <= c.s.time + 4.4 + 1e-7,
+    'old-save seven-second readiness is clamped to the updated Vale 4.4s cadence');
 }
 
 {

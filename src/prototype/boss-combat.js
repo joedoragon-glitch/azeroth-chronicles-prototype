@@ -147,7 +147,7 @@
             state.probe < cfg.directions * cfg.relocationRings.length)
           state.point = this.fieldRelocationPoint(e, state);
         if (state.point) {
-          const speed = (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+          const speed = this.enemyPursuitSpeed(e) *
             this.mountedMovementFactor(e) * (e.captainPhaseMove || 1) * tempo;
           this.move(e, state.point, speed, dt);
           const reached = dist(e, state.point) < 1;

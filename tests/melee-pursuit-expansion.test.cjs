@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const cfg = Campaign.rules.balance.pursuit;
 assert.equal(cfg.burstSeconds, 1.2);
+assert.equal(cfg.meleeBurstSeconds, 2.4);
 assert.equal(cfg.burstMultiplier, 1.5);
 assert.equal(cfg.meleeRecoverySeconds, 2);
 
@@ -41,6 +42,20 @@ for (const [region, species] of [
   assert(!c.meleePursuitBurstEligible(e), region + ' hybrid ranged actor excluded');
   e.hybrid = false;
   assert(!c.meleePursuitBurstEligible(e), region + ' pure ranged excluded');
+  for (const hybrid of [false, true]) {
+    const actor = { ...e, hybrid, pursuitBurst: 0, pursuitBurstReadyAt: 0 };
+    c.s.time = 30;
+    c.tryEnemyMovementBurst(actor, true);
+    assert.equal(actor.pursuitBurst, 1.2);
+    assert.equal(actor.pursuitBurstReadyAt, 33.2);
+    actor.pursuitBurst = 0;
+    c.s.time = 33.19;
+    c.tryEnemyMovementBurst(actor, true);
+    assert.equal(actor.pursuitBurst, 0);
+    c.s.time = 33.2;
+    c.tryEnemyMovementBurst(actor, true);
+    assert.equal(actor.pursuitBurst, 1.2);
+  }
 }
 {
   const { c, e } = scene('frontier', 'orc');
@@ -53,6 +68,12 @@ for (const [region, species] of [
     const old = { ...e };
     Object.assign(e, change);
     assert(!c.meleePursuitBurstEligible(e), JSON.stringify(change));
+    const actor = { ...e, pursuitBurst: 0, pursuitBurstReadyAt: 0 };
+    const boss = actor.type === 'boss';
+    assert.equal(c.enemyPursuitSpeed(actor), boss ? 166.75 : actor.developerSummon ? 175 : 201.25);
+    c.tryEnemyMovementBurst(actor, true);
+    assert.equal(actor.pursuitBurst, 1.2);
+    assert.equal(actor.pursuitBurstReadyAt, c.s.time + (boss ? 5.5 : 7));
     Object.keys(change).forEach(k => { if (!(k in old)) delete e[k]; });
     Object.assign(e, old);
   }
@@ -100,4 +121,4 @@ for (const [region, species] of [
   c.s.phase = 'peace';
   assert(!c.meleePursuitBurstEligible(e), 'peace disables added pressure');
 }
-console.log('PASS strictly ordinary melee and melee Ringleader pursuit: regions, all summon and Overtime exclusions, ranged roles');
+console.log('PASS ordinary melee and ranged pursuit: regions, all summon and Overtime exclusions, ranged roles');

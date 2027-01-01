@@ -8139,10 +8139,11 @@
       burstSeconds: 1.2,
       burstMultiplier: 1.5,
       mercyStartRadius: 300,
-      // Ordinary/guardian/melee Ringleader actors share the one native burst:
-      // 1.2s boosted + 2s ordinary speed, all regions; summons of bosses
-      // and captains are ineligible. No new ability, attack or Slow.
-      meleeRecoverySeconds: 2,
+      // Ordinary melee gets the longer burst. Ranged roles retain burstSeconds.
+      ordinarySpeed: 201.25, // Includes captains.
+      bossSpeed: 166.75,
+      meleeBurstSeconds: 2.4,
+      meleeRecoverySeconds: 2, // Existing tuning key shared by both enemy roles.
     },
     growth: { xpPerLevel: 120, hpPerLevel: 25 },
     barracks: { buildCost: 20, fullUpgradeCost: 100 },
