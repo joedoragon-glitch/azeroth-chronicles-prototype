@@ -22,6 +22,8 @@ The six objectives use the live locations of Mirejaw and Sela, outdoor Reed Beas
 
 Use `node tests/march-tribute.test.cjs` to check physical scouting, collection and delivery with combat isolated. The Marches cases in local-sites, marches-notices and quest-waypoints cover progress, payment, bilingual notices and navigation.
 
-## Polvillo follow-up · pending
+## Exterior water effects · dev.458
 
-Revisit effects on the expanded exterior after the layout review. Check shallow margins, the causeway piers, the Treasury pier and independent eastern crossing, Lantern Shore lights and ferry wake. Review Fisher Camp, the nesting bank, the wallow and the redoubt in daylight, twilight and darkness. Compare Pixi and Canvas at gameplay zoom with optimization on and off. Check that ripples stay on water, roads and elevated decks remain clear, and glows follow their actual sources. Keep the existing outdoor budget and guard positions. This is a separate visual review.
+The expanded map left one ripple on dry ground and others crossing the banks. Three open-water rings and six pier rings now sit clear of the wet fringe. The pier sites cover the eastern crossing, Treasury, Crown causeway, redoubt approach, Fisher Camp and Reedport. Ferry disturbances follow the boat. Quay reflections require darkness and open water. Surface effects share the existing 28-mote budget and respect Optimization Mode. Drift checks both ends and the midpoint against water and raised decks, with a 320-line limit.
+
+The local environment-atmosphere-source test samples ring and reflection footprints across 96 frames, including daylight, twilight and darkness, and checks the full-map drift budget. These checks do not establish visual acceptance. Review movement, lights and overlap at the crossings, settlements, nesting bank, wallow, redoubt and Lantern Shore in Pixi and Canvas at 125% and 175% zoom, with separate Optimization Mode checks.

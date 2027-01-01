@@ -29428,10 +29428,10 @@
     };
     if(region===1){
       // Quiet drift toward the southern coast, always below the causeways.
-      for(let i=0;i<900;i++){
+      for(let i=0;i<900 && lines.length<320;i++){
         const x=(i*1337)%3600,y=(i*479+time*6)%3600;
         if(!visible({x,y})||!R.marches.blocked(x,y,0))continue;
-        if(!R.marches.blocked(x+12,y-10,0))continue;
+        if(!R.marches.blocked(x+12,y-10,0)||!R.marches.blocked(x+6,y-5,0))continue;
         line({x,y},{x:x+12,y:y-10},'#a9d4c44a',1.2);
       }
     }
@@ -31764,9 +31764,11 @@ function havenBanks(ctx,screen,poly,line,visible){
     const points=[];
     const add=(x,y,event)=>points.push({x,y,marchSurface:event,id:'surface-'+event+'-'+points.length});
     if (zone.id==='march') {
-      for(const [x,y] of [[1620,2010],[2350,1120],[1150,2060]])add(x,y,'pond');
-      for(const [x,y] of [[3300,736],[2850,710],[1050,1850],[1050,2140]])
-        if(R.marches.blocked(x,y,0))add(x,y,'pier');
+      // Keep the full expanding ring in the channel, beyond the wet fringe.
+      for(const [x,y] of [[1610,1990],[2295,1015],[1150,2015]])add(x,y,'pond');
+      // Eastern crossing, Treasury, Crown causeway, redoubt, Fisher Camp and Reedport.
+      for(const [x,y] of [[3310,696],[2840,735],[1055,1850],[2110,1740],[1565,215],[185,880]])
+        add(x,y,'pier');
       // The canopy extends far beyond the mooring point. Place the
       // disturbances outside the bow and stern, even on a saved layout.
       const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
@@ -31852,7 +31854,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     }
     if (p.portArt==='quaylight') {
       if (fade>0) {
-        const {water,dock}=R.harbors.march;
+        const {dock}=R.harbors.march;
         const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
         // Follow the open water beside the pier. Reject the deck, canopy and oar.
         const across=p.x<dock.x1 ? -40 : 40;
@@ -31862,7 +31864,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           const dx=boat && .76*(x-y-boat.x+boat.y);
           const dy=boat && .27*(x+y-boat.x-boat.y);
           if (boat && dx>-98 && dx<182 && dy>-92 && dy<90) continue;
-          if (!R.harborWaterBlocked(water,x,y)) continue;
+          if (!R.marches.blocked(x,y,0)) continue;
           shimmer(.76*(across-step),.27*(across+step)+7,true);
           break;
         }
@@ -31949,7 +31951,7 @@ function havenBanks(ctx,screen,poly,line,visible){
             for (const side of [-1,1]) for (const end of [-1,1]) {
               const a=side*r*stretch/.76/2, b=end*r/.27/2;
               if (indoor && !marchWet(zone.id,wx+a+b,wy-a+b)) return;
-              if (!indoor && (!p.marchSurface || p.marchSurface==='boat') && !R.harborWaterBlocked(R.harbors.march.water,wx+a+b,wy-a+b)) return;
+              if (!indoor && !R.marches.blocked(wx+a+b,wy-a+b,0)) return;
             }
           }
           // Include the soft six-pixel halo at the edge of a field.
