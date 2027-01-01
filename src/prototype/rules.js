@@ -6102,6 +6102,7 @@
     { hp: 1.7, damage: 1.45 },
     { hp: 1.9, damage: 1.6 },
   ];
+  // Retained for Treasury captains and the Awakening baseline.
   const guardianScaling = [
     { hp: 1.65, damage: 1.35 },
     { hp: 1.85, damage: 1.5 },
@@ -6109,6 +6110,25 @@
     { hp: 2.45, damage: 1.85 },
     { hp: 2.85, damage: 2.1 },
   ];
+  const guardianBonus = { hp: 1.30, damage: 1.18, armor: 1.25 };
+  function guardianStats(region, ranged, awakenedLevel) {
+    const role = (ranged ? ordinaryRangedScaling : ordinaryMeleeScaling)[region];
+    if (awakenedLevel) {
+      // Keep TRUE progression and the original melee budget. Apply the same
+      // regional role gap to the level-scaled wave and its replacements.
+      const melee = ordinaryMeleeScaling[region], scale = guardianScaling[region];
+      const hp = Math.round((120 + 35 * awakenedLevel) * awakenedGuardianScaling.hp);
+      const power = Math.round((12 + awakenedLevel) * awakenedGuardianScaling.damage);
+      return {
+        hp: Math.round(Math.round(hp * scale.hp) * (role.hp / melee.hp)),
+        damage: Math.round(Math.round(power * scale.damage) * (role.damage / melee.damage)),
+      };
+    }
+    // Match the actual rounded ordinary spawn before applying the premium.
+    const hp = Math.round((65 + 105 * region) * role.hp);
+    const power = Math.round((7 + 8 * region) * role.damage);
+    return { hp: Math.round(hp * guardianBonus.hp), damage: Math.round(power * guardianBonus.damage * 100) / 100 };
+  }
   const awakenedGuardianScaling = { hp: 1.35, damage: 1.25 };
   const summonScaling = [
     { hp: 1.35, damage: 1.15 },
@@ -6509,13 +6529,6 @@
       ashbeast: [43, 26, 60, 51], crownguard: [37, 32, 62, 62],
       wraith: [15, 15, 31, 31], stalker: [31, 31, 45, 45],
     },
-    guardian: {
-      goblin: [8, 6, 13, 12], skeleton: [11, 9, 14, 13],
-      mireling: [14, 10, 26, 19], reedbeast: [11, 11, 22, 22],
-      wolf: [15, 15, 29, 29], ogre: [26, 24, 51, 46],
-      orc: [36, 27, 69, 36], archer: [19, 19, 36, 36],
-      ashbeast: [53, 44, 102, 85], crownguard: [63, 54, 121, 104],
-    },
     // Called by an ordinary Ringleader. Third value is a ranged backup
     // from a melee caller when its stats differ from a ranged caller.
     backup: {
@@ -6546,6 +6559,11 @@
     },
     broodling: [22, 18],
   };
+  enemyArmor.guardian = Object.fromEntries(
+    Object.entries(enemyArmor.regular).map(([species, row]) => [
+      species, row.map(value => Math.round(value * guardianBonus.armor)),
+    ]),
+  );
   const ringleaderScaling = {
     hp: 2.5,
     damage: 1.5,
@@ -9307,6 +9325,8 @@
     petCompanions,
     ordinaryMeleeScaling,
     ordinaryRangedScaling,
+    guardianBonus,
+    guardianStats,
     guardianLegacyScaling,
     guardianScaling,
     awakenedGuardianScaling,

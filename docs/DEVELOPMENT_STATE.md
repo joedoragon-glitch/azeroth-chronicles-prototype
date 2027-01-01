@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.438 -->
-**Current code/build version:** `0.9.1+snapshot.dev.438` — Bilingual class introductions and compact phone menus. Published in [#1130](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1130) from [fe11999a9c79](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/fe11999a9c790e9d5da03731d361880f44062376).
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.439 -->
+**Current code/build version:** `0.9.1+snapshot.dev.439` — [Guardian strength by role](COMBAT_CONDITIONS_V09.md#guardian-strength-by-role). Candidate pending publication.
+
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.438` — Bilingual class introductions and compact phone menus. Published in [#1130](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1130) from [fe11999a9c79](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/fe11999a9c790e9d5da03731d361880f44062376).
 
 **dev.438 verification.** [Pages run 53078378028](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53078378028) succeeded. Public build metadata and the service worker identify the same release. All seven checked files matched their offline fingerprints, including the game script and phone stylesheet. The selector lets players inspect each hero before confirming. Both languages show the two starting moves by name and effect, the innate passive and starting companions. Combat still distinguishes the two forms.
 
@@ -97,7 +99,7 @@ Keep the existing engaged-hostile check strictly within 400 units of the hero fo
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.434` — [#1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) · [Pages run 53068075676](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53068075676) completed successfully for `1cad2e09`. Installed devices and playtest acceptance remain open.
+**Historical release:** `0.9.1+snapshot.dev.434` — [#1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) · [Pages run 53068075676](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53068075676) completed successfully for `1cad2e09`. Installed devices and playtest acceptance remain open.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -203,7 +205,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.438** | Compare both starting moves, passive growth and companions. Phone controls use shorter buttons and fixed skill slots. No combat or persistence changes. |
+| Source | **dev.439** | Regional melee and ranged guardian stats, role-specific Ringleaders, armor and v4 migration. |
 | Earlier source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
@@ -211,13 +213,13 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.438`** | Published with cache suffix `release-fe11999a9c79`. |
+| Build/cache version | **`0.9.1+snapshot.dev.439`** | Guardian balance candidate. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
 | Marches checks | **dev.413** | All five scenes passed desktop and emulated phone checks at 44.1 and 48 kHz. The local packaged dev.412 upgrade downloaded ten MP3s. All matched offline and the storage sentinel survived. |
 | Greenwood checks | **dev.412** | 11 focused suites and 32 bridge tests passed, plus Normal and Nightmare entrance and legacy checks. Staged Chromium views used Canvas and software Pixi at 125% and 175%. |
-| Focused automation | **dev.432** | Damage, volleys and shared maneuver checks passed. The legacy Dreadmaw snapshot still expects Slow on Guardian Covering Withdrawal. See the melee companion checks in [Combat conditions](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke). |
+| Focused automation | **dev.439** | Regional roles, Ringleaders, armor, Awakening and v4 health migration passed. The separate Abyss trap proximity assertion still fails on the base build. |
 | Previous automation | **dev.430** | Ranged warning, healer priority and area healing checks passed. Two older suites also fail on main (captain special range and line vs circle). |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
 | Last independently read live build marker | **dev.429** | Public build.txt matched `ad29d4d9`. |
