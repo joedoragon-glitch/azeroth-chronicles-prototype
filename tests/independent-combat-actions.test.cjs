@@ -31,6 +31,13 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     const cd = e.cd;
     g.updateEnemies(0.01);
     assert(e.cd < cd, 'no duplicate basic');
+    // An interrupted warning must not let a regroup bypass the cast floor.
+    e.telegraph = null;
+    const start = g.s.time;
+    g.s.time = start + 1.99;
+    assert(!g.tacticalRogueMove(e, g.hero, true), 'two-second minimum survives interruption');
+    g.s.time = start + 2;
+    assert(g.tacticalRogueMove(e, g.hero, true), 'eligible again after two seconds');
   }
 }
 // A heal takes priority over other specials without consuming the basic.
@@ -50,6 +57,15 @@ assert.equal(w.telegraph.nightSkill, 'drain');
 assert.equal(w.cd, 0.9);
 const foe = spawn('goblin', false, 'ordinary');
 g.s.companionCombatTraining = 1;
+zone.buildings = [];
+g.rangedLine = g.rangedSegment = () => true;
+const archer = g.unit('archer', 1100, 500);
+g.s.party = [archer];
+archer.cd = 0;
+assert(g.companionCombatAction(archer, foe));
+assert(archer.cd > 0 && archer.skill1Cd > 0);
+assert(g.effects.some(event => event.type === 'projectileLaunch' && event.source === archer.id &&
+  !event.special && event.role === 'archer' && event.style === 'arrow' && event.target === foe.id), 'basic launch cue');
 for (const family of Object.keys(Campaign.rules.petCompanions)) {
   const pet = g.unit('pet', 1100, 500, family);
   g.s.party = [pet];

@@ -1632,6 +1632,12 @@
         )
           return false;
         if (u.type === 'pet') return this.petDefensiveCounter(u, e, followUp, withdrawalTargets);
+        // A normal shot alongside a special needs the same launch cue.
+        // Free follow-ups keep their own timing and presentation below.
+        if (u.type === 'archer' && !followUp) {
+          this.archerBasic(u, e, dist(u, e));
+          return true;
+        }
         if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
