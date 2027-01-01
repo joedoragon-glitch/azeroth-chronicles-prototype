@@ -2,7 +2,7 @@
 
 ## Hawk retreat lock
 
-The coral wing and stop bar beside an enemy show how long Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. One countdown shows the longest remaining lock, rounded up to whole seconds. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.
+The boot under a red prohibition sign beside an enemy shows how long Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. One countdown shows the longest remaining lock, rounded up to whole seconds. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.
 
 ## Guardian strength by role
 
@@ -275,9 +275,7 @@ The shared Canvas status layer (also used above PixiJS/WebGL2) presents Mage
 and Rogue Hush Silence, Slow with finite/compact stack-number display, Taunt,
 Rogue Wither, Fracture and Weaken. Hero and living active companions receive
 world Slow cues, complementing the existing HUD duration. Fracture and Weaken
-have deliberately different silhouettes. At four or more enemy conditions,
-the first two rows historically prioritized Silence and Slow. The #934 change preserves the highest-priority existing marker and an active Weaken count when overflowing. The third remains the
-existing `+N` count for the conditions hidden beyond the first two. The
+have deliberately different silhouettes. The hero, living companions and enemies each show up to four rows on the right at the existing icon sizes and 13-pixel spacing. Effects retain their first observed order, including during stack changes or refreshes. Older hidden effects fill vacancies before new arrivals. Expired rows disappear without an overflow counter. Effects first observed together use the painter’s collection order. The order is presentation-only and is rebuilt after loading. The
 24-enemy budget, target/boss priority, and absence of icons for instant
 shoves, projectiles or other non-status events are retained.
 

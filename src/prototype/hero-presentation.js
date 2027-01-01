@@ -308,6 +308,38 @@
     ctx.stroke();
     ctx.restore();
   }
+  function retreatPreventedMark(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#17242b';
+    ctx.fill();
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Short boot with a heel and a rounded toe, under the prohibition slash.
+    ctx.beginPath();
+    ctx.moveTo(-2.8, -3);
+    ctx.lineTo(.4, -3);
+    ctx.lineTo(.4, .1);
+    ctx.quadraticCurveTo(3.8, .3, 3.3, 2.7);
+    ctx.lineTo(-.5, 2.7);
+    ctx.lineTo(-1.1, 2.1);
+    ctx.lineTo(-1.1, 2.7);
+    ctx.lineTo(-2.8, 2.7);
+    ctx.closePath();
+    ctx.fillStyle = '#fff5d9';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.moveTo(-3.5, 3.5);
+    ctx.lineTo(3.5, -3.5);
+    ctx.strokeStyle = '#ff5656';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.restore();
+  }
   function surrenderFlag(ctx, x, y) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
@@ -434,15 +466,6 @@
       ctx.lineTo(x + size * 0.9, y + size * 0.32);
       ctx.moveTo(x - size * 0.9, y);
       ctx.lineTo(x + size * 0.9, y);
-    } else if (motif === 'hawk-lock') {
-      // Swept wings meeting a stop bar.
-      ctx.moveTo(x - size, y - size);
-      ctx.lineTo(x + size * .35, y);
-      ctx.lineTo(x - size, y + size);
-      ctx.moveTo(x - size, y);
-      ctx.lineTo(x + size * .35, y);
-      ctx.moveTo(x + size, y - size);
-      ctx.lineTo(x + size, y + size);
     } else if (motif === 'hawk') {
       ctx.moveTo(x + size, y);
       ctx.lineTo(x + size * 0.25, y - size * 0.12);
@@ -2789,6 +2812,22 @@
     }
     ctx.restore();
   }
+  // Presentation only. Preserve first observation across frames (including
+  // hidden rows), using collection order only to break same-frame ties.
+  const statusOrder = new WeakMap();
+  const statusRows = 4;
+  function orderedMarks(unit, marks) {
+    const prior = statusOrder.get(unit);
+    if (!marks.length) {
+      if (prior) statusOrder.delete(unit);
+      return marks;
+    }
+    const active = new Map(marks.map(mark => [mark[0], mark]));
+    const order = prior ? prior.filter(key => active.has(key)) : [];
+    for (const key of active.keys()) if (!order.includes(key)) order.push(key);
+    statusOrder.set(unit, order);
+    return order.slice(0, statusRows).map(key => active.get(key));
+  }
   function statuses(ctx, screen, game, width, height, reduced = false, facing = 1, body = null) {
     const field = game._countermand;
     if (field) {
@@ -2918,7 +2957,7 @@
       ctx.restore();
     }
     if (game._threads?.size) silverThreads(ctx, screen, game, reduced, facing, body);
-    // Preserve the existing budgets: at most three markers per enemy and 24
+    // Keep at most four rows per character and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
     const now = game.s.time;
@@ -2939,8 +2978,12 @@
     const flags = [];
     const limit = 24;
     for (const e of game.zone().enemies) {
-      if (e.hp <= 0 || e.returning) continue;
+      if (e.hp <= 0 || e.returning) {
+        statusOrder.delete(e);
+        continue;
+      }
       if (e.surrendered && e.neutral) {
+        statusOrder.delete(e);
         const p = screen(e);
         if (p.x >= -35 && p.x <= width + 35 && p.y >= -70 && p.y <= height + 35)
           flags.push({ p, marks: [['white-flag', '#ffffff']] });
@@ -2966,13 +3009,12 @@
         ctx.restore();
       }
       const marks = [];
-      // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       // Multiple interrupted retreat types share one badge until the last expires.
       const locks = game._hawkRetreatLocks?.get(e);
       if (locks) {
         const left = Math.max(locks.regroup || 0, locks.withdraw || 0, locks.backpedal || 0) - now;
-        if (left > 0) marks.push(['hawk-lock', '#ff9477', null, left]);
+        if (left > 0) marks.push(['retreat-prevented', null, null, left]);
       }
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
@@ -2990,13 +3032,7 @@
       if ((e.fractureUntil || 0) > now)
         marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);
       const weaken = game.weakenState?.(e).count || 0;
-      if (weaken) {
-        // Keep the active stack count visible even under overflow, without
-        // increasing the marker budget or hiding the highest-priority mark.
-        const mark = ['sunder', palettes.holy[0], weaken];
-        if (marks.length >= 3) marks.splice(1, 0, mark);
-        else marks.push(mark);
-      }
+      if (weaken) marks.push(['sunder', palettes.holy[0], weaken]);
       if (game.zoneId === 'supply-highlands') {
         if (game.cragWardHP?.(e) > 0) marks.push(['shield', '#ffd985']);
         const left = (game._cragHaste?.get(e) || 0) - now;
@@ -3017,8 +3053,9 @@
           }
         }
       }
-      if (!marks.length) continue;
-      const item = { p, marks, priority };
+      const rows = orderedMarks(e, marks);
+      if (!rows.length) continue;
+      const item = { p, marks: rows, priority };
       if (chosen.length < limit) {
         chosen.push(item);
       } else {
@@ -3028,14 +3065,64 @@
         if (priority > chosen[lowest].priority) chosen[lowest] = item;
       }
     }
+    for (const ally of [game.hero, ...game.activeLivingParty()]) {
+      const p = screen(ally);
+      if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
+        continue;
+      const marks = [];
+      const badge = (...mark) => marks.push(mark);
+      if (game.masonRooted?.(ally)) badge('root','#b4e983');
+      if (game.tacticalHidden?.(ally)) badge('cover','#a2e6ee');
+      if (game.tacticalScatterState?.(ally)) badge('scatter','#ffb878');
+      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste',palettes.nature[0]);
+      if (game.tacticalStatus?.(ally, 'rally')) badge('standard','#90efba');
+      if (game.witherHealingFactor?.(ally) < 1) badge('wither',palettes.jingle[0]);
+      if (ally.immune > 0) badge('immunity','#fff6a3');
+      const tired = ally === game.hero && game.tiredStacks?.();
+      if (tired) badge('tired', '#ffc679', tired);
+      if (game.concussionActive?.(ally)) badge('concussion', '#ffd17a');
+      const weaken = game.weakenState?.(ally).count || 0;
+      if (weaken) badge('sunder', palettes.holy[0], weaken);
+      if (game.activeWard?.(ally)) badge('shield', palettes.holy[0]);
+      if (ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now)
+        badge('rally', palettes.nature[0]);
+      if (game.mageSilenceActive(ally)) badge('silence', palettes.arcane[0]);
+      if (ally.slow > 0) badge('ice', palettes.frost[0], ally.slowStacks || 1, ally.slow);
+      if (ally.dizzy > 0) badge('dizzy', '#ffce61', ally.dizzyStacks || 1, ally.dizzy);
+      const rows = orderedMarks(ally, marks);
+      if (rows.length) chosen.push({ p, marks: rows, party: true });
+    }
     ctx.save();
-    ctx.lineWidth = 1.6;
-    for (const { p, marks } of [...flags, ...chosen]) {
-      const visible = marks.length > 3 ? 2 : marks.length;
-      for (let i = 0; i < visible; i++) {
-        const [motif, color, stacks, seconds] = marks[i],
-          x = p.x + 25,
-          y = p.y - 17 + i * 13;
+    ctx.lineJoin = 'round';
+    for (const { p, marks, party } of [...flags, ...chosen]) {
+      for (let i = 0; i < marks.length; i++) {
+        const [motif, color, stacks, seconds] = marks[i];
+        const x = p.x + (party ? 37 : 25);
+        const y = motif === 'white-flag' ? p.y - 17 : p.y - 40 + i * 13;
+        if (motif === 'tired') {
+          ctx.save();
+          ctx.translate(x + 6, y);
+          ctx.fillStyle = '#15202bf0';
+          ctx.beginPath();
+          ctx.roundRect(-14, -8, 28, 16, 6);
+          ctx.fill();
+          ctx.strokeStyle = '#ffc679';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (const y of [-4, 1]) {
+            ctx.moveTo(-10, y);
+            ctx.lineTo(-6, y + 3);
+            ctx.lineTo(-2, y);
+          }
+          ctx.stroke();
+          ctx.font = 'bold 11px system-ui';
+          ctx.fillStyle = '#fff1cc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(tired), 6, 0);
+          ctx.restore();
+          continue;
+        }
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
         if (motif === 'white-flag') {
@@ -3046,11 +3133,16 @@
           silenceMark(ctx, x, y, 5);
           continue;
         }
-        const size = motif === 'judgment' ? 5.5 : 4;
-        glyph(ctx, x, y, motif, size);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        glyph(ctx, x, y, motif, size);
+        if (motif === 'retreat-prevented') {
+          retreatPreventedMark(ctx, x, y);
+        } else {
+          const size = party ? (motif === 'shield' || motif === 'rally' ? 6 : 5)
+            : motif === 'judgment' ? 5.5 : 4;
+          glyph(ctx, x, y, motif, size);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          glyph(ctx, x, y, motif, size);
+        }
         if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
           const wide = seconds && stacks != null;
@@ -3063,115 +3155,6 @@
           ctx.fillText(count + (seconds ? (count ? ' ' : '') + Math.ceil(seconds) + 's' : ''),
             x + (wide ? 28 : 16), y);
         }
-      }
-      if (marks.length > 3) {
-        // One overflow marker replaces the third full-size glyph. No extra
-        // icon slot, screen-wide aura or additional per-enemy drawing pass.
-        const x = p.x + 25, y = p.y + 9;
-        ctx.fillStyle = '#17242be8';
-        ctx.fillRect(x - 8, y - 7, 16, 12);
-        ctx.fillStyle = '#f4f6e5';
-        ctx.font = 'bold 9px system-ui';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('+' + (marks.length - 2), x, y - 1);
-      }
-    }
-    for (const ally of [game.hero, ...game.activeLivingParty()]) {
-      const p = screen(ally);
-      if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
-        continue;
-      let slot = 0;
-      const badge = (motif, color) => {
-        const x = p.x + 37, y = p.y - 36 + 13 * slot++;
-        ctx.lineWidth = 3.5; ctx.strokeStyle = '#17242b';
-        glyph(ctx,x,y,motif,5);
-        ctx.lineWidth = 1.5; ctx.strokeStyle = color;
-        glyph(ctx,x,y,motif,5);
-      };
-      if (game.masonRooted?.(ally)) badge('root','#b4e983');
-      if (game.tacticalHidden?.(ally)) badge('cover','#a2e6ee');
-      if (game.tacticalScatterState?.(ally)) badge('scatter','#ffb878');
-      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste',palettes.nature[0]);
-      if (game.tacticalStatus?.(ally, 'rally')) badge('standard','#90efba');
-      if (game.witherHealingFactor?.(ally) < 1) badge('wither',palettes.jingle[0]);
-      if (ally.immune > 0) badge('immunity','#fff6a3');
-      const tired = ally === game.hero && game.tiredStacks?.();
-      if (tired) {
-        ctx.save();
-        ctx.translate(p.x - 43, p.y - 52);
-        ctx.fillStyle = '#15202bf0';
-        ctx.beginPath();
-        ctx.roundRect(-14, -8, 28, 16, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#ffc679';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (const y of [-4, 1]) {
-          ctx.moveTo(-10, y);
-          ctx.lineTo(-6, y + 3);
-          ctx.lineTo(-2, y);
-        }
-        ctx.stroke();
-        ctx.font = 'bold 11px system-ui';
-        ctx.fillStyle = '#fff1cc';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(tired), 6, 0);
-        ctx.restore();
-      }
-      if (game.concussionActive?.(ally)) {
-        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
-        glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
-        ctx.strokeStyle = '#ffd17a'; ctx.lineWidth = 1.7;
-        glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
-      }
-      const weaken = game.weakenState?.(ally).count || 0;
-      if (weaken) {
-        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
-        glyph(ctx, p.x - 22, p.y + 6, 'sunder', 5);
-        ctx.strokeStyle = palettes.holy[0]; ctx.lineWidth = 1.7;
-        glyph(ctx, p.x - 22, p.y + 6, 'sunder', 5);
-        ctx.fillStyle = '#17242be8'; ctx.fillRect(p.x - 13, p.y + 1, 18, 10);
-        ctx.fillStyle = '#e2fbff'; ctx.font = 'bold 9px system-ui';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('×' + weaken, p.x - 4, p.y + 6);
-      }
-      if (game.witherHealingFactor?.(ally) < 1) {
-        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
-        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
-        ctx.strokeStyle = palettes.jingle[0]; ctx.lineWidth = 1.7;
-        glyph(ctx, p.x + 22, p.y - 38, 'wither', 5);
-      }
-      if (game.activeWard?.(ally)) {
-        ctx.strokeStyle = palettes.holy[0];
-        glyph(ctx, p.x + 22, p.y - 24, 'shield', 6);
-      }
-      if (ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now) {
-        ctx.strokeStyle = palettes.nature[0];
-        glyph(ctx, p.x + 22, p.y - 10, 'rally', 6);
-      }
-      if (game.mageSilenceActive(ally)) {
-        ctx.strokeStyle = palettes.arcane[0];
-        glyph(ctx, p.x - 22, p.y - 20, 'silence', 5);
-      }
-      for (const effect of ['slow', 'dizzy']) {
-        if (!(ally[effect] > 0)) continue;
-        const dizzy = effect === 'dizzy', y = p.y - 7 + (dizzy && ally.slow > 0 ? 12 : 0);
-        const stacks = ally[effect + 'Stacks'] || 1;
-        ctx.strokeStyle = '#17242b';
-        ctx.lineWidth = 3.2;
-        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
-        ctx.strokeStyle = dizzy ? '#ffce61' : palettes.frost[0];
-        ctx.lineWidth = 1.7;
-        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
-        ctx.fillStyle = '#17242be8';
-        ctx.fillRect(p.x - 15, y - 5, 44, 10);
-        ctx.fillStyle = '#e2fbff';
-        ctx.font = 'bold 9px system-ui';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('×' + stacks + ' ' + Math.ceil(ally[effect]) + 's', p.x + 7, y);
       }
     }
     ctx.restore();
