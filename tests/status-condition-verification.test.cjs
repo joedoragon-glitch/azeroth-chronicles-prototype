@@ -80,20 +80,17 @@ verify('all five status fingerprints are visibly distinguishable', () => {
   }
   assert.equal(new Set(fingerprints).size, 5);
 });
-verify('three visible slots, then exact +2/+3 overflow glyph and raster difference', () => {
+verify('four rows, hidden fifth status, promotion on expiry', () => {
   const { g, e } = fixture();
   for (const key of keys.slice(0, 3)) add(g, e, key);
   const three = paint(g);
-  assert.equal(three.text.length, 0, 'Three status glyphs require no +N');
   add(g, e, keys[3]);
   const four = paint(g);
-  assert.deepEqual(four.text, ['+2']);
+  assert(!three.bytes.equals(four.bytes));
   add(g, e, keys[4]);
-  const five = paint(g);
-  assert.deepEqual(five.text, ['+3']);
-  assert(!three.bytes.equals(four.bytes) && !four.bytes.equals(five.bytes),
-    'Overflow changes must have actual independent pixels');
-  assert(five.bytes.equals(paint(g).bytes), 'Overflow must be raster-deterministic');
+  assert(four.bytes.equals(paint(g).bytes), 'waiting effect must add no pixels');
+  e.tauntUntil = 0;
+  assert(paint(g).text.includes('×1'), 'Weaken appears when Taunt ends');
 });
 verify('expired status flags retire visible icons', () => {
   const { g, e } = fixture();
@@ -113,7 +110,7 @@ verify('24/25 crowd cap, late boss and manual target receive reserved priority',
       species: 'goblin', name: 'Crowd #' + i, level: 1,
       hp: 1000, damage: 0, gold: 0, xp: 0,
     }, { x: 55 + (i % 5) * 118, y: 75 + Math.floor(i / 5) * 90 });
-    e.weakenUntil = 20;
+    g.weakenEnemy(e, 1);
     e.neutral = false; e.returning = 0;
     return e;
   });
@@ -139,22 +136,26 @@ verify('Rogue Hush must produce the same Silence world feedback as Mage Silence'
   assert.equal(g.rogueEnemySilenced(e), true, 'Actual Rogue Hush state not active');
   assert(paint(g).count > 0, 'KNOWN DEFECT: Rogue Hush produces no enemy Silence pixels');
 });
-verify('Charmed support cooldown receives the ordinary Slow hit-time debt', () => {
+verify('Charmed support cooldown receives the Dizzy hit-time debt', () => {
   const { g } = fixture('rogue');
   const ally = g.unit('archer', 500, 420);
   g.s.party.push(ally);
   ally.charmOrigin = 'audit-charm';
   ally.charmSupportCd = 10;
   assert(g.applySlow(ally, 2));
+  assert.equal(ally.charmSupportCd, 10);
+  assert(g.applyDizzy(ally, 2));
   const expected = 10 + 2.25 * Campaign.rules.cooldownBalance.slowDebtFraction;
   assert(Math.abs(ally.charmSupportCd - expected) < 1e-9,
     'KNOWN DEFECT: charmSupportCd ' + ally.charmSupportCd + ' versus expected ' + expected);
 });
-verify('Hybrid enemy heal cooldown receives the ordinary Slow hit-time debt', () => {
+verify('Hybrid enemy heal cooldown receives the Dizzy hit-time debt', () => {
   const { g, e } = fixture();
   e.hybrid = true;
   e.hybridSelfHealCd = 10;
   assert(g.applySlow(e, 2));
+  assert.equal(e.hybridSelfHealCd, 10);
+  assert(g.applyDizzy(e, 2));
   const expected = 10 + 2.25 * Campaign.rules.cooldownBalance.enemySlowDebtFraction;
   assert(Math.abs(e.hybridSelfHealCd - expected) < 1e-9,
     'KNOWN DEFECT: hybridSelfHealCd ' + e.hybridSelfHealCd + ' versus expected ' + expected);

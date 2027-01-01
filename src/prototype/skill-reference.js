@@ -237,12 +237,12 @@
     const spec = ({
       1: [['seconds','Critical boon duration','s'], ['seconds','Critical boon duration','s']],
       2: [['slow','Critical enemy Slow','s'], ['seconds','Critical boon duration','s']],
-      3: [['debt','Critical interrupt cooldown','s'], ['silence','Critical enemy Hush','s']],
+      3: [['debt','Critical interrupt cooldown','s'], ['silence','Critical enemy Silence','s']],
       4: [['healFraction','Total healing on a critical','% max HP'], ['healFraction','Total healing on a critical','% max HP']],
       5: [['slow','Critical enemy Slow','s'], ['ward','Critical damage reduction','%']],
       6: [['debt','Critical cooldown debt','s'], ['seconds','Critical boon duration','s']],
       7: [['outgoing','Critical outgoing damage bonus','%'], ['weaken','Critical Weaken duration','s']],
-      8: [['seconds','Critical boon duration','s'], ['silence','Critical enemy Hush','s']],
+      8: [['seconds','Critical boon duration','s'], ['silence','Critical enemy Silence','s']],
     })[slot][charged ? 1 : 0];
     const [field,label,unit] = spec;
     let value = Levels.enhanceExisting({critical:true,effect},x[field],effect.lever,
@@ -756,6 +756,28 @@
       metric.unit
     );
   }
+  // The same metric appears in the current form and instructor comparisons.
+  const commonMarks = {
+    retreatLock: 'retreat-prevented', dizzy: 'dizzy', dizzyStacks: 'dizzy', dizzyDuration: 'dizzy',
+    fracture: 'fracture', fractureDuration: 'fracture', secondSlow: 'slow',
+    slow: 'slow', ward: 'ward', armorReduction: 'armorbreak', taunt: 'taunt',
+    silence: 'silence', casterSilence: 'silence', weakenStacks: 'weaken', weakenDuration: 'weaken',
+    concussion: 'concussion', push: 'push', interruptDebt: 'interrupt',
+  };
+  const songMarks = {
+    criticalCadence: 'basicPower', allyBuff: 'basicPower', move: 'haste',
+    recovery: 'recovery', specialRecovery: 'recovery', protection: 'protection',
+    incomingHealing: 'mending', resistance: 'resistance', outgoing: 'power',
+    criticalChance: 'critical', specialDamage: 'specialPower', dot: 'wither', weaken: 'weaken',
+  };
+  function metricCondition(game, metric, charged) {
+    if (!(metric.value > 0)) return;
+    if (game.hero.class === 'rogue') {
+      if (metric.key === 'slow' && charged) return 'dizzy';
+      if (songMarks[metric.key]) return songMarks[metric.key];
+    }
+    return commonMarks[metric.key];
+  }
   function changes(game, slot, rank = game.skillLevel(slot)) {
     if (rank < 1 || rank >= (game.hero.class === 'ranger' ? 6 : 8)) return [];
     const before = describe(game, slot, rank),
@@ -766,11 +788,12 @@
         const old = before[form].metrics.find((p) => p.key === m.key);
         return JSON.stringify(old.value) === JSON.stringify(m.value)
           ? []
-          : [{ label: m.label, value: value(old) + ' → ' + value(m) }];
+          : [{ label: m.label, value: value(old) + ' → ' + value(m),
+              condition: metricCondition(game, m, form === 'charge') }];
       }),
     }));
   }
-  const api = { card, describe, changes, value };
+  const api = { card, describe, changes, value, metricCondition };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeSkillReference = api;
 })(typeof window !== 'undefined' ? window : globalThis);

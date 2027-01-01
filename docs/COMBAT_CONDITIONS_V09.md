@@ -16,6 +16,26 @@ Tune `balance.heroBaseDamageBonus` in `src/prototype/rules.js` to adjust the fla
 
 Basic attacks, the skills that use this same base, hero terrain impacts and skill previews add the bonus before rank and move multipliers. The bonus leaves the Power stat, Power-only formulas, companion attacks, enemy attacks and armor unchanged. It is a game rule and is never stored in saves.
 
+## Reading status icons
+
+Up to four harmful effects appear on the left and four benefits on the right. Each side uses first-observed order. Refreshing a bonus keeps its place. When a row opens, the oldest waiting effect still active gets it. Stack counts stay visible without a timer or panel. Armorbreaker uses the cracked shield in the column. The round gold Ward differs from the blue fortress shield above health.
+
+Rogue songs use the same marks on the performer and each affected companion. Cadence and Refrain share the basic attack sword. Quickstep uses Haste and a recovery clock. Borrowed Time shares the clock and accelerates special skills only. Effects expire independently even with a shared icon. Cast protection uses a lock, Mending a green cross, increased damage an arrow, critical chance a star and special damage a bolt. The field grants Slow and Dizzy resistance while inside, plus Ward for the charged form. Leaving removes only the field contribution.
+
+Enemy Slow, Dizzy, Silence, Wither and Weaken use the regular status rows. An interrupt, a push or a one-time cooldown increase has no separate duration to display. Consult the skill journal for the precise scope of each form.
+
+### Inspecting the hero
+
+With world tapping enabled, briefly tap or click the hero to expand both columns. The hero keeps moving and fighting. Timers follow combat time and show the remaining duration of the last active source of each icon, rounded up to tenths. A stack can drop before that timer expires. Standing effects can end early on leaving their area. The hero can see all queued effects. Other actors keep four rows per side. Tap again or tap the ground to dismiss. The parchment scroll below the hero opens the existing character sheet, even when there are no active effects. Enemy and NPC hits retain priority. Holding, dragging and secondary clicks keep their previous controls.
+
+### Reading skill effects
+
+The #993 phone hold and desktop hover reminders, journal, instructor previews and companion descriptions reuse the combat symbols in English and Spanish. A skill form shows each symbol once, on the first recognized phrase or matching statistic. The next-rank comparison can show the icon independently. Charged Lead Feet and Sticky Shuffle use Dizzy even though both forms share a timing key called `slow`. Only the inspection view adds timers to the hero’s world icons.
+
+## Hawk retreat lock
+
+The boot under a red prohibition sign beside an enemy indicates Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. The icon disappears when the last lock expires. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.
+
 ## Guardian strength by role
 
 Each region uses its former regular melee HP and Power as the regular ranged baseline. Melee units hold the line with 25% more HP, 25% more armor and 5% more Power. Armor starts from the ranged value for the same species and rank. Where needed, the ranged value rises enough to preserve existing melee armor.
@@ -286,10 +306,8 @@ at that checkpoint. For current recovery use Dizzy, including its stack limits. 
 The shared Canvas status layer (also used above PixiJS/WebGL2) presents Mage
 and Rogue Hush Silence, Slow with finite/compact stack-number display, Taunt,
 Rogue Wither, Fracture and Weaken. Hero and living active companions receive
-world Slow cues, complementing the existing HUD duration. Fracture and Weaken
-have deliberately different silhouettes. At four or more enemy conditions,
-the first two rows historically prioritized Silence and Slow. The #934 change preserves the highest-priority existing marker and an active Weaken count when overflowing. The third remains the
-existing `+N` count for the conditions hidden beyond the first two. The
+world Slow cues. Tap the hero for Slow and Dizzy timers. The HP panel omits both effects. Fracture and Weaken
+have deliberately different silhouettes. The hero, living companions and enemies each show harmful effects on the left and beneficial effects on the right. Each side has an independent queue of up to four visible rows at the existing icon sizes and 13-pixel spacing. World badges show stack counts directly over terrain without countdowns or background panels. Effects retain their first observed order, including during stack changes or refreshes. Older hidden effects fill vacancies before new arrivals. Expired rows disappear without an overflow counter. Effects first observed together use the painter’s collection order. The order is presentation-only and is rebuilt after loading. The
 24-enemy budget, target/boss priority, and absence of icons for instant
 shoves, projectiles or other non-status events are retained.
 
@@ -416,7 +434,7 @@ Slow their movement, force displacement, prevent attacks, or prevent
 target selection. If the actual condition is not visually legible, log an
 **effect-feedback/UI finding** separately from the implementation bug.
 The current renderer has immunity/haste/support cues plus true-state hero
-status glyphs and a compact Slow HUD badge. Silence and charged
+status glyphs and self-tap timers. Silence and charged
 interruption have distinct cues. Their readability, seal warning-versus-active
 phases, knockback direction and Goblin dust expiry remain deferred desktop/phone
 acceptance checks; source implementation is not visual certification.

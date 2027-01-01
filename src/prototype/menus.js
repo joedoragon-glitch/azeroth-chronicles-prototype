@@ -663,6 +663,9 @@
       if (getGame().s.mode === 'arena') return getLanguage() === 'es' ? 'GRATIS' : 'FREE';
       return cost + (getLanguage() === 'es' ? ' coronas' : ' crowns');
     }
+    function skillChoice(...args) {
+      return { ...action(...args), showConditions: true };
+    }
     function rangerTeacher(n, back) {
       const g = getGame(), es = getLanguage() === 'es', catalog = g.teacherCatalog(n.family);
       const actions = catalog.train.filter(id => g.skillLevel(id) || catalog.learn.includes(id)).map(id => {
@@ -703,6 +706,7 @@
         notes.push(es ? 'Tus compañeros también desbloquean su segunda habilidad.' :
           'Your companions also unlock their second skill.');
       openMenu(name + (es ? ' · Nivel ' : ' · Level ') + (level ? level + ' → ' + next : '1'), {
+        showConditions: true,
         summary: instructor ? (level ? translate((info.tap || info.charge).effect) : name) :
           g.boss(family).captive + ' · ' + price,
         sections, note: notes.join('\n'),
@@ -739,7 +743,7 @@
             cost = g.skillTrainingCost(s[0], rank),
             card = professionSkillCard(s[0]),
             capped = rank >= cap;
-          return action(
+          return skillChoice(
             capped
               ? card.name + ' · Rank ' + rank + ' · Finished here'
               : (rank ? 'Train ' : 'Learn ') + card.name + ' · ' + (arenaFree ? 'FREE' : cost + ' crowns'),
@@ -841,7 +845,11 @@
         (form) => ({
           title: form.title,
           text: form.effect,
-          rows: form.metrics.map((m) => ({ label: m.label, value: SkillReference.value(m) })),
+          showConditions: true,
+          rows: form.metrics.map((m) => ({
+            label: m.label, value: SkillReference.value(m),
+            condition: SkillReference.metricCondition(getGame(), m, form === info.charge),
+          })),
         }),
       );
     }
@@ -861,6 +869,7 @@
         return openMenu(info.name, {
           summary: (es ? 'Nivel ' : 'Level ') + info.rank + '/6',
           sections: skillSections(info, preferred),
+          skillNotes: true,
           note: slot === 4 ? rallyControls() + '\n' + translate(info.note) : info.note,
         }, [
           ...(info.rank < 6 ? [action(es ? 'Ver el próximo nivel' : 'Preview next level',
@@ -883,6 +892,7 @@
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
           sections: [...skillSections(info, preferred), ...(info.tap && info.charge ? [skillRecovery(g, slot)] : [])],
+          skillNotes: true,
           note: info.note,
         },
         [
@@ -1138,8 +1148,9 @@
       };
       const entries = [
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
-        ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
-        ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
+        ['', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
+        ['', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
+        ['', 'Retreat Prevented', 'Retirada impedida', 'The hawk stopped this retreat. The enemy can still move and fight, but must wait to try the same retreat again.', 'El halcón interrumpió la retirada. El enemigo puede moverse y luchar, pero deberá esperar para volver a retirarse de la misma forma.'],
         entry('', 'Silence'),
         entry('◌', 'Wither'),
         ['', 'Root', 'Inmovilización', 'You cannot move. You can still attack, heal and use skills.', 'No puedes moverte. Puedes atacar, curar y usar habilidades.'],
@@ -1164,9 +1175,26 @@
         ['↠', 'Displacement', 'Desplazamiento', 'When solid terrain stops a damaging push or Implosion, every 50 units of lost movement adds one basic attack. Losing 25 adds half. Resistance shortens movement first. Shield Reposition, Crosswind and Floodgate Turn deal only this impact damage.', 'En los empujones con daño e Implosión, cada 50 unidades de desplazamiento que impida el terreno sólido añaden un ataque básico. Si impide 25, añaden la mitad. La resistencia acorta primero el desplazamiento. Recolocación del escudo, Viento cruzado y Giro de compuerta solo infligen este daño por impacto.'],
         ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
+        ["", "Basic attack damage", "Daño de ataques básicos", "Basic attacks deal more damage.", "Los ataques básicos infligen más daño."],
+        ["", "Faster recovery", "Recuperación acelerada", "Cooldowns run faster. Some songs speed up only special skills.", "Se acortan los tiempos de recarga. Algunas canciones solo aceleran las habilidades especiales."],
+        ["", "Cast protection", "Lanzamiento protegido", "Helps prevent interruptions while preparing a skill.", "Ayuda a evitar interrupciones mientras preparas una habilidad."],
+        ["", "Mending", "Restauración", "Recover health over time and receive stronger healing.", "Recuperas salud poco a poco y recibes más curación."],
+        ["", "Slow and Dizzy resistance", "Resistencia a la lentitud y al mareo", "Inside the field, Slow and Dizzy have less effect.", "Dentro del área, la lentitud y el mareo te afectan menos."],
+        ["", "Increased damage", "Daño aumentado", "All attacks deal more damage.", "Todos los ataques infligen más daño."],
+        ["", "Critical chance", "Probabilidad de crítico", "Critical hits are more likely.", "Es más probable que asestes un golpe crítico."],
+        ["", "Special damage", "Daño especial", "Special skills deal more damage.", "Las habilidades especiales infligen más daño."],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
-      const icons = { Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
+      const icons = {
+        'Basic attack damage': 'basicPower',
+        'Faster recovery': 'recovery',
+        'Cast protection': 'protection',
+        'Mending': 'mending',
+        'Slow and Dizzy resistance': 'resistance',
+        'Increased damage': 'power',
+        'Critical chance': 'critical',
+        'Special damage': 'specialPower',
+        'Retreat Prevented':'retreat-prevented', Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
         Concussion:'concussion', Armorbreaker:'armorbreak', 'Forced scatter':'scatter',
         'Interrupted charges':'interrupt', Weaken:'weaken', Fracture:'fracture', 'Skill Block':'block',
         Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',
@@ -1246,7 +1274,7 @@
           .filter(({id}) => game.skillLevel(id))
           .map(({id}) => {
             const card = professionSkillCard(id);
-            return action(translate(card.name) + (getLanguage() === 'es' ? ' · Nivel ' : ' · Level ') +
+            return skillChoice(translate(card.name) + (getLanguage() === 'es' ? ' · Nivel ' : ' · Level ') +
               game.skillLevel(id), () => skillDetail(id, () => skillBook(back)), card.role);
           }) : D.skills
           .filter(([slot]) => game.hero.skills[slot - 1] > 0)
@@ -1254,7 +1282,7 @@
             const slot = s[0],
               card = professionSkillCard(slot),
               rank = game.hero.skills[slot - 1] || 0;
-            return action(
+            return skillChoice(
               'Skill ' + slot + ' · ' + card.name + ' · Rank ' + rank,
               () => skillDetail(slot, () => skillBook(back)),
               rank ? card.role : card.name,
@@ -1269,7 +1297,7 @@
           : 'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
         [
           ...choices,
-          action(
+          skillChoice(
             'Combat conditions',
             () => combatConditions(() => skillBook(back)),
             'Slow, Dizzy, Silence, interruption and protection',
@@ -1302,17 +1330,17 @@
           { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
           : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
           g.hero.class !== 'paladin' && g.activeLivingParty().some(u => !g.companyRanged(u)) &&
-            { title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
+            { condition: 'taunt', title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
               text: es ? `Si te atacan, un defensor a menos de ${provoke.range} unidades atrae al enemigo durante ${provoke.duration} s (${provoke.bossDuration} s contra jefes). No causa daño. Reagrupar cancela la provocación.`
                 : `When you are targeted, a defender within ${provoke.range} units draws the attacker for ${provoke.duration} s (${provoke.bossDuration} s for bosses). Deals no damage. Recall ends Provoke.` },
-          troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
+          troops.has('soldier') && { condition: veteran ? 'ward' : undefined, title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
               '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
               power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
-          troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
+          troops.has('soldier') && { showConditions: true, title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
             text: es ? 'Con la mitad de salud o menos, o ante un ataque que no puede esquivar, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
               : 'At half health or less, or when a warned attack cannot be avoided, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
-          troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
+          troops.has('archer') && { showConditions: true, title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
               (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
               (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },

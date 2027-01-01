@@ -1891,7 +1891,7 @@
     "Silence against ordinary enemies": "Silencio contra enemigos comunes",
     "Your / companion cast protection": "Protección durante la preparación",
     "Critical interrupt cooldown": "Recuperación mínima tras una interrupción crítica",
-    "Critical enemy Hush": "Silencio con un crítico",
+    "Critical enemy Silence": "Silencio con un crítico",
     "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
     "Total Wither damage": "Daño total de marchitamiento",
     "Wither duration": "Duración del marchitamiento",
@@ -3338,7 +3338,9 @@
   // Pixi in a separate, player-visible pass before Continue/New Game. The first
   // playable scene will coordinate sprite, renderer and arrival GPU preparation
   // under one title-screen loading state, using the saved spawn when available.
+  let selfView = null;
   function drawWorld() {
+    if (selfView) placeSelfView();
     // These measure synchronous draw calls, not completed GPU/presented frames.
     const timing = {
       pixiMs: 0,
@@ -4650,6 +4652,7 @@
     return tr(value);
   }
   function openMenu(title, description = '', actions = [], back = closeMenu, options = {}) {
+    hideSelfView();
     if (title === 'Talents' && game.hero.level >= 2 && game.hero.talentPoints > 0)
       delete game.s.discovered[npePrefix + 'talentPending'];
     $('menu-button').classList.remove('tutorial-highlight');
@@ -4754,7 +4757,9 @@
       );
     descriptionHost.classList.toggle('skill-reference', structured);
     descriptionHost.classList.toggle('archive-reference', structured && archiveReading);
-    descriptionHost.textContent = renderedText(structured ? display.summary || '' : display);
+    const summary = renderedText(structured ? display.summary || '' : display);
+    if (structured && display.showConditions) writeSkillDescription(descriptionHost, summary);
+    else descriptionHost.textContent = summary;
     if (structured) {
       for (const block of display.sections) {
         const section = document.createElement('section'),
@@ -4768,9 +4773,11 @@
           heading.prepend(icon, ' ');
         }
         if (block.title) section.append(heading);
+        const shownConditions = new Set();
         if (block.text) {
           const text = document.createElement('p');
-          text.textContent = renderedText(block.text);
+          if (block.showConditions) writeSkillDescription(text, renderedText(block.text), shownConditions);
+          else text.textContent = renderedText(block.text);
           section.append(text);
         }
         if (block.rows?.length) {
@@ -4779,6 +4786,12 @@
             const term = document.createElement('dt'),
               value = document.createElement('dd');
             term.textContent = renderedText(row.label);
+            if (row.condition && !shownConditions.has(row.condition)) {
+              shownConditions.add(row.condition);
+              const icon = conditionCanvas(row.condition);
+              icon.style.cssText = 'width:1.15em;height:1.15em;vertical-align:-.2em';
+              term.prepend(icon, ' ');
+            }
             value.textContent = renderedText(row.value);
             list.append(term, value);
           }
@@ -4803,7 +4816,8 @@
       if (display.note) {
         const note = document.createElement('p');
         note.className = 'skill-note';
-        note.textContent = renderedText(display.note);
+        if (display.skillNotes) writeSkillDescription(note, renderedText(display.note));
+        else note.textContent = renderedText(display.note);
         descriptionHost.append(note);
       }
     }
@@ -5100,7 +5114,8 @@
       }
       const span = document.createElement('span');
       span.className = 'detail';
-      span.textContent = translateMenu(entry.detail);
+      if (entry.showConditions) writeSkillDescription(span, translateMenu(entry.detail));
+      else span.textContent = translateMenu(entry.detail);
       hostElement.append(span);
     };
     for (const [index, a] of menu.actions.entries()) {
@@ -11832,30 +11847,51 @@
   }
   // Inline icons are the exact combat-overlay motifs, rasterized only while
   // opening a description. No new game assets or per-frame canvas rendering.
-  const phoneConditionWords = [
-    ['slow', /\b(?:slow(?:s|ed|ing)?|ralentizaci[oó]n|ralentiza(?:n|r|dos?)?|lentitud)\b/giu],
+  const skillConditionWords = [
+    ['retreat-prevented', /\b(?:intercepts retreats|stops fleeing enemies|intercepta retiradas|frena a quienes huyen)\b/giu],
+    ['slow', /\b(?:slow(?:s|ed|ing)?(?! (?:recovery|cooldowns))|ralentizaci[oó]n|ralentiza(?:s|n|r|dos?)?|lentitud)\b/giu],
     ['dizzy', /\b(?:dizzy|mareo)\b/giu],
     ['concussion', /\b(?:concussion|conmoci[oó]n(?:es)?)\b/giu],
     ['silence', /\b(?:silenc(?:e[sd]?|ing|io|ia(?:dos?|das?|r|n)?))\b/giu],
     ['wither', /\b(?:wither(?:ed|s|ing)?|marchitamiento)\b/giu],
-    ['weaken', /\b(?:weaken(?:s|ed|ing)?|debilitamiento|debilita(?:r|n|dos?)?)\b/giu],
+    ['weaken', /\b(?:weaken(?:s|ed|ing)?|debilitamiento|debilita(?:s|r|n|dos?)?)\b/giu],
     ['fracture', /\b(?:vulnerability|vulnerabilidad|fracture|fractura)\b/giu],
     ['taunt', /\b(?:taunt(?:s|ed|ing)?|provocaci[oó]n)\b/giu],
     ['haste', /\b(?:haste|celeridad)\b/giu],
     ['ward', /\b(?:wards?|barreras?)\b/giu],
-    ['root', /\b(?:root(?:s|ed|ing)?|inmoviliza(?:ción|dos?|das?|r|n)?)\b/giu],
+    ['root', /\b(?:root(?:s|ed|ing)?|pin(?= (?:one|an) enemy)|inmoviliza(?:ción|dos?|das?|r|n)?)\b/giu],
     ['cover', /\b(?:dust cover|cobertura de polvo)\b/giu],
     ['scatter', /\b(?:forced scatter|dispersión forzada)\b/giu],
-    ['rally', /\b(?:rally|arenga)\b/giu],
-    ['interrupt', /\b(?:interrupt(?:s|ed|ion)?|interrupción)\b/giu],
-    ['push', /\b(?:knockback|empujón)\b/giu],
-    ['bind', /\b(?:abduction|secuestro)\b/giu],
-    ['armorbreak', /\b(?:armorbreaker|rompearmaduras)\b/giu],
-    ['immunity', /\b(?:immunity|inmunidad)\b/giu],
+    ['rally', /\b(?:rally|arenga|send nearby allies|envía a tus aliados cercanos)\b/giu],
+    ['interrupt', /\b(?:interrupt(?:s|ed|ion)?|before it finishes preparing|antes de que termine de preparar|interrumpes?|interrupción)\b/giu],
+    ['push', /\b(?:knockback|knock(?= (?:back|one enemy|them back|enemies away))|push|shove|empújalos|aléjalos|empuj(?:a|as|ón|ones)|haz retroceder)\b/giu],
+    ['bind', /\b(?:abduction|secuestro|bind enemies|ata a tus enemigos|binding)\b/giu],
+    ['armorbreak', /\b(?:armorbreaker|rompearmaduras|reduce one enemy’s armor|reduce la armadura)\b/giu],
+    ['immunity', /\b(?:immunity|inmunidad|immune|inmune)\b/giu],
     ['block', /\b(?:skill block|bloqueo de habilidades)\b/giu],
     ['decoy', /\b(?:decoy|señuelo)\b/giu],
     ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
+  // Some reminders explain a benefit without naming it. Keep matching
+  // scoped to the class so a reference to basic attacks alone is not a buff.
+  const benefitWords = {
+    rogue: [
+      ['basicPower', /\b(?:with basic attacks|boost to basic attacks|boosts basic attacks|stronger basics|boosting rogue|ataques básicos|basic-damage refrain)\b/giu],
+      ['haste', /\b(?:move faster|movement(?=\/recovery)|mueven más rápido|velocidad de movimiento|quickstep|paso ligero)\b/giu],
+      ['recovery', /\b(?:recover(?:s)? (?:special )?skills|recovery(?= for Rogue)|recuperan? antes|recuperación de habilidades|borrowed time)\b/giu],
+      ['protection', /\b(?:protects?|preparations stay protected|preparation protection|proteges?|protegido|protección del grupo)\b/giu],
+      ['mending', /\b(?:regain health|recover more health|mending|recuperan (?:más )?vida|recuperan más salud|healing benefits|curación que reciben tú)\b/giu],
+      ['wither', /\b(?:lose health over time|pierden vida (?:poco a poco|y reciben menos)|aumenta el daño a los enemigos)\b/giu],
+      ['resistance', /\b(?:resists?|resistir|resiste|les afectan menos)\b/giu],
+      ['ward', /\b(?:takes? less damage|reciben? menos daño)\b/giu],
+      ['power', /\b(?:hit harder(?! with basic)|deal even more damage|bolster|stronger rogue and ally damage|hacen (?:todavía )?más daño(?! con)|aumenta aún más el daño que)\b/giu],
+      ['critical', /\b(?:critical hits|critical chance|golpes críticos|probabilidad de crítico|los críticos)\b/giu],
+      ['specialPower', /\b(?:special skill damage|damage with special skills|daño (?:con|de) las habilidades especiales)\b/giu],
+    ],
+    mage: [
+      ['protection', /(?:won’t interrupt|cannot interrupt|interrumpen la preparación)/giu],
+    ],
+  };
   function conditionCanvas(condition) {
     const icon = document.createElement('canvas');
     icon.width = icon.height = 32;
@@ -11864,19 +11900,25 @@
     PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), condition);
     return icon;
   }
-  function writeSkillBarDescription(body, description) {
+  function writeSkillDescription(body, description, shown = new Set()) {
     body.replaceChildren();
-    const matches = phoneConditionWords.flatMap(([condition, pattern]) =>
+    const words = skillConditionWords.concat(benefitWords[game.hero.class] || []);
+    const matches = words.flatMap(([condition, pattern]) =>
       [...description.matchAll(pattern)].map((m) => ({ condition, index: m.index, text: m[0] })),
     ).sort((a, b) => a.index - b.index);
     let cursor = 0;
     for (const match of matches) {
-      if (match.index < cursor) continue;
+      if (match.index < cursor || shown.has(match.condition)) continue;
+      // A basic-only refrain also says “more damage” in Spanish.
+      if (match.condition === 'power' && shown.has('basicPower')) continue;
+      shown.add(match.condition);
       body.append(description.slice(cursor, match.index));
       const term = document.createElement('span');
       term.className = 'phone-skill-condition';
-      term.append(conditionCanvas(match.condition), match.text);
-      body.append(term);
+      // Only keep the first word beside the icon. Longer phrases wrap on phones.
+      const first = match.text.split(' ')[0];
+      term.append(conditionCanvas(match.condition), first);
+      body.append(term, match.text.slice(first.length));
       cursor = match.index + match.text.length;
     }
     body.append(description.slice(cursor));
@@ -11894,7 +11936,7 @@
     skillBarInspection = contact;
     skillBarPanel.root.dataset.skillForm = charged ? 'charged' : 'normal';
     skillBarPanel.title.textContent = tr(profile?.name || card.name);
-    writeSkillBarDescription(skillBarPanel.body, skillBarSummary(card, slot, charged, profile));
+    writeSkillDescription(skillBarPanel.body, skillBarSummary(card, slot, charged, profile));
     skillBarPanel.link.textContent = tr('Skill journal') + ' ›';
     skillBarPanel.root.hidden = false;
     button.classList.add('skill-inspected');
@@ -12373,6 +12415,74 @@
       },
       true,
     );
+  // A short self-tap is informational. Keep the movement order and target.
+  function hideSelfView() {
+    if (!selfView) return;
+    PrototypeHeroPresentation.inspectHero(selfView.hero, false);
+    selfView.root.remove();
+    selfView = null;
+  }
+  function placeSelfView() {
+    if (!selfView) return;
+    if (!activePlay() || game.hero !== selfView.hero || game.zoneId !== selfView.zone ||
+        game.hero.hp <= 0 || game.s.statistics.deaths !== selfView.deaths) return hideSelfView();
+    const { x, y, height } = renderer.heroBounds();
+    const style = selfView.root.style;
+    style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    style.setProperty('--gap', Math.round(Math.max(44, height * .58)) + 'px');
+    style.setProperty('--mid', -Math.round(height * .45) + 'px');
+  }
+  function updateSelfView() {
+    placeSelfView();
+    if (!selfView) return;
+    const effects = PrototypeHeroPresentation.heroStatusRows(game);
+    const signature = effects.map(e => e.key).join(',');
+    if (signature !== selfView.signature) {
+      selfView.signature = signature;
+      selfView.left.replaceChildren();
+      selfView.right.replaceChildren();
+      selfView.labels = effects.map(({ key, buff }) => {
+        const row = document.createElement('div'), label = document.createElement('span');
+        row.append(conditionCanvas(key), label);
+        (buff ? selfView.right : selfView.left).append(row);
+        return label;
+      });
+    }
+    effects.forEach(({stacks, remaining}, i) => {
+      const seconds = (Math.ceil(remaining * 10) / 10).toFixed(1);
+      const text = (stacks ? '×' + stacks + ' ' : '') +
+        (remaining > 0 ? (language === 'es' ? seconds.replace('.', ',') : seconds) + 's' : '');
+      if (selfView.labels[i].textContent !== text) selfView.labels[i].textContent = text;
+    });
+  }
+  function toggleSelfView() {
+    if (selfView) return hideSelfView();
+    const root = document.createElement('div'), button = document.createElement('button'),
+      left = document.createElement('div'), right = document.createElement('div');
+    root.id = 'hero-inspection';
+    left.className = 'harmful';
+    right.className = 'beneficial';
+    button.type = 'button';
+    button.setAttribute('aria-label', tr('Character'));
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+        fill="#ffe1a1" stroke="#51311e" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="#ce8d45" d="M5 2h14q3 0 3 5H6Z"/>
+      <path d="M3 18V5q0-3 3-3h13q-2 1-2 4v13q0 3-3 3H6q-3 0-3-4Z"/>
+      <path fill="#eab867" d="M2 17h13q0 4 3 5H6q-4 0-4-5Z"/>
+      <path d="M7 7h7M7 10h5M7 13h3" stroke="#926039" stroke-linecap="round"/>
+      <circle cx="16" cy="15" r="3.5" fill="#d54b38"/>
+    </svg>`;
+    button.onclick = () => {
+      if (!selfView || !activePlay()) return;
+      hideSelfView();
+      characterMenu();
+    };
+    root.append(left, right, button);
+    document.body.append(root);
+    selfView = { root, left, right, hero: game.hero, zone: game.zoneId, deaths: game.s.statistics.deaths };
+    PrototypeHeroPresentation.inspectHero(game.hero, true);
+    updateSelfView();
+  }
   canvas.onpointerdown = (e) => {
     if (!activePlay()) return;
     const mouse = e.pointerType === 'mouse';
@@ -12402,6 +12512,11 @@
     const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
     const actor = mouse || (touch && input.preferences.touchMove)
       ? renderer.touchActor(start.x, start.y, nextTouchAssist()) : null;
+    if (!right && !actor && pointer === null && (mouse || (touch && input.preferences.touchMove))) {
+      const { x, y, height } = renderer.heroBounds();
+      start.self = Math.abs(start.x - x) <= Math.max(18, height * .32) &&
+        start.y >= y - height && start.y <= y + 5;
+    }
     // Secondary click is ground-only. Never send a move through an actor.
     if (right && actor) return;
     if (inZone) {
@@ -12424,6 +12539,7 @@
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
+      self: start.self,
       target: world(e.clientX, e.clientY),
       downAt: e.timeStamp,
       right,
@@ -12467,6 +12583,8 @@
     // Classify the original hit once. A missed tap must neither start a
     // route nor interrupt travel. Touch and primary mouse share one threshold.
     const held = e.timeStamp - tap.downAt >= touchMoveHoldMs;
+    if (tap.self && !held && pointer === null && game.hero.hp > 0) return toggleSelfView();
+    hideSelfView();
     if (!tap.right && !tap.actor && !held) return;
     const selectionOnly = tap.selectionOnly || pointer !== null;
     if (selectionOnly && tap.actor?.kind !== 'enemy') return;
@@ -13245,6 +13363,7 @@
                 : '';
   }
   function updateHUD() {
+    if (selfView) updateSelfView();
     if (navigationGuide && navigationGuide.campaign !== game) navigationGuide = null;
     const devActive = started && game.s.mode === 'developer';
     developerSummonButton.hidden = !devActive;
@@ -13377,19 +13496,6 @@
         ' · ' +
         activeRecovery.seconds.toFixed(1) +
         's</small>';
-    if (h.slow > 0)
-      heroMarkup +=
-        '<span class="hero-ailment" role="status" aria-label="' +
-        (language === 'es' ? 'Ralentizado' : 'Slowed') +
-        '">❄ ' +
-        (language === 'es' ? 'LENTO' : 'SLOW') +
-        ' · ' +
-        '×' + (h.slowStacks || 1) + ' · ' + h.slow.toFixed(1) +
-        's</span>';
-    if (h.dizzy > 0)
-      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">🌀 ' +
-        (language === 'es' ? 'MAREO' : 'DIZZY') + ' ×' + (h.dizzyStacks || 1) +
-        ' · ' + h.dizzy.toFixed(1) + 's</span>';
     setMarkup('hero-stats', heroMarkup);
     if (
       statusUntil &&
@@ -13962,6 +14068,7 @@
       // native simulation ticks become retained navigation samples.
       game.crowdDiagnosticsEndFrame();
       if (!was.rescue && game.heroRescue) {
+        hideSelfView();
         clearInput();
         clearHeroQueue();
         cancelCharge(false);

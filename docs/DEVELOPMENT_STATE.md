@@ -1,9 +1,11 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.452 -->
-**Current code/build version:** `0.9.1+snapshot.dev.452` — Companion-led hero rescue and spectator mode. See [company rules](COMPANION_COMPANY_EXPERIENCE_620.md). Implementation reviewed.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.453 -->
+**Current code/build version:** `0.9.1+snapshot.dev.453` — [Shared skill icons, separate status columns and self-tap inspection](COMBAT_CONDITIONS_V09.md#reading-status-icons). [#1138](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1138) pending publication.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.451` — Full-health combat returns and prepaid recovery balances. [#1142](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1142) deployed in [Pages run 53115731208](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115731208). Verified build.txt, release stamps and runtime scripts for `530611a6a626`.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.452` — [Companion-led hero rescue and spectator mode](COMPANION_COMPANY_EXPERIENCE_620.md). [#1145](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1145) keeps prepaid recoveries active, transfers leadership if needed, and waits for rescue or defeat before saving. Both renderers hide the fallen hero during spectator mode. English and Spanish guidance updated. [Pages run 53115947508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115947508) verified at public revision `b0fd6c88883a`.
+
+**Previous build:** `0.9.1+snapshot.dev.451` — Full-health combat returns and prepaid recovery balances. [#1142](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1142) deployed in [Pages run 53115731208](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115731208). Verified build.txt, release stamps and runtime scripts for `530611a6a626`.
 
 **Previous build:** `0.9.1+snapshot.dev.450` — [Armor effectiveness](COMBAT_CONDITIONS_V09.md#armor-effectiveness). Superseded by dev.451.
 
@@ -223,7 +225,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.452** | Companion withdrawal and hero rescue. |
+| Source | **dev.453** | Shared combat icons, live hero inspection and character sheet shortcut. |
+| Earlier source | **dev.452** | Companion withdrawal and hero rescue. |
 | Earlier source | **dev.450** | 100% base effectiveness. Paladin starts at 9 armor and gains 3 percentage points per level. Soldiers start at 8. Snapshots retain legacy weapon inventory. |
 | Earlier source | **dev.449** | All four heroes share a configurable bonus of 12 in the existing Power + 12 formulas. Pure Power moves remain unchanged. |
 | Earlier source | **dev.448** | Restore movement during monster preparation. Ranged tactics use 320/416 reach. Guardian withdrawal grants an immediate ward and dashes at 700 units/s to 250 separation. It repeats at 150 while the ward lasts. |
@@ -234,7 +237,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.452`** | Companion withdrawal and hero rescue. |
+| Build/cache version | **`0.9.1+snapshot.dev.453`** | Shared combat icons and hero inspection. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
@@ -244,8 +247,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Previous automation | **dev.448** | Tactical range, withdrawal, movement, damage, independent attacks and healing checks passed. The separate Abyss trap proximity failure remains outside this change. |
 | Previous automation | **dev.430** | Ranged warning, healer priority and area healing checks passed. Two older suites also fail on main (captain special range and line vs circle). |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
-| Last independently read live build marker | **dev.451** | Public build.txt matched `530611a6a626`. |
-| GitHub Pages publication | **dev.451** | [Pages run 53115731208](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115731208) succeeded. |
+| Last independently read live build marker | **dev.452** | Public build.txt matched `b0fd6c88883a`. |
+| GitHub Pages publication | **dev.452** | [Pages run 53115947508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115947508) succeeded. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
