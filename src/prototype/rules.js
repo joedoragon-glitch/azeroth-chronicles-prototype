@@ -8125,6 +8125,8 @@
       costs: [0, 0, 15, 10, 25, 40, 20, 45, 60],
       cooldowns: [0, 0.85, 3, 8, 12, 9, 4, 12, 18],
     },
+    // Ordinary boss combat radius from home or the patrol interception point.
+    bossTerritory: 1000,
     // Geographical town policy: distinct existing mechanic thresholds, with
     // a Millhaven-only expansion for the reconstructed civic settlement.
     townSafety: {

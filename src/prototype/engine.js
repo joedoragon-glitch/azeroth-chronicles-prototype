@@ -6179,17 +6179,7 @@
     }
     enemyTauntTargetAllowed(e, territory = null) {
       if (this.hero.hpTarget === 0) return false;
-      territory ??= e.type === 'boss'
-            ? this.isDungeon()
-              ? 1800
-              : 700
-            : e.fieldCaptain
-              ? 900
-              : e.quotaOvertime > 0
-                ? 1300
-                : e.summon
-                  ? 900
-                  : 500;
+      territory ??= this.enemyTargetTerritory(e);
       return !e.returning && !e.neutral && e.hp > 0 &&
         (e.tauntUntil || 0) > this.s.time &&
           !e.telegraph && !e.rangedAim && !e.motion &&
@@ -8890,9 +8880,7 @@
     }
     enemyTargetTerritory(e) {
       return e.type === 'boss'
-          ? this.isDungeon()
-            ? 1800
-            : 700
+          ? R.balance.bossTerritory
           : e.fieldCaptain
             ? 900
             : e.quotaOvertime > 0
