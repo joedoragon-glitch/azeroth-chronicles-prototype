@@ -38,6 +38,8 @@ function scene(attrs = {}, clock = 100, gap = 50) {
   Object.assign(g.hero, {
     x: p.x + gap, y: p.y, hp: 10000000, maxHp: 10000000, immune: 0,
   });
+  // Lifebuilder's wagon crew intentionally stays neutral at level 1.
+  if (e.captainProfile === 'vale-mason') g.hero.level = 2;
   g.engage(e);
   assert(e.aggro && g.line(e, g.hero), 'native enemy actually engaged');
   return { g, e };

@@ -1,4 +1,8 @@
-# Flooded Marches · dev.463
+# Flooded Marches · dev.470
+
+At night the four Lantern Wraiths start outside the silk shop near the beacon, beside the ferry cargo, at the caretaker’s table and by the courtyard lamp. They can still wander and converge in combat. Continue moves old ordinary posts by their former coordinates, without adding missing residents or relocating active Ringleaders. The two-kill quest and ferry clearance rules remain unchanged.
+
+## Map expansion · dev.463
 
 This branch expands the outdoor map by 20% along each axis, from 3000 to 3600 units. Asset scale, the 40 daytime residents, Mirejaw, four night residents and the three interior maps retain their own existing rules. The extra area separates Reedport from the wallow. Guarded approaches remain dangerous by design.
 

@@ -65,7 +65,21 @@
     ctx.restore();
   }
   function move(p,xy){if(p&&xy)Object.assign(p,point(xy));}
-  const night=[[2190,2905],[2270,3000],[2430,2994],[2210,3045]];
+  // Silk shop, ferry cargo, caretaker's table and the courtyard lamp.
+  const night=[[2410,2920],[1940,3215],[1790,2960],[2180,3050]];
+  const oldNight=[[2190,2905],[2270,3000],[2430,2994],[2210,3045]];
+  function moveOldNightPost(game,e){
+    if(!e?.nightOnly || e.species!=='wraith' || e.form==='ringleader' || !e.home)return;
+    const slot=oldNight.findIndex(([x,y])=>x===e.home.x && y===e.home.y);
+    if(slot<0)return;
+    const post=game.safe(...night[slot],'march');
+    if(!e.aggro && !e.returning && Math.hypot(e.x-e.home.x,e.y-e.home.y)<=54){
+      Object.assign(e,post);
+      delete e.path;
+      delete e.idleWanderTarget;
+    }
+    e.home={...post};
+  }
   // Only change placement and labels. Some surviving deposits are partially
   // exhausted or under active search. Their IDs and balances are save data.
   function placeTribute(game,z,relocated){
@@ -103,9 +117,11 @@
       for(const id of ['board','rest'])move(z.npcs.find(n=>n.id===id),layout.sites[id]);
     }
     if(z.marchWetlands===1){
-      // Full snapshots may still carry the original crowding. Only refresh
-      // authored, nonblocking foliage on load. Leave player props untouched.
+      // Update former night posts and authored foliage. Leave player props untouched.
       if(restoring){
+        for(const e of z.enemies)moveOldNightPost(game,e);
+        for(const wave of Object.values(game.s.pending))
+          if(wave.zone==='march')moveOldNightPost(game,wave.base);
         const plants=new Map(layout.props.filter(p=>p.decorative && !p.r &&
           ['marsh-bush','mangrove','wet-grass','reeds','cattails'].includes(p.structure)).map(p=>[p.id,p]));
         for(const p of z.props){
@@ -198,6 +214,6 @@
     }
     return z;
   }
-  const api={atlas:{rows,spans},sites:layout.sites,apply,blocked,deep,paint,harbor,legacyIds:layout.legacyIds,ready};
+  const api={atlas:{rows,spans},sites:layout.sites,night,apply,blocked,deep,paint,harbor,legacyIds:layout.legacyIds,ready};
   if(typeof module!=='undefined')module.exports=api;else root.PrototypeMarches=api;
 })(globalThis);

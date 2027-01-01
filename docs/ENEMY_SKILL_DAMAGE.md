@@ -10,6 +10,8 @@ Compared with [#1121 at e33e396](https://github.com/joedoragon-glitch/azeroth-ch
 - Charges and leaps use a fixed full route at baseline speed, including bends. A short leap pays the same damage as a long one. The Citadel pattern uses five legs and the repeating board uses one premium per eight-beat cycle. Conditional retaliation and delegation use their maximum scheduled contacts.
 - Utility and pure summons deal zero direct damage. Spawned units retain their own attacks. Unrelated player skills, companion skills and pet attacks are outside this calculation.
 
+**dev.470 amendment.** Night spawns and skill damage share a combat role. Lantern Wraiths and their Ringleaders fire spectral bolts. Soul Drain uses 1 + (0.85 + 0.55) / 1.15 = 221.74% per target, down from 286.67%. Charmed Wraiths inherit the coefficient while retaining their own reach, timing and siphon. Ash Stalkers keep the 0.75-second melee baseline. See `tests/night-role-damage.test.cjs` for campaign, Continue and arena checks.
+
 ## Bosses and captains
 
 Each row gives one contact. Multiply by the count for that component’s scheduled value if all contacts land. Counts are opportunities, not guaranteed hits. Alternative phases replace their standard rows. Normal base power is shown in parentheses. TRUE uses 1.25× power with separate rows where the sequence changes.
@@ -167,7 +169,7 @@ One percentage point corresponds to one raw point at 100 attack power. Multiply 
 | Sand Boil | 125% | 278.26% |
 | Mud Pumping | 110% | 150% |
 | Bad Deal | 100% | 340% |
-| Soul Drain | 110% | 286.67% |
+| Soul Drain | 110% | 221.74% |
 | Territorial Shove | 75% | 306.67% |
 | Captain Reversal | 120% | 333.33% |
 | Battlefield Reversal | 130% | 306.67% |
@@ -192,5 +194,5 @@ Native Rogue and signature attacks use the shared profiles above. Inherited atta
 | crownguard | Reversal | 140% | 266.67% |
 | wraith | Pressure Grouting | 0% | 0% |
 | stalker | Flank Command | 0% | 0% |
-| wraith | Soul Drain | 110% | 286.67% |
+| wraith | Soul Drain | 110% | 221.74% |
 | stalker | Shadow Pounce | 85% | 376.19% |
