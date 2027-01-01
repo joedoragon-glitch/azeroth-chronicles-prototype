@@ -3,7 +3,7 @@
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.453 -->
 **Current code/build version:** `0.9.1+snapshot.dev.453` — [Shared skill icons, separate status columns and self-tap inspection](COMBAT_CONDITIONS_V09.md#reading-status-icons). [#1138](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1138) pending publication.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.452` — [Companion-led hero rescue and spectator mode](COMPANION_COMPANY_EXPERIENCE_620.md). [#1145](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1145) verified at public revision `b0fd6c88883a`.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.452` — [Companion-led hero rescue and spectator mode](COMPANION_COMPANY_EXPERIENCE_620.md). [#1145](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1145) keeps prepaid recoveries active, transfers leadership if needed, and waits for rescue or defeat before saving. Both renderers hide the fallen hero during spectator mode. English and Spanish guidance updated. [Pages run 53115947508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115947508) verified at public revision `b0fd6c88883a`.
 
 **Previous build:** `0.9.1+snapshot.dev.451` — Full-health combat returns and prepaid recovery balances. [#1142](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1142) deployed in [Pages run 53115731208](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115731208). Verified build.txt, release stamps and runtime scripts for `530611a6a626`.
 
@@ -247,8 +247,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Previous automation | **dev.448** | Tactical range, withdrawal, movement, damage, independent attacks and healing checks passed. The separate Abyss trap proximity failure remains outside this change. |
 | Previous automation | **dev.430** | Ranged warning, healer priority and area healing checks passed. Two older suites also fail on main (captain special range and line vs circle). |
 | Greenwood audio | **dev.410** | Five scenes passed on desktop and emulated phone in Chromium. Live checks matched nine recordings, the manifest, audio scripts and service worker to the merged package. |
-| Last independently read live build marker | **dev.451** | Public build.txt matched `530611a6a626`. |
-| GitHub Pages publication | **dev.451** | [Pages run 53115731208](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115731208) succeeded. |
+| Last independently read live build marker | **dev.452** | Public build.txt matched `b0fd6c88883a`. |
+| GitHub Pages publication | **dev.452** | [Pages run 53115947508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53115947508) succeeded. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
