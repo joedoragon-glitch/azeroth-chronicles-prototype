@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.457 -->
-**Current code/build version:** `0.9.1+snapshot.dev.457` — [Ranger critical Heal](COMBAT_CONDITIONS_V09.md#ranger-critical-heal) uses its own healing roll. Publication pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.458 -->
+**Current code/build version:** `0.9.1+snapshot.dev.458` — [Interior wall collision](TREASURY_FORTS_AND_ARCHIVE_DEV125.md#interior-walls) applies to both sides. Publication pending.
+
+**dev.457** — [Ranger critical Heal](COMBAT_CONDITIONS_V09.md#ranger-critical-heal) uses its own healing roll.
 
 **dev.456** — [Silver Thread cooldown](COMBAT_CONDITIONS_V09.md#silver-thread-cooldown) starts on bind or block (#1147).
 

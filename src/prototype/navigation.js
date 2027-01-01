@@ -180,7 +180,67 @@
     const companionTrips = new WeakMap(),
       laborThreatFrames = new WeakMap(),
       unsupportedPursuits = new WeakSet();
+    // Clip the entire segment against the wall footprint. A sampled ray can
+    // miss a corner even when the partition itself is many samples thick.
+    function crosses(a, b, x1, x2, y1, y2, radius, wall) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      let lo = 0, hi = 1;
+      if (dx === 0) {
+        if (a.x <= x1 - radius || a.x >= x2 + radius) return false;
+      } else {
+        const l = (x1 - radius - a.x) / dx, h = (x2 + radius - a.x) / dx;
+        lo = Math.max(lo, Math.min(l, h));
+        hi = Math.min(hi, Math.max(l, h));
+      }
+      if (dy === 0) {
+        if (a.y <= y1 - radius || a.y >= y2 + radius) return false;
+      } else {
+        const l = (y1 - radius - a.y) / dy, h = (y2 + radius - a.y) / dy;
+        lo = Math.max(lo, Math.min(l, h));
+        hi = Math.min(hi, Math.max(l, h));
+      }
+      if (lo >= hi) return false;
+      if (!wall?.gaps?.length) return true;
+      // Both ends of the clipped interval must fit inside the same opening.
+      const axis = wall.axis, delta = b[axis] - a[axis];
+      const start = a[axis] + delta * lo, end = a[axis] + delta * hi;
+      return !wall.gaps.some(([l,h]) =>
+        Math.min(start,end) > l + radius && Math.max(start,end) < h - radius);
+    }
+    const masonry = new Map(R.sideDungeons.filter(s => s.masonry).map(s => [s.id, s.masonry]));
+    const sideRooms = new Set(R.sideDungeons.map(s => s.id));
     class Navigation {
+      // Attacks that normally skip sight (airborne strikes, area effects)
+      // still respect room boundaries and structural posts. Ignore furniture.
+      interiorAttackBlocked(a, b) {
+        if (this.interiorWallBetween(a, b)) return true;
+        const id = this.s.zone;
+        if (sideRooms.has(id)) {
+          for (const p of this.s.zones[id]?.props || [])
+            if (!p.decorative && p.id?.startsWith('side-wall-') &&
+                this.distanceToSegment(p, a, b) < p.r) return true;
+        }
+        const layout = R.dungeonArchitecture[id] || R.treasuryArchitecture[id];
+        if (!layout) return false;
+        const steps = Math.ceil(dist(a, b) / 8);
+        for (let i = 1; i < steps; i++)
+          if (this.blocked(a.x + (b.x - a.x) * i / steps,
+              a.y + (b.y - a.y) * i / steps, id, 0, true)) return true;
+        return false;
+      }
+      interiorWallBetween(a, b, radius = 0) {
+        const id = this.s.zone;
+        const walls = R.dungeonArchitecture[id]?.partitions ??
+          R.treasuryArchitecture[id]?.partitions ?? R.treasuryWalls[id];
+        if (walls) {
+          for (const w of walls)
+            if (crosses(a,b,w.x1,w.x2,w.y1,w.y2,radius,w)) return true;
+        } else if (masonry.has(id)) {
+          for (const [x,y,u,v] of masonry.get(id))
+            if (crosses(a,b,x,u,y,v,radius + 15)) return true;
+        }
+        return false;
+      }
       startCrowdDiagnostics() {
         const existing = diagnosticSessions.get(this);
         if (existing?.recording) return;
@@ -1329,7 +1389,6 @@
             });
             if (!inside) return true;
             for (const w of architecture.partitions || []) {
-              if (fort?.partitions.has(w.id)) continue;
               const hit =
                 x > w.x1 - radius && x < w.x2 + radius && y > w.y1 - radius && y < w.y2 + radius;
               if (!hit) continue;
@@ -1338,7 +1397,6 @@
             }
           } else
             for (const w of R.treasuryWalls?.[zone] || []) {
-              if (fort?.partitions.has(w.id)) continue;
               const hit =
                 x > w.x1 - radius && x < w.x2 + radius && y > w.y1 - radius && y < w.y2 + radius;
               if (!hit) continue;
@@ -1354,7 +1412,6 @@
             });
             if (!inside) return true;
             for (const w of architecture.partitions || []) {
-              if (fort?.partitions.has(w.id)) continue;
               const hit =
                 x > w.x1 - radius && x < w.x2 + radius && y > w.y1 - radius && y < w.y2 + radius;
               if (!hit) continue;
@@ -1511,6 +1568,7 @@
         throw Error('No safe arrival');
       }
       line(a, b) {
+        if (this.interiorWallBetween(a, b)) return false;
         const n = Math.ceil(dist(a, b) / 20);
         for (let i = 1; i < n; i++)
           if (
@@ -1522,6 +1580,7 @@
       // Line-of-fire geometry does not inherit water/lava movement collisions.
       // Keep line()/clearSegment() unchanged for melee, routes and physical travel.
       rangedLine(a, b) {
+        if (this.interiorWallBetween(a, b)) return false;
         const n = Math.ceil(dist(a, b) / 20);
         for (let i = 1; i < n; i++)
           if (this.blocked(
@@ -1532,6 +1591,7 @@
         return true;
       }
       rangedSegment(a, b, fort = null) {
+        if (this.interiorWallBetween(a, b)) return false;
         const n = Math.max(1, Math.ceil(dist(a, b) / 8));
         for (let j = 0; j <= n; j++)
           if (this.blocked(
@@ -1542,6 +1602,7 @@
         return true;
       }
       clearSegment(a, b, radius = 15, terrainOnly = false, cells = null) {
+        if (this.interiorWallBetween(a, b, radius)) return false;
         const n = Math.max(1, Math.ceil(dist(a, b) / 8));
         for (let j = 0; j <= n; j++)
           if (

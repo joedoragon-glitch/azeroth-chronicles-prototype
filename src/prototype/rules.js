@@ -8056,14 +8056,6 @@
         'stump',
         'charred-stump',
       ],
-      lowPartitionIds: [
-        'old-crypt-screen',
-        'work-screen',
-        'stack-screen',
-        'drying-screen',
-        'lab-screen',
-        'roost-shelf',
-      ],
     },
     friendlyProjectiles: { hitRadius: 22, lifeSeconds: 3, skillSpeed: 550 },
     nightTempo: {
