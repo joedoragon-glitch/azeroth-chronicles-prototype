@@ -81,6 +81,7 @@
   neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
   projectileStyle quotaOvertime ranged rangedBalanceVersion reinforcement rematchTier respawn
   returning ringleaderHealthVersion rogueEmergencyReinforcement roomCaptain roomCaptainVersion
+  emergencyStabilizationUsed mireLowestHpRatio supportHealCd areaHealCd
   roomGuard royalFormationUntil royalPrerogativeReadyAt royalTaxShield secondWindCancelled
   secondWindUsed shotRange shotSpeed sideDungeon site slow slowStacks specialCd species stronghold
   strongholdResident summon summonBalanceVersion summonCd surrendered thornGuideStep thornIntroRetreat
@@ -463,16 +464,20 @@
                 }
               : null;
             if (e.hp <= 0 || e.hpTarget >= e.hp) { delete e.hpTarget; delete e.hpDebt; }
-            this.clearEncounterState(e, [out.hero, ...out.party]);
+            const continuing = z.id === out.zone && this.continuingLeader(e);
+            if (continuing) this.retireLeaderActions(e, false, [out.hero, ...out.party]);
+            else this.clearEncounterState(e, [out.hero, ...out.party]);
             if (board && out.phase !== 'peace') e.board = board;
             e.telegraph = null;
             e.motion = null;
             e.sequence = [];
             e.rangedAim = null;
             delete e.supportHeal;
-            delete e.supportHealCd;
             delete e.areaHeal;
-            delete e.areaHealCd;
+            if (!continuing) {
+              delete e.supportHealCd;
+              delete e.areaHealCd;
+            }
             e.aggro = false;
             e.frenzy = false;
             delete e.path;
@@ -487,7 +492,7 @@
                 Object.assign(e, e.home);
               // Preserve the countdown through a save. Ordinary settled
               // enemies keep the established encounter reset contract.
-              if (e.hpTarget == null) {
+              if (!continuing && e.hpTarget == null) {
                 e.hp = e.maxHp;
                 if (e.captainProfile === 'vale-mason') {
                   delete e.mohsTier;
@@ -1222,9 +1227,17 @@
               throw Error('Invalid Thornfang retreat');
             delete e.rogueDustCoverUntil;
             delete e.supportHeal;
-            delete e.supportHealCd;
             delete e.areaHeal;
-            delete e.areaHealCd;
+            if (id === s.zone && (e.type === 'boss' || e.roomCaptain)) {
+              for (const key of ['supportHealCd', 'areaHealCd'])
+                if (e[key] !== undefined) finite(e[key], 0, 1e6);
+              if (e.mireLowestHpRatio !== undefined) finite(e.mireLowestHpRatio, 0, 1);
+              if (e.emergencyStabilizationUsed !== undefined &&
+                  typeof e.emergencyStabilizationUsed !== 'boolean') throw Error('Invalid stabilization');
+            } else {
+              delete e.supportHealCd;
+              delete e.areaHealCd;
+            }
             if (seen.has(e.id) || (e.family && !ids.has(e.family))) throw Error('Invalid enemy');
             seen.add(e.id);
             for (const f of ['x', 'y', 'hp', 'maxHp', 'baseHp', 'baseDamage', 'gold', 'xp'])
@@ -2168,7 +2181,8 @@
                   timer: e.board.timer,
                 }
               : null;
-            c.clearEncounterState(e);
+            if (z.id === s.zone && c.continuingLeader(e)) c.retireLeaderActions(e);
+            else c.clearEncounterState(e);
             // Pre-migration v5 captains reserved their next special on specialCd.
             // Keep the actual remaining recovery and its debt, never the interval.
             if (e.captain || e.roomCaptain) {

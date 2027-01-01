@@ -10,8 +10,29 @@ Field and dungeon bosses share an inclusive 1,000-unit combat radius from home
 or the roaming encounter anchor. Use `R.balance.bossTerritory` for pursuit,
 taunt eligibility, incoming damage, displacement and hero skill territory checks.
 Individual attack ranges, tactical regroup and defense limits, sanctuary rules,
-return protection and full HP restoration on completed reset remain unchanged.
-Captain and other enemy territory rules are separate.
+and return protection remain unchanged. Captain and other enemy territory rules are separate.
+
+**Leader returns · dev.465 candidate.** In campaign play, a living boss or room
+captain can stop fighting without starting a fresh encounter. Territory exits,
+ordinary patrol returns, sanctuary retreats and eligible inside-entrance retries
+cancel attacks and release holds. Keep wounds, rolling damage and debt, spent
+threshold abilities, one-use summons and healing cooldowns. A return grants no
+healing. Normal healing rules still apply. Existing summon cleanup still runs.
+Saving and continuing in the active zone keeps leader wounds.
+
+A 12-second pursuit timeout alone does not justify a refill. Require a completed
+failed route for the current pursuit and a still-blocked approach. Shadow Pin,
+Silver Thread, Concussion, Slow, Dizzy and silence break the stall count.
+Field leaders retain their separate failed relocation recovery. Emergency reset
+and confirmed immobilization by terrain can still start a fresh fight. No intent
+is inferred from crossing a boundary or repeatedly retreating.
+
+Leaving the dungeon or reviving outside retains the established defender restart,
+including the existing linked Ironroot passage exception. The shared 90-second
+retry clock, cleared encounters, respawn schedules, Succession, Arena, field
+captains, Ringleaders and ordinary enemy reset policies are unchanged.
+See `tests/leader-return.test.cjs`, `tests/dungeon-retry.test.cjs` and
+`tests/boss-territory.test.cjs`.
 
 ## Manual target cycling
 

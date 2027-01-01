@@ -114,7 +114,7 @@ for (const [zone,captain] of [['vale'],['march'],['highlands'],['frontier'],['cr
     const held = step(1);
     g.rollHp(e,dt,true);
     const delta = Math.hypot(e.x-before.x,e.y-before.y);
-    assert(delta <= 145*dt + 1e-8 && g.clearSegment(before,e));
+    assert(delta <= C.rules.balance.pursuit.bossSpeed*dt + 1e-8 && g.clearSegment(before,e));
     moved += delta;
     if (!held) break;
   }

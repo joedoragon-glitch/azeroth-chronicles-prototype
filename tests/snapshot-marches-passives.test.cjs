@@ -12,6 +12,7 @@ function arena(family, cls, mode, form = 'normal') {
       ? c.zone().enemies.find((e) => e.roomCaptain)
       : c.bossEnemy(c.boss(family), form, c.safe(850, 850));
   c.zone().enemies = [e];
+  c.enemyFort = () => null; // Isolate passive mitigation from the Treasury fort bonus.
   Object.assign(c.hero, c.safe(e.x + 45, e.y));
   c.s.party = [c.unit('soldier', c.hero.x, c.hero.y)];
   c.hero.hp = c.hero.maxHp = 10000;
@@ -22,7 +23,9 @@ function arena(family, cls, mode, form = 'normal') {
 function hit(c, e, amount, source = 'hero') {
   c.tacticalClearBurst(e);
   const before = e.hp;
-  assert(c.damage(e, amount, source));
+  // Measure this passive independently of armor and the HP animation.
+  assert(c.damage(e, amount, source, {ignoreArmor:true}));
+  c.rollHp(e, 6, true);
   return before - e.hp;
 }
 function caption(c, e, text) {
@@ -97,7 +100,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const { c, e } = arena('mire', cls, mode, form);
         e.hp = e.maxHp * 0.5 + 1;
         hit(c, e, 10);
-        assert(e.mireLowestHpRatio < 0.5, 'post-hit scale loss is recorded immediately');
+        assert(e.mireLowestHpRatio < 0.5, 'scale loss follows the rolled damage');
         const lowest = e.mireLowestHpRatio;
         c.s.hazards = [
           {
@@ -117,7 +120,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         near(hit(c, e, 10), 10, 'recharge never restores shed scale protection');
         near(e.mireLowestHpRatio, lowest, 'lowest health is monotone');
         c.disengage(e, 0.1);
-        assert(!e.mireLowestHpRatio);
+        near(e.mireLowestHpRatio, lowest, 'return preserves shed scales');
         assert.equal(c.s.hazards.length, 0);
         cases++;
       }
@@ -200,7 +203,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         'raw restore clears old encounter defense',
       );
       c.enter('march');
-      assert(!e.strainHardeningStacks && !e.strainHardeningUntil, 'travel clears defense');
+      const returned = c.s.zones['supply-march'].enemies.find(u => u.roomCaptain);
+      assert(returned && !returned.strainHardeningStacks && !returned.strainHardeningUntil, 'travel clears defense');
       cases++;
     }
   }

@@ -6,6 +6,8 @@ const ids = [...C.dungeonIds, ...[...C.rules.supplyRooms, ...C.rules.sideDungeon
 const point = u => [u.x, u.y];
 function defeat(g) {
   const deaths = g.s.statistics.deaths;
+  // Exercise the defeat boundary after the rescue opportunity has failed.
+  for (const u of g.activeParty()) u.hp = 0;
   Object.assign(g.hero, { hp: 1, hpTarget: 0 });
   g.tick(0.1);
   assert.equal(g.s.statistics.deaths, deaths + 1);
@@ -22,7 +24,7 @@ for (const mode of ['normal', 'nightmare']) {
     guard.hp = 0;
     g.kill(guard);
     const deadline = guard.respawn;
-    if (leader) Object.assign(leader, { hp: 3, hpTarget: 0, aggro: true });
+    if (leader) Object.assign(leader, { hp: 30, hpTarget: 10, aggro: true });
     Object.assign(g.hero, { x: guard.x, y: guard.y, gold: 100 });
     party[0].hp = 0;
     Object.assign(party[1], { hp: 4, hpTarget: 0 });
@@ -41,12 +43,15 @@ for (const mode of ['normal', 'nightmare']) {
     assert.ok(!dead || (dead.hp === 0 && dead.respawn === deadline), id);
     if (leader) {
       const reset = g.zone().enemies.find(e => e.id === leader.id);
-      assert.equal(reset.hp, reset.maxHp);
-      assert.equal(reset.hpTarget, undefined);
+      assert.equal(reset, leader);
+      assert.ok(reset.hp <= 30 && reset.hp >= 10);
+      assert.equal(g.targetHp(reset), 10);
+      assert.deepEqual(point(reset), point(reset.home));
       assert.ok(!reset.aggro);
     }
     const resumed = C.restore(g.snapshot(), random);
     assert.equal(resumed.s.lastDungeonDeathAt, g.s.time);
+    if (leader) assert.equal(resumed.targetHp(resumed.zone().enemies.find(e => e.id === leader.id)), 10);
     defeat(resumed);
     assert.equal(resumed.zoneId, g.definition().id);
     assert.equal(resumed.hero.gold, 64);
@@ -121,7 +126,7 @@ for (const mode of ['normal', 'nightmare']) {
   const reset = g.zone().enemies.find(e => e.id === boss.id);
   assert.equal(reset.form, 'true');
   assert.equal(reset.level, boss.level);
-  assert.equal(reset.hp, boss.maxHp);
+  assert.equal(reset.hp, 2);
   assert.equal(g.s.normal.crypt, true);
 }
 {
