@@ -229,12 +229,14 @@
       }
       companionMaxHp(type, level = this.hero.level) {
         const profile = typeof type === 'object' ? this.charmedCompanionProfile(type) : null;
-        const base =
-          profile?.hp ?? R.balance.companions.hp[typeof type === 'object' ? type.type : type];
+        const role = typeof type === 'object' ? type.type : type;
+        const base = profile?.hp ?? R.balance.companions.hp[role];
+        // Charmed allies use troop roles for AI, but keep their own HP growth.
+        const growth = R.balance.companions.hpPerLevel[type?.charmOrigin ? 'charmed' : role];
         if (!base) throw Error('Unknown companion type');
         const raw =
           base +
-          R.balance.companions.hpPerLevel * Math.max(0, level - 1) +
+          growth * Math.max(0, level - 1) +
           this.companionInheritedHpBonus();
         // Orin trains the chosen genuine Charmed individual. Recalculate from
         // the unpromoted baseline every time, never multiply old max HP.

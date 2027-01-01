@@ -2,6 +2,23 @@
 
 > **Owner design contract dated 29 October 2026; subsequently implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) at [main@b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** The original design/checklist sections are preserved as the decision history, not an open implementation queue. The current post-merge status and genuinely deferred work are recorded at the bottom. [PR #609](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/609) was closed unmerged after being consolidated into #608.
 
+## Companion growth and Mastery
+
+From dev.460, a hired Soldier starts at 120 HP and gains 24 per hero level after the first. A hired Archer starts at 105 and gains 18. Pets and Charmed monsters retain 12 per level, including monsters assigned Soldier or Archer roles. Recruitment and restoration use the same calculation. Existing saves keep purchased Vitality and earned Mastery. Restoring a wounded troop preserves missing HP, and fallen troops stay down.
+
+At 4, 10 and 18 points, each tier adds a fraction of the untrained skill value. Power Strike progresses from 300% to 315%, 330% and 345% of attack before armor and critical effects. Tiers do not compound.
+
+| Eligible effect | Gain per tier |
+| --- | --- |
+| Native special damage, companion Heal and pet healing | 5% of base |
+| Direct heritage damage | 6% of base |
+| Heritage or night damage with Slow or knockback | 4% of base |
+| Slow or Dizzy duration on scaling skills | 0.15 seconds |
+| Knockback distance and associated concussion | 15 units and 0.20 seconds |
+| Soul Drain siphon and pet ward reduction | 1 percentage point each |
+
+Existing caps, tactical utility overrides, cooldowns and unlocks still apply. Basic attacks, defense, Shared Training, Shared Strength and Neri’s repeatable Companion Vitality training are unchanged.
+
 ## Armor · #951 published in dev.331
 
 Charmed Goblins start at 4 melee and 3 ranged. Orin’s paid promotion selects the trained armor on the individual combat profile, then applies Shared Strength once. The trained value uses the rounded-up product of friendly armor and the hostile Ringleader-to-regular ratio. Ranged Ogres and Orcs intentionally finish one point above melee. The purchase preview and combat read the same helper. Existing trained v5 companions receive this benefit automatically. Hero Skill 2 alone does not grant armor or a hostile aura. Historical examples below defer to this schedule for armor.
