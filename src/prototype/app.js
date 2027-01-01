@@ -4931,9 +4931,9 @@
         }
       PrototypeVisuals.terrain(art, screen, 0, 3200, null,
         { width: 960, height: 400 }, [], 0, false, z.props);
-      PrototypeVisuals.roads(art, z.roads || [], screen, 0, null, null,
+      const pathsPainted = PrototypeVisuals.roads(art, z.roads || [], screen, 0, null, null,
         z.footpaths || [], z.greenwoodRoadKinds || []);
-      PrototypeVisuals.footpaths(art, z.footpaths || [], screen, 0);
+      if (!pathsPainted) PrototypeVisuals.footpaths(art, z.footpaths || [], screen, 0);
       PrototypeVisuals.bridges(art, screen, 0);
       let mill;
       for (const prop of [...z.props].sort((a, b) => a.x + a.y - b.x - b.y)) {
@@ -9876,7 +9876,7 @@
         true,
       );
       ctx.restore();
-      PrototypeVisuals.roads(
+      const pathsPainted = PrototypeVisuals.roads(
         ctx,
         z.roads || [],
         identity,
@@ -9886,7 +9886,7 @@
         z.footpaths || [],
         z.greenwoodRoadKinds || [],
       );
-      PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
+      if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
       PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
       ctx.restore();
       // Extend only the outermost pixels into the touch-safe margin so a

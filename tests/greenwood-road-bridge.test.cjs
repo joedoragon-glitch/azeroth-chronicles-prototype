@@ -11,8 +11,8 @@ assert.equal(Campaign.rules.greenwoodLayout.version, 2);
 assert.equal(z.greenwoodRoadBridgeVersion, 1, 'separate non-destructive road migration');
 assert.equal(z.greenwoodHomesteadVersion, 1, 'published Thornfang homestead retained alongside roads');
 assert.equal(z.greenwoodCompositionVersion, 1, 'botanical overlay runs after completed route shaping');
-assert.equal(z.greenwoodRoutes.length, 32,
-  '17 canonical routes remain indexed; mill, estate and Gardener Hamlet paths appended');
+assert.equal(z.greenwoodRoutes.length, 33,
+  '17 canonical routes remain indexed; mill, estate, Gardener Hamlet and town connector appended');
 assert.equal(z.greenwoodRoutes[17].kind, 'farm', 'mill farm access appends after canonical routes');
 assert.equal(z.greenwoodRoutes[18].kind, 'path', 'mill doorway uses a narrow footpath');
 assert.equal(z.greenwoodRoutes[6].kind, 'path', 'independent freight apron retained');
@@ -26,6 +26,18 @@ assert.equal(Math.round(z.footpaths[3][0].x / Campaign.rules.greenwoodLayout.sca
   'walking path continues seamlessly from the farm lane to the southern deck');
 assert.equal(z.greenwoodRoutes[8].points.length, 4, 'Treasury spur has no duplicated cart segment');
 
+const {millBridge, millTownPath} = Campaign.rules.greenwoodLayout;
+assert.deepEqual(millTownPath[0], millBridge.to);
+assert(z.roads[0].some(p => p.x === millTownPath.at(-1).x && p.y === millTownPath.at(-1).y));
+for (let i = 1; i < millTownPath.length; i++)
+  assert(g.clearSegment(millTownPath[i-1], millTownPath[i], 15), 'walkable mill connection ' + i);
+const bankTrees = z.props.filter(p => p.id.startsWith('greenwood-mill-bank-'));
+assert.equal(bankTrees.length, 3);
+assert(bankTrees.every(p => p.decorative && !p.r && !g.blocked(p.x,p.y,'vale',0,true)));
+const painted = Landscape.prepareRoadPaint(z.roads,z.footpaths,z.greenwoodRoadKinds,true);
+assert(painted.wide.some(r => r.kind === 'path' && r.points.length > 1 &&
+  r.points[0].x === millBridge.to.x && r.points[0].y === millBridge.to.y &&
+  r.points.at(-1).x === 1330 && r.points.at(-1).y === 1000));
 const gaps = Campaign.rules.barriers[0].gaps;
 assert.deepEqual(gaps.map(([a, b]) => Math.round(b - a)), [100, 80]);
 for (const [i, bridge] of z.bridgeApproaches.entries()) {
@@ -203,4 +215,4 @@ assert.deepEqual(replay.footpaths, migratedZone.footpaths,
 assert.deepEqual(replay.greenwoodRoutes, migratedZone.greenwoodRoutes,
   'second restore cannot reprocess old route data');
 
-console.log('PASS Greenwood road hierarchy, 17 canonical routes plus two mill paths, two bridge gaps, v4 idempotence');
+console.log('PASS Greenwood road hierarchy, 33 routes including the mill-to-town path, two bridge gaps, v4 idempotence');

@@ -67,7 +67,8 @@ assert.deepEqual(doorPixel(-38, -12), [38, 54, 46, 255],
 const leaf = doorPixel(-10, 8);
 assert(leaf[0] > 100 && leaf[0] > leaf[1] && leaf[1] > leaf[2],
   'separate warm timber door leaf remains visibly ajar beside the recess');
-assert(doorPixel(-48, 22)[3] > 0, 'loading boards connect below the ground-level sill');
+assert(doorPixel(-48, 11)[3] > 200, 'stone steps beneath the sill');
+assert(doorPixel(-48, 22)[3] < 150, 'the old plank no longer projects onto the bridge');
 const first = paint();
 const second = paint();
 assert.equal(first, second, 'same terrain, mill and sluice paint deterministically');

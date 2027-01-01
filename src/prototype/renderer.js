@@ -3988,7 +3988,7 @@
             omitTerrainMotion,
             z.props,
           );
-        PrototypeVisuals.roads(
+        const pathsPainted = PrototypeVisuals.roads(
           ctx,
           z.roads || [],
           screen,
@@ -3998,7 +3998,7 @@
           z.footpaths || [],
           z.greenwoodRoadKinds || [],
         );
-        PrototypeVisuals.footpaths(ctx, z.footpaths || [], screen, i);
+        if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], screen, i);
         if (!game.isDungeon())
           PrototypeVisuals.bridges(ctx, screen, i, optimized ? null : PrototypeMaterials);
       } else {

@@ -382,6 +382,9 @@
       tailrace,
       upperCreek, stream,
       millBridge,
+      millTownPath: [millBridge.to, ...[
+        [1320,1440], [1375,1370], [1385,1250], [1300,1120], [1330,1000],
+      ].map(q)],
       creekCulvert,
       woodlandCulvert,
       millServiceLane,
@@ -405,6 +408,30 @@
       greenwoodCompoundFinish(z) {
         z = relocateGardenerHamlet(this, relocateCompounds(this, z));
         if (z.id !== 'vale' || wagonRosters.has(z)) return z;
+        const cfg = R.greenwoodLayout;
+        if (cfg?.version === 2 && z.greenwoodWatermillVersion === 2 &&
+            z.props.some(p => p.greenwoodFacility === 'mill')) {
+          // Append after the authored route slots so existing indices remain stable.
+          const path = cfg.millTownPath;
+          const matches = points => points?.length === path.length &&
+            points.every((p,i) => distance(p, path[i]) < .01);
+          if (!z.footpaths.some(matches)) z.footpaths.push(path.map(p => ({ ...p })));
+          if (z.greenwoodRoutes && !z.greenwoodRoutes.some(r => matches(r.points)))
+            z.greenwoodRoutes.push({ kind: 'path', points: path.map(p => ({ ...p })) });
+          // Bank silhouettes are decorative. Never move saved props or add blockers.
+          for (const [id, x, y, treeSpecies] of [
+            ['west', 786, 1400, 'beech'], ['near', 868, 1450, 'oak'],
+            ['east', 1160, 1210, 'sycamore'],
+          ]) {
+            const key = 'greenwood-mill-bank-' + id;
+            const spot = { x: x * cfg.scale, y: y * cfg.scale };
+            if (z.props.some(p => p.id === key) ||
+                z.buildings.some(b => distance(b,spot) < 110) ||
+                z.props.some(p => (p.owned || p.playerOwned || p.custom) && distance(p,spot) < 85)) continue;
+            z.props.push({ id: key, ...spot, r: 0, decorative: true,
+              greenwoodAuthored: true, greenwoodNature: 'tree', treeSpecies, structure: null });
+          }
+        }
         const [species, name, icon] = D.species[0].find(([id]) => id === 'skeleton');
         for (const e of z.enemies) {
           if (e.pack !== 'vale-pack-6' && e.pack !== 'vale-pack-10') continue;
@@ -2962,14 +2989,14 @@
         '#d5ae66',
       );
       line([-12, -42], [-4, -42], '#514d3b', 2);
-      // Short sill and worn loading boards lead toward the real dry landing
-      // at millEntrance; they do not expand the solid building footprint.
-      poly([[-51, 4], [-18, 15], [-25, 21], [-58, 10]], '#aaa087');
-      poly([[-58,10],[-25,21],[-42,33],[-74,22]],'#584430');
-      poly([[-58,10],[-25,21],[-42,30],[-74,20]],'#b49161');
-      line([-74,20],[-42,30],'#d2b383',1.3);
-      for (let j = 0; j < 3; j++)
-        line([-60 + j * 10, 13 + j * 3.4], [-71 + j * 10, 20 + j * 3.4], '#604b36', 1.1);
+      // Two shallow masonry treads stop at the foundation. The landing
+      // between the doorway and the timber crossing stays exposed.
+      for (let step = 0; step < 2; step++) {
+        const x = -50 - step * 4, y = 4 + step * 3.5;
+        poly([[x,y],[x+31,y+10],[x+27,y+12],[x-4,y+2]], step ? '#b0a389' : '#c4b69a');
+        poly([[x-4,y+2],[x+27,y+12],[x+27,y+14],[x-4,y+4]], '#635b49');
+        line([x-4,y+2],[x+27,y+12],'#e1cfa9',.9);
+      }
     } else if (e.greenwoodFacility === 'weir') {
       // A working timber gate and retaining bank *at the real channel mouth*.
       poly(
@@ -3141,7 +3168,7 @@
     }
     return false;
   }
-  function prepareRoadPaint(roads, footpaths = [], kinds = []) {
+  function prepareRoadPaint(roads, footpaths = [], kinds = [], continuous = false) {
     const wide = (roads || []).map((points, i) => ({
       kind: kinds[i] === 'cart' || kinds[i] === 'farm' ? kinds[i] : i === 0 ? 'cart' : 'farm',
       points: smoothRoad(points, kinds[i] === 'cart' || i === 0 ? 'cart' : 'farm'),
@@ -3218,7 +3245,9 @@
       );
       const local =
         path.length === 2 && length <= 270 && path.every((p) => p.x < 1250 && p.y < 2050);
-      if (local) {
+      // Layered strokes need complete centerlines so the narrower surface
+      // reaches through the wider road's kerb. The ribbon fallback clips as before.
+      if (local || continuous) {
         wide.push({ kind: 'path', points });
         continue;
       }
