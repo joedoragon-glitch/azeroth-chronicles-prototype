@@ -6,6 +6,8 @@ Each armor point absorbs one damage point before other defenses. Ordinary armor 
 
 The Paladin starts with 9 armor and gains 3 percentage points of effectiveness per level, including level 1. At level 1, each point absorbs 1.03 damage. At level 15 it absorbs 1.45. Shared Training passes the level bonus to companions at one fifth per rank when the current or fallen Paladin qualifies. Basic block has its own unchanged growth.
 
+Soldiers start with 8 armor. Shared Strength adds inherited equipment and reforge bonuses to this base. Archers retain 5 and ordinary pets retain 6.
+
 Loading a Paladin with the previous 8 or 11 base armor sets it to 9. Equipment and reforges remain separate.
 
 ## Shared hero damage bonus

@@ -118,7 +118,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier]);
     assert.equal(c.armor(), baselineArmor + armor[tier]);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier]);
-    assert.equal(c.companionArmor('soldier'), 10 + armor[tier]);
+    assert.equal(c.companionArmor('soldier'), 8 + armor[tier]);
     assert(!c.gear(family, 'weapon'), 'cannot purchase duplicate tier');
     assert(c.gear(family, 'weapon', true));
     assert(c.gear(family, 'armor', true));
@@ -127,7 +127,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier] + 5);
     assert.equal(c.armor(), baselineArmor + armor[tier] + 3);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier] + 5);
-    assert.equal(c.companionArmor('soldier'), 10 + armor[tier] + 3);
+    assert.equal(c.companionArmor('soldier'), 8 + armor[tier] + 3);
     assert.equal(
       c.companionAttackDamage(soldier),
       soldier.damage + c.hero.level * 2 + weapon[tier] + 5,
@@ -136,7 +136,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
   }
   const r = Campaign.restore(c.snapshot());
   assert.equal(r.power(), baselinePower + 75);
-  assert.equal(r.companionArmor('soldier'), 41);
+  assert.equal(r.companionArmor('soldier'), 39);
   assert(r.hero.reforges['weapon:1'] && r.hero.reforges['weapon:4']);
 });
 
@@ -215,7 +215,7 @@ console.log('PASS pre-v0.9 item and equipment integrity regression cases');
 test('Opening armor and old Paladin saves preserve equipment independently', () => {
   const c = fresh();
   assert.equal(c.armor(), 9);
-  assert.equal(c.companionArmor('soldier'), 10);
+  assert.equal(c.companionArmor('soldier'), 8);
   assert.equal(c.companionArmor('archer'), 5);
   assert.equal(c.basicSkillCooldown(), 0.85);
   assert.equal(c.basicBlockChance(c.hero), 0.2);
@@ -228,7 +228,7 @@ test('Opening armor and old Paladin saves preserve equipment independently', () 
     for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
       assert.equal(game.hero.armor, 9);
       assert.equal(game.armor(), 17);
-      assert.equal(game.companionArmor('soldier'), 10);
+      assert.equal(game.companionArmor('soldier'), 8);
     }
   }
 });

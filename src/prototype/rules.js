@@ -8262,7 +8262,7 @@
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
-      armor: { soldier: 10, archer: 5, pet: 6 },
+      armor: { soldier: 8, archer: 5, pet: 6 },
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
