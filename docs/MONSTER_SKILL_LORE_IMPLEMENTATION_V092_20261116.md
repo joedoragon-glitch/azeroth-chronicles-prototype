@@ -1,5 +1,9 @@
 # SIBDLP v0.9.2 — Greenwood Skeleton combat candidate and lore-title integration
 
+> **1 January 2027 · Historical record.** [Resume from the #1135 handoff](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/d86a21b974c04492fbc682eee251af07ff5e2c97/docs/MONSTER_BALANCE_HANDOFF_1135.md) or [issue #870](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/870). The owner deferred monster balance beyond required v0.9.2 work. Earlier readiness, next-step, merge and release instructions below are historical. This documentation update does not revalidate the code or prior CI.
+>
+> The final November decisions preserve all 29 English titles in both language modes. Keep other UI bilingual. Thornfang arranged for Mira to train the Skeleton defenders. Preserve earned Charmed parity and the Skill 2 gate. Earlier text denying that training or calling for title translation is superseded. Four new techniques belong to Greenwood and Forest Crypt. The other 25 titles name existing actions. Recheck current effects, timers and affiliations before reuse.
+
 ## Post-#908 published-source reconciliation — 16 November 2026
 
 **Live combined release verified in GitHub:** `main@985c3e802abec3e6cef01cebb6ee788f4d772b15` serving `0.9.1+snapshot.dev.291`, PR #908 merged. The owner reports passing post-merge validation and Pages deployment. This is a **development update**, not completed v0.9.2; long-session saves, earned campaign and physical device acceptance remain open.
