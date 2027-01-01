@@ -1033,6 +1033,12 @@
       roamingBoss(e) {
         return this.thornPatroller(e) || this.cinderPatroller(e);
       }
+      failedLeaderRoute(e, target) {
+        const trip = terrainTrips.get(e);
+        return trip?.kind === 'elite-pursuit' && trip.zone === this.zone() &&
+          trip.engagement === e.fightStart && !trip.pending && trip.noRoute &&
+          dist(trip.target, target) <= 80 && !this.clearSegment(e, target);
+      }
       attackResetProtected(e) {
         return (
           (e.returning && this.patrolResume(e)?.townReset === true) ||
@@ -2301,6 +2307,7 @@
                 trip.pending = null;
                 trip.target = { x: target.x, y: target.y };
                 entity.path = result.path;
+                if (elitePursuit) trip.noRoute = !result.path.length;
                 // The actor might have escaped or been displaced while the
                 // frontier was suspended. Never accept a stale obstructed leg.
                 const staleFirstLeg =

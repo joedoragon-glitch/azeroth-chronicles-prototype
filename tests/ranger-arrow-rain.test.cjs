@@ -45,15 +45,15 @@ for(const [tier,rank] of [[1,1],[2,3],[3,5],[4,8]]) {
   assert(cast());
   near(g.hero.chargedCd[4],15*(1-g.heroCooldownReduction()));
   assert.equal(g.hero.cd[4],0);
-  assert.equal(rain().drops.length,cap);
+  assert.equal(rain().drops.length,2*cap);
   assert.equal(g.s.projectiles.length,0);
   advance(.44);
   assert.equal(raw.length,0);
   advance(.01);
-  assert.equal(raw.length,cap);
-  for(const n of raw) near(n,2.9*g.power()*(1+.15*(rank-1)));
+  assert.equal(raw.length,2*cap);
+  for(const n of raw) near(n,1.45*g.power()*(1+.15*(rank-1)));
   foes.forEach((e,i)=>{
-    if(i<cap) { near(e.slow,slow); assert.equal(e.slowStacks,1); }
+    if(i<cap) { near(e.slow,slow); assert.equal(e.slowStacks,2); near(g.slowDamageFactor(e),.8); }
     else { assert.equal(e.hp,100000); assert(!e.slow); }
   });
   const [edge]=reset();
@@ -94,6 +94,25 @@ assert(!dodge.slow && !removed.slow);
 near(rain().x,500);
 g.line=line;
 g.rangedLine=ranged;
+// Compare with a single full hit against the same flat defense.
+const armor=g.enemyArmor;
+g.enemyArmor=()=>7;
+const [armored]=reset();
+const full=2.9*g.power()*(1+.15*7);
+assert(cast());
+advance(.45);
+near(100000-g.targetHp(armored),g.enemyDamageAfterArmor(armored,full));
+g.enemyArmor=armor;
+for(const blockedArrow of [1,2]){
+  let checks=0;
+  g.skillBlocks=()=>++checks===blockedArrow;
+  const [partial]=reset();
+  assert(cast());
+  advance(.45);
+  assert.equal(checks,2);
+  assert.equal(partial.slowStacks,1);
+  near(partial.slow,3.4);
+}
 g.skillBlocks=()=>true;
 const [blocked]=reset();
 assert(cast());

@@ -20,10 +20,12 @@ const arena=cls=>{const g=new C('normal',cls,()=>.9);g.enter('crypt');g.zone().e
 for(const cls of ['paladin','mage','ranger'])for(const slot of [5,7,8]){if(cls==='ranger'&&[5,7].includes(slot))continue;const {g,e}=arena(cls);assert(g.cast(slot,e.id));const visuals=FX.queue(g.effects,g),effect=visuals.find(f=>f.type==='heroSkill');assert(effect,cls+' slot '+slot+' expresses its area action');assert.equal(effect.slot,slot);assert(effect.motif&&effect.material);if(slot===5)assert.equal(effect.radius||g.effects.find(f=>f.type==='spell')?.radius,cls==='mage'?370:350);assert.equal(effect.class,cls);}
 {
   const {g,e}=arena('ranger');
-  assert(g.cast(5,e.id,true));
+  g.hero.rangerGearTraining.rain=1;
+  e.aggro=e.introHeroProvoked=true;
+  assert(g.rangerGearRain(true));
   const rain=FX.queue(g.effects,g).find(f=>f.effect==='arrow-rain');
   assert.equal(rain.radius,370);
-  assert.equal(rain.drops.length,1);
+  assert.equal(rain.drops.length,2);
 }
 for(const [cls,slot,effect]of [['ranger',5,'heartseeker'],['mage',2,'frost'],['ranger',7,'piercing-shot']]){const {g,e}=arena(cls);assert(g.cast(slot,e.id));assert.equal(g.s.projectiles[0].effect,effect);g.updateProjectiles(1);assert(FX.queue(g.effects,g).some(f=>f.type==='heroSkill'&&f.effect===effect&&f.stage==='impact'),'projectile carries identity into contact');}
 const {g}=arena('mage');g.s.party=[g.unit('archer',350,500)];g.hero.hp*=.5;assert(g.rangerSupport('health'));const heal=FX.queue(g.effects,g).find(f=>f.type==='heal');assert.equal(heal.x,g.hero.x);assert.equal(heal.y,g.hero.y);assert.equal(g.effects.find(e=>e.type==='heal').fromX,350);

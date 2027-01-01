@@ -31,6 +31,10 @@ for (const zone of ['vale', 'crypt']) {
   g.hero.x++;
   g.updateEnemies(1 / 60);
   assert(e.returning, 'return starts at 1,001 in ' + zone);
+  const target = g.targetHp(e);
+  assert(target < e.maxHp);
+  g.disengage(e, 1);
+  assert.equal(g.targetHp(e), target, 'territory preserves pending damage');
   assert.equal(g.enemyTargetTerritory({ fieldCaptain: true }), 900);
   assert.equal(g.enemyTargetTerritory({}), 500);
 }

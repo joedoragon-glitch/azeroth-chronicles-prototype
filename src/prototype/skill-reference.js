@@ -149,7 +149,7 @@
         'Heartseeker',
         'Finishing shot / rain around you',
         'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.',
-        'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
+        'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Two arrows fall together. Each deals half the damage and can apply one stack of Slow. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
       ],
       [
         'Repelling Shot',
