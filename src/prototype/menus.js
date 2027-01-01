@@ -4337,6 +4337,46 @@
     };
   }
   // Static habitat portraits. All rendering and placement happens at map open/resize.
+  // Shared 24-unit drawings. The same paths appear on pins, choices and the key.
+  const atlasPaths = {
+    rest: 'M3 11L12 3L21 11M5 10V21H10V14H14V21H19V10',
+    transport: 'M3 8H21L17 4M21 16H3L7 20',
+    dungeon: 'M3 20V10Q12 -3 21 10V20H16V12Q12 5 8 12V20ZM3 12H7M17 12H21M12 4V8',
+    mini: 'M4 21V4H8V8H10V4H14V8H16V4H20V21H15V15H9V21Z',
+    barracks: 'M2 20L14 3M10 3L22 20H2M9 20L12 13L15 20',
+    boss: 'M4 3L8 5L19 17M20 3L16 5L5 17M3 13L10 20M14 20L21 13M3 21L6 18M18 18L21 21',
+    exit: 'M11 4H4V20H11M8 12H21L16 7M21 12L16 17',
+    report: 'M12 5A7 7 0 1 0 12.01 5M12 2V8M12 16V22M2 12H8M16 12H22',
+    witness: 'M12 4V14M12 19V20',
+    landmark: 'M12 2L21 12L12 22L3 12ZM12 11V13',
+    hero: 'M2 2L12 6L22 2L12 23Z',
+    story: 'M12 2L21 12L12 22L3 12Z',
+    quest: 'M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9Z',
+    captain: 'M3 4H21V12L12 21L3 12ZM4 12L12 7L20 12',
+    crown: 'M3 6L8 11L12 3L16 11L21 6L19 17H5ZM6 21H18',
+    melee: 'M4 20L9 15M4 12L12 20M8 14L16 4L21 3L20 8L10 16',
+    ranged: 'M3 4Q19 5 20 21L3 4M4 20L19 5M13 5H19V11',
+    unknown: 'M7 8C7 1 18 1 17 8C17 12 12 11 12 15M12 20V21',
+    group: 'M3 7Q7 1 10 6Q12 9 3 18H11M14 12H22M18 8V16',
+  };
+  function atlasIcon(add, host, key) {
+    const canvas = add(host, 'canvas', 'map-ink');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = canvas.height = 72;
+    const c = canvas.getContext('2d');
+    c.scale(3, 3);
+    c.lineJoin = c.lineCap = 'round';
+    c.lineWidth = 2.2;
+    c.fillStyle = c.strokeStyle = ({
+      story: '#ffce56', quest: '#87f3dc', hero: '#12f7dd', captain: '#91e4e0',
+      crown: '#ffce56', melee: '#ffda92', ranged: '#ffda92',
+    })[key] || '#fff1cb';
+    if (typeof Path2D === 'undefined') return;
+    const shape = new Path2D(atlasPaths[key] || atlasPaths.landmark);
+    if (['story','quest','hero'].includes(key)) c.fill(shape);
+    else c.stroke(shape);
+  }
+
   function monsterAtlas({ game, host, add, button, local, phone, clearCard, sync, visuals }) {
     const populations = game.atlasPopulations();
     const layer = add(host, 'div', 'atlas-fauna');
@@ -4526,8 +4566,8 @@
             hi = Math.max(...levels);
           add(caption, 'b', '', local('Lv. ', 'Nv. ') + lo + (hi > lo ? '–' + hi : ''));
         }
-        const w = Math.max(paired ? 82 : 50, caption ? caption.offsetWidth + 4 : 0);
-        const h = (paired ? 62 : 54) + (caption ? 30 : 0);
+        const w = Math.max(paired ? 80 : 46, caption ? caption.offsetWidth + 4 : 0);
+        const h = 46 + (caption ? 26 : 0);
         const center = project(pack);
         let pos;
         // Honor towns, goals and player first. Search outward in rings; no per-frame work.
@@ -4539,10 +4579,10 @@
             const y = Math.round(center.y + Math.sin(angle) * radius);
             const p = { x, y, w, h };
             if (
-              x < w / 2 ||
-              x > W - w / 2 ||
-              y < h / 2 ||
-              y > H - h / 2 ||
+              x < w / 2 + 18 ||
+              x > W - w / 2 - 18 ||
+              y < h / 2 + 18 ||
+              y > H - h / 2 - 18 ||
               occupied.some((q) => overlaps(p, q))
             )
               continue;
@@ -4555,10 +4595,10 @@
           continue;
         }
         occupied.push(pos);
-        const cy = pos.y - (caption ? 15 : 0);
+        const cy = pos.y - (caption ? 13 : 0);
         if (caption) {
           caption.style.left = pos.x + 'px';
-          caption.style.top = cy + 32 + 'px';
+          caption.style.top = cy + 23 + 'px';
         }
         for (const face of pack.faces) {
           const e = face.e,
@@ -4566,7 +4606,7 @@
           const b = button(layer, 'atlas-face', '', () => reveal(b, face));
           buttons.push(b);
           b.style.left = pos.x + side * 18 + 'px';
-          b.style.top = cy + side * 8 + 'px';
+          b.style.top = cy + 'px';
           b.setAttribute('aria-label', details(face).join(' · '));
           b.setAttribute('aria-expanded', 'false');
           const large = !!leader(e);
@@ -4574,27 +4614,8 @@
           b.classList.toggle('unknown', !face.known);
           portrait(b, face, large);
           if (!face.known) continue;
-          if (large)
-            add(b, 'span', e.captainProfile ? 'captain' : 'boss', e.captainProfile ? '◆' : '♛');
-          else {
-            const badge = add(b, 'span', e.ranged ? 'ranged' : 'melee');
-            const icon = add(badge, 'canvas', '');
-            icon.width = icon.height = 48;
-            const ctx = icon.getContext('2d');
-            ctx.translate(24, 24);
-            ctx.scale(3, 3);
-            ctx.rotate(0.72);
-            ctx.strokeStyle = '#ffd783';
-            ctx.lineWidth = 1.5;
-            ctx.lineCap = 'round';
-            ctx.stroke(
-              new Path2D(
-                e.ranged
-                  ? 'M-3 -5Q5 0 -3 5ZM-5 0H5M3 -2L5 0L3 2'
-                  : 'M0 5V-5L1 -3V1H-1V-3L0 -5M-3 2H3',
-              ),
-            );
-          }
+          const role = large ? (e.captainProfile ? 'captain' : 'crown') : (e.ranged ? 'ranged' : 'melee');
+          atlasIcon(add, add(b, 'span', role), role);
         }
       }
     }
@@ -4608,7 +4629,7 @@
     };
   }
 
-  const api = { create, monsterAtlas };
+  const api = { create, monsterAtlas, atlasIcon };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeMenus = api;
 })(typeof window !== 'undefined' ? window : globalThis);

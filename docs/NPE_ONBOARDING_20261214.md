@@ -62,6 +62,12 @@ Remove the unused order-button from the page template. Keep direct taps, Interac
 
 The gold exclamation mark for the current Millhaven tutorial destination has a separate 286-unit range in both render paths. Ordinary NPC names still appear within 220 units. Enemy names and health bars still depend on combat. The marker moves beside the destination when space above it is limited. Use the browser test below to check the Captain at 220, 221, 286 and 287 units in both the full Canvas pass and the overlay used by Pixi.
 
+## Regional atlas · dev.467 candidate, PR #1160
+
+All five regions draw terrain from live zone data. The north-up projection retains the established wide field of view. The map uses saved scenery to draw miniature buildings and vegetation, stonework, timber defenses and towers. Authored wall runs stop at openings. Isolated posts mark individual pieces where a course has no endpoints. This is a guide to the landscape. The movement solver still decides which paths are walkable.
+
+The legend groups guidance, destinations and habitats. Its icons reuse the same drawings as the map and nearby-site chooser. Crossed swords select a boss route. A crown marks an identified boss portrait and a shield identifies a captain. Paired portraits sit side by side, with blade and bow badges at the outer edges. Habitats are approximate, never live tracking. Defeat still reveals each variant independently. Phone players tap for details. Desktop captions include known level ranges. Discovery counters, existing navigation, witness rules and saved progress are unchanged.
+
 ## Regional map review · published in dev.316
 
 The dev.309 playtest exposed excessive marker size, displaced pins and confusing connector lines. The old legend omitted symbols and the map exposed undiscovered locations. The initial browser geometry checks did not establish visual acceptance.

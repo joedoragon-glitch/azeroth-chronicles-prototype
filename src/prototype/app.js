@@ -9955,6 +9955,7 @@
         z.crownInheritedDecks || [],
         0,
         true,
+        z.props,
       );
       ctx.restore();
       const pathsPainted = PrototypeVisuals.roads(
@@ -9970,30 +9971,8 @@
       if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
       PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
       ctx.restore();
-      // Small upright silhouettes at actual prop locations, independent of map aspect.
-      const scale = Math.min(0.32, Math.max(0.13, Math.sqrt(sx * sy)));
-      for (const p of z.props) {
-        const kind = p.structure || p.greenwoodNature || '';
-        const building =
-          /house|cottage|workshop|smithy|mill$|watchpost|ore-crane|foundry-yard-flue|command-post/.test(
-            kind,
-          );
-        if (
-          !building &&
-          !/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|roost|wet-grass|marsh-bush/.test(
-            kind,
-          ) &&
-          !/🌳|🌲/.test(p.icon || '')
-        )
-          continue;
-        const { x, y } = project(p);
-        ctx.save();
-        ctx.translate(x, y);
-        const factor = scale * (building ? 1.45 : 0.95);
-        ctx.scale(factor, factor);
-        PrototypeVisuals.draw(ctx, { ...p, renderKind: 'prop' }, { x: 0, y: 0 }, i);
-        ctx.restore();
-      }
+      const scale = Math.min(.24, Math.max(.124, Math.sqrt(sx * sy)));
+      PrototypeVisuals.atlasScenery(ctx, z, project, i, scale);
       ctx.restore();
     } else {
       ctx.fillStyle = '#453e49';
@@ -10166,42 +10145,49 @@
       // Keep the hero visible while reading the key.
       card.dataset.side = project(game.hero).x > root.clientWidth / 2 ? 'left' : 'right';
 
-      const entries = add(card, 'div', 'atlas-symbols');
-      function entry(icon, text, cls = '') {
-        const row = add(entries, 'div', '');
-        add(row, 'b', cls, icon);
+      const columns = add(card, 'div', 'atlas-symbols');
+      let entries = add(columns, 'div', 'atlas-column');
+      function section(title) {
+        add(entries, 'strong', 'atlas-heading', title);
+      }
+      function entry(icon, text) {
+        const row = add(entries, 'div', 'atlas-entry');
+        PrototypeMenus.atlasIcon(add, row, icon);
         add(row, 'span', '', text);
       }
-      entry('▼', local('You', 'Tú'), 'hero');
-      if (visible.some((p) => badge(p) === '◆'))
-        entry('◆', local('Main story', 'Historia'), 'story');
-      if (fauna.buttons.length) {
-        entry('?', local('Defeat to identify', 'Sin identificar'));
-        entry('◆', local('Captain', 'Capitán'), 'captain');
-        entry('♛', local('Boss', 'Jefe'));
-      }
-      if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
-      if ([...groups.values()].some((g) => g.length > 1))
-        entry('2+', local('Nearby sites', 'Lugares cercanos'));
+      section(local('Guidance', 'Orientación'));
+      entry('hero', local('You', 'Tú'));
+      if (visible.some(p => badge(p) === 'story')) entry('story', local('Main story', 'Historia'));
+      if (visible.some(p => badge(p) === 'quest')) entry('quest', local('Quest', 'Misión'));
+      if ([...groups.values()].some(g => g.length > 1))
+        entry('group', local('Nearby sites', 'Sitios cercanos'));
       const keys = {
-        '⌂': local('Refuge', 'Refugio'),
-        '⇄': local('Travel', 'Viaje'),
-        '▲': local('Dungeon', 'Mazmorra'),
-        '⚐': tr('Barracks'),
-        '↩': local('Exit', 'Salida'),
-        '⚔': local('Boss', 'Jefe'),
-        '◎': local('Last sighting', 'Avistamiento'),
-        '⚑': local('Stronghold', 'Fortín'),
-        '!': local('Witness', 'Testigo'),
-        '◇': local('Landmark', 'Lugar'),
+        rest: local('Refuge', 'Refugio'), transport: local('Travel', 'Viaje'),
+        dungeon: local('Dungeon', 'Mazmorra'), barracks: tr('Barracks'),
+        exit: local('Exit', 'Salida'), boss: local('Boss route', 'Ruta al jefe'),
+        report: local('Last sighting', 'Avistamiento'), mini: local('Stronghold', 'Fortín'),
+        witness: local('Witness', 'Testigo'), landmark: local('Landmark', 'Lugar'),
       };
-      for (const [icon, text] of Object.entries(keys))
-        if (visible.some((p) => symbol(p) === icon)) entry(icon, text);
+      const sitesShown = Object.keys(keys).filter(k => visible.some(p => symbol(p) === k));
+      if (sitesShown.length) section(local('Destinations', 'Destinos'));
+      for (const k of sitesShown) entry(k, keys[k]);
+      entries = add(columns, 'div', 'atlas-column');
+      if (fauna.buttons.length) {
+        section(local('Habitats', 'Hábitats'));
+        entry('melee', local('Melee', 'Cuerpo a cuerpo'));
+        entry('ranged', local('Ranged', 'A distancia'));
+        entry('captain', local('Captain', 'Capitán'));
+        entry('crown', local('Boss', 'Jefe'));
+        entry('unknown', local('Defeat to identify', 'Sin identificar'));
+      }
       const sites = places.filter(discoverable);
       const volumes = sites.filter((p) => p.sideDungeon);
+      const rescues = regional.filter((q) => q.kind === 'rescue');
+      if (volumes.length || (outside && sites.length) || rescues.length)
+        section(local('Progress', 'Progreso'));
       if (volumes.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Codices collected', 'Códices obtenidos') +
@@ -10210,10 +10196,9 @@
             '/' +
             volumes.length,
         );
-      const rescues = regional.filter((q) => q.kind === 'rescue');
       if (outside && sites.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Sites visited', 'Lugares visitados') +
@@ -10224,7 +10209,7 @@
         );
       if (rescues.length)
         add(
-          card,
+          entries,
           'p',
           '',
           local('Specialists rescued', 'Especialistas rescatados') +
@@ -10367,18 +10352,9 @@
                   ? 0
                   : 1;
     const visible = places.filter((p) => !unknown(p)).sort((a, b) => priority(b) - priority(a));
-    const icons = {
-      rest: '⌂',
-      transport: '⇄',
-      dungeon: '▲',
-      mini: '⚑',
-      barracks: '⚐',
-      boss: '⚔',
-      exit: '↩',
-      report: '◎',
-    };
-    const symbol = (p) => (p.thornReport ? '!' : icons[p.kind] || '◇');
-    const badge = (p) => (pins.get(p)?.some(isMain) ? '◆' : pins.has(p) ? '✦' : '');
+    const symbol = (p) => p.thornReport ? 'witness' :
+      ['rest','transport','dungeon','mini','barracks','boss','exit','report'].includes(p.kind) ? p.kind : 'landmark';
+    const badge = (p) => pins.get(p)?.some(isMain) ? 'story' : pins.has(p) ? 'quest' : '';
     const groups = new Map();
     let choosing = null;
     function choose(p) {
@@ -10388,8 +10364,11 @@
       dismiss();
       choosing = p;
       card.dataset.side = project(p).x > root.clientWidth / 2 ? 'left' : 'right';
-      for (const n of group)
-        button(card, 'atlas-choice', symbol(n) + ' ' + label(n) + ' ' + badge(n), () => select(n));
+      for (const n of group) {
+        const choice = button(card, 'atlas-choice', label(n), () => select(n));
+        PrototypeMenus.atlasIcon(add, choice, symbol(n));
+        if (badge(n)) PrototypeMenus.atlasIcon(add, choice, badge(n));
+      }
       finishCard(markers.get(p));
     }
     for (const p of visible) {
@@ -10452,7 +10431,7 @@
     function layout() {
       const w = root.clientWidth,
         h = root.clientHeight,
-        scale = Math.min(2, window.devicePixelRatio || 1);
+        scale = Math.min(2, Math.sqrt(6000000 / (w * h)));
       if (!w || !h) return;
       for (const layer of [canvas, overlay]) {
         layer.width = Math.round(w * scale);
@@ -10475,19 +10454,27 @@
         if (host) groups.get(host).push(p);
         else groups.set(p, [p]);
       }
-      const occupied = [...groups.keys(), game.hero].map((p) => ({ ...project(p), w: 34, h: 36 }));
+      const occupied = [...groups.keys()].map(p => ({ ...project(p), w: 44, h: 44 }));
+      const pointer = project(game.hero);
+      occupied.push({x:pointer.x, y:pointer.y-10, w:28, h:28});
       for (const [p, group] of groups) {
         const b = markers.get(p);
         b.replaceChildren();
         b.setAttribute('aria-pressed', String(group.includes(selected)));
-        add(b, 'span', 'atlas-icon', symbol(p));
-        const tag = group.some((n) => badge(n) === '◆')
-          ? '◆'
-          : group.some((n) => badge(n))
-            ? '✦'
-            : '';
-        if (tag) add(b, 'span', tag === '◆' ? 'primary' : 'quest', tag);
-        if (group.length > 1) add(b, 'span', 'atlas-count', String(group.length));
+        PrototypeMenus.atlasIcon(add, add(b, 'span', 'atlas-icon'), symbol(p));
+        const tag = group.some(n => badge(n) === 'story') ? 'story' : group.some(badge) ? 'quest' : '';
+        // Move corner badges away from the pointer without moving the destination.
+        const anchor = project(p);
+        const corner = (kind, side, text = '') => {
+          const el = add(b, 'span', kind, text);
+          if (Math.abs(pointer.x - anchor.x - side * 13) < 20 &&
+              Math.abs(pointer.y - 11 - (anchor.y - 13)) < 20) {
+            el.style.top = '27px';
+          }
+          return el;
+        };
+        if (tag) PrototypeMenus.atlasIcon(add, corner(tag === 'story' ? 'primary' : 'quest', 1), tag);
+        if (group.length > 1) corner('atlas-count', -1, String(group.length));
         b.setAttribute(
           'aria-label',
           group
@@ -10497,20 +10484,20 @@
         if (p.kind !== 'rest' && !(p.kind === 'dungeon' && !p.sideDungeon) && !active(p)) continue;
         const caption = add(b, 'span', 'atlas-town', label(p));
         if (p.kind !== 'rest') caption.classList.add('atlas-site');
-        const a = project(p),
+        const a = anchor,
           width = caption.offsetWidth || 100,
           height = caption.offsetHeight || 20;
         for (const [dx, dy] of [
-          [0, 24],
-          [0, -31],
-          [width / 2 + 19, 0],
-          [-width / 2 - 19, 0],
+          [0, 32],
+          [0, -26],
+          [width / 2 + 22, 0],
+          [-width / 2 - 22, 0],
         ]) {
           const x = Math.min(w - width / 2 - 3, Math.max(width / 2 + 3, a.x + dx)),
             y = a.y + dy;
           if (
-            y < height / 2 ||
-            y > h - height / 2 ||
+            y < height / 2 + 5 ||
+            y > h - height / 2 - 5 ||
             occupied.some(
               (o) =>
                 Math.abs(x - o.x) < (width + o.w) / 2 &&

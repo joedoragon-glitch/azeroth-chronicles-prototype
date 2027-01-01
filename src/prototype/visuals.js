@@ -29631,6 +29631,64 @@ function havenBanks(ctx,screen,poly,line,visible){
   wall([[886,1369],[938,1367],[978,1342]],8);
 }
 
+  // North-up atlas ink. Wall endpoints use authored courses, never a perimeter
+  // bounding box, which would paint right across the entrances.
+  function atlasScenery(ctx, zone, project, region, scale) {
+    const courses = [], towers = [], houses = [], cover = [];
+    for (const p of zone.props) {
+      const k = p.structure || p.greenwoodNature || '';
+      if (p.hidden) continue;
+      if (/^(stonewall|palisade|frontier-palisade|crown-wall)$/.test(k)) {
+        const span = p.greenwoodWall || p.marchSpan, g = p.works || p.geometry;
+        if (g?.gate) continue;
+        const wall = (a,b) => courses.push([project(a), project(b), k.includes('palisade')]);
+        if (span?.a && span.b) wall(span.a,span.b);
+        else if (p.span || g?.length) {
+          const [dx,dy] = p.span || (g.flip ? [0,g.length] : [g.length,0]);
+          wall({x:p.x-dx/2,y:p.y-dy/2},{x:p.x+dx/2,y:p.y+dy/2});
+        } else if (p.roostEdges) {
+          for (const d of p.roostEdges)
+            wall(p,{x:p.x+(Math.abs(d)===1?25*d:0),y:p.y+(Math.abs(d)===2?12.5*d:0)});
+        } else towers.push([project(p), g?.tower || p.fortCorner, k.includes('palisade')]);
+      } else if (/house|cottage|workshop|smithy|mill$|watchpost|ore-crane|command-post|command-tent|water-tower|^forge$|^mine-supports$|^roost$/.test(k)) {
+        houses.push(p);
+      } else if (/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|wet-grass|marsh-bush/.test(k) || /🌳|🌲/.test(p.icon || '')) {
+        cover.push(p);
+      }
+    }
+    ctx.save();
+    ctx.lineJoin = ctx.lineCap = 'round';
+    // Miniatures stay upright and keep the region's native roof and plant art.
+    const stamp = (p, factor) => {
+      const {x,y} = project(p);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(factor,factor);
+      drawYardRoof(ctx,{...p,renderKind:'prop'},{x:0,y:0},region);
+      ctx.restore();
+    };
+    for (const p of cover) stamp(p,scale*.94);
+    for (const shadow of [true,false]) {
+      ctx.lineWidth = shadow ? 3.8 : 1.9;
+      for (const [a,b,timber] of courses) {
+        ctx.strokeStyle = shadow ? '#342b29' : timber ? '#c39254' : '#c5bba0';
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+    }
+    for (const [a,tower,timber] of towers) {
+      const r = tower ? 3.3 : 1.9;
+      ctx.fillStyle = '#382f2a';
+      ctx.fillRect(a.x-r,a.y-r,r*2,r*2);
+      ctx.fillStyle = timber ? '#c39254' : '#d4c8a7';
+      ctx.fillRect(a.x-r+1,a.y-r+1,r*2-2,r*2-2);
+    }
+    for (const p of houses.sort((a,b)=>a.y-b.y)) stamp(p,scale*1.4);
+    ctx.restore();
+  }
+
   function terrain(
     ctx,
     screen,
@@ -33660,6 +33718,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     roads,
     footpaths,
     terrain,
+    atlasScenery,
     terrainMotionLines,
     bridges,
     atmosphere,

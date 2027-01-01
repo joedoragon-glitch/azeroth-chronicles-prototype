@@ -2154,7 +2154,7 @@ body[data-experience] #modal[data-view='atlas'] #modal-content {
   max-height: none;
 }
 body[data-experience] #modal[data-view='atlas'] #modal-description,
-#modal[data-view='atlas'] #modal-description canvas {
+#modal[data-view='atlas'] #modal-description > canvas {
   display: block;
   position: absolute;
   inset: 0;
@@ -2251,12 +2251,6 @@ body.menu-open:has(#modal[data-view='atlas']) #message {
     bold clamp(13px, 1.15vw, 17px) / 1.1 Georgia,
     serif;
 }
-body[data-experience] #modal[data-view='atlas'] #modal-actions[data-legend] {
-  width: min(252px, 38%);
-  padding: 9px 12px;
-  font-size: 13px;
-  line-height: 1.3;
-}
 body[data-experience]
   #modal[data-view='atlas']
   button:is(:focus-visible, .selected, [aria-pressed='true'], :hover) {
@@ -2348,17 +2342,71 @@ body.menu-open #gpu-renderer-trial.recovery-paused {
 }
 #modal[data-view='atlas'] .atlas-symbols {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 4px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid #755b7c;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 14px;
 }
-#modal[data-view='atlas'] .atlas-symbols div { display:flex; align-items:center; gap:4px; }
-#modal[data-view='atlas'] .atlas-symbols b { min-width:18px; text-align:center; }
-#modal[data-view='atlas'] .atlas-symbols .hero { color:#12f7dd; }
-#modal[data-view='atlas'] .atlas-symbols .story { color:#ffcd44; }
-#modal[data-view='atlas'] .atlas-symbols .quest { color:#a4ffe5; }
+#modal[data-view='atlas'] .atlas-column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* Atlas artwork uses the same grid on a destination, its chooser and the key.
+   Only the two drawing layers fill the map. Nested canvases size to their badge. */
+#modal[data-view='atlas'] .map-ink {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  flex: none;
+  pointer-events: none;
+}
+#modal[data-view='atlas'] .atlas-icon {
+  background: #231831;
+}
+#modal[data-view='atlas'] .atlas-pin :is(.primary,.quest,.atlas-count) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  height: 15px;
+}
+#modal[data-view='atlas'] .atlas-pin :is(.primary,.quest) .map-ink,
+#modal[data-view='atlas'] .atlas-face span .map-ink,
+#modal[data-view='atlas'] .atlas-pin[data-kind='landmark'] .map-ink {
+  width: 12px;
+  height: 12px;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions button.atlas-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#modal[data-view='atlas'] .atlas-choice .map-ink:first-of-type { order: -1; }
+#modal[data-view='atlas'] .atlas-choice .map-ink + .map-ink { margin-left: auto; }
+#modal[data-view='atlas'] .atlas-heading {
+  grid-column: 1 / -1;
+  font: bold 12px/16px Georgia, serif;
+  letter-spacing: .06em;
+  color: #f3cc84;
+  border-bottom: 1px solid #73576a;
+  padding-bottom: 2px;
+}
+#modal[data-view='atlas'] .atlas-heading:not(:first-child) { margin-top: 4px; }
+#modal[data-view='atlas'] .atlas-entry { display:flex; align-items:center; gap:6px; }
+#modal[data-view='atlas'] .atlas-symbols .map-ink { width: 15px; height: 15px; }
+body[data-experience] #modal[data-view='atlas'] #modal-actions[data-legend] {
+  width: min(378px, 49%);
+  font-size: 12px;
+  line-height: 1.25;
+  padding: 9px 12px;
+}
+#modal[data-view='atlas'] #modal-actions[data-legend] p { margin: 3px 0; }
+body[data-experience] #modal[data-view='atlas'] #modal-actions[data-legend] button {
+  width: 100%;
+  margin: 5px 0 0;
+  padding-block: 3px;
+}
 #modal[data-view='atlas'] .atlas-ground { box-shadow:inset 0 0 24px #20192b69; }
 body[data-experience] #modal[data-view='atlas'] #modal-description .atlas-pin:not(:focus-visible,:hover) { outline: none; }
 
@@ -2635,15 +2683,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 #modal[data-view='atlas'] #modal-description .atlas-face > canvas {
   box-sizing: border-box;
+  margin: 0;
+  position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  height: auto;
-  aspect-ratio: 1;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 31px;
+  height: 31px;
   border-radius: 50%;
   border: 1.5px solid #f7d893;
   box-shadow:
     0 0 0 1px #20152e,
     0 2px 4px #10091fbb;
+}
+#modal[data-view='atlas'] #modal-description .atlas-face.leader > canvas {
+  width: 37px;
+  height: 37px;
 }
 #modal[data-view='atlas'] #modal-description .atlas-face.unknown > canvas {
   border-color: #b7a8be;
@@ -2661,32 +2716,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 #modal[data-view='atlas'] .atlas-face span {
   position: absolute;
-  top: -4px;
+  display: grid;
+  place-items: center;
+  top: -1px;
   left: 50%;
   transform: translateX(-50%);
-  width: 21px;
-  height: 12px;
-  background: #ffd783;
-  color: #21162e;
-  font:
-    bold 12px/12px Georgia,
-    serif;
+  width: 18px;
+  height: 14px;
+  background: #21162e;
+  border: 1px solid #ffd783;
   border-radius: 6px;
 }
-#modal[data-view='atlas'] .atlas-face span.captain {
-  background: #98e5df;
-}
+#modal[data-view='atlas'] .atlas-face span.captain { border-color: #91e4e0; }
 #modal[data-view='atlas'] .atlas-face :is(.melee, .ranged) {
   top: 23px;
-  left: 2px;
+  left: 6px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #21162e;
-  border: 1px solid #ffd783;
 }
-#modal[data-view='atlas'] .atlas-face .ranged {
-  left: 34px;
+#modal[data-view='atlas'] .atlas-face .ranged { left: 30px; }
+#modal[data-view='atlas'] .atlas-fauna .atlas-species {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 #modal[data-view='atlas'] :is(.atlas-species, .atlas-fact) {
   position: absolute;
@@ -2730,9 +2783,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     13px/18px system-ui,
     sans-serif;
 }
-#modal[data-view='atlas'] .atlas-symbols .captain {
-  color: #98e5df;
-}
+
 
 /* One passive instruction beneath the existing vitals and command panel. */
 #quest-step {

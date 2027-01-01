@@ -225,6 +225,15 @@ function overlaps(a, b) {
           await f.locator('#modal-actions').innerText(),
           /Sites visited|Lugares visitados/,
         );
+        // Generic menu canvas margins once pushed the drawings below their badges.
+        const misaligned = await f.locator('.atlas-pin:visible .atlas-icon > canvas, .atlas-face > canvas')
+          .evaluateAll(nodes => nodes.filter(node => {
+            const a = node.getBoundingClientRect(), b = node.parentElement.getBoundingClientRect();
+            return Math.abs(a.x + a.width / 2 - b.x - b.width / 2) > 1 ||
+              Math.abs(a.y + a.height / 2 - b.y - b.height / 2) > 1;
+          }).length);
+        assert.equal(misaligned, 0, id + ' centered artwork');
+        assert.equal(await f.locator('.atlas-column').count(), 2);
         await capture('key');
         await press(f.locator('.atlas-dismiss'));
         assert.deepEqual(await geometry(), before);
