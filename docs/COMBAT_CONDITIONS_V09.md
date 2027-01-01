@@ -8,6 +8,14 @@ Rogue songs use the same marks on the performer and each affected companion. Cad
 
 Enemy Slow, Dizzy, Silence, Wither and Weaken use the regular status rows. An interrupt, a push or a one-time cooldown increase has no separate duration to display. Consult the skill journal for the precise scope of each form.
 
+### Inspecting the hero
+
+With world tapping enabled, briefly tap or click the hero to expand both columns. The hero keeps moving and fighting. Timers follow combat time and show the remaining duration of the last active source of each icon, rounded up to tenths. A stack can drop before that timer expires. Standing effects can end early on leaving their area. The hero can see all queued effects. Other actors keep four rows per side. Tap again or tap the ground to dismiss. The Character button below the hero opens the existing character sheet, even when there are no active effects. Enemy and NPC hits retain priority. Holding, dragging and secondary clicks keep their previous controls.
+
+### Reading skill effects
+
+The #993 phone hold and desktop hover reminders, journal, instructor previews and companion descriptions reuse the combat symbols in English and Spanish. A skill form shows each symbol once, on the first recognized phrase or matching statistic. The next-rank comparison can show the icon independently. Charged Lead Feet and Sticky Shuffle use Dizzy even though both forms share a timing key called `slow`. Only the inspection view adds timers to the hero’s world icons.
+
 ## Hawk retreat lock
 
 The boot under a red prohibition sign beside an enemy indicates Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. The icon disappears when the last lock expires. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.

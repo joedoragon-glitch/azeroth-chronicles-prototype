@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.445 -->
-**Current code/build version:** `0.9.1+snapshot.dev.445` — [Four status rows per side with stack counts and a Hawk retreat lock icon](COMBAT_CONDITIONS_V09.md#hawk-retreat-lock). Candidate pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.445` — [Shared skill and status icons, four rows per side and self-tap inspection](COMBAT_CONDITIONS_V09.md#reading-status-icons). Candidate pending publication.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.444` — [#1137](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1137) updated enemy pursuit, regrouping, resets and Ranger Slow. [Pages run 53093929097](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53093929097) published `98fad7f96210`. Public revision and title screen verified.
 

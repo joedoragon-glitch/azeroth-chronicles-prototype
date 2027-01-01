@@ -73,3 +73,42 @@ for (const key of ['ward','immunity','slow','dizzy','retreat-prevented','basicPo
   seen.add(String(pixels));
 }
 console.log('PASS Rogue recipient icons, overlapping songs, field exit, re-entry and expiry');
+{
+  const {g,e} = fixture(), h = g.hero;
+  for (const slot of [2,4,8]) assert(g.castRoguePerformance(slot,e.id));
+  g.applySlow(h, 2);
+  g.applyWeaken(h, 2, 4);
+  const before = JSON.stringify(g.snapshot());
+  const rows = Art.heroStatusRows(g);
+  assert.equal(rows.filter(r=>r.buff).length,5,'inspection includes hidden benefits');
+  assert.equal(rows.find(r=>r.key==='weaken').stacks,2);
+  assert.equal(rows.find(r=>r.key==='weaken').remaining,4);
+  assert(rows.every(r=>r.remaining>0));
+  Art.inspectHero(h,true);
+  assert.equal(marks(g,h),0,'no duplicate compact rows');
+  Art.inspectHero(h,false);
+  assert.equal(marks(g,h),4,'compact cap restored');
+  assert.equal(JSON.stringify(g.snapshot()),before,'inspection never changes the save');
+  g.s.time+=1;
+  assert.equal(Art.heroStatusRows(g).find(r=>r.key==='weaken').remaining,3);
+}
+{
+  const {g} = fixture(), h=g.hero;
+  g.applyWard(h,'first',.1,g.s.time+1);
+  g.applyWard(h,'second',.2,g.s.time+4);
+  g.applyRogueSongBoon(h,'quickstep',{seconds:3,move:.1,recovery:.1});
+  g.applyRogueSongBoon(h,'borrowedTime',{seconds:5,specialRecovery:.1});
+  const timers=()=>Object.fromEntries(Art.heroStatusRows(g).map(r=>[r.key,r.remaining]));
+  assert.deepEqual(timers(),{ward:4,haste:3,recovery:5});
+  g.s.time+=4;
+  assert.deepEqual(timers(),{recovery:1});
+  g.s.time++;
+  assert.deepEqual(timers(),{});
+}
+{
+  const ref = require('../src/prototype/skill-reference.js'), {g}=fixture();
+  const icons = ref.changes(g,2,1).map(section=>section.rows.map(row=>row.condition).filter(Boolean));
+  assert(icons[0].includes('slow') && icons[1].includes('dizzy'));
+  assert(icons.every(keys=>keys.includes('haste') && keys.includes('recovery')));
+}
+console.log('PASS expanded hero rows, live timers, shared expiry and journal previews');

@@ -4430,6 +4430,12 @@
         }
         return hit;
       },
+      heroBounds() {
+        game = getGame();
+        const hero = presentEntity(game.hero, 'hero'), scale = zoom();
+        const foot = visualPosition(hero, screen(hero)), height = spriteHeight(hero) * scale;
+        return { x: foot.x * scale, y: foot.y * scale, height };
+      },
       visualPositionFor: (visual) => {
         game = getGame();
         const p = visualPosition(visual, screen(visual));

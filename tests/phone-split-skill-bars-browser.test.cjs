@@ -111,6 +111,8 @@ const server = http.createServer((req, res) => {
         g.enter('vale');
         Prototype.updateHUD(); // Entering town clears the previous case. Menus preserve the queue.
         g.s.mercyTime = 0;
+        // These post-introduction cases inspect unlocked bars, including Rogue.
+        g.s.discovered['npe:v1:combatIntro'] = true;
         g.s.recallActive = false;
         Prototype.frameSkip.suspend(); // Reset frame history after synchronous fixture transitions.
         Object.assign(g.hero, {
@@ -428,7 +430,26 @@ const server = http.createServer((req, res) => {
     await reset('paladin', 0);
     await inspect(2, false, /Sundering Strike/, ['weaken']);
     await reset('rogue', 0);
-    await inspect(2, true, /Can.t Dance/, ['dizzy']);
+    await inspect(2, true, /Can.t Dance/, ['dizzy', 'haste', 'recovery']);
+    await panel.locator('div').tap();
+    const firstForm = page.locator('#modal-description section').first();
+    for (const key of ['dizzy','haste','recovery']) {
+      const icon = firstForm.locator('canvas[data-condition="' + key + '"]');
+      assert.equal(await icon.count(), 1, key + ' shown once in the selected form');
+      assert(await icon.evaluate(c => c.clientWidth > 0 && c.clientWidth <=
+        1.4 * parseFloat(getComputedStyle(c.parentElement).fontSize)), 'inline journal icon');
+    }
+    await page.evaluate(() => Prototype.closeMenu());
+    await reset('rogue',0);
+    const self = await page.evaluate(() => {
+      const {x,y,height} = Prototype.renderer.heroBounds();
+      return {x, y:y-height/2};
+    });
+    await page.touchscreen.tap(self.x,self.y);
+    await page.locator('#hero-inspection button').tap({timeout:3000});
+    assert.equal(await page.locator('#modal').getAttribute('data-view'), 'character');
+    assert.equal(await page.locator('#hero-inspection').count(),0);
+    await page.evaluate(() => Prototype.closeMenu());
 
     // Drag/cancel and menu transitions never complete an orphaned tap.
     await reset('mage', 0);

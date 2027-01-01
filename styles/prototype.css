@@ -2442,6 +2442,12 @@ body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-des
 body:is([data-experience='phone'], [data-experience='desktop']) .phone-skill-condition {
   white-space: nowrap;
 }
+#modal canvas[data-condition] {
+  display: inline-block;
+  margin: 0;
+  border: 0;
+}
+#modal .phone-skill-condition > canvas[data-condition],
 body:is([data-experience='phone'], [data-experience='desktop']) .phone-skill-condition > canvas {
   display: inline-block;
   width: 1.15em;
@@ -2754,3 +2760,48 @@ body[data-experience='phone'] #quest-step {
 }
 #quest-step span { color: #ffdb89; }
 #quest-step.quiet { opacity: .36; }
+
+
+/* Only the Character shortcut takes input. Status rows leave the world tappable. */
+#hero-inspection {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: #fff4d6;
+  font: bold 12px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: -1px -1px 1px #101824, 1px 1px 1px #101824, 0 0 3px #101824;
+}
+#hero-inspection > div {
+  position: absolute;
+  top: var(--mid);
+  transform: translateY(-50%);
+}
+#hero-inspection .harmful { right: var(--gap); }
+#hero-inspection .beneficial { left: var(--gap); }
+#hero-inspection > div > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: clamp(16px, 4.7vh, 22px);
+}
+#hero-inspection .harmful > div { flex-direction: row-reverse; }
+#hero-inspection canvas { width: 1.55em; height: 1.55em; }
+#hero-inspection button {
+  pointer-events: auto;
+  position: absolute;
+  top: 20px;
+  transform: translateX(-50%);
+  font: inherit;
+  padding: 5px 10px;
+  min-height: 29px;
+  color: #ffdfa1;
+  background: #152935f2;
+  border: 1px solid #c79e64;
+  border-radius: 8px;
+}

@@ -663,6 +663,9 @@
       if (getGame().s.mode === 'arena') return getLanguage() === 'es' ? 'GRATIS' : 'FREE';
       return cost + (getLanguage() === 'es' ? ' coronas' : ' crowns');
     }
+    function skillChoice(...args) {
+      return { ...action(...args), showConditions: true };
+    }
     function rangerTeacher(n, back) {
       const g = getGame(), es = getLanguage() === 'es', catalog = g.teacherCatalog(n.family);
       const actions = catalog.train.filter(id => g.skillLevel(id) || catalog.learn.includes(id)).map(id => {
@@ -703,6 +706,7 @@
         notes.push(es ? 'Tus compañeros también desbloquean su segunda habilidad.' :
           'Your companions also unlock their second skill.');
       openMenu(name + (es ? ' · Nivel ' : ' · Level ') + (level ? level + ' → ' + next : '1'), {
+        showConditions: true,
         summary: instructor ? (level ? translate((info.tap || info.charge).effect) : name) :
           g.boss(family).captive + ' · ' + price,
         sections, note: notes.join('\n'),
@@ -739,7 +743,7 @@
             cost = g.skillTrainingCost(s[0], rank),
             card = professionSkillCard(s[0]),
             capped = rank >= cap;
-          return action(
+          return skillChoice(
             capped
               ? card.name + ' · Rank ' + rank + ' · Finished here'
               : (rank ? 'Train ' : 'Learn ') + card.name + ' · ' + (arenaFree ? 'FREE' : cost + ' crowns'),
@@ -835,12 +839,6 @@
         : 'Tap Rally to give the order. Hold for 0.35 s to Recall, even during Rally recovery. Tap during the five-second Recall to cancel.';
     }
     function skillSections(info, preferred) {
-      const bonuses = getGame().hero.class === 'rogue' ? {
-        criticalCadence: 'basicPower', allyBuff: 'basicPower', move: 'haste',
-        recovery: 'recovery', specialRecovery: 'recovery', protection: 'protection',
-        incomingHealing: 'mending', resistance: 'resistance', ward: 'ward',
-        outgoing: 'power', criticalChance: 'critical', specialDamage: 'specialPower',
-      } : null;
       const forms = [info.auto, info.tap, info.charge].filter(Boolean);
       if (preferred && info[preferred]) forms.unshift(...forms.splice(forms.indexOf(info[preferred]), 1));
       return forms.map(
@@ -850,7 +848,7 @@
           showConditions: true,
           rows: form.metrics.map((m) => ({
             label: m.label, value: SkillReference.value(m),
-            condition: m.value > 0 ? bonuses?.[m.key] : undefined,
+            condition: SkillReference.metricCondition(getGame(), m, form === info.charge),
           })),
         }),
       );
@@ -871,6 +869,7 @@
         return openMenu(info.name, {
           summary: (es ? 'Nivel ' : 'Level ') + info.rank + '/6',
           sections: skillSections(info, preferred),
+          skillNotes: true,
           note: slot === 4 ? rallyControls() + '\n' + translate(info.note) : info.note,
         }, [
           ...(info.rank < 6 ? [action(es ? 'Ver el próximo nivel' : 'Preview next level',
@@ -893,6 +892,7 @@
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
           sections: [...skillSections(info, preferred), ...(info.tap && info.charge ? [skillRecovery(g, slot)] : [])],
+          skillNotes: true,
           note: info.note,
         },
         [
@@ -1274,7 +1274,7 @@
           .filter(({id}) => game.skillLevel(id))
           .map(({id}) => {
             const card = professionSkillCard(id);
-            return action(translate(card.name) + (getLanguage() === 'es' ? ' · Nivel ' : ' · Level ') +
+            return skillChoice(translate(card.name) + (getLanguage() === 'es' ? ' · Nivel ' : ' · Level ') +
               game.skillLevel(id), () => skillDetail(id, () => skillBook(back)), card.role);
           }) : D.skills
           .filter(([slot]) => game.hero.skills[slot - 1] > 0)
@@ -1282,7 +1282,7 @@
             const slot = s[0],
               card = professionSkillCard(slot),
               rank = game.hero.skills[slot - 1] || 0;
-            return action(
+            return skillChoice(
               'Skill ' + slot + ' · ' + card.name + ' · Rank ' + rank,
               () => skillDetail(slot, () => skillBook(back)),
               rank ? card.role : card.name,
@@ -1297,7 +1297,7 @@
           : 'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
         [
           ...choices,
-          action(
+          skillChoice(
             'Combat conditions',
             () => combatConditions(() => skillBook(back)),
             'Slow, Dizzy, Silence, interruption and protection',
@@ -1330,17 +1330,17 @@
           { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
           : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
           g.hero.class !== 'paladin' && g.activeLivingParty().some(u => !g.companyRanged(u)) &&
-            { title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
+            { condition: 'taunt', title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
               text: es ? `Si te atacan, un defensor a menos de ${provoke.range} unidades atrae al enemigo durante ${provoke.duration} s (${provoke.bossDuration} s contra jefes). No causa daño. Reagrupar cancela la provocación.`
                 : `When you are targeted, a defender within ${provoke.range} units draws the attacker for ${provoke.duration} s (${provoke.bossDuration} s for bosses). Deals no damage. Recall ends Provoke.` },
-          troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
+          troops.has('soldier') && { condition: veteran ? 'ward' : undefined, title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
               '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
               power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
-          troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
+          troops.has('soldier') && { showConditions: true, title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
             text: es ? 'Con la mitad de salud o menos, o ante un ataque que no puede esquivar, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
               : 'At half health or less, or when a warned attack cannot be avoided, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
-          troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
+          troops.has('archer') && { showConditions: true, title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
               (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
               (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },

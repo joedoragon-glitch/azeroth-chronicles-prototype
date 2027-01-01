@@ -2830,7 +2830,83 @@
     if (finale?.criticalChance) badge('critical');
     if (finale?.specialDamage) badge('specialPower');
   }
-  function orderedMarks(unit, marks) {
+  const inspecting = new WeakSet();
+  function inspectHero(hero, enabled) {
+    if (enabled) inspecting.add(hero);
+    else inspecting.delete(hero);
+  }
+  function partyMarks(game, ally) {
+    const now = game.s.time;
+    const marks = [];
+    const badge = (...mark) => marks.push(mark);
+    if (game.masonRooted?.(ally)) badge('root');
+    if (game.tacticalHidden?.(ally)) badge('cover');
+    if (game.tacticalScatterState?.(ally)) badge('scatter');
+    if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste');
+    const companionRally = ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now;
+    if (game.tacticalStatus?.(ally, 'rally') || companionRally)
+      badge('rally', null, companionRally ? 6 : 5);
+    if (game.witherHealingFactor?.(ally) < 1) badge('wither');
+    if (ally.immune > 0) badge('immunity');
+    const tired = ally === game.hero && game.tiredStacks?.();
+    if (tired) badge('tired', tired);
+    if (game.concussionActive?.(ally)) badge('concussion');
+    const weaken = game.weakenState?.(ally).count || 0;
+    if (weaken) badge('weaken', weaken);
+    if (game.activeWard?.(ally)) badge('ward');
+    if (game.mageSilenceActive(ally)) badge('silence');
+    if (ally.slow > 0) badge('slow', ally.slowStacks || 1);
+    if (ally.dizzy > 0) badge('dizzy', ally.dizzyStacks || 1);
+    partyBenefits(game, ally, badge);
+    return marks;
+  }
+  // Inspection reads live clocks. For a shared symbol, show how long until
+  // its final source expires. An earlier source can end without removing it.
+  function heroStatusRows(game) {
+    const h = game.hero, now = game.s.time;
+    const deadlines = new Map();
+    function until(key, end) {
+      if (end > now) deadlines.set(key, Math.max(deadlines.get(key) || 0, end));
+    }
+    for (const key of ['root','cover','haste','rally','silence'])
+      until(key, game.tacticalStatus(h, key)?.until);
+    const root = game._masonRoots?.get(h);
+    if (root?.zone === game.zoneId && root.source.hp > 0 && !root.source.returning && !root.source.neutral)
+      until('root', root.until);
+    until('cover', h.rogueDustCoverUntil);
+    until('scatter', now + game.tacticalScatterState(h)?.remaining);
+    until('haste', now + h.haste);
+    if (h.rangerRallyZone === game.zoneId) until('rally', h.rangerRallyUntil);
+    for (const effect of game.witherEffects(h) || []) if (effect.antiHeal) until('wither', effect.until);
+    until('immunity', now + h.immune);
+    for (const end of game._tired || []) until('tired', end);
+    until('concussion', game._concussions?.get(h)?.until);
+    until('weaken', game.weakenState(h).until);
+    for (const layer of game._wards?.get(h)?.values() || []) until('ward', layer.until);
+    const silence = h.silenceField;
+    if (silence?.zone === game.zoneId && Math.hypot(h.x-silence.x, h.y-silence.y) <= silence.radius)
+      until('silence', Math.min(silence.until, silence.casterUntil ?? silence.until));
+    until('slow', now + h.slow);
+    until('dizzy', now + h.dizzy);
+    until('protection', game.activeWaterball()?.until);
+    if (h.class === 'rogue') {
+      for (const [family, ...keys] of [
+        ['cadence','basicPower'], ['refrain','basicPower'], ['quickstep','haste','recovery'],
+        ['borrowedTime','recovery'], ['steadyBeat','protection'], ['mending','mending'],
+        ['firmFooting','power'], ['finale','critical','specialPower'],
+      ]) {
+        const boon = game.rogueSongBoon(h, family);
+        if (boon) for (const key of keys) until(key, boon.until);
+      }
+      for (const field of game.rogueMusicFields()) {
+        until('resistance', field.until);
+        if (field.charged) until('ward', field.until);
+      }
+    }
+    return orderedMarks(h, partyMarks(game,h), Infinity).map(({mark:[key,stacks], buff}) =>
+      ({key, stacks, buff, remaining: (deadlines.get(key) || now) - now}));
+  }
+  function orderedMarks(unit, marks, limit = statusRows) {
     const prior = statusOrder.get(unit);
     if (!marks.length) {
       if (prior) statusOrder.delete(unit);
@@ -2845,7 +2921,7 @@
     for (const key of order) {
       const buff = beneficial.has(key);
       const row = buff ? right++ : left++;
-      if (row < statusRows) rows.push({ mark: active.get(key), row, buff });
+      if (row < limit) rows.push({ mark: active.get(key), row, buff });
     }
     return rows;
   }
@@ -3077,27 +3153,8 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
-      const marks = [];
-      const badge = (...mark) => marks.push(mark);
-      if (game.masonRooted?.(ally)) badge('root');
-      if (game.tacticalHidden?.(ally)) badge('cover');
-      if (game.tacticalScatterState?.(ally)) badge('scatter');
-      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste');
-      const companionRally = ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now;
-      if (game.tacticalStatus?.(ally, 'rally') || companionRally)
-        badge('rally', null, companionRally ? 6 : 5);
-      if (game.witherHealingFactor?.(ally) < 1) badge('wither');
-      if (ally.immune > 0) badge('immunity');
-      const tired = ally === game.hero && game.tiredStacks?.();
-      if (tired) badge('tired', tired);
-      if (game.concussionActive?.(ally)) badge('concussion');
-      const weaken = game.weakenState?.(ally).count || 0;
-      if (weaken) badge('weaken', weaken);
-      if (game.activeWard?.(ally)) badge('ward');
-      if (game.mageSilenceActive(ally)) badge('silence');
-      if (ally.slow > 0) badge('slow', ally.slowStacks || 1);
-      if (ally.dizzy > 0) badge('dizzy', ally.dizzyStacks || 1);
-      partyBenefits(game, ally, badge);
+      if (ally === game.hero && inspecting.has(ally)) continue;
+      const marks = partyMarks(game, ally);
       const rows = orderedMarks(ally, marks);
       if (rows.length) chosen.push({ p, marks: rows, party: true });
     }
@@ -3304,6 +3361,7 @@
     queued,
     musicFields,
     statuses,
+    inspectHero, heroStatusRows,
     conditionIcon,
   };
   if (typeof module !== 'undefined') module.exports = api;
