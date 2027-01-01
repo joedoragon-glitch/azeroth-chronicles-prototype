@@ -1976,7 +1976,7 @@
             // Report the actual end of the HP roll, never a forecast of death.
             if (this.s.party.includes(u))
               this.effects.push({ type: 'companionDeath', source: u.id, audioOnly: true });
-            this.reserveFallenRogueCharm(u);
+            if (!this.useRecoveryCredit(u)) this.reserveFallenRogueCharm(u);
           }
           if (u === this.hero)
             this.die(cause);

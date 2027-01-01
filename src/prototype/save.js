@@ -238,7 +238,7 @@
       ),
       resourceExpeditions: list(record('id region workerId startedAt finishAt wasActive')),
       recruitmentRequest: record('type zone barracksId'),
-      companionCareRequests: record('', {
+      companionCareRequests: record('credits', {
         recovery: care,
         treatment: care,
         recoveryQueue: list(care),
@@ -666,8 +666,9 @@
           !care ||
           typeof care !== 'object' ||
           Array.isArray(care) ||
+          (care.credits !== undefined && (!Number.isSafeInteger(care.credits) || care.credits < 0)) ||
           Object.keys(care).some(
-            (kind) => !['recovery', 'treatment', 'recoveryQueue'].includes(kind),
+            (kind) => !['recovery', 'treatment', 'recoveryQueue', 'credits'].includes(kind),
           )
         )
           throw Error('Invalid companion care requests');

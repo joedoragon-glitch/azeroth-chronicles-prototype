@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.447 -->
-**Current code/build version:** `0.9.1+snapshot.dev.447` — [Guardian and Ringleader maneuvers](COMBAT_CONDITIONS_V09.md#guardian-and-ringleader-maneuvers). Candidate pending publication.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.448 -->
+**Current code/build version:** `0.9.1+snapshot.dev.448` — Full-health combat returns and prepaid companion recovery. See [company rules](COMPANION_COMPANY_EXPERIENCE_620.md). Candidate pending review.
+
+**Previous build:** `0.9.1+snapshot.dev.447` — [Guardian and Ringleader maneuvers](COMBAT_CONDITIONS_V09.md#guardian-and-ringleader-maneuvers). Candidate pending publication.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.446` — [#1140](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1140) separated basic attacks and specials. [Pages run 53102052455](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53102052455) succeeded. Live marker, worker and combat modules verified at `d074a3c531c5`. Installed-device uptake remains unverified.
 

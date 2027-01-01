@@ -7214,8 +7214,8 @@
     meleeBand: [60,140], rangedBand: [60,150],
   };
   const companionJudgment = {
-    recoverySeconds: 5,
-    recoveryHpFraction: 0.3,
+    recoverySeconds: 60,
+    recoveryHpFraction: 1,
     assessSeconds: 0.4,
     paladinPackRadius: 80,
     supportRadius: 320,

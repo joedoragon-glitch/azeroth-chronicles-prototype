@@ -2032,8 +2032,19 @@
                 : 'Full health for party. · ') +
                 (g.hero.gold < cost
                   ? 'Short on crowns? Tap to queue.'
-                  : 'Safe conditions required.'),
+                  : kind === 'recovery' ? (getLanguage() === 'es' ? 'Recuperación instantánea.' : 'Instant recovery.') : 'Safe conditions required.'),
         !queued && !!reason,
+      );
+    }
+    function prepaidRecoveryChoice(id, refresh) {
+      const g = getGame(), es = getLanguage() === 'es', cost = g.companionRecoveryCost();
+      const count = g.s.companionCareRequests.credits || 0;
+      return action(
+        es ? `Prepagar recuperación · ${cost} coronas` : `Prepay recovery · ${cost} crowns`,
+        () => { getGame().buyRecoveryCredit(id); refresh(); },
+        es ? `Disponibles: ${count}. Cada crédito devuelve a un compañero caído al instante con toda su salud, incluso en combate.`
+           : `Stored: ${count}. Each credit instantly returns one fallen companion at full health, even in combat.`,
+        g.hero.gold < cost || !!g.companionServiceSourceReason(id),
       );
     }
     function barracksRecoveryActions(refresh, b, page = 0) {
@@ -2172,6 +2183,7 @@
           (companionQueueSummary() ? '\n\n' + companionQueueSummary() : ''),
         [
           ...(progressiveBarracks(g) ? [] : rogueFallenCharmPolicyActions(b, refresh)),
+          prepaidRecoveryChoice(b.id, refresh),
           ...barracksRecoveryActions(refresh, b, page),
           ...barracksRespawnActions(b, refresh),
           ...(progressiveBarracks(g) ? rogueFallenCharmPolicyActions(b, refresh) : []),
@@ -3519,8 +3531,8 @@
       const fieldSeconds = Campaign.rules.companionJudgment.recoverySeconds;
       const fieldHealth = Campaign.rules.companionJudgment.recoveryHpFraction * 100;
       const fieldRecoveryHelp = say(
-        `In the field, move away from the fight if a companion falls. After ${fieldSeconds} seconds without nearby combat, they return with ${fieldHealth}% of their health.`,
-        `Si un compañero cae en el campo, aléjate del combate. Tras ${fieldSeconds} segundos sin combate cerca, volverá con un ${fieldHealth}% de su salud.`,
+        `In the field, fallen companions return after ${fieldSeconds} seconds with ${fieldHealth}% health, even in combat. Prepay for instant recovery.`,
+        `En el campo, los compañeros caídos vuelven tras ${fieldSeconds} segundos con el ${fieldHealth}% de salud, incluso en combate. Paga por adelantado para que vuelvan al instante.`,
       );
       const rogueRecovery = say(
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
@@ -3644,6 +3656,7 @@
           [
             ...otherRecruitmentCancellation(null, reopen),
             careChoice('recovery', null, reopen),
+        prepaidRecoveryChoice(null, reopen),
             careChoice('treatment', null, reopen),
             ...captainExtras(reopen),
           ],
@@ -3683,6 +3696,7 @@
           .filter(([type]) => !recruitmentLocked || getGame().recruitmentRequestMatches(type, null))
           .map(([type, label]) => recruitmentChoice(type, label, null, reopen)),
         careChoice('recovery', null, reopen),
+        prepaidRecoveryChoice(null, reopen),
         careChoice('treatment', null, reopen),
         ...captainExtras(reopen),
       ];

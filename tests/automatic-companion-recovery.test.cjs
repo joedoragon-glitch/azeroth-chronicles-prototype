@@ -12,14 +12,14 @@ for (const zone of ['vale', 'crypt']) {
   if (zone !== 'vale') g.enter(zone);
   const [soldier, archer] = g.s.party;
   const gold = g.hero.gold;
-  const wait = zone === 'vale' ? 50 : 10 * Campaign.rules.dungeonReinforcement.delay;
-  const health = zone === 'vale' ? 0.3 : 1;
+  const wait = zone === 'vale' ? 600 : 10 * Campaign.rules.dungeonReinforcement.delay;
+  const health = 1;
   soldier.hp = 0;
   g.finishPartyDeath(soldier);
   ticks(g, 20);
   archer.hp = 0;
   g.finishPartyDeath(archer);
-  ticks(g, wait - 21);
+  g.advanceCompanionRecovery((wait - 21) / 10);
   assert.equal(soldier.hp, 0);
   g.tick(0);
   assert.equal(soldier.hp, 0);
@@ -49,13 +49,13 @@ for (const zone of ['vale', 'crypt']) {
   };
   advance(49);
   Object.assign(enemy, { aggro: true, x: g.hero.x + 399, y: g.hero.y });
-  advance(55);
+  advance(501);
   assert.equal(u.hp, 0);
   enemy.x = g.hero.x + 400;
   advance(49);
   assert.equal(u.hp, 0);
   advance(1);
-  assert.equal(u.hp, u.maxHp * 0.3);
+  assert.equal(u.hp, u.maxHp);
   assert.equal(reserve.hp, 0);
   assert.equal(g.s.companionCareRequests.recovery, null);
   u.hp = 0;
@@ -77,10 +77,10 @@ for (const zone of ['vale', 'crypt']) {
   assert.equal(u.hp, 0);
   ticks(g, 40);
   const resumed = Campaign.restore(g.snapshot());
-  ticks(resumed, 49);
+  resumed.advanceCompanionRecovery(59.9);
   assert.equal(resumed.s.party[0].hp, 0);
   ticks(resumed, 1);
-  assert.equal(resumed.s.party[0].hp, resumed.s.party[0].maxHp * 0.3);
+  assert.equal(resumed.s.party[0].hp, resumed.s.party[0].maxHp);
 }
 // Main dungeons, side interiors and Treasuries all permit combat recovery.
 for (const zone of ['crypt', 'side-vale-cellars', 'supply-vale']) {
@@ -111,7 +111,7 @@ for (const zone of ['crypt', 'side-vale-cellars', 'supply-vale']) {
   assert.equal(other.hp, other.maxHp);
 }
 
-// Field safety must be earned anew after leaving a dungeon.
+// Field time must be earned anew after leaving a dungeon.
 {
   const g = make();
   g.enter('crypt');
@@ -122,10 +122,10 @@ for (const zone of ['crypt', 'side-vale-cellars', 'supply-vale']) {
   g.enter('vale');
   assert.equal(u.hp, 0);
   g.zone().enemies.forEach(e => { e.aggro = false; });
-  g.advanceCompanionRecovery(4.9);
+  g.advanceCompanionRecovery(59.9);
   assert.equal(u.hp, 0);
   g.advanceCompanionRecovery(0.1);
-  assert.equal(u.hp, u.maxHp * 0.3);
+  assert.equal(u.hp, u.maxHp);
 }
 {
   const g = make();
@@ -160,7 +160,7 @@ for (const language of ['en', 'es']) {
   g.s.discovered['npe:v1:charged'] = true;
   assert.equal(g.captainPracticeStep(), 'return-captain');
   catalog.partyMenu();
-  assert.match(menu.description, language === 'es' ? /5 segundos.*30%/ : /5 seconds.*30%/);
+  assert.match(menu.description, language === 'es' ? /60 segundos.*100%/ : /60 seconds.*100%/);
   const doors = g.zone().npcs.filter(n => n.kind === 'dungeon');
   assert(doors.length > 1);
   const hint = language === 'es' ? /18 segundos con toda su salud/ : /18 seconds at full health/;
@@ -195,3 +195,55 @@ for (const language of ['en', 'es']) {
   assert.equal(fallen.hp, fallen.maxHp);
 }
 console.log('PASS automatic companion recovery across field, dungeon, combat, roster, v5 reload, bilingual guidance and combined challenges');
+
+{
+  const g = make();
+  g.hero.gold = 200;
+  for (let i = 0; i < 5; i++) assert(g.buyRecoveryCredit());
+  assert(!g.buyRecoveryCredit());
+  const snapshot = g.snapshot();
+  assert.equal(Campaign.restore(snapshot).s.companionCareRequests.credits, 5);
+  for (const bad of [-1, 0.5, '5', null, Infinity]) {
+    snapshot.companionCareRequests.credits = bad;
+    assert.throws(() => Campaign.validate(snapshot));
+  }
+  const [a,b] = g.s.party;
+  Object.assign(g.hero, {x:460, y:480});
+  const enemy = g.zone().enemies.find(e => e.hp>0 && !e.neutral);
+  Object.assign(enemy, {x:560, y:480, aggro:true});
+  a.skill1Cd = 7;
+  a.hpTarget = 0;
+  g.rollHp(a, 0.1);
+  assert.equal(g.s.companionCareRequests.credits, 5);
+  g.rollHp(a, 6);
+  assert.equal(a.hp, a.maxHp);
+  assert.equal(a.skill1Cd, 7);
+  assert(a.x < g.hero.x);
+  b.hp = 0;
+  g.finishPartyDeath(b);
+  assert(Math.hypot(a.x-b.x,a.y-b.y) >= 30);
+  assert.equal(g.s.companionCareRequests.credits, 3);
+  g.enter('crypt');
+  a.hp = 0;
+  g.finishPartyDeath(a);
+  assert.equal(a.hp, a.maxHp);
+  assert.equal(g.s.companionCareRequests.credits, 2);
+  b.active = false;
+  b.hp = 0;
+  g.finishPartyDeath(b);
+  assert.equal(g.s.companionCareRequests.credits, 2);
+}
+{
+  const g = make(), [a,b] = g.s.party;
+  const enemy = g.zone().enemies.find(e => e.hp > 0 && !e.neutral);
+  Object.assign(enemy, {x:g.hero.x+100,y:g.hero.y,aggro:true});
+  a.hp = b.hp = 0;
+  g.hero.gold = 40;
+  assert(g.requestCompanionCare('recovery', null, a.id));
+  assert.equal(a.hp,a.maxHp);
+  assert(g.requestCompanionCare('recovery', null, b.id));
+  g.hero.gold = 40;
+  g.resolveCompanionCareRequests();
+  assert.equal(b.hp,b.maxHp);
+  assert.equal(g.hero.gold,0);
+}

@@ -4,13 +4,13 @@
 
 ## Automatic companion recovery
 
-A fallen active companion returns beside the hero at no cost. On the field, each companion returns at 30% of current maximum HP after five uninterrupted seconds without an engaged hostile closer than 400 units to the hero. In all main dungeons, Treasuries and side interiors, each companion instead returns at full HP after the same 18-second delay used by enemy reinforcements, even during active combat. The countdown starts when actual HP reaches zero, not when the rolling target reaches zero. Each companion has its own clock. Moving between field and interior starts the applicable timer anew, and reloading starts the wait over. The player's death/retry policy is unchanged.
+Active companions return individually at full HP after 60 seconds in the field or 18 seconds in a dungeon, Treasury or side interior. Combat never interrupts either timer. Start at actual death. Switching between field and interior or reloading restarts the wait. During combat, place returning units about 120 units behind the hero relative to the main threat, adjusting for obstacles and other arrivals. Preserve skill cooldowns.
 
 The Captain’s post-warm-up tutorial includes the field rule. Each dungeon entrance offers a short bilingual recovery explanation on its first inspection, preserving the existing location description and choices.
 
-The Captain or Barracks can still restore a companion to full health first. Automatic recovery removes that companion’s unpaid recovery request. Reserve and expedition members stay assigned. A Rogue who releases fallen Charmed companions to reserve must still recover them there. The combat arena and hero defeat rules are unchanged.
+Captains and completed Barracks sell shared prepaid recovery credits for 40 crowns each, without a gameplay cap. One credit restores one active casualty immediately at full health in any region, including during combat. A credit can save an active Charm before its slot is released. Reserves, expedition members and Arena do not spend credits. The optional companionCareRequests.credits save field defaults to zero when absent. Unpaid requests keep their existing limits and charge on fulfillment. Returning a unit clears its matching unpaid request. Direct and queued recovery work during combat. Treatment and free Captain assistance retain their safety checks.
 
-[PR #1104](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1104) covers companion recovery. [Issue #1103](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1103) tracks ranged combat beyond 400 units in the field; combat recovery inside dungeons is now intentional. [Issue #1105](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1105) records the separately implemented hero defeat and 90-second dungeon retry rule.
+This supersedes the original combat restriction in #1104 and the field distance question in #1103.
 
 ## Design-to-implementation reconciliation (31 October 2026)
 
