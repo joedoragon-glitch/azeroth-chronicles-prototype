@@ -3022,7 +3022,7 @@
       const locks = game._hawkRetreatLocks?.get(e);
       if (locks) {
         const left = Math.max(locks.regroup || 0, locks.withdraw || 0, locks.backpedal || 0) - now;
-        if (left > 0) marks.push(['retreat-prevented', null, null, left]);
+        if (left > 0) marks.push(['retreat-prevented', null]);
       }
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
@@ -3033,8 +3033,8 @@
       if (game.tacticalStatus?.(e, 'rally')) marks.push(['standard','#90efba']);
       if (game.activeWard?.(e)) marks.push(['shield',palettes.holy[0]]);
       if (game.activeArmorBreak?.(e)) marks.push(['armorbreak','#ffc582']);
-      if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1, e.dizzy]);
-      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1, e.slow]);
+      if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1]);
+      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
       if ((e.tauntUntil || 0) > now || (game._provokes?.get(e)?.until > now)) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
       if ((e.fractureUntil || 0) > now)
@@ -3095,8 +3095,8 @@
       if (ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now)
         badge('rally', palettes.nature[0]);
       if (game.mageSilenceActive(ally)) badge('silence', palettes.arcane[0]);
-      if (ally.slow > 0) badge('ice', palettes.frost[0], ally.slowStacks || 1, ally.slow);
-      if (ally.dizzy > 0) badge('dizzy', '#ffce61', ally.dizzyStacks || 1, ally.dizzy);
+      if (ally.slow > 0) badge('ice', palettes.frost[0], ally.slowStacks || 1);
+      if (ally.dizzy > 0) badge('dizzy', '#ffce61', ally.dizzyStacks || 1);
       const rows = orderedMarks(ally, marks);
       if (rows.length) chosen.push({ p, marks: rows, party: true });
     }
@@ -3105,40 +3105,26 @@
     for (const p of flags) surrenderFlag(ctx, p.x + 25, p.y - 17);
     for (const { p, marks, party } of chosen) {
       for (const { mark, row, buff } of marks) {
-        const [motif, color, stacks, seconds] = mark;
+        const [motif, color, stacks] = mark;
         const x = p.x + (buff ? 1 : -1) * (party ? 37 : 25);
         const y = p.y - 40 + row * 13;
-        if (motif === 'tired') {
-          ctx.save();
-          ctx.translate(x - 6, y);
-          ctx.fillStyle = '#15202bf0';
-          ctx.beginPath();
-          ctx.roundRect(-14, -8, 28, 16, 6);
-          ctx.fill();
-          ctx.strokeStyle = '#ffc679';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          for (const y of [-4, 1]) {
-            ctx.moveTo(-10, y);
-            ctx.lineTo(-6, y + 3);
-            ctx.lineTo(-2, y);
-          }
-          ctx.stroke();
-          ctx.font = 'bold 11px system-ui';
-          ctx.fillStyle = '#fff1cc';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(tired), 6, 0);
-          ctx.restore();
-          continue;
-        }
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
         if (motif === 'silence') {
           silenceMark(ctx, x, y, 5);
           continue;
         }
-        if (motif === 'retreat-prevented') {
+        if (motif === 'tired') {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (const dy of [-4, 1]) {
+            ctx.moveTo(x - 4, y + dy);
+            ctx.lineTo(x, y + dy + 3);
+            ctx.lineTo(x + 4, y + dy);
+          }
+          ctx.stroke();
+        } else if (motif === 'retreat-prevented') {
           retreatPreventedMark(ctx, x, y);
         } else {
           const size = party ? (motif === 'shield' || motif === 'rally' ? 6 : 5)
@@ -3148,20 +3134,18 @@
           ctx.lineWidth = 1.5;
           glyph(ctx, x, y, motif, size);
         }
-        if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
-          ctx.fillStyle = '#17242be8';
-          const wide = seconds && stacks != null;
-          // Labels extend away from the sprite on either side.
-          const labelWidth = wide ? 44 : 21;
-          const labelX = buff ? x + 6 : x - 6 - labelWidth;
-          ctx.fillRect(labelX, y - 5, labelWidth, 10);
-          ctx.fillStyle = '#e2fbff';
-          ctx.font = 'bold 9px system-ui';
-          ctx.textAlign = 'center';
+        if (stacks > 0 && (motif !== 'fracture' || stacks > 1)) {
+          const tired = motif === 'tired';
+          const label = tired ? String(stacks) : '×' + stacks;
+          const labelX = x + (buff ? 8 : -8);
+          ctx.font = tired ? 'bold 11px system-ui' : 'bold 9px system-ui';
+          ctx.textAlign = buff ? 'left' : 'right';
           ctx.textBaseline = 'middle';
-          const count = stacks == null ? '' : '×' + stacks;
-          ctx.fillText(count + (seconds ? (count ? ' ' : '') + Math.ceil(seconds) + 's' : ''),
-            labelX + labelWidth / 2, y);
+          ctx.strokeStyle = '#17242b';
+          ctx.lineWidth = 2;
+          ctx.strokeText(label, labelX, y);
+          ctx.fillStyle = tired ? '#fff1cc' : '#e2fbff';
+          ctx.fillText(label, labelX, y);
         }
       }
     }

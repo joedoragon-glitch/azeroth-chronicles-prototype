@@ -178,7 +178,11 @@ console.log('PASS allied healer at seven stacks, active treatment and independen
   const { g, e } = arena();
   const draw = () => {
     const labels = [];
-    const ctx = new Proxy({ fillText: text => labels.push(text) }, {
+    const ctx = new Proxy({
+      fillText: text => labels.push(text),
+      stroke() { if (this.strokeStyle === '#ff5656') labels.push('boot'); },
+      fillRect() { assert.fail('unexpected timer or label background'); },
+    }, {
       get: (target, key) => target[key] ?? (() => {}),
     });
     statuses(ctx, u => ({ x: u.x, y: u.y - 1000 }), g, 800, 400, true);
@@ -187,15 +191,15 @@ console.log('PASS allied healer at seven stacks, active treatment and independen
   assert.deepEqual(draw(), []);
   reactiveRetreat(g, e);
   assert(g.hawkInterruptRetreat(e, 'regroup', 5));
-  assert.deepEqual(draw(), ['5s']);
+  assert.deepEqual(draw(), ['boot']);
   g.s.time += 1;
   e.telegraph = { withdrawal: true };
   assert(g.hawkInterruptRetreat(e, 'backpedal', 8.5));
   e.slow = 2;
-  assert.deepEqual(draw(), ['9s', '×1 2s']);
+  assert.deepEqual(draw(), ['boot', '×1']);
   e.slow = 0;
   g.s.time += 8;
-  assert.deepEqual(draw(), ['1s']);
+  assert.deepEqual(draw(), ['boot']);
   g.s.time += 0.5;
   assert.deepEqual(draw(), []);
 }
