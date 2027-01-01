@@ -515,7 +515,7 @@
         return true;
       }
 
-      // All authentic active, living companions share earned adventure mastery.
+      // All authentic active companions share earned adventure mastery, even when fallen.
       // One saved bounded counter per individual, with a separate receipt list
       // for guarded elite encounters that can temporarily replenish.
       awardCompanionMastery(points, guardianKey = null) {
@@ -525,7 +525,7 @@
         let recipients = 0;
         for (const u of this.s.party || []) {
           if (!u || !['soldier', 'archer', 'pet'].includes(u.type) ||
-              u.hp <= 0 || u.active === false ||
+              u.active === false || u.expeditionId ||
               (u.charmOrigin && !this.isCharmedCompanion(u)) ||
               (u.type === 'pet' && !this.petUnlocked(u.petFamily))) continue;
           const before = u.masteryPoints || 0;

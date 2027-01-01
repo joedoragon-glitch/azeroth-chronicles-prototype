@@ -203,6 +203,7 @@ for (const language of ['en', 'es']) {
   assert.match(texts.join(' '), /315%.*330%.*345%/);
   assert.match(texts.join(' '), /10%.*70%/);
   assert.match(texts.join(' '), es ? /golpe|capitán/ : /captain/);
+  assert.match(texts.join(' '), es ? /grupo activo, incluso el que cayó en combate/ : /active group gets a point, even one who fell in battle/);
   screen.back();
   assert.equal(screen.title, company);
   choose(es ? 'Organizar el grupo' : 'Manage active group');

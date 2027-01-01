@@ -32,17 +32,23 @@ archer.active = false;
 assert.equal(game.awardCompanionMastery(1), 1);
 assert.equal(soldier.masteryPoints, 1);
 assert.equal(archer.masteryPoints, 0, 'resting companion cannot get credit');
-archer.active = true;
 archer.hp = 0;
+archer.hpTarget = 0;
 assert.equal(game.awardCompanionMastery(1), 1);
-assert.equal(archer.masteryPoints, 0, 'fallen companion cannot get credit');
-archer.hp = archer.maxHp;
+assert.equal(archer.masteryPoints, 0, 'fallen reserve cannot get credit');
+archer.active = true;
+assert.equal(game.awardCompanionMastery(1), 2);
+assert.equal(archer.masteryPoints, 1, 'fallen active companion earns credit');
+assert.equal(archer.hp, 0, 'mastery must not revive the companion');
+assert.equal(archer.hpTarget, 0);
 
 const key = 'crypt:skeleton:500:300';
 assert.equal(game.awardCompanionMastery(1, key), 2);
 assert.equal(game.awardCompanionMastery(1, key), 0,
   'resurrected/reinforced same guardian never pays twice');
 assert.deepEqual(soldier.masteryGuardianKeys, [key]);
+assert.deepEqual(archer.masteryGuardianKeys, [key], 'fallen companion receives guardian receipt');
+assert.equal(archer.masteryPoints, 2);
 assert.equal(game.awardCompanionMastery(1, 'crypt:skeleton:550:300'), 2,
   'a distinct guardian encounter may pay once');
 assert.equal(game.awardCompanionMastery(1), 2,
@@ -50,18 +56,33 @@ assert.equal(game.awardCompanionMastery(1), 2,
 
 const first = game.hero.level;
 const beforeLevelMastery = soldier.masteryPoints;
+const beforeFallenLevel = archer.masteryPoints;
 game.xp(game.xpRequired());
 assert.equal(game.hero.level, first + 1);
 assert.equal(soldier.masteryPoints, beforeLevelMastery + 1,
-  'hero level advance pays each active living companion exactly once');
+  'hero level advance pays each active companion exactly once');
+assert.equal(archer.masteryPoints, beforeFallenLevel + 1);
+assert.equal(archer.hp, 0);
 
 const quest = { id: 'quest-1', kind: 'barracks' };
 const progress = { done: true, paid: false, active: true };
 const beforeQuestMastery = soldier.masteryPoints;
+const beforeFallenQuest = archer.masteryPoints;
 assert.equal(game.payQuest(quest, progress), true);
 assert.equal(game.payQuest(quest, progress), false);
 assert.equal(soldier.masteryPoints, beforeQuestMastery + 1,
   'quest pays once, without a duplicate reward on replay');
+assert.equal(archer.masteryPoints, beforeFallenQuest + 1);
+assert.equal(archer.hp, 0);
+const restoredFallen = Campaign.restore(game.snapshot());
+const fallenArcher = restoredFallen.s.party.find(u => u.id === archer.id);
+assert.equal(fallenArcher.hp, 0);
+assert.equal(fallenArcher.masteryPoints, archer.masteryPoints);
+assert.deepEqual(fallenArcher.masteryGuardianKeys, archer.masteryGuardianKeys);
+assert(restoredFallen.restoreFallenCompanion(fallenArcher));
+assert.equal(fallenArcher.hp, fallenArcher.maxHp);
+assert.equal(fallenArcher.masteryPoints, archer.masteryPoints);
+assert.equal(fallenArcher.maxHp, restoredFallen.companionMaxHp(fallenArcher));
 
 // Old version-4 snapshots do not have mastery fields.
 const saved = game.snapshot();
