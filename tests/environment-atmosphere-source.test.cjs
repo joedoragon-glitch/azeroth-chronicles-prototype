@@ -299,9 +299,9 @@ console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
   const g=new Campaign('normal','paladin',()=>.73);
   g.skipTutorial();
   for(const [id,x,y,kinds] of [
-    ['march',1888,2928,['ripple','reflection']],
-    ['march',1405,1780,['ripple','insect']],
-    ['march',1687,844,['vapor','drop']],
+    ['march',2030,3430,['ripple','reflection']],
+    ['march',1050,1850,['ripple','insect']],
+    ['march',1795,1630,['vapor','drop']],
     ['archive',460,460,['dust','drop','fold']],
     ['archive',480,1170,['ripple','reflection']],
     ['side-march-watchhouse',220,670,['ripple','gnat','reflection']],
@@ -320,7 +320,7 @@ console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
       assert.deepEqual(V.atmosphereMotes({...opts,time,optimized:true}),[]);
       for(const m of list) {
         if(m.alpha>.05 || m.halo>.05) seen.add(m.kind);
-        if(y===2928 && m.kind==='reflection') {
+        if(y===3430 && m.kind==='reflection') {
           const dx=m.x-310,dy=m.y-175;
           assert(dx < -100 || dx > 180 || dy < -78,'avoid the ferry and canopy');
           if(m.rgb[0]===255) seen.add('quay');
@@ -332,7 +332,7 @@ console.log('PASS Foundry stack exhaust follows the live entrance and zoom');
         }
       }
     }
-    if(y===2928) assert(seen.has('quay'));
+    if(y===3430) assert(seen.has('quay'));
     for(const k of kinds) assert(seen.has(k),id+' '+k);
     if(id==='supply-march' || id==='side-march-watchhouse') {
       const lamps=zone.props.filter(p=>p.structure==='torch');

@@ -26,9 +26,9 @@ const localities = {
   march: [
     ['reedport-entry', 'town', null, 245],
     ['fisher-camp', 'minor', null, 245],
-    ['lake-causeway', null, [1405, 1780], 245],
-    ['archive-banks', null, [500, 2350], 245],
-    ['lantern-shore', null, [1880, 2600], 480],
+    ['lake-causeway', null, [985, 1920], 245],
+    ['archive-banks', null, [500, 2620], 245],
+    ['lantern-shore', null, [2320, 2930], 480],
   ],
   highlands: [
     ['stonecross-entry', 'town', null, 245],
@@ -57,6 +57,8 @@ const localities = {
   ],
 };
 
+(async function captureRegions(){
+await Campaign.rules.marches.ready();
 for (const [region, locations] of Object.entries(localities)) {
   const game = new Campaign('normal', 'paladin', () => 0.73);
   assert(game.enter(region), 'Could not enter existing ' + region);
@@ -139,3 +141,5 @@ console.log('PASS Phase 1: ' + records.length +
 for (const row of records) console.log('SCENE ' + row.region + '/' + row.label +
   ' nearBlack=' + row.nearBlackSampleFraction + ' props=' + row.propsWithin430 +
   ' buildings=' + row.buildingsWithin430 + ' npcs=' + row.npcsWithin430);
+
+})().catch(error=>{console.error(error);process.exitCode=1;});

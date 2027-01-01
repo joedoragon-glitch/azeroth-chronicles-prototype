@@ -988,6 +988,10 @@
         progress?.('skipped', { reason: 'cached' });
         return true;
       }
+      if(current.zoneId==='march'){
+        await root.Campaign.rules.marches.ready();
+        if(game()!==current || current.zoneId!=='march')return false;
+      }
       const signature = terrainSignature(current),
         zoneId = current.zoneId,
         zoom = platform.cameraZoom || 1,

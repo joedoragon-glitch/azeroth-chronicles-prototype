@@ -314,6 +314,7 @@
       return D.regions[this.regionIndex()];
     }
     fieldCenter(index = this.regionIndex()) {
+      if(index===1 && this.s.zones.march && !this.s.zones.march.marchWetlands)return {x:2180,y:1120};
       const p = R.fieldBossCenters?.[index] || D.fields[index];
       return { x: p[0], y: p[1] };
     }
@@ -4007,7 +4008,7 @@
         effectCount = this.effects.length,
         from = D.regions[i].id,
         to = D.regions[j].id,
-        arrival = coach ? {x:2160,y:2540} : R.travelArrivals?.[from + '>' + to] || null;
+        arrival = coach ? {x:2350,y:3020} : R.travelArrivals?.[from + '>' + to] || null;
       try {
         if (coach) {
           this.s.clock = 0;

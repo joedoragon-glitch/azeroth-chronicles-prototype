@@ -9,7 +9,7 @@ const watchPack = z => z.enemies.filter(e => e.pack === 'march-pack-2');
 const coverage = {
   // Residents, then [guardians, ordinary] within 500 of boss, dungeon and Treasury.
   vale: [32,[2,0],[0,4],[4,0]],
-  march: [40,[2,4],[2,3],[2,3]],
+  march: [40,[2,2],[2,3],[2,3]],
   highlands: [48,[6,0],[2,2],[0,4]],
   frontier: [56,[8,0],[0,8],[2,1]],
   crown: [64,[6,2],[6,1],[6,2]],
@@ -107,6 +107,7 @@ g.enter('march');
 const old = g.snapshot();
 const zone = old.zones.march;
 zone.watchhousePondVersion = 2;
+delete zone.marchWetlands;
 const [fallen, living] = watchPack(zone);
 fallen.home = {x:2600,y:1805};
 living.home = {x:2569,y:1836};
@@ -118,7 +119,7 @@ const [a,b] = watchPack(restored.zone());
 assert.equal(a.hp,0);
 assert.equal(restored.zone().packTimers[a.id],43);
 assert.deepEqual([a.id,b.id],[fallen.id,living.id]);
-assert.deepEqual([a.home,b.home],[{x:1350,y:1000},{x:1550,y:1000}]);
+assert.deepEqual([a.home,b.home],[{x:1970,y:510},{x:2198,y:542}]);
 assert.equal(distance(b,b.home),0);
 restored = Campaign.restore(restored.snapshot(), () => .73);
 const [returned, survivor] = watchPack(restored.zone());
@@ -137,7 +138,7 @@ fighter.home = { x:2600, y:1805 };
 Object.assign(fighter, fighter.home, { aggro:true });
 idle.home = { x:2569, y:1836 };
 Object.assign(idle, idle.home);
-current.buildings.push({ id:'old-camp', kind:'barracks', x:1350, y:1000, r:32 });
+current.buildings.push({ id:'old-camp', kind:'barracks', x:1970, y:510, r:32 });
 restored.zone();
 assert.deepEqual([fighter.x,fighter.y],[2600,1805]);
 assert(fighter.aggro);
@@ -151,6 +152,7 @@ console.log('PASS occupied post fallback and active encounter continuity');
 const previous = g.snapshot();
 const marsh = previous.zones.march;
 delete marsh.exteriorPostsVersion;
+delete marsh.marchWetlands;
 const pair = marsh.enemies.filter(e => e.pack === 'field-mire-guard-pair-0');
 const patrol = marsh.enemies.filter(e => e.pack === 'march-pack-9');
 for (const [i,e] of pair.entries()) {

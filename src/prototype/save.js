@@ -155,7 +155,7 @@
   guardianBalanceVersion guardianReinforcementTimer guardianReinforcementWave habitat harborVersion
   highlandsTreasuryFrontageVersion highlandsTributeVersion id interiorCoherenceVersion
   ironrootLifeVersion landmarkLayoutVersion landmarkRoadShoulderVersion lanternShoreVersion
-  localSitesVersion marchCoastalRoadClearanceVersion marchFortVersion marchSceneryVersion
+  localSitesVersion marchWetlands marchCoastalRoadClearanceVersion marchFortVersion marchSceneryVersion
   marchTownRoadVersion meleeBalanceVersion millhavenOnboardingVersion miniReachabilityVersion
   minisVersion mirejawFloorVersion narrativeSceneVersion nightSpawned outdoorOccupationVersion
   ownerOccupiedEnvironmentVersion placesVersion rangedBalanceVersion recoveryAndHeatVersion
@@ -2106,7 +2106,7 @@
           // Relocate complete Ironroot sites before the new shore/ravine can prune old records.
           c.highlandsLandscape(z);
           // Move authored Marches assets before new water can prune old exterior scenery.
-          if (z.id === 'march') {
+          if (z.id === 'march' && !z.marchWetlands) {
             c.roadNetwork(z);
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
@@ -2117,11 +2117,15 @@
               if (approach?.[1]?.x === 2650 && approach[1].y === 760) approach[1].x = 2620;
             }
           }
+          if(z.id==='march'){
+            R.marches.apply(c,z,true);
+            c.setSceneryTraversal(z);
+          }
           z.props = z.props.filter(
             (p) =>
               !p.garunTemporary &&
               !p.garunPreview &&
-              ((z.id === 'vale' &&
+              (z.id==='march'||(z.id === 'vale' &&
                 z.greenwoodSourceVersion === 2 &&
                 ((p.greenwoodFacility === 'weir' && p.r === 0) ||
                   p.playerOwned ||
@@ -2129,7 +2133,7 @@
                   p.custom)) ||
                 !c.blocked(p.x, p.y, z.id, p.r || 0, true)),
           );
-          c.roadNetwork(z);
+          if(z.id!=='march') c.roadNetwork(z);
           for (const e of z.enemies) {
             c.restoreProjectileControl(e);
             if (e.family === 'thorn' && e.type === 'boss' && (e.aggro || e.returning))
@@ -2200,7 +2204,7 @@
                 n.servicePoint &&
                 !c.blocked(n.servicePoint.x, n.servicePoint.y, z.id)
               ) &&
-              c.blocked(n.x, n.y, z.id)
+              !(z.id==='march' && n.harbor) && c.blocked(n.x, n.y, z.id)
             )
               Object.assign(n, c.safe(n.x, n.y, z.id));
           // A new side dungeon can open in a region already visited. Refresh
@@ -2208,7 +2212,7 @@
           if (R.sideDungeons.some((d) => d.region === z.id &&
               !z.npcs.some((n) => n.id === d.site && n.sideDungeon && n.family === d.id)))
             delete z.sideEntranceVersion;
-          c.authoredPlaces(z);
+          if(z.id!=='march')c.authoredPlaces(z);
           c.ensureCriticalCodex(z);
           c.refreshSideRewards(z);
           c.migrateThornPatrol(z);

@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.455 -->
-**Current code/build version:** `0.9.1+snapshot.dev.455` — [Boss combat territory](DECISIONS.md#boss-combat-territory) is 1,000 units in fields and dungeons. [#1148](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1148) retains existing HP resets and pursuit timers. Publication pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.456 -->
+**Current code/build version:** `0.9.1+snapshot.dev.456` — [Flooded Marches](FLOODED_MARCHES.md) exterior reconstruction. Pending review and publication.
+
+**Previous build:** `0.9.1+snapshot.dev.455` — [Boss combat territory](DECISIONS.md#boss-combat-territory) is 1,000 units in fields and dungeons. [#1148](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1148) retains existing HP resets and pursuit timers. Publication pending.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.454` — [Target cycling](DECISIONS.md#manual-target-cycling) starts with bosses, then captains, then other visible eligible enemies within 680 units. [#1146](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1146) deployed in [Pages run 53123901195](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53123901195).
 

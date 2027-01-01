@@ -2084,6 +2084,13 @@
     [1040, 380, 840, 380, 5, 231.62],
   ];
   function install(Campaign, { D, R, dungeonIds, classes }) {
+    // Keep the population generator on its original authored anchors. The
+    // final wetland pass relocates those same actors, including rare roles.
+    R = {...R, sites:R.legacySites, harbors:{...R.harbors,march:R.legacyHarbor}};
+    const baseline = (a,p)=>a.map((item,i)=>i===1?p:item);
+    D = {...D, regions:baseline(D.regions,{...D.regions[1],size:3000}),
+      minors:baseline(D.minors,[1050,500]),ports:baseline(D.ports,[1770,2860]),
+      entrances:baseline(D.entrances,[500,2350]),fields:baseline(D.fields,[2180,1120])};
     // Preserve historical scenery, road and enemy generation before the final move.
     const generationPorts = D.ports.map((p, i) => D.regions[i].id === 'frontier' ? [3100, 500] : p);
     // Roster lookups are frequent during AI/render observation. Homes are
@@ -5616,6 +5623,7 @@
         if (this.s.mode === 'arena') return this.arenaZone();
         if (this.s.zones[this.s.zone]) {
           const z = this.s.zones[this.s.zone];
+          if(z.id==="march" && z.marchWetlands===1)return R.marches.apply(this,z);
           if (
             z.id === 'vale' &&
             R.greenwoodLayout?.version === 2 &&
@@ -6139,6 +6147,7 @@
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
         this.marchArrivalLayout(z);
+        if (id==="march") return R.marches.apply(this,finishOutdoor(z,this));
         return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
       }
       regionalDestinations(z) {
@@ -8450,6 +8459,11 @@
         }
       }
       creatureStrongholdCenter(z, cfg) {
+        if(z.marchWetlands===1){
+          if(cfg.id==="reedbeast-wallow-hold")return {x:1297,y:1290};
+          const site=z.npcs.find(n=>n.id===cfg.site);
+          if(site)return {x:site.x,y:site.y};
+        }
         if(z.id==='frontier' && z.regionalWorks>=13 && cfg.id==='stalker-cinder-hold'){
           const site=z.npcs.find(n=>n.id==='overlook');
           if(site)return {x:site.x,y:site.y};
