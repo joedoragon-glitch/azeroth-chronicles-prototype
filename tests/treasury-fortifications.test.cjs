@@ -83,6 +83,38 @@ for (const room of C.rules.supplyRooms) {
     captains: residents.filter((e) => e.roomCaptain).length,
   });
 }
+// Native posts, no arrival protection or companion drawing attention.
+{
+  const g = new C('normal', 'ranger', () => .9);
+  g.enter('supply-march');
+  g.s.mercyTime = 0;
+  g.s.party = [];
+  const guards = g.zone().enemies;
+  const captain = guards.find(e => e.roomCaptain);
+  Object.assign(g.hero, {x:530, y:400});
+  assert(g.enemyAcquisitionRange(captain) > Math.hypot(captain.x-530, captain.y-400));
+  assert(!g.enemyRangedLine(captain, g.hero));
+  g.updateEnemies(.02);
+  const witness = guards.find(e => e.aggro && e.roomGuard && g.line(g.hero,e));
+  assert(witness, 'a visible guard can still spot the Ranger');
+  assert(!captain.aggro, 'no passive alert through the central divider');
+  assert(g.damage(witness, 10));
+  assert(captain.aggro, 'assaulting an alerted guard still raises the alarm');
+}
+{
+  const g = new C('normal', 'ranger', () => .9);
+  g.enter('supply-march');
+  g.s.mercyTime = 0;
+  g.s.party = [];
+  const captain = g.zone().enemies.find(e => e.roomCaptain);
+  g.zone().enemies = [captain];
+  Object.assign(g.hero, {x:530, y:400});
+  for (let i=0; i<50; i++) g.updateEnemies(.02);
+  assert(!captain.aggro, 'Direjaw cannot see through stone');
+  Object.assign(g.hero, {x:725, y:410});
+  g.updateEnemies(.02);
+  assert(captain.aggro, 'Direjaw sees through the open bridge');
+}
 // The request covers the four treasuries; other main dungeons remain pending.
 for (const id of ['crypt', 'archive', 'mine']) {
   const g = new C('developer', 'mage', () => 0.9);

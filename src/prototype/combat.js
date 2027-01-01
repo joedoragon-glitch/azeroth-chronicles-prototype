@@ -1539,6 +1539,9 @@
           }
           this.admitOpeningHeroAttack(e);
         }
+        // An idle sighting may have left the captain behind a partition.
+        // The first actual assault still raises the Treasury alarm.
+        if (e.aggro && e.roomGuard) this.alertTreasuryCaptain(e);
         if (this.invalidChargedOpener(e, options?.encountersAtStart)) {
           // Kill every arrow from the same precharged attack, including the
           // copied projectile iterator's later Ranger shots.

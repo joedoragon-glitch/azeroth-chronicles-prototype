@@ -16,6 +16,8 @@ From dev.458, a short cap in the isometric view represents a solid wall. Structu
 
 Check the entire path through a partition, including diagonal corner clips. Check airborne Ranger attacks and hostile area hits too. An already embedded Silver Thread still resolves locally. Fortified rooms keep their combat bonuses. Firing over a defensive wall requires explicit permission for that wall. No interior partition inherits it from room membership. Field fortifications and low scenery such as carts keep their own rules.
 
+An idle enemy must have a clear view through the room to spot a party member. A passive pack or captain alert carries the sighted unit, so a guard looking through a doorway cannot give Direjaw vision through the stone. Actually attacking a Treasury guard still alerts the captain, even if the guard already spotted the attacker. Breaking sight does not erase an existing fight.
+
 Focused checks live in `tests/fortifications.test.cjs` and `tests/treasury-fortifications.test.cjs`. No save migration is required.
 
 ## Four treasury garrisons (historical dev.125 behavior)
