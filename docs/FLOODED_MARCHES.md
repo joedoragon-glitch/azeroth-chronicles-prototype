@@ -1,4 +1,4 @@
-# Flooded Marches · dev.462
+# Flooded Marches · dev.463
 
 This branch expands the outdoor map by 20% along each axis, from 3000 to 3600 units. Asset scale, the 40 daytime residents, Mirejaw, four night residents and the three interior maps retain their own existing rules. The extra area separates Reedport from the wallow. Guarded approaches remain dangerous by design.
 
@@ -9,6 +9,8 @@ The coach road from Greenwood enters at the boundary and stops at Reedport (290,
 Edit the ground in `tools/marches/terrain.js`. Run `CHROMIUM=/path/to/chromium node tools/marches/render.cjs` from the repository root with Playwright installed. Commit the WebP and generated depth, road and deck geometry together. Pixi and Canvas use the same projected ground. Deep water blocks walking outside deck widths. The wet fringe is passable. Update the registered offline build with `npm run build`.
 
 `src/prototype/marches-layout.js` records exterior anchors, patrol homes, scenery and historical prop order. The historical population pass preserves generated IDs and roles before placement. The first upgrade relocates existing actors and structures, keeping defeated enemies and their timers. The layout marker prevents repeating that move. The historical scenery order decodes compact v5 deltas. Preserve this order for old saves.
+
+The ground export spaces grass clumps in the projected view. The exterior keeps all its foliage, with selected palmettos, grasses and mangroves separated and stable left/right variations in the artwork. Two close cypress pairs lean apart at their original solid roots. Overlap with wandering wildlife is intentional. Restoring a save refreshes decorative plant positions without resetting encounters or moving owned props.
 
 ## Verification and acceptance
 
