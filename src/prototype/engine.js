@@ -6469,6 +6469,7 @@
     }
     hawkRetreatKind(e) {
       if (!e || e.hp <= 0 || !e.aggro || e.returning || this.attackResetProtected(e)) return null;
+      if (this.guardianWithdrawal(e)?.dashing) return 'withdraw';
       const regroup = this.tacticalRogueRegroup(e);
       if (regroup && ['thinking', 'travel', 'escape', 'extended'].includes(regroup.phase))
         return 'regroup';
@@ -6497,6 +6498,7 @@
         e.routeAge = 0;
         e.noProgress = 0;
       } else if (family === 'withdraw') {
+        this._guardianWithdrawals?.delete(e);
         // A warned attack remains committed: suppress only its retreat motion.
         e.path = [];
         e.routeAge = 0;
@@ -6517,6 +6519,7 @@
     tacticalClearRogueRegroup(e = null) {
       this.clearCinderResponses(e);
       if (e) {
+        this._guardianWithdrawals?.delete(e);
         tacticalRogueRouteSearches.delete(e);
         tacticalExtendedRouteSearches.delete(e);
         this._tacticalRegroups?.delete(e.id);
@@ -6528,6 +6531,7 @@
         this._tacticalRogueLastCast?.delete(e.id);
         this._tacticalEmergencyNext?.delete(e.id);
       } else {
+        this._guardianWithdrawals = null;
         this._tacticalRegroups?.clear();
         this._tacticalRogueNext?.clear();
         this._tacticalVisitedAllies?.clear();
@@ -7063,7 +7067,7 @@
         !e.motion &&
         !e.rangedAim &&
         (this._tacticalRogueNext?.get(e.id) || 0) <= this.s.time &&
-        dist(e, target) <= 320 &&
+        dist(e, target) <= this.tacticalResponseRange(e) &&
         this.line(e, target)
       )
         this.tacticalRogueMove(e, target, true);
@@ -7451,7 +7455,7 @@
           !e.motion &&
           !e.rangedAim &&
           (this._tacticalRogueNext?.get(e.id) || 0) <= this.s.time &&
-          dist(e, target) <= 320 &&
+          dist(e, target) <= this.tacticalResponseRange(e) &&
           this.line(e, target)
         )
           this.tacticalRogueMove(e, target, true);
@@ -7530,7 +7534,7 @@
           (this._tacticalRogueNext?.get(e.id) || 0) <= this.s.time &&
           source?.hp > 0 &&
           target === source &&
-          dist(e, source) > R.balance.regroupResponseRange &&
+          dist(e, source) > this.tacticalResponseRange(e) &&
           this.enemyRangedLine(e, source) &&
           this.tacticalRogueLeashAllows(e, source, 500) &&
           (this.isDungeon() ||
@@ -7560,7 +7564,7 @@
             return false;
           }
         }
-        if (dist(target, e) > R.balance.regroupResponseRange) {
+        if (dist(target, e) > this.tacticalResponseRange(e)) {
           state.holdRemaining -= dt;
           if (state.holdRemaining <= 0) {
             if (this.tacticalDefenderTerritory(e)) {
@@ -7612,10 +7616,16 @@
       }
       return false;
     }
-    // Tactical one-action repertoire: each species keeps its basic maneuver;
-    // elite signatures are authored for the species AND its actual combat role.
+    rangedTacticalActor(e) {
+      return this.enemyBasicClock(e) === 'cd' && this.enemyRanged(e);
+    }
+    tacticalResponseRange(e) {
+      return this.rangedTacticalActor(e) ? this.enemyRangedRange(e) : R.balance.regroupResponseRange;
+    }
+    // Each species keeps its basic maneuver and role-specific signature.
     tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
-      if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim) return false;
+      if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim ||
+          this.guardianWithdrawal(e)) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
       const lastCast = this._tacticalRogueLastCast?.get(e.id);
@@ -7706,7 +7716,8 @@
               ? threat
               : closeTargets[0]
             : threat,
-        maxRange = e.type === 'boss'
+        rangedTactic = this.rangedTacticalActor(e),
+        maxRange = rangedTactic ? this.enemyRangedRange(e) : e.type === 'boss'
           ? R.enemyRogueGeometry.acquisition.boss
           : e.captain || e.roomCaptain
             ? R.enemyRogueGeometry.acquisition.captain
@@ -7724,18 +7735,19 @@
             : e.captain || e.roomCaptain
               ? R.enemyRogueGeometry.fallbackRadius.captain
               : R.enemyRogueGeometry.fallbackRadius.other);
-      // A targeted Guardian or Ringleader maneuver must already be able
-      // to connect. Keep the release check so stepping away still works.
-      // Fixed ground warnings and caster-centered sweeps have their own aim.
-      if ((tier === 'guardian' || tier === 'ringleader') && !centered &&
-          dist(e, target) > radius) return false;
+      // Only targeted melee maneuvers use their radius as contact reach.
+      // A ranged cast uses the shooter's range, never a larger impact area.
+      const instantWithdrawal = warning === 0 && profile.style === 'withdraw';
+      if (!rangedTactic && (tier === 'guardian' || tier === 'ringleader') &&
+          !centered && dist(e, target) > radius) return false;
       if (this.callsForHelp(e) && e.dizzyDebt?.rogue > 0 && !profile.reinforceSpecies &&
           !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
       if (e.dizzyDebt) delete e.dizzyDebt.rogue;
-      e.telegraph = {
+      const move = {
         rogueMove: true,
         rogueSignature: isSignature,
         defensiveCover: coveringRetreat,
+        rangedTactic,
         // Wedge fixes its circle and splitting axis at the start of the cast.
         ...(profile.wedge ? { wedge: true } : {}),
         mobileRogueCast: !profile.wedge && (
@@ -7784,12 +7796,12 @@
         total: warning,
         recovery: isSignature ? R.skillTiming.signatureRecovery : R.skillTiming.rogueRecovery,
       };
-      this.event(
-        'warning',
-        e.telegraph.anonymousCast
+      if (!instantWithdrawal) {
+        e.telegraph = move;
+        this.event('warning', move.anonymousCast
           ? { family: e.family, rogue: true, anonymousCast: true }
-          : { family: e.family, rogue: true, name: profile.name },
-      );
+          : { family: e.family, rogue: true, name: profile.name });
+      }
       this.event('rogueMove', {
         actor: e.id,
         name: profile.name,
@@ -7807,6 +7819,16 @@
       if (profile.wedge) e.masonSpecials = 0;
       if (!wedgeDue && !isSignature && namedBasic && speciesBasic)
         e.rogueBasicTurn = ((e.rogueBasicTurn || 0) + 1) % 2;
+      if (instantWithdrawal) {
+        // Resolve synchronously through the normal release and impact hooks.
+        // No warning event or pending cast survives this decision.
+        e.telegraph = move;
+        try {
+          this.resolveAttack(e);
+        } finally {
+          if (e.telegraph === move) e.telegraph = null;
+        }
+      }
       return true;
     }
     // Field commanders rally native ordinary-monster spawn records; Ridge Tyrant
@@ -8258,7 +8280,7 @@
         if (
           move.effect !== 'scatter' &&
           move.effect !== 'sweep' &&
-          (!target || target.hp <= 0 || dist(e, target) > move.radius || !this.line(e, target))
+          (!target || target.hp <= 0 || dist(e, target) > (move.rangedTactic ? this.enemyRangedRange(e) : move.radius) || !this.line(e, target))
         )
           return;
         // No stale cast-origin circles: live caster/target positions at release
@@ -8543,7 +8565,16 @@
       }
       if (utility && target?.hp > 0 && move.style === 'dash' && !move.defensiveCover && dist(e, target) > 95)
         this.move(e, target, 300, .25, 65);
-      if (utility && move.retreat && target?.hp > 0) {
+      const withdrawal = R.tacticalFoundation.rogueMoves.rangedGuardian;
+      if (move.name === withdrawal.name && target?.hp > 0) {
+        // The ward is immediate. Replace a generic escape order so it cannot
+        // keep carrying this Guardian past its chosen separation.
+        if (this.tacticalRogueRegroup(e)?.phase === 'escape') this.tacticalStopRogueRegroup(e);
+        const ward = this.activeWard(e, 'maneuver');
+        if (ward) (this._guardianWithdrawals ||= new WeakMap()).set(e, {
+          attacker: target, ward, dashing: dist(e, target) < withdrawal.separation,
+        });
+      } else if (utility && move.retreat && target?.hp > 0) {
         const gap = Math.max(1, dist(e, target));
         const goal = { x: e.x + (e.x - target.x) * move.retreat / gap,
           y: e.y + (e.y - target.y) * move.retreat / gap };
@@ -8597,6 +8628,7 @@
         e.motion ||
         e.rangedAim ||
         this.tacticalRogueRegroup(e) ||
+        this.guardianWithdrawal(e) ||
         // A called worker must get its short approach before it can anchor back
         // at its old post. Normal attacks, healing and movement remain available.
         this._masonCrew?.get(e)?.until > this.s.time ||
@@ -8704,6 +8736,86 @@
       return e.form === 'ringleader'
         ? R.rangedEnemyCombat.ringleaderHybridMeleeRange
         : R.balance.meleeBasicRange;
+    }
+    guardianWithdrawal(e) {
+      const state = this._guardianWithdrawals?.get(e);
+      if (!state || this.activeWard(e, 'maneuver') === state.ward) return state;
+      this._guardianWithdrawals.delete(e);
+    }
+    advanceGuardianWithdrawal(e, dt, territory) {
+      const state = this.guardianWithdrawal(e);
+      if (!state) return false;
+      const { attacker } = state;
+      const { retreatSpeed, separation, repeatDistance } = R.tacticalFoundation.rogueMoves.rangedGuardian;
+      const gap = dist(e, attacker);
+      if (attacker.hp <= 0 || attacker.hpTarget === 0 ||
+          (attacker !== this.hero && !this.activeLivingParty().includes(attacker)) ||
+          this.tacticalHidden(attacker) || this.hawkRetreatLocked(e, 'withdraw')) {
+        this._guardianWithdrawals.delete(e);
+        return false;
+      }
+      // Let pursuit close a visible gap between dashes instead of matching
+      // every tiny step the attacker takes at the edge of the ward.
+      if (gap >= separation - 1e-7) state.dashing = false;
+      if (!state.dashing && gap > repeatDistance) return false;
+      state.dashing = true;
+      if (dt <= 0) return true;
+      // Recompute the outward direction every tick, including exact overlap.
+      const step = Math.min(separation - gap, retreatSpeed * dt);
+      const next = {
+        x: e.x + (gap ? (e.x - attacker.x) / gap : 1) * step,
+        y: e.y + (gap ? (e.y - attacker.y) / gap : 0) * step,
+      };
+      if (dist(next, e.home) > territory || !this.clearSegment(e, next, 12) ||
+          !this.move(e, next, retreatSpeed, dt))
+        this._guardianWithdrawals.delete(e);
+      else if (dist(e, attacker) >= separation - 1e-7) state.dashing = false;
+      e.noProgress = 0;
+      return true;
+    }
+    advanceEnemyPursuit(e, target, dt, nightTempo, visible, d, range) {
+      const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
+      if (target === this.hero)
+        this.tryEnemyMovementBurst(e, visible && d > range, bonus);
+      this.follow(
+        e,
+        target,
+        this.enemyPursuitSpeed(e, bonus) *
+          this.mountedMovementFactor(e) *
+          (e.form === 'ringleader' ? R.ringleaderScaling.pursuit : 1) *
+          (e.captainPhaseMove || 1) *
+          this.ownedSummonMovementFactor(e) *
+          (e.captainPursuit > 0 ? 1.2 : 1) *
+          (e.quotaOvertime > 0 ? 1.15 : 1) *
+          (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
+          this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1) *
+          nightTempo,
+        dt,
+        visible ? range - 8 : 0,
+      );
+    }
+    // Use the usual footwork while the committed warning ticks. The cast
+    // owns its original aim. Moving the caster never retargets a ground mark.
+    movePreparingMonster(e, target, dt, territory, nightTempo) {
+      const cast = e.telegraph;
+      if (cast.mobileRogueCast && cast.targetId)
+        target = cast.targetId === 'hero' ? this.hero :
+          this.combatTargets(true).find(u => u.id === cast.targetId);
+      if (!target || target.hp <= 0 || target.hpTarget === 0 || this.tacticalHidden(target)) return;
+      const d = dist(e, target), visible = this.line(e, target),
+        ranged = this.enemyRanged(e) && !(e.hybrid && d <= this.enemyHybridMeleeRange(e)),
+        basicRange = ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e),
+        // Do not back out of the very maneuver we just selected.
+        reach = cast.rangedTactic ? (ranged ? basicRange : this.enemyRangedRange(e)) :
+          cast.mobileRogueCast || cast.nightSkill === 'drain' ? cast.radius : Infinity,
+        range = Math.min(basicRange, reach),
+        room = Math.max(0, reach - d - 1);
+      if (visible && room > 0) {
+        if (ranged && this.enemyBackpedal(e, target, dt, territory, room)) return;
+        if (e.hybrid && this.enemyHybridBackstep(e, target, dt, territory, room)) return;
+      }
+      if (d > range || !(ranged ? this.enemyRangedLine(e, target) : visible))
+        this.advanceEnemyPursuit(e, target, dt, nightTempo, visible, d, range);
     }
     enemyBackpedalThreshold(e) {
       const band = this.enemyRangedRange(e) * R.rangedEnemyCombat.retreatFraction;
@@ -9404,6 +9516,7 @@
         // existing warnings ticking even if every potential victim is dying.
         if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
         if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
+          this._guardianWithdrawals?.delete(e);
           if (e.returning) this.disengage(e, dt);
           else if (!this.tryMortalControl(e, candidates, partyTargets) && e.aggro && !this.mageSilenceActive(e))
             this.tacticalAutoRogue(e, this.hero);
@@ -9481,6 +9594,8 @@
               this.s.challenge.pending || this.s.challenge.gameOver) return;
           if (e.hp <= 0 || e.returning || e.neutral) continue;
         }
+        // Basics keep their own clock. Only one movement order owns this tick.
+        if (this._guardianWithdrawals && this.advanceGuardianWithdrawal(e, dt, territory)) continue;
         if (this.enemyHybridSelfHeal(e)) continue;
         if (this.enemySupportHeal(e)) continue;
         if (this.enemySupportApproach(e, dt)) continue;
@@ -9507,18 +9622,22 @@
           escapeCover = regroup?.phase === 'escape' && !!e.telegraph?.rogueMove;
         if (
           regroup &&
-          (leader || !e.telegraph) &&
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
           if (beforeEscape && regroup.phase === 'escape' && this.hawkReactionReady('retreat') &&
               dist(this.hero, e) <= this.heroSkillRange(1, true))
             beforeEscape();
+          const priorCast = this._tacticalRogueLastCast?.get(e.id);
           const held =
             regroup.phase === 'extended'
               ? this.tacticalAdvanceExtendedRetreat(e, target, dt)
               : this.tacticalAdvanceRogueRegroup(e, target, dt, covering || escapeCover);
-          if (e.returning || !e.aggro) continue;
+          // An instant covering hit can finish the fight. Never chain a
+          // second withdrawal skill on the same regroup decision.
+          if (this.s.statistics.deaths !== deaths || this.s.challenge.pending || this.s.challenge.gameOver) return;
+          if (e.returning || !e.aggro || e.hp <= 0) continue;
+          if (!e.telegraph && priorCast !== this._tacticalRogueLastCast?.get(e.id)) continue;
           if (extendedCover || escapeCover) {
             // Defensive casting does not override ongoing outward locomotion.
           } else if (covering) this.enemyWithdrawalCastPosition(e);
@@ -9530,6 +9649,16 @@
             )
               this.enemyWithdrawalAction(e, target, scriptedBossTarget);
             continue;
+          }
+        }
+        if (!leader && e.telegraph) {
+          // Active regroup travel already took its step above. Never pursue
+          // and retreat on the same tick, or start another special here.
+          if (!(regroup && (covering || escapeCover || extendedCover)))
+            this.movePreparingMonster(e, target, dt, territory, nightTempo);
+          if (e.telegraph.nightSkill === 'drain') {
+            e.telegraph.x = e.x;
+            e.telegraph.y = e.y;
           }
         }
         if (e.telegraph && this.mageSilenceActive(e)) {
@@ -9659,7 +9788,8 @@
             (e.ranged ?? ['archer', 'crownguard'].includes(e.species)) &&
             !(e.hybrid && d <= hybridMeleeRange),
           range = ranged ? this.enemyRangedRange(e) : this.enemyMeleeBasicRange(e),
-          retreatRange = ranged ? this.enemyBackpedalThreshold(e) : 0,
+          waitingForDash = this._guardianWithdrawals?.has(e),
+          retreatRange = ranged && !waitingForDash ? this.enemyBackpedalThreshold(e) : 0,
           before = { x: e.x, y: e.y },
           visible = this.line(e, target),
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
@@ -9710,7 +9840,7 @@
         }
         // Hybrids inherit ranged spacing during melee recovery while keeping
         // their melee pursuit, healing, ranged attacks and Rogue decisions.
-        if (!opportunity && e.hybrid && visible)
+        if (!opportunity && e.hybrid && visible && !waitingForDash)
           opportunity = this.enemyHybridBackstep(e, target, dt, territory);
         // Reuse the real attack decision and line test. Committed actions
         // above own their ticks, so they cannot charge an escape timer.
@@ -9718,25 +9848,7 @@
             this.advanceFieldRecovery(e, target, dt, opportunity || (d <= range && firingLine),
               nightTempo)) continue;
         if (!opportunity && (d > range || !firingLine)) {
-          const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
-          if (target === this.hero)
-            this.tryEnemyMovementBurst(e, visible && d > range, bonus);
-          this.follow(
-            e,
-            target,
-            this.enemyPursuitSpeed(e, bonus) *
-              this.mountedMovementFactor(e) *
-              (e.form === 'ringleader' ? R.ringleaderScaling.pursuit : 1) *
-              (e.captainPhaseMove || 1) *
-              this.ownedSummonMovementFactor(e) *
-              (e.captainPursuit > 0 ? 1.2 : 1) *
-              (e.quotaOvertime > 0 ? 1.15 : 1) *
-              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
-              this.tacticalHaste(e) * (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1) *
-              nightTempo,
-            dt,
-            visible ? range - 8 : 0,
-          );
+          this.advanceEnemyPursuit(e, target, dt, nightTempo, visible, d, range);
         }
         const progress = dist(before, e) > Math.max(0.1, dt * 10);
         if (opportunity || progress || (this._shadowPins && this.shadowPinned(e))) e.noProgress = 0;
