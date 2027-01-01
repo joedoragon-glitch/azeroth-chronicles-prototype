@@ -26,7 +26,7 @@ All regrouping enemies use the same 320-unit boundary as Archer and ranged pet b
 
 Soldiers give threats within 320 units of a protected ally or the hero priority over more distant threats. The closest band stays below 150. Companions at critical health now consider safe positions 320 units from the hero.
 
-Stay Alive (including its ally heal), Algor Mortis, Water Jet, Compressor Puff and Precise Contouring reach 320 units. Their other effect dimensions stay unchanged. Charged Rogue skills 2, 3 and 4 now have 320 units of range and effect radius at rank 1. Tap versions retain their existing values.
+Algor Mortis, Water Jet, Compressor Puff and Precise Contouring reach 320 units. Their other effect dimensions stay unchanged. Stay Alive retains its 280-unit attack and ally healing ranges.
 
 ## Hero skill damage at level 1
 

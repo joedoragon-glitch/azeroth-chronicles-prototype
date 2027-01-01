@@ -7631,7 +7631,7 @@
         seconds: 8, move: 0.12, recovery: 0.06,
       }),
       charged: Object.freeze({
-        range: 320, radius: 320, cap: 4, slow: 4.25,
+        range: 280, radius: 280, cap: 4, slow: 4.25,
         seconds: 11, move: 0.18, recovery: 0.10,
       }),
     }),
@@ -7661,7 +7661,7 @@
         dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
-        range: 320, radius: 320, cap: 4, seconds: 12,
+        range: 280, radius: 280, cap: 4, seconds: 12,
         dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
@@ -7671,7 +7671,7 @@
         seconds: 6, protection: true,
       }),
       charged: Object.freeze({
-        range: 320, radius: 320, cap: 3, debt: 1.8,
+        range: 280, radius: 280, cap: 3, debt: 1.8,
         silence: 2, seconds: 9, protection: true,
       }),
     }),
@@ -7753,11 +7753,11 @@
       first: {
         name: 'Stay Alive',
         shape: 'target',
-        range: 320,
+        range: 280,
         multiplier: 1.6,
         heal: 0.1,
         allyHeal: 0.1,
-        healRange: 320,
+        healRange: 280,
       },
       second: {
         name: 'Algor Mortis',
