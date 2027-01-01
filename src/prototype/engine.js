@@ -7508,7 +7508,7 @@
         if (
           state.hitWhileAnchored &&
           e.type === 'mob' &&
-          e.form === 'normal' &&
+          (e.form === 'normal' || e.form === 'ringleader') &&
           !e.summon &&
           !e.rogueEmergencyReinforcement &&
           !e.captain &&

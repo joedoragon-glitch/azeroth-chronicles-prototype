@@ -18,6 +18,10 @@ Awakened waves use their existing level-based guardian progression as the ranged
 
 Existing v4 enemies update from their final role, preserving health fractions, rolling targets, overkill and death. Mixed pending Ringleader pairs use each member’s role even when the first kill predates the change.
 
+## Distant hits after regrouping
+
+Once a regular monster or Ringleader reaches its regroup point, a fresh damaging hit from more than 280 units away can prompt another tactical decision. This includes Archer and ranged pet basics at up to 320 units and Ranger basics at up to 400. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
+
 ## Hero skill damage at level 1
 
 In dev.433, six individual hits start at 600% of Power before criticals and mitigation. All six reach 1,230% through their existing training curves.

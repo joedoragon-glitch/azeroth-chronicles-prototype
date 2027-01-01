@@ -1,7 +1,7 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.441 -->
-**Current code/build version:** `0.9.1+snapshot.dev.441` — [Frontline and guardian bonuses](COMBAT_CONDITIONS_V09.md#guardian-strength-by-role). Candidate pending publication.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.442 -->
+**Current code/build version:** `0.9.1+snapshot.dev.442` — [Ringleader response after regrouping](COMBAT_CONDITIONS_V09.md#distant-hits-after-regrouping). Candidate pending publication.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.440` — [#1133](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1133) rounded guardian and guardian Ringleader Power upward and migrated fractional values. [Pages run 53083341592](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53083341592) published `65a6aa0d0e01`. Public build and title screen verified.
 
