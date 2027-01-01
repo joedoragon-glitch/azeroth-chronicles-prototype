@@ -1,5 +1,9 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Ranger critical Heal
+
+Automatic Heal uses the normal slot 3 healing roll. A critical increases the healing amount at the configured intensity, including the lingering ticks derived from that amount. The basic attack keeps its own roll. Only an automatic slot 1 basic uses the basic attack critical effect. Charged Heal retains its separate skill roll.
+
 ## Silver Thread cooldown
 
 The arrow reserves Silver Thread while in flight. Start the normal cooldown once at contact if at least one enemy binds or an enemy blocks the skill. A later snap never refunds a successful bind. Basic attacks and Hawk Interception remain independent.

@@ -3269,15 +3269,14 @@
           this.s.heroTarget = selected?.id || (target.hpTarget === 0 ? null : target.id);
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
-        // Native Stage 2 hook: only Skill 1 is wired at this checkpoint.
-        // No hook exists in production until an explicit, tested session is
-        // attached; queued/cancelled attempts return before this commitment.
+        // Automatic Heal still uses its skill roll and healing effect.
+        const automaticBasic = automatic && slot === 1;
         const criticalReceipt =
           !lesson && slot >= 1 && slot <= 8 && this._criticalPartyNative
             ? this._criticalPartyNative.release(
                 this,
                 'hero/' + this.hero.class + '/' +
-                  (automatic ? 'auto' : slot + (isCharged ? '-charged' : '-tap')),
+                  (automaticBasic ? 'auto' : slot + (isCharged ? '-charged' : '-tap')),
                 'hero',
               )
             : null;
@@ -3288,7 +3287,7 @@
           slot,
           charged: isCharged,
           ...(slot === 7 && this.activeWaterball() ? { water: true } : {}),
-          automaticBasic: automatic && slot === 1,
+          automaticBasic,
           ...(reactiveHawk ? { reactiveHawk: true } : {}),
           x: this.hero.x,
           y: this.hero.y,
