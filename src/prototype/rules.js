@@ -8164,6 +8164,9 @@
       // are small, additive per tier, and never alter ability reach/cooldowns.
       mastery: {
         thresholds: [4, 10, 18],
+        fullInheritancePoints: 10,
+        hpPercentPerPoint: 2,
+        hpPercentAfterInheritance: 5,
         nativeDamagePerTier: 0.05,
         directDamagePerTier: 0.06,
         controlDamagePerTier: 0.04,

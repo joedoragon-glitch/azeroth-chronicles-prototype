@@ -505,7 +505,9 @@
               getGame().trainExpeditionSupport(id, n.family);
               refresh();
             },
-            pct + '% inheritance · ' + def.detail,
+            (getLanguage() === 'es'
+              ? pct + '% para todo el grupo. La maestría de cada compañero se suma hasta el 100%. '
+              : pct + '% for the company. Each companion adds Mastery up to 100%. ') + def.detail,
             getGame().hero.gold < cost,
           ),
         ];
@@ -1610,9 +1612,9 @@
               getGame().trainCompanionVitality(n.family);
               supplier(n, back);
             },
-            '+10% companion max HP · current +' +
-              vitalityRank * 10 +
-              '% · repeatable without a gameplay cap',
+            getLanguage() === 'es'
+              ? '+10% de PV máximos para todos tus compañeros, incluidos los futuros. Se suma a la maestría. Ahora +' + vitalityRank * 10 + '%.'
+              : '+10% max HP for all companions, including future recruits. Adds to Mastery. Currently +' + vitalityRank * 10 + '%.',
             getGame().hero.gold < vitalityCost,
           ),
           action(
@@ -2580,6 +2582,17 @@
       // silently rename all the surviving individuals in the company ledger.
       return name + ' [' + u.id + ']';
     }
+    function companionGrowthSummary(u) {
+      const g = getGame(), es = getLanguage() === 'es';
+      const training = Math.round(g.expeditionSupportFraction('sharedTraining', u) * 100),
+        strength = Math.round(g.expeditionSupportFraction('sharedStrength', u) * 100),
+        personal = g.companionMasteryHpPercent(u),
+        paid = Math.round(g.companionVitalityFraction() * 100);
+      return (es ? 'Entrenamiento compartido ' : 'Shared Training ') + training +
+        (es ? '% · Fuerza compartida ' : '% · Shared Strength ') + strength +
+        (es ? '%\nPV máximos +' : '%\nMax HP +') + (personal + paid) +
+        (es ? '% (maestría +' : '% (Mastery +') + personal + '% · Neri +' + paid + '%)';
+    }
     function companionMasteryDisplay(u) {
       const g = getGame(),
         tier = g.companionMasteryTier(u),
@@ -2739,13 +2752,13 @@
           entry(label + ' · ' + (es ? maneuverNamesEs[def.name] : def.name),
             (es ? 'Sin daño directo. ' : 'No direct damage. ') + movement + maneuverText(spec, true, es) +
             (count > 1 ? (es ? ' · Hasta ' + count + ' objetivos' : ' · Up to ' + count + ' targets') : '') +
-            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown).toFixed(2)) + ' s', lock);
+            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown, u).toFixed(2)) + ' s', lock);
           return true;
         };
         const spanish = getLanguage() === 'es';
         if (native && !utilityEntry(native, spanish ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
           entry('Native · ' + native.name,
-            friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
+            friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown, u).toFixed(2)) + 's recovery · ' +
               potency(native.coefficient, mastery.nativeDamagePerTier),
             nativeLock);
         if (signature && !utilityEntry(signature, spanish ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
@@ -2755,19 +2768,19 @@
                 ? cfg.signatureTargetCap : 1) + ' targets' +
               (['scatter','sweep'].includes(signature.effect) && signature.radius
                 ? ' · radius ' + signature.radius : '') + ' · ' +
-              Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
+              Number(g.companionSpecialCooldown(cfg.signatureCooldown, u).toFixed(2)) + 's recovery · ' +
               potency(signature.coefficient, mastery.nativeDamagePerTier),
             eliteLock);
         if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
           entry('Third heritage · ' + heritage.name,
-            detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
+            detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown, u).toFixed(2)) + 's recovery · ' +
               potency(heritage.multiplier,
                 heritage.slow || heritage.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
             eliteLock);
         if (night)
           entry('Night-native · ' + night.name,
-            detail(night) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
+            detail(night) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown, u).toFixed(2)) + 's recovery · ' +
               potency(night.multiplier,
                 night.slow || night.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
@@ -2777,7 +2790,7 @@
         if (def) for (const slot of [1, 2]) {
           const skill = slot === 1 ? def.first : def.second;
           entry((slot === 1 ? 'First · ' : 'Charged · ') + skill.name,
-            g.petSkillSummary(u.petFamily, slot, true, tier) + ' · ' +
+            g.petSkillSummary(u.petFamily, slot, true, u) + ' · ' +
               potency(skill.multiplier, mastery.nativeDamagePerTier),
             slot === 2 && !g.companionSecondSkillUnlocked() ? combatGate : '');
         }
@@ -2785,22 +2798,22 @@
         const first = R.companionSkills.first,
           second = R.companionSkills.second[u.type];
         entry('First · ' + first[u.type].name,
-          Number(g.companionSpecialCooldown(first.cooldown).toFixed(2)) + 's recovery · ' +
+          Number(g.companionSpecialCooldown(first.cooldown, u).toFixed(2)) + 's recovery · ' +
             (u.type === 'archer' ? 'Three physical shots · each: ' : 'Single melee strike · ') +
             potency(u.type === 'archer' ? 1 : first.multiplier,
               mastery.nativeDamagePerTier));
         entry('Charged · ' + second.name,
-          detail(second) + ' · ' + Number(g.companionSpecialCooldown(R.companionSkills.second.cooldown).toFixed(2)) +
+          detail(second) + ' · ' + Number(g.companionSpecialCooldown(R.companionSkills.second.cooldown, u).toFixed(2)) +
             's recovery · ' + potency(second.multiplier, mastery.nativeDamagePerTier),
           g.companionSecondSkillUnlocked() ? '' : combatGate);
         if (u.type === 'archer')
           entry('Ranger support · healing',
-            'Automatic wounded-ally support · ' + Number(g.companionSpecialCooldown(R.rangerSupport.cooldown).toFixed(2)) +
+            'Automatic wounded-ally support · ' + Number(g.companionSpecialCooldown(R.rangerSupport.cooldown, u).toFixed(2)) +
               's cooldown; unlock and amount follow rescued Neri’s training.');
       }
       openMenu(
         'Abilities · ' + companionIdentityLabel(u),
-        companionMasteryDisplay(u) + '\n' +
+        companionMasteryDisplay(u) + '\n' + companionGrowthSummary(u) + '\n' +
           (nextThreshold ? 'Next Mastery at ' + nextThreshold + ' total points.' :
             'Tier III is the maximum.') +
           '\nValues are pre-critical estimates. Defenses, buffs and current combat conditions can change actual damage.',
@@ -3048,7 +3061,9 @@
             'How Mastery works',
             () => openMenu(
               'How Mastery works',
-              'Each active, living companion earns independent points: +1 paid quest; +1 hero level; +1 captain; +1 first credited guardian; +2 first credited regular or TRUE boss. No Mastery rewards in Arena or Developer Mode. Total thresholds: 4 / 10 / 18. Mastery strengthens existing abilities; it never unlocks a locked hero skill.',
+              getLanguage() === 'es'
+                ? 'Cada compañero activo y vivo gana 1 punto por misión cobrada, nivel del héroe, capitán y primera victoria contra cada guardián. La primera victoria contra cada forma normal o TRUE de un jefe vale 2. No se gana maestría en la Arena ni en el modo Desarrollador.\n\nLos primeros 10 puntos dan un 10% de herencia y un 2% de PV máximos cada uno. Los 8 siguientes dan un 5% de PV cada uno. Las compras se suman. La herencia tiene un límite del 100% por categoría. A los 4, 10 y 18 puntos mejoran las habilidades que ya tienes.'
+                : 'Each active, living companion earns 1 point per paid quest, hero level, captain and first guardian victory. The first victory over each normal or TRUE boss form grants 2. Arena and Developer Mode award none.\n\nThe first 10 points each grant 10% inheritance and 2% max HP. The next 8 each grant 5% max HP. Purchases add to these bonuses. Each inheritance track stops at 100%. At 4, 10 and 18 points, Mastery improves skills you already have.',
               [action('Tier I · 4 points', () => {}, 'Individual gains begin at the first milestone.', true),
                action('Tier II · 10 points', () => {}, 'Existing ability effects improve again.', true),
                action('Tier III · 18 points', () => {}, 'Maximum Mastery tier.', true)],

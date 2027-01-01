@@ -2116,7 +2116,7 @@
           ? Math.min(0.27, u.rangerRallyMovement || 0) : 0;
         const quickstep = this.rogueSongBoon(u, 'quickstep')?.move || 0;
         const profile = this.charmedCompanionProfile(u);
-        const speed = this.companionMoveSpeed(base) * (profile?.speed || 1);
+        const speed = this.companionMoveSpeed(base, u) * (profile?.speed || 1);
         // Ordinary pursuit should never be slower than a wild monster's
         // 175-unit baseline. Explicit short defensive moves keep their pace.
         const nativeFloor = profile && base >= 230
@@ -2150,7 +2150,7 @@
       }
       companionAttackDamage(u) {
         const baseline = (this.charmedCompanionProfile(u)?.damage ?? u.damage) +
-          this.hero.level * 2 + this.companionInheritedDamageBonus();
+          this.hero.level * 2 + this.companionInheritedDamageBonus(u);
         // One full elite multiplier at the common attack source: specials,
         // native basics and heritage inherit it without stacking a second time.
         return baseline * (u?.charmRingleaderTrained === true &&
@@ -2278,7 +2278,7 @@
             this.applyWard(u, 'powerStrike', veteran.soldierWard,
               this.s.time + veteran.soldierWardSeconds);
           }
-          u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
+          u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown, u);
           // A blocked Power Strike still spends its cooldown and shows the
           // swing, but must not emit a landed melee impact or grant its ward.
           if (landed) this.event('melee', {
@@ -2314,7 +2314,7 @@
         }
         if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
-        u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
+        u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown, u);
         const shot = Math.max(1, dist(u, target));
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
@@ -2476,7 +2476,7 @@
         }
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
-        u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
+        u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown, u);
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -2775,7 +2775,7 @@
           if (!meleeEvasions.has(u) && this.clearSegment(u, flank, 12))
             this.move(u, flank, 560, 0.16);
         }
-        u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
+        u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown, u);
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
@@ -2955,7 +2955,7 @@
           if (this.clearSegment(u, point, 12)) this.move(u, point, 300, 0.22);
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
-          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
+          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown, u);
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('companionSkill', {
           source: u.id, unitType: u.type,
@@ -3438,7 +3438,7 @@
           // Keep the pet's identity and its separate Stay Alive cooldown.
           criticalReceipt = this._criticalPartyNative?.release(this, 'troop/archer/heal', caster.id),
           amount = this.outgoingHeal(caster, this.troopCriticalSupportAmount(criticalReceipt, originalAmount));
-        const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
+        const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown, caster);
         caster[this.companionHealClock(caster)] = cooldown;
         this.addSupportEffect(target, 'health', amount);
         const name = caster.charmOrigin
@@ -3594,7 +3594,7 @@
           originalAmount = this.rangerSupportAmount(type),
           criticalReceipt = this.troopCriticalRelease(ranger, 'mana'),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
-        ranger[key] = this.companionSpecialCooldown(R.rangerSupport.cooldown);
+        ranger[key] = this.companionSpecialCooldown(R.rangerSupport.cooldown, ranger);
         this.addSupportEffect(this.hero, type, amount);
         this.say(
           'Ranger casts Mana Recovery · hero restoring ' + amount + ' MP over five seconds.',
@@ -4233,14 +4233,9 @@
           id, active, slow: 0, masteryPoints, masteryGuardianKeys,
           ...(charmOrigin ? { charmRingleaderTrained } : {}),
         });
-        if (charmRingleaderTrained) {
-          dead.maxHp = this.companionMaxHp(dead);
-          this.restoreFullHp(dead);
-        }
-        // Recovery rebuilds a temporary, unregistered unit. Re-evaluate after
-        // its original registered identity has been restored so a nighttime
-        // pet or Charmed survivor returns with the live monster passive.
-        this.syncMonsterNightStats(dead);
+        // The temporary recruit had no Mastery. Rebuild only after restoring
+        // identity, promotion and personal points, including any night bonus.
+        dead.maxHp = this.companionMaxHp(dead);
         this.restoreFullHp(dead);
         this.clearControl(dead);
         delete dead.dizzyDebt;

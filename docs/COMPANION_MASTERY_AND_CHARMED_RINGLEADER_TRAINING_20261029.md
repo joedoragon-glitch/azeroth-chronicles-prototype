@@ -17,7 +17,26 @@ At 4, 10 and 18 points, each tier adds a fraction of the untrained skill value. 
 | Knockback distance and associated concussion | 15 units and 0.20 seconds |
 | Soul Drain siphon and pet ward reduction | 1 percentage point each |
 
-Existing caps, tactical utility overrides, cooldowns and unlocks still apply. Basic attacks, defense, Shared Training, Shared Strength and Neri’s repeatable Companion Vitality training are unchanged.
+Existing caps, tactical utility overrides and skill unlocks still apply. These tier bonuses do not change basic attacks or defense directly.
+
+## Individual growth and paid training
+
+From dev.461, every earned point counts immediately for Soldiers, Archers, pets and Charmed companions. The skill tiers at 4, 10 and 18 are separate from these per-point benefits.
+
+| Personal points | Free inheritance on each track | Personal max HP |
+| --- | --- | --- |
+| 0 | 0% | +0% |
+| 1 | 10% | +2% |
+| 4 | 40% | +8% |
+| 10 | 100% | +20% |
+| 11 | 100% | +25% |
+| 18 | 100% | +60% |
+
+Each paid Shared Training rank adds 20 percentage points to discipline and known class bonuses. Each paid Shared Strength rank adds 25 points to eligible permanent bonuses, including armor. Each track stops at 100%. At four personal points and one purchase of each kind, the companion inherits 60% and 65% respectively. New recruits start at 20% and 25% in that company. Paid ranks do not grant personal points or unlock skills.
+
+Neri’s repeatable 200-crown Vitality ranks add 10 percentage points each to the personal HP bonus for everyone, including future recruits. A veteran at 18 points with one paid rank gets +70%. Apply the combined percentage once to base HP plus level growth and inherited HP, then apply eligible promotion and night multipliers before rounding. Temporary hero tonics stay personal.
+
+Existing saves use recorded ranks and individual points directly. No new save field, refunds or conversion of purchased ranks into points. Recovering a fallen companion restores the original individual’s bonuses. Earning a point preserves pending damage and cannot clear fatal HP debt. Active cooldowns keep their remaining seconds. Newly cast skills use the caster’s own inheritance.
 
 ## Armor · #951 published in dev.331
 

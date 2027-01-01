@@ -40,6 +40,16 @@ assert.match(screen.description, new RegExp(soldier.id));
 const firstNameAction = screen.actions.find((a) => a.label === 'Choose permanent name');
 assert(firstNameAction && !firstNameAction.disabled);
 choose('Abilities & mastery');
+assert.match(screen.description, /Shared Training 100% · Shared Strength 100%/);
+const Archive = require('../src/prototype/archive.js');
+const source = { D: Campaign.data, R: Campaign.rules };
+const lessons = Archive.sections(game, source).flatMap(section => section.topics)
+  .find(row => row[0] === 'Shared lessons and equipment')[2];
+assert.match(lessons, /10% inheritance and 2% max HP.*5% max HP per point through 18/);
+const translated = Archive.translateArchive(lessons, Archive.translationNames(game, source));
+assert.match(translated, /10% de herencia y un 2% de PV.*5% de PV máximos por punto hasta el 18/);
+assert.deepEqual(translated.match(/\d+/g), lessons.match(/\d+/g));
+assert.match(screen.description, /Max HP \+20% .*Mastery \+20% · Neri \+0%/);
 assert(screen.actions.some((a) => a.label.includes('Power Strike')));
 assert(screen.actions.some((a) => a.label.includes('Holy Cleave')));
 screen.back();
