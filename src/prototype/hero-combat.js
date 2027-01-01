@@ -3922,7 +3922,9 @@
                   ? power * 2.2
                   : slot === 6
                     ? power * 1.8 + 20
-                    : power * 10) * scale,
+                    : this.hero.class === 'ranger' && slot === 7
+                      ? power * R.heroTactics.ranger.piercingArrow.damage
+                      : power * 10) * scale,
             comboState = slot === 1 ? this.nextBasicCombo(target.id) : null,
             combo = comboState?.step || 0,
             criticalBasicDamage =

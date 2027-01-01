@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.432 -->
-**Current code/build version:** `0.9.1+snapshot.dev.432` — [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke). Combines #1121, [timing-based damage and shared skills](ENEMY_SKILL_DAMAGE.md) from #1122, and #1123. The formula supersedes earlier individual damage percentages. Pending publication.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.433 -->
+**Current code/build version:** `0.9.1+snapshot.dev.433` — Ranger Armorbreaker and Piercing Arrow start at 600% of Power and retain their existing progression to 1,230%. Piercing Arrow retains 70% per subsequent target. Arrow Volley is unchanged. Paladin Oath Strike and the primary hits of Mage Arcane Chain, Chainstorm and Arcane Cataclysm now follow the same progression. Secondary hits, splash and Rogue skills are unchanged.
+
+**dev.432** — [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke). Combines #1121, [timing-based damage and shared skills](ENEMY_SKILL_DAMAGE.md) from #1122, and #1123. The formula supersedes earlier individual damage percentages. Pending publication.
 
 **dev.430** — [Standard boss and captain cones](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) reach 350 units. Impact effects follow the rim. After 600 ms ranged companions respond to visible attack shapes or back away from anonymous casts, breaking formation and returning when safe. [Automatic Heal](COMBAT_CONDITIONS_V09.md#automatic-healing-priority--dev430) prioritizes the eligible hero in boss and captain encounters. Hidden shapes are excluded from companion survival planning. Pending publication.
 

@@ -7430,7 +7430,7 @@
         tiredSeconds: 10, durationByStacks: [1, 0.75, 0.5],
       },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
-      piercingArrow: { damage: 10, travel: 750, retained: .7 },
+      piercingArrow: { damage: 6, travel: 750, retained: .7 },
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
       // Ranger equipment and manual buttons. Indices are purchased tiers, never reforge counts.
       gear: {
@@ -7509,7 +7509,7 @@
         radius: 260,
         radiusStep: 10,
         maxTargets: 7,
-        primaryDamage: 9,
+        primaryDamage: 6,
         splashDamage: 5,
         // Brief 25–39% burst window beats same-rank Skill 4's fracture,
         // but remains shorter; distinct Mage techniques stack additively.
@@ -7522,7 +7522,7 @@
         radius: 300,
         radiusStep: 5,
         targets: 3,
-        primaryDamage: 6.5,
+        primaryDamage: 6,
         secondaryDamage: 4.5,
         tertiaryDamage: 3,
       },
@@ -7530,7 +7530,7 @@
         radius: 380,
         radiusStep: 10,
         targets: 5,
-        primaryDamage: 9,
+        primaryDamage: 6,
         secondaryDamage: 6,
         extraDamage: 4,
       },
@@ -7563,9 +7563,9 @@
       ranger: { damage: 4.2, leap: 150, leapStep: 10, seconds: .35 },
     },
     7: {
-      paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },
-      mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
-      ranger: { damage: 12 },
+      paladin: { radius: 500, radiusStep: 8, damage: 6, push: 150, pushStep: 10 },
+      mage: { radius: 380, radiusStep: 10, damage: 6, chain: true },
+      ranger: { damage: 6 },
     },
     8: {
       paladin: { ...classUltimates.paladin.charged },

@@ -60,7 +60,7 @@ for(let level=1;level<=6;level++){
   near(g.heroSkillRange(7,true),400);
   near(g.skillPreparationTime(7),.85);
   const shot=cast(e);
-  near(shot.damage,12*g.power()*(1+.15*(rank-1)));
+  near(shot.damage,6*g.power()*(1+.15*(rank-1)));
   near(g.enemyArmor(e),100);
   const card=Skills.describe(g,15,level).charge;
   const metric=key=>card.metrics.find(m=>m.key===key)?.value;
@@ -112,7 +112,7 @@ g._criticalPartyNative=require('../src/prototype/critical-party-native.js').crea
   require('../src/prototype/critical-executions.js'),require('../src/prototype/critical-levels.js'),
   {enabled:true,stream:{next(){return 0;}}});
 const arrow=cast(crit);
-assert(arrow.damage>12*g.power()*2.05);
+assert(arrow.damage>6*g.power()*2.05);
 finish(.025);
 near(g.activeArmorBreak(crit).duration,5.4);
 near(g.activeArmorBreak(crit).percent,65);
