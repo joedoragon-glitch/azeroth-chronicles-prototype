@@ -1417,7 +1417,7 @@
         let allowed = physical;
         const policyAllows = (length) => !hostileTarget || this.tacticalRogueLeashAllows(
           target, { ...pointAt(length), hp: target.hp },
-          target.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500);
+          target.type === 'boss' ? R.balance.bossTerritory : 500);
         if (!policyAllows(allowed)) {
           allowed = 0;
           for (const fraction of [0.75, 0.5, 0.25]) {
@@ -1508,7 +1508,7 @@
         const origin =
           source === 'hero' ? this.hero : this.s.party.find((u) => u.id === source) || this.hero;
         if (this.townBlocksOffense(origin)) return false;
-        const normalDamageTerritory = e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500;
+        const normalDamageTerritory = e.type === 'boss' ? R.balance.bossTerritory : 500;
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.

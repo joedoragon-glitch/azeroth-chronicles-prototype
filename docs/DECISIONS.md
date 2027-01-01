@@ -1,5 +1,14 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Boss combat territory
+
+Field and dungeon bosses share an inclusive 1,000-unit combat radius from home
+or the roaming encounter anchor. Use `R.balance.bossTerritory` for pursuit,
+taunt eligibility, incoming damage, displacement and hero skill territory checks.
+Individual attack ranges, tactical regroup and defense limits, sanctuary rules,
+return protection and full HP restoration on completed reset remain unchanged.
+Captain and other enemy territory rules are separate.
+
 ## Manual target cycling
 
 A quick Target press (default E) starts with bosses, then captains (including field and room captains), then other enemies including Ringleaders. Within each group, nearest comes first with actor ID breaking ties. Keep the existing visibility, clear line, target eligibility and inclusive 680-unit limit. This does not extend attack range.
