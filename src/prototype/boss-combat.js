@@ -2325,6 +2325,7 @@
       }
       resolveAttack(e) {
         const a = e.telegraph;
+        if (a?.skeletonCraft) return this.resolveSkeletonCraft(e, a);
         if (!a) return;
         if (a.selfDefense && e.family === 'crypt' && a.index === 5) {
           this.worldBossRelease(e, a);

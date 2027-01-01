@@ -1,0 +1,450 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const Campaign = require('../src/prototype/engine.js');
+const { completeFieldOpening } = require('./helpers/field-opening.cjs');
+let count = 0;
+function test(name, callback) {
+  callback();
+  console.log('PASS ' + name);
+  count++;
+}
+function encounter({ ranged = false, guard = false, elite = false, mode = 'normal' } = {}) {
+  const game = new Campaign(mode, 'paladin', () => 0.99);
+  game.zone().props = [];
+  game.s.party = [];
+  game.s.time = 30;
+  // Use an actual unobstructed Vale contact lane, not coordinates that may
+  // intersect the river/landscape. Never bypass native LOS or impact checks.
+  const gap = ranged ? 175 : 76;
+  let anchor = null;
+  for (let y = 1800; y <= 2700 && !anchor; y += 200) {
+    for (let x = 1700; x <= 2700 && !anchor; x += 160) {
+      const from = { x, y }, to = { x: x + gap, y };
+      if (game.blocked(from.x, from.y, 'vale', 15) ||
+          game.blocked(to.x, to.y, 'vale', 15) ||
+          !game.line(from, to) || !game.clearSegment(from, to, 15)) continue;
+      // Melee geometry and Guardian checks also need open nearby positions.
+      if (!ranged && [
+        { x: x + 90, y: y + 55 },
+        { x: x - 110, y },
+        { x: x + 95, y },
+      ].some((p) => game.blocked(p.x, p.y, 'vale', 15) || !game.line(from, p)))
+        continue;
+      anchor = from;
+    }
+  }
+  assert(anchor, 'original Vale map provides a lawful native contact lane');
+  const enemy = game.makeEnemy(
+    { species: 'skeleton', name: 'Skeleton', level: 4, hp: 10000, damage: 50, gold: 0, xp: 0 },
+    anchor,
+  );
+  Object.assign(enemy, {
+    guard, ranged, form: elite ? 'ringleader' : 'normal',
+    aggro: true, fightStart: 0, cd: 0, specialCd: 0,
+  });
+  game.zone().enemies = [enemy];
+  Object.assign(game.hero, {
+    x: ranged ? enemy.x + 175 : enemy.x + 76,
+    y: enemy.y, hp: 100000, maxHp: 100000,
+    immune: 0, slow: 0, level: 10,
+  });
+  return { game, enemy };
+}
+function castAndRelease(game, enemy) {
+  assert(game.startSkeletonCraft(enemy, game.hero), 'lawful native cast starts');
+  const cast = enemy.telegraph;
+  assert(cast.skeletonCraft && cast.mobileRogueCast && cast.name);
+  assert(cast.timer > 0 && cast.total === cast.timer);
+  game.resolveAttack(enemy);
+  return cast;
+}
+
+test('Mortise Cut is a real L-shaped contact and leaves no additional Slow or shove', () => {
+  const { game, enemy } = encounter();
+  const x = game.hero.x, before = game.hero.hp;
+  const a = castAndRelease(game, enemy);
+  assert.equal(a.name, 'Mortise Cut');
+  assert(game.targetHp(game.hero) < before, 'first segment deals real damage');
+  assert.equal(game.hero.slow, 0);
+  assert.equal(game.hero.x, x, 'no player shove');
+  // An L-shaped extension, not an arbitrary round footprint.
+  game.hero.x = enemy.x + 90;
+  game.hero.y = enemy.y + 55;
+  delete game.hero.hpTarget;
+  game.hero.hp = before;
+  game.resolveAttack(enemy);
+  assert(game.targetHp(game.hero) < before, 'perpendicular mortise notch has independent contact');
+  game.hero.x = enemy.x - 110;
+  game.hero.y = enemy.y;
+  delete game.hero.hpTarget;
+  game.hero.hp = before;
+  game.resolveAttack(enemy);
+  assert.equal(game.targetHp(game.hero), before, 'opposite flank escapes the specific geometry');
+});
+
+test('Guardian Mortise is post-bound, deliberate, and grants only temporary bracing', () => {
+  const { game, enemy } = encounter({ guard: true });
+  game.hero.x = enemy.x + 95;
+  assert(game.startSkeletonCraft(enemy, game.hero));
+  const initial = enemy.hp;
+  assert(game.damage(enemy, 50, 'hero', { area: true }));
+  const bracedLoss = initial - game.targetHp(enemy);
+  enemy.telegraph = null;
+  delete enemy.hpTarget;
+  enemy.hp = initial;
+  assert(game.damage(enemy, 50, 'hero', { area: true }));
+  const bareLoss = initial - game.targetHp(enemy);
+  assert(bracedLoss < bareLoss, 'guardian protection is active only while casting');
+  enemy.telegraph = null;
+  enemy.cd = 0;
+  enemy.specialCd = 0;
+  game.hero.x = enemy.x + 210;
+  assert.equal(game.startSkeletonCraft(enemy, game.hero), false,
+    'cannot activate far beyond actual defended post');
+});
+
+test('Datum Line is timed physical pressure along one locked survey bearing', () => {
+  const { game, enemy } = encounter({ ranged: true });
+  const a = castAndRelease(game, enemy);
+  assert.equal(a.name, 'Datum Line');
+  assert.equal(game.s.projectiles.length, 3);
+  const [first, second, third] = game.s.projectiles;
+  assert.equal(first.delay, 0);
+  assert(second.delay > 0 && third.delay > second.delay);
+  const R = Campaign.rules, expectedSpeed = R.rangedProfiles.skeleton.shotSpeed,
+    expectedLife = R.projectileFlight.ordinaryDistance.skeleton / expectedSpeed;
+  assert(game.s.projectiles.every((p) =>
+    p.speed === expectedSpeed && p.life === expectedLife &&
+    Number.isFinite(p.speed) && Number.isFinite(p.life) && p.life > 0));
+  assert(first.dx === second.dx && second.dx === third.dx);
+  assert(game.s.projectiles.every((p) =>
+    p.source === 'enemy' && p.style === 'arrow' && p.slow === 0));
+  const before = game.hero.hp;
+  for (let i = 0; i < 60; i++) {
+    game.s.time += 0.05;
+    game.updateProjectiles(0.05);
+  }
+  assert(game.targetHp(game.hero) < before, 'actual projectile contact causes damage');
+  assert.equal(game.hero.slow, 0);
+});
+
+test('Physical bolts cannot hit through solid cover or follow a target sideways', () => {
+  const { game, enemy } = encounter({ ranged: true });
+  castAndRelease(game, enemy);
+  const before = game.hero.hp;
+  game.hero.y = enemy.y + 165;
+  for (let i = 0; i < 60; i++) {
+    game.s.time += 0.05;
+    game.updateProjectiles(0.05);
+  }
+  assert.equal(game.targetHp(game.hero), before, 'fixed line does not home to later position');
+  const second = encounter({ ranged: true });
+  assert(second.game.startSkeletonCraft(second.enemy, second.game.hero));
+  second.game.resolveAttack(second.enemy);
+  second.game.zone().props.push({ id:'cover', x: second.enemy.x + 60, y: second.enemy.y, r: 28 });
+  const hp = second.game.hero.hp;
+  for (let i = 0; i < 60; i++) {
+    second.game.s.time += 0.05;
+    second.game.updateProjectiles(0.05);
+  }
+  assert.equal(second.game.targetHp(second.game.hero), hp, 'terrain intercepts the surveyed arrows');
+});
+
+test('Melee Ringleader uses two beats; charged changes the second strike angle', () => {
+  const { game, enemy } = encounter({ elite: true });
+  const first = castAndRelease(game, enemy);
+  assert.equal(first.name, 'Double Shear');
+  assert.equal(first.charged, false);
+  assert.equal(game.s.projectiles.length, 0);
+  assert.equal(enemy.sequence.length, 1);
+  assert(enemy.sequence[0].angle !== first.angle);
+  const beat = game.advanceQueuedAttack(enemy);
+  assert.equal(beat.craftStep, 2);
+  enemy.telegraph = beat;
+  game.resolveAttack(enemy);
+  enemy.sequence = [];
+  enemy.telegraph = null;
+  enemy.cd = 0;
+  enemy.specialCd = 0;
+  const charged = castAndRelease(game, enemy);
+  assert.equal(charged.charged, true);
+  assert.equal(enemy.sequence.length, 1);
+  const secondAngle = enemy.sequence[0].angle;
+  assert(Math.abs(secondAngle - charged.angle) >= 1,
+    'charged form pivots sharply into lateral escape space');
+});
+
+test('Resection changes from converging double shot to charged flank interdiction', () => {
+  const { game, enemy } = encounter({ elite: true, ranged: true, mode: 'nightmare' });
+  const normal = castAndRelease(game, enemy);
+  assert.equal(normal.name, 'Resection');
+  assert.equal(normal.charged, false);
+  assert.equal(game.s.projectiles.length, 2);
+  const first = game.s.projectiles.map((p) => p.dy);
+  assert.notEqual(first[0], first[1], 'tap is a pair of divergent launch bearings');
+  game.s.projectiles = [];
+  enemy.telegraph = null;
+  enemy.sequence = [];
+  enemy.cd = 0;
+  enemy.specialCd = 0;
+  const charged = castAndRelease(game, enemy);
+  assert.equal(charged.charged, true);
+  assert.equal(game.s.projectiles.length, 2);
+  assert(game.s.projectiles[1].delay > 0);
+  assert(Math.abs(game.s.projectiles[1].dy - game.s.projectiles[0].dy) > 0.2);
+  assert(game.s.projectiles.every((p) => p.slow === 0));
+});
+
+test('Charmed Skeletons preserve their normal/earned repertoire without a new saved slot', () => {
+  // Use real Rogue capture admission and signed v5 provenance; merely setting
+  // charmOrigin on a hired Soldier/Archer is not a lawful Charmed companion.
+  const R = Campaign.rules, oldClass = Campaign.classes.rogue,
+    oldTalents = Campaign.talentProfiles.rogue;
+  Campaign.classes.rogue = { ...R.rogueHeroFoundation.stats, icon: '🔔' };
+  Campaign.talentProfiles.rogue = { ...R.rogueHeroFoundation.talents };
+  try {
+    const game = new Campaign('normal', 'rogue', () => 0.9);
+    game.s.party = [];
+    game.s.mercyTime = 0;
+    game.s.valeFieldAwakened = true;
+    game.zone().props = [];
+    game.zone().buildings = [];
+    Object.assign(game.hero, { x: 500, y: 1500, order: null });
+    game.hero.gold = 10000;
+    const capture = (ranged) => {
+      const source = game.makeEnemy(
+        { species: 'skeleton', name: 'Skeleton', level: 1, hp: 10000,
+          damage: 0, gold: 0, xp: 0 },
+        { x: 585, y: 1500 },
+      );
+      source.ranged = ranged;
+      source.aggro = true;
+      source.returning = false;
+      game.zone().enemies = [source];
+      game.hero.basicCd = 0;
+      game.s.rogueCharmRng = 12345;
+      const before = game.s.party.length;
+      assert.equal(game.cast(1, source.id, false, null, true), true,
+        'original Rogue skill admits authentic Skeleton capture');
+      assert.equal(game.s.party.length, before + 1);
+      const ally = game.s.party.at(-1);
+      assert(game.isCharmedCompanion(ally),
+        'real capture writes a matching native provenance receipt');
+      return ally;
+    };
+    const targetNear = (ally, offset) => {
+      const enemy = game.makeEnemy(
+        { species: 'skeleton', name: 'Skeleton', level: 4, hp: 10000,
+          damage: 50, gold: 0, xp: 0 },
+        { x: ally.x + offset, y: ally.y },
+      );
+      enemy.aggro = true;
+      game.zone().enemies = [enemy];
+      assert(game.line(ally, enemy), 'Charmed craft uses native line of sight');
+      return enemy;
+    };
+    const melee = capture(false), enemy = targetNear(melee, 35);
+    const receipt = game.s.charmCaptures[melee.id];
+    delete game.s.charmCaptures[melee.id];
+    assert.equal(game.charmedSkeletonCraft(melee, enemy, false, false), false,
+      'a missing capture receipt cannot unlock friendly estate craft');
+    game.s.charmCaptures[melee.id] = receipt;
+    // Skill 2 must remain earned; the direct helper cannot bypass its
+    // same-character training gate even if called outside the squad scheduler.
+    game.s.companionCombatTraining = 1;
+    game.hero.skills[1] = 0;
+    assert(!game.charmedEliteTrained(melee));
+    assert.equal(game.charmedSkeletonCraft(melee, enemy, true, false), false,
+      'unearned elite craft cannot bypass Charmed Skill 2 admission');
+    game.s.companionCombatTraining = 2;
+    assert(game.charmedEliteTrained(melee));
+    assert(game.charmedSkeletonCraft(melee, enemy, false, false),
+      'genuinely Charmed Skeleton can perform Mortise contact');
+    assert.equal(game.s.projectiles.length, 0);
+
+    // Invoke the real Charmed scheduler; merely calling the craft helper
+    // never proves normal/earned slot alternation or squad cooldowns.
+    game.s.companionCombatTraining = 1;
+    game.hero.skills[1] = 0;
+    const skillEvents = (slot) => game.effects.filter((e) =>
+      e.type === 'companionSkill' && e.source === melee.id && e.slot === slot);
+    const makeReady = (slot) => {
+      game.s.time += 10;
+      melee.skillGlobalCd = 0;
+      melee['skill' + slot + 'Cd'] = 0;
+      enemy.x = melee.x + 35;
+      enemy.y = melee.y;
+      enemy.hp = enemy.maxHp;
+      enemy.returning = false;
+      assert(game.line(melee, enemy), 'successive casts need a valid sightline');
+    };
+    makeReady(1);
+    assert(game.charmedCompanionSkill(melee, enemy),
+      'first native Skill 1 remains available through the real scheduler');
+    assert.equal(skillEvents(1).at(-1).skill, 'Bone Hook',
+      'the native technique keeps its exact approved display title');
+    melee.skill1Cd = melee.skillGlobalCd = 0;
+    assert(!game.charmedCompanionSkill(melee, enemy),
+      'individual cooldown reset cannot bypass native squad recovery');
+    makeReady(1);
+    assert(game.charmedCompanionSkill(melee, enemy),
+      'second actual Skill 1 activation executes the alternate craft');
+    assert.equal(skillEvents(1).at(-1).skill, 'Mortise Cut');
+    melee.skill1Cd = melee.skillGlobalCd = 0;
+    assert(!game.charmedCompanionSkill(melee, enemy),
+      'alternative craft also spends the existing shared squad cooldown');
+
+    // Original signature then earned craft signature inside Skill 2. No
+    // additional purchase, third heritage slot or forged capture receipt.
+    game.s.companionCombatTraining = 2;
+    makeReady(2);
+    assert(game.charmedCompanionSkill(melee, enemy),
+      'trained Charmed Ringleader signature executes');
+    assert.notEqual(skillEvents(2).at(-1).skill, 'Double Shear',
+      'first elite activation still executes its original native signature');
+    makeReady(2);
+    assert(game.charmedCompanionSkill(melee, enemy),
+      'earned Skill 2 alternates to the shared Skeleton craft');
+    assert.equal(skillEvents(2).at(-1).skill, 'Double Shear');
+
+    const ranged = capture(true), rangedTarget = targetNear(ranged, 50);
+    assert(game.charmedSkeletonCraft(ranged, rangedTarget, false, false),
+      'lawfully Charmed Skeleton Bow Guard can launch Datum arrows');
+    assert.equal(game.s.projectiles.length, 3);
+    assert(game.s.projectiles.every((p) =>
+      p.source === ranged.id && p.target === rangedTarget.id));
+    const snapshot = game.snapshot();
+    Campaign.validate(snapshot);
+    assert(!JSON.stringify(snapshot).includes('_charmedSkeletonTurns'));
+    assert(!JSON.stringify(snapshot).includes('_skeletonCraftTurns'));
+  } finally {
+    if (oldClass === undefined) delete Campaign.classes.rogue;
+    else Campaign.classes.rogue = oldClass;
+    if (oldTalents === undefined) delete Campaign.talentProfiles.rogue;
+    else Campaign.talentProfiles.rogue = oldTalents;
+  }
+});
+test('Mid-Double Shear v5 snapshot clears queued attacks without changing live combat', () => {
+  const { game, enemy } = encounter({ elite: true });
+  assert(game.startSkeletonCraft(enemy, game.hero));
+  game.resolveAttack(enemy);
+  assert.equal(enemy.sequence.length, 1, 'real native attack queues a second strike');
+  enemy.telegraph = game.advanceQueuedAttack(enemy);
+  assert(enemy.telegraph?.skeletonCraft && enemy.telegraph.craftStep === 2);
+  const liveBefore = JSON.stringify(game.s);
+  const saved = game.snapshot();
+  Campaign.validate(saved);
+  assert.equal(saved.version, 5);
+  assert.equal(JSON.stringify(game.s), liveBefore, 'saving does not mutate live combat');
+  const signed = saved.zones.vale.enemies.find((e) => e.id === enemy.id);
+  assert(signed && !signed.telegraph && !signed.motion && !signed.sequence?.length,
+    'v5 saves never retain the new interrupted follow-up attack');
+  const restored = Campaign.restore(saved, () => 0.99);
+  const copy = restored.zone().enemies.find((e) => e.id === enemy.id);
+  assert(copy && !copy.telegraph && !copy.motion && !copy.sequence?.length,
+    'reload cannot execute an invisible old second strike');
+  assert.equal(restored.s.version, 5);
+});
+
+test('Native enemy-loop admits and releases craft without direct test-only casting', () => {
+  for (const mode of ['normal', 'nightmare'])
+    for (const ranged of [false, true])
+      for (const elite of [false, true]) {
+        const { game, enemy } = encounter({ mode, ranged, elite });
+        // An earned first field kill, not a synthetic bypass of opening
+        // progression; the combat loop must run with the real map/LOS.
+        completeFieldOpening(game);
+        const separation = ranged ? 175 : 76;
+        let lane = null;
+        for (const [x, y] of [
+          [1700, 1800], [2200, 1700], [2100, 2300],
+          [1500, 2450], [2650, 2450], [1750, 2700],
+        ]) {
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const from = { x, y };
+            const to = { x: x + dx * separation, y: y + dy * separation };
+            if (game.blocked(from.x, from.y, 'vale', 15) ||
+                game.blocked(to.x, to.y, 'vale', 15) ||
+                !game.clearSegment(from, to, 15) || !game.line(from, to))
+              continue;
+            lane = { from, to };
+            break;
+          }
+          if (lane) break;
+        }
+        assert(lane, 'a real dry Greenwood combat lane must exist');
+        Object.assign(enemy, { ...lane.from, home: { ...lane.from },
+          aggro: true, fightStart: game.s.time, cd: 0, specialCd: 0 });
+        Object.assign(game.hero, { ...lane.to, hp: 100000, maxHp: 100000,
+          immune: 0, slow: 0, order: null });
+        game.s.party = [];
+        game.zone().enemies = [enemy];
+        let windup = null, released = false;
+        const resolve = game.resolveSkeletonCraft;
+        game.resolveSkeletonCraft = function(actor, cast) {
+          const before = this.targetHp(this.hero), n = this.s.projectiles.length;
+          resolve.call(this, actor, cast);
+          if (actor === enemy) released = ranged ? this.s.projectiles.length > n : this.targetHp(this.hero) < before;
+        };
+        for (let i = 0; i < 180; i++) {
+          game.s.time += 0.1;
+          game.updateEnemies(0.1);
+          if (enemy.telegraph?.skeletonCraft) windup ||= enemy.telegraph.name;
+          if (released) break;
+        }
+        const expected = ranged
+          ? (elite ? 'Resection' : 'Datum Line')
+          : (elite ? 'Double Shear' : 'Mortise Cut');
+        assert.equal(windup, expected,
+          mode + '/' + expected + ': original enemy scheduler committed the skill');
+        assert(released,
+          mode + '/' + expected + ': native timer completed physical contact or projectile launch');
+      }
+});
+
+test('Suppressed, summoned and out-of-range actors cannot start new craft actions', () => {
+  for (const mode of ['normal', 'nightmare']) {
+    const { game, enemy } = encounter({ mode });
+    enemy.summon = true;
+    assert(!game.startSkeletonCraft(enemy, game.hero));
+    enemy.summon = false;
+    enemy.returning = 1;
+    assert(!game.startSkeletonCraft(enemy, game.hero));
+    enemy.returning = 0;
+    game.hero.x += 400;
+    assert(!game.startSkeletonCraft(enemy, game.hero));
+  }
+});
+test('One damage premium per complete cast, including both charged variants', () => {
+  for (const [ranged, elite, charged, seconds, hits] of [
+    [false, false, false, 1.67, 1], [true, false, false, 1.8, 3],
+    [false, true, false, 2.56, 2], [false, true, true, 3.02, 2],
+    [true, true, false, 2.05, 2], [true, true, true, 2.4, 2],
+  ]) {
+    const plan = Campaign.rules.skeletonCraftPlan(ranged, elite, charged);
+    assert.equal(plan.hits, hits);
+    assert(Math.abs(plan.coefficient * hits - (1 + seconds / (ranged ? 1.15 : 0.75))) < 1e-9);
+  }
+});
+
+test('Forest Crypt guardians use their balanced Power and the pilot stops outside Greenwood', () => {
+  const { game } = encounter();
+  game.enter('crypt');
+  for (const ranged of [false, true]) {
+    const e = game.zone().enemies.find(u => u.guard && u.species === 'skeleton' && !!u.ranged === ranged);
+    assert(e);
+    Object.assign(e, { aggro: true, cd: 0, specialCd: 0 });
+    Object.assign(game.hero, { x: e.x + 60, y: e.y });
+    const power = e.damage;
+    const cast = castAndRelease(game, e);
+    assert.equal(e.damage, power);
+    assert.equal(cast.name, ranged ? 'Datum Line' : 'Mortise Cut');
+    e.telegraph = null;
+    e.specialCd = 0;
+    game.s.zone = 'marsh';
+    assert(!game.startSkeletonCraft(e, game.hero));
+    game.s.zone = 'crypt';
+  }
+});
+console.log('PASS skeleton craft pilot: ' + count + ' focused tests');

@@ -485,3 +485,9 @@ records that work's original baseline; draft PR #761 updates its night-bonus
 copy to recognize legally owned monsters without expanding Block to basic attacks.
 
 Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remaining at the casting point. Two independent active fields may overlap; line of sight, radius, pulse cadence and positional protection continue to apply. Their persistent gold/violet boundary is rendered by the shared Canvas overlay.
+
+## Greenwood Skeleton pilot
+
+Recover the four proactive attacks from #900 for Greenwood and the Forest Crypt only. Skeletons use Mortise Cut (L-shaped cut) or Datum Line (three fixed arrows). Ringleaders use Double Shear (two angled strikes) or Resection (paired arrows). Charged variants pivot farther or delay a flank arrow. Guardians use their existing role-adjusted Power once. Ordinary melee Guardians brace during Mortise Cut only.
+
+Use the [skill formula](ENEMY_SKILL_DAMAGE.md) once per target. Divide the budget among all scheduled contacts, including misses. Mortise commits 1.67 seconds, Datum 1.80, Shear 2.56 or 3.02 and Resection 2.05 or 2.40. These include the authored 0.85 or 1.15 seconds of theoretical recovery, overlapping arrow delays. Basics keep their existing clock. Charmed Skeletons alternate with their native and trained signature moves in the same zones, sharing the original slots and squad timers. Turn counters are transient. Other regions and #900’s unrelated maneuvers remain deferred.
