@@ -1,5 +1,13 @@
 # Campaign storage and recovery
 
+## Field TRUE encounters · dev.464 candidate
+
+Continue and import restore the existing TRUE boss. Earlier v5 snapshots kept the actor but lost the active flag on its pending encounter. Reloading could spawn a second boss. The snapshot now carries the flag, and restore checks the living actors in the encounter's region, including when the hero is elsewhere. An unspawned encounter keeps its warning delay.
+
+For duplicate generated TRUE bosses, keep the first live actor until a recorded TRUE victory and a paid corpse establish that the encounter ended. In that case remove the extra live copy without awarding anything and retain the corpse's Normal rematch countdown. The shared boss countdown stops at zero even when a spawn is blocked. Validation still rejects negative timers.
+
+Run `node tests/field-true-continuity.test.cjs`. The dev.463 Ranger replay also reached 610 crowns and passed export after the former failure. Phone acceptance remains open for saving, returning to the menu and continuing after the rematch timer expires.
+
 ## Dungeon retry timing · dev.418
 
 The optional v5 field `lastDungeonDeathAt` records the campaign simulation time of the latest ordinary dungeon defeat, including a return outside. Zero is valid. Missing means no prior dungeon defeat. Preserve this field through checkpoints, exports and reloads. Reject nonfinite, negative or future values. No wall clock or migration is required.

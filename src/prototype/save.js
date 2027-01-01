@@ -380,7 +380,7 @@
         if (this.heroRescue) throw Error('Wait for companion rescue to finish before saving.');
         const out = selectCampaign(this.s);
         for (const [key, wave] of Object.entries(out.pending))
-          if (wave.kind === 'mob' && this.s.pending[key].active) wave.active = true;
+          if (wave.kind !== 'dungeon' && this.s.pending[key].active) wave.active = true;
         // Scripted removals may have happened since the last combat step.
         for (const u of [out.hero, ...out.party]) {
           if (u.hp <= 0) { delete u.hpTarget; delete u.hpDebt; delete u.oathHeals; }
@@ -1530,7 +1530,7 @@
           if (
             !p ||
             !['field', 'dungeon', 'mob'].includes(p.kind) ||
-            (p.kind === 'mob' && p.active !== undefined && typeof p.active !== 'boolean') ||
+            (p.kind !== 'dungeon' && p.active !== undefined && typeof p.active !== 'boolean') ||
             ![1, 2].includes(p.count) ||
             (p.kind === 'dungeon' && !dungeonIds.includes(id)) ||
             (p.kind === 'field' && (!ids.has(id) || p.count !== 1)) ||
@@ -2033,6 +2033,24 @@
                 '',
                 'feedback',
               );
+          }
+          // Older saves omitted field wave.active. Continue could spawn another
+          // TRUE boss each time. Keep the original encounter, or the paid
+          // corpse with its Normal rematch timer if victory was already earned.
+          const wave = c.s.pending[b.id];
+          const zone = c.s.zones[b.region];
+          if (!zone) continue;
+          const actors = zone.enemies.filter(e => e.type === 'boss' && e.family === b.id &&
+            e.form === 'true' && !e.summon && !e.developerSummon && !e.arenaFixture);
+          const survivor = actors.find(e => e.hp > 0);
+          if (wave?.kind === 'field' && wave.zone === b.region)
+            wave.active = !!survivor;
+          if (actors.length > 1 && survivor) {
+            const paid = c.s.true[b.id] && actors.find(e => e.hp <= 0 && e.deathPaid);
+            const keep = paid || survivor;
+            zone.enemies = zone.enemies.filter(e =>
+              e === keep || e.eliteKey !== b.id || !actors.includes(e) || e.hp <= 0);
+            if (paid && wave?.kind === 'field') delete c.s.pending[b.id];
           }
         }
         // Pre-lifecycle saves keyed every wave by species alone. Move only

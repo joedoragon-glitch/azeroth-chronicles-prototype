@@ -9215,7 +9215,7 @@
         }
         if (e.hp <= 0) {
           if (e.respawn > 0 && !this.peace) {
-            e.respawn -= dt;
+            e.respawn = Math.max(0, e.respawn - dt);
             if (
               e.respawn <= 0 &&
               !this.s.pending[e.family] &&
