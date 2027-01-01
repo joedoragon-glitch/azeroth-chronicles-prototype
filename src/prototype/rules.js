@@ -3769,8 +3769,10 @@
     march: { x: 290, y: 1289 },
     frontier: { x: 155, y: 615 },
   };
+  // Spread the first arrivals along the open road on either side of the hero.
+  const reedportParty = [{x:480,y:1200},{x:405,y:1290},{x:527,y:1300},{x:322,y:1155}];
   const travelArrivals = {
-    'vale>march': { transportId: 'return', dx: 104, dy: -104 },
+    'vale>march': { transportId: 'return', dx: 135, dy: -59, party: reedportParty },
     'march>vale': { transportId: 'outbound', dx: 95, dy: 25 },
     'march>highlands': { x: 425, y: 1900 },
     'highlands>march': { x: 1960, y: 3260 },
@@ -3779,7 +3781,7 @@
     'frontier>crown': { transportId: 'crown-travel-frontier-return', dx: 95, dy: 50 },
     'crown>frontier': { transportId: 'outbound', dx: 95, dy: 25 },
     'crown>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
-    'crown>march': { transportId: 'return', dx: 104, dy: -104 },
+    'crown>march': { transportId: 'return', dx: 135, dy: -59, party: reedportParty },
     'crown>vale': { transportId: 'outbound', dx: 95, dy: 25 },
   };
   const dungeonWorkstations = {

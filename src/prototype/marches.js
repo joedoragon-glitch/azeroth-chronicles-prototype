@@ -100,7 +100,7 @@
         delete z.marchTributeVersion;
       }
       game.supplyInteriors(z);
-      move(z.npcs.find(n=>n.id==='board'),layout.sites.board);
+      for(const id of ['board','rest'])move(z.npcs.find(n=>n.id===id),layout.sites[id]);
     }
     if(z.marchWetlands===1){
       if(z.marchTributeVersion!==2)placeTribute(game,z,false);

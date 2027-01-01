@@ -2,7 +2,7 @@
 (function(root) {
   'use strict';
   const layout = {
-    sites: {"supplier":[540,1020],"recruiter":[670,814],"board":[415,1155],"rest":[320,1010],"minor":[1300,383],"outbound":[2030,3450],"return":[290,1289],"entrance":[500,2620],"cage-mire":[2680,1750],"bridge-lake":[985,1920],"night-site":[2320,2930],"wagon":[1090,2335],"watch":[2110,541],"mire-nests":[1840,1510],"mini-field-mire":[2390,1663],"supply-entrance":[3080,535]},
+    sites: {"supplier":[540,1020],"recruiter":[670,814],"board":[505,1150],"rest":[252,975],"minor":[1300,383],"outbound":[2030,3450],"return":[290,1289],"entrance":[500,2620],"cage-mire":[2680,1750],"bridge-lake":[985,1920],"night-site":[2320,2930],"wagon":[1090,2335],"watch":[2110,541],"mire-nests":[1840,1510],"mini-field-mire":[2390,1663],"supply-entrance":[3080,535]},
     homes: {"stronghold-mire-nest-hold-0":[[1850,1436],[1785,1562],[1882,1578],[1992,1458]],"field-mire-guard-pair-0":[[430,2676],[335,2782]],"field-mire-guard-pair-1":[[2870,505],[2805,591]],"march-pack-2":[[1970,510],[2198,542]],"field-mire-guard-pair-2":[[2760,1726],[2695,1822]],"march-pack-4":[[2760,1151],[2695,1237],[2822,1253]],"stronghold-reedbeast-wallow-hold-0":[[1500,1361],[1435,1467],[1562,1473]],"march-pack-6":[[2340,2406],[2215,2462],[2342,2478]],"march-pack-7":[[1285,1216],[1210,1302],[1347,1318]],"march-pack-8":[[543,2306],[478,2382],[605,2398]],"march-pack-9":[[3200,182],[3135,268],[3262,284]],"march-pack-10":[[1710,3066],[1645,3152],[1772,3168]],"march-pack-11":[[990,2936],[935,3022],[1082,3008]],"march-pack-12":[[3080,2236],[3015,2322],[3142,2338]],"march-pack-13":[[2266,508]],"mire":[[2590,1670]]},
     props: [
       {"id":"treasury-provisions","x":2950,"y":530,"r":0,"decorative":true,"structure":"supply-stack"},
@@ -61,7 +61,7 @@
       {"id":"aesthetic-town-2","x":385,"y":650,"r":0,"decorative":true,"structure":"laundry"},
       {"id":"aesthetic-town-3","x":398,"y":927,"r":0,"decorative":true,"structure":"well"},
       {"id":"aesthetic-town-4","x":630,"y":1090,"r":0,"decorative":true,"structure":"barrel"},
-      {"id":"aesthetic-town-5","x":590,"y":1410,"r":0,"decorative":true,"structure":"cart"},
+      {"id":"aesthetic-town-5","x":638,"y":1395,"r":0,"decorative":true,"structure":"cart"},
       {"id":"aesthetic-town-6","x":300,"y":1130,"r":0,"decorative":true,"structure":"crate"},
       {"id":"aesthetic-town-7","x":565,"y":779,"r":0,"decorative":true,"structure":"ration"},
       {"id":"aesthetic-hamlet-8","x":980,"y":352,"r":0,"decorative":true,"structure":"garden"},
@@ -128,7 +128,7 @@
       {"id":"aesthetic-bank-86","x":844.2776453820989,"y":1141.556863321457,"r":0,"decorative":true,"structure":"reeds"},
       {"id":"world-life-civilian-0","x":959,"y":448,"r":0,"decorative":true,"structure":"garden"},
       {"id":"world-life-civilian-1","x":915,"y":611,"r":0,"decorative":true,"structure":"laundry"},
-      {"id":"world-life-civilian-2","x":560,"y":1190,"r":0,"decorative":true,"structure":"tax-post"},
+      {"id":"world-life-civilian-2","x":625,"y":1178,"r":0,"decorative":true,"structure":"tax-post"},
       {"id":"world-life-habitat-13","x":1020,"y":2910,"r":0,"decorative":true,"structure":"lean-to"},
       {"id":"world-life-habitat-14","x":1100,"y":2860,"r":0,"decorative":true,"structure":"cookfire"},
       {"id":"world-life-habitat-15","x":1060,"y":3040,"r":0,"decorative":true,"structure":"stolen-goods"},

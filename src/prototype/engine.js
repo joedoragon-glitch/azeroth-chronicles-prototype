@@ -3883,7 +3883,7 @@
         const staging =
           this.supplyRoom(zone) && !arrival
             ? R.treasuryEntry.party[arrivalSlot % R.treasuryEntry.party.length]
-            : null;
+            : arrival?.party?.[arrivalSlot];
         const slot=arrivalSlot++;
         const wing=linked || arrival?.dispatch;
         Object.assign(u, this.safe(staging?.x ?? q.x + (wing ? (slot%3-1)*46 : 40),

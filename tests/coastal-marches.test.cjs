@@ -309,6 +309,12 @@ console.log(
   assert(g.travel(1));
   const wagon = g.zone().npcs.find((n) => n.id === 'return');
   assert(g.inTownProtection() && g.clearSegment(g.hero, wagon, 15));
+  const board=g.zone().npcs.find(n=>n.id==='board');
+  assert(Math.abs(g.hero.x-g.hero.y-board.x+board.y)*.76>100,'arrival clears the quest board');
+  assert(g.distanceToRoad(g.zone(),board)>55 && g.route(g.hero,board).length);
+  const first=g.activeParty()[0];
+  assert(first&&!g.blocked(first.x,first.y)&&Math.abs(first.x-first.y-g.hero.x+g.hero.y)*.76>55);
+  for(const p of R.travelArrivals['vale>march'].party)assert(!g.blocked(p.x,p.y,'march',15));
   const previous = g.snapshot();
   previous.zones.march.marchSceneryVersion = 1;
   const layout = (z) => z.props.map(({id, x, y}) => [id, x, y]);
