@@ -157,7 +157,6 @@
         if (p)
           return {
             ...defaults,
-            nightmareUnlocked: p.nightmareUnlocked === true,
             activeMode: ['normal', 'nightmare'].includes(p.activeMode) ? p.activeMode : 'normal',
             audio: p.audio || defaults.audio,
           };
@@ -182,8 +181,6 @@
       try {
         writeSnapshot(game);
         if (!['developer', 'arena'].includes(game.s.mode)) profile.activeMode = game.s.mode;
-        if (game.peace && !['developer', 'arena'].includes(game.s.mode))
-          profile.nightmareUnlocked = true;
         // A preferences failure already reports its own warning. The primary
         // write still succeeded, including for background suspension.
         if (!saveProfile(profile, true) && !backupWarning) return true;
@@ -605,6 +602,7 @@
     const verified = Campaign.restore(JSON.parse(text));
     if (
       verified.s.mode !== game.s.mode ||
+      verified.isNightmare() !== game.isNightmare() ||
       verified.hero.class !== game.hero.class ||
       verified.hero.level !== game.hero.level
     )
@@ -622,7 +620,7 @@
       level: verified.hero.level,
       filename:
         'SIBDLP_v5_' +
-        safe(verified.s.mode) +
+        safe(verified.isNightmare() ? 'nightmare' : verified.s.mode) +
         '_' +
         safe(verified.hero.class) +
         '_L' +

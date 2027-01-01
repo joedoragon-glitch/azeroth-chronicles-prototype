@@ -209,10 +209,12 @@ console.log(
 
 // External exports are validated v5 round trips with meaningful filenames.
 {
-  const game = new C('nightmare', 'mage', () => 0.5);
+  const game = new C('normal', 'mage', () => 0.5, { nightmare: true });
   const prepared = P.prepareExternalExport(game, C, new Date('2026-11-03T12:34:00Z'));
   assert.match(prepared.filename, /^SIBDLP_v5_nightmare_mage_L1_2026-11-03-12-34.json$/);
   assert.equal(C.restore(JSON.parse(prepared.text)).hero.class, 'mage');
+  assert.equal(prepared.mode, 'normal');
+  assert(C.restore(JSON.parse(prepared.text)).isNightmare());
   game.hero.cd[0] = Infinity;
   assert.throws(() => P.prepareExternalExport(game, C));
 }
@@ -308,9 +310,9 @@ for (const language of ['en', 'es']) {
   app.elements.get('title-saves').click();
   const exportAction = app.elements.get('modal-actions').children.find(
     (item) => item.textContent ===
-      (language === 'en' ? 'Export normal' : 'Exportar normal'),
+      (language === 'en' ? 'Export adventure' : 'Exportar aventura'),
   );
-  assert(exportAction, 'The title exposes a direct mode-specific export action');
+  assert(exportAction, 'The title exposes a direct campaign export action');
   exportAction.click();
   const metadata = JSON.parse(storage.get(P.externalReminderKey + '-normal'));
   assert(metadata.downloadStartedAt > 0);

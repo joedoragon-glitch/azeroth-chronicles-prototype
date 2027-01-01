@@ -26,7 +26,7 @@ Es una aventura para un jugador. Puedes elegir entre Paladín, Mago, Explorador 
 
 ## Tus primeros pasos
 
-Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. Cuando por fin haya paz, todavía te queda algo por hacer. Descansa en un refugio, una fuente o un cuartel terminado para ver el final y desbloquear **Pesadilla**. Ese modo tiene su propia partida.
+Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. Cuando por fin haya paz, todavía te queda algo por hacer. Descansa en un refugio, una fuente o un cuartel terminado para ver el final. También puedes activar **Pesadilla** al comenzar una aventura, con o sin Sucesión. Tras un breve atardecer, no volverá a amanecer hasta que restaures la paz.
 
 Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis. Cruza el arroyo y detente en la curva antes del puente norte. Ahí puedes construirlo durante el tutorial.
 
@@ -103,7 +103,7 @@ Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los
 - En **Partidas guardadas → Copias de seguridad**, exporta la partida que quieras conservar y guarda el archivo JSON fuera del navegador. Al importarlo, revisa los datos antes de reemplazar la partida de ese modo.
 - Si te ofrecen recuperar un punto de control, revísalo antes de empezar de cero. Es una copia local y puedes perderla al borrar los datos del navegador. El informe de pruebas tampoco sirve para restaurar la partida.
 - Para retomar la aventura, pulsa **Continuar**.
-- Normal, Pesadilla y el modo de desarrollador tienen partidas independientes.
+- La aventura se guarda en la misma partida, actives Pesadilla, Sucesión, ambos desafíos o ninguno. El modo de desarrollador tiene su propia partida.
 - La primera vez, deja que el juego cargue con conexión a Internet. Después puedes jugar sin conexión. El juego busca actualizaciones al abrirlo, al volver de otra aplicación y al regresar al menú principal. Si hay una actualización, se instala antes de continuar. Si falla la instalación, pulsa **Reintentar**. Si no se puede guardar la partida, el juego queda en pausa. Exporta tu partida antes de cerrar.
 - Consulta **Ayuda y créditos → Acerca de, versión y créditos → Versión instalada** para saber cuál tienes. Si quieres guardar un informe, entra en **Ajustes → Herramientas de prueba → Exportar informe de prueba**.
 

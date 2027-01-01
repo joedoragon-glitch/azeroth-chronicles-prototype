@@ -24,7 +24,9 @@ g.s.clock = 599.95;
 g.advanceDaylight(0.1);
 assert.equal(g.daylightPhase().phase, 'day');
 assert(!g.night());
-const nm = new C('nightmare', 'paladin', () => 0.73);
+const nm = new C('normal', 'paladin', () => 0.73, { nightmare: true });
+assert.equal(nm.s.mode, 'normal');
+assert(nm.s.challenge.nightmare);
 assert.equal(nm.s.nightmareIntroRemaining, 30);
 assert(!nm.night());
 assert.equal(nm.daylightPhase().phase, 'sunset');
@@ -68,16 +70,18 @@ nm.tick(0.1);
 near(e.maxHp / e.baseHp, 1.1);
 assert.equal(nm.daylightPhase().phase, 'night');
 // Reload, travel and ordinary death preserve the remaining one-time grace.
-const partial = new C('nightmare', 'paladin', () => 0.73);
+const partial = new C('normal', 'paladin', () => 0.73, { nightmare: true });
 partial.s.nightmareIntroRemaining = 12;
 let restored = C.restore(partial.snapshot(), () => 0.73);
+assert(restored.isNightmare());
+assert.equal(restored.s.mode, 'normal');
 assert.equal(restored.s.nightmareIntroRemaining, 12);
 assert(!restored.night());
 restored.enter('march');
 assert.equal(restored.s.nightmareIntroRemaining, 12);
 restored.die();
 assert.equal(restored.s.nightmareIntroRemaining, 12);
-const succession = new C('nightmare', 'paladin', () => 0.73, { succession: true });
+const succession = new C('normal', 'paladin', () => 0.73, { nightmare: true, succession: true });
 succession.s.nightmareIntroRemaining = 17;
 succession.die();
 assert(succession.s.challenge.pending);
@@ -85,6 +89,7 @@ succession.tick(0.1);
 assert.equal(succession.s.nightmareIntroRemaining, 17);
 assert(succession.successor('mage'));
 assert.equal(succession.s.nightmareIntroRemaining, 17);
+assert(succession.isNightmare());
 const old = partial.snapshot();
 delete old.nightmareIntroRemaining;
 delete old.victoryDawnRemaining;
@@ -96,11 +101,15 @@ for (const invalid of [-1, 31, NaN, '12']) {
   s.nightmareIntroRemaining = invalid;
   assert.throws(() => C.validate(s));
 }
+const invalidChallenge = partial.snapshot();
+invalidChallenge.challenge.nightmare = 'true';
+assert.throws(() => C.validate(invalidChallenge), /Invalid Nightmare challenge/);
+assert.throws(() => new C('developer', 'paladin', () => 0.73, { nightmare: true }));
 const normalBad = g.snapshot();
 normalBad.nightmareIntroRemaining = 1;
 assert.throws(() => C.validate(normalBad));
 // Earlier victories do not start the ending sunrise.
-const victory = new C('nightmare', 'paladin', () => 0.73);
+const victory = new C('normal', 'paladin', () => 0.73, { nightmare: true });
 // The ending is post-progression, not the protected level-one Vale opening.
 // Reconcile the hidden Thornfang arrival before constructing peaceful habitat.
 victory.hero.level = 2;
@@ -161,7 +170,7 @@ n.tick(0.1);
 assert(n.night());
 near(ne.maxHp / ne.baseHp, 1);
 // Night-only population obeys the same boundary without spawning during sunset.
-const spawn = new C('nightmare', 'paladin', () => 0.73);
+const spawn = new C('normal', 'paladin', () => 0.73, { nightmare: true });
 spawn.enter('march');
 spawn.updateNight();
 assert(!spawn.zone().enemies.some((e) => e.nightOnly));

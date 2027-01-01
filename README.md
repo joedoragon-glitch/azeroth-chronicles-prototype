@@ -12,7 +12,7 @@ I’ve been working on a single-player fantasy RPG with the help of AI. It’s s
 
 Choose English or Spanish on your first visit. Some text is still in English.
 
-1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. Once you’ve brought peace to the world, rest at a refuge, a fountain or a finished Barracks. That’s how you see the ending and unlock **Nightmare**, which has its own save.
+1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. Once you’ve brought peace to the world, rest at a refuge, a fountain or a finished Barracks. That’s how you see the ending. You can also activate **Nightmare** when you start a new adventure, with or without Succession. After a brief sunset, night lasts until you restore peace.
 2. Talk to the Captain in Millhaven. You can **Skip tutorial** when choosing your hero or ask the Captain to skip what’s left. If you skip before building your first Barracks, you pay the usual **20 crowns** for it. Follow the lesson and the first one costs you nothing. Cross the creek and stop at the bend before North Bridge. That’s where you can build it during the tutorial.
 3. Open **Adventure → Quest journal** to see where you left off. In **Map and travel routes**, select a marker to preview the route. **Navigate** shows you the way. You do the walking. For the Board lesson, open the notice for **The Cellar Codex**, choose **Show on map**, then **Navigate** or **Track quest**. Looking at the marker alone won’t count.
 4. At the local Quest Board, open **Side Quests**. Read the notices and select one to accept it. A check mark appears on the notice. If you’ve already done the work, you’ll get paid right there. Otherwise you’ll get paid as soon as you finish. No need to walk back to town.
@@ -79,7 +79,7 @@ If you decide to keep playing, **export a backup before clearing your browser da
 
 - **Continue** resumes your adventure. In **Saved Games → Backups**, export the mode you want to keep and store the JSON file outside the browser. When importing, check the preview before you replace the adventure in that mode.
 - If the game offers a recovery checkpoint, review it before starting over. A local checkpoint can be lost along with the browser data. A playtest report is diagnostic information and can’t restore your save.
-- Normal, Nightmare and Developer Mode use separate saves. You can try **Developer Mode** from the main menu.
+- An adventure uses the same save slot whether you activate Nightmare, Succession, both or neither. You can try **Developer Mode** from the main menu; it has its own save.
 - Let the game load online once before playing offline. It checks for updates when you open it, switch back to it or return to the main menu. A confirmed update installs before play resumes. If installation fails, choose **Retry**. If the game cannot save your progress, it stays paused. Export your run before closing.
 - Check **Help & Credits → About, version & credits → Installed version**. You can export a report from **Settings → Playtest tools**.
 
