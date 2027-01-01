@@ -1,5 +1,11 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Shared hero damage bonus
+
+Tune `balance.heroBaseDamageBonus` in `src/prototype/rules.js` to adjust the flat bonus shared by all four heroes. It starts at 12. A Ranger with 20 Power fires a first rank-one basic arrow for 32 before defenses. Setting the bonus to 0 would yield 20.
+
+Basic attacks, the skills that use this same base, hero terrain impacts and skill previews add the bonus before rank and move multipliers. The bonus leaves the Power stat, Power-only formulas, companion attacks, enemy attacks and armor unchanged. It is a game rule and is never stored in saves.
+
 ## Guardian strength by role
 
 Each region uses its former regular melee HP and Power as the regular ranged baseline. Melee units hold the line with 25% more HP, 25% more armor and 5% more Power. Armor starts from the ranged value for the same species and rank. Where needed, the ranged value rises enough to preserve existing melee armor.

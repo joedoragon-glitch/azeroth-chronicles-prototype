@@ -1382,7 +1382,7 @@
         if (!hostileTarget)
           return slow * this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source);
         const base = source === this.hero
-          ? (this.power() + 12) * (1 + .15 * (this.skillFormRank(1, false) - 1))
+          ? (this.power() + R.balance.heroBaseDamageBonus) * (1 + .15 * (this.skillFormRank(1, false) - 1))
           : this.companionBasicAttackDamage(source);
         return slow * this.effectiveDamage(source, base, releaseFactor);
       }
