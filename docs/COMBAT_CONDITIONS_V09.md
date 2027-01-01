@@ -22,6 +22,12 @@ Existing v4 enemies update from their final role, preserving health fractions, r
 
 All regrouping enemies use the same 320-unit boundary as Archer and ranged pet basic attacks. At or inside 320 units, they use their close response and may recruit nearby allies. Beyond 320 units, a fresh damaging hit at the regroup point can prompt a regular monster or Ringleader to reassess its tactics. This covers Ranger basics out to 400 units. The attacker must still be the visible, eligible target within the encounter boundary. The two-second decision cooldown still applies. The monster may seek support, defend or withdraw. A hit before arrival does not cancel the retreat. Passive detection and pursuit distances are unchanged.
 
+### Companion positioning and ability ranges
+
+Soldiers give threats within 320 units of a protected ally or the hero priority over more distant threats. The closest band stays below 150. Companions at critical health now consider safe positions 320 units from the hero.
+
+Stay Alive (including its ally heal), Algor Mortis, Water Jet, Compressor Puff and Precise Contouring reach 320 units. Their other effect dimensions stay unchanged. Charged Rogue skills 2, 3 and 4 now have 320 units of range and effect radius at rank 1. Tap versions retain their existing values.
+
 ## Hero skill damage at level 1
 
 In dev.433, six individual hits start at 600% of Power before criticals and mitigation. All six reach 1,230% through their existing training curves.

@@ -4645,7 +4645,7 @@
             ),
           ],
           pressure = (e) => Math.min(...protectedUnits.map((p) => dist(e, p))),
-          band = (e) => (pressure(e) < 150 ? 0 : pressure(e) < 280 ? 1 : 2);
+          band = (e) => (pressure(e) < 150 ? 0 : pressure(e) <= R.companionJudgment.soldierScreenRadius ? 1 : 2);
         return (
           targets
             .filter((e) => dist(u, e) < 620)

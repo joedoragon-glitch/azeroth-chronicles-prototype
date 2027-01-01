@@ -7232,7 +7232,8 @@
     woundedFraction: 0.4,
     criticalFraction: 0.2,
     criticalFollowRadius: 420,
-    criticalPreferredRadius: 280,
+    soldierScreenRadius: 320,
+    criticalPreferredRadius: 320,
     criticalEnemyMargin: 80,
     criticalArrivalRadius: 18,
     criticalHeroMotionEpsilon: 0.05,
@@ -7630,7 +7631,7 @@
         seconds: 8, move: 0.12, recovery: 0.06,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 4, slow: 4.25,
+        range: 320, radius: 320, cap: 4, slow: 4.25,
         seconds: 11, move: 0.18, recovery: 0.10,
       }),
     }),
@@ -7660,7 +7661,7 @@
         dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 4, seconds: 12,
+        range: 320, radius: 320, cap: 4, seconds: 12,
         dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
@@ -7670,7 +7671,7 @@
         seconds: 6, protection: true,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 3, debt: 1.8,
+        range: 320, radius: 320, cap: 3, debt: 1.8,
         silence: 2, seconds: 9, protection: true,
       }),
     }),
@@ -7752,16 +7753,16 @@
       first: {
         name: 'Stay Alive',
         shape: 'target',
-        range: 280,
+        range: 320,
         multiplier: 1.6,
         heal: 0.1,
         allyHeal: 0.1,
-        healRange: 280,
+        healRange: 320,
       },
       second: {
         name: 'Algor Mortis',
         shape: 'circle',
-        range: 280,
+        range: 320,
         radius: 85,
         multiplier: 1.2,
         cap: 3,
@@ -7788,7 +7789,7 @@
       role: 'ranged',
       specialty: 'A wide Undertow damages and slows enemies in a line.',
       color: '#75b3b9',
-      first: { name: 'Water Jet', shape: 'target', range: 280, multiplier: 2.4 },
+      first: { name: 'Water Jet', shape: 'target', range: 320, multiplier: 2.4 },
       second: {
         name: 'Undertow',
         shape: 'line',
@@ -7865,7 +7866,7 @@
       role: 'ranged',
       specialty: 'Powerful single-target burst and vortex splash.',
       color: '#b692d0',
-      first: { name: 'Compressor Puff', shape: 'target', range: 280, multiplier: 3.6 },
+      first: { name: 'Compressor Puff', shape: 'target', range: 320, multiplier: 3.6 },
       second: {
         name: 'Wake Vortex',
         shape: 'circle',
@@ -7884,7 +7885,7 @@
       first: {
         name: 'Precise Contouring',
         shape: 'line',
-        range: 280,
+        range: 320,
         halfWidth: 25,
         multiplier: 1.9,
         cap: 2,
