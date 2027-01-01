@@ -73,6 +73,29 @@ for(const flags of [{neutral:true},{hp:0},{returning:true},{type:'boss',aggro:fa
   assert(!cast(),JSON.stringify(flags));
   assert.equal(g.hero.chargedCd[4],0);
 }
+// Impact belongs to the occupant, even if the original target ran away.
+const [original,replacement]=reset(2);
+replacement.x=1100;
+assert(cast());
+assert.equal(rain().drops.length,2);
+replacement.x=original.x;
+original.x+=80;
+raw.length=0;
+advance(.45);
+assert.equal(raw.length,2);
+assert.equal(g.targetHp(original),100000);
+assert(!original.slow);
+assert.equal(replacement.slowStacks,2);
+// Two overlapping points cannot deliver four hits to the same occupant.
+const [stay,leave]=reset(2);
+leave.x=stay.x;
+assert(cast());
+leave.x+=80;
+raw.length=0;
+advance(.45);
+assert.equal(raw.length,2);
+assert.equal(stay.slowStacks,2);
+assert(!leave.slow);
 const [dying]=reset();
 dying.hpTarget=0;
 assert(cast());
