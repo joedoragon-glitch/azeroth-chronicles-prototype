@@ -1,5 +1,9 @@
 # Rogue Charmed companions — heritage abilities and nighttime species
 
+**1 January 2027 · #1135 deferred.** [Monster balance handoff](MONSTER_BALANCE_HANDOFF_1135.md) records the owner decisions, dev.450 comparison and integration checks. This branch preserves a dev.441-based experiment. Its dev.442 metadata is historical. Keep it outside v0.9.2 completion work until the next monster balance pass.
+
+**Historical values below.** For the reviewed [dev.450 heritage table](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/f763871c713981a2063c25c6934a8095f3f91614/docs/ROGUE_CHARM_HERITAGE_589.md) use 12–16 s before training. Native and night skills use 6 s and signatures 10 s. Discard the pilot’s shared squad timers and additional personal lockout. Preserve Skill 2, earned parity, mastery and separate heritage access. The four Skeleton techniques use existing slots in the draft. No hostile heritage transfer has been authorized.
+
 For current shared damage, see [dev.431](ENEMY_SKILL_DAMAGE.md). The original percentages below are historical.
 
 > **Implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) on 29 October 2026, source commit [b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** Pre-merge focused tests passed, and [the exact merged-main publication workflow](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40845505116) subsequently **succeeded with 57 focused test files and GitHub Pages deployment**. The code is published; local PWA adoption and physical-device quality are not established by publishing. For outstanding companion and pet balance work, see [the current mastery follow-up](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#post-merge-engineering-checkpoint-and-outstanding-decisions--29-october-2026).

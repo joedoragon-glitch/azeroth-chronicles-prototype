@@ -1,5 +1,7 @@
 # Documentation directory — what each document is for
 
+- **[Monster balance handoff](MONSTER_BALANCE_HANDOFF_1135.md)** · Start here for [#870](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/870) and [#1135](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1135). Deferred. Includes the 12-species comparison, 29 English names, four pilot techniques and verification plan.
+
 **So I Became the Dark Lord's Problem** · Maintained directory · **503 Markdown documents indexed**.
 
 **Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates. The 31 December owner decision in [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) makes Nightmare and Succession independent creation-time challenges sharing the standard campaign slot. Earlier references to a separate Nightmare mode, completion unlock or new Nightmare save are historical; consult [Decisions](DECISIONS.md#saves), [Architecture](ARCHITECTURE.md) and [storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md).

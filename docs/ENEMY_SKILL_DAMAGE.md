@@ -1,5 +1,9 @@
 # Enemy skill damage · dev.431 review
 
+**1 January 2027 · #1135 deferred.** [Monster balance handoff](MONSTER_BALANCE_HANDOFF_1135.md) records the owner decisions, dev.450 comparison and integration checks. This branch preserves a dev.441-based experiment. Its dev.442 metadata is historical. Keep it outside v0.9.2 completion work until the next monster balance pass.
+
+Recalculate from [current main](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/main/docs/ENEMY_SKILL_DAMAGE.md). #1141 changed withdrawal timing. The four proactive Skeleton techniques have different cast and follow-up budgets. See [integration checks](MONSTER_BALANCE_HANDOFF_1135.md#integration-risks-and-checks) for per-contact math, shared critical rolls and the changed armor baseline.
+
 Compared with [#1121 at e33e396](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/e33e3966ec0de122ea4dc979661ef0d53b83ce95). These are calculated raw damage values before armor, criticals and other modifiers. They are not measured player HP losses. The engine uses full precision.
 
 **Damage per target = attack power × (1 + committed seconds / baseline basic interval).** Committed seconds count preparation, active execution and recovery once. One extra basic belongs to the entire cast. Theoretical cost applies even when basics continue. Baseline melee takes 0.75 s and ranged takes 1.15 s. The warning cap is 1.25 s. Standard bosses use one quarter of the configured recovery. Temporary effects, phase speed bonuses, rematch scaling and idle cooldowns do not change the percentage.
