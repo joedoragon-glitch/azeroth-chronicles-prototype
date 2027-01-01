@@ -7990,6 +7990,8 @@
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const rangedCompanionBasicRange = 320;
   const balance = {
+    // Added before rank and move multipliers. Pure Power moves stay independent.
+    heroBaseDamageBonus: 12,
     regroupResponseRange: rangedCompanionBasicRange,
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,

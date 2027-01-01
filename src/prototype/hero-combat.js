@@ -2523,7 +2523,7 @@
         this.s.heroTarget = primary.id;
         const criticalReceipt = this.rogueCriticalRelease(charged ? '1-charged' : '1-tap'),
           seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'rogueSongDuration'),
-          amount = (this.power() + 12) * form.damage * (1 + 0.15 * (rank - 1));
+          amount = (this.power() + R.balance.heroBaseDamageBonus) * form.damage * (1 + 0.15 * (rank - 1));
         let hits = 0;
         for (const e of enemies) {
           if (this.damage(e, amount, 'hero', {
@@ -2642,7 +2642,7 @@
           }
           if (slot === 8) {
             const scale = 1 + 0.15 * (rank - 1);
-            this.damage(e, (this.power() + 12) * effectForm.damage * scale, 'hero',
+            this.damage(e, (this.power() + R.balance.heroBaseDamageBonus) * effectForm.damage * scale, 'hero',
               { area: true, criticalExecution: criticalReceipt, ...opening });
             if (effectForm.silence && e.hp > 0 && e.type !== 'boss' &&
                 !e.captain && !e.roomCaptain && !(e.immune > 0)) {
@@ -2859,7 +2859,7 @@
         this.engage(primary);
         const combo = this.nextBasicCombo(primary.id),
           rank = this.hero.skills[0],
-          baseDamage = (this.power() + 12) * cfg.primaryMultiplier *
+          baseDamage = (this.power() + R.balance.heroBaseDamageBonus) * cfg.primaryMultiplier *
             (1 + 0.15 * (rank - 1)) * combo.multiplier *
             (1 + (this.rogueSongBoon(this.hero, 'refrain')?.basicDamage || 0) +
               (this.rogueSongBoon(this.hero, 'cadence')?.basicDamage || 0));
@@ -3308,7 +3308,7 @@
           );
         if (!isCharged && slot === 1 && !automatic) {
           const d = Math.max(1, dist(this.hero, target)),
-            tapDamage = (power + 12) * scale * (thread ? 1 : R.chargedSkills.basicDamageMultiplier),
+            tapDamage = (power + R.balance.heroBaseDamageBonus) * scale * (thread ? 1 : R.chargedSkills.basicDamageMultiplier),
             damage = criticalReceipt?.critical
               ? this._criticalPartyNative.enhance(criticalReceipt, tapDamage, 'damage')
               : tapDamage,
@@ -3429,9 +3429,9 @@
               targetId: target.id,
               damage: criticalReceipt?.critical
                 ? this._criticalPartyNative.enhance(
-                    criticalReceipt, (power + 12) * scale, 'damage',
+                    criticalReceipt, (power + R.balance.heroBaseDamageBonus) * scale, 'damage',
                   )
-                : (power + 12) * scale,
+                : (power + R.balance.heroBaseDamageBonus) * scale,
               ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               encountersAtStart,
             };
@@ -3917,7 +3917,7 @@
         } else {
           const baseDmg =
               (slot === 1
-                ? power + 12
+                ? power + R.balance.heroBaseDamageBonus
                 : slot === 2
                   ? power * 2.2
                   : slot === 6
