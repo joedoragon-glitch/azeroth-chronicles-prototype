@@ -60,16 +60,16 @@ for (const [family, slot, reduction] of [
     g.hitParty(u, 100);
     const factor = (mode === 'stronger-ward' ? 0.4 : mode === 'recall' ? 0.5 : 1) * (1 - reduction);
     assert(
-      Math.abs(hp - u.hp - (100 - g.companionArmor('pet') * 0.35) * factor) < 1e-7,
+      Math.abs(hp - g.targetHp(u) - (100 - g.companionArmor('pet')) * factor) < 1e-7,
       'real mitigation multiplies independent layers',
     );
     if (mode === 'ordinary') {
       g.s.time += 4.01;
-      u.hp = u.maxHp;
+      g.restoreFullHp(u);
       const hp = u.hp;
       g.hitParty(u, 100);
       assert(
-        Math.abs(hp - u.hp - (100 - g.companionArmor('pet') * 0.35)) < 1e-7,
+        Math.abs(hp - g.targetHp(u) - (100 - g.companionArmor('pet'))) < 1e-7,
         'ward expires at four seconds',
       );
     }
@@ -98,10 +98,10 @@ for (const family of Object.keys(C.rules.petCompanions).filter(
   assert(g.companionUseSecondSkill(u, e));
   g.advancePartyChargeClock(0.65);
   g.resolveCompanionCharges();
-  const hits = g.zone().enemies.filter((e, i) => e.hp < before[i]);
+  const hits = g.zone().enemies.filter((e, i) => g.targetHp(e) < before[i]);
   assert.equal(hits.length, def.cap || 1, family + ' real area cap');
-  assert.equal(outside.hp, outside.maxHp, 'expanded area does not hit an outside enemy');
-  if (def.slow) assert(hits.every((e) => e.slow === def.slow + C.rules.cooldownBalance.slowDurationBonusSeconds));
+  assert.equal(g.targetHp(outside), outside.maxHp, 'expanded area does not hit an outside enemy');
+  if (def.slow) assert(hits.every((e) => e.dizzy === def.slow + C.rules.cooldownBalance.slowDurationBonusSeconds));
   assert.equal(u.skill2Cd, 12, 'original cooldown retained');
 }
 // Sovereign remains an ordinary pet: its existing first hit gains a bounded
@@ -112,11 +112,11 @@ for (const fraction of [1, 0.350001, 0.35, 0.2]) {
   const before = e.hp;
   assert(g.companionUseFirstSkill(u, e));
   const expected = g.companionAttackDamage(u) * 2.6 * (fraction <= 0.35 ? 1.25 : 1);
-  assert(Math.abs(before - e.hp - expected) < 1e-7, 'only wounded targets receive the 25% bonus');
-  assert(e.hp > 0, 'finisher is bounded damage, never an execution');
+  assert(Math.abs(before - g.targetHp(e) - g.enemyDamageAfterArmor(e, expected)) < 1e-7, 'only wounded targets receive the 25% bonus');
+  assert(g.targetHp(e) > 0, 'finisher is bounded damage, never an execution');
   assert.equal(u.skill1Cd, 8);
   assert(g.petSkillSummary('darklord', 1).includes('35% HP'));
 }
 console.log(
-  'PASS defensive pet real wards/expiry/layering/interrupt and all seven melee area caps/Slow/outside targets',
+  'PASS defensive pet real wards/expiry/layering/interrupt and all seven melee area caps/Dizzy/outside targets',
 );

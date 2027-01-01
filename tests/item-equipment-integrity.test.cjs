@@ -214,19 +214,21 @@ console.log('PASS pre-v0.9 item and equipment integrity regression cases');
 
 test('Opening armor and old Paladin saves preserve equipment independently', () => {
   const c = fresh();
-  assert.equal(c.armor(), 11);
+  assert.equal(c.armor(), 9);
   assert.equal(c.companionArmor('soldier'), 10);
   assert.equal(c.companionArmor('archer'), 5);
   assert.equal(c.basicSkillCooldown(), 0.85);
   assert.equal(c.basicBlockChance(c.hero), 0.2);
-  const old = c.snapshot();
-  old.hero.armor = 8;
-  old.hero.armorTier = 1;
-  old.hero.reforges['armor:1'] = true;
-  const loaded = Campaign.restore(old);
-  for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
-    assert.equal(game.hero.armor, 11);
-    assert.equal(game.armor(), 19);
-    assert.equal(game.companionArmor('soldier'), 10);
+  for (const base of [8, 11, 9]) {
+    const old = c.snapshot();
+    old.hero.armor = base;
+    old.hero.armorTier = 1;
+    old.hero.reforges['armor:1'] = true;
+    const loaded = Campaign.restore(old);
+    for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
+      assert.equal(game.hero.armor, 9);
+      assert.equal(game.armor(), 17);
+      assert.equal(game.companionArmor('soldier'), 10);
+    }
   }
 });

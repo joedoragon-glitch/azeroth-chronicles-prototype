@@ -1,5 +1,13 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Armor effectiveness
+
+Each armor point absorbs one damage point before other defenses. Ordinary armor mitigation leaves at least 3 damage at that stage. Piercing and other existing exceptions keep their rules.
+
+The Paladin starts with 9 armor and gains 3 percentage points of effectiveness per level, including level 1. At level 1, each point absorbs 1.03 damage. At level 15 it absorbs 1.45. Shared Training passes the level bonus to companions at one fifth per rank when the current or fallen Paladin qualifies. Basic block has its own unchanged growth.
+
+Loading a Paladin with the previous 8 or 11 base armor sets it to 9. Equipment and reforges remain separate.
+
 ## Shared hero damage bonus
 
 Tune `balance.heroBaseDamageBonus` in `src/prototype/rules.js` to adjust the flat bonus shared by all four heroes. It starts at 12. A Ranger with 20 Power fires a first rank-one basic arrow for 32 before defenses. Setting the bonus to 0 would yield 20.
