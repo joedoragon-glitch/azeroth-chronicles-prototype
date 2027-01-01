@@ -52,13 +52,9 @@ Focused checks cover critical melee skills and rolling HP, charge completion, Ch
 
 ## Shared direct damage
 
-dev.408 sets 41 named maneuvers and four fallbacks in `rules.js` under `maneuverDamage`. The combat reference lists each base percentage. Both sides use the same fraction of their own attack before bonuses and mitigation. Charmed native attacks and signatures no longer use blanket 75% and 65% rates. The shorter heritage names Reversal and Lateral Load Transfer use the Sentinel and Garun coefficients.
+Since dev.431 the [timing formula and comparison tables](ENEMY_SKILL_DAMAGE.md) govern direct and persistent enemy skill damage, including Rogue and signature moves. A shared skill copies its source percentage. Each user retains their own power, cooldown, geometry and effects. The combat reference rounds the 45 named maneuver percentages for display. Hydraulic Jump uses 530% for both Mirejaw and the Charmed Mireling. Utility remains at zero damage.
 
-When a regular enemy or Charmed companion shares a damaging boss or captain move, use the leader’s damage percentage for every version. Keep each user's attack power, geometry and cooldown independent. Hydraulic Jump deals 140% for both Mirejaw and the Charmed Mireling. Utility moves still deal zero direct damage.
-
-In dev.430 Scornfang’s Dust Entrainment deals 125% and Direjaw’s Mud Pumping deals 110% on impact. Charmed Goblins and Reedbeasts share those same rates. Scornfang’s Encapsulation deals 110% and Hot Zone deals 100% per wave. Tracking stays at 45% per shot. Cinder Warlord’s Violation Marker deals 100% per impact. Persistent floors retain 25% per tick.
-
-Damage criticals multiply the new impact by 1.08, 1.20 or 1.40. Charmed heritage retains its existing control critical where applicable. Dust Entrainment and Mud Pumping add 0.20, 0.50 or 1.00 seconds of Slow. Disarticulation and Reversal multiply push distance by 1.08, 1.18 or 1.30. Terrain damage still depends only on blocked displacement. Mud Pumping changes only its initial contact, leaving the hazard at 25% per tick. Repeated strikes and zero-damage utility retain their existing rules.
+Damage criticals multiply the new impact by 1.08, 1.20 or 1.40. Charmed heritage retains its existing control critical where applicable. Dust Entrainment and Mud Pumping add 0.20, 0.50 or 1.00 seconds of Slow. Disarticulation and Reversal multiply push distance by 1.08, 1.18 or 1.30. Terrain damage still depends only on blocked displacement. Mud Pumping uses 150% on impact and 37.5% per floor tick. Repeated strikes and zero-damage utility retain their existing rules.
 
 ## Tactical maneuvers
 

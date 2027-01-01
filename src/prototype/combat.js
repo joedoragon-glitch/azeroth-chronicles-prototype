@@ -2537,6 +2537,8 @@
         }
         this.rechargeOwnMud(dt);
         this.snapshotPassiveRegen(dt);
+        // Only simultaneous pads in the same release share a per-tick contact set.
+        let floorContacts;
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
             for (const u of this.combatTargets(true)) {
@@ -2594,10 +2596,18 @@
                 }
               }
             }
-          } else if (a.tick <= 0) {
-            a.tick = 1;
+          } else if (a.tick <= 1e-8) {
+            a.tick += R.skillTiming.floorInterval;
+            let contacts;
+            if (a.wave) {
+              floorContacts ||= new Map();
+              contacts = floorContacts.get(a.wave);
+              if (!contacts) floorContacts.set(a.wave, contacts = new Set());
+            }
             for (const u of this.combatTargets(!!a.slow))
-              if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
+              if (!contacts?.has(u) && dist(u, a) < a.radius &&
+                  this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
+                contacts?.add(u);
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
                   false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });

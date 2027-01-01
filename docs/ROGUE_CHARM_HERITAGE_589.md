@@ -1,5 +1,7 @@
 # Rogue Charmed companions — heritage abilities and nighttime species
 
+For current shared damage, see [dev.431](ENEMY_SKILL_DAMAGE.md). The original percentages below are historical.
+
 > **Implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) on 29 October 2026, source commit [b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** Pre-merge focused tests passed, and [the exact merged-main publication workflow](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40845505116) subsequently **succeeded with 57 focused test files and GitHub Pages deployment**. The code is published; local PWA adoption and physical-device quality are not established by publishing. For outstanding companion and pet balance work, see [the current mastery follow-up](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#post-merge-engineering-checkpoint-and-outstanding-decisions--29-october-2026).
 
 *So I Became the Dark Lord's Problem* — Rogue / Charmed monster progression.
