@@ -485,3 +485,7 @@ records that work's original baseline; draft PR #761 updates its night-bonus
 copy to recognize legally owned monsters without expanding Block to basic attacks.
 
 Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remaining at the casting point. Two independent active fields may overlap; line of sight, radius, pulse cadence and positional protection continue to apply. Their persistent gold/violet boundary is rendered by the shared Canvas overlay.
+
+## Melee protection for ranged healers
+
+When a ranged healer takes damage, the nearest eligible melee packmate within 220 units can switch to the actual attacker for the existing four-second under-fire window. Later hits refresh the choice. Only engaged ordinary monsters, Guardians and Ringleaders respond. The attacker must be visible, alive and within the defender’s normal territory. Taunt, Provoke, committed moves and retreat keep priority. The response adds no damage, movement or healing bonuses and creates no saved state.
