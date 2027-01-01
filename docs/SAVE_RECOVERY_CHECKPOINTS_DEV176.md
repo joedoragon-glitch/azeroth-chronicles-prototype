@@ -31,9 +31,9 @@ The original format selected individual fields. PR #2 began by copying the whole
 
 Ordinary updates retain v5 progress. v0.9.2 does not define prototype completion. No future reset is scheduled. The completion version and any reset remain separate owner decisions.
 
-### 31 December 2026 · Nightmare challenge
+### 31 December 2026 · Nightmare challenge · [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) (candidate)
 
-New adventures share `azeroth-v5-normal` whether Nightmare, Succession, both or neither are enabled. The compact selector persists `challenge.nightmare`; missing fields on existing standard v5 saves default to false. Checkpoints and external exports follow the existing writer and validation contract. No migration, reset or deletion of old Nightmare slots is performed. Developer and Diagnostics storage is unchanged.
+New adventures share `azeroth-v5-normal` whether Nightmare, Succession, both or neither are enabled. The compact selector persists `challenge.nightmare`; missing fields on existing standard v5 saves default to false. Checkpoints and external exports follow the existing writer and validation contract. No migration, reset or deletion of old Nightmare slots is performed. The legacy reader remains only for existing data/fixtures, not a fresh adventure option. Developer and Diagnostics storage is unchanged. The profile no longer owns a Nightmare entitlement. Backup labels and diagnostic challenge metadata identify Nightmare without changing the saved mode.
 
 ### 29 December 2026 · Ranger Hawk recovery debt
 
@@ -47,7 +47,7 @@ An owner-reported dev.415 primary-save warning was reproduced from a valid Range
 
 > **28 October 2026 successor configuration (proposed dev.214 / PR #575):** The checkpoint bundle now retains **one** validated recent checkpoint per mode, with a **2,000,000-character maximum encoded bundle**, replacing the former three entries / 500,000 characters. Old three-entry bundles remain readable for recovery; new checkpoint writes retain only the latest. If the sole checkpoint prevents a **primary** save due to storage quota, the writer discards the optional checkpoint and retries the primary write once. Unrelated storage errors do not delete checkpoints. The v4 save format and existing storage keys are unchanged. This source description is **not evidence of publication or device verification**; the dev.176 design and test receipts below are retained as history.
 
-## Save recovery checkpoints — dev.176
+## Historical save recovery checkpoints — dev.176 (superseded by v5 above)
 
 Owner scope: bounded automatic checkpoints and a player-facing recovery path,
 following the dev.175 protection fix. Base: published dev.175,
@@ -59,8 +59,7 @@ following the dev.175 protection fix. Base: published dev.175,
 Each bundle contains at most three distinct validated campaign byte strings,
 newest first, and is capped at 500,000 JavaScript characters (about 1 MB of
 UTF-16 storage). Large saves or storage quota pressure can reduce retention.
-Normal, Nightmare and Developer slots remain separate. Existing v4 primary
-keys/schema and bounded unreadable-original/v2 backups remain compatible.
+At dev.176, Normal, Nightmare and Developer slots were separate. The v4 keys and compatibility below are historical; use the v5 contract and Nightmare amendment above.
 
 The first successful load/save seeds protection. During ordinary saves,
 rotation is at most once per 60 seconds, keeping the preceding durable primary;

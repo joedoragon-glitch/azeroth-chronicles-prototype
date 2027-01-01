@@ -155,6 +155,24 @@ for (const language of ['en', 'es']) {
     assert.equal(app.scope.Prototype.game.s.challenge.nightmare, false);
     assert.equal(app.scope.Prototype.game.s.mode, 'normal');
   }
+  // A new Nightmare adventure still requires consent to overwrite the standard slot.
+  {
+    const app = shell(language, 'paladin', { stayOnTitle: true });
+    const saved = app.storage.get('azeroth-v5-normal');
+    let confirms = 0;
+    app.scope.confirm = () => { confirms++; return false; };
+    app.elements.get('title-new').click();
+    button(app.elements, t('Nightmare', 'Pesadilla')).click();
+    button(app.elements, t('Activate', 'Activar')).click();
+    app.elements.get('modal-actions').children.find((x) =>
+      x.classList.contains('class-character-choice'),
+    ).click();
+    button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
+    assert.equal(confirms, 1);
+    assert.equal(app.storage.get('azeroth-v5-normal'), saved);
+    assert(!app.storage.has('azeroth-v5-nightmare'));
+    assert.equal(app.scope.Prototype.game.isNightmare(), false);
+  }
   for (const succession of [false, true]) {
     const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
     app.elements.get('title-new').click();

@@ -1,5 +1,7 @@
 # So I Became the Dark Lord's Problem — director-approved worldbuilding and snapshot canon lock
 
+> **31 December 2026 — explicit owner amendment:** [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) removes the Nightmare completion unlock and independent new-run save described in ruling 45A. New Game offers Nightmare and Succession independently from the beginning. Credits, final Rest, throne, Awakening, and all earlier story and characterization decisions remain unchanged. The original ballot is preserved below as historical evidence.
+
 > **Current-use boundary — 19 October 2026:** Apply this contract with [current development state](DEVELOPMENT_STATE.md). Dated verification/rollout sections retain their historical scope; they do not authorize work during the break.
 
 **Decision date:** 12 October 2026  

@@ -1,5 +1,7 @@
 > **Historical record — 19 October 2026:** Candidate status, approvals, failures and next actions below apply to their dated checkpoints. They do not direct a new chat to resume or re-merge old work. The published snapshot is `0.9.1+snapshot.dev.78`; development is paused, with [current state](DEVELOPMENT_STATE.md) and draft #319 governing recovery. Original evidence remains below.
 
+> **31 December 2026:** The formerly separate Nightmare mode, peace unlock and distinct-save descriptions in this dated history are superseded by [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126). See the current [design decisions](DECISIONS.md#saves).
+
 > Current canon correction v0.8.86: Abyss Bastion prepares the Dark Lord’s air-superiority project around his purple personal mount. Earlier containment descriptions below are historical and superseded; see `ABYSS_AIR_SUPERIORITY_CANON.md`.
 
 > Historical project narrative through v0.8.80. For current setup and boundaries, read the root README and docs/ARCHITECTURE.md.

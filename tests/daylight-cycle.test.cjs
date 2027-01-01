@@ -27,6 +27,21 @@ assert(!g.night());
 const nm = new C('normal', 'paladin', () => 0.73, { nightmare: true });
 assert.equal(nm.s.mode, 'normal');
 assert(nm.s.challenge.nightmare);
+// Critical release tuning must use the independent challenge rather than the save mode.
+for (const [native, group, key, actor] of [
+  ['critical-party-native', 'hero', 'hero/paladin/2-tap', 'hero'],
+  ['critical-world-native', 'world', 'world/night/stalker-pounce', 'fixture'],
+]) {
+  const session = require('../src/prototype/' + native).createSession(
+    require('../src/prototype/critical-executions'),
+    require('../src/prototype/critical-levels'),
+    { enabled: true, stream: { next: () => 0 } },
+  );
+  session.setCriticalLevel(group, 1, 'normal');
+  session.setCriticalLevel(group, 3, 'nightmare');
+  assert.equal(session.release(g, key, actor, undefined, 0).intensity, 1);
+  assert.equal(session.release(nm, key, actor, undefined, 0).intensity, 3);
+}
 assert.equal(nm.s.nightmareIntroRemaining, 30);
 assert(!nm.night());
 assert.equal(nm.daylightPhase().phase, 'sunset');

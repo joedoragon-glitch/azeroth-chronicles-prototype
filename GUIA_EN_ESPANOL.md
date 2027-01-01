@@ -100,7 +100,7 @@ Son las teclas predeterminadas una vez aprendidas las habilidades. Cuando dos ha
 
 Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los datos del navegador, reinstalar el juego o cambiar de dispositivo**. Te lo digo porque la partida se guarda ahí mismo. Si mañana abres el enlace en otra computadora, no vas a encontrarla.
 
-- En **Partidas guardadas → Copias de seguridad**, exporta la partida que quieras conservar y guarda el archivo JSON fuera del navegador. Al importarlo, revisa los datos antes de reemplazar la partida de ese modo.
+- En **Partidas guardadas → Copias de seguridad**, exporta la partida que quieras conservar y guarda el archivo JSON fuera del navegador. Al importarlo, revisa los datos antes de reemplazar tu partida.
 - Si te ofrecen recuperar un punto de control, revísalo antes de empezar de cero. Es una copia local y puedes perderla al borrar los datos del navegador. El informe de pruebas tampoco sirve para restaurar la partida.
 - Para retomar la aventura, pulsa **Continuar**.
 - La aventura se guarda en la misma partida, actives Pesadilla, Sucesión, ambos desafíos o ninguno. El modo de desarrollador tiene su propia partida.

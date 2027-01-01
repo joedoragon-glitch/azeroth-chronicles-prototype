@@ -1,5 +1,7 @@
 # SIBDLP — Stage 4 icon-led menu experience: game-design and engineering handoff
 
+> **31 December 2026 — owner amendment:** [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) makes both Nightmare and Succession available at the existing direct Choose Hero picker; either, both or neither may be selected before Begin Adventure. One standard campaign slot replaces separate new Normal/Nightmare slots. No ending entitlement or locked Nightmare copy remains. The older mode tiles, lock/disabled examples and slot-specific design below are historical, not acceptance requirements.
+
 **Date:** 4 November 2026  
 **Status:** IMPLEMENTED, FOCUSED-TESTED, MERGED AND PUBLISHED in dev.256 via [PR #800](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/800) at [main `8a97e681`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/8a97e681bd64b888ca6a36441859ccc604d6ac41). [main validation and Pages #41967773134](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41967773134) confirms hosted publication. The final PR head `1e00336d` passed native/build, bilingual Chromium/WebKit menu, renderer and PWA-update checks. Stage 4 stays open for owner iPhone Air Safari/installed-PWA acceptance. Earlier engineering checkpoints below are dated pre-release evidence, superseded by this receipt for current release status.  
 **Authoritative product:** *So I Became the Dark Lord's Problem* (SIBDLP). Repository's legacy name is historical.  
