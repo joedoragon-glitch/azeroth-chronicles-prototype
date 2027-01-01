@@ -1583,7 +1583,10 @@
         const piercing = source === 'hero' && options?.piercing === true;
         // Wither already paid armor once on its full damage budget.
         if (!piercing && !options?.periodicDamage && !options?.ignoreArmor)
-          amount = this.enemyDamageAfterArmor(e, amount);
+          // The two simultaneous Rain arrows share one flat armor deduction and damage floor.
+          amount = options?.arrowRain
+            ? this.enemyDamageAfterArmor(e, amount * 2) / 2
+            : this.enemyDamageAfterArmor(e, amount);
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
         if (!piercing && e.roomCaptain && e.captainGuard > 0) amount *= 0.7;
         if (!piercing && e.roomCaptain) {

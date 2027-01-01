@@ -1654,8 +1654,8 @@
       }
       const radius = getGame().arrowRainSpec(cfg.rainRank[tier]).radius;
       return es
-        ? `Lluvia de flechas · Nivel ${tier}. Causa Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${radius} unidades o menos.`
-        : `Arrow Rain · Level ${tier}. Inflicts Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${radius} units.`;
+        ? `Lluvia de flechas · Nivel ${tier}. Las dos flechas caen juntas. Cada una inflige la mitad del daño y puede aplicar un nivel de Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${radius} unidades o menos.`
+        : `Arrow Rain · Level ${tier}. Two arrows fall together. Each deals half the damage and can apply one stack of Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${radius} units.`;
     }
     function rangerGearJournal(g) {
       const es = getLanguage() === 'es', learned = g.hero.rangerGearTraining;

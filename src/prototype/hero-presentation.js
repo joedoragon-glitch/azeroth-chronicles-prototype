@@ -1660,7 +1660,7 @@
       }
       // The brighter shafts use the simulation's fixed landing points.
       // Deterministic scattered shafts are paint only, never extra hits.
-      const extras = reduced ? 0 : optimized ? 10 : 26;
+      const extras = reduced ? 0 : 8;
       for (let i = -extras; i < f.drops.length; i++) {
         const decor = i < 0, angle = i * 2.39996;
         const radius = decor ? f.radius * Math.sqrt(-i / extras) : 0;
