@@ -1567,6 +1567,7 @@
         // Return value admits linked effects. Blocked hits still pay reduced HP damage.
         const blocked = !options?.automaticBasic && !options?.chainIntercept &&
           this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
+        if (blocked && options?.threadContact) options.threadContact.blocked = true;
         if (blocked && options?.chainContact) options.chainContact.blocked = true;
         if (blocked && options?.lineContact) options.lineContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
@@ -2453,6 +2454,7 @@
                     skillShape || p.criticalExecution
                       ? {
                           rangedImpact: true, control, utility: !!p.utility,
+                          ...(p.thread ? { threadContact: p.thread } : {}),
                           ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
@@ -2479,7 +2481,10 @@
             }
             if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
             if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
-            if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
+            if (p.thread) {
+              const bound = landed && this.bindSilverThread(p, victim, contactPoint);
+              if (bound || p.thread.blocked) hero.cd[0] = this.skillCooldown(1, false, victim);
+            }
             if (landed && p.basicComboFinisher)
               this.basicComboFinisher(
                 victim,
@@ -2543,6 +2548,8 @@
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
           } else if (
             p.life <= 0 ||
+            // A straight Thread has missed once its target is behind the swept hit radius.
+            (p.thread && (p.x - e.x) * p.dx + (p.y - e.y) * p.dy > flight.hitRadius) ||
             (p.mageSkill1Homing && p.traveled >= p.travelBudget)
           ) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
