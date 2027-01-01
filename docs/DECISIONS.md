@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Flooded Marches exterior · dev.462
+
+The [3600 × 3600 wetland layout](FLOODED_MARCHES.md) supersedes earlier Marches exterior coordinates. Preserve dungeon guards at their assigned approaches. The Treasury loading dock ends in the channel and the east road crosses independently.
+
 ## Boss combat territory
 
 Field and dungeon bosses share an inclusive 1,000-unit combat radius from home

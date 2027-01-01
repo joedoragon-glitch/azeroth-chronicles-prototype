@@ -377,3 +377,54 @@ detailsAudio.dispose();
 console.log(
   'PASS 19 place identities, night/refuges/peace, 11 boss/TRUE pairs, synchronized loops, transport-preserving intensity and movement-only footsteps',
 );
+
+// Arrive through actual transport. Check the saved map, both settlements
+// and the transition to the open causeway and ferry, including night.
+{
+  const marchAudio = audio();
+  marchAudio.enableProduction();
+  marchAudio.cue = { id: "march" };
+  marchAudio.playSoundEvent = name => { detailEvents.push(name); return true; };
+  marchAudio.tone = () => {};
+  const g = new Campaign('normal', 'ranger', () => .73);
+  g.hero.gold = 500;
+  g.s.discovered['vale:mason-spared'] = true;
+  assert(g.travel(1));
+  for (const game of [g, Campaign.restore(g.snapshot())]) {
+    const npc = id => game.zone().npcs.find(n => n.id === id);
+    const arrival = {x: game.hero.x, y: game.hero.y};
+    for (const time of [120, 480]) {
+      game.s.clock = time;
+      for (const id of ['arrival','return','board','supplier','recruiter','rest','minor','bridge-lake','night-site','outbound']) {
+        const point = id === 'arrival' ? arrival : npc(id);
+        Object.assign(game.hero, {x:point.x, y:point.y});
+        const observed = marchAudio.describe(game, {started:true});
+        const town = !['bridge-lake','night-site','outbound'].includes(id);
+        assert.equal(marchAudio.productionCue(observed).id,
+          town ? 'settlement-march' : game.night() ? 'night-march' : 'place-march',id);
+        detailEvents = [];
+        marchAudio.nextSceneDetail = 0;
+        marchAudio.sceneDetails(observed);
+        assert.deepEqual(detailEvents, town ? ['ambience.water','ambience.settlement'] : ['ambience.water'],id);
+      }
+    }
+  }
+  // Opening the board pauses simulation. The settlement recording continues.
+  const board = g.zone().npcs.find(n => n.id === 'board');
+  Object.assign(g.hero, { x: board.x, y: board.y });
+  marchAudio.updateEnvironment = () => {};
+  marchAudio.sceneDetails = () => {};
+  let starts = 0;
+  marchAudio.setRecordedScore = async () => { starts++; return true; };
+  for (const menu of [false, true, false]) {
+    marchAudio.updateProduction(marchAudio.describe(g, { started: true, menu, paused: menu }));
+    if (!marchAudio.recordedScore) {
+      marchAudio.recordedScore = { selectionKey: marchAudio.productionKey, voices: [] };
+      marchAudio.productionRetry.pending = false;
+    }
+  }
+  assert.equal(starts, 1, 'opening and closing the board must not restart Reedport music');
+  marchAudio.recordedScore = null;
+  marchAudio.dispose();
+}
+console.log('PASS live and restored Reedport arrival, service cues, wetland and ferry transitions');

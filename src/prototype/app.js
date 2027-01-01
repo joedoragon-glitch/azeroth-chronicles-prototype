@@ -544,8 +544,8 @@
     [
       'Unsafe Crossings',
       'Cruces peligrosos',
-      'Defeat 6 outdoor enemies in Flooded Marches',
-      'Derrota a 6 enemigos al aire libre en Flooded Marches.',
+      'Defeat 6 Reed Beasts outdoors in the Flooded Marches.',
+      'Derrota a 6 Reed Beasts al aire libre en las Marismas.',
     ],
     [
       'Records at Risk',

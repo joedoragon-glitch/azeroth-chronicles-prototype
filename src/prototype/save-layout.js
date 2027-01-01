@@ -303,6 +303,14 @@
       const remaining = id==='side-crown-foundry' && z.sideDungeonVersion!==2
         ? legacyFoundryProps() : id==='mine'&&!z.dungeonSpaceVersion?legacyMineProps() : id==='citadel'&&!z.dungeonSpaceVersion?legacyCitadelProps():new Map(props),
         seen = new Set();
+      // Preserve the reference order used before the wetland expansion.
+      // All these authored props are replaced by the current scene after
+      // decoding. Changes (including owned objects) are still applied below.
+      if(id==='march' && !z.marchWetlands){
+        remaining.clear();
+        for(const key of C.rules.marches.legacyIds)
+          remaining.set(key,props.get(key) || json({id:key,x:0,y:0,r:0}));
+      }
       // v5 ordered deltas reference the two lights on the old 1650 floor.
       // Restore those IDs before validating order. The world migration then
       // moves the existing decor and regenerates practical lights on the rims.

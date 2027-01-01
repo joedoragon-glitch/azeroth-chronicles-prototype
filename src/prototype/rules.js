@@ -523,7 +523,7 @@
   // Field-boss compounds sit away from the main town approach instead of sharing the central traffic band.
   const fieldBossCenters = [
     [760, 1750],
-    [2180, 1120],
+    [2590, 1670],
     [2850, 1170],
     [2600, 1650],
     [2200, 1750],
@@ -2195,8 +2195,8 @@
       nightSpots: [
         [-130, -25],
         [-50, 70],
-        [110, -30],
-        [60, -130],
+        [110, 64],
+        [-110, 115],
       ],
       defenseStyle: 'ruin',
       region: 'march',
@@ -3461,6 +3461,7 @@
     }),
   }));
   function rainPoolBlocked(pools, x, y, radius = 0) {
+    if(pools.length===1&&pools[0].marchDepth)return marches.deep(x,y,radius);
     for (const p of pools) {
       if (
         x < p.x - p.rx - radius ||
@@ -3756,6 +3757,7 @@
   }
   // The vehicle that actually brought the party to a region determines its landing.
   function harborWaterBlocked(w, x, y, radius = 0) {
+    if(w.marchDepth)return marches.deep(x,y,radius);
     if (w === harbors.march.water && x > 340 + radius && x < 2150 - radius && y < 2550 - radius)
       return false;
     return w.points
@@ -3764,20 +3766,22 @@
   }
   // Ferries use harbors; inbound overland arrivals use rear town stands, not outbound departures.
   const travelArrivalStands = {
-    march: { x: 285, y: 1305 },
+    march: { x: 290, y: 1289 },
     frontier: { x: 155, y: 615 },
   };
+  // Spread the first arrivals along the open road on either side of the hero.
+  const reedportParty = [{x:480,y:1200},{x:405,y:1290},{x:527,y:1300},{x:322,y:1155}];
   const travelArrivals = {
-    'vale>march': { transportId: 'return', dx: 104, dy: -104 },
+    'vale>march': { transportId: 'return', dx: 135, dy: -59, party: reedportParty },
     'march>vale': { transportId: 'outbound', dx: 95, dy: 25 },
     'march>highlands': { x: 425, y: 1900 },
-    'highlands>march': { x: 1770, y: 2770 },
+    'highlands>march': { x: 1960, y: 3260 },
     'highlands>frontier': { transportId: 'return', dx: 95, dy: 25 },
     'frontier>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
     'frontier>crown': { transportId: 'crown-travel-frontier-return', dx: 95, dy: 50 },
     'crown>frontier': { transportId: 'outbound', dx: 95, dy: 25 },
     'crown>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
-    'crown>march': { transportId: 'return', dx: 104, dy: -104 },
+    'crown>march': { transportId: 'return', dx: 135, dy: -59, party: reedportParty },
     'crown>vale': { transportId: 'outbound', dx: 95, dy: 25 },
   };
   const dungeonWorkstations = {
@@ -9262,7 +9266,9 @@
   }
   for (const [species, p] of Object.entries(balance.companions.charmNightNative))
     p.multiplier = nightEnemyCombat[species].coefficient;
+  const marches = root.PrototypeMarches || require('./marches.js');
   const R = {
+    marches, legacyHarbor: harbors.march,
     warningLimit,
     boardWarning: skillTiming.boardWarning,
     skillTiming, damageBudget, bossDamageVariants, rogueWarning,
@@ -9543,7 +9549,8 @@
     forests,
     resourceDepositCounts,
     attacks,
-    sites,
+    legacySites:sites,
+    sites:sites.map((group,i)=>i===1?group.map(([id,name])=>[id,name,...marches.sites[id]]):group),
     millBridgeDisplay: { x: 1552, y: 1074 },
     greenwoodCards, greenwoodReadings, questCards, marchReadings, regionalNotes, questFollowups, siteNamesEs, regionalObjectives, estateLabels, estateSurvey,
     quests,
@@ -9554,7 +9561,7 @@
     drainageBanks,
     terrain,
     landforms,
-    harbors,
+    harbors: {...harbors, march:marches.harbor},
     tidalFerryPassage,
     harborWaterBlocked,
     travelArrivalStands,

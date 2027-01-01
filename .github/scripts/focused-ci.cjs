@@ -16,6 +16,15 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    match: /^(?:src\/prototype\/marches(?:-depth|-layout)?\.js|tools\/marches\/(?:render\.cjs|terrain\.js)|assets\/ui\/flooded-marches\.webp)$/,
+    tests: [
+      TEST + 'coastal-marches.test.cjs',
+      TEST + 'march-tribute.test.cjs',
+      TEST + 'regional-crossings.test.cjs',
+      TEST + 'regional-road-junctions.test.cjs',
+    ],
+  },
+  {
     match: /^src\/prototype\/(?:rules|combat|boss-combat|progression|engine)\.js$/,
     tests: [TEST + 'boss-mechanics-armor.test.cjs'],
   },

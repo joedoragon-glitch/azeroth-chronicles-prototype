@@ -1435,6 +1435,8 @@
             for (const [a,b,u,v] of side.masonry)
               if (x > a-d && x < u+d && y > b-d && y < v+d) return true;
           }
+        } else if(zone==='march' && this.s.zones.march?.marchWetlands===1){
+          if(!rangedRay && R.marches.blocked(x,y,radius))return true;
         } else {
           const {
             bounds: [, , c, e],
@@ -1459,7 +1461,7 @@
             }
           }
         }
-        if (!dungeon && !room && !side)
+        if (!dungeon && !room && !side && !(zone==='march'&&this.s.zones.march?.marchWetlands===1))
           for (const p of R.terrain[i])
             if (
               !(rangedRay && (p.kind === 'water' || p.kind === 'lava' || p.kind === 'rain-pools')) &&
@@ -1497,7 +1499,7 @@
             )
               return true;
         if (!dungeon && !room && !side) {
-          const harbor = R.harbors?.[D.regions[i]?.id];
+          const harbor = zone==='march'?(this.s.zones.march?.marchWetlands?null:R.legacyHarbor):R.harbors?.[D.regions[i]?.id];
           if (harbor) {
             const w = harbor.water,
               d = harbor.dock,

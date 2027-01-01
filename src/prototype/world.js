@@ -2084,6 +2084,20 @@
     [1040, 380, 840, 380, 5, 231.62],
   ];
   function install(Campaign, { D, R, dungeonIds, classes }) {
+    // Keep the population generator on its original authored anchors. The
+    // final wetland pass relocates those same actors, including rare roles.
+    // Greenwood configures its layout and replaces its coordinate pairs after
+    // World.install. Only shadow the Marches slots, keeping later updates live.
+    R = Object.assign(Object.create(R),{sites:R.legacySites,harbors:{...R.harbors,march:R.legacyHarbor}});
+    const baseline = (a,p)=>{
+      const values=a.slice();
+      values[1]=p;
+      Object.defineProperty(values,0,{get:()=>a[0],enumerable:true});
+      return values;
+    };
+    D = {...D, regions:baseline(D.regions,{...D.regions[1],size:3000}),
+      minors:baseline(D.minors,[1050,500]),ports:baseline(D.ports,[1770,2860]),
+      entrances:baseline(D.entrances,[500,2350]),fields:baseline(D.fields,[2180,1120])};
     // Preserve historical scenery, road and enemy generation before the final move.
     const generationPorts = D.ports.map((p, i) => D.regions[i].id === 'frontier' ? [3100, 500] : p);
     // Roster lookups are frequent during AI/render observation. Homes are
@@ -5616,6 +5630,7 @@
         if (this.s.mode === 'arena') return this.arenaZone();
         if (this.s.zones[this.s.zone]) {
           const z = this.s.zones[this.s.zone];
+          if(z.id==="march" && z.marchWetlands===1)return R.marches.apply(this,z);
           if (
             z.id === 'vale' &&
             R.greenwoodLayout?.version === 2 &&
@@ -6139,6 +6154,7 @@
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
         this.marchArrivalLayout(z);
+        if (id==="march") return R.marches.apply(this,finishOutdoor(z,this));
         return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
       }
       regionalDestinations(z) {
@@ -8450,6 +8466,11 @@
         }
       }
       creatureStrongholdCenter(z, cfg) {
+        if(z.marchWetlands===1){
+          if(cfg.id==="reedbeast-wallow-hold")return {x:1297,y:1290};
+          const site=z.npcs.find(n=>n.id===cfg.site);
+          if(site)return {x:site.x,y:site.y};
+        }
         if(z.id==='frontier' && z.regionalWorks>=13 && cfg.id==='stalker-cinder-hold'){
           const site=z.npcs.find(n=>n.id==='overlook');
           if(site)return {x:site.x,y:site.y};
@@ -8820,7 +8841,9 @@
           z.npcs = z.npcs.filter((n) => n.kind !== 'bundle');
           const center = this.fieldCenter(this.regionIndex(z.id)),
             off = room.entryOffset || [240, -160],
-            target = this.safe(center.x + off[0], center.y + off[1], z.id),
+            target = z.marchWetlands===1
+              ? {x:R.marches.sites['supply-entrance'][0],y:R.marches.sites['supply-entrance'][1]}
+              : this.safe(center.x + off[0], center.y + off[1], z.id),
             existing = z.npcs.find((n) => n.id === 'supply-entrance'),
             data = {
               ...target,
@@ -8846,7 +8869,7 @@
                 ridge: ['trophy-rack', 'stone-seat', 'weapon-rack'],
                 cindermaw: ['roost', 'ember-pit', 'bone-pile'],
               }[room.boss] || [];
-          for (const [j, structure] of dressing.entries()) {
+          for (const [j, structure] of (z.marchWetlands===1 ? [] : dressing).entries()) {
             const a = -0.55 + j * 2.1,
               q = this.safe(target.x + Math.cos(a) * 88, target.y + Math.sin(a) * 72, z.id);
             if (roadNear(q)) continue;

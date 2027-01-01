@@ -1,6 +1,10 @@
 # Coastal Marches and Lantern Shore — dev.134
 
-## Current regional handoff · #968 Part A
+## Flooded Marches exterior · dev.462
+
+The [3600 × 3600 wetland layout](FLOODED_MARCHES.md) supersedes earlier Marches exterior coordinates. Preserve dungeon guards at their assigned approaches. The Treasury loading dock ends in the channel and the east road crosses independently.
+
+## Historical regional handoff · #968 Part A
 
 Use [the regional review](REGIONAL_ART_968.md) for the accepted layout. The Drowned Watchhouse is now at the northern pond (1450,878). The eastern coordinates below describe earlier generation. Lantern Shore has full walls, a lit lighthouse, separate textile storage and a narrower pier. Keep its courtyard open and retain the four Wraiths’ night departure rule. The ferry has 20 extra units of interaction reach on this side. The targeted Treasury and Watchhouse interiors are included. The historical release instruction below grants no current publishing authority.
 

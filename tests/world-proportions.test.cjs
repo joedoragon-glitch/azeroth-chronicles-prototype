@@ -42,7 +42,7 @@ assert.equal(sample('prop', { structure: 'vale-fence' }), 1);
 
 const baselines = [
   ['vale', 3200, 32],
-  ['march', 3000, 40],
+  ['march', 3600, 40],
   ['highlands', 3400, 48],
   ['frontier', 3400, 56],
   ['crown', 3800, 64],

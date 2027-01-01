@@ -10,7 +10,7 @@ for (let region = 0; region < 5; region++) {
   const through = [{x:10,y:90},{x:310,y:90}];
   const branch = x => [{x,y:90},{x,y:200}];
   const roads = [through, branch(100)];
-  if (region === 1) roads.reverse();
+  if (region === 1) continue; // Projected wetland artwork is checked below.
   if (region === 2 || region === 4) roads.splice(1,0,[]);
   const foot = [branch(220)];
   const original = JSON.stringify([roads,foot]);
@@ -27,3 +27,17 @@ for (let region = 0; region < 5; region++) {
     }
   }
 }
+
+// Sample the actual baked junctions on the Greenwood road and both branches.
+(async()=>{
+  const M=require('../src/prototype/marches');
+  await M.ready();
+  const ctx=createCanvas(300,300).getContext('2d');
+  for(const [x,y] of [[725,1190],[990,690],[475,1307]]){
+    M.paint(ctx,()=>({x:150-.76*(x-y),y:150-.27*(x+y)}));
+    for(let k=-6;k<=6;k++){
+      const [r,g,b,a]=ctx.getImageData(150,150+k,1,1).data;
+      assert(a===255&&r>130&&r>g&&g>b,'continuous sand at '+x+','+y);
+    }
+  }
+})().catch(e=>{console.error(e);process.exitCode=1;});

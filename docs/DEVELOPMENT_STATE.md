@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.461 -->
-**Current code/build version:** `0.9.1+snapshot.dev.461` — [Individual growth and paid training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#individual-growth-and-paid-training). Includes the bilingual Barracks guide and individual estimates. Publication is tracked in #1155.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.462 -->
+**Current code/build version:** `0.9.1+snapshot.dev.462` — [Flooded Marches](FLOODED_MARCHES.md) expanded terrain, travel, quest and tribute routes, and water effects. Publication tracked in #1149 and #1150.
+
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.461` — [Individual growth and paid training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#individual-growth-and-paid-training). Includes the bilingual Barracks guide and individual estimates. [Pages run 53149083726](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53149083726) published `1574f3a` (#1155).
 
 **dev.460** — [Companion growth and Mastery](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#companion-growth-and-mastery). [Published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53148510990) at `c0bc4145d` and verified on Pages.
 
@@ -17,7 +19,7 @@
 
 **dev.455** — [Boss combat territory](DECISIONS.md#boss-combat-territory) is 1,000 units in fields and dungeons. [#1148](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1148) retains existing HP resets and pursuit timers. Publication pending.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.454` — [Target cycling](DECISIONS.md#manual-target-cycling) starts with bosses, then captains, then other visible eligible enemies within 680 units. [#1146](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1146) deployed in [Pages run 53123901195](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53123901195).
+**dev.454** — [Target cycling](DECISIONS.md#manual-target-cycling) starts with bosses, then captains, then other visible eligible enemies within 680 units. [#1146](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1146) deployed in [Pages run 53123901195](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53123901195).
 
 **Previous build:** `0.9.1+snapshot.dev.453` — [#1138](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1138) unified skill and combat status icons, separated status columns, and added self-tap inspection with timers and a parchment shortcut to the character sheet. [Pages run 53121605647](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53121605647) verified at public revision `134847bc5dfe`.
 
@@ -243,7 +245,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.461** | Individual Mastery points add inheritance and HP alongside paid company training. |
+| Source | **dev.462** | Flooded Marches exterior and water effects, including all updates through #1155. |
 | Previous source | **dev.455** | Unified 1,000-unit boss combat territory. |
 | Earlier source | **dev.454** | Boss and captain priority on Target and E. |
 | Earlier source | **dev.453** | Shared combat icons, live hero inspection and character sheet shortcut. |
@@ -258,7 +260,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.461`** | Personal Mastery and paid training. Publication pending. |
+| Build/cache version | **`0.9.1+snapshot.dev.462`** | Flooded Marches. Publication tracked in #1149. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |

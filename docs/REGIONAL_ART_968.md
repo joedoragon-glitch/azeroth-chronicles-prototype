@@ -1,5 +1,9 @@
 # Regional art review for PR 968
 
+## Flooded Marches exterior · dev.462
+
+The [3600 × 3600 wetland layout](FLOODED_MARCHES.md) supersedes earlier Marches exterior coordinates. Preserve dungeon guards at their assigned approaches. The Treasury loading dock ends in the channel and the east road crosses independently.
+
 ## Overworld entrances
 
 [Issue #1091](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1091) and [#1093](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1093) cover 14 overworld entrances. Greenwood sets the scale. Sunken Archive, Mirejaw’s Treasury, Ridge Tyrant’s Treasury, Abyss Bastion, Citadel of Ashes and Cindermaw’s Treasury have new silhouettes. The other eight keep their profiles with local detail or label adjustments. The Bastion switchback suggests the climb to the flight academy.

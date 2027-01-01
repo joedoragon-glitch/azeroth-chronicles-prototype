@@ -22,8 +22,12 @@ function checkRestoredRegionalBaseline(id) {
   const zone = game.zone();
   const i = game.regionIndex();
   const town = { x: Campaign.data.towns[i][0], y: Campaign.data.towns[i][1] };
-  const touch = (p, road) => road.some((q,j)=>j && game.distanceToSegment(p,road[j-1],q)<1);
-  const connected = new Set(zone.roads.map((r,j)=>touch(town,r)?j:-1).filter(j=>j>=0));
+  // The Marches roads are sampled curves. Branch endpoints may fall up to
+  // four units off a chord. Seed the network at the coach stop on the road.
+  const root = id==='march' ? zone.npcs.find(n=>n.id==='return') : town;
+  const touch = (p, road) => road.some((q,j)=>j && game.distanceToSegment(p,road[j-1],q)<(id==='march'?5:1));
+  if(id==='march')assert(game.inTownProtection(town)&&game.clearSegment(town,root,15));
+  const connected = new Set(zone.roads.map((r,j)=>touch(root,r)?j:-1).filter(j=>j>=0));
   for(let grew=true;grew;){
     grew=false;
     zone.roads.forEach((r,j)=>{
@@ -75,15 +79,23 @@ function checkRestoredRegionalBaseline(id) {
   assert.deepEqual(unsafeSegments, [], id + ' road crosses a blocker');
   assert.deepEqual(playerBuildings, original.playerBuildings);
   const services968 = {
-    march: original.services,
+    march: [['board',505,1150,60.5,95],['minor',1300,383,102.3,180]],
     highlands: [['board',980,2255,75,95], ['recruiter',662,2062,83,92],
       ['rest',616,2293,113,190], ['supplier',865,2145,35,92]],
     frontier: original.services.map(s=>s[0]==='minor' ? ['minor',528,2762,63,180] : s),
     crown: [['board',485,669,85,95], ['minor',1030,1840,40,180], ['rest',600,550,170,190]],
   };
   assert.deepEqual(services, services968[id], id + ' service setbacks');
-  assert(actual.marginCount <= {march:12, highlands:74, frontier:101, crown:137}[id]);
-  assert.equal(actual.roads, {march:13, highlands:14, frontier:31, crown:25}[id]);
+  if(id==='march'){
+    // Check every roadside decoration against the actual painted width.
+    const widths=[68,76,65,45,46,34,42,32,40];
+    assert.equal(widths.length,zone.roads.length);
+    for(const p of margins)zone.roads.forEach((road,k)=>{
+      for(let j=1;j<road.length;j++)
+        assert(game.distanceToSegment(p,road[j-1],road[j])>widths[k]/2,p.id+' on road '+k);
+    });
+  }else assert(actual.marginCount <= {highlands:74, frontier:101, crown:137}[id]);
+  assert.equal(actual.roads, {march:9, highlands:14, frontier:31, crown:25}[id]);
   if (id !== 'crown') assert.equal(connected.size, zone.roads.length);
   for (const [name, , , clearance] of blocked) {
     const wall = id === 'crown' && name === 'settlement-minor-5';

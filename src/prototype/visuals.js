@@ -29408,7 +29408,7 @@
     )
       return [];
     const bounds = viewport || { width: 10000, height: 10000 },
-      lines = surfaceMotion(region, screen, bounds, time);
+      lines = region===1?[]:surfaceMotion(region, screen, bounds, time);
     const visible = (q) => {
       const p = screen(q);
       return p.x > -150 && p.x < bounds.width + 150 && p.y > -150 && p.y < bounds.height + 150;
@@ -29426,6 +29426,15 @@
         return;
       lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, color, width });
     };
+    if(region===1){
+      // Quiet drift toward the southern coast, always below the causeways.
+      for(let i=0;i<900 && lines.length<320;i++){
+        const x=(i*1337)%3600,y=(i*479+time*6)%3600;
+        if(!visible({x,y})||!R.marches.blocked(x,y,0))continue;
+        if(!R.marches.blocked(x+12,y-10,0)||!R.marches.blocked(x+6,y-5,0))continue;
+        line({x,y},{x:x+12,y:y-10},'#a9d4c44a',1.2);
+      }
+    }
     if (region === 4) crownTerrainMotion(visible, line, time, props);
     return lines;
   }
@@ -29629,6 +29638,17 @@ function havenBanks(ctx,screen,poly,line,visible){
     omitTerrainMotion = false,
     props = [],
   ) {
+    if(region===1 && size===3600){
+      R.marches.paint(ctx,screen);
+      if(!omitTerrainMotion){
+        const time=staticTerrainTimeSeconds??performance.now()/1000;
+        for(const l of terrainMotionLines(1,screen,viewport,time)){
+          ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);
+          ctx.strokeStyle=l.color;ctx.lineWidth=l.width;ctx.stroke();
+        }
+      }
+      return;
+    }
     const bounds = viewport || {
       width: ctx.canvas?.width || 10000,
       height: ctx.canvas?.height || 10000,
@@ -30579,6 +30599,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     surround(false);
   }
   function bridges(ctx, screen, region = 0, materials = null, viewport = null) {
+    if(region===1)return;
     let {
         bounds: [x1, x2],
         gaps,
@@ -31515,6 +31536,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     greenwoodPaths = [],
     greenwoodKinds = [],
   ) {
+    if(region===1)return true;
     if (region >= 0 && region <= 4 && ctx.transform && ctx.quadraticCurveTo) {
       art_lanes(ctx, paths, screen, region, GreenwoodLandscape, greenwoodPaths, greenwoodKinds);
       return true; // Footpaths are already part of the layered surface.
@@ -31742,14 +31764,11 @@ function havenBanks(ctx,screen,poly,line,visible){
     const points=[];
     const add=(x,y,event)=>points.push({x,y,marchSurface:event,id:'surface-'+event+'-'+points.length});
     if (zone.id==='march') {
-      for (const lake of R.terrain[1]) {
-        const pools=lake.kind==='rain-pools' ? lake.pools : lake.kind==='water' ? [lake] : [];
-        for (const p of pools) if ((p.r || Math.min(p.rx,p.ry))>85)
-          add(p.x+(p.r||p.rx)*.32,p.y+(p.r||p.ry)*.19,'pond');
-      }
-      const {bounds:[west,east],gaps}=R.barriers[1];
-      for (const [,end] of gaps)
-        for (const x of causewayPiers(west,east)) add(x,end+32,'pier');
+      // Keep the full expanding ring in the channel, beyond the wet fringe.
+      for(const [x,y] of [[1610,1990],[2295,1015],[1150,2015]])add(x,y,'pond');
+      // Eastern crossing, Treasury, Crown causeway, redoubt, Fisher Camp and Reedport.
+      for(const [x,y] of [[3310,696],[2840,735],[1055,1850],[2110,1740],[1565,215],[185,880]])
+        add(x,y,'pier');
       // The canopy extends far beyond the mooring point. Place the
       // disturbances outside the bow and stern, even on a saved layout.
       const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
@@ -31835,7 +31854,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     }
     if (p.portArt==='quaylight') {
       if (fade>0) {
-        const {water,dock}=R.harbors.march;
+        const {dock}=R.harbors.march;
         const boat=zone.npcs?.find(n=>n.harbor && n.icon==='⛵');
         // Follow the open water beside the pier. Reject the deck, canopy and oar.
         const across=p.x<dock.x1 ? -40 : 40;
@@ -31845,7 +31864,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           const dx=boat && .76*(x-y-boat.x+boat.y);
           const dy=boat && .27*(x+y-boat.x-boat.y);
           if (boat && dx>-98 && dx<182 && dy>-92 && dy<90) continue;
-          if (!R.harborWaterBlocked(water,x,y)) continue;
+          if (!R.marches.blocked(x,y,0)) continue;
           shimmer(.76*(across-step),.27*(across+step)+7,true);
           break;
         }
@@ -31932,7 +31951,7 @@ function havenBanks(ctx,screen,poly,line,visible){
             for (const side of [-1,1]) for (const end of [-1,1]) {
               const a=side*r*stretch/.76/2, b=end*r/.27/2;
               if (indoor && !marchWet(zone.id,wx+a+b,wy-a+b)) return;
-              if (!indoor && (!p.marchSurface || p.marchSurface==='boat') && !R.harborWaterBlocked(R.harbors.march.water,wx+a+b,wy-a+b)) return;
+              if (!indoor && !R.marches.blocked(wx+a+b,wy-a+b,0)) return;
             }
           }
           // Include the soft six-pixel halo at the edge of a field.

@@ -25,16 +25,17 @@ for (const [id, count] of Object.entries({ vale: null, ...expected })) {
   }
   if (id === 'march') {
     const watch = z.npcs.find(n => n.id === 'watch');
-    assert.deepEqual([watch.x, watch.y], [1450, 878]);
+    assert.deepEqual([watch.x, watch.y], [2110, 541]);
     const previous = g.snapshot();
     const old = previous.zones.march;
     delete old.watchhousePondVersion;
+    delete old.marchWetlands;
     Object.assign(old.npcs.find(n => n.id === 'watch'), {x:2600, y:1720});
     Object.assign(old.props.find(p => p.id === 'settlement-minor-5'), {x:1321, y:741});
     const restored = Campaign.restore(previous);
     const pond = restored.zone().npcs.find(n => n.id === 'watch');
-    assert.deepEqual([pond.x, pond.y], [1450, 878]);
-    assert.equal(restored.zone().props.find(p => p.id === 'settlement-minor-5').x, 1290);
+    assert.deepEqual([pond.x, pond.y], [2110, 541]);
+    assert.equal(restored.zone().props.find(p => p.id === 'settlement-minor-5').x, 1580);
     const point = restored.route(restored.hero, pond).at(-1);
     Object.assign(restored.hero, {x:point.x,y:point.y});
     assert(restored.interact(pond));
@@ -53,8 +54,8 @@ for (const [id, count] of Object.entries({ vale: null, ...expected })) {
     assert(!z.props.some(p => ['lantern-coast-172', 'stronghold-lantern-wraith-hold-lived-3'].includes(p.id)));
     const pack = z.enemies.filter(e => e.pack === 'march-pack-6');
     assert.equal(pack.length, 3);
-    assert(pack.every(e => e.home.y < 1900 && !g.blocked(e.x,e.y,id,15)));
-    assert(g.clearSegment({x:1850,y:2490}, {x:2030,y:2490}, 15));
+    assert(pack.every(e => e.home.y < 2550 && !g.blocked(e.x,e.y,id,15)));
+    assert(g.clearSegment({x:2010,y:2969}, {x:2190,y:2969}, 15));
   }
 }
 const round = Campaign.restore(g.snapshot());

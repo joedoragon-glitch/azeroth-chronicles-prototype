@@ -154,8 +154,8 @@ for (const seed of [0.13, 0.43, 0.73, 0.93]) {
   assert.equal(closed, 0, 'old open menu cannot bypass a new night');
 }
 // Match optimized collision against the full authored polygon, including shore margins.
-for (let x = 50; x < 3000; x += 81)
-  for (let y = 50; y < 3000; y += 83)
+for (let x = 50; x < 3600; x += 81)
+  for (let y = 50; y < 3600; y += 83)
     assert.equal(
       R.harborWaterBlocked(R.harbors.march.water, x, y, 15),
       R.rainPoolBlocked([R.harbors.march.water], x, y, 15),
@@ -200,11 +200,11 @@ if (Old) {
   for (const e of ws) {
     const moved = nz.enemies.find((n) => n.id === e.id);
     assert.equal(moved.hp, e.hp);
-    assert(dist(moved.home, { x: 1880, y: 2600 }) < 220);
+    assert(dist(moved.home, { x: 2320, y: 2930 }) < 220);
   }
-  assert(dist(g.s.pending.wraith.base.home, { x: 1880, y: 2600 }) < 220);
+  assert(dist(g.s.pending.wraith.base.home, { x: 2320, y: 2930 }) < 220);
   const entrance = nz.npcs.find((n) => n.id === 'entrance');
-  assert(dist(entrance, { x: 500, y: 2350 }) < 1);
+  assert(dist(entrance, { x: 500, y: 2620 }) < 1);
   assert(dist(g.hero, entrance) < 400);
   assert(
     dist(
@@ -224,42 +224,50 @@ if (Old) {
 }
 console.log(
   'PASS coastal Marches: four seeds, principal routes, water/roads, Wraith separation, night clear/day wait, fare/work guards, exact collision and ' +
-    (Old ? 'actual dev133 migration/camp/idempotence' : 'current save lifecycle'),
+    (Old ? 'previous checkout migration/camp/idempotence' : 'current save lifecycle'),
 );
-// Sample inside the dry bank at every turn, where independent rectangular
-// shore segments used to leave triangular holes between adjacent faces.
+// The depth raster now covers all waterways. Check every bank transition
+// against the shipped image, including narrow channels and outer corners.
 {
-  const { createCanvas } = require('@napi-rs/canvas');
-  const V = require('../src/prototype/visuals');
-  const water = R.harbors.march.water;
-  const bank = water.points.slice(0, water.bankCount);
-  const canvas = createCanvas(3200, 3200), ctx = canvas.getContext('2d');
-  V.terrain(ctx, ({ x, y }) => ({ x: x + 100, y: y + 100 }), 1, 3000, null, canvas, [], 0, true);
-  for (let j = 1; j < bank.length - 1; j++) {
-    const p = bank[j];
-    const normal = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-    const a = normal(bank[j - 1], p), b = normal(p, bank[j + 1]);
-    const angle = Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b));
-    for (const distance of [12, 32]) {
-      const x = p.x + distance * Math.cos(angle), y = p.y + distance * Math.sin(angle);
-      const alpha = ctx.getImageData(Math.round(x) + 100, Math.round(y) + 100, 1, 1).data[3];
-      assert.equal(alpha, 255, 'continuous Marches tide margin at bend ' + j + ', offset ' + distance);
-    }
+  const {createCanvas,loadImage}=require('@napi-rs/canvas');
+  const {rows,spans}=require('../src/prototype/marches-depth');
+  assert.equal(rows.length,600);
+  loadImage(require('node:path').resolve(__dirname,'../assets/ui/flooded-marches.webp')).then(img=>{
+    const ctx=createCanvas(img.width,img.height).getContext('2d');
+    ctx.drawImage(img,0,0);
+    const rgba=ctx.getImageData(0,0,img.width,img.height).data;
+    rows.forEach((row,i)=>{
+      assert.equal(row.length%2,0);
+      for(const x of row){
+        if(x<12||x>3588||i<2||i>597)continue;
+        const y=i*6+3;
+        const index=Math.round(48+.27*(x+y))*img.width+Math.round(2752+.76*(x-y));
+        assert.equal(rgba[index*4+3],255,'unbroken tidal margin');
+      }
+    });
+  }).catch(err=>{console.error(err);process.exitCode=1;});
+  const g=fresh();
+  const z=g.zone();
+  assert.equal(g.zoneSize(),3600);
+  assert.equal(z.enemies.length,41);
+  assert.equal(z.marchWetlands,1);
+  assert.equal(z.props.find(p=>p.id==='settlement-minor-3').structure,'march-boathouse');
+  assert(!z.props.some(p=>p.id==='settlement-minor-4'));
+  const houses=[z.npcs.find(n=>n.id==='minor'), ...z.props.filter(p=>p.id.startsWith('settlement-minor')&&p.structure!=='march-boardwalk')];
+  houses.forEach((a,i)=>houses.slice(i+1).forEach(b=>{
+    assert(Math.abs(a.x-a.y-b.x+b.y)*.76>119 || Math.abs(a.x+a.y-b.x-b.y)*.27>115,'Fisher Camp roof clearance');
+  }));
+  for(const [x,y,X,Y,w] of spans.slice(0,10)){
+    assert(g.clearSegment({x,y},{x:X,y:Y},15,true),'walkable crossing '+x+','+y);
   }
-}
-// The visible gate is also the only gap in the movement perimeter.
-{
-  const old = new C('normal', 'mage', () => 0.73);
-  old.marchArrivalLayout = old.marchRedoubtLayout = old.marchSceneryLayout = () => {};
-  old.enter('march');
-  const bounds = old.fortAreas().map((f) => [f.id, f.points]);
-  const original = old.zone().props.map((p) => p.id);
-  Object.assign(old.hero, { x: 2200, y: 770 });
-  const paused = C.restore(old.snapshot());
-  assert(!paused.zone().marchFortVersion, 'do not build on a returning player');
-  assert(!paused.blocked(paused.hero.x, paused.hero.y));
-  Object.assign(paused.hero, { x: 350, y: 1100 });
-  const upgraded = C.restore(paused.snapshot());
+  for(const n of z.npcs)assert(g.companionRoute(g.hero,n).length,n.id+' companion route');
+  for(const e of z.enemies)assert(!g.blocked(e.home.x,e.home.y),'dry home '+e.id);
+  const old=g.snapshot();delete old.zones.march.marchWetlands;
+  Object.assign(old.hero,{x:2390,y:1440});
+  const upgraded=C.restore(old);
+  assert(!upgraded.blocked(upgraded.hero.x,upgraded.hero.y),'safe returning player');
+  const bounds=g.fortAreas().map(f=>[f.id,f.points]);
+  const original=z.props.map(p=>p.id);
   for (const g of [fresh(), upgraded, C.restore(upgraded.snapshot())]) {
     const z = g.zone();
     const board = z.npcs.find((n) => n.id === 'board');
@@ -267,8 +275,7 @@ console.log(
     assert.equal(dist(wagon, R.travelArrivalStands.march), 0);
     assert.equal(g.distanceToRoad(z, wagon), 0);
     for (const p of [wagon, ...z.props.filter((p) => ['market', 'well'].includes(p.structure))]) {
-      const bank = R.drainageBanks(p.x);
-      assert(p.y + 100 < bank.y - bank.width && !g.blocked(p.x, p.y, 'march', 65, true));
+      assert(!g.blocked(p.x, p.y, 'march', 65, true));
     }
     assert(g.inTownProtection(board) && g.route(g.hero, board).length);
     assert(z.enemies.every((e) => dist(e, board) > 170));
@@ -281,7 +288,7 @@ console.log(
     }
     const cage = z.npcs.find((n) => n.id === 'cage-mire');
     const gate = z.npcs.find((n) => n.id === 'mini-field-mire');
-    const east = { x: 2640, y: 1100 };
+    const east = { x: 3050, y: 1650 };
     assert(!g.clearSegment(east, cage, 15));
     for (const [from, to] of [[east, cage], [cage, east]]) {
       const path = [from, ...g.route(from, to)];
@@ -302,8 +309,28 @@ console.log(
   assert(g.travel(1));
   const wagon = g.zone().npcs.find((n) => n.id === 'return');
   assert(g.inTownProtection() && g.clearSegment(g.hero, wagon, 15));
+  const board=g.zone().npcs.find(n=>n.id==='board');
+  assert(Math.abs(g.hero.x-g.hero.y-board.x+board.y)*.76>100,'arrival clears the quest board');
+  assert(g.distanceToRoad(g.zone(),board)>55 && g.route(g.hero,board).length);
+  const first=g.activeParty()[0];
+  assert(first&&!g.blocked(first.x,first.y)&&Math.abs(first.x-first.y-g.hero.x+g.hero.y)*.76>55);
+  for(const p of R.travelArrivals['vale>march'].party)assert(!g.blocked(p.x,p.y,'march',15));
   const previous = g.snapshot();
   previous.zones.march.marchSceneryVersion = 1;
   const layout = (z) => z.props.map(({id, x, y}) => [id, x, y]);
   assert.deepEqual(layout(C.restore(previous).zone()), layout(g.zone()));
+}
+
+{
+  const g=fresh(), z=g.zone(), door=z.npcs.find(n=>n.id==='supply-entrance');
+  const landing={x:2910,y:565};
+  assert(g.clearSegment(landing,{x:2910,y:790},15,true));
+  assert(g.clearSegment(landing,door,15,true));
+  assert.equal(z.enemies.filter(e=>e.guard&&e.site===door.id&&dist(e.home,door)<300).length,2);
+  Object.assign(g.hero,{x:door.x,y:door.y});
+  assert(g.interact(door)&&g.zoneId==='supply-march');
+  const exit=g.zone().npcs.find(n=>n.kind==='exit');
+  Object.assign(g.hero,{x:exit.x,y:exit.y});
+  assert(g.interact(exit)&&g.zoneId==='march');
+  assert(!g.blocked(g.hero.x,g.hero.y)&&dist(g.hero,door)<100);
 }

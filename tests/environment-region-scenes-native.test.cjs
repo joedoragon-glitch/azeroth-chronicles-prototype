@@ -42,6 +42,8 @@ function capture(game, context, zoom=1, optimized=false){
     bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
   return bytes;
 }
+(async function captureRegions(){
+await Campaign.rules.marches.ready();
 for(let i=0;i<Campaign.data.regions.length;i++){
   const region=Campaign.data.regions[i].id;
   const game=new Campaign('normal','paladin',()=>.73);
@@ -71,9 +73,9 @@ const localitySites = [
     ['woodland-den',920,2880,480,'Thornfang territory / occupied Greenwood'],
   ]},
   {region:'march',sites:[
-    ['archive-banks',500,2350,345,'Sunken Archive receiving/restoration bank'],
-    ['lantern-shore',1880,2600,480,'Lantern Wraith shore and ferry'],
-    ['mirejaw-wetland',2180,1120,345,'Mirejaw wetland'],
+    ['archive-banks',500,2620,345,'Sunken Archive receiving/restoration bank'],
+    ['lantern-shore',2080,3150,480,'Lantern Wraith shore and ferry'],
+    ['mirejaw-wetland',2590,1670,345,'Mirejaw wetland'],
   ]},
   {region:'highlands',sites:[
     ['silver-ore-road',650,390,345,'Stonecross silver working; dust plausibly local'],
@@ -121,3 +123,5 @@ fs.writeFileSync(path.join(out,'scene-index.json'),JSON.stringify({
 },null,2)+'\n');
 assert.equal(scenarios.length,35);
 console.log('PASS #708 35 native Canvas screenshots: original 20 plus 15 site-specific current-canon localities, with proximity evidence; saved state unchanged');
+
+})().catch(error=>{console.error(error);process.exitCode=1;});
