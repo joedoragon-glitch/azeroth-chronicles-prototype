@@ -24,7 +24,7 @@ All regrouping enemies use the same 320-unit boundary as Archer and ranged pet b
 
 ### Ranger basic attacks
 
-Keep shooting the same target to repeat the three-arrow combo. The second arrow applies one stack of Slow on impact for three seconds before resistance. Another hit on step two can add a stack while the effect lasts. Slow halves ordinary movement once and reduces ordinary outgoing damage by ten percentage points per stack. A miss or block adds no stack. Switching targets or waiting more than four seconds restarts the combo. The third arrow still triggers Resonant Shot without spreading Slow.
+Keep shooting the same target to repeat the three-arrow combo. The second arrow applies one stack of Slow on impact for two seconds before resistance. It normally expires before the next combo reaches step two. Overlapping Slow effects still stack. Slow halves ordinary movement once and reduces ordinary outgoing damage by ten percentage points per stack. A miss or block adds no stack. Switching targets or waiting more than four seconds restarts the combo. The third arrow still triggers Resonant Shot without spreading Slow.
 
 ### Enemy pursuit and withdrawal
 
