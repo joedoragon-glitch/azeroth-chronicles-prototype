@@ -272,11 +272,12 @@
         // Cosmetic shafts have no simulation objects, targets or critical rolls.
         this.event('chargedArea', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
           effect: 'arrow-rain', x, y, radius: spec.radius, flight: spec.flight,
-          drops: drops.map(({x,y}) => ({x,y})) });
+          // Draw the two shafts side by side around their shared impact point.
+          drops: drops.flatMap(({x,y}) => [{x: x - 4, y}, {x: x + 4, y}]) });
         return true;
       }
       resolveArrowRain(f) {
-        // Only the landing points are fixed at release. Each occupant gets one block check.
+        // Only the landing points are fixed at release. Each occupant receives at most one pair.
         const resolved = new Set();
         const radius = R.balance.friendlyProjectiles.hitRadius;
         for (const drop of f.drops) {
@@ -291,14 +292,16 @@
           }
           if (!e) continue;
           resolved.add(e);
-          const landed = this.damage(e, f.damage, 'hero', {
-            arrowRain: true, control: true, area: true, skillShape: 'area', projectileWeakenFactor: f.weaken,
-            encountersAtStart: f.encountersAtStart, criticalExecution: f.criticalExecution,
-          });
-          if (landed && e.hp > 0) this.applySlow(e, f.slow);
-          this.event('projectileImpact', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
-            effect: 'arrow-rain', style: 'arrow', charged: true, landed: !!landed,
-            x: drop.x, y: drop.y, target: e.id });
+          for (let arrow = 0; arrow < 2 && e.hp > 0 && this.heroSkillEffectLive(f); arrow++) {
+            const landed = this.damage(e, f.damage / 2, 'hero', {
+              arrowRain: true, control: true, area: true, skillShape: 'area', projectileWeakenFactor: f.weaken,
+              encountersAtStart: f.encountersAtStart, criticalExecution: f.criticalExecution,
+            });
+            if (landed && e.hp > 0) this.applySlow(e, f.slow);
+            this.event('projectileImpact', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
+              effect: 'arrow-rain', style: 'arrow', charged: true, landed: !!landed,
+              x: drop.x, y: drop.y, target: e.id });
+          }
         }
       }
       arrowVolleySpec(rank) {
