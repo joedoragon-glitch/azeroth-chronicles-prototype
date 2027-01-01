@@ -381,7 +381,10 @@
         for (const e of [primary, ...nearby]) {
           if (!this.threadEligible(e, true)) continue;
           if (e !== primary) {
-            if (this.skillBlocks(e, 'area', { source: 'hero', criticalExecution: p.criticalExecution })) continue;
+            if (this.skillBlocks(e, 'area', { source: 'hero', criticalExecution: p.criticalExecution })) {
+              p.thread.blocked = true;
+              continue;
+            }
             this.engage(e, true);
           }
           threads.set(e, {
@@ -399,6 +402,7 @@
           this._tired = active;
         }
         this.event('threadBind', { actor: 'hero', class: 'ranger', slot: 1, x: point.x, y: point.y, count: threads.size });
+        return true;
       }
       snapThread(e) {
         const t = this._threads?.get(e);
@@ -1617,7 +1621,9 @@
         }
       }
       skillReady(slot, charged = false) {
-        if (slot === 1 && charged && this.hero.class === 'ranger' && this.hawkAway()) return false;
+        // A live arrow reserves only the manual tap. Removal on miss or zone exit releases it.
+        if (slot === 1 && this.hero.class === 'ranger' &&
+            (charged ? this.hawkAway() : this.s.projectiles.some(p => p.thread))) return false;
         return this.skillFormWait(slot, charged) <= 0 && (!this.concussionActive(this.hero) ||
           !!this.hero.controlRolls?.[(charged ? 'hold' : 'tap') + (slot - 1)]?.critical);
       }
@@ -3251,9 +3257,9 @@
         } else {
           // Distinct tactical forms recover independently; ordinary upgrades
           // retain the asymmetric shared lock.
-          if (!isCharged || !this.independentSkillForms(slot))
+          if (!thread && (!isCharged || !this.independentSkillForms(slot)))
             this.hero.cd[i] = this.skillCooldown(slot, false, isCharged ? null : target);
-          // Commit on takeoff. A later block, miss or map change never refunds it.
+          // Hawk cooldowns commit on takeoff, independently of Silver Thread.
           if (reactiveHawk)
             this.hero[reactiveHawk === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] = this.skillCooldown(1, true);
           else if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);

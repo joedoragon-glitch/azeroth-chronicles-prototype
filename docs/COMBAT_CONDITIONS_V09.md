@@ -1,5 +1,11 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Silver Thread cooldown
+
+The arrow reserves Silver Thread while in flight. Start the normal cooldown once at contact if at least one enemy binds or an enemy blocks the skill. A later snap never refunds a successful bind. Basic attacks and Hawk Interception remain independent.
+
+A straight arrow that passes its target by more than the hit radius has missed. A miss, terrain collision, lost target or failed bind without a block leaves the skill ready again when the projectile clears. Rolling HP still permits binding while the enemy is alive. Pull distance, duration, snap conditions and the disabled Tired option are unchanged.
+
 ## Armor effectiveness
 
 Each armor point absorbs one damage point before other defenses. Ordinary armor mitigation leaves at least 3 damage at that stage. Piercing and other existing exceptions keep their rules.
