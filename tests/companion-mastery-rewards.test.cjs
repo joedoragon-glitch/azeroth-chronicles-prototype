@@ -96,14 +96,14 @@ assert.throws(() => Campaign.validate(duplicate), /guardian mastery/i,
   }
   assert.equal(g.companionMaxHp('pet', 10), 220);
   g.xp(g.xpRequired());
-  assert.deepEqual([s.maxHp, a.maxHp], [144, 123]);
+  assert.deepEqual([s.maxHp, a.maxHp], [148, 126]);
   assert.deepEqual([g.companionMaxHp('soldier', 10), g.companionMaxHp('archer', 10)], [336, 267]);
   const prior = g.snapshot();
   Object.assign(prior.party[0], { maxHp: 132, hp: 102 });
   Object.assign(prior.party[1], { maxHp: 117, hp: 0 });
   const restored = Campaign.restore(prior);
   for (const run of [restored, Campaign.restore(restored.snapshot())]) {
-    assert.deepEqual(run.s.party.map(u => [u.maxHp, u.hp]), [[144, 114], [123, 0]]);
+    assert.deepEqual(run.s.party.map(u => [u.maxHp, u.hp]), [[148, 118], [126, 0]]);
   }
   const pet = g.unit('pet', s.x, s.y, 'mine');
   let ward;
@@ -118,8 +118,91 @@ assert.throws(() => Campaign.validate(duplicate), /guardian mastery/i,
     assert.equal(g.companionBasicAttackDamage(s), basic);
     g.petSkillContact(pet, g.hero, 1);
     assert.equal(ward, 0.25 + tier * 0.01);
-    assert(g.petSkillSummary('mine', 1, true, tier).includes((25 + tier) + '%'));
+    assert(g.petSkillSummary('mine', 1, true, pet).includes((25 + tier) + '%'));
   }
+}
+
+// Mastery belongs to the individual. Paid ranks follow the company across saves.
+{
+  const g = new Campaign('normal', 'paladin', () => 0.9);
+  const [veteran, reserve] = g.s.party;
+  reserve.active = false;
+  veteran.hp -= 13;
+  for (const [points, hp] of [[1, 2], [4, 8], [9, 18], [10, 20], [11, 25], [18, 60]]) {
+    g.awardCompanionMastery(points - veteran.masteryPoints);
+    const share = Math.min(1, points / 10);
+    assert.equal(g.expeditionSupportFraction('sharedTraining', veteran), share);
+    assert.equal(g.expeditionSupportFraction('sharedStrength', veteran), share);
+    assert.equal(g.companionMasteryHpPercent(veteran), hp);
+    assert.equal(veteran.maxHp, Math.round((120 + Math.round(5 * share)) * (1 + hp / 100)));
+    assert.equal(veteran.maxHp - veteran.hp, 13);
+    assert.equal(g.basicBlockChance(veteran), 0.2 * share);
+    assert.equal(g.armorEffectivenessFor(veteran), 1 + 0.03 * share);
+    assert.equal(reserve.maxHp, 105);
+  }
+  assert.equal(veteran.maxHp, 200);
+  g.s.rescued.archive = true;
+  g.hero.gold = 200;
+  assert(g.trainCompanionVitality());
+  assert.equal(g.hero.gold, 0);
+  assert.equal(veteran.maxHp, 213, '60% earned plus 10% paid on 125 HP');
+  assert.equal(reserve.maxHp, 116);
+  assert.equal(g.unit('soldier', 0, 0).maxHp, 132);
+  veteran.hp = 0;
+  assert(g.restoreFallenCompanion(veteran));
+  assert.equal(veteran.maxHp, 213);
+  assert.equal(veteran.hp, 213);
+  assert.equal(veteran.masteryPoints, 18);
+}
+{
+  const g = new Campaign('normal', 'ranger', () => 0.9);
+  const [s, a] = g.s.party;
+  g.s.rescued.thorn = g.s.rescued.crypt = true;
+  g.hero.gold = 1000;
+  s.active = false;
+  g.awardCompanionMastery(4);
+  assert(g.trainExpeditionSupport('sharedTraining', 'thorn'));
+  assert(g.trainExpeditionSupport('sharedStrength', 'crypt'));
+  assert.equal(g.expeditionSupportFraction('sharedTraining', s), 0.2);
+  assert.equal(g.expeditionSupportFraction('sharedTraining', a), 0.6);
+  assert.equal(g.expeditionSupportFraction('sharedStrength', a), 0.65);
+  assert.equal(g.companionMoveSpeed(200, a), 201.8);
+  assert.equal(g.companionSpecialCooldown(10, a), 10 * (1 - 0.006));
+  g.hero.armorTier = 1;
+  assert.equal(g.companionArmor(a), 5 + g.heroEquipmentArmorBonus() * 0.65);
+  g.awardCompanionMastery(4);
+  assert.equal(g.expeditionSupportFraction('sharedTraining', a), 1);
+  assert.equal(g.expeditionSupportFraction('sharedStrength', a), 1);
+  assert.equal(g.companionMasteryHpPercent(a), 16);
+}
+{
+  const g = new Campaign('normal', 'mage', () => 0.9);
+  const raw = g.snapshot();
+  raw.companionVitalityRank = 11;
+  raw.expeditionSkills = { sharedTraining: 1, sharedStrength: 2 };
+  Object.assign(raw.party[0], { masteryPoints: 10, maxHp: 252, hp: 232, skill1Cd: 3 });
+  Object.assign(raw.party[1], { masteryPoints: 0, hp: 0 });
+  const loaded = Campaign.restore(raw);
+  for (const run of [loaded, Campaign.restore(loaded.snapshot())]) {
+    const [s, a] = run.s.party;
+    assert.equal(run.companionVitalityRank(), 11);
+    assert.equal(run.expeditionSupportRank('sharedStrength'), 2);
+    assert.equal(run.expeditionSupportRank('sharedTraining'), 1);
+    assert.equal(run.companionAttackDamage(s), 16);
+    assert.equal(s.skill1Cd, 3);
+    assert.deepEqual([s.maxHp, s.hp, a.maxHp, a.hp], [276, 256, 221, 0]);
+    assert.equal(run.unit('soldier', 0, 0).maxHp, 252);
+  }
+}
+{
+  const g = new Campaign('normal', 'paladin', () => 0.9);
+  const [s, a] = g.s.party;
+  Object.assign(s, { hp: 110, hpTarget: 75 });
+  Object.assign(a, { hp: 10, hpTarget: 0, hpDebt: 7 });
+  g.awardCompanionMastery(2);
+  assert.equal(s.hp - g.targetHp(s), 35);
+  assert.equal(s.maxHp - s.hp, 10);
+  assert.deepEqual([a.hp, a.hpTarget, a.hpDebt], [10, 0, 7]);
 }
 
 console.log('PASS individual mastery: four companion-family model, 0–III thresholds, active-only rewards, quest/level, guardian receipts, v4 save validation');

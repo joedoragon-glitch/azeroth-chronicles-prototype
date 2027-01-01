@@ -72,16 +72,16 @@
       companionClassPassive(id, perLevel) {
         return this.companionKnowsClass(id) ? perLevel * this.hero.level : 0;
       }
-      companionInheritedCooldownReduction() {
+      companionInheritedCooldownReduction(unit) {
         const total = Math.min(R.balance.classPassives.maxTotalCooldownReduction,
           this.heroTrainedCooldownReduction() + this.companionClassPassive('ranger',
             R.balance.classPassives.ranger.cooldownReductionPerLevel));
-        return total * Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
+        return total * this.expeditionSupportFraction('sharedTraining', unit);
       }
-      companionSpecialCooldown(base) {
+      companionSpecialCooldown(base, unit) {
         // Commit once at release, just like hero skills. Existing save clocks
         // remain literal seconds; do not rescale them on load or each tick.
-        return base * (1 - this.companionInheritedCooldownReduction());
+        return base * (1 - this.companionInheritedCooldownReduction(unit));
       }
       armorEffectivenessFor(target) {
         const base = R.balance.classPassives.defaultArmorEffectiveness;
@@ -92,7 +92,7 @@
         return this.s.party.includes(target) && ['soldier', 'archer', 'pet'].includes(target.type)
           ? base + this.companionClassPassive('paladin',
             R.balance.classPassives.paladin.armorEffectivenessPerLevel) *
-            this.expeditionSupportFraction('sharedTraining')
+            this.expeditionSupportFraction('sharedTraining', target)
           : base;
       }
       heroNaturalMaxHp() {
@@ -148,11 +148,10 @@
         if (source === 'hero') return earned +
           (this.hero.class === 'rogue' ? 0.02 * Math.max(1, this.hero.level || 1) : 0) +
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);
-        if (!this.s.party.some((u) => u.id === source &&
-            ['soldier', 'archer', 'pet'].includes(u.type))) return 0;
-        const shared = (earned + this.companionClassPassive('rogue', 0.02)) *
-          this.expeditionSupportFraction('sharedTraining');
         const unit = this.s.party.find((u) => u.id === source);
+        if (!unit || !['soldier', 'archer', 'pet'].includes(unit.type)) return 0;
+        const shared = (earned + this.companionClassPassive('rogue', 0.02)) *
+          this.expeditionSupportFraction('sharedTraining', unit);
         // An in-range Rogue Finale can boost each actor's own future
         // critical probability, never the unrelated hero/world streams.
         return shared + (this.rogueSongBoon?.(unit, 'finale')?.criticalChance || 0);
@@ -163,39 +162,52 @@
       expeditionSupportRank(id) {
         return this.s.expeditionSkills?.[id] || 0;
       }
-      expeditionSupportFraction(id) {
+      // Without a recipient, trainers quote the company guarantee alone.
+      expeditionSupportFraction(id, unit) {
         const def = R.expeditionSupportSkills?.[id];
-        return def ? this.expeditionSupportRank(id) / def.maxRank : 0;
+        if (!def) return 0;
+        const paid = this.expeditionSupportRank(id) / def.maxRank,
+          earned = (unit?.masteryPoints || 0) / R.balance.companions.mastery.fullInheritancePoints;
+        // Add in whole percentage points before applying the 100% ceiling.
+        return Math.min(100, Math.round(paid * 100) + Math.round(earned * 100)) / 100;
       }
-      companionInheritedHpBonus() {
+      companionMasteryHpPercent(unit) {
+        const cfg = R.balance.companions.mastery,
+          points = unit?.masteryPoints || 0;
+        return Math.min(points, cfg.fullInheritancePoints) * cfg.hpPercentPerPoint +
+          Math.max(0, points - cfg.fullInheritancePoints) * cfg.hpPercentAfterInheritance;
+      }
+      companionInheritedHpBonus(unit) {
         return Math.round(
           (this.heroTalentHpBonus() + this.companionClassPassive('paladin',
-            R.balance.classPassives.paladin.hpPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
-            this.heroOtherHpBonus() * this.expeditionSupportFraction('sharedStrength'),
+            R.balance.classPassives.paladin.hpPerLevel)) * this.expeditionSupportFraction('sharedTraining', unit) +
+            this.heroOtherHpBonus() * this.expeditionSupportFraction('sharedStrength', unit),
         );
       }
-      companionInheritedDamageBonus() {
+      companionInheritedDamageBonus(unit) {
         return Math.round(
           (this.heroTalentDamageBonus() + this.companionClassPassive('mage',
-            R.balance.classPassives.mage.powerPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
-            this.heroOtherDamageBonus() * this.expeditionSupportFraction('sharedStrength'),
+            R.balance.classPassives.mage.powerPerLevel)) * this.expeditionSupportFraction('sharedTraining', unit) +
+            this.heroOtherDamageBonus() * this.expeditionSupportFraction('sharedStrength', unit),
         );
       }
-      companionInheritedSpeedBonus() {
+      companionInheritedSpeedBonus(unit) {
         return (this.heroTalentSpeedBonus() + this.companionClassPassive('ranger',
-          R.balance.classPassives.ranger.speedPerLevel)) * this.expeditionSupportFraction('sharedTraining');
+          R.balance.classPassives.ranger.speedPerLevel)) * this.expeditionSupportFraction('sharedTraining', unit);
       }
-      companionMoveSpeed(base) {
-        return base + this.companionInheritedSpeedBonus();
+      companionMoveSpeed(base, unit) {
+        return base + this.companionInheritedSpeedBonus(unit);
       }
-      companionInheritedArmorBonus() {
-        return this.heroEquipmentArmorBonus() * this.expeditionSupportFraction('sharedStrength');
+      companionInheritedArmorBonus(unit) {
+        return this.heroEquipmentArmorBonus() * this.expeditionSupportFraction('sharedStrength', unit);
       }
       companionVitalityRank() {
         return this.s.companionVitalityRank || 0;
       }
-      companionVitalityFraction() {
-        return this.companionVitalityRank() * R.balance.companions.vitalityPerRank;
+      companionVitalityFraction(unit) {
+        // Neri trains the whole company independently of individual experience.
+        return this.companionVitalityRank() * R.balance.companions.vitalityPerRank +
+          this.companionMasteryHpPercent(unit) / 100;
       }
       charmedCompanionProfile(unit) {
         if (!unit?.charmOrigin) return null;
@@ -237,7 +249,7 @@
         const raw =
           base +
           growth * Math.max(0, level - 1) +
-          this.companionInheritedHpBonus();
+          this.companionInheritedHpBonus(type);
         // Orin trains the chosen genuine Charmed individual. Recalculate from
         // the unpromoted baseline every time, never multiply old max HP.
         const ringleader = typeof type === 'object' &&
@@ -247,7 +259,7 @@
         // no multiplication of already-boosted HP on repeated transitions.
         const nightHp = typeof type === 'object'
           ? this.monsterNightBonuses(type).hp : 1;
-        return Math.round(raw * (1 + this.companionVitalityFraction()) *
+        return Math.round(raw * (1 + this.companionVitalityFraction(type)) *
           (ringleader ? R.ringleaderScaling.hp : 1) * nightHp);
       }
       companionArmor(type) {
@@ -256,18 +268,23 @@
           (type?.charmRingleaderTrained ? profile?.trainedArmor : undefined) ??
           profile?.armor ?? R.balance.companions.armor[typeof type === 'object' ? type.type : type];
         if (base === undefined) throw Error('Unknown companion type');
-        return base + this.companionInheritedArmorBonus();
+        return base + this.companionInheritedArmorBonus(type);
+      }
+      syncCompanionStats(u) {
+        if (!['soldier', 'archer', 'pet'].includes(u.type)) return;
+        const profile = this.charmedCompanionProfile(u),
+          next = this.companionMaxHp(u),
+          gain = next - u.maxHp;
+        if (profile) u.damage = profile.damage;
+        u.maxHp = next;
+        if (u.hp <= 0 || !gain) return;
+        // Growth preserves pending damage. Never lift a fatal target or erase debt.
+        if (u.hpTarget === 0 && gain > 0) return;
+        u.hp = clamp(u.hp + gain, 1, next);
+        if (u.hpTarget > 0) u.hpTarget = clamp(u.hpTarget + gain, 1, u.hp);
       }
       syncCompanionLevelStats() {
-        for (const u of this.s.party) {
-          if (!['soldier', 'archer', 'pet'].includes(u.type)) continue;
-          const profile = this.charmedCompanionProfile(u),
-            next = this.companionMaxHp(u),
-            gain = next - u.maxHp;
-          if (profile) u.damage = profile.damage;
-          u.maxHp = next;
-          if (u.hp > 0 && gain !== 0) u.hp = clamp(u.hp + gain, 1, next);
-        }
+        for (const u of this.s.party) this.syncCompanionStats(u);
       }
       expeditionPartyCap(rank = this.s.expeditionRank || 1) {
         return Campaign.expeditionPartyCapFor(this.hero.class, rank);
@@ -446,7 +463,7 @@
           def.name +
             ' rank ' +
             next +
-            ' learned · companions inherit ' +
+            ' learned · companions inherit at least ' +
             pct +
             '% of ' +
             (id === 'sharedTraining'
@@ -519,6 +536,7 @@
             seen.push(guardianKey);
           }
           u.masteryPoints = Math.min(maximum, before + points);
+          this.syncCompanionStats(u);
           recipients++;
         }
         return recipients;

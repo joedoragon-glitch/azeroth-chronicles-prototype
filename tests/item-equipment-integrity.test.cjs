@@ -67,7 +67,7 @@ test('Temporary tonic HP remains personal even with maxed Shared Strength', () =
   assert(!c.hero.tonic);
   assert.equal(c.companionInheritedHpBonus(), 40);
   for (const u of c.s.party)
-    assert.equal(u.maxHp, c.companionMaxHp(u.type), 'no ghost tonic HP after defeat');
+    assert.equal(u.maxHp, c.companionMaxHp(u), 'no ghost tonic HP after defeat');
 });
 
 test('Tonic never grants inherited HP at any Shared Strength rank', () => {

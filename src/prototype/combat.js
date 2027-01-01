@@ -83,7 +83,7 @@
             (defender.charmOrigin && !this.isCharmedCompanion(defender))) return 0;
         const melee = defender.type === 'soldier' ||
           (defender.type === 'pet' && this.petDefinition(defender)?.role === 'melee');
-        return melee ? chance * this.expeditionSupportFraction('sharedTraining') : 0;
+        return melee ? chance * this.expeditionSupportFraction('sharedTraining', defender) : 0;
       }
       basicBlocks(defender, source, criticalExecution) {
         if (criticalExecution?.critical || defender.hpTarget === 0) return false;

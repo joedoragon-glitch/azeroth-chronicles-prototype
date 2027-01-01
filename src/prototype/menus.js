@@ -505,7 +505,9 @@
               getGame().trainExpeditionSupport(id, n.family);
               refresh();
             },
-            pct + '% inheritance · ' + def.detail,
+            (getLanguage() === 'es'
+              ? pct + '% para todo el grupo. La maestría de cada compañero se suma hasta el 100%. '
+              : pct + '% for the company. Each companion adds Mastery up to 100%. ') + def.detail,
             getGame().hero.gold < cost,
           ),
         ];
@@ -1333,8 +1335,8 @@
         : ' · ' + provoke.soldierCooldown + ' s';
       openMenu('Companion combat skills', {
         sections: [
-          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
-          : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
+          { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico. Estas son las cifras iniciales. Consulta las de cada compañero en Habilidades y maestría.'
+          : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack. These are starting values. See Abilities & mastery for your companion’s own figures.' },
           g.hero.class !== 'paladin' && (troops.has('soldier') || otherMelee) &&
             { condition: 'taunt', title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + provokeTime,
               text: es ? `Si te atacan, un defensor a menos de ${provoke.range} unidades atrae al enemigo durante ${provoke.duration} s (${provoke.bossDuration} s contra jefes). No causa daño. Reagrupar cancela la provocación.`
@@ -1610,9 +1612,9 @@
               getGame().trainCompanionVitality(n.family);
               supplier(n, back);
             },
-            '+10% companion max HP · current +' +
-              vitalityRank * 10 +
-              '% · repeatable without a gameplay cap',
+            getLanguage() === 'es'
+              ? '+10% de PV máximos para todos tus compañeros, incluidos los futuros. Se suma a la maestría. Ahora +' + vitalityRank * 10 + '%.'
+              : '+10% max HP for all companions, including future recruits. Adds to Mastery. Currently +' + vitalityRank * 10 + '%.',
             getGame().hero.gold < vitalityCost,
           ),
           action(
@@ -2297,11 +2299,11 @@
               ]
             : []),
           action(
-            'Pet skills',
+            getLanguage() === 'es' ? 'Habilidades de la mascota' : 'Pet skills',
             () => unit
               ? barracksCompanionAbilities(unit.id, () => barracksPetDetail(b, family, back))
               : barracksPetSkills(b, family, () => barracksPetDetail(b, family, back)),
-            'Automatic attacks, charged skills and personal Mastery effects.',
+            getLanguage() === 'es' ? 'Ataques, habilidades cargadas y maestría de esta mascota.' : 'Automatic attacks, charged skills and personal Mastery effects.',
           ),
           action(
             state === 'Locked'
@@ -2575,25 +2577,82 @@
     function companionIdentityLabel(u) {
       const g = getGame(), name = u.customName ||
         (u.charmOrigin ? charmedTypeName(u)
-          : u.type === 'pet' ? g.petDefinition(u)?.name || 'Boss pet' : unitLabel(u.type));
+          : u.type === 'pet' ? g.petDefinition(u)?.name || 'Boss pet'
+            : getLanguage() === 'es' ? (u.type === 'soldier' ? 'Soldado' : 'Arquero') : unitLabel(u.type));
       // Array positions are not identities: removing a Goblin must not
       // silently rename all the surviving individuals in the company ledger.
       return name + ' [' + u.id + ']';
+    }
+    function masteryGuide(back) {
+      const es = getLanguage() === 'es', g = getGame();
+      const title = es ? 'Cómo funciona la maestría' : 'How Mastery works';
+      const again = () => masteryGuide(back);
+      const topic = (name, hint, text) =>
+        action(name, () => openMenu(name, text, [], again), hint);
+      const paid = id => Math.round(100 * g.expeditionSupportFraction(id));
+      const neri = Math.round(100 * g.companionVitalityFraction());
+      const training = paid('sharedTraining'), strength = paid('sharedStrength');
+      const company = es
+        ? `Tu compañía hoy\nEntrenamiento compartido ${training}% · Fuerza compartida ${strength}% · Neri +${neri}% de PV máximos`
+        : `Your company today\nShared Training ${training}% · Shared Strength ${strength}% · Neri +${neri}% max HP`;
+      openMenu(title, es
+        ? 'Digamos que hoy contratas a otro soldado. Los dos se benefician de tu nivel. Ahora bien, ¿qué ha estado haciendo el primero todo este tiempo?\n\nPues aprendiendo. La maestría es de cada compañero y se conserva aunque caiga en combate.'
+        : 'Say you hire a second Soldier today. Both Soldiers benefit from your level. So what has the first one been doing all this time?\n\nLearning, for one thing. Each companion keeps the Mastery they earn, even if they fall in battle.',
+        [
+          topic(es ? '¿Quién gana los puntos?' : 'Who gets the points?',
+            es ? '¿Tiene que dar el golpe de gracia?' : 'Does it matter who lands the last hit?',
+            es ? '¿Acabaste tú con el capitán? El punto se lo lleva también cada compañero activo que siga con vida. El que dejaste en el cuartel tendrá que esperar su turno.\n\nGanan 1 punto cada vez que cobras una misión, subes de nivel o derrotas a un capitán. También la primera vez que vencen a cada cabecilla guardián. Los demás cabecillas no cuentan.\n\nLa primera victoria contra cada jefe vale 2 puntos. Su forma TRUE vale otros 2. En la Arena y en el modo Desarrollador no se gana maestría.'
+              : 'You finished off the captain yourself? Every living companion in your active group still gets a point. The one you left at the Barracks will have to wait his turn.\n\nThey earn 1 point whenever you collect a quest reward, gain a level or defeat a captain. Each guardian Ringleader counts once per companion. Ordinary Ringleaders earn them nothing.\n\nThe first victory over each boss earns 2 points. Beating its TRUE form for the first time earns another 2. Arena and Developer Mode award none.'),
+          topic(es ? '¿Qué gana mi compañero?' : 'What does each point do?',
+            es ? 'Desde el primer punto hasta el 18.' : 'The very first point counts.',
+            es ? 'Con el primer punto ya tiene un 2% más de PV máximos y hereda un 10% de tus bonificaciones. Así hasta el punto 10, cuando ya tiene un 20% más de PV y hereda el 100%.\n\n¿Y los 8 puntos que quedan? Cada uno le da otro 5% de PV máximos. Al llegar a 18 habrá ganado un 60% en total sin que te haya costado una corona.'
+              : 'One point already gives your companion 2% more max HP and a 10% share of your eligible bonuses. By the tenth point that comes to 20% more max HP and the full 100% share.\n\nWhat about the remaining 8 points? Each adds another 5% max HP. By point 18 your companion has earned 60% more max HP without costing you a single crown.'),
+          topic(es ? '¿Y para qué voy a pagar?' : 'So why would I pay?',
+            es ? 'El soldado que acabas de contratar también se beneficia.' : 'Remember that Soldier you just hired?',
+            (es ? 'Porque a lo mejor necesitas al soldado hoy. Lo que pagas se aplica a toda la compañía, incluso a quienes contrates mañana.\n\nCada rango de Entrenamiento compartido suma un 20% de tus bonificaciones de clase y disciplina. Cada rango de Fuerza compartida suma un 25% de tus otras bonificaciones permanentes de salud, daño y armadura. Con 4 puntos y un rango de cada una, hereda el 60% y el 65%, respectivamente. El límite de cada una es el 100%.'
+              : 'You may very well need that Soldier today. Paid training benefits the whole company, including anyone you hire tomorrow.\n\nEach Shared Training rank adds a 20% share of your class and discipline bonuses. Each Shared Strength rank adds a 25% share of other permanent HP, damage and armor bonuses. With 4 points and one rank in each, your Soldier gets 60% and 65%, respectively. Each stops at 100%.') + '\n\n' + company),
+          topic(es ? '¿Y si ya le pagué a Neri?' : 'What if I already paid Neri?',
+            es ? 'Vitalidad se suma a la maestría.' : 'Vitality adds to Mastery.',
+            (es ? 'Conservas todos los rangos que compraste. Por 200 coronas, Neri aumenta en un 10% los PV máximos de todos tus compañeros. Puedes repetir el entrenamiento.\n\nSi le pagaste una vez, el recluta empieza con un 10% más. El veterano que ya ganó un 60% por su cuenta tiene ahora un 70% más.'
+              : 'You keep every rank you bought. For 200 crowns Neri gives everyone in your company another 10% max HP. You can pay for that lesson again.\n\nSay you paid her once. Your new recruit starts with 10% extra. The veteran who already earned 60% now has 70% extra.') +
+              (es ? '\n\nNeri le aporta a tu compañía un ' : '\n\nYour company currently gets ') + neri + (es ? '% más de PV máximos.' : '% extra max HP from Neri.')),
+          topic(es ? '¿Cuándo mejoran las habilidades?' : 'When do skills improve?',
+            es ? 'Rangos I, II y III a los 4, 10 y 18 puntos.' : 'Tiers I, II and III at 4, 10 and 18 points.',
+            es ? 'Veamos el Golpe potente. De entrada hace el 300% del daño de un ataque básico. ¿Cuánto es el 5% de 300? Son 15. Así que pasa al 315%, luego al 330% y finalmente al 345%.\n\nCada rango añade un 5% del valor inicial a los ataques especiales del soldado y del arquero y a la curación. Las mascotas y los monstruos encantados tienen sus propias mejoras. Consulta las habilidades de cada compañero para ver las cifras. La maestría no desbloquea habilidades.'
+              : 'Take Power Strike. It starts at 300% of a basic attack. Well, what’s 5% of 300? It’s 15. So you get 315%, then 330% and finally 345%.\n\nEach tier adds 5% of the original amount to Soldier and Archer special attacks and healing. Pets and Charmed monsters have their own improvements. Inspect your companion’s abilities for the figures. Mastery won’t unlock a skill.'),
+        ], back);
+    }
+    function companionGrowthSummary(u) {
+      const g = getGame(), es = getLanguage() === 'es';
+      const training = Math.round(g.expeditionSupportFraction('sharedTraining', u) * 100),
+        strength = Math.round(g.expeditionSupportFraction('sharedStrength', u) * 100),
+        personal = g.companionMasteryHpPercent(u),
+        paid = Math.round(g.companionVitalityFraction() * 100);
+      const share = Math.min(100, Math.round(100 * (u.masteryPoints || 0) /
+        Campaign.rules.balance.companions.mastery.fullInheritancePoints));
+      return (es ? 'Herencia por maestría ' : 'Earned inheritance ') + share + '%\n' +
+        (es ? 'Entrenamiento compartido ' : 'Shared Training ') + training +
+        (es ? '% · Fuerza compartida ' : '% · Shared Strength ') + strength +
+        (es ? '%\nPV máximos +' : '%\nMax HP +') + (personal + paid) +
+        (es ? '% (maestría +' : '% (Mastery +') + personal + '% · Neri +' + paid + '%)';
     }
     function companionMasteryDisplay(u) {
       const g = getGame(),
         tier = g.companionMasteryTier(u),
         next = Campaign.rules.balance.companions.mastery.thresholds[tier],
         points = u.masteryPoints || 0;
-      return 'Mastery ' + tier + (next ? ' · ' + points + '/' + next + ' points' : ' · MAX') +
-        (u.charmRingleaderTrained ? ' · Ringleader trained' : '');
+      const es = getLanguage() === 'es';
+      return (es ? 'Maestría ' : 'Mastery ') + tier + ' · ' + points +
+        (next ? '/' + next : '') + (es ? ' puntos' : ' points') +
+        (next ? '' : es ? ' · MÁX.' : ' · MAX') +
+        (u.charmRingleaderTrained ? (es ? ' · Cabecilla entrenado' : ' · Ringleader trained') : '');
     }
 
     // The roster is an inspection surface first. Management remains a separate,
     // explicitly labelled choice, and all callbacks use the saved actor ID.
     function barracksInspectAction(b, u, back) {
       return action(
-        'Inspect · ' + companionIdentityLabel(u),
+        (getLanguage() === 'es' ? 'Examinar · ' : 'Inspect · ') + companionIdentityLabel(u),
         () => {
           const g = getGame();
           if (!g.s.party.includes(u)) return back();
@@ -2606,24 +2665,26 @@
     function barracksCompanionProfile(b, id, back) {
       const g = getGame(), u = g.s.party.find((row) => row.id === id);
       if (!u) return back();
+      const es = getLanguage() === 'es';
       const role = u.charmOrigin
-        ? charmedTypeName(u) + ' · ' + (u.type === 'archer' ? 'ranged' : 'melee')
+        ? charmedTypeName(u) + ' · ' + (u.type === 'archer' ? (es ? 'a distancia' : 'ranged') : (es ? 'cuerpo a cuerpo' : 'melee'))
         : u.type === 'pet'
           ? (g.petDefinition(u)?.name || 'Boss pet') + ' · ' + u.petFamily
-          : unitLabel(u.type);
+          : es ? (u.type === 'soldier' ? 'Soldado' : 'Arquero') : unitLabel(u.type);
+      const status = charmedStatus(u);
       openMenu(
-        'Companion · ' + companionIdentityLabel(u),
-        role + ' · ' + charmedStatus(u) +
-          '\nHealth ' + Math.ceil(Math.max(0, u.hp)) + '/' + u.maxHp +
+        (es ? 'Compañero · ' : 'Companion · ') + companionIdentityLabel(u),
+        role + ' · ' + (es ? {Away: 'De expedición', Fallen: 'Caído', Resting: 'En reserva', Active: 'Activo'}[status] : status) +
+          (es ? '\nSalud ' : '\nHealth ') + Math.ceil(Math.max(0, u.hp)) + '/' + u.maxHp +
           (barracksMasteryVisible(u, g) ? ' · ' + companionMasteryDisplay(u) : '') +
-          (!progressiveBarracks(g) || (g.s.expeditionRank || 1) >= 2 ? '\nIndividual ID ' + u.id : ''),
+          (!progressiveBarracks(g) || (g.s.expeditionRank || 1) >= 2 ? (es ? '\nIdentificador ' : '\nIndividual ID ') + u.id : ''),
         [
-          ...(barracksMasteryVisible(u, g) ? [action('Abilities & mastery', () => {
+          ...(barracksMasteryVisible(u, g) ? [action(getLanguage() === 'es' ? 'Habilidades y maestría' : 'Abilities & mastery', () => {
             if (getGame() !== g || !g.s.party.includes(u)) return back();
             barracksCompanionAbilities(id,
               () => barracksCompanionProfile(b, id, back));
           },
-            'Current ability effects, unlocks, recovery and next-tier growth.')] : []),
+            getLanguage() === 'es' ? 'Consulta los beneficios que ya tiene y lo que ganará al subir de rango.' : 'See what this companion has earned and what the next tier adds.')] : []),
           (() => {
             const manage = barracksCompanionAction(b, u, () => back());
             return { ...manage, action: () => {
@@ -2646,27 +2707,36 @@
     function barracksCompanionAbilities(id, back) {
       const g = getGame(), u = g.s.party.find((row) => row.id === id);
       if (!u) return back();
+      const es = getLanguage() === 'es';
       const R = Campaign.rules, tier = g.companionMasteryTier(u),
         mastery = R.balance.companions.mastery,
         nextTier = Math.min(3, tier + 1),
         nextThreshold = mastery.thresholds[tier],
-        combatGate = 'Learn hero Skill 2 from Mira to unlock advanced companion skills.',
+        combatGate = es ? 'Aprende tu segunda habilidad con Mira para desbloquear la de tu compañero.' : 'Learn your second skill from Mira to unlock your companion’s.',
         rows = [];
       const potency = (multiplier, growth) => {
         const value = (n) => (g.companionAttackDamage(u) * multiplier *
           (1 + n * growth)).toFixed(1);
-        const percent = u.charmOrigin ? Math.round(multiplier * 100) : null;
-        if (percent !== null && getLanguage() === 'es')
-          return percent + '% del ataque básico · Daño antes de defensas y críticos ' + value(tier) +
-            (tier < 3 ? ' → ' + value(nextTier) + ' al subir de maestría' : ' · Maestría máxima');
-        return (percent === null ? '' : percent + '% of a basic attack · ') +
-          'Damage before defenses/critical: ' + value(tier) +
-          (tier < 3 ? ' → ' + value(nextTier) + ' at next Mastery' : ' · max Mastery');
+        // Hold today's attack constant to isolate the tier bonus.
+        const pct = n => Number((100 * multiplier * (1 + n * growth)).toFixed(2));
+        const amount = n => pct(n) + '% (' + value(n) + ')';
+        return (es ? 'Daño con el ataque actual · ' : 'Damage at current attack · ') + amount(tier) +
+          (tier < 3 ? (es ? ' → Próximo rango ' : ' → Next tier ') + amount(nextTier)
+            : es ? ' · Maestría máxima' : ' · Max Mastery');
       };
       const impactNote = getLanguage() === 'es'
         ? ' · Choque contra terreno sólido — 100 % del ataque básico por cada 50 unidades de empuje impedidas'
         : ' · Terrain impact deals 100% of a basic attack per 50 units of blocked movement';
-      const detail = (def) =>
+      const detail = (def) => es ?
+        (({single: 'Un objetivo', target: 'Un objetivo', circle: 'Círculo', cone: 'Cono', line: 'Línea'})[def.shape] || 'Un objetivo') +
+        (def.range ? ' · Alcance ' + def.range : '') +
+        (def.radius ? ' · Radio ' + def.radius : '') +
+        (def.halfWidth ? ' · Ancho ' + def.halfWidth * 2 : '') +
+        (def.cap ? ' · Hasta ' + def.cap + (def.cap === 1 ? ' objetivo' : ' objetivos') : '') +
+        (def.slow ? ' · Lentitud ' + Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + ' s' : '') +
+        (def.push ? ' · Empuje de ' + (def.push + tier * mastery.pushUnitsPerTier) + ' unidades' + impactNote : '') +
+        (def.siphon ? ' · Recupera un ' + ((def.siphon + tier * mastery.siphonFractionPerTier) * 100).toFixed(1) + '% del daño infligido' : '') +
+        (def.dash ? ' · Desplazamiento de ' + def.dash + ' unidades si el camino está libre' : '') :
         (def.shape === 'single' || def.shape === 'target'
           ? 'one target' : def.shape || 'one target') +
         (def.range ? ' · reach ' + def.range : '') +
@@ -2675,15 +2745,20 @@
         (def.cap ? ' · at most ' + def.cap + ' targets' : '') +
         (def.slow ? ' · Slow ' +
           Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + 's' : '') +
-        (def.push ? (getLanguage() === 'es' ? ' · Empuje de ' : ' · Push of ') +
+        (def.push ? ' · Push of ' +
           (def.push + tier * mastery.pushUnitsPerTier) +
-          (getLanguage() === 'es' ? ' unidades' : ' units') + impactNote : '') +
+          ' units' + impactNote : '') +
         (def.siphon ? ' · siphon ' +
           ((def.siphon + tier * mastery.siphonFractionPerTier) * 100).toFixed(1) +
           '% of actual HP damage' : '') +
         (def.dash ? ' · movement ' + def.dash + ' units (collision checked)' : '');
       const friendlyMove = (profile) => {
-        const descriptions = {
+        const descriptions = es ? {
+          snare: 'Entorpece y ralentiza al enemigo', shove: 'Golpea y empuja a un enemigo común',
+          dash: 'Acorta la distancia', withdraw: 'Dispara mientras se retira',
+          scatter: 'Golpea y dispersa hasta a dos enemigos cercanos', sweep: 'Aparta hasta a dos enemigos cercanos',
+          pivot: 'Ralentiza al enemigo y busca una posición más segura', bind: 'Ralentiza al enemigo',
+        } : {
           snare: 'Disrupts and slows an enemy',
           shove: 'Strikes and pushes an ordinary enemy away',
           dash: 'Closes distance with a swift maneuver',
@@ -2694,19 +2769,19 @@
           bind: 'Hinders an enemy with a slowing attack',
         };
         const effect = descriptions[profile.effect || profile.style] ||
-          'A distinctive single-target combat maneuver';
-        return effect + (profile.style === 'shove' || ['scatter','sweep'].includes(profile.effect) ? impactNote : '') + (profile.blinds ? ' and provides a brief defensive ward' : '');
+          (es ? 'Ataque a un objetivo' : 'A single-target maneuver');
+        return effect + (profile.style === 'shove' || ['scatter','sweep'].includes(profile.effect) ? impactNote : '') + (profile.blinds ? (es ? ' y concede una barrera breve' : ' and provides a brief defensive ward') : '');
       };
       // An ability page is a readable index, not a wall of dim disabled buttons.
       // Tapping a read-only skill reveals its source-derived details; no action
       // here spends crowns, starts combat, or unlocks anything.
       const entry = (name, description, locked = '') =>
         rows.push(action(
-          (locked ? 'Locked · ' : 'Available · ') + name,
+          (locked ? (es ? 'Bloqueada · ' : 'Locked · ') : (es ? 'Disponible · ' : 'Available · ')) + name,
           () => {
             if (getGame() !== g || !g.s.party.includes(u)) return back();
             openMenu(name,
-              (locked ? 'Locked: ' + locked + '\n\n' : '') + description,
+              (locked ? locked + '\n\n' : '') + description,
               [], () => barracksCompanionAbilities(id, back));
           },
           locked || description.split(' · ').slice(0, 2).join(' · '),
@@ -2725,87 +2800,103 @@
           allowed = g.hero.class === 'rogue' || u.charmRingleaderTrained,
           heritage = R.balance.companions.charmHeritage[species],
           night = R.balance.companions.charmNightNative[species],
-          nativeLock = allowed ? '' : 'Only Rogue companions or Orin-trained companions can execute Charmed skills',
+          nativeLock = allowed ? '' : es ? 'Requiere un pícaro o el entrenamiento de Orin.' : 'Only Rogue companions or Orin-trained companions can execute Charmed skills',
           eliteLock = elite ? '' : combatGate +
-            (!allowed ? ' Orin training is required after non-Rogue Succession.' : '');
+            (!allowed ? es ? ' Hace falta el entrenamiento de Orin.' : ' Orin training is required after non-Rogue Succession.' : '');
+        const moveName = def => es ? maneuverNamesEs[def.name] || translate(def.name) : def.name;
         const utilityEntry = (def, label, cooldown, lock) => {
           const spec = R.tacticalUtility[def?.name];
           if (!spec) return false;
-          const es = getLanguage() === 'es';
           const movement = def.style === 'withdraw' || def.effect === 'pivot'
             ? (es ? 'Retrocede. ' : 'Steps back. ') : def.style === 'dash' || def.dash
               ? (es ? 'Se desplaza. ' : 'Repositions. ') : '';
           const count = def.cap || 1;
-          entry(label + ' · ' + (es ? maneuverNamesEs[def.name] : def.name),
+          entry(label + ' · ' + moveName(def),
             (es ? 'Sin daño directo. ' : 'No direct damage. ') + movement + maneuverText(spec, true, es) +
             (count > 1 ? (es ? ' · Hasta ' + count + ' objetivos' : ' · Up to ' + count + ' targets') : '') +
-            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown).toFixed(2)) + ' s', lock);
+            (es ? ' · Recuperación ' : ' · Recovery ') + Number(g.companionSpecialCooldown(cooldown, u).toFixed(2)) + ' s', lock);
           return true;
         };
-        const spanish = getLanguage() === 'es';
-        if (native && !utilityEntry(native, spanish ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
-          entry('Native · ' + native.name,
-            friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
+        if (native && !utilityEntry(native, es ? 'Innata' : 'Native', cfg.basicCooldown, nativeLock))
+          entry((es ? 'Innata · ' : 'Native · ') + moveName(native),
+            friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown, u).toFixed(2)) + (es ? ' s de recarga · ' : 's recovery · ') +
               potency(native.coefficient, mastery.nativeDamagePerTier),
             nativeLock);
-        if (signature && !utilityEntry(signature, spanish ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
-          entry('Ringleader signature · ' + signature.name,
+        if (signature && !utilityEntry(signature, es ? 'Cabecilla' : 'Ringleader signature', cfg.signatureCooldown, eliteLock))
+          entry((es ? 'Cabecilla · ' : 'Ringleader signature · ') + moveName(signature),
             friendlyMove(signature) +
-              ' · up to ' + (['scatter','sweep'].includes(signature.effect)
-                ? cfg.signatureTargetCap : 1) + ' targets' +
+              (es ? ' · Hasta ' : ' · up to ') + (['scatter','sweep'].includes(signature.effect)
+                ? cfg.signatureTargetCap : 1) + (es ? ' objetivos' : ' targets') +
               (['scatter','sweep'].includes(signature.effect) && signature.radius
-                ? ' · radius ' + signature.radius : '') + ' · ' +
-              Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
+                ? (es ? ' · Radio ' : ' · radius ') + signature.radius : '') + ' · ' +
+              Number(g.companionSpecialCooldown(cfg.signatureCooldown, u).toFixed(2)) + (es ? ' s de recarga · ' : 's recovery · ') +
               potency(signature.coefficient, mastery.nativeDamagePerTier),
             eliteLock);
-        if (heritage && !utilityEntry(heritage, spanish ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
-          entry('Third heritage · ' + heritage.name,
-            detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
+        if (heritage && !utilityEntry(heritage, es ? 'Legado' : 'Third heritage', heritage.cooldown, eliteLock))
+          entry((es ? 'Legado · ' : 'Third heritage · ') + moveName(heritage),
+            detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown, u).toFixed(2)) + (es ? ' s de recarga · ' : 's recovery · ') +
               potency(heritage.multiplier,
                 heritage.slow || heritage.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
             eliteLock);
         if (night)
-          entry('Night-native · ' + night.name,
-            detail(night) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
+          entry((es ? 'Nocturna · ' : 'Night-native · ') + moveName(night),
+            detail(night) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown, u).toFixed(2)) + (es ? ' s de recarga · ' : 's recovery · ') +
               potency(night.multiplier,
                 night.slow || night.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
             nativeLock);
       } else if (u.type === 'pet') {
         const def = g.petDefinition(u);
+        const archive = es && (typeof PrototypeArchive !== 'undefined' ? PrototypeArchive : require('./archive.js'));
         if (def) for (const slot of [1, 2]) {
           const skill = slot === 1 ? def.first : def.second;
-          entry((slot === 1 ? 'First · ' : 'Charged · ') + skill.name,
-            g.petSkillSummary(u.petFamily, slot, true, tier) + ' · ' +
+          const summary = g.petSkillSummary(u.petFamily, slot, true, u);
+          entry((es ? (slot === 1 ? 'Primera · ' : 'Cargada · ') : (slot === 1 ? 'First · ' : 'Charged · ')) + skill.name,
+            (es ? archive.translateArchive(summary) : summary) + ' · ' +
               potency(skill.multiplier, mastery.nativeDamagePerTier),
             slot === 2 && !g.companionSecondSkillUnlocked() ? combatGate : '');
         }
       } else if (u.type === 'soldier' || u.type === 'archer') {
         const first = R.companionSkills.first,
           second = R.companionSkills.second[u.type];
-        entry('First · ' + first[u.type].name,
-          Number(g.companionSpecialCooldown(first.cooldown).toFixed(2)) + 's recovery · ' +
-            (u.type === 'archer' ? 'Three physical shots · each: ' : 'Single melee strike · ') +
-            potency(u.type === 'archer' ? 1 : first.multiplier,
-              mastery.nativeDamagePerTier));
-        entry('Charged · ' + second.name,
-          detail(second) + ' · ' + Number(g.companionSpecialCooldown(R.companionSkills.second.cooldown).toFixed(2)) +
-            's recovery · ' + potency(second.multiplier, mastery.nativeDamagePerTier),
+        const archer = u.type === 'archer';
+        const recovery = seconds => Number(g.companionSpecialCooldown(seconds, u).toFixed(2)) +
+          (es ? ' s de recarga · ' : 's recovery · ');
+        entry(es ? (archer ? 'Disparo triple' : 'Golpe potente') : 'First · ' + first[u.type].name,
+          recovery(first.cooldown) + (archer
+            ? (es ? 'Tres flechas. Por flecha · ' : 'Three arrows. Per arrow · ')
+            : (es ? 'Un golpe cuerpo a cuerpo · ' : 'Single melee strike · ')) +
+            potency(archer ? 1 : first.multiplier, mastery.nativeDamagePerTier));
+        entry(es ? (archer ? 'Descarga perforante' : 'Tajo sagrado') : 'Charged · ' + second.name,
+          (es ? (archer ? 'En línea. Ignora la armadura' : 'Cono frontal') +
+            ' · Alcance ' + second.range + (second.halfWidth ? ' · Ancho ' + 2 * second.halfWidth : '') : detail(second)) +
+            ' · ' + recovery(R.companionSkills.second.cooldown) +
+            potency(second.multiplier, mastery.nativeDamagePerTier),
           g.companionSecondSkillUnlocked() ? '' : combatGate);
-        if (u.type === 'archer')
-          entry('Ranger support · healing',
-            'Automatic wounded-ally support · ' + Number(g.companionSpecialCooldown(R.rangerSupport.cooldown).toFixed(2)) +
-              's cooldown; unlock and amount follow rescued Neri’s training.');
       }
+      if (u.type === 'archer' || (u.type === 'pet' &&
+          [1, 2].some(slot => g.petSkillDefinition(u, slot)?.allyHeal))) {
+        const heal = n => Number((g.rangerSupportAmount('health') *
+          (1 + n * mastery.nativeDamagePerTier)).toFixed(2));
+        entry(es ? 'Curación' : 'Heal',
+          (es ? 'Cura a un compañero herido. ' : 'Heals one wounded ally. ') +
+          heal(tier) + (es ? ' PV en ' : ' HP over ') + R.rangerSupport.duration + ' s' +
+          (tier < 3 ? (es ? ' → Próximo rango ' : ' → Next tier ') + heal(nextTier) +
+            (es ? ' PV' : ' HP') : '') + '\n' +
+          (es ? 'Recarga en combate ' : 'In-combat cooldown ') +
+          Number(g.companionSpecialCooldown(R.rangerSupport.cooldown, u).toFixed(2)) + ' s');
+      }
+      rows.push(action(es ? 'Cómo funciona la maestría' : 'How Mastery works',
+        () => masteryGuide(() => barracksCompanionAbilities(id, back))));
       openMenu(
-        'Abilities · ' + companionIdentityLabel(u),
-        companionMasteryDisplay(u) + '\n' +
-          (nextThreshold ? 'Next Mastery at ' + nextThreshold + ' total points.' :
-            'Tier III is the maximum.') +
-          '\nValues are pre-critical estimates. Defenses, buffs and current combat conditions can change actual damage.',
-        rows.length ? rows : [action('No authored combat abilities', () => {},
-          'This individual has no available skill record.', true)],
+        (es ? 'Habilidades · ' : 'Abilities · ') + companionIdentityLabel(u),
+        companionMasteryDisplay(u) + '\n' + companionGrowthSummary(u) + '\n' +
+          (nextThreshold ? (es ? 'Próximo rango a los ' : 'Next tier at ') + nextThreshold +
+            (es ? ' puntos.' : ' points.') : es ? 'Has alcanzado el rango III.' : 'Tier III is the maximum.') +
+          (es ? '\nEl daño se calcula antes de aplicar las defensas y los críticos.'
+            : '\nDamage is shown before defenses and critical hits.'),
+        rows,
         back,
       );
     }
@@ -3010,7 +3101,7 @@
         company = game.s.party,
         charmed = company.filter((u) => !!charmedTypeId(u));
       openMenu(
-        'Company',
+        getLanguage() === 'es' ? 'Compañía' : 'Company',
         'With you ' + active + '/' + cap +
           ' · Resting ' + company.filter((u) => charmedStatus(u) === 'Resting').length +
           ' · Fallen ' + company.filter((u) => charmedStatus(u) === 'Fallen').length +
@@ -3026,7 +3117,7 @@
             'Defeat TRUE bosses to unlock pets.',
           )] : []),
           action(
-            'Manage active group',
+            getLanguage() === 'es' ? 'Organizar el grupo' : 'Manage active group',
             () => barracksGroupMenu(b, returnHere),
             'With you ' + active + '/' + cap + ' · employed ' + getGame().rosterCount(),
           ),
@@ -3045,16 +3136,10 @@
             'Optional · chosen once.',
           )] : []),
           ...(!progressiveBarracks(game) || company.some(u => barracksMasteryVisible(u, game)) ? [action(
-            'How Mastery works',
-            () => openMenu(
-              'How Mastery works',
-              'Each active, living companion earns independent points: +1 paid quest; +1 hero level; +1 captain; +1 first credited guardian; +2 first credited regular or TRUE boss. No Mastery rewards in Arena or Developer Mode. Total thresholds: 4 / 10 / 18. Mastery strengthens existing abilities; it never unlocks a locked hero skill.',
-              [action('Tier I · 4 points', () => {}, 'Individual gains begin at the first milestone.', true),
-               action('Tier II · 10 points', () => {}, 'Existing ability effects improve again.', true),
-               action('Tier III · 18 points', () => {}, 'Maximum Mastery tier.', true)],
-              returnHere,
-            ),
-            'Personal progress, rewards and tier thresholds.',
+            getLanguage() === 'es' ? 'Cómo funciona la maestría' : 'How Mastery works',
+            () => masteryGuide(returnHere),
+            getLanguage() === 'es' ? 'Lo que gana cada compañero y lo que compras para todos.'
+              : 'What each companion earns and what you buy for everyone.',
           )] : []),
           ...(getGame().hero.class === 'rogue' || (progressiveBarracks(game) && rank < 2 && !game.s.recruitmentRequest)
             ? []
@@ -3374,7 +3459,8 @@
         // Both completed Barracks types share one service hierarchy.
         // Full-only services remain discoverable in their matching category.
         services = [
-          action('Company', () => barracksCompanyMenu(b, returnHere), 'Group, recruits and pets.'),
+          action(getLanguage() === 'es' ? 'Compañía' : 'Company', () => barracksCompanyMenu(b, returnHere),
+            getLanguage() === 'es' ? 'Grupo, reclutas y mascotas.' : 'Group, recruits and pets.'),
           action(
             'Recovery',
             () => barracksRecoveryMenu(b, returnHere),

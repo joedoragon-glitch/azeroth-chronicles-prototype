@@ -768,7 +768,8 @@
             .join('\n') +
             '\nCompanion Vitality adds ' +
             percent(R.balance.companions.vitalityPerRank) +
-            '% of base companion HP per rank.',
+            '% of base companion HP per rank.' +
+            '\nEach companion adds 10% inheritance and 2% max HP per Mastery point through point 10, then 5% max HP per point through 18. Each inheritance track stops at 100%. Neri’s training adds to personal HP bonuses, even for future recruits.',
         ],
         [
           'A Ranger’s care',
@@ -2044,6 +2045,8 @@
     ['Shared Strength', 'Fuerza compartida'],
     [' passes ', ' transmite un '],
     ['% of those bonuses.', '% de esas bonificaciones.'],
+    ['Each companion adds 10% inheritance and 2% max HP per Mastery point through point 10, then 5% max HP per point through 18. Each inheritance track stops at 100%. Neri’s training adds to personal HP bonuses, even for future recruits.',
+      'Cada compañero gana un 10% de herencia y un 2% de PV máximos por punto de maestría hasta el punto 10. Después gana un 5% de PV máximos por punto hasta el 18. Cada categoría de herencia tiene un límite del 100%. El entrenamiento de Neri se suma a los PV de cada compañero, incluidos los futuros reclutas.'],
     ['Companion Vitality adds ', 'Vitalidad de Compañeros añade un '],
     ['% of base companion HP per rank.', '% de los PV básicos del compañero por rango.'],
     ['Healing begins at ', 'La curación comienza al '],

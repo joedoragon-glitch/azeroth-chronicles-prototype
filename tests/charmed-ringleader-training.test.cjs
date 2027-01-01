@@ -54,6 +54,8 @@ try {
   assert.equal(g.trainCharmedRingleader(u.id),false,'requires full 100 crowns');
   assert.equal(g.hero.gold,99,'failed payment never charges');
   u.masteryPoints = 10;
+  g.syncCompanionLevelStats();
+  assert.equal(u.maxHp, Math.round(initialHp * 1.2));
   g.hero.gold = 180;
   u.hp = u.maxHp - 23;
   assert(g.trainCharmedRingleader(u.id),'Orin promotes selected Charmed monster');
@@ -62,7 +64,7 @@ try {
   assert.equal(g.companionArmor(u),7 + g.companionInheritedArmorBonus());
   assert.equal(u.masteryPoints,10,'no free mastery from paid training');
   assert.equal(g.companionMasteryTier(u),2);
-  assert.equal(u.maxHp,Math.round(initialHp * R.ringleaderScaling.hp));
+  assert.equal(u.maxHp,Math.round(initialHp * 1.2 * R.ringleaderScaling.hp));
   assert.equal(u.hp,u.maxHp - 23,'missing HP preserved across promotion');
   assert.equal(g.companionAttackDamage(u),
     initialAttack * R.ringleaderScaling.damage,'attack scales exactly once');
@@ -87,7 +89,7 @@ try {
   assert.equal(g.trainCharmedRingleader(u.id),false,'no duplicate purchase');
   assert.equal(g.hero.gold,80,'no double charge');
   g.syncCompanionLevelStats();
-  assert.equal(u.maxHp,Math.round(initialHp * R.ringleaderScaling.hp),
+  assert.equal(u.maxHp,Math.round(initialHp * 1.2 * R.ringleaderScaling.hp),
     'level stat sync never reapplies 2.5x multiplicatively');
   const saved = g.snapshot();
   assert.equal(Campaign.validate(saved).party[0].charmRingleaderTrained,true,

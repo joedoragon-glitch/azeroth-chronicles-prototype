@@ -77,7 +77,8 @@
         this.say(u.name + (u.active ? ' joins your group.' : ' waits in reserve.'));
         return true;
       }
-      petSkillSummary(family, slot, detailed = false, tier = 0) {
+      petSkillSummary(family, slot, detailed = false, unit = null) {
+        const tier = this.companionMasteryTier(unit);
         const def = this.petSkillDefinition({ petFamily: family }, slot);
         if (!def) return '';
         const mastery = R.balance.companions.mastery;
@@ -117,7 +118,7 @@
           ' target(s) · ' +
           Number(this.companionSpecialCooldown(slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown).toFixed(2)) +
+            : R.balance.companions.petSecondCooldown, unit).toFixed(2)) +
           's recovery' +
           (def.slow ? ' · Dizzy ' + Number((Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier) +
             R.cooldownBalance.slowDurationBonusSeconds).toFixed(2)) + 's' : '') +
@@ -296,6 +297,7 @@
           slot === 1
             ? R.balance.companions.petFirstCooldown
             : R.balance.companions.petSecondCooldown,
+          u,
         );
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.petSkillEvent(u, target, slot, 0, 'release');
