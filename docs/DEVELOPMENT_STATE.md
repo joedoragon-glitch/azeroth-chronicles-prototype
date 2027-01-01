@@ -1,7 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.442 -->
-**Current code/build version:** `0.9.1+snapshot.dev.442` — [Greenwood Skeleton pilot](COMBAT_CONDITIONS_V09.md#greenwood-skeleton-pilot). Candidate pending publication.
+**Current code/build version:** `0.9.1+snapshot.dev.442` — [Greenwood Skeleton pilot](COMBAT_CONDITIONS_V09.md#greenwood-skeleton-pilot). Historical branch version only.
+
+**Deferred 1 January 2027.** See the [monster balance handoff](MONSTER_BALANCE_HANDOFF_1135.md) for the species assessment, design decisions and restart plan. This branch is a historical pilot. It is outside the required v0.9.2 work and has no publication approval.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.441` — [#1134](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1134) applied guardian bonuses after melee role bonuses. [Pages run 53084901957](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53084901957) published `25e11c6244ff`. Public build and title screen verified.
 
