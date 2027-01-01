@@ -230,25 +230,10 @@ async function actualHero(page, label, tablet = false) {
     }),
   );
   const g = await geometry(page);
-  assert(
-    columns(g) === 2 &&
-      Math.abs(list[0][1] - list[1][1]) < 2 &&
-      list[1][0] > list[0][0] + list[0][2] - 1 &&
-      Math.abs(list[2][1] - list[3][1]) < 2 &&
-      list[2][1] > list[0][1],
-    label + ' actual 2x2 hero grid',
-  );
+  assert(list.every(([x, y, w, h], i) => w >= 44 && h >= 44 &&
+    (!i || x >= list[i-1][0] + list[i-1][2] - 1)), label + ' distinct mill targets');
+  assert(await page.locator('.mill-lineup-scene').isVisible());
   fits(g, label);
-  if (tablet) {
-    await setBase(page, true);
-    const previous = await geometry(page);
-    assert(
-      columns(previous) === 1 && previous.modal[2] <= 400,
-      label + ' reproduce reported legacy stack',
-    );
-    await setBase(page, false);
-    assert.deepEqual(await geometry(page), g, label + ' restore candidate stylesheet');
-  }
   if (process.env.TABLET_SCREENSHOT) await page.screenshot({ path: process.env.TABLET_SCREENSHOT });
   assert(
     list.every((r) => r[1] + r[3] <= g.content[1] + g.content[3] + 2),

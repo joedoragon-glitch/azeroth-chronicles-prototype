@@ -698,6 +698,14 @@
     
     return exports
   })();
+  // Enlarge small channel details about their roots, preserving placement,
+  // bridge clearances, terrain contours and the random sequence.
+  const bankDetail = 1.15, bankBladeWidth = 1.18, bankBladeHeight = 1.23;
+  function scaleBankDetail(ctx, x, y, width = bankDetail, height = width) {
+    ctx.translate(x,y);
+    ctx.scale(width,height);
+    ctx.translate(-x,-y);
+  }
   const art_iron_art = (() => {
     const exports={}
     const ink='#30342b',wood='#8a6342',dark='#574536',gold='#d2af6e',light='#b68b5c',slate='#626d66',stone='#92957f',cream='#d3c9a4'
@@ -750,7 +758,7 @@
      let d=k?-1:1,q={x:banks[k],y},r=rng(y*173+k*62541)
      if(!visible(q)||[950,2300,3000].some(t=>Math.abs(t-y)<56))continue
      let p=screen(q),x=p.x-d*11
-     if(Math.sin(y/49+k*8)+r()>.22){dot(x,p.y+3,23,5,'#323c3366');ledge(c,x,p.y,26+r()*30,8+r()*14);if(r()<.52)shrub(x-d*16,p.y-3,r)}
+     if(Math.sin(y/49+k*8)+r()>.22){c.save();scaleBankDetail(c,x,p.y);dot(x,p.y+3,23,5,'#323c3366');ledge(c,x,p.y,26+r()*30,8+r()*14);if(r()<.52)shrub(x-d*16,p.y-3,r);c.restore()}
      for(let j=0;j<2;j++){let t=y+r()*24,u=R.channelBanks(2,t)[k]+d*(4+r()*25),a=screen({x:u,y:t})
      line([a.x-6,a.y+2,a.x,a.y,a.x+3,a.y+.4,a.x+10,a.y-2],'#bad6bb77',.9)}
      }}
@@ -1088,7 +1096,7 @@
      poly(v,'#3b3037');poly([v[0],v[1],v[2],p(t*.54,.59),p(-.02,.81)],rnd()<.48?'#594047':'#493944')
      poly([v[2],v[3],p(t*.93,.55),p(t-.035,.38)],'#9d4e39');y+=d}
      for(let y=y1+8;y<y2;y+=10+rnd()*24){
-     let f=core(y),t=f+side*(.08+.24*rnd()),d=6+rnd()*38,w=.02+.09*rnd()
+     let f=core(y),t=f+side*(.08+.24*rnd()),d=(6+rnd()*38)*bankDetail,w=(.02+.09*rnd())*bankDetail
      let p=(u,v)=>pt(t+side*w*u+(core(y+v*d)-f)*.54,y+d*v)
      poly([p(0,0),p(1,.16),p(.81,.69),p(.2,1),p(-.35,.34)],rnd()<.5?'#6a302d':'#953126')
      poly([p(0,0),p(-.35,.34),p(.15,.95),p(-.12,.55)],'#ff9935')
@@ -1289,25 +1297,48 @@
     ['#49483f','#b9b397','#a09d88','#8f8a74'],
     ['#443833','#ae8d72','#927c68','#826b5b'],
     ['#393741','#aaa2ab','#847f8d','#716d79']][k]
-    let routes=k===0?G.prepareRoadPaint(paths,foot,kinds).wide.map(p=>p.points):paths.map((r,i)=>k===1&&i===10?r.slice(0,4):r)
-    if(k===3)main=routes.flatMap((r,i)=>frontierCarriageRoad(r)?[i]:[])
-    if(!k)G.drawRoads(c,paths,screen,foot,kinds)
+    // All outdoor views share the same three layers of travel. Preserve
+    // regional route choices, lane widths and the existing Marsh truncation.
+    const groups = { path: [], farm: [], cart: [] };
+    if (k === 0) {
+      for (const road of G.prepareRoadPaint(paths, foot, kinds, true).wide)
+        if (road.points.length > 1) groups[road.kind].push(road.points);
+    } else {
+      paths.forEach((route, index) => {
+        if (route.length < 2) return;
+        const major = k === 3 ? frontierCarriageRoad(route) : main.includes(index);
+        groups[major ? 'cart' : 'farm'].push(k === 1 && index === 10 ? route.slice(0, 4) : route);
+      });
+      groups.path = foot.filter(route => route.length > 1);
+    }
+    const cartWidth = k === 0 ? 88 : k === 1 ? 76 : 84;
     const o=screen({x:0,y:0}),x=screen({x:1,y:0}),y=screen({x:0,y:1})
     c.save();c.transform(x.x-o.x,x.y-o.y,y.x-o.x,y.y-o.y,o.x,o.y)
     c.lineJoin=c.lineCap='round'
-    function trace(r){
+    function trace(r, pedestrian){
      c.moveTo(r[0].x,r[0].y)
      for(let j=1;j<r.length-1;j++){
      let p=r[j],at=q=>{let u=q.x-p.x,v=q.y-p.y,a=Math.min(.39,95/(Math.hypot(u,v)||1));return[p.x+u*a,p.y+v*a]}
-     if(!k||k===1&&p.x===710||k===1&&p.x===910){c.lineTo(p.x,p.y);continue}
+     if(pedestrian||!k||k===1&&p.x===710||k===1&&p.x===910){c.lineTo(p.x,p.y);continue}
      c.lineTo(...at(r[j-1]));c.quadraticCurveTo(p.x,p.y,...at(r[j+1]))
      }
      c.lineTo(r.at(-1).x,r.at(-1).y)
     }
-    function stroke(big,w,col){c.beginPath();routes.forEach((r,i)=>{if(main.includes(i)===big&&r.length>1)trace(r)});c.lineWidth=w;c.strokeStyle=col;c.stroke()}
-    for(let [inset,col] of [[0,edge+'b5'],[4,kerb],[12,edge],[15,face]]){
-     stroke(false,54-inset,inset===15?minor:col)
-     stroke(true,(k===0?88:k===1?76:84)-inset,col)
+    function stroke(kind, width, color) {
+      if (!groups[kind].length) return;
+      c.beginPath();
+      for (const route of groups[kind]) trace(route, kind === 'path');
+      c.lineWidth = width;
+      c.strokeStyle = color;
+      c.stroke();
+    }
+    // Finish each course across every route before starting the next.
+    // This leaves the surface open across T-junctions and crossing tracks.
+    for (const [inset, color] of [[0,edge+'b5'], [4,kerb], [12,edge], [15,face]]) {
+      const local = inset === 15 ? minor : color;
+      stroke('path', k === 0 ? 40 - inset : 26 - inset * .55, local);
+      stroke('farm', 54 - inset, local);
+      stroke('cart', cartWidth - inset, color);
     }
     // Small, staggered stone courses over a continuous bed. No transverse tile cuts.
     if(typeof document==='undefined'||!document.createElement||!c.createPattern){c.restore();return}
@@ -1320,7 +1351,8 @@
      a.fillStyle='#ffedc747';a.fillRect(u+1,v+1.6,29,1.35)
     }
     let pat=c.createPattern(t,'repeat')
-    stroke(false,39,pat);stroke(true,k===0?73:k===1?61:69,pat)
+    stroke('farm', 39, pat);
+    stroke('cart', cartWidth - 15, pat);
     c.restore()
     }
   })();
@@ -5639,7 +5671,35 @@
     ctx.restore();
     return true;
   }
+  function marchWaterMargin({x,y,sceneRole}) {
+    if (sceneRole === 'seasonal-wetland-bank') return true;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const margin = 65;
+    const {bounds,gaps} = R.barriers[1];
+    if (y >= bounds[2] && y <= bounds[3] &&
+        R.channelBanks(1,y).some(edge => Math.abs(x-edge) <= margin))
+      return !gaps.some(([lo,hi]) => y >= lo-32 && y <= hi+32);
+    if (x >= R.wetlandDrainage[0][0] && x <= R.wetlandDrainage.at(-1)[0]) {
+      const drain = R.drainageBanks(x);
+      if (Math.abs(y-drain.y) <= drain.width+margin) return true;
+    }
+    return R.terrain[1].some(pool => pool.kind === 'water' && pool.r &&
+      Math.abs(Math.hypot(x-pool.x,y-pool.y)-pool.r) <= margin);
+  }
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    // Marsh art and fallback props share the same grounded transform.
+    if (region === 1 && e.renderKind === 'prop' && !e.furnishingZone &&
+        ['wet-grass','reeds','cattails','driftwood','marsh-bush'].includes(e.structure) && marchWaterMargin(e)) {
+      const blades = e.structure !== 'driftwood' && e.structure !== 'marsh-bush';
+      ctx.save();
+      scaleBankDetail(ctx,p.x,p.y+12,blades ? bankBladeWidth : bankDetail,
+        blades ? bankBladeHeight : bankDetail);
+      try { return drawArtwork(ctx,e,p,region,rescued,ambientLayer); }
+      finally { ctx.restore(); }
+    }
+    return drawArtwork(ctx,e,p,region,rescued,ambientLayer);
+  }
+  function drawArtwork(ctx, e, p, region, rescued, ambientLayer) {
     if (region===3 && (e.renderKind==='prop' ||
       (e.renderKind==='npc' && e.kind==='rest' && ['rest','minor'].includes(e.id))) &&
       frontierScene(ctx,e,p)) return;
@@ -5743,7 +5803,7 @@
     // Optional bake-time separation of original animal pixels from their home.
     // The normal Canvas artist takes the unchanged direct path.
     let paintingAmbient = false;
-    if (ambientLayer?.mode === 'part') {
+    if (ambientLayer?.mode === 'part' && e.greenwoodFacility !== 'mill') {
       const target = ctx;
       const paintMethods = new Set([
         'fill',
@@ -5785,7 +5845,7 @@
       return;
     }
     if (region === 0 && e.renderKind === 'prop' && e.greenwoodFacility) {
-      GreenwoodLandscape.drawFacility(ctx, e, p);
+      GreenwoodLandscape.drawFacility(ctx, e, p, ambientLayer);
       return;
     }
     // A Charmed ally always keeps its canonical species silhouette, abroad too.
@@ -28754,7 +28814,7 @@
           const r = k === 0 ? 5 + (seed % 6) : 2 + ((seed >>> (k * 3)) % 4);
           const x = river ? (k === 0 ? 3 + (seed % 9) : -6 + k * 3) : -5 - (seed % 3),
             z = k * 11;
-          const q = (u, v) => at(x + r * u, z + r * v);
+          const q = (u, v) => at(x + r * bankDetail * u, z + r * bankDetail * v);
           const a = q(-1, -0.1),
             c = q(0.22, -1.2),
             d = q(1, -0.4),
@@ -28939,11 +28999,14 @@
       const x=banks[side<0?0:1]+side*(20+93*Math.pow(.5+.5*Math.sin(j*4.31+side),2));
       const q=screen({x,y});
       if(!vis(q))continue;
+      ctx.save();
+      scaleBankDetail(ctx,q.x,q.y,bankBladeWidth,bankBladeHeight);
       dot(q.x,q.y,12,4,'#465d31',.28);
       for(let i=-3;i<=3;i++){
         const h=3+3*Math.cos(i*27+j)+j%4;
         dot(q.x+i*2,q.y-h*.45,1.7,h*.62,i%2?'#98a654':'#647930',.8,i*.32);
       }
+      ctx.restore();
     }
     // Exposed stones and short wakes break up the broad southwest shallows.
     for(let i=0;i<61;i++){
@@ -28952,8 +29015,11 @@
       const p=screen({x:land+(deep-land)*(.37+.23*Math.sin(i*13.4)),y});
       if(!vis(p))continue;
       if(i%9<3){
+        ctx.save();
+        scaleBankDetail(ctx,p.x,p.y);
         dot(p.x,p.y,4+i%4,2.6,'#344f46',.78);
         dot(p.x-1,p.y-1,3+i%4,1.9,'#928c68',.84);
+        ctx.restore();
       }
       ink([{x:p.x+4,y:p.y},{x:p.x,y:p.y+2},{x:p.x-9-i%7,y:p.y+4}], '#b4d6ba',1.1,.59);
     }
@@ -28970,6 +29036,8 @@
         for (let j = 0; j < count; j++) {
           let x = p.x + (rnd() - 0.5) * 33,
             v = p.y + (rnd() - 0.5) * 10;
+          ctx.save();
+          scaleBankDetail(ctx,x,v,bankBladeWidth,bankBladeHeight);
           dot(x, v, 5 + rnd() * 8, 2 + rnd() * 2, '#364b30', 0.43);
           for (let h = 0; h < 6; h++) {
             let a = rnd() * 1.65 - 0.82,
@@ -28998,6 +29066,7 @@
             dot(x + 0.6, v - 11.7, 2.3, 1.5, '#e76746');
             dot(x + 0.7, v - 11, 0.8, 0.65, '#552e2b');
           }
+          ctx.restore();
         }
       }
     ctx.restore();
@@ -29361,11 +29430,13 @@
     return lines;
   }
 
-function greenPlant(ctx,x,y,id,kind){
+function greenPlant(ctx,x,y,id,kind,watersideDetail=false){
   let seed=String(id).split('').reduce((n,c)=>Math.imul(31,n)+c.charCodeAt(0)|0,719);
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
   rand();rand();
   ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';
+  if(kind==='reeds'||(watersideDetail&&kind==='sedge'))ctx.scale(bankBladeWidth,bankBladeHeight);
+  else if(watersideDetail)ctx.scale(bankDetail,bankDetail);
   function dot(x,y,w,h,f,a=0){ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,7);ctx.fillStyle=f;ctx.fill()}
   function twig(x,y,u,v,f,w){ctx.strokeStyle=f;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
   function leaf(x,y,a,r,w,f){
@@ -29441,7 +29512,7 @@ function greenPlant(ctx,x,y,id,kind){
 }
 function waterside(ctx,screen,visible,main){
  const cfg=R.greenwoodLayout;
- function place(x,y,k,id){if(!visible({x,y}))return;const p=screen({x,y});greenPlant(ctx,p.x,p.y,id,k)}
+ function place(x,y,k,id){if(!visible({x,y}))return;const p=screen({x,y});greenPlant(ctx,p.x,p.y,id,k,true)}
  function patch(x,y,i){
    let key=Math.abs(Math.sin(i*46.112)*1588)|0;
    place(x,y,key%9===0?'stone':key%5===1?'thicket':'sedge',key);
@@ -30218,7 +30289,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           let edge=R.channelBanks(0,1550)[0];
           poly([{x:edge+9,y:1515},{x:edge+49,y:1515},{x:edge+49,y:1595},{x:edge+23,y:1595},{x:edge+7,y:1554}],'#397783');
           for(let [x,y,k] of [[1395,1529,'sedge'],[1400,1533,'stone'],[1404,1578,'sedge'],[1386,1585,'thicket']]){
-            const q=screen({x,y});greenPlant(ctx,q.x,q.y,x,k)
+            const q=screen({x,y});greenPlant(ctx,q.x,q.y,x,k,true)
           }
           waterside(ctx,screen,visible,false);
           continue;
@@ -31444,7 +31515,10 @@ function havenBanks(ctx,screen,poly,line,visible){
     greenwoodPaths = [],
     greenwoodKinds = [],
   ) {
-    if (region >= 0 && region <= 4 && ctx.transform && ctx.quadraticCurveTo) return art_lanes(ctx,paths,screen,region,GreenwoodLandscape,greenwoodPaths,greenwoodKinds);
+    if (region >= 0 && region <= 4 && ctx.transform && ctx.quadraticCurveTo) {
+      art_lanes(ctx, paths, screen, region, GreenwoodLandscape, greenwoodPaths, greenwoodKinds);
+      return true; // Footpaths are already part of the layered surface.
+    }
     if (region === 0 && R.greenwoodLayout?.version === 2)
       return GreenwoodLandscape.drawRoads(ctx, paths, screen, greenwoodPaths, greenwoodKinds);
     const barrier = R.barriers[region];
@@ -31903,7 +31977,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         // Bottom of the oval wheel in greenwood-landscape, or the sill of the weir.
         for (let j=0;j<(wheel?5:2);j++) {
           const u=(time*(1.2+j*.13)+phase+j*.38)%1;
-          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?-15:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
+          emit((wheel?-80:0)+(j%2?1:-1)*(4+u*(9+j*2)),(wheel?0:9)+8*u*u-(wheel?8:5)*Math.sin(Math.PI*u),
             1+j*.1,.78,0,{kind:'spray',rgb:[207,241,247],alpha:.83*Math.sin(Math.PI*u)},0);
         }
         continue;
@@ -33547,6 +33621,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     hasInteriorFloor,
     drawInteriorFloor,
     draw:drawYardRoof,
+    wheelFrame: GreenwoodLandscape.wheelFrame,
     drawDarkLordProfile,
     frontierTreeShoots,
     frontierGroundRecoveryAt,

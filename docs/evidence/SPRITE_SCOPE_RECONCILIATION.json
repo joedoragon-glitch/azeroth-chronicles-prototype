@@ -1198,13 +1198,13 @@
     }
   ],
   "sources": {
-    "src/prototype/visuals.js": "87bec2c9565ab054fe9df5cdf447e861c276da4a852503abd6c14ad17d40c19d",
+    "src/prototype/visuals.js": "d4a688e5da24b3e9afcfeedc9fc1d8b6c997d7ff37c01e34417dcbd3e9459c5e",
     "src/prototype/world.js": "e30c249d4075eb698ab5c8bed6e47b56f4a9b58caeee7b06c518c91a920d8d71",
     "src/prototype/rules.js": "6f1bff8c58a1640205614f37c684c6db2555d893c1a4c11689b982672005be4f",
     "src/prototype/data.js": "6604105bd5d626459376dc4bda52258e5fa3e7147a8b6ddf9304f2ba62afcb95",
     "src/prototype/sprites.js": "f7fe3b707deb64b15145328c94fcc4347a1c0e62a89509d6e721c41181cb77e9",
-    "src/prototype/renderer.js": "81b61f8b0c8c5b657fe223bdae716b13f17e36b4738ceab3003016cede7ab6af",
-    "src/prototype/greenwood-landscape.js": "79a516ae406e51b3f69c40f51124dbcc6b706c9bdfcf3a0e85b22b8a3acc825b",
+    "src/prototype/renderer.js": "d1231c092539f7da30dabfd2c2be4d65c817c18902748c403b0bb77f4fc2229d",
+    "src/prototype/greenwood-landscape.js": "72a5e46f8d9d0031bb91f2194a3b075d57cec922cc5f9ad41f5fd3d0fe68b671",
     "src/prototype/dark-crown-landscape.js": "b16251e4508d19747a68f439631477007e4c6d1380b878aa3d16829f8f04b644"
   },
   "limits": "Deterministic normal/Nightmare world samples support source-case classification; every actual art job still requires its exact current state/reference. Future summon/night/seed additions are not inferred from these samples."

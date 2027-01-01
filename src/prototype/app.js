@@ -95,6 +95,7 @@
     "Abyssal Torrent": "Torrente Abisal",
     "Arcane Cataclysm": "Cataclismo Arcano",
     "Ding and Sting": "Campanada y picotazo",
+    "Ding and Sting / Raise a Racket": "Campanada y picotazo / Alboroto",
     "Raise a Racket": "Alboroto",
     "Lead Feet": "Pies de plomo",
     "Can't Dance": "Así no se baila",
@@ -4729,6 +4730,7 @@
     const archiveReading = menu.view === 'archive-reading';
     // A4: make a long answer separately reachable for keyboard and assistive
     // technology without changing its full author-approved text or scroll.
+    descriptionHost.removeAttribute('aria-live');
     descriptionHost.tabIndex = archiveReading ? 0 : -1;
     if (archiveReading) descriptionHost.setAttribute('role', 'document');
     else {
@@ -4896,6 +4898,137 @@
     );
     canvas.dataset.previewSource = source.sourceType;
   }
+  // A title-only view of the real Greenwood map. This isolated map is never
+  // installed as the active game, ticked, or persisted.
+  // Feet follow the bend in the road, in unzoomed map pixels.
+  const millSpots = [[222, 169], [328, 223], [449, 222], [530, 193]];
+  let millLineupScene;
+  function paintMillLineup(canvas, portraits) {
+    if (!PrototypeVisuals.floor || !PrototypeVisuals.terrain) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw Error('Canvas unavailable');
+    if (!millLineupScene) {
+      const stage = document.createElement('canvas');
+      stage.width = 960;
+      stage.height = 400;
+      const art = stage.getContext('2d');
+      // Use the existing terrain when available. No world generation on the
+      // normal fresh-title path, and never call zone() on a loaded save.
+      const z = game.s.zones.vale?.props?.some(p => p.greenwoodFacility === 'mill')
+        ? game.s.zones.vale
+        : new Campaign('normal', 'paladin', () => 0.5).zone();
+      const screen = ({ x, y }) => ({
+        x: 480 + (x - y + 150) * 0.76,
+        y: 167 + (x + y - 2600) * 0.27,
+      });
+      art.fillStyle = '#70845a';
+      art.fillRect(0, 0, stage.width, stage.height);
+      for (let x = 320; x <= 2080; x += 80)
+        for (let y = 640; y <= 2480; y += 80) {
+          const p = screen({ x, y });
+          if (p.x < -160 || p.x > 1120 || p.y < -100 || p.y > 500) continue;
+          PrototypeVisuals.floor(art, p, x, y, 0);
+        }
+      PrototypeVisuals.terrain(art, screen, 0, 3200, null,
+        { width: 960, height: 400 }, [], 0, false, z.props);
+      const pathsPainted = PrototypeVisuals.roads(art, z.roads || [], screen, 0, null, null,
+        z.footpaths || [], z.greenwoodRoadKinds || []);
+      if (!pathsPainted) PrototypeVisuals.footpaths(art, z.footpaths || [], screen, 0);
+      PrototypeVisuals.bridges(art, screen, 0);
+      let mill;
+      for (const prop of [...z.props].sort((a, b) => a.x + a.y - b.x - b.y)) {
+        const p = screen(prop);
+        if (p.x < -240 || p.x > 1200 || p.y < -140 || p.y > 235) continue;
+        const actor = { ...prop, renderKind: 'prop' };
+        PrototypeVisuals.furnishProp?.(actor, 'vale');
+        if (actor.greenwoodFacility === 'mill') mill = { actor, p };
+        else PrototypeVisuals.draw(art, actor, p, 0, false);
+      }
+      millLineupScene = { stage, mill, screen };
+    }
+    const { stage, mill, screen } = millLineupScene;
+    const cast = portraits.map((sprite, index) => {
+      const id = sprite.dataset.heroClass;
+      const [x, y] = millSpots[index];
+      const actor = { renderKind: 'hero', class: id, crowned: false, x: 0, y: 0, hp: 100, maxHp: 100 };
+      const body = document.createElement('canvas');
+      body.width = 240;
+      body.height = 240;
+      const artist = body.getContext('2d');
+      artist.scale(2, 2);
+      PrototypeVisuals.draw(artist, actor, { x: 60, y: 90 }, 0, false);
+      return { body, button: sprite.parentElement, name: heroClassLabel(id), x, y, homeX: x };
+    });
+    let zoom, left, top, width, height;
+    const paint = time => {
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      ctx.save();
+      ctx.translate(left, top);
+      ctx.scale(zoom, zoom);
+      ctx.drawImage(stage, 0, 0);
+      for (const line of PrototypeVisuals.terrainMotionLines(0, screen, stage, time)) {
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = line.width;
+        ctx.beginPath();
+        ctx.moveTo(line.x1, line.y1);
+        ctx.lineTo(line.x2, line.y2);
+        ctx.stroke();
+      }
+      if (mill) PrototypeVisuals.draw(ctx, { ...mill.actor, wheelTime: time }, mill.p, 0, false);
+      for (const { body, x, y } of cast) {
+        ctx.fillStyle = '#15201580';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 10, 23, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(body, x - 60, y - 90, 120, 120);
+      }
+      ctx.restore();
+      ctx.textAlign = 'center';
+      ctx.font = width < 392 ? 'bold 12px Georgia, serif' : 'bold 15px Georgia, serif';
+      ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      for (const { button, name, x, y } of cast) {
+        const px = left + x * zoom, py = top + (y + 18) * zoom + 14;
+        ctx.strokeStyle = '#162016';
+        ctx.strokeText(name, px, py);
+        ctx.fillStyle = button.getAttribute('aria-pressed') === 'true' ? '#ffd166' : '#fff7dc';
+        ctx.fillText(name, px, py);
+      }
+    };
+    const frame = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      zoom = width >= 560 && height >= 342 && platform.cameraZoom >= 1.25 ? 1.25 : 1;
+      left = Math.min(0, width / 2 - 378 * zoom);
+      top = Math.min(0, (height - 276 * zoom) / 2);
+      // Move the outside targets inward on portrait phones without shrinking the map.
+      cast.forEach((hero, i) => {
+        const { button, y } = hero;
+        hero.x = width < 392 ? 378 + (i - 1.5) * width / 4 : hero.homeX;
+        const x = hero.x;
+        button.style.setProperty('--hero-width', Math.min(78, width / 4) + 'px');
+        button.style.setProperty('--hero-spot', (left + x * zoom) + 'px');
+        button.style.setProperty('--hero-top', (top + (y - 62) * zoom) + 'px');
+        button.style.setProperty('--hero-height', (84 * zoom + 20) + 'px');
+      });
+      paint(0);
+    };
+    frame();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(frame) : null;
+    observer?.observe(canvas);
+    const timer = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? null :
+      setInterval(() => {
+        if (width && height && !document.hidden && canvas.isConnected) paint(performance.now() / 1000);
+      }, 100);
+    menu.dispose = () => {
+      observer?.disconnect();
+      clearInterval(timer);
+    };
+  }
   function renderActions() {
     const host = $('modal-actions');
     if (!importFileInput.hidden) {
@@ -4903,6 +5036,18 @@
       document.body.append(importFileInput);
     }
     host.replaceChildren();
+    const portraits = [];
+    let scenery;
+    const atMill = menu.view === 'class-select' && menu.actions.some(a => a.millConfirm);
+    $('modal').classList.toggle('mill-picker', atMill);
+    if (atMill) {
+      scenery = document.createElement('canvas');
+      scenery.className = 'mill-lineup-scene';
+      scenery.width = 960;
+      scenery.height = 400;
+      scenery.setAttribute('aria-hidden', 'true');
+      host.append(scenery);
+    }
     buttons = [];
     menuKeys = [];
     if (menu.view === 'archive-reading') {
@@ -5079,9 +5224,10 @@
           name.className = 'class-choice-name';
           name.textContent = translateMenu(a.label);
           copy.append(name);
-          details(copy, a);
+          if (!scenery) details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
+          if (scenery) portraits.push(preview);
         } else {
           if (a.classId === 'rogue') {
             const symbol = document.createElement('span');
@@ -5118,6 +5264,15 @@
       }
       buttons.push(b);
       menuKeys.push(a.key || (a.kind || 'action') + ':' + a.label);
+    }
+    if (scenery) {
+      try {
+        paintMillLineup(scenery, portraits);
+      } catch (error) {
+        console.warn('Mill preview unavailable', error);
+        scenery.hidden = true;
+        $('modal').classList.remove('mill-picker');
+      }
     }
     const back = $('close-button');
     back.hidden = false;
@@ -6841,15 +6996,45 @@
       );
       field = appendNameField(enteredName);
     }
+    function inspectHero(id) {
+      chosenClass = id;
+      const company = Campaign.classFoundationFor(id).startingCompanions;
+      const host = $('modal-description');
+      host.replaceChildren();
+      host.scrollTop = 0;
+      const ids = Object.keys(Campaign.classes);
+      ids.forEach((key, index) => {
+        buttons[index].setAttribute('aria-pressed', String(key === id));
+        buttons[index].classList.toggle('menu-choice-active', key === id);
+      });
+      buttons[ids.length].disabled = false;
+      const copy = document.createElement('div');
+      copy.className = 'hero-intro-copy';
+      const story = document.createElement('p');
+      story.textContent = heroClassDetail(chosenClass);
+      const growth = document.createElement('p');
+      growth.className = 'hero-intro-growth';
+      growth.textContent = classGrowthLine(chosenClass);
+      const party = document.createElement('p');
+      party.textContent = company.length
+        ? say('Starting company: one soldier and one archer.', 'Compañía inicial: un soldado y un arquero.')
+        : say('Starting company: none. Charm eligible monsters to recruit allies.',
+            'Compañía inicial: ninguna. Encanta monstruos aptos para reclutar aliados.');
+      const heading = document.createElement('strong');
+      heading.textContent = heroClassLabel(chosenClass);
+      const skill = document.createElement('p');
+      skill.textContent = say('First skill (tap / hold) · ', 'Primera habilidad (pulsa / mantén) · ') +
+        skillLabel(1, chosenClass);
+      copy.append(heading, story, skill, growth, party);
+      host.append(copy);
+    }
     function render() {
       const cards = Object.entries(Campaign.classes).map(([id, c]) => {
         const entry = action(
           (id === 'rogue' ? '' : c.icon + ' ') + heroClassLabel(id),
           () => {
             if (special) return commitHero(id);
-            rememberName();
-            chosenClass = id;
-            render();
+            inspectHero(id);
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
@@ -6867,6 +7052,7 @@
       );
       const skipChoice = () => menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'),
         skipTutorial, value => { skipTutorial = value; }, false);
+      begin.millConfirm = true;
       begin.uiPrimary = true;
       begin.uiWide = true;
       begin.saveCampaign = false;
@@ -6881,7 +7067,8 @@
           : mode === 'developer'
             ? say('Test skills and summon enemies. Use Basic attack for each strike. This run has its own save.',
                 'Prueba habilidades e invoca enemigos. Pulsa Ataque básico para cada golpe. Esta partida se guarda por separado.')
-            : '',
+            : say('Select a hero to read about their fighting style.',
+                'Elige un personaje para conocer su estilo de combate.'),
         [
           ...cards,
           ...(mode === 'developer' ? [skipChoice()] : []),
@@ -6901,6 +7088,10 @@
         { view: 'class-select' },
       );
       if (special) field = appendNameField(enteredName);
+      else {
+        $('modal-description').setAttribute('aria-live', 'polite');
+        if (chosenClass) inspectHero(chosenClass);
+      }
     }
     render();
   }
@@ -9685,7 +9876,7 @@
         true,
       );
       ctx.restore();
-      PrototypeVisuals.roads(
+      const pathsPainted = PrototypeVisuals.roads(
         ctx,
         z.roads || [],
         identity,
@@ -9695,7 +9886,7 @@
         z.footpaths || [],
         z.greenwoodRoadKinds || [],
       );
-      PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
+      if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
       PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
       ctx.restore();
       // Extend only the outermost pixels into the touch-safe margin so a
@@ -10493,7 +10684,7 @@
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin' && (charged || !['mage','ranger'].includes(game.hero.class))) ||
     (slot === 4 && game.hero.class !== 'ranger');
-  const skillLabel = (slot) => {
+  const skillLabel = (slot, heroClass = game.hero.class) => {
     const labels = {
       paladin: {
         1: 'Radiant Strike / Radiant Cross',
@@ -10536,7 +10727,7 @@
         8: 'Bad Bell Day / Last Laugh',
       },
     };
-    return tr(labels[game.hero.class]?.[slot] || skillNames[slot - 1]);
+    return tr(labels[heroClass]?.[slot] || skillNames[slot - 1]);
   };
   function chargeSeconds() {
     const pending = game?.partyChargeState(game.hero);

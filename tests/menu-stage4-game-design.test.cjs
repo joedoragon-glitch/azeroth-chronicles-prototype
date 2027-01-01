@@ -44,7 +44,18 @@ for (const language of ['en', 'es']) {
   assert.equal(actions().flatMap(row => row.children).filter(el => el.type === 'checkbox').length, 0);
   assert(actions().find(entry => entry.textContent.startsWith(t('Confirm Hero', 'Confirmar personaje'))).disabled);
   assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
+  assert(actions().some(node => node.className === 'mill-lineup-scene'));
+  const intro = () => elements.get('modal-description').children[0].children.map(el => el.textContent).join(' ');
+  for (const [i, name] of [t('Paladin','Paladín'), t('Mage','Maga'), t('Ranger','Explorador'), t('Rogue','Pícara')].entries()) {
+    cards()[i].click();
+    assert(intro().startsWith(name));
+    assert.equal(cards().length, 4);
+    assert.equal(cards().filter(el => el.getAttribute('aria-pressed') === 'true').length, 1);
+    assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
+    assert(!storage.has('azeroth-v5-normal'));
+  }
   cards()[0].click();
+  assert(intro().includes(t('Radiant Strike', 'Golpe radiante')));
   assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
   button(elements, t('Confirm Hero', 'Confirmar personaje')).click();
   assert.equal(elements.get('modal-title').textContent, t('New Adventure', 'Nueva aventura'));

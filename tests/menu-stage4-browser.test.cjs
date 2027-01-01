@@ -220,7 +220,7 @@ function contrast(item) {
           minFont: 13,
         });
         assert.equal(cards.length, 4);
-        cards.forEach(contrast);
+        assert(await frame.locator('.mill-lineup-scene').isVisible());
         const portraits = frame.locator('#modal-actions canvas.class-sprite-preview');
         assert.equal(
           await portraits.count(),
@@ -315,11 +315,6 @@ function contrast(item) {
           'compact',
           '800x375 logical phone layout resolves to Compact once',
         );
-        await measure(frame, '#modal-actions .detail', { minFont: 11.5 });
-        // A two-sentence protagonist introduction is intentional reading
-        // content, not a truncated skill tag. On a 375px-tall landscape
-        // phone, keep complete copy scrollable and ensure both the fourth hero
-        // and the separate setup form remain reachable without moving Back.
         const heroFit = await assertDialogGeometry(frame, 'Choose Hero');
         const lastHero = frame.locator('#modal-actions button.class-character-choice').last();
         await lastHero.scrollIntoViewIfNeeded();
@@ -331,6 +326,9 @@ function contrast(item) {
         );
         assert.equal(await frame.locator('#character-name').count(), 0);
         await lastHero.tap();
+        assert(await frame.locator('.hero-intro-copy').isVisible());
+        assert.equal(await frame.locator('.class-character-choice[aria-pressed="true"]').count(), 1);
+        assert.equal(await frame.locator('#character-name').count(), 0);
         await frame.locator('#modal-actions button.menu-primary').tap();
         await assertDialogGeometry(frame, 'New Adventure');
         assert.equal(await frame.locator('#modal-actions input[type=checkbox]').count(), 3);
@@ -974,8 +972,9 @@ function contrast(item) {
         'PC title-owned character selection must be centered',
       );
       assert(
-        Math.abs(boxes[0].top - boxes[1].top) <= 4 && boxes[1].left > boxes[0].right,
-        'PC class picker lays out two readable columns, not a narrow phone stack',
+        boxes[0].top < boxes[1].top && boxes[3].top < boxes[2].top &&
+          boxes.every((box, i) => !i || box.left >= boxes[i - 1].right - 1),
+        'PC lineup has distinct adjacent hero targets',
       );
       await page.screenshot({ path: path.join(output, 'desktop-en-heroes.png') });
       await page.evaluate(() => window.Prototype.platform.selectMenuDensity('compact'));

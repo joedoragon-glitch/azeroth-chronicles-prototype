@@ -67,7 +67,8 @@ assert.deepEqual(doorPixel(-38, -12), [38, 54, 46, 255],
 const leaf = doorPixel(-10, 8);
 assert(leaf[0] > 100 && leaf[0] > leaf[1] && leaf[1] > leaf[2],
   'separate warm timber door leaf remains visibly ajar beside the recess');
-assert(doorPixel(-48, 22)[3] > 0, 'loading boards connect below the ground-level sill');
+assert(doorPixel(-48, 11)[3] > 200, 'stone steps beneath the sill');
+assert(doorPixel(-48, 22)[3] < 150, 'the old plank no longer projects onto the bridge');
 const first = paint();
 const second = paint();
 assert.equal(first, second, 'same terrain, mill and sluice paint deterministically');
@@ -117,3 +118,37 @@ assert.match(source, /if \(greenwoodShore\) \{/);
 assert.match(source, /ribbon\(-22, '#465a49'\)/);
 assert.match(source, /else if \(region !== 1\) \{\s*for \(let y = y1; y < y2; y \+= 58\)/);
 console.log('PASS Greenwood mill/sluice, connected wetland, shared banks, deterministic native artwork and night lamp');
+
+// Pixi retains the building and selects a single wheel crop each tick.
+// Canvas gameplay uses pose zero. The title supplies elapsed seconds.
+const millArt = { ...mill, renderKind: 'prop' };
+const paintLayer = (layer, actor = millArt) => {
+  const canvas = createCanvas(300,240);
+  V.draw(canvas.getContext('2d'),actor,{x:150,y:200},0,false,layer);
+  return canvas;
+};
+const poses = [];
+const housing = paintLayer({mode:'static',onPart: part => poses.push(part)});
+assert.equal(poses.length,20);
+const cycle = Math.PI / 4 / .34;
+const fingerprints = new Set();
+for (const part of poses) {
+  assert(part.wheel);
+  const t = (part.index+.5)*cycle/poses.length;
+  assert.equal(V.wheelFrame(t),part.index);
+  assert.equal(V.wheelFrame(t+cycle),part.index);
+  const wheel = paintLayer({mode:'part',index:part.index});
+  fingerprints.add(crypto.createHash('sha256').update(wheel.data()).digest('hex'));
+  const merged = createCanvas(300,240);
+  const ctx = merged.getContext('2d');
+  ctx.drawImage(housing,0,0);
+  ctx.drawImage(wheel,0,0);
+  const direct = paintLayer(null,{...millArt,wheelTime:t}).data();
+  const composite = merged.data();
+  let differences = 0;
+  for (let i=0;i<direct.length;i++)
+    if (Math.abs(direct[i]-composite[i])>3) differences++;
+  assert(differences < 500,'wheel and mill layers match the title artwork');
+}
+assert.equal(fingerprints.size,poses.length);
+assert.deepEqual(paintLayer(null).data(),paintLayer(null,{...millArt,wheelTime:0}).data());

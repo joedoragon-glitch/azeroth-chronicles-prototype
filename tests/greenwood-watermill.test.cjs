@@ -38,7 +38,7 @@ for (const seed of [0x47564101,0x47564102,0x47564103,0x47564104]) {
   assert.equal(z.bridgeApproaches.length, 2);
   assert.equal(z.roads.filter((p) => isSame(p, cfg.millServiceLane)).length, 1);
   assert.equal(z.footpaths.filter((p) => isSame(p, cfg.millDoorFootpath)).length, 1);
-  assert.equal(z.greenwoodRoutes.length,19,'17 #824 routes plus farm and narrow door path');
+  assert.equal(z.greenwoodRoutes.length,33,'existing 32 routes plus mill-to-town path');
   assert(z.roads.slice(0,4).some((road)=>road.some((point)=>
     Math.hypot(point.x-cfg.millServiceLane[0].x,point.y-cfg.millServiceLane[0].y)<0.01)),
     'the mill farm spur branches from an EXISTING road, not isolated terrain');
@@ -50,7 +50,7 @@ for (const seed of [0x47564101,0x47564102,0x47564103,0x47564104]) {
   assert.equal(z.props.filter((p) => p.id === 'greenwood-mill-sluice').length,1);
   assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32);
   assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),540);
-  assert(z.props.length <= 400, 'retain regional artwork budget');
+  assert(z.props.length <= 499 + 3, 'seeded baseline plus three bank trees');
   for (const id of ['greenwood-working-mill','greenwood-mill-0','greenwood-mill-1','greenwood-mill-2']) {
     const p = z.props.find((e)=>e.id===id);
     assert(p, 'retained unique mill work object '+id);
@@ -117,15 +117,21 @@ for (const seed of [0x47564101,0x47564102,0x47564103,0x47564104]) {
   ]);
   delete snap.zones.vale.greenwoodWatermillVersion;
   snap.zones.vale.roads = snap.zones.vale.roads.filter((p)=>!isSame(p,cfg.millServiceLane));
-  snap.zones.vale.footpaths = snap.zones.vale.footpaths.filter((p)=>!isSame(p,cfg.millDoorFootpath));
+  snap.zones.vale.footpaths = snap.zones.vale.footpaths.filter((p)=>!isSame(p,cfg.millDoorFootpath) && !isSame(p,cfg.millTownPath));
   snap.zones.vale.greenwoodRoutes = (snap.zones.vale.greenwoodRoutes || []).filter(
-    (r)=>!isSame(r.points,cfg.millServiceLane));
+    (r)=>!isSame(r.points,cfg.millServiceLane) && !isSame(r.points,cfg.millTownPath));
+  snap.zones.vale.props = snap.zones.vale.props.filter(p => !p.id?.startsWith('greenwood-mill-bank-'));
   const original = JSON.stringify(snap);
   const old = C.restore(snap,rng(seed)),oz=old.zone();
   assert.equal(JSON.stringify(snap),original,'no input save mutation');
   assert.equal(oz.greenwoodWatermillVersion,2,'one-time additive connected upgrade applied');
   assert.equal(oz.roads.filter((p)=>isSame(p,cfg.millServiceLane)).length,1);
   const again=C.restore(old.snapshot(),rng(seed));
+  for (const scene of [oz, again.zone()]) {
+    assert.equal(scene.footpaths.filter(p => isSame(p,cfg.millTownPath)).length,1);
+    assert.equal(scene.greenwoodRoutes.filter(r => isSame(r.points,cfg.millTownPath)).length,1);
+    assert.equal(scene.props.filter(p => p.id?.startsWith('greenwood-mill-bank-')).length,3);
+  }
   assert.equal(again.zone().roads.filter((p)=>isSame(p,cfg.millServiceLane)).length,1,
     'repeat restoration never duplicates mill access');
   assert.equal(again.zone().footpaths.filter((p)=>isSame(p,cfg.millDoorFootpath)).length,1,
@@ -155,7 +161,7 @@ if (process.env.CI && process.env.GITHUB_HEAD_REF ===
   const oldPath = [[1200,1660],[1210,1575],[1250,1495],[1400,1490],[1290,1490],[1210,1485]]
     .map(([x, y]) => ({ x, y }));
   delete z.greenwoodBankRevision;
-  z.greenwoodRoutes.at(-1).points = oldPath;
+  z.greenwoodRoutes[18].points = oldPath;
   const doorIndex = z.footpaths.findIndex((path) =>
     JSON.stringify(path) === JSON.stringify(cfg.millDoorFootpath));
   assert(doorIndex >= 0);
@@ -177,9 +183,9 @@ if (process.env.CI && process.env.GITHUB_HEAD_REF ===
     assert.equal(prop(scene, 'settlement-major-6').x, 1416);
     assert.equal(prop(scene, 'settlement-major-6').y, 604);
     assert.equal(prop(scene, 'greenwood-carpenter-0').x, 1160);
-    assert.deepEqual(scene.greenwoodRoutes.at(-1).points, cfg.millDoorFootpath);
+    assert.deepEqual(scene.greenwoodRoutes[18].points, cfg.millDoorFootpath);
     assert(scene.footpaths.some((path) => JSON.stringify(path) === JSON.stringify(cfg.millDoorFootpath)));
-    assert.equal(scene.greenwoodRoutes.length, 19);
+    assert.equal(scene.greenwoodRoutes.length, 33);
   }
 }
 for (const [lo, hi] of C.rules.barriers[0].gaps) {

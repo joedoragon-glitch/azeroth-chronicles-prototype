@@ -79,9 +79,8 @@ async function capture(page,label) {
         // The current title flow opens the unified class/challenge page directly.
         // Normal with standard recovery is the default; choose a hero and Begin.
         if (config.phone && config.width > config.height) {
-          const columns = await page.locator('#modal[data-view="class-select"] #modal-actions')
-            .evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-          assert.equal(columns, 2, config.name + ' four-class selection is two columns');
+          assert.equal(await page.locator('#modal[data-view="class-select"] .class-character-choice').count(), 4);
+          assert(await page.locator('.mill-lineup-scene').isVisible());
           assert.equal(await page.locator('#character-name').count(), 0);
           const choice = await page.getByRole('button',{name:/Palad[ií]n/i}).first().boundingBox();
           assert(choice && choice.height >= 58, config.name + ' class choices remain finger-sized');

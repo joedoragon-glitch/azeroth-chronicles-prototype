@@ -1,7 +1,17 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.436 -->
-**Current code/build version:** `0.9.1+snapshot.dev.436` — New Game uses two screens: hero selection and confirmation, then optional name, independent Succession and Nightmare checkboxes, and Skip tutorial. Begin Adventure retains the existing save-replacement safeguard. Candidate; not published.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.437 -->
+**Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate; not published.
+
+**Renderer policy (owner decision, 31 December 2026).** Pixi is the primary gameplay renderer. Prioritize its performance and visual quality. Canvas is the playable fallback. Preserve gameplay, essential cues and input behavior there, but allow simpler or static decorative effects. Visual parity with Canvas must never impose a performance cost or design limit on Pixi.
+
+Millhaven uses Greenwood timber, iron and water colors. Pixi retains the mill and cycles through 20 small wheel textures. Character selection uses the same poses. Reduced motion and fallback Canvas gameplay use a static wheel. The mill and bilingual menu tests passed. A Node harness verified the Pixi texture crops at 1×, 1.25× and 2.5× and compared all 20 poses to direct draws at 1×. Browser GPU and physical-device verification remain open.
+
+All five outdoor regions paint road borders before surfaces so branches open into larger roads. Millhaven gains a dry footpath from the bridge to the town road, short mill steps and three decorative pond trees where space permits. Existing crossings stay in place. Small riverbank plants grow 18% wider and 23% taller, with 15% larger stone, shrub, driftwood and lava crust details. The historical Crown street rollback remains intact.
+
+Six focused Node suites passed (regional junction pixels, Greenwood bridge, watermill restoration, mill river visuals, menu and persistence). Seeded Greenwood scenes previously contained 499 props and now have 502. The old watermill fixture expected at most 400. Canvas previews cover the five regions. Browser and physical-device review remain pending. The broader roads and regional-crossings suites reproduce the baseline Crown collision fixture and wagon artwork failures.
+
+**dev.436** — New Game uses two screens: hero selection and confirmation, then optional name, independent Succession and Nightmare checkboxes, and Skip tutorial. Begin Adventure retains the existing save-replacement safeguard. Published through [#1128](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1128) ([deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53069667912)).
 
 **dev.435** — Individual dungeon companion recovery uses the existing 18-second guardian reinforcement interval and returns at full HP even during combat. Field recovery remains five safe seconds at 30% HP. Bilingual tutorial and first dungeon inspection explain the rules. No enemy return, hero defeat or save format changes. Published via [#1127](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1127) ([deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53068702302)).
 
@@ -185,7 +195,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.436** | Two-screen campaign creator with independent challenge and tutorial checkboxes after hero confirmation. Save and challenge mechanics are unchanged. |
+| Source | **dev.437** | Tap to compare heroes at the mill, then confirm to open setup. Save and challenge mechanics are unchanged. |
 | Previous source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
@@ -193,7 +203,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.436`** | Candidate; not published. |
+| Build/cache version | **`0.9.1+snapshot.dev.437`** | Candidate; not published. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
