@@ -44,6 +44,10 @@ Neri’s repeatable 200-crown Vitality ranks add 10 percentage points each to th
 
 Existing saves use recorded ranks and individual points directly. No new save field, refunds or conversion of purchased ranks into points. Recovering a fallen companion restores the original individual’s bonuses. Earning a point preserves pending damage and cannot clear fatal HP debt. Active cooldowns keep their remaining seconds. Newly cast skills use the caster’s own inheritance.
 
+### Barracks reference
+
+Open **Company → How Mastery works** or **Abilities & mastery → How Mastery works** on a companion’s profile. Both routes lead back to the originating menu. The English and Spanish guide covers eligibility, the first point, the change after ten points, each paid track, and the three skill tiers. The company figures include purchases only. The individual view shows earned inheritance, both combined percentages and the HP split. Skill previews hold attack power constant so the next tier can be compared directly. Reading these pages spends nothing.
+
 ## Armor · #951 published in dev.331
 
 Charmed Goblins start at 4 melee and 3 ranged. Orin’s paid promotion selects the trained armor on the individual combat profile, then applies Shared Strength once. The trained value uses the rounded-up product of friendly armor and the hostile Ringleader-to-regular ratio. Ranged Ogres and Orcs intentionally finish one point above melee. The purchase preview and combat read the same helper. Existing trained v5 companions receive this benefit automatically. Hero Skill 2 alone does not grant armor or a hostile aura. Historical examples below defer to this schedule for armor.

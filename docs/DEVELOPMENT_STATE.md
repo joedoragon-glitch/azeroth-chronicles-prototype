@@ -1,9 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.461 -->
-**Current code/build version:** `0.9.1+snapshot.dev.461` — [Individual growth and paid training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#individual-growth-and-paid-training). Candidate pending review.
+**Current code/build version:** `0.9.1+snapshot.dev.461` — [Individual growth and paid training](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#individual-growth-and-paid-training). Includes the bilingual Barracks guide and individual estimates. Publication is tracked in #1155.
 
-**dev.460** — [Companion growth and Mastery](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#companion-growth-and-mastery).
+**dev.460** — [Companion growth and Mastery](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#companion-growth-and-mastery). [Published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53148510990) at `c0bc4145d` and verified on Pages.
 
 **Temporary v0.9.2 companion progression.** Resume the full project after v0.9.2. All changes in #1154 and #1155 remain open to revision, including HP growth, tier effects, per-point benefits, inheritance and paid training. See the [post-release handoff](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#temporary-implementation-for-v092).
 
