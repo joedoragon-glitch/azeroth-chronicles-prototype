@@ -566,14 +566,6 @@
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
       ctx.lineTo(x + size, y + size);
-    } else if (motif === 'dizzy') {
-      for (let i = 0; i <= 32; i++) {
-        const a = i * Math.PI / 9, r = size * (0.08 + i / 35);
-        ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
-      }
-      const sx = x + size * 0.9, sy = y - size * 0.9;
-      ctx.moveTo(sx - 2, sy); ctx.lineTo(sx + 2, sy);
-      ctx.moveTo(sx, sy - 2); ctx.lineTo(sx, sy + 2);
     } else if (motif === 'ice') {
       for (let j = 0; j < 3; j++) {
         const a = (j * Math.PI) / 3,
@@ -2816,7 +2808,28 @@
   // hidden rows), using collection order only to break same-frame ties.
   const statusOrder = new WeakMap();
   const statusRows = 4;
-  const beneficial = new Set(['cover', 'haste', 'standard', 'shield', 'immunity', 'rally']);
+  const beneficial = new Set(['cover', 'haste', 'ward', 'immunity', 'rally',
+    'basicPower', 'recovery', 'protection', 'mending', 'resistance', 'power', 'critical', 'specialPower']);
+  // Read the receiver's live modifiers. Multiple sources of a bonus share a row.
+  function partyBenefits(game, ally, badge) {
+    if (ally === game.hero && game.activeWaterball?.()) badge('protection');
+    if (game.hero.class !== 'rogue' || !game.rogueSongBoon) return;
+    const boon = family => game.rogueSongBoon(ally, family);
+    if (boon('cadence')?.basicDamage || boon('refrain')?.basicDamage) badge('basicPower');
+    const quick = boon('quickstep');
+    if (quick?.move) badge('haste');
+    if (quick?.recovery || boon('borrowedTime')?.specialRecovery) badge('recovery');
+    if (boon('steadyBeat')?.protection) badge('protection');
+    const healing = boon('mending');
+    if (healing?.incomingHealing || healing?.remainingHeal) badge('mending');
+    const field = game.rogueStationProtection?.(ally);
+    if (field?.resistance) badge('resistance');
+    if (field?.ward) badge('ward');
+    if (boon('firmFooting')?.outgoing) badge('power');
+    const finale = boon('finale');
+    if (finale?.criticalChance) badge('critical');
+    if (finale?.specialDamage) badge('specialPower');
+  }
   function orderedMarks(unit, marks) {
     const prior = statusOrder.get(unit);
     if (!marks.length) {
@@ -2892,19 +2905,6 @@
         glyph(ctx, q.x+18, q.y-18-beat*7, 'restore', care.lingering ? 3 : 5);
         ctx.restore();
       }
-    }
-    if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
-      const mark = game.activeArmorBreak(enemy);
-      if (!mark) continue;
-      const q = screen(enemy);
-      ctx.save();
-      ctx.translate(q.x + 19, q.y - 24);
-      splitShield(ctx, 2);
-      ctx.strokeStyle = '#ffda85';
-      ctx.lineWidth = 2;
-      const left = (mark.until - game.s.time) / mark.duration;
-      line(ctx, { x: -9, y: 12 }, { x: -9 + left * 18, y: 12 });
-      ctx.restore();
     }
     // A short leaf trail follows only the distance traveled, including clipped leaps.
     if (game._vault && !reduced) {
@@ -3017,35 +3017,35 @@
         ctx.restore();
       }
       const marks = [];
-      if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
+      if (game.concussionActive?.(e)) marks.push(['concussion']);
       // Multiple interrupted retreat types share one badge until the last expires.
       const locks = game._hawkRetreatLocks?.get(e);
       if (locks) {
         const left = Math.max(locks.regroup || 0, locks.withdraw || 0, locks.backpedal || 0) - now;
-        if (left > 0) marks.push(['retreat-prevented', null]);
+        if (left > 0) marks.push(['retreat-prevented']);
       }
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
-        marks.push(['silence', palettes.arcane[0]]);
-      if (game.masonRooted?.(e) || game.shadowPinned?.(e)) marks.push(['root','#b4e983']);
-      if (game.tacticalHidden?.(e)) marks.push(['cover','#a2e6ee']);
-      if (game.tacticalScatterState?.(e)) marks.push(['scatter','#ffb878']);
-      if (game.tacticalStatus?.(e, 'haste')) marks.push(['haste',palettes.nature[0]]);
-      if (game.tacticalStatus?.(e, 'rally')) marks.push(['standard','#90efba']);
-      if (game.activeWard?.(e)) marks.push(['shield',palettes.holy[0]]);
-      if (game.activeArmorBreak?.(e)) marks.push(['armorbreak','#ffc582']);
-      if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1]);
-      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
-      if ((e.tauntUntil || 0) > now || (game._provokes?.get(e)?.until > now)) marks.push(['judgment', palettes.holy[0]]);
-      if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
+        marks.push(['silence']);
+      if (game.masonRooted?.(e) || game.shadowPinned?.(e)) marks.push(['root']);
+      if (game.tacticalHidden?.(e)) marks.push(['cover']);
+      if (game.tacticalScatterState?.(e)) marks.push(['scatter']);
+      if (game.tacticalStatus?.(e, 'haste')) marks.push(['haste']);
+      if (game.tacticalStatus?.(e, 'rally')) marks.push(['rally']);
+      if (game.activeWard?.(e)) marks.push(['ward']);
+      if (game.activeArmorBreak?.(e)) marks.push(['armorbreak']);
+      if (e.dizzy > 0) marks.push(['dizzy', e.dizzyStacks || 1]);
+      if (e.slow > 0) marks.push(['slow', e.slowStacks || 1]);
+      if ((e.tauntUntil || 0) > now || (game._provokes?.get(e)?.until > now)) marks.push(['taunt']);
+      if (game.rogueEnemyWithered(e)) marks.push(['wither']);
       if ((e.fractureUntil || 0) > now)
-        marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);
+        marks.push(['fracture', game.fractureState?.(e).count || 1]);
       const weaken = game.weakenState?.(e).count || 0;
-      if (weaken) marks.push(['sunder', palettes.holy[0], weaken]);
+      if (weaken) marks.push(['weaken', weaken]);
       if (game.zoneId === 'supply-highlands') {
-        if (game.cragWardHP?.(e) > 0) marks.push(['shield', '#ffd985']);
+        if (game.cragWardHP?.(e) > 0) marks.push(['ward']);
         const left = (game._cragHaste?.get(e) || 0) - now;
         if (left > 0) {
-          marks.push(['haste', palettes.nature[0]]);
+          marks.push(['haste']);
           // The one-time order flashes at each recipient's feet, even off Crag's screen.
           const elapsed = game.constructor.rules.roomCaptains['supply-highlands'].phase.overtimeSeconds - left;
           if (!e.roomCaptain && elapsed >= 0 && elapsed < 0.7) {
@@ -3079,24 +3079,25 @@
         continue;
       const marks = [];
       const badge = (...mark) => marks.push(mark);
-      if (game.masonRooted?.(ally)) badge('root','#b4e983');
-      if (game.tacticalHidden?.(ally)) badge('cover','#a2e6ee');
-      if (game.tacticalScatterState?.(ally)) badge('scatter','#ffb878');
-      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste',palettes.nature[0]);
-      if (game.tacticalStatus?.(ally, 'rally')) badge('standard','#90efba');
-      if (game.witherHealingFactor?.(ally) < 1) badge('wither',palettes.jingle[0]);
-      if (ally.immune > 0) badge('immunity','#fff6a3');
+      if (game.masonRooted?.(ally)) badge('root');
+      if (game.tacticalHidden?.(ally)) badge('cover');
+      if (game.tacticalScatterState?.(ally)) badge('scatter');
+      if (game.tacticalStatus?.(ally, 'haste') || ally.haste > 0) badge('haste');
+      const companionRally = ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now;
+      if (game.tacticalStatus?.(ally, 'rally') || companionRally)
+        badge('rally', null, companionRally ? 6 : 5);
+      if (game.witherHealingFactor?.(ally) < 1) badge('wither');
+      if (ally.immune > 0) badge('immunity');
       const tired = ally === game.hero && game.tiredStacks?.();
-      if (tired) badge('tired', '#ffc679', tired);
-      if (game.concussionActive?.(ally)) badge('concussion', '#ffd17a');
+      if (tired) badge('tired', tired);
+      if (game.concussionActive?.(ally)) badge('concussion');
       const weaken = game.weakenState?.(ally).count || 0;
-      if (weaken) badge('sunder', palettes.holy[0], weaken);
-      if (game.activeWard?.(ally)) badge('shield', palettes.holy[0]);
-      if (ally.rangerRallyZone === game.zoneId && ally.rangerRallyUntil > now)
-        badge('rally', palettes.nature[0]);
-      if (game.mageSilenceActive(ally)) badge('silence', palettes.arcane[0]);
-      if (ally.slow > 0) badge('ice', palettes.frost[0], ally.slowStacks || 1);
-      if (ally.dizzy > 0) badge('dizzy', '#ffce61', ally.dizzyStacks || 1);
+      if (weaken) badge('weaken', weaken);
+      if (game.activeWard?.(ally)) badge('ward');
+      if (game.mageSilenceActive(ally)) badge('silence');
+      if (ally.slow > 0) badge('slow', ally.slowStacks || 1);
+      if (ally.dizzy > 0) badge('dizzy', ally.dizzyStacks || 1);
+      partyBenefits(game, ally, badge);
       const rows = orderedMarks(ally, marks);
       if (rows.length) chosen.push({ p, marks: rows, party: true });
     }
@@ -3105,35 +3106,12 @@
     for (const p of flags) surrenderFlag(ctx, p.x + 25, p.y - 17);
     for (const { p, marks, party } of chosen) {
       for (const { mark, row, buff } of marks) {
-        const [motif, color, stacks] = mark;
+        const [motif, stacks, sizeOverride] = mark;
         const x = p.x + (buff ? 1 : -1) * (party ? 37 : 25);
         const y = p.y - 40 + row * 13;
-        ctx.strokeStyle = '#17242b';
-        ctx.lineWidth = 3.5;
-        if (motif === 'silence') {
-          silenceMark(ctx, x, y, 5);
-          continue;
-        }
-        if (motif === 'tired') {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          for (const dy of [-4, 1]) {
-            ctx.moveTo(x - 4, y + dy);
-            ctx.lineTo(x, y + dy + 3);
-            ctx.lineTo(x + 4, y + dy);
-          }
-          ctx.stroke();
-        } else if (motif === 'retreat-prevented') {
-          retreatPreventedMark(ctx, x, y);
-        } else {
-          const size = party ? (motif === 'shield' || motif === 'rally' ? 6 : 5)
-            : motif === 'judgment' ? 5.5 : 4;
-          glyph(ctx, x, y, motif, size);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.5;
-          glyph(ctx, x, y, motif, size);
-        }
+        const size = party ? (sizeOverride || (motif === 'ward' ? 6 : 5))
+          : motif === 'taunt' ? 5.5 : motif === 'silence' || motif === 'retreat-prevented' ? 5 : 4;
+        drawCondition(ctx, x, y, motif, size);
         if (stacks > 0 && (motif !== 'fracture' || stacks > 1)) {
           const tired = motif === 'tired';
           const label = tired ? String(stacks) : '×' + stacks;
@@ -3151,57 +3129,165 @@
     }
     ctx.restore();
   }
-  // The mobile skill reference reuses the existing combat glyphs and
-  // palette at text size without adding a new asset or affecting world marks.
-  function conditionIcon(ctx, condition) {
-    if (ctx && condition === 'silence') return silenceMark(ctx, 16, 16, 11);
-    // #970's Tired badge uses two amber downward chevrons. Use the same
-    // motif here without the live stack count.
-    if (ctx && condition === 'tired') {
-      ctx.save();
-      ctx.translate(16, 16);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#ffc679';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (const y of [-6, 3]) {
-        ctx.moveTo(-7, y);
-        ctx.lineTo(0, y + 5);
-        ctx.lineTo(7, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-    const mark = {
-      root: ['root', '#b4e983'], cover: ['cover', '#a2e6ee'],
-      scatter: ['scatter', '#ffb878'], rally: ['standard', '#90efba'],
-      interrupt: ['interrupt', '#ff9680'], bind: ['bind', '#b9d9ff'],
-      armorbreak: ['armorbreak', '#ffc582'], immunity: ['immunity', '#fff6a3'],
-      push: ['push', '#fedda0'], decoy: ['decoy', '#acbeff'], block: ['block', '#85dcfb'],
-      slow: ['ice', palettes.frost[0]],
-      dizzy: ['dizzy', '#ffce61'],
-      concussion: ['concussion', '#ffd17a'],
-      wither: ['wither', palettes.jingle[0]],
-      weaken: ['sunder', palettes.holy[0]],
-      fracture: ['fracture', palettes.arcane[0]],
-      taunt: ['judgment', palettes.holy[0]],
-      haste: ['haste', palettes.nature[0]],
-      ward: ['shield', palettes.holy[0]],
-    }[condition];
-    if (!ctx || !mark) return;
+  // The field, journal, HUD and skill hints share these condition identities.
+  // Skill projectiles and cast animations still use the attack catalog.
+  const conditionColors = {
+    basicPower: '#ffedac',
+    recovery: '#7bf8f1',
+    protection: '#ffce83',
+    mending: '#85ff98',
+    resistance: '#9adfff',
+    power: '#ff9c54',
+    critical: '#ffef72',
+    specialPower: '#dea6ff',
+    root: '#b4e983', cover: '#a2e6ee', scatter: '#ffb878', rally: '#90efba',
+    interrupt: '#ff9680', bind: '#b9d9ff', armorbreak: '#ffc582', immunity: '#fff6a3',
+    push: '#fedda0', decoy: '#acbeff', block: '#85dcfb', slow: '#9beaff',
+    dizzy: '#ffce61', concussion: '#ffd17a', wither: '#ff819c', weaken: '#ffbe78',
+    fracture: '#daafff', taunt: '#ff8369', haste: palettes.nature[0], ward: '#ffd269',
+    tired: '#ffc679', silence: '#caa6ff', 'retreat-prevented': '#ff5656',
+  };
+  function drawCondition(ctx, x, y, key, size) {
+    const color = conditionColors[key];
+    if (!color) return;
+    if (key === 'silence') return silenceMark(ctx, x, y, size);
     ctx.save();
-    ctx.translate(16, 16);
-    ctx.scale(2, 2);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#17242b';
-    ctx.lineWidth = 3;
-    glyph(ctx, 0, 0, mark[0], 4.5);
-    ctx.strokeStyle = mark[1];
-    ctx.lineWidth = 1.5;
-    glyph(ctx, 0, 0, mark[0], 4.5);
+    ctx.translate(x, y);
+    ctx.scale(size / 5, size / 5);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    const ink = '#142331';
+    const line = (stroke, width, ...points) => {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i+1]);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    const fill = (paint, border = ink, width = 1.35) => {
+      ctx.closePath();
+      if (border) {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = width * 2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = paint;
+      ctx.fill();
+    };
+    const disk = (cx, cy, r, paint, border = ink, width) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      fill(paint, border, width);
+    };
+    const shape = (paint, border, ...points) => {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i+1]);
+      fill(paint, border);
+    };
+    switch (key) {
+      case 'basicPower':
+        shape(color, ink, 5,-5, 4,-1, -1,3, 0,4, -1,5, -3,3, -5,5, -5,3, -4,2, -5,1, -4,0, -3,1, 1,-4);
+        break;
+      case 'recovery':
+        disk(0,0,5,color);
+        line(ink, 1.7, 0,-3, 0,0, 2.5,1.5);
+        break;
+      case 'protection':
+        disk(0,-1.7,3.2,color);
+        disk(0,-1.7,1.7,ink,null);
+        shape(color,ink,-4,-1,4,-1,4,5,-4,5);
+        disk(0,2,1,ink,null);
+        break;
+      case 'mending':
+        shape(color,ink,-2,-5,2,-5,2,-2,5,-2,5,2,2,2,2,5,-2,5,-2,2,-5,2,-5,-2,-2,-2);
+        break;
+      case 'resistance':
+        shape(color,ink,-5,-4,5,-4,4,2,0,5,-4,2);
+        line(ink,1.6,-2,-1,0,1,2,-1);
+        break;
+      case 'power':
+        shape(color,ink,0,-5,5,0,2,0,2,5,-2,5,-2,0,-5,0);
+        break;
+      case 'critical':
+        shape(color,ink,0,-5.5,1.6,-1.7,5.5,-1.7,2.4,1,3.6,5,0,2.7,-3.6,5,-2.4,1,-5.5,-1.7,-1.6,-1.7);
+        break;
+      case 'specialPower':
+        shape(color,ink,3,-5.5,0,-1,4.5,-1,-3,5.5,0,1,-4.5,1);
+        break;
+      case 'slow':
+        // Snail with a curled shell, raised head and two feelers.
+        for (const [tx, ty] of [[2,-4],[5.5,-4.5]]) {
+          line(ink, 3, 4,-1,tx,ty);
+          line(color, 1.25, 4,-1,tx,ty);
+        }
+        shape('#dcfbff', ink, -6,4, -3,2, 1,2, 3,-1, 5,-1, 5,2, 3,4);
+        disk(-1.8,-.4,3.65,color,ink,1);
+        ctx.beginPath();
+        ctx.arc(-1.8,-.4,1.85,-.5,4.1);
+        ctx.strokeStyle = '#215377'; ctx.lineWidth = 1.4; ctx.stroke();
+        break;
+      case 'weaken':
+        shape(color, ink, -1,-5, 1,-5, 1,-2.5, 4,-2.5, 4,-1, 1.6,-1,
+          1.6,3, 0,5.8, -1.6,3, -1.6,-1, -4,-1, -4,-2.5, -1,-2.5);
+        line('#fff1d1', 1, -.5,-.5, -.5,3);
+        break;
+      case 'wither':
+        ctx.beginPath();
+        ctx.moveTo(0,5);
+        ctx.bezierCurveTo(-10,-1,-4,-8,0,-3);
+        ctx.bezierCurveTo(4,-8,10,-1,0,5);
+        fill(color);
+        line(ink, 1.5, 0,-1.8, 0,2);
+        line(ink, 1.45, -1.9,.1, 0,2, 1.9,.1);
+        break;
+      case 'fracture':
+        disk(0,-3.9,1.85,color,ink,1);
+        shape(color, ink, -5,1, -2,-1, 2,-1, 5,1, 3,4, -3,4);
+        line(ink, 1.45, .8,-1, -.9,1.4, .8,1.4, -.7,4);
+        break;
+      case 'taunt':
+        disk(0,0,4.9,color,ink,1.05);
+        for (const d of [-1,1]) line(ink,1.5, d*3,-2, d*.9,-.7);
+        line(ink,1.35,-2,2.7, 0,1.5, 2,2.7);
+        break;
+      case 'ward':
+        // Round buckler with a raised boss. Fort protection is a blue kite shield.
+        disk(0,0,5.1,color);
+        disk(0,0,3.85,'#aa5427',null);
+        for (let i = 0; i < 4; i++)
+          disk(i % 2 ? 0 : (i ? -4 : 4), i % 2 ? (i === 1 ? -4 : 4) : 0, .65, ink, null);
+        disk(0,0,2.2,'#f9be50',ink,.7);
+        disk(-.6,-.75,1.05,'#fffbe0',null);
+        break;
+      case 'immunity':
+        shape(color, ink, 0,-5.5, 4.8,-3.7, 4,1.5, 0,5.7, -4,1.5, -4.8,-3.7);
+        shape('#216777', null, 0,-4.6, 1,-1.4, 3.6,-.5, 1,.5, 0,3.7, -1,.5, -3.6,-.5, -1,-1.4);
+        break;
+      case 'retreat-prevented':
+        retreatPreventedMark(ctx, 0, 0);
+        break;
+      case 'tired':
+        for (const y of [-4,1]) line(color,1.6,-4,y,0,y+3,4,y);
+        break;
+      default: {
+        const motif = key === 'rally' ? 'standard' : key;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.5 * 5 / size;
+        glyph(ctx, 0, 0, motif, 5);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5 * 5 / size;
+        glyph(ctx, 0, 0, motif, 5);
+      }
+    }
+    ctx.restore();
+  }
+  function conditionIcon(ctx, key) {
+    if (!ctx || !Object.hasOwn(conditionColors, key)) return;
+    ctx.save();
+    ctx.translate(16,16);
+    ctx.scale(2,2);
+    drawCondition(ctx, 0, 0, key, key === 'silence' ? 5.5 : 4.5);
     ctx.restore();
   }
   const api = {

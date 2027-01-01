@@ -835,13 +835,23 @@
         : 'Tap Rally to give the order. Hold for 0.35 s to Recall, even during Rally recovery. Tap during the five-second Recall to cancel.';
     }
     function skillSections(info, preferred) {
+      const bonuses = getGame().hero.class === 'rogue' ? {
+        criticalCadence: 'basicPower', allyBuff: 'basicPower', move: 'haste',
+        recovery: 'recovery', specialRecovery: 'recovery', protection: 'protection',
+        incomingHealing: 'mending', resistance: 'resistance', ward: 'ward',
+        outgoing: 'power', criticalChance: 'critical', specialDamage: 'specialPower',
+      } : null;
       const forms = [info.auto, info.tap, info.charge].filter(Boolean);
       if (preferred && info[preferred]) forms.unshift(...forms.splice(forms.indexOf(info[preferred]), 1));
       return forms.map(
         (form) => ({
           title: form.title,
           text: form.effect,
-          rows: form.metrics.map((m) => ({ label: m.label, value: SkillReference.value(m) })),
+          showConditions: true,
+          rows: form.metrics.map((m) => ({
+            label: m.label, value: SkillReference.value(m),
+            condition: m.value > 0 ? bonuses?.[m.key] : undefined,
+          })),
         }),
       );
     }
@@ -1138,8 +1148,9 @@
       };
       const entries = [
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
-        ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
-        ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
+        ['', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
+        ['', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
+        ['', 'Retreat Prevented', 'Retirada impedida', 'The hawk stopped this retreat. The enemy can still move and fight, but must wait to try the same retreat again.', 'El halcón interrumpió la retirada. El enemigo puede moverse y luchar, pero deberá esperar para volver a retirarse de la misma forma.'],
         entry('', 'Silence'),
         entry('◌', 'Wither'),
         ['', 'Root', 'Inmovilización', 'You cannot move. You can still attack, heal and use skills.', 'No puedes moverte. Puedes atacar, curar y usar habilidades.'],
@@ -1164,9 +1175,26 @@
         ['↠', 'Displacement', 'Desplazamiento', 'When solid terrain stops a damaging push or Implosion, every 50 units of lost movement adds one basic attack. Losing 25 adds half. Resistance shortens movement first. Shield Reposition, Crosswind and Floodgate Turn deal only this impact damage.', 'En los empujones con daño e Implosión, cada 50 unidades de desplazamiento que impida el terreno sólido añaden un ataque básico. Si impide 25, añaden la mitad. La resistencia acorta primero el desplazamiento. Recolocación del escudo, Viento cruzado y Giro de compuerta solo infligen este daño por impacto.'],
         ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
+        ["", "Basic attack damage", "Daño de ataques básicos", "Basic attacks deal more damage.", "Los ataques básicos infligen más daño."],
+        ["", "Faster recovery", "Recuperación acelerada", "Cooldowns run faster. Some songs speed up only special skills.", "Se acortan los tiempos de recarga. Algunas canciones solo aceleran las habilidades especiales."],
+        ["", "Cast protection", "Lanzamiento protegido", "Helps prevent interruptions while preparing a skill.", "Ayuda a evitar interrupciones mientras preparas una habilidad."],
+        ["", "Mending", "Restauración", "Recover health over time and receive stronger healing.", "Recuperas salud poco a poco y recibes más curación."],
+        ["", "Slow and Dizzy resistance", "Resistencia a la lentitud y al mareo", "Inside the field, Slow and Dizzy have less effect.", "Dentro del área, la lentitud y el mareo te afectan menos."],
+        ["", "Increased damage", "Daño aumentado", "All attacks deal more damage.", "Todos los ataques infligen más daño."],
+        ["", "Critical chance", "Probabilidad de crítico", "Critical hits are more likely.", "Es más probable que asestes un golpe crítico."],
+        ["", "Special damage", "Daño especial", "Special skills deal more damage.", "Las habilidades especiales infligen más daño."],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
-      const icons = { Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
+      const icons = {
+        'Basic attack damage': 'basicPower',
+        'Faster recovery': 'recovery',
+        'Cast protection': 'protection',
+        'Mending': 'mending',
+        'Slow and Dizzy resistance': 'resistance',
+        'Increased damage': 'power',
+        'Critical chance': 'critical',
+        'Special damage': 'specialPower',
+        'Retreat Prevented':'retreat-prevented', Slow:'slow', Dizzy:'dizzy', Silence:'silence', Wither:'wither', Root:'root',
         Concussion:'concussion', Armorbreaker:'armorbreak', 'Forced scatter':'scatter',
         'Interrupted charges':'interrupt', Weaken:'weaken', Fracture:'fracture', 'Skill Block':'block',
         Taunt:'taunt', 'Shadow Step':'decoy', Haste:'haste', 'Companion Rally':'rally',

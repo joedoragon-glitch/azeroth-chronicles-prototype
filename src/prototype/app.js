@@ -4760,7 +4760,8 @@
         if (block.title) section.append(heading);
         if (block.text) {
           const text = document.createElement('p');
-          text.textContent = renderedText(block.text);
+          if (block.showConditions) writeSkillBarDescription(text, renderedText(block.text));
+          else text.textContent = renderedText(block.text);
           section.append(text);
         }
         if (block.rows?.length) {
@@ -4769,6 +4770,11 @@
             const term = document.createElement('dt'),
               value = document.createElement('dd');
             term.textContent = renderedText(row.label);
+            if (row.condition) {
+              const icon = conditionCanvas(row.condition);
+              icon.style.cssText = 'width:1.15em;height:1.15em;vertical-align:-.2em';
+              term.prepend(icon, ' ');
+            }
             value.textContent = renderedText(row.value);
             list.append(term, value);
           }
@@ -11822,8 +11828,9 @@
   }
   // Inline icons are the exact combat-overlay motifs, rasterized only while
   // opening a description. No new game assets or per-frame canvas rendering.
-  const phoneConditionWords = [
-    ['slow', /\b(?:slow(?:s|ed|ing)?|ralentizaci[oó]n|ralentiza(?:n|r|dos?)?|lentitud)\b/giu],
+  const skillConditionWords = [
+    ['retreat-prevented', /\b(?:intercepts retreats|stops fleeing enemies|intercepta retiradas|frena a quienes huyen)\b/giu],
+    ['slow', /\b(?:slow(?:s|ed|ing)?(?! (?:recovery|cooldowns))|ralentizaci[oó]n|ralentiza(?:n|r|dos?)?|lentitud)\b/giu],
     ['dizzy', /\b(?:dizzy|mareo)\b/giu],
     ['concussion', /\b(?:concussion|conmoci[oó]n(?:es)?)\b/giu],
     ['silence', /\b(?:silenc(?:e[sd]?|ing|io|ia(?:dos?|das?|r|n)?))\b/giu],
@@ -11854,9 +11861,18 @@
     PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), condition);
     return icon;
   }
+  // Cache the two HUD images once, even as their remaining durations change.
+  const hudConditionImages = new Map();
+  function hudCondition(key) {
+    if (!hudConditionImages.has(key)) {
+      const src = conditionCanvas(key).toDataURL();
+      hudConditionImages.set(key, '<img alt="" style="width:1em;height:1em;vertical-align:-.15em" src="' + src + '"> ');
+    }
+    return hudConditionImages.get(key);
+  }
   function writeSkillBarDescription(body, description) {
     body.replaceChildren();
-    const matches = phoneConditionWords.flatMap(([condition, pattern]) =>
+    const matches = skillConditionWords.flatMap(([condition, pattern]) =>
       [...description.matchAll(pattern)].map((m) => ({ condition, index: m.index, text: m[0] })),
     ).sort((a, b) => a.index - b.index);
     let cursor = 0;
@@ -13371,13 +13387,13 @@
       heroMarkup +=
         '<span class="hero-ailment" role="status" aria-label="' +
         (language === 'es' ? 'Ralentizado' : 'Slowed') +
-        '">❄ ' +
+        '">' + hudCondition('slow') +
         (language === 'es' ? 'LENTO' : 'SLOW') +
         ' · ' +
         '×' + (h.slowStacks || 1) + ' · ' + h.slow.toFixed(1) +
         's</span>';
     if (h.dizzy > 0)
-      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">🌀 ' +
+      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">' + hudCondition('dizzy') +
         (language === 'es' ? 'MAREO' : 'DIZZY') + ' ×' + (h.dizzyStacks || 1) +
         ' · ' + h.dizzy.toFixed(1) + 's</span>';
     setMarkup('hero-stats', heroMarkup);

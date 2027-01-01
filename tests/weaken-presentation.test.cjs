@@ -68,6 +68,7 @@ for (const unit of [hero, ally]) {
 Object.assign(hero, { x: 155, slow: 2, dizzy: 3, immune: 1, haste: 1 });
 g.tacticalHidden = g.activeWard = g.masonRooted = g.concussionActive = u => u === hero;
 const colors = [], labels = [];
+ctx.fill = () => colors.push(ctx.fillStyle);
 ctx.stroke = () => colors.push(ctx.strokeStyle);
 ctx.fillText = (text, x) => labels.push([text, x]);
 paint();

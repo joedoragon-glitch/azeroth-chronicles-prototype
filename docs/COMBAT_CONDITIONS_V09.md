@@ -1,5 +1,13 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Reading status icons
+
+Up to four harmful effects appear on the left and four benefits on the right. Each side uses first-observed order. Refreshing a bonus keeps its place. When a row opens, the oldest waiting effect still active gets it. Stack counts stay visible without a timer or panel. Armorbreaker uses the cracked shield in the column. The round gold Ward differs from the blue fortress shield above health.
+
+Rogue songs use the same marks on the performer and each affected companion. Cadence and Refrain share the basic attack sword. Quickstep uses Haste and a recovery clock. Borrowed Time shares the clock and accelerates special skills only. Effects expire independently even with a shared icon. Cast protection uses a lock, Mending a green cross, increased damage an arrow, critical chance a star and special damage a bolt. The field grants Slow and Dizzy resistance while inside, plus Ward for the charged form. Leaving removes only the field contribution.
+
+Enemy Slow, Dizzy, Silence, Wither and Weaken use the regular status rows. An interrupt, a push or a one-time cooldown increase has no separate duration to display. Consult the skill journal for the precise scope of each form.
+
 ## Hawk retreat lock
 
 The boot under a red prohibition sign beside an enemy indicates Hawk Interception still prevents a repeat of the interrupted retreat. Regrouping, withdrawal and backpedaling have separate deadlines. The icon disappears when the last lock expires. Damage or Dizzy alone never displays this mark. It does not imply a root or a ban on other movement.
