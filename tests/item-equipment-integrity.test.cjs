@@ -118,7 +118,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier]);
     assert.equal(c.armor(), baselineArmor + armor[tier]);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier]);
-    assert.equal(c.companionArmor('soldier'), 10 + armor[tier]);
+    assert.equal(c.companionArmor('soldier'), 8 + armor[tier]);
     assert(!c.gear(family, 'weapon'), 'cannot purchase duplicate tier');
     assert(c.gear(family, 'weapon', true));
     assert(c.gear(family, 'armor', true));
@@ -127,7 +127,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
     assert.equal(c.power(), baselinePower + weapon[tier] + 5);
     assert.equal(c.armor(), baselineArmor + armor[tier] + 3);
     assert.equal(c.companionInheritedDamageBonus(), weapon[tier] + 5);
-    assert.equal(c.companionArmor('soldier'), 10 + armor[tier] + 3);
+    assert.equal(c.companionArmor('soldier'), 8 + armor[tier] + 3);
     assert.equal(
       c.companionAttackDamage(soldier),
       soldier.damage + c.hero.level * 2 + weapon[tier] + 5,
@@ -136,7 +136,7 @@ test('All equipment and reforge tiers replace rather than stack and update inher
   }
   const r = Campaign.restore(c.snapshot());
   assert.equal(r.power(), baselinePower + 75);
-  assert.equal(r.companionArmor('soldier'), 41);
+  assert.equal(r.companionArmor('soldier'), 39);
   assert(r.hero.reforges['weapon:1'] && r.hero.reforges['weapon:4']);
 });
 
@@ -153,6 +153,7 @@ test('Manual legacy and tier equipment selections persist across save, reload an
   assert.equal(c.hero.legacyEquipped, true);
   assert(c.equipLegacy('Espada de Cruzado'));
   let r = Campaign.restore(c.snapshot());
+  assert.deepEqual(r.s.legacyInventory, c.s.legacyInventory);
   assert.equal(r.hero.weaponSelection, 'Espada de Cruzado');
   assert.equal(r.hero.legacyWeaponName, 'Espada de Cruzado');
   assert.equal(r.hero.legacyEquipped, true);
@@ -193,17 +194,21 @@ test('Inventory exposes active equipment, reforges and hero-only tonic stock', (
   c.hero.weapon = 1;
   c.hero.armorTier = 1;
   c.hero.reforges['armor:1'] = true;
+  const tonics = () => opened.description.sections.find(s => s.title === 'Preparation Tonics').text;
+  const equipment = () => opened.actions.find(a => a.label === 'Equipment').action();
   ui.inventory();
+  assert.match(tonics(), /^Stored: 2\n\+10%/);
+  equipment();
   assert(opened.description.includes('Equipped weapon: tier 1'));
   assert(opened.description.includes('Armor reforge: active'));
-  assert(opened.description.includes('Preparation Tonics: 2 stored · inactive'));
   assert(c.usePreparationTonic());
   ui.inventory();
-  assert(opened.description.includes('ACTIVE on hero only'));
+  assert.match(tonics(), /^Stored: 1\nACTIVE/);
   c.s.legacyInventory = ['Arma de las Cumbres'];
   c.hero.reforges['weapon:1'] = true;
   assert(c.equipLegacy('Arma de las Cumbres'));
   ui.inventory();
+  equipment();
   assert(opened.description.includes('Equipped weapon: Arma de las Cumbres'));
   assert(
     opened.description.includes('Weapon reforge: owned (inactive while legacy weapon equipped)'),
@@ -214,19 +219,21 @@ console.log('PASS pre-v0.9 item and equipment integrity regression cases');
 
 test('Opening armor and old Paladin saves preserve equipment independently', () => {
   const c = fresh();
-  assert.equal(c.armor(), 11);
-  assert.equal(c.companionArmor('soldier'), 10);
+  assert.equal(c.armor(), 9);
+  assert.equal(c.companionArmor('soldier'), 8);
   assert.equal(c.companionArmor('archer'), 5);
   assert.equal(c.basicSkillCooldown(), 0.85);
   assert.equal(c.basicBlockChance(c.hero), 0.2);
-  const old = c.snapshot();
-  old.hero.armor = 8;
-  old.hero.armorTier = 1;
-  old.hero.reforges['armor:1'] = true;
-  const loaded = Campaign.restore(old);
-  for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
-    assert.equal(game.hero.armor, 11);
-    assert.equal(game.armor(), 19);
-    assert.equal(game.companionArmor('soldier'), 10);
+  for (const base of [8, 11, 9]) {
+    const old = c.snapshot();
+    old.hero.armor = base;
+    old.hero.armorTier = 1;
+    old.hero.reforges['armor:1'] = true;
+    const loaded = Campaign.restore(old);
+    for (const game of [loaded, Campaign.restore(loaded.snapshot())]) {
+      assert.equal(game.hero.armor, 9);
+      assert.equal(game.armor(), 17);
+      assert.equal(game.companionArmor('soldier'), 8);
+    }
   }
 });

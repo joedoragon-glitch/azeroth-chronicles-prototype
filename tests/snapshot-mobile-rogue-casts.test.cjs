@@ -31,6 +31,10 @@ const cases = [
     { species: 'wolf', name: 'Wolf', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 },
     { x: 500, y: 1200 },
   ), false],
+  ['ordinary ranged', (g) => {
+    const e = g.makeEnemy({ species: 'goblin', name: 'Slinger', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
+    e.ranged = true; return e;
+  }, false],
   ['melee guardian', (g) => {
     const e = g.makeEnemy({ species: 'wolf', name: 'Wolf guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.guard = true; return e;
@@ -39,12 +43,16 @@ const cases = [
     const e = g.makeEnemy({ species: 'archer', name: 'Archer guard', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.guard = true; e.ranged = true; return e;
   }, true],
+  ['ranged Crown guardian', (g) => {
+    const e = g.makeEnemy({ species: 'goblin', name: 'Slinger', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
+    e.guard = e.ranged = e.crownTroop = true; return e;
+  }, true],
   ['melee ringleader', (g) => {
     const e = g.makeEnemy({ species: 'wolf', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader'; return e;
   }, true],
   ['ranged ringleader', (g) => {
-    const e = g.makeEnemy({ species: 'archer', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
+    const e = g.makeEnemy({ species: 'goblin', name: 'Ringleader', level: 5, hp: 10000, damage: 50, xp: 0, gold: 0 }, { x: 500, y: 1200 });
     e.form = 'ringleader'; e.ranged = true; return e;
   }, true],
   ['captain', (g) => {
@@ -58,15 +66,23 @@ for (const [name, make, elite] of cases) {
   const { game, enemy } = encounter('paladin', make);
   assert(game.tacticalRogueMove(enemy, game.hero), name + ' casts');
   const cast = enemy.telegraph;
+  if (name === 'ranged guardian') {
+    assert(!cast && enemy.x === 500, 'Covering Withdrawal has no warning or teleport');
+    game.updateEnemies(0.1);
+    assert.equal(enemy.x, 430);
+    continue;
+  }
   assert.equal(cast.mobileRogueCast, elite, name + ' uses correct actor-only policy');
   assert.equal(cast.timer, cast.total, name + ' warning time unchanged');
-  if (elite) {
+  {
+    const mark = [cast.x, cast.y];
     const spot = { x: enemy.x, y: enemy.y };
-    game.hero.x = spot.x + 250;
+    game.hero.x = spot.x + (enemy.ranged ? 45 : 250);
     game.s.time += 0.1;
     game.updateEnemies(0.1);
-    const mobile = enemy.type === 'boss' || !!enemy.captain;
-    assert.equal(Math.hypot(enemy.x - spot.x, enemy.y - spot.y) > 0, mobile, name + ' cast movement');
+    assert(Math.hypot(enemy.x - spot.x, enemy.y - spot.y) > 0, name + ' cast movement');
+    if (!elite) assert.deepEqual([cast.x, cast.y], mark, 'ground warning stays fixed');
+    if (enemy.ranged) assert(enemy.x < spot.x, 'ranged spacing during preparation');
     assert(enemy.telegraph === cast, name + ' cast remains in progress during warning');
     assert(cast.timer < cast.total, name + ' progress advances during preparation');
   }
@@ -131,4 +147,4 @@ const visual = fs.readFileSync(path.join(__dirname, '../src/prototype/combat-vis
 assert(visual.includes('!e.telegraph?.mobileRogueCast'), 'Rogue cast removes terrain telegraphs');
 assert(visual.includes("a.anonymousCast ? 'Preparing…' : castName(a)"), 'actor cast bar names the real skill while anonymous preparation stays concealed');
 assert(!visual.includes("'ROGUE CAST'"), 'generic Rogue cast label is removed');
-console.log('PASS Rogue cast tier, stationary and mobile warnings, contact Weaken and avoidance regression');
+console.log('PASS Rogue cast tier, fixed warnings and movement, contact Weaken and avoidance regression');

@@ -218,6 +218,7 @@
       late: flags,
       victories: flags,
       rescued: flags,
+      legacyInventory: values,
       keys: flags,
       paid: flags,
       tickets: flags,
@@ -238,7 +239,7 @@
       ),
       resourceExpeditions: list(record('id region workerId startedAt finishAt wasActive')),
       recruitmentRequest: record('type zone barracksId'),
-      companionCareRequests: record('credits', {
+      companionCareRequests: record('credits pendingCredits creditRefund', {
         recovery: care,
         treatment: care,
         recoveryQueue: list(care),
@@ -666,9 +667,13 @@
           !care ||
           typeof care !== 'object' ||
           Array.isArray(care) ||
-          (care.credits !== undefined && (!Number.isSafeInteger(care.credits) || care.credits < 0)) ||
+          (care.creditRefund !== undefined && (!Number.isFinite(care.creditRefund) ||
+            care.creditRefund < 0 || care.creditRefund > 1e9)) ||
+          ['credits', 'pendingCredits'].some(k => care[k] !== undefined &&
+            (!Number.isSafeInteger(care[k]) || care[k] < 0)) ||
+          !Number.isSafeInteger((care.credits || 0) + (care.pendingCredits || 0)) ||
           Object.keys(care).some(
-            (kind) => !['recovery', 'treatment', 'recoveryQueue', 'credits'].includes(kind),
+            (kind) => !['recovery', 'treatment', 'recoveryQueue', 'credits', 'pendingCredits', 'creditRefund'].includes(kind),
           )
         )
           throw Error('Invalid companion care requests');
@@ -1923,7 +1928,7 @@
           c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
         // Older saves carry the former Paladin base. Gear and reforges are separate.
-        if (s.hero.class === 'paladin' && s.hero.armor === 8) s.hero.armor = classes.paladin.armor;
+        if (s.hero.class === 'paladin' && [8, 11].includes(s.hero.armor)) s.hero.armor = classes.paladin.armor;
         // Previous versions marked every notice active. Retain all progress
         // and paid/closed outcomes, but require an explicit choice for open work.
         if (!s.discovered['quests:manual-side']) {

@@ -1976,7 +1976,11 @@
         careQueueSummary('treatment'),
         recruitmentQueueSummary(),
       ].filter(Boolean);
-      if (lines.length > 1) lines.push('Queue payment order: recovery → treatment → recruitment.');
+      if (getGame().s.companionCareRequests.pendingCredits) {
+        lines.push(getLanguage() === 'es'
+          ? 'Orden de pago: recuperación → créditos → tratamiento → reclutamiento.'
+          : 'Queue payment order: recovery → credits → treatment → recruitment.');
+      } else if (lines.length > 1) lines.push('Queue payment order: recovery → treatment → recruitment.');
       return lines.join('\n');
     }
     function careChoice(kind, barracksId, refresh) {
@@ -2036,16 +2040,47 @@
         !queued && !!reason,
       );
     }
-    function prepaidRecoveryChoice(id, refresh) {
+    function recoveryCreditActions(id, refresh) {
       const g = getGame(), es = getLanguage() === 'es', cost = g.companionRecoveryCost();
-      const count = g.s.companionCareRequests.credits || 0;
-      return action(
-        es ? `Prepagar recuperación · ${cost} coronas` : `Prepay recovery · ${cost} crowns`,
-        () => { getGame().buyRecoveryCredit(id); refresh(); },
-        es ? `Disponibles: ${count}. Cada crédito devuelve a un compañero caído al instante con toda su salud, incluso en combate.`
-           : `Stored: ${count}. Each credit instantly returns one fallen companion at full health, even in combat.`,
-        g.hero.gold < cost || !!g.companionServiceSourceReason(id),
+      const { credits = 0, pendingCredits = 0 } = g.s.companionCareRequests;
+      const short = g.hero.gold < cost;
+      const balance = (es ? `Disponibles: ${credits}. ` : `Ready: ${credits}. `) +
+        (pendingCredits ? (es ? `En cola: ${pendingCredits}. ` : `Unpaid: ${pendingCredits}. `) : '');
+      const choice = action(
+        short
+          ? es ? `Poner 1 crédito de recuperación en cola · ${cost} coronas` : `Queue 1 recovery credit · ${cost} crowns`
+          : es ? `Comprar 1 crédito de recuperación · ${cost} coronas` : `Buy 1 recovery credit · ${cost} crowns`,
+        () => {
+          if (short) getGame().queueRecoveryCredit(id);
+          else getGame().buyRecoveryCredit(id);
+          refresh();
+        },
+        balance + (short
+          ? es ? `Se cobrarán ${cost} coronas por crédito cuando las tengas. Solo los créditos pagados reviven al instante.`
+               : `Pay ${cost} crowns automatically when available. Only paid credits revive instantly.`
+          : es ? 'Recupera al instante a un compañero caído, incluso en combate.'
+               : 'Instantly revives one fallen companion, even during combat.'),
+        !!g.companionServiceSourceReason(id),
       );
+      const actions = [choice];
+      if (pendingCredits) {
+        const cancel = all => () => { getGame().cancelRecoveryCredit(all); refresh(); };
+        actions.push(action(es ? 'Cancelar 1 crédito en cola' : 'Cancel 1 unpaid credit', cancel(false),
+          es ? 'Conservas los créditos pagados.' : 'Keeps all paid credits.'));
+        if (pendingCredits > 1) actions.push(action(
+          es ? `Cancelar los ${pendingCredits} en cola` : `Cancel all ${pendingCredits} unpaid credits`, cancel(true)));
+      }
+      for (const n of credits > 1 ? [1, credits] : credits ? [1] : []) {
+        const amount = n * cost, full = g.hero.gold + amount > 1e9;
+        actions.push(action(
+          es ? `Reembolsar ${n === 1 ? '1 crédito' : n + ' créditos'} · +${amount} coronas`
+             : `Refund ${n === 1 ? '1 credit' : 'all ' + n + ' credits'} · +${amount} crowns`,
+          () => { getGame().refundRecoveryCredits(n, id); refresh(); },
+          full ? es ? 'No hay espacio para tantas coronas.' : 'Not enough room for the refund.'
+               : es ? 'Recuperas el precio completo. Los pedidos en cola se mantienen.'
+                    : 'Full price back. Unpaid orders stay queued.', full));
+      }
+      return actions;
     }
     function barracksRecoveryActions(refresh, b, page = 0) {
       const g = getGame(),
@@ -2183,7 +2218,7 @@
           (companionQueueSummary() ? '\n\n' + companionQueueSummary() : ''),
         [
           ...(progressiveBarracks(g) ? [] : rogueFallenCharmPolicyActions(b, refresh)),
-          prepaidRecoveryChoice(b.id, refresh),
+          ...recoveryCreditActions(b.id, refresh),
           ...barracksRecoveryActions(refresh, b, page),
           ...barracksRespawnActions(b, refresh),
           ...(progressiveBarracks(g) ? rogueFallenCharmPolicyActions(b, refresh) : []),
@@ -3656,7 +3691,7 @@
           [
             ...otherRecruitmentCancellation(null, reopen),
             careChoice('recovery', null, reopen),
-        prepaidRecoveryChoice(null, reopen),
+            ...recoveryCreditActions(null, reopen),
             careChoice('treatment', null, reopen),
             ...captainExtras(reopen),
           ],
@@ -3696,7 +3731,7 @@
           .filter(([type]) => !recruitmentLocked || getGame().recruitmentRequestMatches(type, null))
           .map(([type, label]) => recruitmentChoice(type, label, null, reopen)),
         careChoice('recovery', null, reopen),
-        prepaidRecoveryChoice(null, reopen),
+        ...recoveryCreditActions(null, reopen),
         careChoice('treatment', null, reopen),
         ...captainExtras(reopen),
       ];

@@ -546,7 +546,7 @@
         // anchored and outside the close Rogue response radius requests a
         // fresh tactical assessment. This state remains unsaved/transient.
         const regroup = this.tacticalRogueRegroup(e);
-        if (regroup?.phase === 'anchored' && dist(origin, e) > R.balance.regroupResponseRange)
+        if (regroup?.phase === 'anchored' && dist(origin, e) > this.tacticalResponseRange(e))
           regroup.hitWhileAnchored = true;
         const previous = underFireAlerts.get(e);
         const realAttacker =
@@ -1382,7 +1382,7 @@
         if (!hostileTarget)
           return slow * this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source);
         const base = source === this.hero
-          ? (this.power() + 12) * (1 + .15 * (this.skillFormRank(1, false) - 1))
+          ? (this.power() + R.balance.heroBaseDamageBonus) * (1 + .15 * (this.skillFormRank(1, false) - 1))
           : this.companionBasicAttackDamage(source);
         return slow * this.effectiveDamage(source, base, releaseFactor);
       }

@@ -247,3 +247,48 @@ console.log('PASS automatic companion recovery across field, dungeon, combat, ro
   assert.equal(b.hp,b.maxHp);
   assert.equal(g.hero.gold,0);
 }
+
+{
+  const g = make();
+  g.hero.gold = 79;
+  assert(g.buyRecoveryCredit());
+  assert.equal(g.hero.gold, 39);
+  assert(!g.buyRecoveryCredit());
+  assert.equal(g.s.companionCareRequests.pendingCredits, undefined);
+  for (let i = 0; i < 3; i++) assert(g.queueRecoveryCredit());
+  assert(g.cancelRecoveryCredit());
+  g.resolveCompanionCareRequests();
+  assert.equal(g.hero.gold, 39);
+  const resumed = Campaign.restore(g.snapshot()), care = resumed.s.companionCareRequests;
+  assert.equal(care.pendingCredits, 2);
+  resumed.enter('crypt');
+  resumed.hero.gold++;
+  resumed.resolveCompanionCareRequests();
+  assert.deepEqual([resumed.hero.gold, care.credits, care.pendingCredits], [0, 2, 1]);
+  resumed.hero.gold = 99;
+  resumed.resolveCompanionCareRequests();
+  resumed.resolveCompanionCareRequests();
+  assert.deepEqual([resumed.hero.gold, care.credits, care.pendingCredits], [59, 3, 0]);
+}
+
+{
+  const g = make();
+  g.hero.gold = 80;
+  assert(g.buyRecoveryCredit() && g.buyRecoveryCredit());
+  assert(g.queueRecoveryCredit() && g.queueRecoveryCredit());
+  const earned = g.s.statistics.goldEarned;
+  assert(!g.refundRecoveryCredits(3));
+  assert(g.refundRecoveryCredits(2));
+  assert(!g.refundRecoveryCredits(1));
+  assert.equal(g.s.statistics.goldEarned,earned);
+  const saved = Campaign.restore(g.snapshot());
+  saved.resolveCompanionCareRequests();
+  const care = saved.s.companionCareRequests;
+  assert.deepEqual([saved.hero.gold, care.credits, care.pendingCredits], [80, 0, 2]);
+  saved.grant(40,0);
+  saved.resolveCompanionCareRequests();
+  assert.deepEqual([saved.hero.gold, care.credits, care.pendingCredits], [80, 1, 1]);
+  assert(saved.cancelRecoveryCredit(true));
+  assert.equal(care.pendingCredits,0);
+  assert.equal(saved.hero.gold,80);
+}

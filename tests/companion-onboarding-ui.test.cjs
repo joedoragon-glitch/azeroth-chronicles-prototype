@@ -185,7 +185,9 @@ for (const language of ['en', 'es']) {
   g.zone().enemies = [enemy];
   g.hero.gold = 40;
   g.resolveCompanionCareRequests();
-  assert.equal(g.hero.gold, 40);
+  assert.equal(g.hero.gold, 0);
+  assert.equal(g.s.party[0].hp, g.s.party[0].maxHp);
+  assert.equal(g.s.companionCareRequests.recovery, null);
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(
@@ -193,7 +195,15 @@ for (const language of ['en', 'es']) {
       .get('modal-description')
       .textContent.includes(language === 'en' ? 'nearby combat' : 'combate cercano'),
   );
-  click(language === 'en' ? 'Cancel queued recovery' : 'Cancelar recuperación en cola');
+  const unpaidVisible = () => e.get('modal-actions').children.some(b =>
+    b.children.some(c => c.textContent.includes(language === 'en' ? 'Unpaid:' : 'En cola: 1.')));
+  assert(!unpaidVisible());
+  click(language === 'en' ? 'Queue 1 recovery credit' : 'Poner 1 crédito de recuperación en cola');
+  assert.equal(g.s.companionCareRequests.pendingCredits, 1);
+  assert(unpaidVisible());
+  click(language === 'en' ? 'Cancel 1 unpaid credit' : 'Cancelar 1 crédito en cola');
+  assert.equal(g.s.companionCareRequests.pendingCredits, 0);
+  assert(!unpaidVisible());
   click(language === 'en' ? 'Cancel queued treatment' : 'Cancelar tratamiento en cola');
   assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.recovery, null);
   assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.treatment, null);

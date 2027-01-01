@@ -4046,6 +4046,23 @@
             continue;
           if (this.recover(companionId)) this.removeCompanionRecoveryRequest(companionId);
         }
+        // Named recoveries have priority. Each standing order funds exactly
+        // one future credit. Never turn an empty queue into a subscription.
+        const care = this.s.companionCareRequests, cost = this.companionRecoveryCost();
+        // A refund is spendable, but should not buy the same credit straight back.
+        if (care.creditRefund) care.creditRefund = Math.min(this.hero.gold, care.creditRefund);
+        const available = this.hero.gold - (care.creditRefund || 0);
+        if (care.pendingCredits && available >= cost && this.s.mode !== 'arena' &&
+            !this.companionServiceReason({ paid: true })) {
+          const count = Math.min(care.pendingCredits, Math.floor(available / cost));
+          if (this.spend(count * cost)) {
+            care.pendingCredits -= count;
+            if (!care.pendingCredits) delete care.creditRefund;
+            care.credits = (care.credits || 0) + count;
+            this.notice('Recovery credits purchased', 3, '+' + count, 'feedback',
+              { textEs: 'Créditos de recuperación comprados' });
+          }
+        }
         const treatment = this.s.companionCareRequests.treatment;
         if (!treatment) return;
         if (
@@ -4094,10 +4111,35 @@
         if (!this.spend(this.companionRecoveryCost())) return false;
         return this.restoreFallenCompanion(dead);
       }
+      queueRecoveryCredit(barracksId = null) {
+        const care = this.s.companionCareRequests, pending = care.pendingCredits || 0;
+        if (this.s.mode === 'arena' || this.hero.gold >= this.companionRecoveryCost() ||
+            this.companionServiceSourceReason(barracksId) || this.companionServiceReason({ paid: true }) ||
+            !Number.isSafeInteger((care.credits || 0) + pending + 1)) return false;
+        care.pendingCredits = pending + 1;
+        return true;
+      }
+      cancelRecoveryCredit(all = false) {
+        const care = this.s.companionCareRequests;
+        if (!care.pendingCredits) return false;
+        care.pendingCredits = all ? 0 : care.pendingCredits - 1;
+        if (!care.pendingCredits) delete care.creditRefund;
+        return true;
+      }
+      refundRecoveryCredits(count, barracksId = null) {
+        const care = this.s.companionCareRequests, amount = count * this.companionRecoveryCost();
+        if (this.s.mode === 'arena' || !Number.isSafeInteger(count) || count < 1 ||
+            count > (care.credits || 0) || this.companionServiceSourceReason(barracksId) ||
+            this.hero.gold + amount > 1e9 || !this.refundCrowns(amount)) return false;
+        care.credits -= count;
+        if (care.pendingCredits)
+          care.creditRefund = Math.min(this.hero.gold, (care.creditRefund || 0) + amount);
+        return true;
+      }
       buyRecoveryCredit(barracksId = null) {
         const care = this.s.companionCareRequests, count = care.credits || 0;
         if (this.s.mode === 'arena' || this.companionServiceSourceReason(barracksId) ||
-            this.companionServiceReason({ paid: true }) || !Number.isSafeInteger(count + 1) ||
+            this.companionServiceReason({ paid: true }) || !Number.isSafeInteger(count + (care.pendingCredits || 0) + 1) ||
             !this.spend(this.companionRecoveryCost())) return false;
         care.credits = count + 1;
         return true;
