@@ -29631,14 +29631,308 @@ function havenBanks(ctx,screen,poly,line,visible){
   wall([[886,1369],[938,1367],[978,1342]],8);
 }
 
+  // Trace the six-unit depth cells once, including islands. Each boundary edge
+  // runs clockwise around water. At diagonal contacts keep the right-hand turn.
+  let marshRings;
+  function atlasMarshRings() {
+    if (marshRings) return marshRings;
+    const { rows } = R.marches.atlas;
+    const n = rows.length, stride = n + 1, cells = new Uint8Array(stride * stride);
+    const edges = new Map(), steps = [1, stride, -1, -stride];
+    for (let j = 0; j < n; j++) {
+      const row = rows[j];
+      for (let i = 0; i < row.length; i += 2)
+        cells.fill(1, j * stride + row[i] / 6, j * stride + row[i + 1] / 6);
+    }
+    const edge = (v,d) => edges.set(v, (edges.get(v) || 0) | (1 << d));
+    for (let v = 0; v < cells.length; v++) if (cells[v]) {
+      if (!cells[v-stride]) edge(v,0);
+      if (!cells[v+1]) edge(v+1,1);
+      if (!cells[v+stride]) edge(v+stride+1,2);
+      if (!cells[v-1]) edge(v+stride,3);
+    }
+    const rings = [];
+    for (const start of edges.keys()) {
+      const ring = [];
+      let v = start, dir = 0;
+      do {
+        const mask = edges.get(v);
+        dir = [1,0,3,2].map(d => (dir+d)%4).find(d => mask & (1<<d));
+        const rest = mask ^ (1<<dir);
+        if (rest) edges.set(v,rest);
+        else edges.delete(v);
+        ring.push({x:6*(v%stride),y:6*Math.floor(v/stride)});
+        v += steps[dir];
+      } while (v !== start);
+      if (edges.has(start)) {
+        const remaining = edges.get(start);
+        edges.delete(start);
+        edges.set(start,remaining);
+      }
+      rings.push(ring);
+    }
+    marshRings = rings;
+    return rings;
+  }
+
+  // Atlas-only pen widths are in display pixels. World points use exactly the
+  // same projection as destinations, the hero and route previews.
+  function atlasLandscape(ctx, zone, project, region, size) {
+    const {x,y} = project({x:0,y:0}), end = project({x:size,y:size});
+    const w = end.x-x, h = end.y-y, unit = Math.min(1.6,Math.max(.8,w/785));
+    const marsh = region === 1, lava = region === 4;
+    const [sun,shade,ink,road] = [
+      ['#bdc27c','#77905c','#45492f','#f3d699'],
+      ['#b9b578','#75895a','#3c4835','#f1d397'],
+      ['#c6ae87','#8d806c','#554336','#f4dbac'],
+      ['#c59467','#895c4c','#513632','#f4c88e'],
+      ['#897583','#494255','#302539','#dec3a3'],
+    ][region];
+    let seed = 7143+region;
+    const random = () => (seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+    ctx.save();
+    ctx.lineCap = ctx.lineJoin = 'round';
+    function stroke(path,color,width) {
+      ctx.strokeStyle=color; ctx.lineWidth=width*unit; ctx.stroke(path);
+    }
+    function wash(a,b) {
+      const g=ctx.createLinearGradient(0,y,0,end.y);
+      g.addColorStop(0,a); g.addColorStop(1,b);
+      return g;
+    }
+    ctx.fillStyle=wash(sun,shade);
+    ctx.fillRect(x,y,w,h);
+    // Loose washes and small pen strokes give the paper tooth without field-scale noise.
+    for (let i=0;i<140;i++) {
+      const a=x+random()*w, b=y+random()*h, radius=(16+random()*68)*unit;
+      const g=ctx.createRadialGradient(a,b,0,a,b,radius);
+      g.addColorStop(0,i%2 ? '#fff0ab31' : '#3c312e28');
+      g.addColorStop(1,'#00000000');
+      ctx.fillStyle=g;
+      ctx.fillRect(a-radius,b-radius,2*radius,2*radius);
+    }
+    for (let i=0;i<1500;i++) {
+      const a=x+random()*w, b=y+random()*h;
+      ctx.fillStyle=i%3 ? '#322b291c' : '#ffecb546';
+      ctx.fillRect(a,b,(1+random()*3)*unit,.7*unit);
+    }
+    function trace(path, points, closed=false) {
+      points.forEach((p,j)=>{
+        const q=project(p);
+        if (j) path.lineTo(q.x,q.y);
+        else path.moveTo(q.x,q.y);
+      });
+      if (closed) path.closePath();
+    }
+    function shore(path,fire=false) {
+      stroke(path,fire?'#291e31':'#5b673c66',10);
+      stroke(path,fire?'#733d39':'#ded196',4);
+      stroke(path,fire?'#ffbd59':'#354d41',1.8);
+      ctx.fillStyle=fire?wash('#d95a2e','#9e2f33'):wash('#347781','#205265');
+      ctx.fill(path,'evenodd');
+      ctx.save();
+      ctx.clip(path,'evenodd');
+      stroke(path,fire?'#f77939':'#438688',11);
+      stroke(path,fire?'#ffae41':'#6fa9a0',5);
+      stroke(path,fire?'#ffdb78':'#cae2b7',1.5);
+      const ripples=new Path2D();
+      for(let i=0;i<1150;i++) {
+        const a=x+random()*w,b=y+random()*h,l=(2+random()*9)*unit;
+        ripples.moveTo(a,b);
+        ripples.quadraticCurveTo(a+l*.5,b+1,a+l,b);
+        if(i%4===0) {
+          ripples.moveTo(a+2,b+2); ripples.lineTo(a+l*.65,b+2);
+        }
+      }
+      stroke(ripples,fire?'#ffe27ba8':'#caefdb65',.75);
+      ctx.restore();
+    }
+    const barrier=R.barriers[region];
+    const banks=region===3 ? frontierShore : y=>R.channelBanks(region,y);
+    const water=new Path2D();
+    if (marsh) {
+      for(const ring of atlasMarshRings()) {
+        // Suppress isolated flecks smaller than a pen stroke. Smooth the
+        // stair steps in screen space without shifting the navigable grid.
+        if (ring.length<12) continue;
+        const points=[];
+        for(const p of ring) {
+          const a=project(p), b=points.at(-1);
+          // Carry open water past the clipped page so the world edge
+          // does not acquire a fictitious bank.
+          if(p.x===0||p.x===size) a.x+=p.x ? 8*unit : -8*unit;
+          if(p.y===0||p.y===size) a.y+=p.y ? 8*unit : -8*unit;
+          if (!b || Math.hypot(a.x-b.x,a.y-b.y)>1.85*unit) points.push(a);
+        }
+        if(points.length<3) continue;
+        const a=points[0], b=points.at(-1);
+        water.moveTo((a.x+b.x)/2,(a.y+b.y)/2);
+        points.forEach((p,j)=>{
+          const q=points[(j+1)%points.length];
+          water.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);
+        });
+        water.closePath();
+      }
+    } else {
+      const left=[],right=[];
+      for(let y=0;;y=Math.min(size,y+12)) {
+        const [a,b]=banks(y);
+        const edge=y===0?-100:y===size?size+100:y;
+        left.push({x:a,y:edge}); right.push({x:b,y:edge});
+        if(y===size)break;
+      }
+      trace(water,left.concat(right.reverse()),true);
+      if(region===2) trace(water,R.harbors.highlands.water.points.map(p=>({
+        x:p.x===0?-100:p.x,y:p.y===0?-100:p.y===size?size+100:p.y
+      })),true);
+      for(const p of R.terrain[region]) {
+        for(const pool of p.pools||[]) {
+          const pond=new Path2D();
+          trace(pond,pool.points,true);
+          shore(pond);
+        }
+        if(p.kind==='lava'||p.kind==='cliff') {
+          let start=p.y1;
+          for(const [lo,hi] of [...(p.gaps||[]),[p.y2,p.y2]]) {
+            const a=project({x:p.x1,y:start}), b=project({x:p.x2,y:lo});
+            if(lava) water.rect(a.x,a.y,b.x-a.x,b.y-a.y);
+            else {
+              const peak=new Path2D(),mid=(a.x+b.x)/2;
+              peak.moveTo(a.x-2,b.y);peak.lineTo(mid,a.y);
+              peak.lineTo(b.x+2,b.y);peak.lineTo(mid,b.y-2);peak.closePath();
+              ctx.fillStyle='#725642';ctx.fill(peak);stroke(peak,ink,1);
+              ctx.fillStyle='#e2c18d';ctx.beginPath();ctx.moveTo(a.x,b.y-1);
+              ctx.lineTo(mid,a.y+1);ctx.lineTo(mid-1,b.y-3);ctx.fill();
+            }
+            start=hi;
+          }
+        }
+      }
+    }
+    shore(water,lava);
+    // Print sedge beds and groves in groups, leaving roads and decks on top.
+    // Keep relief marks on the authored terrain rather than inventing ranges.
+    const occupied=new Set();
+    function reeds(a,b) {
+      const key=Math.round(a/(9*unit))+':'+Math.round(b/(6*unit));
+      if(occupied.has(key)) return;
+      occupied.add(key);
+      ctx.save(); ctx.translate(a,b); ctx.scale(unit,unit);
+      const tuft=new Path2D();
+      for(let i=-2;i<=2;i++) {
+        const x=i*1.6;
+        tuft.moveTo(x,.5);
+        tuft.lineTo(x+i*.72,-1.4-random()*3);
+      }
+      ctx.fillStyle='#454f2d5e';
+      ctx.beginPath();ctx.ellipse(0,0,6,1.3,0,0,Math.PI*2);ctx.fill();
+      ctx.lineWidth=1.45; ctx.strokeStyle='#414c32';ctx.stroke(tuft);
+      ctx.translate(-.28,-.5);ctx.lineWidth=.82;ctx.strokeStyle='#e6d479';ctx.stroke(tuft);
+      ctx.restore();
+    }
+    if(marsh) {
+      for(const ring of atlasMarshRings()) {
+        if(ring.length<40)continue;
+        for(let i=5;i<ring.length;i+=22+Math.floor(random()*41)) {
+          const p=ring[i],q=ring[i-4];
+          const side=Math.atan2(p.y-q.y,p.x-q.x)-Math.PI/2;
+          const a={x:p.x+Math.cos(side)*34,y:p.y+Math.sin(side)*56};
+          if(a.x<0||a.y<0||a.x>size||a.y>size||R.marches.deep(a.x,a.y)) continue;
+          const t=project(a);
+          reeds(t.x,t.y);
+        }
+      }
+    }
+    for(const p of zone.props) {
+      if(p.hidden)continue;
+      const k=p.structure||p.greenwoodNature||'';
+      const a=project(p);
+      if(marsh&&/wet-grass|reeds|cattails/.test(k)) reeds(a.x,a.y);
+      if(/tree|mangrove|willow|birch|marsh-bush|ore-face|obsidian/.test(k)||p.icon==='🌲'||p.icon==='🌳') {
+        ctx.fillStyle=['#28482835','#35553249','#5b502e30','#52362b3a','#30294551'][region];
+        ctx.beginPath();
+        ctx.ellipse(a.x,a.y,unit*10,unit*4,-.12,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+    const scale=Math.min(.24,Math.max(.124,Math.sqrt(w*h)/size));
+    atlasScenery(ctx,zone,project,region,scale,true);
+    // Soft reservations. A crowded area can still show every discovery.
+    const routes=[];
+    function reserve(a,b,weight) {
+      const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12);
+      for(let j=0;j<n;j++) {
+        const t=(j+.5)/n;
+        routes.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,weight});
+      }
+    }
+    for(const road of zone.roads)
+      for(let j=1;j<road.length;j++) reserve(project(road[j-1]),project(road[j]),1);
+    const lanes = {cart:new Path2D(),farm:new Path2D(),path:new Path2D()};
+    if(region===0) {
+      const roads=GreenwoodLandscape.prepareRoadPaint(zone.roads,zone.footpaths||[],zone.greenwoodRoadKinds||[],true);
+      for(const r of roads.wide) trace(lanes[r.kind],r.points);
+    } else {
+      for(const path of zone.footpaths||[]) trace(lanes.path,path);
+      zone.roads.forEach((path,i)=>{
+        const main=marsh ? i<3 : region===3 ? frontierCarriageRoad(path) :
+          (region===2?[0,1,3,7,8,9,11]:[0,1,6,10,15,16,17]).includes(i);
+        // The transport road starts on the boundary. The pathfinding samples
+        // in the generated depth file are clamped to the first safe stop.
+        if(marsh && i===0) trace(lanes.cart,[{x:0,y:1240},...path]);
+        else trace(main?lanes.cart:lanes.farm,path);
+      });
+    }
+    ctx.setLineDash([2.5*unit,2*unit]);
+    stroke(lanes.path,ink+'ba',1.3);
+    ctx.setLineDash([]);
+    for(const [color,extra] of [[ink,1.8],['#ae8153',.7],[road,0]]) {
+      stroke(lanes.farm,color,2.5+extra);
+      stroke(lanes.cart,color,4.3+extra);
+    }
+    function deck(a,b,width,stone=false) {
+      const p=project(a),q=project(b), length=Math.hypot(q.x-p.x,q.y-p.y);
+      reserve(p,q,5);
+      const d=Math.max(3,Math.min(7,width*.075))*unit;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(q.y-p.y,q.x-p.x));
+      ctx.fillStyle=stone?'#413d38':'#4e3526'; ctx.fillRect(0,-d/2-1,length,d+2);
+      ctx.fillStyle=stone?'#d2c6ad':'#ce985c';ctx.fillRect(0,-d/2,length,d);
+      ctx.fillStyle=stone?'#76695c':'#805236';
+      for(let u=unit;u<length;u+=3.4*unit)ctx.fillRect(u,-d/2,.8*unit,d);
+      ctx.fillStyle='#ffe0a0';ctx.fillRect(0,-d/2,length,.85*unit);
+      ctx.restore();
+    }
+    if(marsh) {
+      for(const [x,y,X,Y,width] of R.marches.atlas.spans) deck({x,y},{x:X,y:Y},width);
+    } else {
+      for(const [lo,hi] of barrier.gaps) {
+        const y=(lo+hi)/2, shores=[banks(lo),banks(y),banks(hi)];
+        const a=Math.min(...shores.map(s=>s[0])), b=Math.max(...shores.map(s=>s[1]));
+        deck({x:a-8,y},{x:b+8,y},hi-lo,region>=3||lo<1100);
+      }
+      if(region===0) {
+        const d=R.greenwoodLayout.millBridge;
+        deck(d.from,d.to,d.width);
+      }
+      if(region===2) {
+        const d=R.harbors.highlands.dock, y=(d.y1+d.y2)/2;
+        deck({x:d.x1,y},{x:d.x2,y},d.y2-d.y1);
+      }
+    }
+    atlasScenery(ctx,zone,project,region,scale,false);
+    ctx.restore();
+    return routes;
+  }
+
   // North-up atlas ink. Wall endpoints use authored courses, never a perimeter
   // bounding box, which would paint right across the entrances.
-  function atlasScenery(ctx, zone, project, region, scale) {
+  function atlasScenery(ctx, zone, project, region, scale, vegetation) {
     const courses = [], towers = [], houses = [], cover = [];
     for (const p of zone.props) {
       const k = p.structure || p.greenwoodNature || '';
       if (p.hidden) continue;
       if (/^(stonewall|palisade|frontier-palisade|crown-wall)$/.test(k)) {
+        if (vegetation) continue;
         const span = p.greenwoodWall || p.marchSpan, g = p.works || p.geometry;
         if (g?.gate) continue;
         const wall = (a,b) => courses.push([project(a), project(b), k.includes('palisade')]);
@@ -29651,9 +29945,9 @@ function havenBanks(ctx,screen,poly,line,visible){
             wall(p,{x:p.x+(Math.abs(d)===1?25*d:0),y:p.y+(Math.abs(d)===2?12.5*d:0)});
         } else towers.push([project(p), g?.tower || p.fortCorner, k.includes('palisade')]);
       } else if (/house|cottage|workshop|smithy|mill$|watchpost|ore-crane|command-post|command-tent|water-tower|^forge$|^mine-supports$|^roost$/.test(k)) {
-        houses.push(p);
+        if (!vegetation) houses.push(p);
       } else if (/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|wet-grass|marsh-bush/.test(k) || /🌳|🌲/.test(p.icon || '')) {
-        cover.push(p);
+        if (vegetation) cover.push(p);
       }
     }
     ctx.save();
@@ -29667,7 +29961,38 @@ function havenBanks(ctx,screen,poly,line,visible){
       drawYardRoof(ctx,{...p,renderKind:'prop'},{x:0,y:0},region);
       ctx.restore();
     };
-    for (const p of cover) stamp(p,scale*.94);
+    // Broad crowns and a light-facing edge remain legible at phone scale.
+    const unit=scale*7.4;
+    const grove=new Set();
+    for(const p of cover.sort((a,b)=>a.y-b.y)) {
+      const k=p.structure||p.greenwoodNature||'';
+      if(region===1 && /wet-grass|reeds|cattails|march-boardwalk/.test(k)) continue;
+      if(region===1 && (/willow|mangrove|marsh-bush/.test(k)||p.icon==='🌲')) {
+        const {x,y}=project(p);
+        const id=Math.round(x/(8*unit))+':'+Math.round(y/(7*unit));
+        if(grove.has(id))continue;
+        grove.add(id);
+        const bush=k==='marsh-bush';
+        ctx.save();ctx.translate(x,y);
+        const s=unit*(bush ? .65 : 1);
+        ctx.scale(s,s);
+        ctx.lineCap='round';
+        if(!bush) {
+          ctx.strokeStyle='#473e29';ctx.lineWidth=1.4;
+          ctx.stroke(new Path2D('M-3 0Q0 -2 0 -7L4 -10M0 -6L-4 -8M0 -4L2 0'));
+        } else ctx.translate(0,5);
+        ctx.lineWidth=.8;
+        for(const [dx,dy,r] of [[-4,-7,3.4],[4,-8,3.8],[0,-11,4.7]]) {
+          ctx.fillStyle='#315448';ctx.strokeStyle='#263e31';
+          ctx.beginPath();ctx.ellipse(dx,dy,r,r*.7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.fillStyle=k==='mangrove'?'#679959':'#87a354';
+          ctx.beginPath();ctx.ellipse(dx-.5,dy-1,r*.84,r*.45,-.2,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#d1ce74';ctx.fillRect(dx-2,dy-2,2,.8);
+        }
+        ctx.restore();
+      } else stamp(p,scale*1.1);
+    }
+
     for (const shadow of [true,false]) {
       ctx.lineWidth = shadow ? 3.8 : 1.9;
       for (const [a,b,timber] of courses) {
@@ -29685,7 +30010,10 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.fillStyle = timber ? '#c39254' : '#d4c8a7';
       ctx.fillRect(a.x-r+1,a.y-r+1,r*2-2,r*2-2);
     }
-    for (const p of houses.sort((a,b)=>a.y-b.y)) stamp(p,scale*1.4);
+    for (const p of houses.sort((a,b)=>a.y-b.y)) stamp(p,scale*1.55);
+    if (!vegetation) for (const n of zone.npcs) {
+      if (n.kind==='dungeon' && !n.hidden && !n.sideDungeon) stamp(n,scale*1.45);
+    }
     ctx.restore();
   }
 
@@ -33718,7 +34046,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     roads,
     footpaths,
     terrain,
-    atlasScenery,
+    atlasLandscape,
     terrainMotionLines,
     bridges,
     atmosphere,

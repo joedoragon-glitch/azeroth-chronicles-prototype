@@ -2700,6 +2700,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   width: 37px;
   height: 37px;
 }
+@media (max-width: 960px), (max-height: 500px) {
+  #modal[data-view='atlas'] #modal-description .atlas-face > canvas {
+    width: 27px;
+    height: 27px;
+  }
+  #modal[data-view='atlas'] #modal-description .atlas-face.leader > canvas {
+    width: 33px;
+    height: 33px;
+  }
+  #modal[data-view='atlas'] #modal-description .atlas-face.unknown:not(.leader) > canvas {
+    width: 24px;
+    height: 24px;
+  }
+}
 #modal[data-view='atlas'] #modal-description .atlas-face.unknown > canvas {
   border-color: #b7a8be;
 }

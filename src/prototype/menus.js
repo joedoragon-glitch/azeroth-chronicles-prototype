@@ -1654,8 +1654,8 @@
       }
       const radius = getGame().arrowRainSpec(cfg.rainRank[tier]).radius;
       return es
-        ? `Lluvia de flechas · Nivel ${tier}. Causa Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${radius} unidades o menos.`
-        : `Arrow Rain · Level ${tier}. Inflicts Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${radius} units.`;
+        ? `Lluvia de flechas · Nivel ${tier}. Las dos flechas caen juntas. Cada una inflige la mitad del daño y puede aplicar un nivel de Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${radius} unidades o menos.`
+        : `Arrow Rain · Level ${tier}. Two arrows fall together. Each deals half the damage and can apply one stack of Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${radius} units.`;
     }
     function rangerGearJournal(g) {
       const es = getLanguage() === 'es', learned = g.hero.rangerGearTraining;
@@ -4548,7 +4548,7 @@
       sync(b);
       b.focus({ preventScroll: true });
     }
-    function layout(project, reserved) {
+    function layout(project, reserved, routeCost) {
       close();
       buttons.length = 0;
       layer.replaceChildren();
@@ -4569,9 +4569,9 @@
         const w = Math.max(paired ? 80 : 46, caption ? caption.offsetWidth + 4 : 0);
         const h = 46 + (caption ? 26 : 0);
         const center = project(pack);
-        let pos;
+        let pos, best = Infinity;
         // Honor towns, goals and player first. Search outward in rings; no per-frame work.
-        for (let radius = 0; radius <= Math.max(W, H) && !pos; radius += 16) {
+        for (let radius = 0; radius <= Math.max(W, H) && radius < best; radius += 12) {
           const count = radius ? Math.ceil((2 * Math.PI * radius) / 16) : 1;
           for (let i = 0; i < count; i++) {
             const angle = (2 * Math.PI * i) / count - Math.PI / 2;
@@ -4579,15 +4579,18 @@
             const y = Math.round(center.y + Math.sin(angle) * radius);
             const p = { x, y, w, h };
             if (
-              x < w / 2 + 18 ||
-              x > W - w / 2 - 18 ||
-              y < h / 2 + 18 ||
-              y > H - h / 2 - 18 ||
+              x < w / 2 + 22 ||
+              x > W - w / 2 - 22 ||
+              y < h / 2 + 22 ||
+              y > H - h / 2 - 22 ||
               occupied.some((q) => overlaps(p, q))
             )
               continue;
-            pos = p;
-            break;
+            const cost = radius + routeCost(x,y,w-6,h-6)*4;
+            if (cost < best) {
+              best = cost;
+              pos = p;
+            }
           }
         }
         if (!pos) {

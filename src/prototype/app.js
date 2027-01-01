@@ -1681,7 +1681,7 @@
       'Remate / lluvia a tu alrededor',
     'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.':
       'Cuantos menos PV tenga el enemigo al impactar la flecha, más daño recibe. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose.',
-    'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Las flechas alcanzan a quien esté donde caen. Cada enemigo puede recibir un golpe y una acumulación de Ralentización por lanzamiento. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Two arrows fall together. Each deals half the damage and can apply one stack of Slow. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Las flechas alcanzan a quien esté donde caen. Las dos flechas caen juntas. Cada una inflige la mitad del daño y puede aplicar un nivel de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
     'Push one enemy back on impact and inflict Concussion. You stay in place.':
       'Al impactar, empujas al enemigo y le causas Conmoción. Tú permaneces en tu sitio.',
     'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': 'Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
@@ -1744,8 +1744,8 @@
       'Rayo arcano amplio: golpea en una línea ancha hasta que alguien lo bloquee',
     'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
       'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
-    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':
-      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada una de las tres órdenes se recarga por separado. Solo los ataques manuales y los que responden a una cura causan Mareo. Espera a que regrese para volver a enviarlo.',
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy and Wither. While Dizzy from this hit, the target receives 50% less healing. The hawk must return before flying again.':
+      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada orden tiene su propia recarga. Solo los ataques manuales y contra sanadores causan Mareo y Marchitamiento. Mientras dure ese Mareo, el objetivo recibe un 50 % menos de curación. El halcón debe regresar antes de volver a salir.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Use your charged attack on a monster. Tap Skill 1 on the upper bar.':
@@ -6904,8 +6904,8 @@
       detailEs: 'Tienes un arco, un halcón adiestrado y muy poco interés en combatir en igualdad de condiciones.',
       tap: 'Tether enemies with an arrow. Drag them as you move and deal additional damage when the threads snap.',
       tapEs: 'Enlaza enemigos con una flecha. Arrástralos al desplazarte e inflige daño adicional al romperse los hilos.',
-      hold: 'Send your hawk over obstacles to attack. It also independently intercepts fleeing enemies and disrupts healers.',
-      holdEs: 'Envía a tu halcón a atacar por encima de los obstáculos. También intercepta por su cuenta a los enemigos que huyen y hostiga a los sanadores.',
+      hold: 'Send your hawk over obstacles to attack. Manual hits and automatic strikes against healers inflict Dizzy and halve healing received. It also intercepts retreats.',
+      holdEs: 'Envía a tu halcón a atacar por encima de los obstáculos. Los ataques manuales y contra sanadores causan Mareo y reducen a la mitad la curación recibida. También intercepta retiradas.',
     },
     rogue: {
       en: 'Rogue', es: 'Pícara',
@@ -9902,9 +9902,7 @@
     const i = game.regionIndex(),
       z = game.zone(),
       size = game.zoneSize();
-    const origin = project({ x: 0, y: 0 }),
-      sx = (width - 2 * origin.x) / size,
-      sy = (height - 2 * origin.y) / size;
+    const origin = project({ x: 0, y: 0 });
     if (outside) {
       // Keep the touch gutter outside the world. Clip every painter, including
       // oversized terrain washes and upright scenery, to the same projected bounds.
@@ -9933,47 +9931,9 @@
       ctx.clip();
       ctx.fillStyle = ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i];
       ctx.fillRect(x, y, w, h);
-      // Draw the same static terrain, saved roads and crossings as the field.
-      // Keep the viewport in world units so the painters don't cull distant banks.
-      const identity = (p) => p,
-        bounds = { width: size, height: size };
-      ctx.save();
-      ctx.translate(origin.x, origin.y);
-      ctx.scale(sx, sy);
-      // The terrain artist also draws isometric soil washes internally.
-      // Invert the field projection so these align with north-up world points.
-      const iso = ({ x, y }) => ({ x: (size + x - y) * 0.76, y: (x + y) * 0.27 });
-      ctx.save();
-      ctx.transform(1 / 1.52, -1 / 1.52, 1 / 0.54, 1 / 0.54, -size / 2, size / 2);
-      PrototypeVisuals.terrain(
-        ctx,
-        iso,
-        i,
-        size,
-        null,
-        { width: size * 1.52, height: size * 0.54 },
-        z.crownInheritedDecks || [],
-        0,
-        true,
-        z.props,
-      );
+      const routes = PrototypeVisuals.atlasLandscape(ctx, z, project, i, size);
       ctx.restore();
-      const pathsPainted = PrototypeVisuals.roads(
-        ctx,
-        z.roads || [],
-        identity,
-        i,
-        null,
-        bounds,
-        z.footpaths || [],
-        z.greenwoodRoadKinds || [],
-      );
-      if (!pathsPainted) PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
-      PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
-      ctx.restore();
-      const scale = Math.min(.24, Math.max(.124, Math.sqrt(sx * sy)));
-      PrototypeVisuals.atlasScenery(ctx, z, project, i, scale);
-      ctx.restore();
+      return routes;
     } else {
       ctx.fillStyle = '#453e49';
       ctx.fillRect(0, 0, width, height);
@@ -10440,7 +10400,15 @@
       }
       const size = game.zoneSize();
       project = (p) => ({ x: 24 + (p.x * (w - 48)) / size, y: 24 + (p.y * (h - 48)) / size });
-      atlasTerrain(canvas.getContext('2d'), w, h, project, outside);
+      const routes = atlasTerrain(canvas.getContext('2d'), w, h, project, outside) || [];
+      const routeCost = (x,y,width,height) => {
+        let cost = 0;
+        for (const point of routes) {
+          if (Math.abs(x-point.x)<width/2 && Math.abs(y-point.y)<height/2)
+            cost += point.weight;
+        }
+        return Math.min(cost,12);
+      };
       groups.clear();
       for (const [p, b] of markers) {
         const a = project(p);
@@ -10487,33 +10455,43 @@
         const a = anchor,
           width = caption.offsetWidth || 100,
           height = caption.offsetHeight || 20;
+        const inset = outside ? 27 : 4;
+        const half = width / 2;
+        let best, score = Infinity;
         for (const [dx, dy] of [
-          [0, 32],
-          [0, -26],
-          [width / 2 + 22, 0],
-          [-width / 2 - 22, 0],
+          [0, 32], [0, -32], [half + 22, 0], [-half - 22, 0],
+          [half, 32], [-half, 32], [half, -31], [-half, -31],
         ]) {
-          const x = Math.min(w - width / 2 - 3, Math.max(width / 2 + 3, a.x + dx)),
-            y = a.y + dy;
-          if (
-            y < height / 2 + 5 ||
-            y > h - height / 2 - 5 ||
-            occupied.some(
-              (o) =>
-                Math.abs(x - o.x) < (width + o.w) / 2 &&
-                Math.abs(y - o.y) < (height + o.h) / 2 &&
-                (o.x !== a.x || o.y !== a.y),
-            )
-          )
-            continue;
-          caption.style.left = 22 + x - a.x + 'px';
-          caption.style.top = 22 + dy + 'px';
-          occupied.push({ x, y, w: width, h: height });
-          break;
+          const x = Math.min(w-half-inset, Math.max(half+inset, a.x+dx));
+          const y = a.y+dy;
+          if (y < height/2+inset || y > h-height/2-inset ||
+              (Math.abs(x-a.x)<half+18 && Math.abs(dy)<height/2+17) ||
+              occupied.some(o => Math.abs(x-o.x)<(width+o.w)/2 &&
+                Math.abs(y-o.y)<(height+o.h)/2 && (o.x!==a.x || o.y!==a.y))) continue;
+          const cost = Math.hypot(x-a.x,dy)+routeCost(x,y,width,height)*6;
+          if (cost < score) {
+            best = {x,y,w:width,h:height};
+            score = cost;
+          }
+        }
+        if (best) {
+          caption.style.left = 22 + best.x - a.x + 'px';
+          caption.style.top = 22 + best.y - a.y + 'px';
+          occupied.push(best);
         }
         if (!caption.style.left) caption.remove();
       }
-      fauna.layout(project, occupied);
+      // A free slot across the coast can falsely imply an offshore habitat.
+      // Prefer the nearer bank, keeping every real destination anchored.
+      const habitatCost = (x,y,width,height) => {
+        let cost = routeCost(x,y,width,height);
+        if (outside && game.zoneId === 'march') {
+          const wx = (x-24)*size/(w-48), wy = (y-24)*size/(h-48);
+          if (PrototypeRules.marches.deep(wx,wy)) cost += 12;
+        }
+        return cost;
+      };
+      fauna.layout(project, occupied, habitatCost);
       paint();
     }
     canvas.onclick = dismiss;
@@ -11807,13 +11785,13 @@
     "Waterball": ["Take less damage while moving and casting. Damage and Concussion won’t interrupt preparation. Your chains now inflict Dizzy.", "Muévete y usa habilidades mientras recibes menos daño. Ni el daño ni la Conmoción interrumpen la preparación. Tus cadenas ahora causan Mareo."],
     "Arcane Cataclysm": ["Blast a group and briefly inflict Vulnerability. Stacks with Fracture and Rupture.", "Daña a varios enemigos y causa Vulnerabilidad por un instante. Se suma a la de Fractura y Ruptura."],
     "Silver Thread": ["Bind enemies and move away to pull them. They lose leader auras and new heals from allies. The threads hurt when they snap.", "Ata a tus enemigos y aléjate para arrastrarlos. Pierden las auras de liderazgo y no reciben nuevas curas de aliados. El hilo hace daño al romperse."],
-    "Hawk Interception": ["Send your hawk over obstacles to inflict Dizzy. It also stops fleeing enemies and strikes healers after they heal. Wait for it to return.", "Envía al halcón por encima de obstáculos para causar Mareo. También frena a quienes huyen y ataca a los sanadores después de que curen. Espera a que vuelva."],
+    "Hawk Interception": ["Send your hawk over obstacles. A manual hit or a strike against a healer inflicts Dizzy and Wither, halving healing received for as long as Dizzy lasts. It also intercepts retreats without applying either effect.", "Envía al halcón por encima de los obstáculos. Los ataques manuales y contra sanadores causan Mareo y Marchitamiento. El objetivo recibe la mitad de la curación mientras dure el Mareo. Al interceptar retiradas no aplica ninguno de los dos efectos."],
     "Shadow Pin": ["Pin an enemy in place. It can still fight and heal. Silver Thread can’t bind it. Recovery doubles against captains and bosses.", "Inmoviliza a un enemigo. Aún puede luchar y curar. No puedes atarlo con Hilo de plata. La recarga se duplica contra capitanes y jefes."],
     "Party Heal": ["Heal yourself and nearby wounded allies over 5 s, even through walls. Anyone already receiving treatment skips this heal. No lingering healing.", "Cúrate y cura a tus aliados cercanos durante 5 s, incluso a través de paredes. Quien ya esté en tratamiento no recibe esta cura. No deja curación posterior."],
     "Shadow Step": ["Leave a decoy and move 30% faster. A boss or captain you hit with a manual skill will see you. Automatic shots are safe.", "Deja un señuelo y muévete un 30 % más rápido. Si golpeas a un jefe o capitán con una habilidad manual, te verá. Los disparos automáticos no te delatan."],
     "Companion Rally": ["Send nearby allies after your target. They move and attack faster. Change targets to redirect them.", "Envía a tus aliados cercanos tras tu objetivo. Se mueven y atacan más rápido. Cambia de objetivo para dirigirlos a otro enemigo."],
     "Heartseeker": ["The less health the enemy has when the arrow hits, the harder it hits. Maximum damage at 20% health or less.", "Cuanta menos vida le quede al enemigo cuando le llegue la flecha, más daño harás. El máximo se alcanza con un 20 % de vida o menos."],
-    "Arrow Rain": ["Rain arrows where you fired from, even over obstacles. Each enemy can take one hit and one stack of Slow. You can move away.", "Haz llover flechas donde estabas al disparar, incluso tras obstáculos. Cada enemigo puede recibir un impacto y un nivel de Lentitud. Puedes alejarte."],
+    "Arrow Rain": ["Rain arrows where you fired from, even over obstacles. Two arrows fall together. Each deals half the damage and can apply one stack of Slow. You can move away.", "Haz llover flechas donde estabas al disparar, incluso tras obstáculos. Las dos flechas caen juntas. Cada una inflige la mitad del daño y puede aplicar un nivel de Lentitud. Puedes alejarte."],
     "Repelling Shot": ["Knock one enemy back and inflict Concussion. You stay where you are.", "Haz retroceder a un enemigo y causa Conmoción. Tú te quedas donde estás."],
     "Vaulting Shot": ["Fire and leap back, pulling enemies on taut threads. All threads snap when you land. You can still take damage.", "Dispara y salta hacia atrás. Arrastras a los enemigos si el hilo está tenso. Al caer se rompen todos los hilos. Aún puedes recibir daño."],
     "Piercing Arrow": ["Shoot through enemies in a line, ignoring armor. Each hit deals 70% of the previous one. A wall or a block stops the arrow.", "Atraviesa a los enemigos en línea e ignora su armadura. Cada impacto después del primero hace el 70 % del daño anterior. Una pared o un bloqueo detiene la flecha."],

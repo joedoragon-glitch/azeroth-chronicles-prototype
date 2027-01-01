@@ -167,7 +167,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
   if (options.Date) scope.Date = options.Date;
   if (options.pixi) scope.PrototypePixiExperimental = options.pixi;
   if (options.graphicsGuard) scope.AzerothRendererSwitchGuard = options.graphicsGuard;
-  scope.PrototypeVisuals = { draw() {}, roads() {}, terrain() {}, atlasScenery() {}, bridges() {}, footpaths() {}, height: () => 40 };
+  scope.PrototypeVisuals = { draw() {}, roads() {}, terrain() {}, atlasLandscape() {}, bridges() {}, footpaths() {}, height: () => 40 };
   scope.window = scope;
   vm.createContext(scope);
   vm.runInContext(
