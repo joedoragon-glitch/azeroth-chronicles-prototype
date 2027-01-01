@@ -26,12 +26,16 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     assert(!g.tacticalRogueMove(e, g.hero), 'no overlapping maneuvers');
     const warning = e.telegraph;
     if (tier === 'guardian' && ranged) {
-      assert(!warning && e.x > 1260, 'instant withdrawal moves away without a warning');
-      g.hero.x = e.x - 160;
+      assert(!warning && e.x === 1260, 'instant ward without a position jump');
     } else assert(warning);
     g.updateEnemies(0.01);
     assert(e.cd > 0, tier + ' basic remains independent, ranged=' + ranged);
     assert.equal(e.telegraph, warning);
+    if (tier === 'guardian' && ranged) {
+      assert.equal(e.x, 1263.5, '350 units/s while firing');
+      for (let i = 0; i < 5; i++) g.updateEnemies(0.05);
+      assert.equal(e.x - g.hero.x, 250, 'last step stops at exact separation');
+    }
     const cd = e.cd;
     g.updateEnemies(0.01);
     assert(e.cd < cd, 'no duplicate basic');

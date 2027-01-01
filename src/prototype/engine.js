@@ -6469,6 +6469,7 @@
     }
     hawkRetreatKind(e) {
       if (!e || e.hp <= 0 || !e.aggro || e.returning || this.attackResetProtected(e)) return null;
+      if (this._guardianWithdrawals?.has(e)) return 'withdraw';
       const regroup = this.tacticalRogueRegroup(e);
       if (regroup && ['thinking', 'travel', 'escape', 'extended'].includes(regroup.phase))
         return 'regroup';
@@ -6497,6 +6498,7 @@
         e.routeAge = 0;
         e.noProgress = 0;
       } else if (family === 'withdraw') {
+        this._guardianWithdrawals?.delete(e);
         // A warned attack remains committed: suppress only its retreat motion.
         e.path = [];
         e.routeAge = 0;
@@ -6517,6 +6519,7 @@
     tacticalClearRogueRegroup(e = null) {
       this.clearCinderResponses(e);
       if (e) {
+        this._guardianWithdrawals?.delete(e);
         tacticalRogueRouteSearches.delete(e);
         tacticalExtendedRouteSearches.delete(e);
         this._tacticalRegroups?.delete(e.id);
@@ -6528,6 +6531,7 @@
         this._tacticalRogueLastCast?.delete(e.id);
         this._tacticalEmergencyNext?.delete(e.id);
       } else {
+        this._guardianWithdrawals = null;
         this._tacticalRegroups?.clear();
         this._tacticalRogueNext?.clear();
         this._tacticalVisitedAllies?.clear();
@@ -7620,7 +7624,8 @@
     }
     // Each species keeps its basic maneuver and role-specific signature.
     tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
-      if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim) return false;
+      if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim ||
+          this._guardianWithdrawals?.has(e)) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
       const lastCast = this._tacticalRogueLastCast?.get(e.id);
@@ -8560,7 +8565,14 @@
       }
       if (utility && target?.hp > 0 && move.style === 'dash' && !move.defensiveCover && dist(e, target) > 95)
         this.move(e, target, 300, .25, 65);
-      if (utility && move.retreat && target?.hp > 0) {
+      const withdrawal = R.tacticalFoundation.rogueMoves.rangedGuardian;
+      if (move.name === withdrawal.name && target?.hp > 0) {
+        // The ward is immediate. Replace a generic escape order so it cannot
+        // keep carrying this Guardian past its chosen separation.
+        if (this.tacticalRogueRegroup(e)?.phase === 'escape') this.tacticalStopRogueRegroup(e);
+        if (dist(e, target) < withdrawal.separation)
+          (this._guardianWithdrawals ||= new WeakMap()).set(e, target);
+      } else if (utility && move.retreat && target?.hp > 0) {
         const gap = Math.max(1, dist(e, target));
         const goal = { x: e.x + (e.x - target.x) * move.retreat / gap,
           y: e.y + (e.y - target.y) * move.retreat / gap };
@@ -8721,6 +8733,30 @@
       return e.form === 'ringleader'
         ? R.rangedEnemyCombat.ringleaderHybridMeleeRange
         : R.balance.meleeBasicRange;
+    }
+    advanceGuardianWithdrawal(e, dt, territory) {
+      const attacker = this._guardianWithdrawals.get(e);
+      if (!attacker) return false;
+      const { retreatSpeed, separation } = R.tacticalFoundation.rogueMoves.rangedGuardian;
+      const gap = dist(e, attacker);
+      if (gap >= separation || attacker.hp <= 0 || attacker.hpTarget === 0 ||
+          (attacker !== this.hero && !this.activeLivingParty().includes(attacker)) ||
+          this.tacticalHidden(attacker) || this.hawkRetreatLocked(e, 'withdraw')) {
+        this._guardianWithdrawals.delete(e);
+        return false;
+      }
+      if (dt <= 0) return true;
+      // Recompute the outward direction every tick, including exact overlap.
+      const step = Math.min(separation - gap, retreatSpeed * dt);
+      const next = {
+        x: e.x + (gap ? (e.x - attacker.x) / gap : 1) * step,
+        y: e.y + (gap ? (e.y - attacker.y) / gap : 0) * step,
+      };
+      if (dist(next, e.home) > territory || !this.clearSegment(e, next, 12) ||
+          !this.move(e, next, retreatSpeed, dt) || dist(e, attacker) >= separation - 1e-7)
+        this._guardianWithdrawals.delete(e);
+      e.noProgress = 0;
+      return true;
     }
     advanceEnemyPursuit(e, target, dt, nightTempo, visible, d, range) {
       const bonus = this.enemyLeaderAuraBonus(e, 'pursuitPercent');
@@ -9465,6 +9501,7 @@
         // existing warnings ticking even if every potential victim is dying.
         if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
         if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
+          this._guardianWithdrawals?.delete(e);
           if (e.returning) this.disengage(e, dt);
           else if (!this.tryMortalControl(e, candidates, partyTargets) && e.aggro && !this.mageSilenceActive(e))
             this.tacticalAutoRogue(e, this.hero);
@@ -9542,6 +9579,8 @@
               this.s.challenge.pending || this.s.challenge.gameOver) return;
           if (e.hp <= 0 || e.returning || e.neutral) continue;
         }
+        // Basics keep their own clock. Only one movement order owns this tick.
+        if (this._guardianWithdrawals && this.advanceGuardianWithdrawal(e, dt, territory)) continue;
         if (this.enemyHybridSelfHeal(e)) continue;
         if (this.enemySupportHeal(e)) continue;
         if (this.enemySupportApproach(e, dt)) continue;

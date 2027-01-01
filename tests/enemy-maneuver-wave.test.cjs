@@ -121,8 +121,36 @@ function scene() {
   g.hero.x--;
   assert(g.tacticalRogueMove(boundary, g.hero));
   assert(!boundary.telegraph);
+  assert.equal(boundary.x, 1850);
   assert.equal(wards, 1);
   assert(!g.tacticalRogueMove(boundary, g.hero), 'instant withdrawal observes tactical floor');
+  const moving = actor('skeleton', true, 'normal');
+  const attacker = g.unit('soldier', moving.x + 100, moving.y);
+  g.s.party = [attacker];
+  g.hero.x = moving.x - 60;
+  assert(g.tacticalRogueMove(moving, attacker));
+  assert.equal(g.hawkRetreatKind(moving), 'withdraw');
+  g.updateEnemies(0.1);
+  assert.equal(moving.x, 1815, 'retreat from the attacking companion, not the closer hero');
+  attacker.x = moving.x;
+  attacker.y = moving.y + 80;
+  g.updateEnemies(0.04);
+  assert.equal(moving.x, 1815);
+  assert.equal(moving.y, 1786, 'follow the new bearing at 350 units per second');
+  assert(g.hawkInterruptRetreat(moving, 'withdraw', 1));
+  assert(!g.advanceGuardianWithdrawal(moving, 0.1, 500));
+  g.s.party = [];
+
+  const blocked = actor('skeleton', true, 'normal');
+  g.hero.x = blocked.x + 50;
+  assert(g.tacticalRogueMove(blocked, g.hero));
+  const clear = g.clearSegment;
+  g.clearSegment = () => false;
+  assert(g.advanceGuardianWithdrawal(blocked, 0.1, 500));
+  g.clearSegment = clear;
+  assert.equal(blocked.x, 1850, 'no step through terrain');
+  assert(!g.advanceGuardianWithdrawal(blocked, 0.1, 500), 'no stale movement after blockage');
+
   for (const gap of [250, 75]) {
     wards = 0;
     const e = actor('skeleton', true, 'normal');
@@ -138,11 +166,14 @@ function scene() {
     }
     assert(!cast && !g.effects.some(f => f.type === 'warning'), 'no withdrawal warning');
     assert.equal(wards, 1, 'instant self-ward');
-    assert(e.x < 1850);
-    if (gap === 250) {
-      assert(g.hero.x - e.x > 320, 'left trigger range');
-      assert(g.s.projectiles.some(p => p.sourceId === e.id), 'basic still fires');
+    assert.equal(e.x, 1850, 'no instant movement');
+    assert(g.s.projectiles.some(p => p.sourceId === e.id), 'basic still fires');
+    for (let i = 1; i <= 6; i++) {
+      g.s.time += 0.1;
+      g.updateEnemies(0.1);
+      assert.equal(g.hero.x - e.x, Math.min(250, gap + i * 35));
     }
+    assert.equal(wards, 1);
   }
 }
 console.log('PASS maneuver reach, cooldown admission, escape, ordinary warning and native Guardian loop');
