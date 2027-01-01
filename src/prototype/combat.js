@@ -277,7 +277,7 @@
       }
       combatTargets(includeMortal = false) {
         const z = this.s.zones[this.s.zone];
-        const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        const targets = [...(this.heroRescue ? [] : [this.hero]), ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
         return includeMortal ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
@@ -1989,7 +1989,7 @@
               this.effects.push({ type: 'companionDeath', source: u.id, audioOnly: true });
             if (!this.useRecoveryCredit(u)) this.reserveFallenRogueCharm(u);
           }
-          if (u === this.hero)
+          if (u === this.hero && !this.beginHeroRescue(cause))
             this.die(cause);
         }
         return true;

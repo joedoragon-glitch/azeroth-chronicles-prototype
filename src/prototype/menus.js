@@ -3566,8 +3566,8 @@
       const fieldSeconds = Campaign.rules.companionJudgment.recoverySeconds;
       const fieldHealth = Campaign.rules.companionJudgment.recoveryHpFraction * 100;
       const fieldRecoveryHelp = say(
-        `In the field, fallen companions return after ${fieldSeconds} seconds with ${fieldHealth}% health, even in combat. Prepay for instant recovery.`,
-        `En el campo, los compañeros caídos vuelven tras ${fieldSeconds} segundos con el ${fieldHealth}% de salud, incluso en combate. Paga por adelantado para que vuelvan al instante.`,
+        `In the field, fallen companions return after ${fieldSeconds} seconds with ${fieldHealth}% health, even in combat. Prepay for instant recovery. A melee companion and a separate healer can rescue you if they escape together.`,
+        `En el campo, los compañeros caídos vuelven tras ${fieldSeconds} segundos con el ${fieldHealth}% de salud, incluso en combate. Paga por adelantado para que vuelvan al instante. Un combatiente cuerpo a cuerpo y un sanador pueden rescatarte si logran escapar juntos.`,
       );
       const rogueRecovery = say(
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',

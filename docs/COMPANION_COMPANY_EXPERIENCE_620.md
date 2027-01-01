@@ -2,6 +2,16 @@
 
 **Game:** *So I Became the Dark Lord's Problem*. **Design phase:** finalized on 31 October 2026 before implementation. **Integration status:** [PR #723](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/723) implemented the core Company/Orin/Developer-monitor workflows and **merged into main** at [`ff5236852`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/ff52368521f11846721f72b42eefe0e7d83b87cb). This is the **experience/design specification**; illustrative layouts and polish goals below are not all literal screen implementations. **Release evidence:** [exact-main focused validation and GitHub Pages run #41224050148](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41224050148) completed successfully (both focused validation and GitHub Pages publication); dev.243 is published, but no physical-device uptake is claimed. Physical-device and owner artistic acceptance remain unverified. Source authority: [issue #620](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/620), [existing companion mastery and Orin contract](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md), [Charmed heritage catalog](ROGUE_CHARM_HERITAGE_589.md), [Developer Mode](DEVELOPER_MODE.md), and current engine rules.
 
+## Hero rescue
+
+After rolling HP reaches zero and any available Rogue Endure has resolved, a living melee companion and a different living ally capable of healing can attempt a rescue. No unlock or consumable is required. The pair must be active and free of work assignments. A captured rescuer can be replaced. Otherwise the safety timer waits until release while the overall deadline keeps running. Heal cooldown does not gate rescue. Arena, Developer immortality and already resolved deaths keep their own rules.
+
+The healthiest melee ally by HP fraction leads, with roster order breaking ties. The camera follows the leader while the fallen hero is hidden and controls are suspended. The company retreats using walkable routes, avoids warnings and can protect and heal its members. A replacement leader or healer can take over. Prepaid returns still resolve at actual death, even for the last healer or current leader. The group has 15 active seconds total, including any replacements.
+
+Both rescuers must escape engaged hostiles within 400 units for two consecutive seconds and meet within 120 units with line of sight. Success brings the hero back at 30% HP without a death, penalty, retry reset or class loss. Failure uses the original defeat path and cause once. Losing either role without a replacement ends the attempt. No rescue cooldown is added.
+
+The live rescue is transient. While it runs, keep the last complete save and defer writes until success or defeat. Closing the game during this interval resumes the previous save. Neither renderer draws the fallen hero.
+
 ## Automatic companion recovery
 
 Active companions return individually at full HP after 60 seconds in the field or 18 seconds in a dungeon, Treasury or side interior. Combat never interrupts either timer. Start at actual death. Switching between field and interior or reloading restarts the wait. During combat, place returning units about 120 units behind the hero relative to the main threat, adjusting for obstacles and other arrivals. Preserve skill cooldowns.

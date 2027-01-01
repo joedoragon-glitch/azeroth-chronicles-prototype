@@ -7215,6 +7215,7 @@
   };
   const companionJudgment = {
     recoverySeconds: 60,
+    rescue: { deadline: 15, safeSeconds: 2, radius: 400, rendezvous: 120, hpFraction: 0.3 },
     recoveryHpFraction: 1,
     assessSeconds: 0.4,
     paladinPackRadius: 80,
