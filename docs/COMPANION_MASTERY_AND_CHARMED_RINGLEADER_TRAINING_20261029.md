@@ -105,9 +105,9 @@ The inherited third heritage skills to preserve from #608 are: **Goblin—Dust E
 
 **Historical integration safeguard (completed in PR #608):** its third heritage skills, two additional night species, critical release keys, save cooldowns and effect geometry were reconciled with the shared mastery implementation. Future work must preserve these now-merged behaviors.
 
-## Earned mastery points for every active, living companion
+## Earned mastery points for every active companion
 
-At the time of the **authoritative achievement**, award the listed points **to each active, living, legitimate party companion**, of any of the four categories. The companion must be accompanying the hero; personal final-hit credit is **not** required. Never award to reserve, fallen, absent or acquired-later units retroactively.
+At the time of the **authoritative achievement**, award the listed points **to each active, legitimate party companion**, of any of the four categories. The companion must belong to the active group; personal final-hit credit is **not** required. Owner correction, 1 January 2027: companions who have fallen and are awaiting recovery remain eligible while active. Earning points does not revive them or clear fatal HP debt, and recovery retains the points and guardian receipts. Reserve, expedition, absent and acquired-later companions do not receive retroactive awards. This supersedes the original living-only eligibility rule.
 
 | Actual event | Points per eligible companion | Duplicate/repeat rule |
 | --- | ---: | --- |

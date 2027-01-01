@@ -97,7 +97,7 @@ Display named ability entries in actual combat-priority/slot order. Each entry h
 
 Normal attacks and passives should not masquerade as unlockable skills. The two night-captured species retain Soul Drain or Shadow Pounce **after sunrise**; their "night" refers to capture origin, not daytime combat prohibition. The third heritage skill does not replace native or Ringleader action. The common mastery thresholds are **4 / 10 / 18 cumulative**, shared but **tracked individually**, not a species-level or squad-level rank.
 
-**Shared help: How Mastery works.** A brief single entry in Company explains legitimate +1 quest, +1 hero level, +1 returning captain, +1 distinct guardian receipt, +2 first credited normal/TRUE boss; only living, active companions earn it; no Mastery in Arena or Developer Mode. Tier improves existing effects conservatively and does not grant a locked skill. Avoid repeatedly presenting the rules on every card.
+**Shared help: How Mastery works.** A brief single entry in Company explains legitimate +1 quest, +1 hero level, +1 returning captain, +1 distinct guardian receipt, +2 first credited normal/TRUE boss; all active companions earn it, including fallen companions awaiting return; reserves and expedition members do not; no Mastery in Arena or Developer Mode. Tier improves existing effects conservatively and does not grant a locked skill. Avoid repeatedly presenting the rules on every card.
 
 ## Orin — personal, irreversible choice
 

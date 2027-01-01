@@ -1,9 +1,13 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.470 -->
-**Current code/build version:** `0.9.1+snapshot.dev.470` — [Lantern Shore](FLOODED_MARCHES.md) Wraith posts, ranged basics and [Soul Drain](ENEMY_SKILL_DAMAGE.md). Owner authorized publication after review. Phone playtesting remains open.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.471 -->
+**Current code/build version:** `0.9.1+snapshot.dev.471` — [Mastery eligibility](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#earned-mastery-points-for-every-active-companion) includes fallen active companions awaiting return. Reserves do not earn points. Bilingual Barracks guidance updated. Owner authorized publication after review. Phone playtesting remains open.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.468` — [Regional map](NPE_ONBOARDING_20261214.md) on phone and desktop (#1160). [Pages run 53209703946](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53209703946).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.470` — Lantern Shore Wraith and Ringleader role correction (#1164), [Pages run 53211801191](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53211801191).
+
+**dev.469** — Soft bridge steering (#1163), [Pages run 53211051971](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53211051971).
+
+**dev.468** — [Regional map](NPE_ONBOARDING_20261214.md) on phone and desktop (#1160). [Pages run 53209703946](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53209703946).
 
 **dev.467** — [Hawk Interception](COMBAT_CONDITIONS_V09.md#hawk-interception-and-healing) (#1162) applies 50% Wither alongside Dizzy for manual and anti-healer hits. [Pages run 53208719811](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53208719811).
 
@@ -259,7 +263,8 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.470** | Lantern Wraiths and their Ringleaders use spectral bolts and the ranged skill interval. Continue restores missing roles and retains existing waves. |
+| Source | **dev.471** | Active fallen companions earn Mastery without reviving; bilingual Barracks guide updated. |
+| Previous source | **dev.470** | Lantern Wraiths and their Ringleaders use spectral bolts and the ranged skill interval. Continue restores missing roles and retains existing waves. |
 | Previous source | **dev.469** | Soft bridge steering for manual movement. |
 | Earlier source | **dev.468** | Illustrated atlas, legend, habitat portraits and fortifications. |
 | Earlier source | **dev.455** | Unified 1,000-unit boss combat territory. |
@@ -276,7 +281,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.470`** | Lantern Shore and refreshed offline fingerprints. |
+| Build/cache version | **`0.9.1+snapshot.dev.471`** | Companion Mastery eligibility and refreshed offline fingerprints. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
