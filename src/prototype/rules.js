@@ -7214,8 +7214,9 @@
     meleeBand: [60,140], rangedBand: [60,150],
   };
   const companionJudgment = {
-    recoverySeconds: 5,
-    recoveryHpFraction: 0.3,
+    recoverySeconds: 60,
+    rescue: { deadline: 15, safeSeconds: 2, radius: 400, rendezvous: 120, hpFraction: 0.3 },
+    recoveryHpFraction: 1,
     assessSeconds: 0.4,
     paladinPackRadius: 80,
     supportRadius: 320,
@@ -7949,7 +7950,6 @@
   const companionSkills = {
     guardCooldown: 12,
     provoke: Object.freeze({ range: 260, duration: 4, bossDuration: 3, cooldown: 6 }),
-    globalCooldown: 1.5,
     veteran: {
       expeditionRank: 4,
       soldierWard: 0.2,
@@ -7991,6 +7991,8 @@
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const rangedCompanionBasicRange = 320;
   const balance = {
+    // Added before rank and move multipliers. Pure Power moves stay independent.
+    heroBaseDamageBonus: 12,
     regroupResponseRange: rangedCompanionBasicRange,
     dungeonRetrySeconds: 90,
     hpLossPerSecond: 0.20,
@@ -8088,15 +8090,15 @@
       roomGuardCrownsFraction: 0.35,
     },
     classes: {
-      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 11, speed: 300 },
+      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 9, speed: 300 },
       mage: { icon: '🧙‍♀️', hp: 90, mp: 100, power: 22, armor: 3, speed: 300 },
       ranger: { icon: '🏹', hp: 105, mp: 70, power: 20, armor: 5, speed: 320 },
     },
     // Innate class identity is automatic from level 1. Existing class bases and talents stay intact.
     classPassives: {
-      defaultArmorEffectiveness: 0.35,
+      defaultArmorEffectiveness: 1,
       paladin: {
-        hpPerLevel: 5, armorEffectivenessPerLevel: 0.01,
+        hpPerLevel: 5, armorEffectivenessPerLevel: 0.03,
         basicBlockBase: 0.20, basicBlockPerLevelGained: 0.01,
       },
       mage: { powerPerLevel: 2 },
@@ -8170,14 +8172,10 @@
         siphonFractionPerTier: 0.005,
         dustWardReductionPerTier: 0.01,
       },
-      // One native species maneuver, then one bounded elite signature after
-      // companion Skill 2. Shared squad spacing prevents simultaneous spam.
+      // Native and night abilities use the same duration on separate clocks.
       charmedSkills: {
-        basicCooldown: 12,
-        signatureCooldown: 22,
-        globalCooldown: 1.5,
-        basicSquadSpacing: 1.1,
-        eliteSquadSpacing: 3.5,
+        basicCooldown: 6,
+        signatureCooldown: 10,
         meleeManeuverReach: 175,
         basicSlowSeconds: 1.3,
         signatureSlowSeconds: 1.6,
@@ -8191,19 +8189,19 @@
       // Owner-selected third heritage skill for each Charmed species (#589).
       // This is a friendly adaptation, not the hostile boss's attack/AI.
       charmHeritage: Object.freeze({
-        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: 0, cooldown: 26, cap: 2, slow: 1.3 },
-        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: 0, cooldown: 28, cap: 1, push: 100 },
+        goblin: { name: 'Dust Entrainment', shape: 'cone', range: 110, halfAngle: 0.68, multiplier: 0, cooldown: 12, cap: 2, slow: 1.3 },
+        skeleton: { name: 'Disarticulation', shape: 'single', range: 105, multiplier: 0, cooldown: 13, cap: 1, push: 100 },
         // Hydraulic Jump shares Mirejaw's damage while retaining the companion leap.
-        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 0, cooldown: 32, cap: 1, dash: 90 },
-        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: 0, cooldown: 34, cap: 2, slow: 1.5 },
-        wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0, cooldown: 32, cap: 2, push: 100 },
-        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: 0, cooldown: 30, cap: 2 },
-        orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 0, cooldown: 28, cap: 1, dash: 65 },
-        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: 0, cooldown: 30, cap: 2 },
-        ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0, cooldown: 36, cap: 2, push: 100 },
-        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: 0, cooldown: 28, cap: 1, push: 100 },
-        wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0, cooldown: 34, cap: 2, slow: 1.7 },
-        stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 0, cooldown: 30, cap: 1, dash: 70 },
+        mireling: { name: 'Hydraulic Jump', shape: 'single', range: 160, multiplier: 0, cooldown: 15, cap: 1, dash: 90 },
+        reedbeast: { name: 'Mud Pumping', shape: 'circle', radius: 85, range: 170, multiplier: 0, cooldown: 16, cap: 2, slow: 1.5 },
+        wolf: { name: 'Crowd Dispersal', shape: 'circle', radius: 105, range: 105, multiplier: 0, cooldown: 15, cap: 2, push: 100 },
+        ogre: { name: 'Lateral Load Transfer', shape: 'line', range: 145, halfWidth: 24, multiplier: 0, cooldown: 14, cap: 2 },
+        orc: { name: 'Flank Command', shape: 'single', range: 125, multiplier: 0, cooldown: 13, cap: 1, dash: 65 },
+        archer: { name: 'Bad Deal', shape: 'cone', range: 115, halfAngle: 0.65, multiplier: 0, cooldown: 14, cap: 2 },
+        ashbeast: { name: 'Broodscreen Roar', shape: 'circle', radius: 110, range: 110, multiplier: 0, cooldown: 16, cap: 2, push: 100 },
+        crownguard: { name: 'Reversal', shape: 'single', range: 110, multiplier: 0, cooldown: 13, cap: 1, push: 100 },
+        wraith: { name: 'Pressure Grouting', shape: 'circle', radius: 95, range: 205, multiplier: 0, cooldown: 16, cap: 2, slow: 1.7 },
+        stalker: { name: 'Flank Command', shape: 'single', range: 140, multiplier: 0, cooldown: 14, cap: 1, dash: 70 },
       }),
       // Night skills keep separate clocks and effects. Soul Drain shares direct potency.
       charmNightNative: Object.freeze({
@@ -8265,7 +8263,7 @@
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
-      armor: { soldier: 10, archer: 5, pet: 6 },
+      armor: { soldier: 8, archer: 5, pet: 6 },
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
@@ -8306,16 +8304,15 @@
     rangedGuardian: {
       name: 'Guardian Covering Withdrawal',
       style: 'withdraw',
-      coefficient: 0.18,
-      warning: 1.0,
-      retreat: 115,
-      slowSeconds: 2,
+      coefficient: 0,
+      retreatSpeed: 700,
+      repeatDistance: 150,
+      separation: 250,
     },
     rangedFallback: {
       name: 'Covering Withdrawal',
       style: 'withdraw',
-      coefficient: 0.15,
-      warning: 0.85,
+      coefficient: 0,
       retreat: 105,
       slowSeconds: 2,
     },
@@ -9210,7 +9207,9 @@
       p.recovery, meleeInterval, 1);
   }
   maneuverDamage['Soul Drain'] = nightEnemyCombat.wraith.coefficient;
-  const rogueWarning = (plan, rank) => plan.warning || timing.rogueWarning[rank];
+  // Withdrawal is the action itself. Runtime and damage use the same zero windup.
+  const rogueWarning = (plan, rank) =>
+    rank === 'other' && plan.style === 'withdraw' ? 0 : plan.warning || timing.rogueWarning[rank];
   function rogueBudget(plan, rank, ranged, signature) {
     if (tacticalUtility[plan.name]) return 0;
     const boss = rank === 'boss';

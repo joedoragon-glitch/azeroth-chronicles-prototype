@@ -138,7 +138,7 @@ async function dimensions(page) {
         assert(terms.includes(language === 'en' ? 'Cooldown reduction' : 'Reducción de recuperación'));
         const values = await stats.nth(1).locator('dl dd').allTextContents();
         assert(values.includes('125'), 'Paladin passive HP visible');
-        assert(values.some((v) => v.includes('0.36') || v.includes('0,36')), 'Armor effect visible');
+        assert(values.some((v) => v.includes('1.03') || v.includes('1,03')), 'Armor effect visible');
         const minStatText = await stats.nth(1).locator('dl dt, dl dd').evaluateAll((items) =>
           Math.min(...items.map((node) => parseFloat(getComputedStyle(node).fontSize)))
         );

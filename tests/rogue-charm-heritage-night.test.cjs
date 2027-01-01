@@ -95,6 +95,34 @@ try {
     return () => rolls;
   }
 
+  // Each companion gets one action per decision, even when two allies
+  // choose the same move at the same time. Advance only the AI decision.
+  {
+    const g = fresh();
+    g.hero.skills[1] = 1;
+    const companions = [ally(g, 'wraith'), ally(g, 'wraith')];
+    const target = foe(g, 1050);
+    for (const [key, seconds] of [
+      ['skill2Cd', 10], ['skill1Cd', 6], ['skillNightCd', 6], ['skill3Cd', 16],
+    ]) {
+      for (const u of companions) {
+        Object.assign(u, { x: 1000, y: 1000, cd: 0.12 });
+        assert.equal(u[key], 0);
+        assert(g.companionTrySkill(u, target), key + ' independently ready');
+        assert.equal(u[key], seconds);
+        assert.equal(u.cd, 0.12, 'special preserves basic timer');
+        assert.equal(u.skillGlobalCd, R.tacticalFoundation.thinkingSeconds);
+        assert(!g.companionTrySkill(u, target), 'one special per decision');
+        u.skillGlobalCd = g.controlTick(u, 'skillGlobalCd', u.skillGlobalCd, 0.3, 0.3, false);
+      }
+    }
+    for (const u of companions) assert(!g.companionTrySkill(u, target), 'personal cooldowns still block repeats');
+  }
+  for (const [species, seconds] of Object.entries({
+    goblin: 12, skeleton: 13, mireling: 15, reedbeast: 16, wolf: 15, ogre: 14,
+    orc: 13, archer: 14, ashbeast: 16, crownguard: 13, wraith: 16, stalker: 14,
+  })) assert.equal(R.balance.companions.charmHeritage[species].cooldown, seconds);
+
   for (const species of Object.keys(selected)) {
     const game = fresh(), u = ally(game, species), e = foe(game);
     const def = R.balance.companions.charmHeritage[species];

@@ -178,6 +178,9 @@
       }
     }
     function save(game, profile) {
+      // Combat-only state cannot be replayed from a normalized snapshot.
+      // Keep the last complete save until heroRescued or death triggers a write.
+      if (game.heroRescue) return false;
       try {
         writeSnapshot(game);
         if (!['developer', 'arena'].includes(game.s.mode)) profile.activeMode = game.s.mode;

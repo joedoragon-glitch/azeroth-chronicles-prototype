@@ -1,5 +1,5 @@
 'use strict';
-// Product regression: live Rogue skill producers to pixels, actual Slow debt,
+// Product regression: live Rogue skill producers to pixels, Slow and Dizzy debt rules,
 // bounded stack display, expiry and special-action gates. No mock UI flags.
 const assert = require('node:assert/strict');
 const { createCanvas } = require('@napi-rs/canvas');
@@ -17,14 +17,14 @@ function fresh() {
   const g = new Campaign('normal', 'rogue', () => 0.9);
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x:500, y:500, order:null });
+  Object.assign(g.hero, { x:1200, y:500, order:null });
   g.zone().props = [];
   g.zone().buildings = [];
   g.s.party = [];
   const enemy = g.makeEnemy({
     species:'goblin', name:'Status test target', level:1,
     hp:10000, damage:0, xp:0, gold:0,
-  }, { x:590, y:500 });
+  }, { x:1290, y:500 });
   enemy.aggro = true;
   enemy.returning = false;
   g.zone().enemies = [enemy];
@@ -39,15 +39,16 @@ function paint(g) {
     return old.call(this, message, ...args);
   };
   const saved = JSON.stringify(g.snapshot());
-  Art.statuses(ctx, u => ({x:u.x, y:u.y}), g, 800, 680);
+  Art.statuses(ctx, u => ({x:u.x-700, y:u.y}), g, 800, 680);
   assert.equal(JSON.stringify(g.snapshot()), saved, 'painter may not alter saves');
   return { labels, pixels:Buffer.from(ctx.getImageData(0,0,800,680).data) };
 }
 {
   const {g,enemy} = fresh();
+  assert(!g.inMillhavenSanctuary(), 'Offensive songs need a field target');
   g.hero.skills[2] = 1;
   const before = paint(g);
-  assert.equal(g.cast(3, enemy.id, true), true, 'lawful actual charged Hush release');
+  assert.equal(g.cast(3, enemy.id, true), true, 'Shut the Band Up release');
   assert(g.rogueEnemySilenced(enemy), 'real Hush producer active');
   assert(!paint(g).pixels.equals(before.pixels), 'Hush must paint Silence in world');
   g.s.time += 20;
@@ -78,31 +79,37 @@ function paint(g) {
 }
 {
   const {g} = fresh();
-  const ally = g.unit('archer', 510, 500);
+  const ally = g.unit('archer', 1210, 500);
   g.s.party = [ally];
   ally.charmSupportCd = 10;
   const before = paint(g);
   assert(g.applySlow(ally, 2));
-  const debt = 2.25 * R.cooldownBalance.slowDebtFraction;
-  near(ally.charmSupportCd, 10 + debt, 'Charmed support Slow hit-time debt');
+  near(ally.charmSupportCd, 10, 'Slow leaves the support cooldown alone');
   assert(!paint(g).pixels.equals(before.pixels), 'ally world Slow must draw');
   assert(g.applySlow(ally, 2));
-  near(ally.charmSupportCd, 10 + 2 * debt, 'two active Slow hit debts');
-  assert(paint(g).labels.includes('×2'), 'stack count visible');
+  assert(paint(g).labels.includes('×2'), 'Slow stack count visible');
   ally.slow = 0; delete ally.slowStacks;
   assert(paint(g).pixels.equals(before.pixels), 'world Slow expires');
+  assert(g.applyDizzy(ally, 2));
+  const debt = 2.25 * R.cooldownBalance.slowDebtFraction;
+  near(ally.charmSupportCd, 10 + debt, 'Charmed support Dizzy hit-time debt');
+  assert(g.applyDizzy(ally, 2));
+  near(ally.charmSupportCd, 10 + 2 * debt, 'two active Dizzy hit debts');
+  assert(paint(g).labels.includes('×2'), 'Dizzy stack count visible');
   ally.charmSupportCd = 0;
-  assert(g.applySlow(ally, 2));
+  assert(g.applyDizzy(ally, 2));
   assert.equal(ally.charmSupportCd, 0, 'ready allied support unaffected');
 }
 {
   const {g,enemy} = fresh();
   enemy.hybridSelfHealCd = 10;
   assert(g.applySlow(enemy, 2));
+  near(enemy.hybridSelfHealCd, 10, "Slow leaves hybrid cooldown alone");
+  assert(g.applyDizzy(enemy, 2));
   near(enemy.hybridSelfHealCd, 10 + 2.25 * R.cooldownBalance.enemySlowDebtFraction,
-    'hybrid self-heal Slow hit-time debt');
+    'hybrid self-heal Dizzy hit-time debt');
   enemy.hybridSelfHealCd = 0;
-  assert(g.applySlow(enemy, 2));
+  assert(g.applyDizzy(enemy, 2));
   assert.equal(enemy.hybridSelfHealCd, 0, 'ready hybrid self-heal stays ready');
 }
 {
@@ -141,4 +148,4 @@ function paint(g) {
     'legal retreat special resumes after Hush expires');
   assert.equal(startedNight, 1, 'night special starts exactly once after Hush');
 }
-console.log('PASS live status effects: Rogue Hush/Wither pixels and expiry, Slow debt/stack/ally visibility, support/withdrawal gates');
+console.log('PASS live status effects: Rogue Hush/Wither pixels and expiry, Dizzy debt/Slow stack/ally visibility, support/withdrawal gates');

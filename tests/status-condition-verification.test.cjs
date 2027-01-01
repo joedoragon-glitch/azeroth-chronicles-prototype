@@ -136,22 +136,26 @@ verify('Rogue Hush must produce the same Silence world feedback as Mage Silence'
   assert.equal(g.rogueEnemySilenced(e), true, 'Actual Rogue Hush state not active');
   assert(paint(g).count > 0, 'KNOWN DEFECT: Rogue Hush produces no enemy Silence pixels');
 });
-verify('Charmed support cooldown receives the ordinary Slow hit-time debt', () => {
+verify('Charmed support cooldown receives the Dizzy hit-time debt', () => {
   const { g } = fixture('rogue');
   const ally = g.unit('archer', 500, 420);
   g.s.party.push(ally);
   ally.charmOrigin = 'audit-charm';
   ally.charmSupportCd = 10;
   assert(g.applySlow(ally, 2));
+  assert.equal(ally.charmSupportCd, 10);
+  assert(g.applyDizzy(ally, 2));
   const expected = 10 + 2.25 * Campaign.rules.cooldownBalance.slowDebtFraction;
   assert(Math.abs(ally.charmSupportCd - expected) < 1e-9,
     'KNOWN DEFECT: charmSupportCd ' + ally.charmSupportCd + ' versus expected ' + expected);
 });
-verify('Hybrid enemy heal cooldown receives the ordinary Slow hit-time debt', () => {
+verify('Hybrid enemy heal cooldown receives the Dizzy hit-time debt', () => {
   const { g, e } = fixture();
   e.hybrid = true;
   e.hybridSelfHealCd = 10;
   assert(g.applySlow(e, 2));
+  assert.equal(e.hybridSelfHealCd, 10);
+  assert(g.applyDizzy(e, 2));
   const expected = 10 + 2.25 * Campaign.rules.cooldownBalance.enemySlowDebtFraction;
   assert(Math.abs(e.hybridSelfHealCd - expected) < 1e-9,
     'KNOWN DEFECT: hybridSelfHealCd ' + e.hybridSelfHealCd + ' versus expected ' + expected);

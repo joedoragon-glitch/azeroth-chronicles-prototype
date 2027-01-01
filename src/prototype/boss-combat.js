@@ -1168,7 +1168,7 @@
           a.fromY = e.y;
         }
       }
-      enemyBackpedal(e, target, dt, territory) {
+      enemyBackpedal(e, target, dt, territory, room = Infinity) {
         if (this.hawkRetreatLocked(e, 'backpedal')) return false;
         const gap = dist(e, target),
           range = this.enemyRangedRange(e);
@@ -1180,8 +1180,8 @@
         )
           return false;
         const away = {
-          x: e.x + ((e.x - target.x) / Math.max(1, gap)) * 95,
-          y: e.y + ((e.y - target.y) / Math.max(1, gap)) * 95,
+          x: e.x + ((e.x - target.x) / Math.max(1, gap)) * Math.min(95, room),
+          y: e.y + ((e.y - target.y) / Math.max(1, gap)) * Math.min(95, room),
         };
         if (dist(away, e.home) >= territory || !this.clearSegment(e, away)) return false;
         const before = { x: e.x, y: e.y };
@@ -1203,14 +1203,14 @@
       }
       // A hybrid keeps ranged defensive footwork AND a genuine melee stance.
       // Backstep briefly during melee basic recovery; never cancel a ready
-      // strike, a committed aim/cast, or a Rogue regroup. A bounded, native
+      // strike, a committed aim or leader cast, or a Rogue regroup. A bounded, native
       // move preserves terrain collisions and the ordinary encounter leash.
-      enemyHybridBackstep(e, target, dt, territory) {
+      enemyHybridBackstep(e, target, dt, territory, room = Infinity) {
         if (
           !e?.hybrid || !this.enemyRanged(e) || !e.aggro ||
           e.hp <= 0 || e.neutral || e.returning || this.peace ||
           !target || target.hp <= 0 ||
-          e.telegraph || e.motion || e.rangedAim ||
+          (e.telegraph && this.enemyBasicClock(e) === 'basicCd') || e.motion || e.rangedAim ||
           this.tacticalRogueRegroup(e) || this.hawkRetreatLocked(e, 'backpedal')
         ) return false;
         const key = target === this.hero ? 'hero' : target.id,
@@ -1233,8 +1233,8 @@
           hybridSpacing.set(e, state);
         }
         const away = {
-          x: e.x + ((e.x - target.x) / Math.max(1, gap)) * 75,
-          y: e.y + ((e.y - target.y) / Math.max(1, gap)) * 75,
+          x: e.x + ((e.x - target.x) / Math.max(1, gap)) * Math.min(75, room),
+          y: e.y + ((e.y - target.y) / Math.max(1, gap)) * Math.min(75, room),
         };
         if (dist(away, e.home || e) >= territory - 24 ||
             !this.clearSegment(e, away, 12)) {
@@ -1281,7 +1281,7 @@
         // withdrawal cast. Neither Silence stops the normal covering basic
         // selected below this block.
         if (!this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            visible && this.ordinaryReady(e, 'cd')) {
+            visible && (this.enemyBasicClock(e) === 'cd' || this.ordinaryReady(e, 'cd'))) {
           if (
             (e.captain || e.roomCaptain) &&
             gap < (this.captainProfile(e)?.specialRange || 420)
@@ -1294,7 +1294,7 @@
             skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
             e.nightOnly &&
-            e.species === 'wraith' && e.cd <= 0 &&
+            e.species === 'wraith' &&
             e.specialCd <= 0 &&
             gap < R.nightEnemyCombat.wraith.radius
           )

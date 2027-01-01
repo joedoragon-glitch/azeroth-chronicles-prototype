@@ -85,18 +85,27 @@ for (const kind of ['recovery', 'treatment']) {
   g.hero.gold = cost;
   const enemy = threat(g);
   g.resolveCompanionCareRequests();
-  assert.equal(g.hero.gold, cost);
-  assert(target.hp < target.maxHp);
-  assert(g.s.companionCareRequests[kind]);
-  // Repeating the action must still cancel while temporarily blocked and already funded.
-  assert(g.requestCompanionCare(kind, b.id));
-  assert.equal(g.s.companionCareRequests[kind], null);
-  assert.equal(g.hero.gold, cost);
-  g.hero.gold = 0;
-  assert(
-    !g.requestCompanionCare(kind, b.id),
-    'money must be the only missing condition when queuing',
-  );
+  if (kind === 'recovery') {
+    assert.equal(g.hero.gold, 0);
+    assert.equal(target.hp, target.maxHp);
+    assert.equal(g.s.companionCareRequests.recovery, null);
+    target.hp = 0;
+    assert(g.requestCompanionCare(kind, b.id), 'allow an unpaid request in combat');
+    assert(g.requestCompanionCare(kind, b.id), 'cancel it before payment');
+  } else {
+    assert.equal(g.hero.gold, cost);
+    assert(target.hp < target.maxHp);
+    assert(g.s.companionCareRequests[kind]);
+    // Repeating the action must still cancel while temporarily blocked and already funded.
+    assert(g.requestCompanionCare(kind, b.id));
+    assert.equal(g.s.companionCareRequests[kind], null);
+    assert.equal(g.hero.gold, cost);
+    g.hero.gold = 0;
+    assert(
+      !g.requestCompanionCare(kind, b.id),
+      'money must be the only missing condition when queuing',
+    );
+  }
   enemy.aggro = false;
   assert(g.requestCompanionCare(kind, b.id));
   g.hero.gold = cost;

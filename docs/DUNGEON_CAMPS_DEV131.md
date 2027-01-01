@@ -21,6 +21,8 @@ The new preparation menu covers five main dungeons and four Treasuries. Side dun
 | Dark Crown | Citadel of Ashes | Cindermaw's Treasury |
 
 
+> A successful companion rescue leaves the dungeon retry timestamp untouched. Only a confirmed defeat starts or resets the 90-second window. Prepaid companion returns continue throughout the rescue.
+
 > **Recovery guidance update:** The existing first inspection menu shows the normal site briefing plus a bilingual explanation: reinforcements may arrive every 18 seconds, and each fallen active companion returns at full HP after 18 seconds even during combat. Later inspections keep the ordinary location description and camp/entry actions. Existing hero recovery point and enemy return mechanics are unchanged.
 
 ## Preparation without repeated prompts

@@ -3632,8 +3632,18 @@
   });
   // The phone shell forwards changed physical safe insets across the rotated frame.
   addEventListener('phone-safe-area-updated', () => platform.updateMenuDensity());
+  // Let system focus, pause and recovery dialogs continue working. During
+  // live withdrawal, intercept world gestures and hotkeys before delegation.
+  function spectateRescue(e) {
+    if (!started || !game?.heroRescue || paused || menu || sceneTransition) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  for (const type of ['pointerdown', 'click', 'keydown', 'touchstart', 'contextmenu'])
+    addEventListener(type, spectateRescue, { capture: true, passive: false });
   function activePlay() {
     return (
+      !game?.heroRescue &&
       started &&
       writerGuard.canWrite() &&
       !persistence.conflicted(game.s.mode) &&
@@ -9332,7 +9342,7 @@
     }
     if (n.kind === 'appointment') appointmentMenu(n);
     else if (n.kind === 'barracks') {
-      if (n.progress < 4) return game.interact(n);
+      if (n.progress < 4) return barracksMenu(n);
       if (game.firstBarracksVisit()?.id === n.id) {
         delete game.s.discovered[npePrefix + 'visitBase'];
         save();
@@ -14001,6 +14011,7 @@
           y: movingHero.y,
           zone: game.zoneId,
           deaths: game.s.statistics.deaths,
+          rescue: !!game.heroRescue,
           order: !!movingHero.order,
         };
       const simulationAt = performance.now(),
@@ -14056,6 +14067,12 @@
       // Preserve the existing crowd recorder contract: only *completed*
       // native simulation ticks become retained navigation samples.
       game.crowdDiagnosticsEndFrame();
+      if (!was.rescue && game.heroRescue) {
+        hideSelfView();
+        clearInput();
+        clearHeroQueue();
+        cancelCharge(false);
+      }
       if (
         startup?.needsMovement() &&
         game.hero === movingHero &&
@@ -14084,48 +14101,50 @@
         stageTimes.enemyAIMs = Math.max(0, marks.enemyEnd - marks.partyEnd);
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
-      syncTownEntry();
-      promptSideSurrender();
-      promptMason();
-      selectQueuedCharge();
-      updateQuestGuide();
-      updateNavigationGuide();
-      syncChargeReady();
-      // Held and committed charged skills cannot resume after a damaging hit.
-      // An ordinary tap below the input threshold remains an immediate skill.
-      if (
-        charge &&
-        charge.started !== null &&
-        game.partyChargeState(game.hero)?.interrupted &&
-        (charge.explicitForm || game.partyChargeNow() - charge.started >= chargeTapSeconds())
-      ) {
-        cancelCharge();
-        status('Charged skill interrupted by damage.');
+      if (!game.heroRescue && !was.rescue) {
+        syncTownEntry();
+        promptSideSurrender();
+        promptMason();
+        selectQueuedCharge();
+        updateQuestGuide();
+        updateNavigationGuide();
+        syncChargeReady();
+        // Held and committed charged skills cannot resume after a damaging hit.
+        // An ordinary tap below the input threshold remains an immediate skill.
+        if (
+          charge &&
+          charge.started !== null &&
+          game.partyChargeState(game.hero)?.interrupted &&
+          (charge.explicitForm || game.partyChargeNow() - charge.started >= chargeTapSeconds())
+        ) {
+          cancelCharge();
+          status('Charged skill interrupted by damage.');
+        }
+        observeChargeFeedback();
+        releaseCommittedCharge();
+        releaseQueuedCharge();
+        if (
+          game.s.mode !== 'developer' &&
+          true &&
+          game.hero === movingHero &&
+          PrototypeRules.movementBasicClasses[movingHero.class] &&
+          game.zoneId === was.zone &&
+          game.s.statistics.deaths === was.deaths &&
+          game.hero.basicCd <= 0 &&
+          now >= nextAutoBasicProbeAt
+        )
+          nextAutoBasicProbeAt = game.castMovementBasic() ? now : now + 100;
+        if (
+          game.hero === movingHero &&
+          game.zoneId === was.zone &&
+          game.s.statistics.deaths === was.deaths
+        ) {
+          const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
+          audio.footstep(game, distance);
+          if ((x || y || was.order) && distance > 0 && !npeDone('movement')) markNpe('movement');
+        }
+        finishNPCApproach();
       }
-      observeChargeFeedback();
-      releaseCommittedCharge();
-      releaseQueuedCharge();
-      if (
-        game.s.mode !== 'developer' &&
-        true &&
-        game.hero === movingHero &&
-        PrototypeRules.movementBasicClasses[movingHero.class] &&
-        game.zoneId === was.zone &&
-        game.s.statistics.deaths === was.deaths &&
-        game.hero.basicCd <= 0 &&
-        now >= nextAutoBasicProbeAt
-      )
-        nextAutoBasicProbeAt = game.castMovementBasic() ? now : now + 100;
-      if (
-        game.hero === movingHero &&
-        game.zoneId === was.zone &&
-        game.s.statistics.deaths === was.deaths
-      ) {
-        const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
-        audio.footstep(game, distance);
-        if ((x || y || was.order) && distance > 0 && !npeDone('movement')) markNpe('movement');
-      }
-      finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
       saveTimer += dt;
       if (saveTimer >= 5) {
@@ -14180,6 +14199,7 @@
           'archiveKnowledge',
           'travel',
           'death',
+          'heroRescued',
           'successor',
           'gameOver',
         ].includes(e.type),
@@ -14193,6 +14213,14 @@
       successionMenu();
     if (game.s.challenge.gameOver && !gateDismissed && !menu) gameOver();
     if (game.peace && game.s.finalRestCompleted && !game.s.endingAck && !menu) ending();
+    if (simulating && game.heroRescue) {
+      const r = game.heroRescue;
+      const left = Math.ceil(PrototypeRules.companionJudgment.rescue.deadline - r.elapsed);
+      if (r.shownSeconds !== left) {
+        r.shownSeconds = left;
+        status(language === 'es' ? `Rescate en curso · ${left} s` : `Companions withdrawing · ${left}s`);
+      }
+    }
     if (simulating) hudTimer += dt;
     if (hudTimer > 0.15) {
       hudTimer = 0;

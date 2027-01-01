@@ -172,7 +172,7 @@ test('native Dreadmaw withdrawal closure deliberately recenters its warned gaps'
   assert.deepEqual(e.dreadClosure.gaps, gaps);
   // Terrain may obstruct an opening after the shift: no guaranteed-exit rule.
 });
-test('support healing wins before firing, skills or Rogue; full cooldown and pulses retained', () => {
+test('support healing allows a basic and wins before other specials; full cooldown and pulses retained', () => {
   const { c, e, ally, step } = arena(mob('skeleton', true));
   ally.hp = ally.maxHp * 0.5;
   ally.aggro = true;
@@ -181,7 +181,7 @@ test('support healing wins before firing, skills or Rogue; full cooldown and pul
   step();
   assert(ally.supportHeal);
   assert.equal(e.supportHealCd, C.rules.enemySupportHealing.ordinary.cooldown);
-  assert(!c.s.projectiles.some(p => p.sourceId === e.id), "heal wins even over an immediate shot");
+  assert.equal(c.s.projectiles.filter(p => p.sourceId === e.id && p.basicAttack).length, 1, 'basic remains independent of healing');
   assert(!e.rangedAim && !e.telegraph);
   assert.equal(e.x, 1400);
   const hp = ally.hp;
@@ -306,7 +306,7 @@ test('forced movement, grabs and exposure are rejected without spending native r
     assert(!c.enemyWithdrawalPlan({ type: 'boss', family: id }, C.rules.attacks[id][0], 0));
 });
 for (const interrupt of [false, true]) {
-  test('Wraith holds only during Soul Drain, interrupt=' + interrupt, () => {
+  test('Wraith withdraws during Soul Drain, interrupt=' + interrupt, () => {
     const { c, e, step } = arena(mob('wraith'), 110);
     e.nightOnly = true;
     const start = [e.x, e.y];
@@ -314,7 +314,8 @@ for (const interrupt of [false, true]) {
     const cast = e.telegraph;
     cast.withdrawal = true;
     step();
-    assert.deepEqual([e.x, e.y], start);
+    assert(e.x < start[0], 'withdrawal continues');
+    assert.deepEqual([cast.x, cast.y], [e.x, e.y]);
     assert.equal(c.s.projectiles.filter(p => p.sourceId === e.id && p.basicAttack).length, 1);
     assert.equal(e.telegraph, cast);
     const remaining = e.cd;
@@ -324,12 +325,13 @@ for (const interrupt of [false, true]) {
     } else {
       cast.timer = .04;
       step();
-      assert.deepEqual([e.x, e.y], start);
+      assert.deepEqual([cast.x, cast.y], [e.x, e.y]);
       assert(Math.abs(e.cd - (remaining - .05)) < 1e-6);
     }
     assert(!e.telegraph && e.specialCd > 0);
+    const released = e.x;
     step();
-    assert(e.x < start[0], 'withdrawal resumes during cooldown');
+    assert(e.x < released, 'withdrawal continues during cooldown');
   });
 }
 console.log('PASS ' + passed + ' enemy withdrawal scenarios');

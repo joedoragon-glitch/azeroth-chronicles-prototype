@@ -277,7 +277,7 @@
       }
       combatTargets(includeMortal = false) {
         const z = this.s.zones[this.s.zone];
-        const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        const targets = [...(this.heroRescue ? [] : [this.hero]), ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
         return includeMortal ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
@@ -546,7 +546,7 @@
         // anchored and outside the close Rogue response radius requests a
         // fresh tactical assessment. This state remains unsaved/transient.
         const regroup = this.tacticalRogueRegroup(e);
-        if (regroup?.phase === 'anchored' && dist(origin, e) > R.balance.regroupResponseRange)
+        if (regroup?.phase === 'anchored' && dist(origin, e) > this.tacticalResponseRange(e))
           regroup.hitWhileAnchored = true;
         const previous = underFireAlerts.get(e);
         const realAttacker =
@@ -562,7 +562,7 @@
           expires: this.s.time + 4,
           nextSidestep: previous?.zone === this.zoneId ? previous.nextSidestep : 0,
         });
-        if (realAttacker && e.ranged && e.pack && e.hpTarget !== 0 && this.enemyHealProfile(e))
+        if (realAttacker && e.ranged && (e.pack || e.eliteKey) && e.hpTarget !== 0 && this.enemyHealProfile(e))
           this.assignHealerProtection(e, underFireAlerts.get(e), origin);
       }
 
@@ -1382,7 +1382,7 @@
         if (!hostileTarget)
           return slow * this.weakenedEnemyDamage(source) * this.snapshotPassiveOutgoingFactor(source);
         const base = source === this.hero
-          ? (this.power() + 12) * (1 + .15 * (this.skillFormRank(1, false) - 1))
+          ? (this.power() + R.balance.heroBaseDamageBonus) * (1 + .15 * (this.skillFormRank(1, false) - 1))
           : this.companionBasicAttackDamage(source);
         return slow * this.effectiveDamage(source, base, releaseFactor);
       }
@@ -1971,14 +1971,25 @@
           this.clearWeaken(u);
           this._wards?.delete(u);
           this.tacticalClearScatter(u);
+          // An instant recovery reuses this object and ID before the boss
+          // gets another tick. Release both ends of the old capture now.
+          if (u.keeperHeld || u.deathRollHeld) {
+            const victim = u === this.hero ? 'hero' : u.id;
+            for (const e of this.liveZone().enemies) {
+              if (e.hookedVictim === victim) e.hookedVictim = null;
+              if (e.deathRoll?.victim === victim) e.deathRoll = null;
+            }
+            u.keeperHeld = null;
+            u.deathRollHeld = false;
+          }
           // A fallen Rogue Charm frees its field slot, not its ownership.
           if (u !== this.hero) {
             // Report the actual end of the HP roll, never a forecast of death.
             if (this.s.party.includes(u))
               this.effects.push({ type: 'companionDeath', source: u.id, audioOnly: true });
-            this.reserveFallenRogueCharm(u);
+            if (!this.useRecoveryCredit(u)) this.reserveFallenRogueCharm(u);
           }
-          if (u === this.hero)
+          if (u === this.hero && !this.beginHeroRescue(cause))
             this.die(cause);
         }
         return true;

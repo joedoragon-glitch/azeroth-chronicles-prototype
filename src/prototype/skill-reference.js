@@ -292,7 +292,7 @@
         );
         if (slot === 8) metrics.push(
           { key: 'damage', label: 'Enemy damage per hit',
-            value: (game.power() + 12) * x.damage * (1 + 0.15 * (rank - 1)), unit: ' HP before defenses' },
+            value: (game.power() + R.balance.heroBaseDamageBonus) * x.damage * (1 + 0.15 * (rank - 1)), unit: ' HP before defenses' },
           { key: 'criticalChance', label: 'Your / companion critical chance', value: x.criticalChance * 100, unit: 'pp' },
           { key: 'specialDamage', label: 'Your / companion special damage', value: x.specialDamage * 100, unit: '%' },
           { key: 'silence', label: 'Silence against ordinary enemies', value: x.silence || 0, unit: 's' },
@@ -384,7 +384,7 @@
     let auto = null;
     if (slot === 1 && cls === 'rogue') {
       const cfg = R.rogueHeroFoundation.basic,
-        base = (power + 12) * scale * cfg.primaryMultiplier,
+        base = (power + R.balance.heroBaseDamageBonus) * scale * cfg.primaryMultiplier,
         tapCfg = game.rogueSkill1Config(false, rank),
         chargeCfg = game.rogueSkill1Config(true, rank);
       auto = {
@@ -404,7 +404,7 @@
       add(auto, 'criticalCadenceDuration', 'Critical-only boon duration',
         game.rogueCadenceAtRank(rank).seconds, 's');
       for (const [form, x] of [[tap, tapCfg], [charge, chargeCfg]]) {
-        add(form, 'damage', 'Damage per enemy', (power + 12) * scale * x.damage);
+        add(form, 'damage', 'Damage per enemy', (power + R.balance.heroBaseDamageBonus) * scale * x.damage);
         add(form, 'reach', 'Reach', x.range);
         add(form, 'radius', 'Area radius', x.radius);
         add(form, 'targets', 'Maximum enemy hits', x.cap);
@@ -414,7 +414,7 @@
         if (crit) form.metrics.push(crit);
       }
     } else if (slot === 1) {
-      const base = (power + 12) * scale,
+      const base = (power + R.balance.heroBaseDamageBonus) * scale,
         first = R.chargedSkills.first;
       auto = {
         title: 'Automatic basics',

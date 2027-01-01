@@ -121,19 +121,21 @@ Each row gives one contact. Multiply by the count for that component’s schedul
 
 ## Rogue, signature, shared and fallback damage
 
+**dev.448 amendment.** Disengaging Shot, Retreating Axe and Covering Stone now withdraw immediately. Removing the 0.75-second warning leaves the 0.8-second recovery and the 1.15-second ranged interval. The shared multiplier is 1 + 0.8 / 1.15 = 169.57%, previously 234.78%. Guardian Covering Withdrawal remains a self-ward with zero damage.
+
 One percentage point corresponds to one raw point at 100 attack power. Multiply each percentage by the actual user’s power. Shared names use the same rate even when the user’s cooldown or attack differs. Control-only profiles remain at zero.
 
 | Move | Old | New |
 |---|---:|---:|
 | Bone Hook | 100% | 306.67% |
-| Disengaging Shot | 90% | 234.78% |
+| Disengaging Shot | 90% | 169.57% |
 | Battle Shove | 70% | 306.67% |
 | Rockside Slam | 150% | 306.67% |
 | Retreating Bog Spit | 65% | 234.78% |
 | Reed Spit Screen | 70% | 234.78% |
 | Cinder Spit Screen | 100% | 234.78% |
-| Retreating Axe | 110% | 234.78% |
-| Covering Stone | 120% | 234.78% |
+| Retreating Axe | 110% | 169.57% |
+| Covering Stone | 120% | 169.57% |
 | Alpha Crossbite | 150% | 393.33% |
 | Ossuary Rattle | 90% | 406.67% |
 | Nightclaw Reversal | 140% | 386.67% |

@@ -56,9 +56,9 @@ g.s.party = [soldier,archer,melee,ranged];
 for (let rank=0; rank<=5; rank++) {
   g.s.expeditionSkills.sharedTraining = rank;
   // The melee restriction applies only to the added effect of Fortitude.
-  near(g.armorEffectivenessFor(g.hero),.46);
+  near(g.armorEffectivenessFor(g.hero),1.33);
   near(g.companionInheritedHpBonus(),rank*11);
-  for (const u of g.s.party) near(g.armorEffectivenessFor(u),.35+.11*rank/5);
+  for (const u of g.s.party) near(g.armorEffectivenessFor(u),1+.33*rank/5);
   for (const u of [soldier,melee]) near(g.basicBlockChance(u),rank*.06);
   for (const u of [archer,ranged]) assert.equal(g.basicBlockChance(u),0);
 }

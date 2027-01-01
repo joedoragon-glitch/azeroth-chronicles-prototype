@@ -35,7 +35,6 @@
     // are weak keys; a zone or class change automatically invalidates them.
     const roguePerformanceBoons = new WeakMap();
     const charmedPursuitWindows = new WeakMap();
-    const charmedSquadSkills = new WeakMap();
     // A charge fizzle earns the pet's ready first special one brief turn.
     // Kept outside unit/save state; never shared across pets or campaigns.
     const petFirstAfterFailedCharge = new WeakMap();
@@ -540,7 +539,7 @@
         // Keep normal skills and basics available while moving or holding.
         const foe = dist(u, e) <= reach && this.line(u, e) ? e :
           threats.find(t => t.hp > 0 && t.hpTarget !== 0 && dist(u, t) <= reach && this.line(u, t)) || e;
-        if (this.line(u, foe) && !this.companionTrySkill(u, foe)) this.companionCoverAttack(u, foe, true);
+        if (this.line(u, foe) && !this.companionCombatAction(u, foe)) this.companionCoverAttack(u, foe, true);
         return true;
       }
       companionSurvivalMode(u) {
@@ -1475,7 +1474,7 @@
           state.point = { x: u.x, y: u.y };
           this.clearCompanionTravel(u);
           const fired = contribution.slot
-            ? this.companionTrySkill(u, contribution.target)
+            ? this.companionCombatAction(u, contribution.target)
             : this.companionCoverAttack(u, contribution.target);
           if (fired) this._tacticalPartyTargets?.set(u.id, contribution.target.id);
           return true;
@@ -1633,6 +1632,12 @@
         )
           return false;
         if (u.type === 'pet') return this.petDefensiveCounter(u, e, followUp, withdrawalTargets);
+        // A normal shot alongside a special needs the same launch cue.
+        // Free follow-ups keep their own timing and presentation below.
+        if (u.type === 'archer' && !followUp) {
+          this.archerBasic(u, e, dist(u, e));
+          return true;
+        }
         if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
@@ -2260,8 +2265,7 @@
               this.s.time + veteran.soldierWardSeconds);
           }
           u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-          u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
-          u.cd = Math.max(u.cd, 0.4);
+          u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
           // A blocked Power Strike still spends its cooldown and shows the
           // swing, but must not emit a landed melee impact or grant its ward.
           if (landed) this.event('melee', {
@@ -2298,8 +2302,7 @@
         if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
         u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
-        u.cd = Math.max(u.cd, 0.4);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         const shot = Math.max(1, dist(u, target));
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
@@ -2464,7 +2467,7 @@
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
         u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -2649,14 +2652,12 @@
           spec = R.tacticalUtility[def?.name],
           native = kind === 'native',
           cooldown = native ? 'skillNightCd' : 'skill3Cd',
-          cfg = R.balance.companions.charmedSkills,
-          team = charmedSquadSkills.get(this) ||
-            { basic: 0, elite: 0, heritage: 0, lastTime: this.s.time };
+          cfg = R.balance.companions.charmedSkills;
         if (!this.isCharmedCompanion(u) || u.active === false ||
             u.hp <= 0 ||
             (this.hero.class !== 'rogue' && !u.charmRingleaderTrained) ||
+            !this.ordinaryReady(u, 'skillGlobalCd') ||
             !def || (target.hpTarget === 0 && !spec && !def.slow && !def.push) || (u[cooldown] || 0) > 0 ||
-            this.s.time < (team[native ? 'basic' : 'heritage'] || 0) ||
             dist(u, target) > def.range) return false;
         const from = { x: u.x, y: u.y },
           targetRange = Math.max(1, dist(u, target));
@@ -2770,12 +2771,7 @@
             this.move(u, flank, 560, 0.16);
         }
         u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
-        u.skillGlobalCd = cfg.globalCooldown;
-        u.cd = Math.max(u.cd, 0.35);
-        team[native ? 'basic' : 'heritage'] =
-          this.s.time + (native ? cfg.basicSquadSpacing : cfg.eliteSquadSpacing);
-        team.lastTime = this.s.time;
-        charmedSquadSkills.set(this, team);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
           kind, x: visualCenter.x, y: visualCenter.y,
@@ -2818,25 +2814,17 @@
             ? this.companionCombatReach(u)
             : Math.min(cfg.meleeManeuverReach, this.companionCombatReach(u) + 25),
           distance = dist(u, target),
-          team = charmedSquadSkills.get(this) ||
-            { basic: 0, elite: 0, heritage: 0, lastTime: this.s.time },
           nightNative = R.balance.companions.charmNightNative[species],
           heritage = R.balance.companions.charmHeritage[species];
-        if (this.s.time < team.lastTime) {
-          team.basic = 0;
-          team.elite = 0;
-          team.heritage = 0;
-        }
-        team.lastTime = this.s.time;
         if (distance > reach &&
             !(nightNative && distance <= nightNative.range) &&
             !(this.charmedEliteTrained(u) && heritage &&
               distance <= heritage.range)) return false;
         // A solid wave can favor a native ward, never a substitute attack.
         if (wardOnly && (!R.tacticalUtility[ordinary.name]?.ward || distance > reach ||
-            !this.companionReady(u, 'skill1Cd', true) || this.s.time < team.basic)) return false;
+            !this.companionReady(u, 'skill1Cd', true))) return false;
         const eliteReady = !wardOnly && distance <= reach && !!signature &&
-          this.companionReady(u, 'skill2Cd', true) && this.s.time >= team.elite;
+          this.companionReady(u, 'skill2Cd', true);
         const nearby = eliteReady && ['scatter', 'sweep'].includes(signature.effect)
           ? this.zone().enemies.filter((e) =>
             e.hp > 0 && !e.neutral && !e.returning &&
@@ -2848,14 +2836,12 @@
         const elite = eliteReady &&
           (signature.effect === 'scatter' || signature.effect === 'sweep'
             ? nearby.length > 0 : true);
-        // Native then Ringleader retain priority when their timers are ready.
-        // Heritage is a genuine third skill, never a replacement or a reason
-        // to starve a ready existing action. It fills the next legal opening.
+        // One choice per decision. Only the released skill starts a cooldown.
+        // Signatures and native moves take priority over heritage.
         // Night-native powers are ADDITIONAL, not a replacement for the
         // species' Rogue basic. This preserves the authored ordinary,
         // Skill-2 Ringleader, night signature and third heritage identities.
-        if (!elite && (!this.companionReady(u, 'skill1Cd', true) ||
-            this.s.time < team.basic || distance > reach)) {
+        if (!elite && (!this.companionReady(u, 'skill1Cd', true) || distance > reach)) {
           if (nightNative && this.charmedSpeciesSpecial(
               u, target, nightNative, 'native')) return true;
           return this.charmedEliteTrained(u) &&
@@ -2967,11 +2953,7 @@
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
           this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
-        u.skillGlobalCd = cfg.globalCooldown;
-        u.cd = Math.max(u.cd, 0.35);
-        team[elite ? 'elite' : 'basic'] = this.s.time +
-          (elite ? cfg.eliteSquadSpacing : cfg.basicSquadSpacing);
-        charmedSquadSkills.set(this, team);
+        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('companionSkill', {
           source: u.id, unitType: u.type,
           skill: profile.name, targetId: target.id, slot,
@@ -3009,6 +2991,13 @@
         if (threats.some(e => e.hpTarget !== 0 && inReach(e))) return false;
         const fallback = mortalTargets.find(inReach);
         return !!fallback && this.companionTrySkill(u, fallback);
+      }
+      // A successful special owns this AI decision. A due basic still uses
+      // its own line, range, survival and target checks after any movement.
+      companionCombatAction(u, target) {
+        if (!this.companionTrySkill(u, target)) return false;
+        this.companionPreparingBasic(u, target);
+        return true;
       }
       companionTrySkill(u, target) {
         if (this.townBlocksOffense(u)) return false;
@@ -3331,9 +3320,9 @@
       // The Heal command is an ability, not a hero-class check. A legitimate
       // Charmed ranged creature uses its existing support cooldown; a boss pet
       // qualifies only when an authored skill explicitly heals an ally.
-      healCompanionCasters() {
+      healCompanionCasters(includeCaptured = false) {
         return this.activeLivingParty().filter((u) => {
-          if (u.keeperHeld || u.deathRollHeld) return false;
+          if (!includeCaptured && (u.keeperHeld || u.deathRollHeld)) return false;
           if (u.type === 'archer')
             return !u.charmOrigin || (!u.order && this.isCharmedCompanion(u));
           return u.type === 'pet' && !u.order && this.petUnlocked(u.petFamily) &&
@@ -3724,10 +3713,10 @@
         )
           this.rangerSupport('mana', false);
       }
-      companionServiceReason({ recovery = false } = {}) {
-        if (this.hero.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver)
+      companionServiceReason({ recovery = false, paid = false } = {}) {
+        if ((this.hero.hp <= 0 && !(paid && this.heroRescue)) || this.s.challenge.pending || this.s.challenge.gameOver)
           return 'Companion services require a living, available hero.';
-        if (recovery ? this.recoveryThreat() : this.refugeThreat()) return 'Companion services wait until nearby combat has ended.';
+        if (!paid && (recovery ? this.recoveryThreat() : this.refugeThreat())) return 'Companion services wait until nearby combat has ended.';
         return '';
       }
       companionServiceSourceReason(barracksId, zone = this.zoneId) {
@@ -3925,7 +3914,7 @@
             : 'No requested party member is still wounded.';
         if (targets.some((u) => u.expeditionId))
           return 'A requested companion is away on a resource expedition.';
-        const serviceReason = this.companionServiceReason({ recovery: true });
+        const serviceReason = this.companionServiceReason({ recovery: true, paid: kind === 'recovery' });
         if (serviceReason) return serviceReason;
         if (options.checkSource) {
           const sourceReason = this.companionServiceSourceReason(request.barracksId, request.zone);
@@ -4057,6 +4046,23 @@
             continue;
           if (this.recover(companionId)) this.removeCompanionRecoveryRequest(companionId);
         }
+        // Named recoveries have priority. Each standing order funds exactly
+        // one future credit. Never turn an empty queue into a subscription.
+        const care = this.s.companionCareRequests, cost = this.companionRecoveryCost();
+        // A refund is spendable, but should not buy the same credit straight back.
+        if (care.creditRefund) care.creditRefund = Math.min(this.hero.gold, care.creditRefund);
+        const available = this.hero.gold - (care.creditRefund || 0);
+        if (care.pendingCredits && available >= cost && this.s.mode !== 'arena' &&
+            !this.companionServiceReason({ paid: true })) {
+          const count = Math.min(care.pendingCredits, Math.floor(available / cost));
+          if (this.spend(count * cost)) {
+            care.pendingCredits -= count;
+            if (!care.pendingCredits) delete care.creditRefund;
+            care.credits = (care.credits || 0) + count;
+            this.notice('Recovery credits purchased', 3, '+' + count, 'feedback',
+              { textEs: 'Créditos de recuperación comprados' });
+          }
+        }
         const treatment = this.s.companionCareRequests.treatment;
         if (!treatment) return;
         if (
@@ -4105,22 +4111,58 @@
         if (!this.spend(this.companionRecoveryCost())) return false;
         return this.restoreFallenCompanion(dead);
       }
+      queueRecoveryCredit(barracksId = null) {
+        const care = this.s.companionCareRequests, pending = care.pendingCredits || 0;
+        if (this.s.mode === 'arena' || this.hero.gold >= this.companionRecoveryCost() ||
+            this.companionServiceSourceReason(barracksId) || this.companionServiceReason({ paid: true }) ||
+            !Number.isSafeInteger((care.credits || 0) + pending + 1)) return false;
+        care.pendingCredits = pending + 1;
+        return true;
+      }
+      cancelRecoveryCredit(all = false) {
+        const care = this.s.companionCareRequests;
+        if (!care.pendingCredits) return false;
+        care.pendingCredits = all ? 0 : care.pendingCredits - 1;
+        if (!care.pendingCredits) delete care.creditRefund;
+        return true;
+      }
+      refundRecoveryCredits(count, barracksId = null) {
+        const care = this.s.companionCareRequests, amount = count * this.companionRecoveryCost();
+        if (this.s.mode === 'arena' || !Number.isSafeInteger(count) || count < 1 ||
+            count > (care.credits || 0) || this.companionServiceSourceReason(barracksId) ||
+            this.hero.gold + amount > 1e9 || !this.refundCrowns(amount)) return false;
+        care.credits -= count;
+        if (care.pendingCredits)
+          care.creditRefund = Math.min(this.hero.gold, (care.creditRefund || 0) + amount);
+        return true;
+      }
+      buyRecoveryCredit(barracksId = null) {
+        const care = this.s.companionCareRequests, count = care.credits || 0;
+        if (this.s.mode === 'arena' || this.companionServiceSourceReason(barracksId) ||
+            this.companionServiceReason({ paid: true }) || !Number.isSafeInteger(count + (care.pendingCredits || 0) + 1) ||
+            !this.spend(this.companionRecoveryCost())) return false;
+        care.credits = count + 1;
+        return true;
+      }
+      useRecoveryCredit(u) {
+        const care = this.s.companionCareRequests;
+        if (!care.credits || this.s.mode === 'arena' || u.hp > 0 || u.active === false ||
+            u.expeditionId || !this.s.party.includes(u)) return false;
+        this.restoreFallenCompanion(u);
+        care.credits--;
+        this.removeCompanionRecoveryRequest(u.id);
+        return true;
+      }
       advanceCompanionRecovery(dt) {
         if (this.s.mode === 'arena') return;
-        let dungeon, blocked;
+        let dungeon;
         for (const u of this.s.party) {
           if (u.hp > 0 || u.active === false || u.expeditionId) {
             recoveryElapsed.delete(u);
             continue;
           }
-          // Dungeon reinforcements and fallen companions share the delay,
-          // not a collective wave. Only field recovery requires safety.
+          if ((this.hero.hp <= 0 && !this.heroRescue) || this.useRecoveryCredit(u)) continue;
           dungeon ??= this.isDungeon();
-          blocked ??= this.hero.hp <= 0 || (!dungeon && this.recoveryThreat());
-          if (blocked) {
-            recoveryElapsed.delete(u);
-            continue;
-          }
           const previous = recoveryElapsed.get(u);
           const seconds = (previous?.dungeon === dungeon ? previous.seconds : 0) + dt;
           const delay = dungeon ? R.dungeonReinforcement.delay : R.companionJudgment.recoverySeconds;
@@ -4129,15 +4171,36 @@
             continue;
           }
           this.removeCompanionRecoveryRequest(u.id);
-          this.restoreFallenCompanion(u, dungeon ? 1 : R.companionJudgment.recoveryHpFraction);
+          this.restoreFallenCompanion(u);
         }
       }
-      restoreFallenCompanion(dead, hpFraction = 1) {
+      companionReturnPoint(dead) {
+        const anchor = this.heroRescue?.leader || this.hero;
+        let threat, nearest = Infinity;
+        for (const e of this.liveZone().enemies) {
+          if (!e.aggro || e.hp <= 0 || e.neutral || e.returning) continue;
+          const d = dist(e, anchor);
+          if (e.id === this.s.heroTarget) { threat = e; break; }
+          if (d < nearest) { nearest = d; threat = e; }
+        }
+        const angle = threat ? Math.atan2(anchor.y - threat.y, anchor.x - threat.x) : 0;
+        const others = this.activeLivingParty().filter(u => u !== dead);
+        for (const r of threat ? [120, 90, 60, 30] : [40, 70]) {
+          for (const offset of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+            const a = angle + offset * (threat ? Math.PI / 8 : Math.PI / 4);
+            const p = { x: anchor.x + r * Math.cos(a), y: anchor.y + r * Math.sin(a) };
+            if (!this.blocked(p.x, p.y) && this.line(anchor, p) &&
+                !others.some(u => dist(u, p) < 30)) return p;
+          }
+        }
+        return this.safe(anchor.x, anchor.y);
+      }
+      restoreFallenCompanion(dead) {
         recoveryElapsed.delete(dead);
         const id = dead.id,
           active = dead.active !== false,
           charmOrigin = dead.charmOrigin ? { ...dead.charmOrigin } : null,
-          p = this.safe(this.hero.x + 40, this.hero.y),
+          p = this.companionReturnPoint(dead),
           u = this.unit(dead.type, p.x, p.y, dead.petFamily);
         if (charmOrigin) {
           u.charmOrigin = charmOrigin;
@@ -4160,6 +4223,10 @@
         const masteryPoints = dead.masteryPoints || 0,
           masteryGuardianKeys = [...(dead.masteryGuardianKeys || [])],
           charmRingleaderTrained = dead.charmRingleaderTrained === true;
+        // Keep running cooldowns across a paid return, including native pet skills.
+        for (const key of Object.keys(u)) {
+          if (/cd$/i.test(key) && dead[key] > 0) u[key] = dead[key];
+        }
         Object.assign(dead, u, {
           id, active, slow: 0, masteryPoints, masteryGuardianKeys,
           ...(charmOrigin ? { charmRingleaderTrained } : {}),
@@ -4172,7 +4239,7 @@
         // its original registered identity has been restored so a nighttime
         // pet or Charmed survivor returns with the live monster passive.
         this.syncMonsterNightStats(dead);
-        if (hpFraction < 1) dead.hp = dead.maxHp * hpFraction;
+        this.restoreFullHp(dead);
         this.clearControl(dead);
         delete dead.dizzyDebt;
         delete dead.controlRolls;
@@ -4806,7 +4873,7 @@
             // cone and circle heritage options could never become reachable.
             // Ordinary Rangers keep their original covering-shot behavior.
             const defensiveSkill = !!monster && !!u.charmOrigin &&
-              this.companionTrySkill(u, e);
+              this.companionCombatAction(u, e);
             const covered = defensiveSkill || this.companionCoveringShot(u, e);
             if (!monster && !covered && visible && d <= this.companionCombatReach(u))
               this.archerBasic(u, e, d);
@@ -4861,13 +4928,13 @@
             );
             return;
           }
-          if (this.companionTrySkill(u, e)) return;
+          if (this.companionCombatAction(u, e)) return;
           if (!monster && threats?.length > 1 && this.companionMovingStrike(u, e, threats, true)) return;
           this.archerBasic(u, e, d);
           return;
         }
         if (u.type !== 'soldier') return;
-        if (this.line(u, e) && dist(u, e) <= 185 && this.companionTrySkill(u, e)) return;
+        if (this.line(u, e) && dist(u, e) <= 185 && this.companionCombatAction(u, e)) return;
         if (threats?.length > 1) this.companionMovingStrike(u, e, threats, true);
         if (dist(u, e) > this.companionCombatReach(u) || !this.line(u, e)) {
           const point = this.hero.class === 'rogue' && !u.order && !this.s.recallActive &&
@@ -4897,6 +4964,154 @@
               y: e.y,
               target: e.id,
             });
+        }
+      }
+      // Use capability, not the ordinary Heal cooldown. A dual-role pet
+      // cannot fill both seats. Keep the same pair until a replacement is needed.
+      rescuePair(previous = null, includeCaptured = false) {
+        const available = u => !u.expeditionId && !u.order &&
+          (includeCaptured || (!u.keeperHeld && !u.deathRollHeld));
+        const healers = this.healCompanionCasters(includeCaptured).filter(available);
+        const melee = this.activeLivingParty().filter(u => available(u) && !this.companyRanged(u));
+        const rank = (a, b) => b.hp / b.maxHp - a.hp / a.maxHp;
+        melee.sort(rank);
+        healers.sort(rank);
+        if (previous && melee.includes(previous.leader)) {
+          melee.splice(melee.indexOf(previous.leader), 1);
+          melee.unshift(previous.leader);
+        }
+        for (const leader of melee) {
+          const healer = previous && previous.healer !== leader && healers.includes(previous.healer)
+            ? previous.healer : healers.find(u => u !== leader);
+          if (healer) return { leader, healer };
+        }
+        return null;
+      }
+      beginHeroRescue(cause) {
+        if (this.s.mode === 'arena' || this.peace || this.heroRescue) return false;
+        const pair = this.rescuePair() || this.rescuePair(null, true);
+        if (!pair) return false;
+        this.heroRescue = { ...pair, cause, elapsed: 0, safe: 0, planAt: 0 };
+        this.clearTransientHeroEffects();
+        this.clearPartyCharges();
+        this._waterball = null;
+        this.s.heroTarget = null;
+        this.hero.order = null;
+        this.hero.path = [];
+        this.hero.supportEffects = [];
+        this.hero.shieldStance = 0;
+        this.hero.keeperHeld = null;
+        this.hero.deathRollHeld = false;
+        this.cancelRangerHealRequest();
+        this.anchorRescueCamera();
+        this.notice('Your companions are trying to rescue you.', 2, '', 'warning',
+          { textEs: 'Tus compañeros intentan rescatarte.' });
+        return true;
+      }
+      anchorRescueCamera() {
+        // Both renderers and the encounter simulation center on these coordinates.
+        // The hero stays at zero HP and is absent from the combat target list.
+        const { leader } = this.heroRescue;
+        this.hero.x = leader.x;
+        this.hero.y = leader.y;
+      }
+      refreshRescuePair() {
+        // Prefer free replacements. A temporary capture can delay the
+        // attempt, but only losing a role outright should end it early.
+        const r = this.heroRescue, pair = this.rescuePair(r) || this.rescuePair(r, true);
+        if (!pair) {
+          delete this.heroRescue;
+          this.die(r.cause);
+          return false;
+        }
+        if (pair.leader !== r.leader || pair.healer !== r.healer) {
+          Object.assign(r, pair, { safe: 0, planAt: 0, destination: null });
+        }
+        this.anchorRescueCamera();
+        return true;
+      }
+      rescueThreats() {
+        const { leader, healer } = this.heroRescue;
+        const radius = R.companionJudgment.rescue.radius;
+        return this.liveZone().enemies.filter(e => e.hp > 0 && e.aggro && !e.neutral &&
+          (dist(e, leader) < radius || dist(e, healer) < radius));
+      }
+      planRescueWithdrawal(warnings) {
+        const r = this.heroRescue, u = r.leader;
+        const foes = r.pursuers = this.rescueThreats();
+        if (!foes.length) { r.destination = null; r.planAt = 0; return; }
+        if (r.elapsed < r.planAt && (!r.destination || dist(u, r.destination) > 30)) return;
+        r.planAt = r.elapsed + 0.45;
+        r.destination = null;
+        let best = -Infinity;
+        const nearby = this.liveZone().enemies.filter(e => e.hp > 0 && !e.neutral &&
+          !e.returning && dist(e, u) < 850);
+        const closest = foes.reduce((a,b) => dist(a,u) <= dist(b,u) ? a : b);
+        const away = Math.atan2(u.y - closest.y, u.x - closest.x);
+        // Enemy regroup destinations lead to monster packs. Use the same
+        // collision and route solver but score exits by separation instead.
+        for (const reach of [360, 180, 80]) {
+          for (let i = 0; i < 12; i++) {
+            const angle = away + i * Math.PI / 6;
+            const p = { x: u.x + reach * Math.cos(angle), y: u.y + reach * Math.sin(angle) };
+            if (this.blocked(p.x,p.y) || this.barricadeCrossing(u,p) ||
+                this.companionAreaDanger(u,p,undefined,warnings.footprints)) continue;
+            let clearance = 700, exposure = 0;
+            for (const e of nearby) {
+              const d = dist(p,e);
+              clearance = Math.min(clearance, d + (e.aggro ? 0 : 100));
+              exposure += Math.max(0, 240 - d);
+            }
+            const score = clearance - exposure - 0.2 * dist(p, r.healer) -
+              (this.clearSegment(u,p) ? 0 : 250);
+            if (score > best) { best = score; r.destination = p; }
+          }
+          if (r.destination && this.clearSegment(u,r.destination)) break;
+        }
+      }
+      withdrawRescuer(u, living, warnings, dt) {
+        const r = this.heroRescue;
+        if (u.order || this.concussionActive(u)) return;
+        const patient = (u.type === 'archer' || u.type === 'pet') &&
+          this.selectCompanionHealTarget(living, false, true, u);
+        const healed = patient && this.castCompanionHeal(u, patient);
+        const pursuer = r.pursuers.find(e => !e.returning && dist(e,u) < 250 && this.line(u,e));
+        if (pursuer && !healed) {
+          if (!this.companyRanged(u) && u.hp <= u.maxHp * 0.5) this.frontlineDefense(u,pursuer);
+          else if (u.type === 'archer' && !u.charmOrigin) this.companionCoveringShot(u,pursuer);
+        }
+        if (this.masonRooted(u) || this._companionCharges?.has(u.id)) return;
+        if (this.rangedWarningResponse(u,living,dt,warnings.footprints,warnings.casters)) return;
+        const lead = u === r.leader;
+        const target = lead ? r.destination : r.leader;
+        if (!target) return;
+        const speed = this.meleeStepSpeed(u);
+        // Leave room for the healer to catch up without teleporting the party.
+        const pace = lead && dist(u,r.healer) > 100 ? 0.7 : 1;
+        this.follow(u, target, speed * pace, dt, lead ? 12 : u === r.healer ? 45 : 75);
+      }
+      settleHeroRescue(dt) {
+        if (!this.refreshRescuePair()) return;
+        const r = this.heroRescue, cfg = R.companionJudgment.rescue;
+        const {leader, healer} = r;
+        r.elapsed += dt;
+        const secure = !leader.keeperHeld && !leader.deathRollHeld &&
+          !healer.keeperHeld && !healer.deathRollHeld &&
+          !this.rescueThreats().length && dist(leader,healer) <= cfg.rendezvous &&
+          this.line(leader,healer) && !this.concussionActive(healer) && !this.mageSilenceActive(healer) &&
+          leader.hpTarget !== 0 && healer.hpTarget !== 0;
+        r.safe = secure ? r.safe + dt : 0;
+        if (r.safe + 1e-9 >= cfg.safeSeconds) {
+          delete this.heroRescue;
+          this.clearControl(this.hero);
+          this.hero.hp = this.hero.maxHp * cfg.hpFraction;
+          this.hero.order = null;
+          this.notice('Your companions rescued you.', 4, '', 'feedback',
+            { textEs: 'Tus compañeros te han rescatado.' });
+          this.event('heroRescued', { leader: leader.id, healer: healer.id });
+        } else if (r.elapsed + 1e-9 >= cfg.deadline) {
+          delete this.heroRescue;
+          this.die(r.cause);
         }
       }
       updateParty(dt, performanceMark = null) {
@@ -4977,6 +5192,7 @@
           if (p.persistent && p.kind === 'circle' && p.life > 0 && !p.anonymousCast &&
               p.total >= R.companionJudgment.rangedReactionSeconds)
             footprints.push({ shape: 'circle', x: p.x, y: p.y, radius: p.radius, source: p, cue: p });
+        if (this.heroRescue) this.planRescueWithdrawal(warnings);
         performanceMark?.('partySetupEnd');
         for (const u of living) {
           const recovery = this.cooldownRecoveryElapsed(u, dt);
@@ -5001,6 +5217,10 @@
             }
             continue;
           }
+          if (this.heroRescue) {
+            this.withdrawRescuer(u, living, warnings, dt);
+            continue;
+          }
           if (this.concussionActive(u)) {
             // No steering or order changes during Concussion.
             // Reserve a basic only against a viable foe. Skills get a control-only fallback.
@@ -5018,7 +5238,7 @@
                 }
                 if (!this.tacticalDirectTargetable(foe)) continue;
                 found = true;
-                if (!this.s.recallActive && this.companionTrySkill(u, foe)) break;
+                if (!this.s.recallActive && this.companionCombatAction(u, foe)) break;
                 if (this.companionReady(u, 'cd')) {
                   if (u.type === 'pet') this.petDefensiveCounter(u, foe);
                   else this.companionCoverAttack(u, foe, true);

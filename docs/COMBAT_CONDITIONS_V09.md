@@ -1,5 +1,21 @@
 # Combat conditions and secondary effects · current consolidated source
 
+## Armor effectiveness
+
+Each armor point absorbs one damage point before other defenses. Ordinary armor mitigation leaves at least 3 damage at that stage. Piercing and other existing exceptions keep their rules.
+
+The Paladin starts with 9 armor and gains 3 percentage points of effectiveness per level, including level 1. At level 1, each point absorbs 1.03 damage. At level 15 it absorbs 1.45. Shared Training passes the level bonus to companions at one fifth per rank when the current or fallen Paladin qualifies. Basic block has its own unchanged growth.
+
+Soldiers start with 8 armor. Shared Strength adds inherited equipment and reforge bonuses to this base. Archers retain 5 and ordinary pets retain 6.
+
+Loading a Paladin with the previous 8 or 11 base armor sets it to 9. Equipment and reforges remain separate.
+
+## Shared hero damage bonus
+
+Tune `balance.heroBaseDamageBonus` in `src/prototype/rules.js` to adjust the flat bonus shared by all four heroes. It starts at 12. A Ranger with 20 Power fires a first rank-one basic arrow for 32 before defenses. Setting the bonus to 0 would yield 20.
+
+Basic attacks, the skills that use this same base, hero terrain impacts and skill previews add the bonus before rank and move multipliers. The bonus leaves the Power stat, Power-only formulas, companion attacks, enemy attacks and armor unchanged. It is a game rule and is never stored in saves.
+
 ## Reading status icons
 
 Up to four harmful effects appear on the left and four benefits on the right. Each side uses first-observed order. Refreshing a bonus keeps its place. When a row opens, the oldest waiting effect still active gets it. Stack counts stay visible without a timer or panel. Armorbreaker uses the cracked shield in the column. The round gold Ward differs from the blue fortress shield above health.
@@ -177,11 +193,11 @@ Bosses and captains use a continuous basic attack cooldown. A melee swing or ran
 
 The current combat target must be alive, within basic range and reachable under the ordinary sight and cover rules. The basic cannot start a pursuit, redirect the special or restart its countdown. Existing mobile maneuvers keep their own movement rules. Bosses and captains retain their explicitly mobile casts and covering withdrawals.
 
-For other enemies, including guardians and Ringleaders, an active warning holds voluntary movement. They can still use a ready basic against their current legal target. The actor-only cast bar still uses live reach at release. A fixed ground mark stays fixed. Charged companion and pet skills likewise allow ordinary attacks on their intended target while they hold position. They keep their original charge deadline and interruption checks.
+Regular monsters, Guardians and Ringleaders continue pursuit, ranged spacing and tactical retreat during preparation. Roots, collision and normal movement restrictions still apply. Soul Drain travels with its caster. Shadow Pounce keeps its original landing point. They can still use a ready basic against their current legal target. The actor-only cast bar still uses live reach at release. A fixed ground mark stays fixed. Charged companion and pet skills likewise allow ordinary attacks on their intended target while they hold position. They keep their original charge deadline and interruption checks.
 
-The hold ends at release or interruption. It never extends through projectile travel, recovery or cooldown. The skill itself can still move its caster on release. Instant skills, hero controls and damage coefficients are unchanged.
+The companion hold ends at release or interruption. It never extends through projectile travel, recovery or cooldown. The skill itself can still move its caster on release. Hero controls are unchanged.
 
-For regular monsters, guardians and Ringleaders, completing a maneuver leaves the remaining basic cooldown intact. The old 0.80 s or 1.05 s recovery no longer replaces it. Tactical starts remain at least two seconds apart per actor. That limit applies only to tactical maneuvers. Night skills and heals use their own timers. Wraith withdrawal still checks basic readiness before starting Soul Drain (tracked separately in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982#issuecomment-8175677779)). Explicit control effects can still delay actions.
+For regular monsters, guardians and Ringleaders, completing a maneuver leaves the remaining basic cooldown intact. The old 0.80 s or 1.05 s recovery no longer replaces it. Tactical starts remain at least two seconds apart per actor. That limit applies only to tactical maneuvers. Night skills and heals use their own timers. Since #1140, a withdrawing Wraith can start Soul Drain while its basic is recovering. Explicit control effects can still delay actions.
 
 Hostile ranged basics fire immediately and use a 1.15 s base interval from dev.407. A frenzied Ringleader uses 0.69 s before night and leadership bonuses. Projectile flight, friendly ranged timing and melee intervals are unchanged.
 
@@ -535,3 +551,15 @@ Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remain
 ## Melee protection for ranged healers
 
 When a ranged healer takes damage, the nearest eligible melee packmate within 220 units can switch to the actual attacker for the existing four-second under-fire window. Later hits refresh the choice. Only engaged ordinary monsters, Guardians and Ringleaders respond. The attacker must be visible, alive and within the defender’s normal territory. Taunt, Provoke, committed moves and retreat keep priority. The response adds no damage, movement or healing bonuses and creates no saved state.
+
+A mixed Ringleader pair from one active wave also qualifies when neither has a pack. The protection check uses the existing wave key. It does not change pack membership, wake idle enemies or connect different waves.
+
+## Guardian and Ringleader maneuvers
+
+Ranged regular monsters, Guardians and Ringleaders use basic attack range to select tactical maneuvers. This means 320 units in the open or 416 when fortified, including covering maneuvers and decisions after regrouping. Impact areas, melee reach, line of sight and ally recruitment distance stay unchanged. Targeted Guardian and Ringleader moves check reach again at release using the current position. An out-of-range attempt spends no maneuver cooldown or control roll. A target can still escape after the warning begins. Fixed ground marks, caster-centered sweeps and basic attack ranges retain their own rules.
+
+The dev.448 movement rule supersedes the preparation hold in #1085 for regular monsters, Guardians and Ringleaders. Boss and captain movement stays independent. The two-second tactical minimum remains in effect even on instant withdrawals.
+
+Withdrawal maneuvers start without a warning. Guardian Covering Withdrawal grants its 20% ward for three seconds immediately. If closer than 250 units, the Guardian dashes away from the original attacker at 700 units per second, stopping at 250. While that ward remains active, closing to 150 units triggers another dash to 250 without renewing the ward. Normal backpedaling pauses between dashes. It checks the attacker’s position each tick and takes only the remaining distance on the last step. Starting at or beyond 250 grants the ward without moving. Basic attacks remain independent. Terrain, roots, Hawk Interception and loss of the attacker can end the retreat early. The three damaging withdrawals use the [adjusted damage budget](ENEMY_SKILL_DAMAGE.md#rogue-signature-shared-and-fallback-damage). Separate sidestep signatures and other warned moves retain their preparation.
+
+Mixed waves (#1052) store the first role separately and use the second kill for encounter identity. The first role, spawned actors and replacement dungeon defenders now copy projectile control with the other role fields. Older pending and live spitters recover missing values from the matching native projectile when spawned or restored. Explicit values survive. Mireling and Reed Beast spit carries 1.6 seconds of control. The ordinary rank applies Slow and the Ringleader applies Dizzy under the normal control rules. This covers pending and already active waves in existing saves. See `tests/enemy-maneuver-wave.test.cjs`.
