@@ -1,7 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.437 -->
-**Current code/build version:** `0.9.1+snapshot.dev.437` — Selecting a hero directly opens New Adventure setup, without a separate confirmation button. Begin Adventure remains the only standard campaign creation/replacement action. Candidate; not published.
+**Current code/build version:** `0.9.1+snapshot.dev.437` — Inspect the four heroes at the Millhaven watermill. Confirm Hero opens New Adventure setup. Begin Adventure remains the only standard campaign creation/replacement action. Candidate, unpublished.
+
+#1129 validation — EN/ES menu and persistence checks passed, including all four hero inspections, confirmation, setup return and replacement protection. The Canvas scene was rendered separately. Browser and physical-device layout acceptance remain open. The onboarding suite also fails on the pre-change branch at the normal cooldown assertion after a cast (npe-onboarding.test.cjs). This remains unresolved.
 
 **dev.436** — New Game uses two screens: hero selection and confirmation, then optional name, independent Succession and Nightmare checkboxes, and Skip tutorial. Begin Adventure retains the existing save-replacement safeguard. Published through [#1128](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1128) ([deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53069667912)).
 
@@ -187,7 +189,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.437** | Hero selection opens New Adventure setup directly. Save and challenge mechanics are unchanged. |
+| Source | **dev.437** | Tap to compare heroes at the mill, then confirm to open setup. Save and challenge mechanics are unchanged. |
 | Previous source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |

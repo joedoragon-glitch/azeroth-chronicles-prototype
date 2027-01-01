@@ -161,6 +161,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         .first()
         .click();
       if (!developer) {
+        await page.locator('#modal[data-view="class-select"] button.menu-primary').click();
         await page.locator('#modal[data-view="new-adventure"] button.menu-primary').click();
       }
     }

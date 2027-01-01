@@ -2421,3 +2421,103 @@ body[data-experience='phone'][data-phone-layout='left-hand'] #developer-basic {
     margin-inline: 0;
   }
 }
+
+/* Millhaven. Keep all heroes in reach while comparing the selected class. */
+body[data-experience].title-active #modal[data-view='class-select'].mill-picker,
+body[data-experience] #modal[data-view='class-select'].mill-picker {
+  width: min(1260px, calc(100vw - 30px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px)));
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(10px, 1.5vw, 22px);
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  container-type: inline-size;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-description {
+  grid-area: 1 / 2;
+  display: block;
+  font-size: clamp(14px, 1.32vw, 18px);
+  line-height: 1.38;
+  text-align: left;
+  margin: 0;
+  max-height: calc(100dvh - 148px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#modal.mill-picker .hero-intro-copy p { margin: 7px 0; }
+#modal.mill-picker .hero-intro-copy strong { color: #ffe3ac; font-size: 1.25em; }
+#modal.mill-picker .hero-intro-growth { color: #eed198; }
+#modal.mill-picker #modal-actions .menu-primary { min-height: 44px; width: 100%; text-align: center; }
+@media (max-width: 620px) and (orientation: portrait) {
+  body[data-experience] #modal[data-view='class-select'].mill-picker #modal-content {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  body[data-experience] #modal[data-view='class-select'].mill-picker #modal-description {
+    min-height: 0;
+    width: 100%;
+  }
+}
+#modal[data-view='class-select'].mill-picker .mill-lineup-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: none;
+  aspect-ratio: 12 / 5;
+  border-radius: 12px;
+  background: #30422d;
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice {
+  position: absolute;
+  margin: 0;
+  left: var(--hero-spot);
+  top: 15cqw;
+  font-size: 14px;
+  transform: translateX(-50%);
+  width: 17cqw;
+  min-width: 44px;
+  height: 25cqw;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 9px;
+  color: #fff3d2;
+  outline: none;
+}
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice:is(:hover,:focus-visible,.selected) {
+  border-color: #f9d995ad;
+  background: transparent;
+  box-shadow: 0 0 20px #f2cb6850;
+}
+
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions .class-character-choice > * {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+body[data-experience] #modal[data-view='class-select'].mill-picker #modal-actions button.class-character-choice[aria-pressed='true'] {
+  border: 2px solid #ffdb80;
+  box-shadow: inset 0 0 19px #ffd88055, 0 0 9px #ffd88077;
+}

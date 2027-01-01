@@ -95,6 +95,7 @@
     "Abyssal Torrent": "Torrente Abisal",
     "Arcane Cataclysm": "Cataclismo Arcano",
     "Ding and Sting": "Campanada y picotazo",
+    "Ding and Sting / Raise a Racket": "Campanada y picotazo / Alboroto",
     "Raise a Racket": "Alboroto",
     "Lead Feet": "Pies de plomo",
     "Can't Dance": "Así no se baila",
@@ -4729,6 +4730,7 @@
     const archiveReading = menu.view === 'archive-reading';
     // A4: make a long answer separately reachable for keyboard and assistive
     // technology without changing its full author-approved text or scroll.
+    descriptionHost.removeAttribute('aria-live');
     descriptionHost.tabIndex = archiveReading ? 0 : -1;
     if (archiveReading) descriptionHost.setAttribute('role', 'document');
     else {
@@ -4896,6 +4898,99 @@
     );
     canvas.dataset.previewSource = source.sourceType;
   }
+  // A title-only view of the real Greenwood map. This isolated map is never
+  // installed as the active game, ticked, or persisted.
+  const millSpots = [125, 320, 647, 843];
+  let millLineupScene;
+  function paintMillLineup(canvas, portraits) {
+    if (!PrototypeVisuals.floor || !PrototypeVisuals.terrain) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw Error('Canvas unavailable');
+    if (!millLineupScene) {
+      const stage = document.createElement('canvas');
+      stage.width = 960;
+      stage.height = 400;
+      const art = stage.getContext('2d');
+      // Use the existing terrain when available. No world generation on the
+      // normal fresh-title path, and never call zone() on a loaded save.
+      const z = game.s.zones.vale?.props?.some(p => p.greenwoodFacility === 'mill')
+        ? game.s.zones.vale
+        : new Campaign('normal', 'paladin', () => 0.5).zone();
+      const screen = ({ x, y }) => ({
+        x: 480 + (x - y + 150) * 0.76,
+        y: 167 + (x + y - 2600) * 0.27,
+      });
+      art.fillStyle = '#70845a';
+      art.fillRect(0, 0, stage.width, stage.height);
+      for (let x = 320; x <= 2080; x += 80)
+        for (let y = 640; y <= 2480; y += 80) {
+          const p = screen({ x, y });
+          if (p.x < -160 || p.x > 1120 || p.y < -100 || p.y > 500) continue;
+          PrototypeVisuals.floor(art, p, x, y, 0);
+        }
+      PrototypeVisuals.terrain(art, screen, 0, 3200, null,
+        { width: 960, height: 400 }, [], 0, false, z.props);
+      PrototypeVisuals.roads(art, z.roads || [], screen, 0, null, null,
+        z.footpaths || [], z.greenwoodRoadKinds || []);
+      PrototypeVisuals.footpaths(art, z.footpaths || [], screen, 0);
+      PrototypeVisuals.bridges(art, screen, 0);
+      let mill;
+      for (const prop of [...z.props].sort((a, b) => a.x + a.y - b.x - b.y)) {
+        const p = screen(prop);
+        if (p.x < -240 || p.x > 1200 || p.y < -140 || p.y > 235) continue;
+        const actor = { ...prop, renderKind: 'prop' };
+        PrototypeVisuals.furnishProp?.(actor, 'vale');
+        if (actor.greenwoodFacility === 'mill') mill = { actor, p };
+        else PrototypeVisuals.draw(art, actor, p, 0, false);
+      }
+      millLineupScene = { stage, mill, screen };
+    }
+    const { stage, mill, screen } = millLineupScene;
+    const cast = portraits.map((sprite, index) => ({
+      sprite, name: heroClassLabel(sprite.dataset.heroClass), x: millSpots[index],
+      y: [309, 330, 344, 324][index],
+    }));
+    const shade = ctx.createLinearGradient(0, 0, 0, 400);
+    shade.addColorStop(0, '#101b101c');
+    shade.addColorStop(.45, '#101b1000');
+    shade.addColorStop(1, '#101910df');
+    const paint = time => {
+      ctx.drawImage(stage, 0, 0);
+      for (const line of PrototypeVisuals.terrainMotionLines(0, screen, canvas, time)) {
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = line.width;
+        ctx.beginPath();
+        ctx.moveTo(line.x1, line.y1);
+        ctx.lineTo(line.x2, line.y2);
+        ctx.stroke();
+      }
+      if (mill) PrototypeVisuals.draw(ctx, { ...mill.actor, previewWheelAngle: time * .34 }, mill.p, 0, false);
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, 960, 400);
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 24px Georgia, serif';
+      for (const { sprite, name, x, y } of cast) {
+        ctx.fillStyle = '#121e15a0';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 55, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(sprite, x - 82, y - 165);
+        ctx.lineWidth = 5;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#172015';
+        ctx.strokeText(name, x, y + 36);
+        ctx.fillStyle = '#fff1cf';
+        ctx.fillText(name, x, y + 36);
+      }
+    };
+    paint(0);
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const timer = setInterval(() => {
+        if (!document.hidden && canvas.isConnected) paint(performance.now() / 1000);
+      }, 100);
+      menu.dispose = () => clearInterval(timer);
+    }
+  }
   function renderActions() {
     const host = $('modal-actions');
     if (!importFileInput.hidden) {
@@ -4903,6 +4998,18 @@
       document.body.append(importFileInput);
     }
     host.replaceChildren();
+    const portraits = [];
+    let scenery;
+    const atMill = menu.view === 'class-select' && menu.actions.some(a => a.millConfirm);
+    $('modal').classList.toggle('mill-picker', atMill);
+    if (atMill) {
+      scenery = document.createElement('canvas');
+      scenery.className = 'mill-lineup-scene';
+      scenery.width = 960;
+      scenery.height = 400;
+      scenery.setAttribute('aria-hidden', 'true');
+      host.append(scenery);
+    }
     buttons = [];
     menuKeys = [];
     if (menu.view === 'archive-reading') {
@@ -5079,9 +5186,12 @@
           name.className = 'class-choice-name';
           name.textContent = translateMenu(a.label);
           copy.append(name);
-          details(copy, a);
+          if (scenery) {
+            b.style.setProperty('--hero-spot', millSpots[index] / 9.6 + '%');
+          } else details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
+          if (scenery) portraits.push(preview);
         } else {
           if (a.classId === 'rogue') {
             const symbol = document.createElement('span');
@@ -5118,6 +5228,15 @@
       }
       buttons.push(b);
       menuKeys.push(a.key || (a.kind || 'action') + ':' + a.label);
+    }
+    if (scenery) {
+      try {
+        paintMillLineup(scenery, portraits);
+      } catch (error) {
+        console.warn('Mill preview unavailable', error);
+        scenery.hidden = true;
+        $('modal').classList.remove('mill-picker');
+      }
     }
     const back = $('close-button');
     back.hidden = false;
@@ -6841,15 +6960,45 @@
       );
       field = appendNameField(enteredName);
     }
+    function inspectHero(id) {
+      chosenClass = id;
+      const company = Campaign.classFoundationFor(id).startingCompanions;
+      const host = $('modal-description');
+      host.replaceChildren();
+      host.scrollTop = 0;
+      const ids = Object.keys(Campaign.classes);
+      ids.forEach((key, index) => {
+        buttons[index].setAttribute('aria-pressed', String(key === id));
+        buttons[index].classList.toggle('menu-choice-active', key === id);
+      });
+      buttons[ids.length].disabled = false;
+      const copy = document.createElement('div');
+      copy.className = 'hero-intro-copy';
+      const story = document.createElement('p');
+      story.textContent = heroClassDetail(chosenClass);
+      const growth = document.createElement('p');
+      growth.className = 'hero-intro-growth';
+      growth.textContent = classGrowthLine(chosenClass);
+      const party = document.createElement('p');
+      party.textContent = company.length
+        ? say('Starting company: one soldier and one archer.', 'Compañía inicial: un soldado y un arquero.')
+        : say('Starting company: none. Charm eligible monsters to recruit allies.',
+            'Compañía inicial: ninguna. Encanta monstruos aptos para reclutar aliados.');
+      const heading = document.createElement('strong');
+      heading.textContent = heroClassLabel(chosenClass);
+      const skill = document.createElement('p');
+      skill.textContent = say('First skill (tap / hold) · ', 'Primera habilidad (pulsa / mantén) · ') +
+        skillLabel(1, chosenClass);
+      copy.append(heading, story, skill, growth, party);
+      host.append(copy);
+    }
     function render() {
       const cards = Object.entries(Campaign.classes).map(([id, c]) => {
         const entry = action(
           (id === 'rogue' ? '' : c.icon + ' ') + heroClassLabel(id),
           () => {
             if (special) return commitHero(id);
-            rememberName();
-            chosenClass = id;
-            renderSetup();
+            inspectHero(id);
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
@@ -6859,8 +7008,18 @@
         if (!special) entry.saveCampaign = false;
         return special ? entry : chosen(entry, chosenClass === id);
       });
+      const begin = action(
+        say('Confirm Hero', 'Confirmar personaje'),
+        () => { if (chosenClass) renderSetup(); },
+        '',
+        !chosenClass,
+      );
       const skipChoice = () => menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'),
         skipTutorial, value => { skipTutorial = value; }, false);
+      begin.millConfirm = true;
+      begin.uiPrimary = true;
+      begin.uiWide = true;
+      begin.saveCampaign = false;
       openMenu(
         mode === 'arena'
           ? 'New Combat Diagnostics adventure'
@@ -6872,12 +7031,14 @@
           : mode === 'developer'
             ? say('Test skills and summon enemies. Use Basic attack for each strike. This run has its own save.',
                 'Prueba habilidades e invoca enemigos. Pulsa Ataque básico para cada golpe. Esta partida se guarda por separado.')
-            : '',
+            : say('Select a hero to read about their fighting style.',
+                'Elige un personaje para conocer su estilo de combate.'),
         [
           ...cards,
           ...(mode === 'developer' ? [skipChoice()] : []),
           ...(!special
             ? [
+                begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
                   : []),
@@ -6891,6 +7052,10 @@
         { view: 'class-select' },
       );
       if (special) field = appendNameField(enteredName);
+      else {
+        $('modal-description').setAttribute('aria-live', 'polite');
+        if (chosenClass) inspectHero(chosenClass);
+      }
     }
     render();
   }
@@ -10483,7 +10648,7 @@
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin' && (charged || !['mage','ranger'].includes(game.hero.class))) ||
     (slot === 4 && game.hero.class !== 'ranger');
-  const skillLabel = (slot) => {
+  const skillLabel = (slot, heroClass = game.hero.class) => {
     const labels = {
       paladin: {
         1: 'Radiant Strike / Radiant Cross',
@@ -10526,7 +10691,7 @@
         8: 'Bad Bell Day / Last Laugh',
       },
     };
-    return tr(labels[game.hero.class]?.[slot] || skillNames[slot - 1]);
+    return tr(labels[heroClass]?.[slot] || skillNames[slot - 1]);
   };
   function chargeSeconds() {
     const pending = game?.partyChargeState(game.hero);

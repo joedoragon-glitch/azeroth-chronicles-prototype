@@ -2920,7 +2920,7 @@
       ctx.strokeStyle = '#b59a69';
       ctx.stroke();
       for (let j = 0; j < 12; j++) {
-        const a = (j * Math.PI) / 6,
+        const a = (j * Math.PI) / 6 + (e.previewWheelAngle || 0),
           sx = wx + Math.cos(a) * 24,
           sy = wy + Math.sin(a) * 35;
         line([wx, wy], [sx, sy], j % 2 ? '#bfa576' : '#92734b', 2.6);
