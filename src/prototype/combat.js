@@ -1971,12 +1971,23 @@
           this.clearWeaken(u);
           this._wards?.delete(u);
           this.tacticalClearScatter(u);
+          // An instant recovery reuses this object and ID before the boss
+          // gets another tick. Release both ends of the old capture now.
+          if (u.keeperHeld || u.deathRollHeld) {
+            const victim = u === this.hero ? 'hero' : u.id;
+            for (const e of this.liveZone().enemies) {
+              if (e.hookedVictim === victim) e.hookedVictim = null;
+              if (e.deathRoll?.victim === victim) e.deathRoll = null;
+            }
+            u.keeperHeld = null;
+            u.deathRollHeld = false;
+          }
           // A fallen Rogue Charm frees its field slot, not its ownership.
           if (u !== this.hero) {
             // Report the actual end of the HP roll, never a forecast of death.
             if (this.s.party.includes(u))
               this.effects.push({ type: 'companionDeath', source: u.id, audioOnly: true });
-            this.reserveFallenRogueCharm(u);
+            if (!this.useRecoveryCredit(u)) this.reserveFallenRogueCharm(u);
           }
           if (u === this.hero)
             this.die(cause);

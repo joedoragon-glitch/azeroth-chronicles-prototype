@@ -1976,7 +1976,11 @@
         careQueueSummary('treatment'),
         recruitmentQueueSummary(),
       ].filter(Boolean);
-      if (lines.length > 1) lines.push('Queue payment order: recovery → treatment → recruitment.');
+      if (getGame().s.companionCareRequests.pendingCredits) {
+        lines.push(getLanguage() === 'es'
+          ? 'Orden de pago: recuperación → créditos → tratamiento → reclutamiento.'
+          : 'Queue payment order: recovery → credits → treatment → recruitment.');
+      } else if (lines.length > 1) lines.push('Queue payment order: recovery → treatment → recruitment.');
       return lines.join('\n');
     }
     function careChoice(kind, barracksId, refresh) {
@@ -2032,9 +2036,51 @@
                 : 'Full health for party. · ') +
                 (g.hero.gold < cost
                   ? 'Short on crowns? Tap to queue.'
-                  : 'Safe conditions required.'),
+                  : kind === 'recovery' ? (getLanguage() === 'es' ? 'Recuperación instantánea.' : 'Instant recovery.') : 'Safe conditions required.'),
         !queued && !!reason,
       );
+    }
+    function recoveryCreditActions(id, refresh) {
+      const g = getGame(), es = getLanguage() === 'es', cost = g.companionRecoveryCost();
+      const { credits = 0, pendingCredits = 0 } = g.s.companionCareRequests;
+      const short = g.hero.gold < cost;
+      const balance = (es ? `Disponibles: ${credits}. ` : `Ready: ${credits}. `) +
+        (pendingCredits ? (es ? `En cola: ${pendingCredits}. ` : `Unpaid: ${pendingCredits}. `) : '');
+      const choice = action(
+        short
+          ? es ? `Poner 1 crédito de recuperación en cola · ${cost} coronas` : `Queue 1 recovery credit · ${cost} crowns`
+          : es ? `Comprar 1 crédito de recuperación · ${cost} coronas` : `Buy 1 recovery credit · ${cost} crowns`,
+        () => {
+          if (short) getGame().queueRecoveryCredit(id);
+          else getGame().buyRecoveryCredit(id);
+          refresh();
+        },
+        balance + (short
+          ? es ? `Se cobrarán ${cost} coronas por crédito cuando las tengas. Solo los créditos pagados reviven al instante.`
+               : `Pay ${cost} crowns automatically when available. Only paid credits revive instantly.`
+          : es ? 'Recupera al instante a un compañero caído, incluso en combate.'
+               : 'Instantly revives one fallen companion, even during combat.'),
+        !!g.companionServiceSourceReason(id),
+      );
+      const actions = [choice];
+      if (pendingCredits) {
+        const cancel = all => () => { getGame().cancelRecoveryCredit(all); refresh(); };
+        actions.push(action(es ? 'Cancelar 1 crédito en cola' : 'Cancel 1 unpaid credit', cancel(false),
+          es ? 'Conservas los créditos pagados.' : 'Keeps all paid credits.'));
+        if (pendingCredits > 1) actions.push(action(
+          es ? `Cancelar los ${pendingCredits} en cola` : `Cancel all ${pendingCredits} unpaid credits`, cancel(true)));
+      }
+      for (const n of credits > 1 ? [1, credits] : credits ? [1] : []) {
+        const amount = n * cost, full = g.hero.gold + amount > 1e9;
+        actions.push(action(
+          es ? `Reembolsar ${n === 1 ? '1 crédito' : n + ' créditos'} · +${amount} coronas`
+             : `Refund ${n === 1 ? '1 credit' : 'all ' + n + ' credits'} · +${amount} crowns`,
+          () => { getGame().refundRecoveryCredits(n, id); refresh(); },
+          full ? es ? 'No hay espacio para tantas coronas.' : 'Not enough room for the refund.'
+               : es ? 'Recuperas el precio completo. Los pedidos en cola se mantienen.'
+                    : 'Full price back. Unpaid orders stay queued.', full));
+      }
+      return actions;
     }
     function barracksRecoveryActions(refresh, b, page = 0) {
       const g = getGame(),
@@ -2172,6 +2218,7 @@
           (companionQueueSummary() ? '\n\n' + companionQueueSummary() : ''),
         [
           ...(progressiveBarracks(g) ? [] : rogueFallenCharmPolicyActions(b, refresh)),
+          ...recoveryCreditActions(b.id, refresh),
           ...barracksRecoveryActions(refresh, b, page),
           ...barracksRespawnActions(b, refresh),
           ...(progressiveBarracks(g) ? rogueFallenCharmPolicyActions(b, refresh) : []),
@@ -3519,8 +3566,8 @@
       const fieldSeconds = Campaign.rules.companionJudgment.recoverySeconds;
       const fieldHealth = Campaign.rules.companionJudgment.recoveryHpFraction * 100;
       const fieldRecoveryHelp = say(
-        `In the field, move away from the fight if a companion falls. After ${fieldSeconds} seconds without nearby combat, they return with ${fieldHealth}% of their health.`,
-        `Si un compañero cae en el campo, aléjate del combate. Tras ${fieldSeconds} segundos sin combate cerca, volverá con un ${fieldHealth}% de su salud.`,
+        `In the field, fallen companions return after ${fieldSeconds} seconds with ${fieldHealth}% health, even in combat. Prepay for instant recovery.`,
+        `En el campo, los compañeros caídos vuelven tras ${fieldSeconds} segundos con el ${fieldHealth}% de salud, incluso en combate. Paga por adelantado para que vuelvan al instante.`,
       );
       const rogueRecovery = say(
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
@@ -3644,6 +3691,7 @@
           [
             ...otherRecruitmentCancellation(null, reopen),
             careChoice('recovery', null, reopen),
+            ...recoveryCreditActions(null, reopen),
             careChoice('treatment', null, reopen),
             ...captainExtras(reopen),
           ],
@@ -3683,6 +3731,7 @@
           .filter(([type]) => !recruitmentLocked || getGame().recruitmentRequestMatches(type, null))
           .map(([type, label]) => recruitmentChoice(type, label, null, reopen)),
         careChoice('recovery', null, reopen),
+        ...recoveryCreditActions(null, reopen),
         careChoice('treatment', null, reopen),
         ...captainExtras(reopen),
       ];

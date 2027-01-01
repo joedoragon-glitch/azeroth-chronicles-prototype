@@ -18,7 +18,7 @@ The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:exc
 
 ## Companion recovery guidance
 
-After the two warm-up attacks, the Captain’s coordination/Recall lesson includes a separate English/Spanish instruction: on the field, retreat from nearby combat and a fallen active companion returns after five safe seconds with 30% HP. Preserve the approved Captain dialogue and lesson sequence. On first inspection of each dungeon entrance, briefly explain that enemy reinforcements may arrive every 18 seconds and fallen companions return individually at full HP after 18 seconds even in combat. Record that inspection in the existing discovery map; no new required tutorial stage, rewards or save schema.
+After the two warm-up attacks, the Captain’s coordination/Recall lesson includes a separate English/Spanish instruction: on the field, a fallen active companion returns after 60 seconds at full HP even during combat, or instantly with a prepaid credit. Preserve the approved Captain dialogue and lesson sequence. On first inspection of each dungeon entrance, briefly explain that enemy reinforcements may arrive every 18 seconds and fallen companions return individually at full HP after 18 seconds even in combat. Record that inspection in the existing discovery map; no new required tutorial stage, rewards or save schema.
 
 ## 20 December 2026 — owner-approved Captain narrative reconciliation (#974)
 

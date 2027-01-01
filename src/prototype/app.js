@@ -9317,7 +9317,7 @@
     }
     if (n.kind === 'appointment') appointmentMenu(n);
     else if (n.kind === 'barracks') {
-      if (n.progress < 4) return game.interact(n);
+      if (n.progress < 4) return barracksMenu(n);
       if (game.firstBarracksVisit()?.id === n.id) {
         delete game.s.discovered[npePrefix + 'visitBase'];
         save();

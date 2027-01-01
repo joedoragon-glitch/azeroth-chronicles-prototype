@@ -3713,10 +3713,10 @@
         )
           this.rangerSupport('mana', false);
       }
-      companionServiceReason({ recovery = false } = {}) {
+      companionServiceReason({ recovery = false, paid = false } = {}) {
         if (this.hero.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver)
           return 'Companion services require a living, available hero.';
-        if (recovery ? this.recoveryThreat() : this.refugeThreat()) return 'Companion services wait until nearby combat has ended.';
+        if (!paid && (recovery ? this.recoveryThreat() : this.refugeThreat())) return 'Companion services wait until nearby combat has ended.';
         return '';
       }
       companionServiceSourceReason(barracksId, zone = this.zoneId) {
@@ -3914,7 +3914,7 @@
             : 'No requested party member is still wounded.';
         if (targets.some((u) => u.expeditionId))
           return 'A requested companion is away on a resource expedition.';
-        const serviceReason = this.companionServiceReason({ recovery: true });
+        const serviceReason = this.companionServiceReason({ recovery: true, paid: kind === 'recovery' });
         if (serviceReason) return serviceReason;
         if (options.checkSource) {
           const sourceReason = this.companionServiceSourceReason(request.barracksId, request.zone);
@@ -4046,6 +4046,23 @@
             continue;
           if (this.recover(companionId)) this.removeCompanionRecoveryRequest(companionId);
         }
+        // Named recoveries have priority. Each standing order funds exactly
+        // one future credit. Never turn an empty queue into a subscription.
+        const care = this.s.companionCareRequests, cost = this.companionRecoveryCost();
+        // A refund is spendable, but should not buy the same credit straight back.
+        if (care.creditRefund) care.creditRefund = Math.min(this.hero.gold, care.creditRefund);
+        const available = this.hero.gold - (care.creditRefund || 0);
+        if (care.pendingCredits && available >= cost && this.s.mode !== 'arena' &&
+            !this.companionServiceReason({ paid: true })) {
+          const count = Math.min(care.pendingCredits, Math.floor(available / cost));
+          if (this.spend(count * cost)) {
+            care.pendingCredits -= count;
+            if (!care.pendingCredits) delete care.creditRefund;
+            care.credits = (care.credits || 0) + count;
+            this.notice('Recovery credits purchased', 3, '+' + count, 'feedback',
+              { textEs: 'Créditos de recuperación comprados' });
+          }
+        }
         const treatment = this.s.companionCareRequests.treatment;
         if (!treatment) return;
         if (
@@ -4094,22 +4111,58 @@
         if (!this.spend(this.companionRecoveryCost())) return false;
         return this.restoreFallenCompanion(dead);
       }
+      queueRecoveryCredit(barracksId = null) {
+        const care = this.s.companionCareRequests, pending = care.pendingCredits || 0;
+        if (this.s.mode === 'arena' || this.hero.gold >= this.companionRecoveryCost() ||
+            this.companionServiceSourceReason(barracksId) || this.companionServiceReason({ paid: true }) ||
+            !Number.isSafeInteger((care.credits || 0) + pending + 1)) return false;
+        care.pendingCredits = pending + 1;
+        return true;
+      }
+      cancelRecoveryCredit(all = false) {
+        const care = this.s.companionCareRequests;
+        if (!care.pendingCredits) return false;
+        care.pendingCredits = all ? 0 : care.pendingCredits - 1;
+        if (!care.pendingCredits) delete care.creditRefund;
+        return true;
+      }
+      refundRecoveryCredits(count, barracksId = null) {
+        const care = this.s.companionCareRequests, amount = count * this.companionRecoveryCost();
+        if (this.s.mode === 'arena' || !Number.isSafeInteger(count) || count < 1 ||
+            count > (care.credits || 0) || this.companionServiceSourceReason(barracksId) ||
+            this.hero.gold + amount > 1e9 || !this.refundCrowns(amount)) return false;
+        care.credits -= count;
+        if (care.pendingCredits)
+          care.creditRefund = Math.min(this.hero.gold, (care.creditRefund || 0) + amount);
+        return true;
+      }
+      buyRecoveryCredit(barracksId = null) {
+        const care = this.s.companionCareRequests, count = care.credits || 0;
+        if (this.s.mode === 'arena' || this.companionServiceSourceReason(barracksId) ||
+            this.companionServiceReason({ paid: true }) || !Number.isSafeInteger(count + (care.pendingCredits || 0) + 1) ||
+            !this.spend(this.companionRecoveryCost())) return false;
+        care.credits = count + 1;
+        return true;
+      }
+      useRecoveryCredit(u) {
+        const care = this.s.companionCareRequests;
+        if (!care.credits || this.s.mode === 'arena' || u.hp > 0 || u.active === false ||
+            u.expeditionId || !this.s.party.includes(u)) return false;
+        this.restoreFallenCompanion(u);
+        care.credits--;
+        this.removeCompanionRecoveryRequest(u.id);
+        return true;
+      }
       advanceCompanionRecovery(dt) {
         if (this.s.mode === 'arena') return;
-        let dungeon, blocked;
+        let dungeon;
         for (const u of this.s.party) {
           if (u.hp > 0 || u.active === false || u.expeditionId) {
             recoveryElapsed.delete(u);
             continue;
           }
-          // Dungeon reinforcements and fallen companions share the delay,
-          // not a collective wave. Only field recovery requires safety.
+          if (this.hero.hp <= 0 || this.useRecoveryCredit(u)) continue;
           dungeon ??= this.isDungeon();
-          blocked ??= this.hero.hp <= 0 || (!dungeon && this.recoveryThreat());
-          if (blocked) {
-            recoveryElapsed.delete(u);
-            continue;
-          }
           const previous = recoveryElapsed.get(u);
           const seconds = (previous?.dungeon === dungeon ? previous.seconds : 0) + dt;
           const delay = dungeon ? R.dungeonReinforcement.delay : R.companionJudgment.recoverySeconds;
@@ -4118,15 +4171,36 @@
             continue;
           }
           this.removeCompanionRecoveryRequest(u.id);
-          this.restoreFallenCompanion(u, dungeon ? 1 : R.companionJudgment.recoveryHpFraction);
+          this.restoreFallenCompanion(u);
         }
       }
-      restoreFallenCompanion(dead, hpFraction = 1) {
+      companionReturnPoint(dead) {
+        const anchor = this.hero;
+        let threat, nearest = Infinity;
+        for (const e of this.liveZone().enemies) {
+          if (!e.aggro || e.hp <= 0 || e.neutral || e.returning) continue;
+          const d = dist(e, anchor);
+          if (e.id === this.s.heroTarget) { threat = e; break; }
+          if (d < nearest) { nearest = d; threat = e; }
+        }
+        const angle = threat ? Math.atan2(anchor.y - threat.y, anchor.x - threat.x) : 0;
+        const others = this.activeLivingParty().filter(u => u !== dead);
+        for (const r of threat ? [120, 90, 60, 30] : [40, 70]) {
+          for (const offset of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+            const a = angle + offset * (threat ? Math.PI / 8 : Math.PI / 4);
+            const p = { x: anchor.x + r * Math.cos(a), y: anchor.y + r * Math.sin(a) };
+            if (!this.blocked(p.x, p.y) && this.line(anchor, p) &&
+                !others.some(u => dist(u, p) < 30)) return p;
+          }
+        }
+        return this.safe(anchor.x, anchor.y);
+      }
+      restoreFallenCompanion(dead) {
         recoveryElapsed.delete(dead);
         const id = dead.id,
           active = dead.active !== false,
           charmOrigin = dead.charmOrigin ? { ...dead.charmOrigin } : null,
-          p = this.safe(this.hero.x + 40, this.hero.y),
+          p = this.companionReturnPoint(dead),
           u = this.unit(dead.type, p.x, p.y, dead.petFamily);
         if (charmOrigin) {
           u.charmOrigin = charmOrigin;
@@ -4149,6 +4223,10 @@
         const masteryPoints = dead.masteryPoints || 0,
           masteryGuardianKeys = [...(dead.masteryGuardianKeys || [])],
           charmRingleaderTrained = dead.charmRingleaderTrained === true;
+        // Keep running cooldowns across a paid return, including native pet skills.
+        for (const key of Object.keys(u)) {
+          if (/cd$/i.test(key) && dead[key] > 0) u[key] = dead[key];
+        }
         Object.assign(dead, u, {
           id, active, slow: 0, masteryPoints, masteryGuardianKeys,
           ...(charmOrigin ? { charmRingleaderTrained } : {}),
@@ -4161,7 +4239,7 @@
         // its original registered identity has been restored so a nighttime
         // pet or Charmed survivor returns with the live monster passive.
         this.syncMonsterNightStats(dead);
-        if (hpFraction < 1) dead.hp = dead.maxHp * hpFraction;
+        this.restoreFullHp(dead);
         this.clearControl(dead);
         delete dead.dizzyDebt;
         delete dead.controlRolls;
