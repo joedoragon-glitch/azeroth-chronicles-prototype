@@ -18,8 +18,8 @@ assert.equal(R.balance.classes.ranger.speed, 320);
 assert.equal(paladin.hero.maxHp, 125);
 assert.equal(paladin.hero.hp, 125);
 assert.equal(paladin.heroNaturalMaxHp(), 125);
-near(paladin.armorEffectivenessFor(paladin.hero), 0.36, 'paladin L1 armor coefficient');
-near(paladin.armorEffectivenessFor(ranger.hero), 0.35, 'nonowner armor coefficient');
+near(paladin.armorEffectivenessFor(paladin.hero), 1.03, 'paladin L1 armor coefficient');
+near(paladin.armorEffectivenessFor(ranger.hero), 1, 'nonowner armor coefficient');
 assert.equal(mage.power(), 24);
 assert.equal(mage.heroOtherDamageBonus(), 0);
 assert.equal(ranger.heroMoveSpeed(), 323);
@@ -42,7 +42,7 @@ paladin.xp(paladin.xpRequired());
 assert.equal(paladin.hero.level, 2);
 assert.equal(paladin.hero.maxHp, 155);
 assert.equal(paladin.hero.hp, 155);
-near(paladin.armorEffectivenessFor(paladin.hero), 0.37, 'paladin L2 coefficient');
+near(paladin.armorEffectivenessFor(paladin.hero), 1.06, 'paladin L2 coefficient');
 assert.equal(paladin.heroNaturalMaxHp(), 155);
 
 // Full talent rank caps remain in force and are independent of the passives.
@@ -50,7 +50,7 @@ for (const game of [paladin, ranger, mage])
   for (let level = game.hero.level + 1; level <= 15; level++)
     game.xp(game.xpRequired());
 assert.equal(paladin.hero.maxHp, 545);
-near(paladin.armorEffectivenessFor(paladin.hero), 0.50, 'paladin L15 coefficient');
+near(paladin.armorEffectivenessFor(paladin.hero), 1.45, 'paladin L15 coefficient');
 assert.equal(ranger.heroMoveSpeed(), 365);
 assert.equal(mage.power(), 52);
 assert.equal(mage.heroOtherDamageBonus(), 0);
@@ -73,17 +73,17 @@ ranger.hero.level = 15;
 // Single Armor formula, including a tier-4 reforge and the 3-damage minimum.
 paladin.hero.armorTier = 4;
 paladin.hero.reforges['armor:4'] = true;
-assert.equal(paladin.armor(), 42);
+assert.equal(paladin.armor(), 40);
 paladin.hero.hp = 100;
 delete paladin.hero.hpTarget;
-assert(paladin.hitParty(paladin.hero, 30));
-near(paladin.targetHp(paladin.hero), 91, 'L15 Paladin damage after 42 armor at 0.50');
+assert(paladin.hitParty(paladin.hero, 67));
+near(paladin.targetHp(paladin.hero), 91, 'L15 Paladin damage after 40 armor at 1.45');
 paladin.hero.hp = 100;
 delete paladin.hero.hpTarget;
 assert(paladin.hitParty(paladin.hero, 1));
 near(paladin.targetHp(paladin.hero), 97, 'existing ordinary-hit floor');
-assert.equal(ranger.armorEffectivenessFor(ranger.hero), 0.35);
-assert.equal(mage.armorEffectivenessFor(mage.hero), 0.35);
+assert.equal(ranger.armorEffectivenessFor(ranger.hero), 1);
+assert.equal(mage.armorEffectivenessFor(mage.hero), 1);
 
 // New saves restore identically; old saves receive missing Paladin HP only once.
 const saved = paladin.snapshot();
@@ -119,12 +119,12 @@ assert.equal(Campaign.restore(deadOld, () => 0.9).hero.maxHp, saved.hero.maxHp);
   const ally = g.s.party.find(u => u.id === id);
   assert(ally);
   assert.equal(g.companionInheritedHpBonus(), 5);
-  near(g.armorEffectivenessFor(ally), 0.36, 'fallen Paladin armor');
-  near(g.armorEffectivenessFor(g.hero), 0.35, 'Rogue does not inherit armor');
+  near(g.armorEffectivenessFor(ally), 1.03, 'fallen Paladin armor');
+  near(g.armorEffectivenessFor(g.hero), 1, 'Rogue does not inherit armor');
   near(g.criticalPartyBonus(ally.id), 0.02, 'current Rogue passive');
   for (let i = 1; i < 10; i++) g.xp(g.xpRequired());
   assert.equal(g.companionInheritedHpBonus(), 50);
-  near(g.armorEffectivenessFor(ally), 0.45, 'legacy grows with successor level');
+  near(g.armorEffectivenessFor(ally), 1.30, 'legacy grows with successor level');
   near(g.criticalPartyBonus(ally.id), 0.20, 'Rogue current level');
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   assert.equal(restored.companionInheritedHpBonus(), 50);

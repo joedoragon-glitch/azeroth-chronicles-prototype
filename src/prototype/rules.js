@@ -8089,15 +8089,15 @@
       roomGuardCrownsFraction: 0.35,
     },
     classes: {
-      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 11, speed: 300 },
+      paladin: { icon: '🛡️', hp: 120, mp: 60, power: 18, armor: 9, speed: 300 },
       mage: { icon: '🧙‍♀️', hp: 90, mp: 100, power: 22, armor: 3, speed: 300 },
       ranger: { icon: '🏹', hp: 105, mp: 70, power: 20, armor: 5, speed: 320 },
     },
     // Innate class identity is automatic from level 1. Existing class bases and talents stay intact.
     classPassives: {
-      defaultArmorEffectiveness: 0.35,
+      defaultArmorEffectiveness: 1,
       paladin: {
-        hpPerLevel: 5, armorEffectivenessPerLevel: 0.01,
+        hpPerLevel: 5, armorEffectivenessPerLevel: 0.03,
         basicBlockBase: 0.20, basicBlockPerLevelGained: 0.01,
       },
       mage: { powerPerLevel: 2 },
@@ -8262,7 +8262,7 @@
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
-      armor: { soldier: 10, archer: 5, pet: 6 },
+      armor: { soldier: 8, archer: 5, pet: 6 },
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,

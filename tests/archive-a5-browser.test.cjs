@@ -107,7 +107,7 @@ const server = http.createServer((req, res) => {
           name: lang === 'es' ? 'Muéstrame las cifras' : 'Show me the figures', exact: true,
         }).click();
         const figures = await page.locator('#modal-description').textContent();
-        assert(figures.includes('0.35'), 'Live armor rule remains visible');
+        assert(figures.includes('× ' + await page.evaluate(() => Math.round(Prototype.game.armorEffectivenessFor(Prototype.game.hero) * 100) / 100)), 'Live armor rule remains visible');
         await page.getByRole('button', {
           name: lang === 'es' ? 'Volver a la respuesta' : 'Return to the answer', exact: true,
         }).click();

@@ -35,7 +35,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     angle: 0,
     radius: 190,
   };
-  const expectedLoss = expectedLossAfterArmor(c, boss.damage * jaw.coefficient);
+  const expectedLoss = expectedLossAfterArmor(c, boss.damage * jaw.rollCoefficient);
   c.resolveArea(boss, jaw);
   assert(boss.deathRoll, cls + ': bite captures one victim');
   assert.equal(c.targetHp(c.hero), 2000, cls + ': no extra upfront bite');
@@ -90,8 +90,8 @@ console.log('PASS actual armor-aware Death Roll beats and untouched normal hit c
         c.returnGuardians(b.id);
         for (const u of z.enemies.filter(x=>x.awakenedGuard)) {
           const scale=row[5]/182;
-          assert.equal(c.enemyBaseArmor(u), Math.ceil(scale*(u.ranged?77:89)));
-          assert.equal(c.enemyBaseArmor({...u,form:'ringleader'}),Math.ceil(scale*(u.ranged?148:173)));
+          assert.equal(c.enemyBaseArmor(u), u.ranged ? Math.ceil(scale*77) : Math.round(Math.ceil(scale*77)*1.25));
+          assert.equal(c.enemyBaseArmor({...u,form:'ringleader'}),u.ranged ? Math.ceil(scale*148) : Math.round(Math.ceil(scale*148)*1.25));
         }
       }
       for (const form of awake?['true']:['normal','true']) {
@@ -130,14 +130,14 @@ console.log('PASS actual armor-aware Death Roll beats and untouched normal hit c
   const ring={...goblin,form:'ringleader',id:'test-ring',reinforcement:true};
   z.enemies.push(ring);
   const backup={...goblin,owner:ring.id,summon:true,rogueEmergencyReinforcement:true};
-  assert.equal(c.enemyBaseArmor(goblin),8);
-  assert.equal(c.enemyBaseArmor(ring),13);
-  assert.equal(c.enemyBaseArmor(backup),8);
-  assert.equal(c.enemyBaseArmor({...backup,ranged:true}),6);
+  assert.equal(c.enemyBaseArmor(goblin),10);
+  assert.equal(c.enemyBaseArmor(ring),18);
+  assert.equal(c.enemyBaseArmor(backup),10);
+  assert.equal(c.enemyBaseArmor({...backup,ranged:true}),8);
   ring.awakenedGuard=true;
-  assert.equal(c.enemyBaseArmor(backup),74);
+  assert.equal(c.enemyBaseArmor(backup),80);
   assert.equal(c.enemyBaseArmor({...backup,ranged:true}),64);
-  assert.equal(c.enemyBaseArmor(ring),143);
+  assert.equal(c.enemyBaseArmor(ring),153);
   c.s.mode='arena';
   assert.equal(c.enemyArmor(ring),0);
   assert.equal(c.enemyLeaderAuraBonus(goblin),0);
