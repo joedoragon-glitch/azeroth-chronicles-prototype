@@ -1271,12 +1271,13 @@
     }
     function companionReference(g, back) {
       const troops = companyTroops(g);
-      return troops.has('archer') || troops.has('soldier')
+      return troops.has('archer') || troops.has('soldier') ||
+        (g.hero.class !== 'paladin' && g.activeLivingParty().some(u => !g.companyRanged(u)))
         ? [action('Companion combat skills', () => companionSkills(back))] : [];
     }
     function companionSkills(back) {
       const g = getGame(), es = getLanguage() === 'es';
-      const { first, second, veteran: v } = Campaign.rules.companionSkills;
+      const { first, second, veteran: v, provoke } = Campaign.rules.companionSkills;
       const ready = g.companionSecondSkillUnlocked();
       const rank = (es ? 'Expedición ' : 'Expedition ') + v.expeditionRank + ' · ';
       const time = skill => ' · ' + skill.cooldown + ' s';
@@ -1287,13 +1288,17 @@
         sections: [
           { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros atacan por su cuenta. Si no hay a quién atacar, la habilidad sigue lista. El daño se compara con un ataque básico.'
           : 'Companions use skills automatically. With no target, attacks stay ready. Damage is relative to one basic attack.' },
+          g.hero.class !== 'paladin' && g.activeLivingParty().some(u => !g.companyRanged(u)) &&
+            { title: (es ? 'Cuerpo a cuerpo · Provocar' : 'Melee · Provoke') + time(provoke),
+              text: es ? `Si te atacan, un defensor a menos de ${provoke.range} unidades atrae al enemigo durante ${provoke.duration} s (${provoke.bossDuration} s contra jefes). No causa daño. Reagrupar cancela la provocación.`
+                : `When you are targeted, a defender within ${provoke.range} units draws the attacker for ${provoke.duration} s (${provoke.bossDuration} s for bosses). Deals no damage. Recall ends Provoke.` },
           troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
               '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
               power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
           troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
-            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
-              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
+            text: es ? 'Con la mitad de salud o menos, o ante un ataque que no puede esquivar, se vuelve inmune durante 2,5 s. Puede hacerlo cada ' + Campaign.rules.companionSkills.guardCooldown + ' s.'
+              : 'At half health or less, or when a warned attack cannot be avoided, the Soldier becomes immune for 2.5 seconds, once every ' + Campaign.rules.companionSkills.guardCooldown + ' seconds.' },
           troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. Puede disparar mientras se acerca o vuelve a la formación. ' : 'Three arrows at one target, 100% each. Can fire while closing in or returning to formation. ') +
               (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +

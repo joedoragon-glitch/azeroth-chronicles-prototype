@@ -1,5 +1,7 @@
 # Companion judgment and regrouping — dev.106
 
+Historical behavior. [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke) supersede melee combat withdrawal and critical skill suppression in dev.432.
+
 Joel requested companions use the same practical caution as enemies: consider the positions of their own allies, avoid isolated charges into larger forces, and regroup without learning new Rogue skills.
 
 The party owner assesses local support and danger every 0.4 seconds, with rules in `R.companionJudgment`. Only living nearby companions with no labor assignment and a clear physical connection count as immediate support; distant, inactive, dead, gathering and wall-separated units do not inflate confidence. Wounded allies contribute less. Bosses, captains and ringleaders weigh more than regular monsters. Assessments include enemies around the target and the companion.

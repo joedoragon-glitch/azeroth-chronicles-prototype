@@ -1,5 +1,7 @@
 # Critical companion survival — dev.141
 
+Historical behavior. [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke) supersede melee combat withdrawal and critical skill suppression in dev.432.
+
 Joel requested critically wounded companions stop fighting, avoid enemies and keep following him so he can continue an encounter with his healthier companions. This extends the existing party judgment, travel and retreat collision owners.
 
 At 20% HP or below, an active living companion enters individual survival mode immediately. It remains until reaching 40% HP. It does not acquire offensive targets, use active attacks or defensive counterattacks, or finish a pending offensive charge. Critical damage before charge resolution cancels release even when the hit was too small for the normal interruption rule. Forced enemy holds/scatter still take priority until released.

@@ -53,8 +53,16 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     g.s.companionCombatTraining = 2;
     step(g);
     assert(g.companionSurvivalMode(u), type + ' recognizes critical immediately');
+    if (!g.companyRanged(u)) {
+      assert(distance(u,e) <= start, type+' holds the line');
+      assert.equal(g._tacticalPartyTargets.get(u.id), e.id);
+      assert(!g.companionRetreatMode(u));
+      assert(g.targetHp(e) < hp || u.skill1Cd > 0 || g.partyChargeState(u), type+' attacks at critical health');
+      cases++;
+      continue;
+    }
     assert(distance(u, e) > start, type + ' leaves an already-arrived unsafe hero formation');
-    assert.equal(g._tacticalPartyTargets.get(u.id), g.companyRanged(u) ? e.id : undefined,
+    assert.equal(g._tacticalPartyTargets.get(u.id), e.id,
       type + ' only ranged companions fire while leaving this unsafe position');
     assert.equal(g.companionUseFirstSkill(u, e), false);
     assert.equal(g.companionUseSecondSkill(u, e), false);
@@ -64,7 +72,6 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     // no forced offensive targeting and the hero tether; do not reintroduce
     // a minimum enemy-distance rule that depends on solid enemy bodies.
     assert(g.companionSurvivalMode(u), type + ' remains in critical survival');
-    if (!g.companyRanged(u)) assert(!g._tacticalPartyTargets.has(u.id));
     assert(!g.partyChargeState(u), 'withdrawal never starts a preparation');
     assert(distance(u, g.hero) < C.rules.companionJudgment.criticalFollowRadius + 20);
     assert(u.hp > 0, type + ' is still alive after ordinary tactical withdrawal');
@@ -84,7 +91,7 @@ console.log(
     cases +
     ' class/role critical withdrawal, tactical restraint, tether and ordinary recovery cases',
 );
-// Two wounded companions withdraw independently while healthy allies fight and hero intent survives.
+// Wounded archer withdraws and wounded melee pet holds while healthy allies fight and hero intent survives.
 {
   const { g, z, u, e } = scene('archer', 'paladin'),
     pet = g.unit('pet', 990, 1510, 'thorn'),
@@ -113,7 +120,7 @@ console.log(
       targets:[...g._tacticalPartyTargets],contacts:healthyContacts,landed:healthyDamage}));
   assert(healthyContacts > 0, 'healthy companion continues landing real attacks');
   assert(g._tacticalPartyTargets.has(healthy.id));
-  assert(distance(u, e) > 65 && distance(pet, e) > 65, 'wounded units avoid close melee');
+  assert(distance(u, e) > 65 && distance(pet, e) <= 65, 'only the wounded archer withdraws');
   assert.equal(g.hero.order, order);
   assert(!g.s.recallActive, 'individual survival never recalls the whole party');
   Object.assign(g.hero, { x: 1500, y: 1500 });
@@ -121,7 +128,8 @@ console.log(
   step(g, 100);
   for (const wounded of [u, pet]) {
     assert(distance(wounded, g.hero) < 440, 'follows moving player');
-    assert(distance(wounded, e) >= 90, 'physical clearance without leaving the hero behind');
+    if (wounded === u) assert(distance(u,e) >= 90);
+    else assert(distance(pet,g.hero) <= 100, 'pet stays in the Paladin pack');
   }
   cases++;
 }
@@ -140,7 +148,7 @@ console.log(
   assert(g.companionSurvivalMode(u));
   cases++;
 }
-// Crossing critical HP bypasses the ordinary assessment interval and cancels preparation.
+// Crossing critical HP alone must never cancel a melee preparation.
 for (const type of ['soldier', 'pet:thorn'])
   for (const phase of ['update', 'resolution']) {
     const { g, u, e } = scene(type);
@@ -154,17 +162,15 @@ for (const type of ['soldier', 'pet:thorn'])
     assert(!g.companionSurvivalMode(u), 'a pending loss alone does not trigger withdrawal');
     g.rollHp(u, 0.1);
     assert(g.companionSurvivalMode(u), 'the rolled loss crosses the threshold');
-    const before = e.hp,
-      start = { x: u.x, y: u.y };
+    const before = g.targetHp(e);
     if (phase === 'update') {
       step(g);
-      assert(distance(u, start) > 0, 'withdraws on first update');
-    } else {
-      g.s.time += 1;
-      g.resolveCompanionCharges();
+      assert(g.partyChargeState(u) && g._companionCharges.has(u.id));
     }
+    g.s.time += 1;
+    g.resolveCompanionCharges();
     assert(!g.partyChargeState(u) && !g._companionCharges.has(u.id));
-    assert.equal(e.hp, before, 'no charged release after critical damage');
+    assert(g.targetHp(e) < before || u.skill2Cd > 0, 'melee charge releases while critical');
     cases++;
   }
 // Non-critical prior assessment must not delay entering survival mode.
@@ -177,7 +183,7 @@ for (const type of ['soldier', 'pet:thorn'])
   u.hp = u.maxHp * 0.1;
   const start = { x: u.x, y: u.y };
   step(g);
-  assert(distance(u, start) > 0);
+  assert.equal(distance(u, start),0);
   assert(g.companionSurvivalMode(u));
   cases++;
 }
@@ -258,10 +264,12 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
 {
   const { g, u } = scene();
   step(g);
+  u.provokeCd = 3.25;
   const saved = g.snapshot();
   assert(!('survivalRetreat' in saved.party[0]));
   const restored = C.restore(saved, () => 0.9),
     ru = restored.s.party[0];
+  assert.equal(ru.provokeCd, 3.25);
   assert(restored.companionSurvivalMode(ru));
   restored.recallParty();
   assert(restored.companionSurvivalMode(ru));
@@ -270,8 +278,10 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   ru.hp = ru.maxHp * 0.21;
   assert(!restored.companionSurvivalMode(ru));
   saved.party[0].hp = saved.party[0].maxHp * 0.21;
+  delete saved.party[0].provokeCd;
   saved.party[0].survivalRetreat = true;
   const legacy = C.restore(saved, () => 0.9);
+  assert.equal(legacy.s.party[0].provokeCd, 0);
   assert(!legacy.companionSurvivalMode(legacy.s.party[0]));
   assert(!('survivalRetreat' in legacy.s.party[0]));
   const bad = structuredClone(saved);
@@ -292,7 +302,7 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   u.cd = 60;
   u.skill1Cd = 60;
   u.skill2Cd = 60;
-  const startHp = e.hp;
+  const startHp = g.targetHp(e);
   step(g);
   assert(!g.companionSurvivalMode(u));
   assert.equal(g.targetHp(e), startHp, 'ordinary rejoin observation still prevents an instant charge');
@@ -323,7 +333,7 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   e.shotRange = 400;
   e.aggro = false;
   step(g, 100);
-  assert(distance(u, e) >= 90, 'keeps physical clearance without fleeing possible ranged reach');
+  assert.equal(g._tacticalPartyTargets.has(u.id),false,'ignore idle foes');
   assert(!e.aggro);
   cases++;
 }
@@ -332,7 +342,7 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   const { g, u, e } = scene();
   e.type = 'boss';
   step(g, 130);
-  assert(distance(u, e) >= 90, 'keeps physical clearance while remaining near the hero');
+  assert(distance(u, e) <= g.companionCombatReach(u), 'stand against a boss too');
   assert(distance(u, g.hero) < g.companionSurvivalRadius(g.companionSurvivalThreats()) + 20);
   cases++;
 }
@@ -359,7 +369,8 @@ for (const work of ['build', 'upgrade', 'gather', 'deposit']) {
   assert.equal(distance(u, start), 0);
   u.keeperHeld = false;
   step(g);
-  assert(distance(u, e) > distance(start, e));
+  assert(distance(u,e) <= distance(start,e));
+  assert.equal(g._tacticalPartyTargets.get(u.id),e.id);
   cases++;
 }
 // Friendly withdrawal and normal movement can pass enemy bodies after PT-002 rollback.

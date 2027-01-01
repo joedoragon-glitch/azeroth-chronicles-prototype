@@ -124,7 +124,7 @@ for (const type of ['archer', 'pet']) {
   u.hp = u.maxHp * 0.15;
   cast.timer = cast.total - 0.599;
   assert.equal(g.companionAreaDanger(u), 0);
-  assert(g.companionAreaDanger(g.unit('soldier', u.x, u.y)) > 0, 'melee judgment unchanged');
+  assert.equal(g.companionAreaDanger(g.unit('soldier', u.x, u.y)), 0, 'melee waits for 600 ms too');
   cast.timer = cast.total - 0.6;
   assert(g.companionAreaDanger(u) > 0, 'wounded ranged unit recognizes cone at 600 ms');
   boss.telegraph = { ...cast, timer: cast.total };

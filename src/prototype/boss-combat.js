@@ -1610,6 +1610,14 @@
         if (fallback?.shadowStep) return fallback;
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
+        if (allowTaunt && this.bossTauntSelectable(e, plan, index)) {
+          const defender = this.provokeTarget(e);
+          if (defender) {
+            const reach = this.bossCenteredReach(e, plan);
+            if (dist(e, defender) <= R.bossCadence.specialRange &&
+                (reach === null || dist(e, defender) <= reach + 25)) return defender;
+          }
+        }
         if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
         const heroDistance = dist(e, this.hero),
           fallbackDistance = dist(e, fallback),
@@ -2030,10 +2038,14 @@
         e.lastAttackIndex = selected;
         e.sequence = sequence;
         e.telegraph = built.first;
+        if (actualTarget === this.hero && this.bossTauntSelectable(e, plans[selected], selected))
+          (this._heroPursuers ||= new WeakSet()).add(e);
         // Equalisation's native healthiest-target commitment breaks current Taunt.
         // A failed probe/plan never does; a fresh Taunt cannot redirect the warning.
-        if (e.family === 'cindermaw' && built.first.cinderMechanic === 'equalisation')
+        if (e.family === 'cindermaw' && built.first.cinderMechanic === 'equalisation') {
+          this._provokes?.delete(e);
           delete e.tauntUntil;
+        }
         if (e.family === 'mine' && selected === 1) this.prepareMineWorksPreview(e);
         this.event(
           'warning',

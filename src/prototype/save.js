@@ -57,7 +57,7 @@
     `id type name customName petFamily x y hp hpTarget hpDebt maxHp damage icon cd masteryPoints
   charmRingleaderTrained skill1Cd skill2Cd skill3Cd skillNightCd skillGlobalCd healCd manaCd survivalCd immune
   carry active charmSupportCd expeditionId slow slowStacks dizzy dizzyStacks rogueSlow survivalRetreat rangerRallyAttack rangerRallyMovement
-  rangerRallyUntil rangerRallyZone mireBogExposure mireBogLastAt`,
+  rangerRallyUntil rangerRallyZone mireBogExposure mireBogLastAt provokeCd`,
     {
       ...shared,
       masteryGuardianKeys: values,
@@ -1467,6 +1467,7 @@
           if (u.skillGlobalCd === undefined) u.skillGlobalCd = 0;
           if (u.healCd === undefined) u.healCd = 0;
           if (u.manaCd === undefined) u.manaCd = 0;
+          if (u.provokeCd === undefined) u.provokeCd = 0;
           if (u.survivalCd === undefined) u.survivalCd = 0;
           if (u.immune === undefined) u.immune = 0;
           if (u.supportEffects === undefined) u.supportEffects = [];
@@ -1485,6 +1486,7 @@
             'healCd',
             'manaCd',
             'survivalCd',
+            'provokeCd',
             'immune',
             'carry',
           ])
@@ -1724,7 +1726,7 @@
         if (s.hero.slow !== undefined) finite(s.hero.slow, 0, 60);
         // Optional v4 fields. Keep legacy cooldowns as saved and validate
         // pending decisions without advancing either critical stream.
-        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|areaHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
+        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|provokeCd|charmSupportCd|supportHealCd|areaHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
         const checkControl = (unit, cap) => {
           if (unit.dizzy !== undefined) finite(unit.dizzy, 0, 60);
           if (unit.dizzyStacks !== undefined &&

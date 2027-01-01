@@ -2970,7 +2970,7 @@
       if (game.activeArmorBreak?.(e)) marks.push(['armorbreak','#ffc582']);
       if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1, e.dizzy]);
       if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1, e.slow]);
-      if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
+      if ((e.tauntUntil || 0) > now || (game._provokes?.get(e)?.until > now)) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
       if ((e.fractureUntil || 0) > now)
         marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);

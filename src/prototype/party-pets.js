@@ -185,7 +185,7 @@
       }
       usePetSkill(u, target, slot, targets = this.petSkillTargets(u, target, slot), withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, slot, null, withdrawalTargets))
+        if (this.companionWithdrawalMode(u) && !this.companionSafeContribution(u, target, slot, null, withdrawalTargets))
           return false;
         const def = this.petSkillDefinition(u, slot),
           key = slot === 1 ? 'skill1Cd' : 'skill2Cd';
@@ -433,7 +433,7 @@
       }
       petDefensiveCounter(u, target, followUp = false, withdrawalTargets = null) {
         if (this.townBlocksOffense(u)) return false;
-        if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0, null, withdrawalTargets))
+        if (this.companionWithdrawalMode(u) && !this.companionSafeContribution(u, target, 0, null, withdrawalTargets))
           return false;
         const def = this.petDefinition(u);
         if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (!followUp && (u.cd || 0) > 0))
@@ -538,7 +538,7 @@
             midline && dist(this.hero, target) > R.rogueFormation.preferred + skillReach
               ? cfg.petBasicRange : skillReach;
         if ((ranged && d < cfg.petRetreatRange) || d > reach || !visible) {
-          const point = midline &&
+          const point = midline && this._intercepts?.get(u) !== target &&
             this.rogueCombatPoint(u, target, living, reach, ranged ? cfg.petRetreatRange : 0);
           this.follow(
             u,

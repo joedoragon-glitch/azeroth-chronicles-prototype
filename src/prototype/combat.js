@@ -17,6 +17,7 @@
       'charmSupportCd', // Existing Charmed ranged-healer timer.
       'manaCd',
       'survivalCd',
+      'provokeCd',
     ];
     const SLOW_ENEMY_COOLDOWNS = [
       'cd',
