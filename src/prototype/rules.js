@@ -8301,16 +8301,14 @@
     rangedGuardian: {
       name: 'Guardian Covering Withdrawal',
       style: 'withdraw',
-      coefficient: 0.18,
-      warning: 1.0,
+      coefficient: 0,
       retreat: 115,
       slowSeconds: 2,
     },
     rangedFallback: {
       name: 'Covering Withdrawal',
       style: 'withdraw',
-      coefficient: 0.15,
-      warning: 0.85,
+      coefficient: 0,
       retreat: 105,
       slowSeconds: 2,
     },
@@ -9205,7 +9203,9 @@
       p.recovery, meleeInterval, 1);
   }
   maneuverDamage['Soul Drain'] = nightEnemyCombat.wraith.coefficient;
-  const rogueWarning = (plan, rank) => plan.warning || timing.rogueWarning[rank];
+  // Withdrawal is the action itself. Runtime and damage use the same zero windup.
+  const rogueWarning = (plan, rank) =>
+    rank === 'other' && plan.style === 'withdraw' ? 0 : plan.warning || timing.rogueWarning[rank];
   function rogueBudget(plan, rank, ranged, signature) {
     if (tacticalUtility[plan.name]) return 0;
     const boss = rank === 'boss';

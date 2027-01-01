@@ -25,7 +25,7 @@ function scene() {
   }
   for (const species of Object.keys(Campaign.rules.enemySupportHealing.species)) {
     const e = actor(species, false, 'ringleader');
-    const reach = Campaign.rules.tacticalFoundation.rogueRingleaderSignatures.ranged[species].radius;
+    const reach = 320;
     e.dizzyDebt = { rogue: 0.5 };
     g.hero.x = e.x + reach + 1;
     assert(!g.tacticalRogueMove(e, g.hero, true), species + ' outside contact range');
@@ -36,8 +36,64 @@ function scene() {
     g.hero.x--;
     assert(g.tacticalRogueMove(e, g.hero, true), species + ' boundary still available');
     assert(e.telegraph.rogueSignature);
+    assert.equal(e.telegraph.radius, Campaign.rules.tacticalFoundation.rogueRingleaderSignatures.ranged[species].radius);
   }
-  const regular = actor('skeleton', false, 'normal');
+  // Use native position-based fort detection on a controlled footprint.
+  const fortAreas = g.fortAreas;
+  g.fortAreas = () => [{points: [[1800,1700],[1900,1700],[1900,1900],[1800,1900]]}];
+  for (const [guard, form] of [[false, 'normal'], [true, 'normal'], [false, 'ringleader']]) {
+    const e = actor('goblin', guard, form);
+    assert.equal(g.enemyRangedRange(e), 416);
+    g.hero.x = e.x + 417;
+    assert(!g.tacticalRogueMove(e, g.hero, true));
+    g.hero.x--;
+    assert(g.tacticalRogueMove(e, g.hero, true));
+    if (guard) assert(!e.telegraph);
+    else assert(e.telegraph.radius < 200, 'fortification does not enlarge the hit area');
+  }
+  const anchored = actor('goblin', false, 'normal');
+  g.hero.x = anchored.x + 416;
+  g._tacticalRegroups = new Map([[anchored.id, {
+    phase: 'anchored', anchor: {x: anchored.x, y: anchored.y},
+    holdRemaining: 10, recruited: true, moveUsed: false,
+  }]]);
+  g._tacticalWoundedUsed = new Set([anchored.id]);
+  anchored.hp = anchored.hpTarget = anchored.maxHp;
+  g.tacticalAdvanceRogueRegroup(anchored, g.hero, 0.05);
+  assert(anchored.telegraph?.rogueMove, 'the anchored decision also reaches 416');
+  g._tacticalRegroups.clear();
+  g.fortAreas = fortAreas;
+  {
+    const e = actor('goblin', false, 'normal');
+    g.hero.x = e.x + 321;
+    assert(!g.tacticalRogueMove(e, g.hero));
+    g.hero.x--;
+    assert(g.tacticalRogueMove(e, g.hero));
+  }
+  // Observe the actual raw impact, before defense and status application.
+  const strikes = [];
+  const hit = g.hitParty;
+  g.hitParty = function (target, amount, ...args) {
+    strikes.push(amount);
+    return hit.call(this, target, amount, ...args);
+  };
+  for (const species of ['archer', 'orc', 'ogre']) {
+    const e = actor(species, false, 'normal');
+    g.hero.x = e.x + 250;
+    g.effects = [];
+    e.cd = 0.4;
+    const x = e.x, count = strikes.length;
+    assert(g.tacticalRogueMove(e, g.hero), species);
+    assert(!e.telegraph && !g.effects.some(f => f.type === 'warning'));
+    assert.equal(strikes.length, count + 1);
+    assert(Math.abs(strikes[count] - g.weakenedEnemyDamage(e) * (1 + 0.8 / 1.15)) < 1e-8);
+    assert(e.x < x);
+    assert.equal(e.cd, 0.4);
+    assert(!g.tacticalRogueMove(e, g.hero));
+    assert.equal(strikes.length, count + 1);
+  }
+  g.hitParty = hit;
+  const regular = actor('goblin', false, 'normal');
   g.hero.x = regular.x + 250;
   assert(g.tacticalRogueMove(regular, g.hero, true), 'fixed ground warning retains its range');
   let wards = 0;
@@ -46,27 +102,47 @@ function scene() {
     if (args[1] === 'maneuver') wards++;
     return apply.apply(this, args);
   };
-  const escape = actor('skeleton', true, 'normal');
+  const escape = actor('skeleton', false, 'ringleader');
   g.hero.x = escape.x + 75;
   assert(g.tacticalRogueMove(escape, g.hero, true));
-  g.hero.x = escape.x + 250;
+  assert(escape.telegraph.rogueSignature);
+  g.hero.x = escape.x + 321;
+  const hp = g.targetHp(g.hero);
   g.resolveAttack(escape);
-  assert.equal(wards, 0, 'moving out during preparation still works');
+  assert.equal(g.targetHp(g.hero), hp, 'escaping an offensive move still works');
+  const inReach = actor('skeleton', false, 'ringleader');
+  g.hero.x = inReach.x + 250;
+  assert(g.tacticalRogueMove(inReach, g.hero, true));
+  g.resolveAttack(inReach);
+  assert(g.targetHp(g.hero) < hp, 'a 174-unit impact radius does not limit a shot at 250');
+  const boundary = actor('skeleton', true, 'normal');
+  g.hero.x = boundary.x + 321;
+  assert(!g.tacticalRogueMove(boundary, g.hero));
+  g.hero.x--;
+  assert(g.tacticalRogueMove(boundary, g.hero));
+  assert(!boundary.telegraph);
+  assert.equal(wards, 1);
+  assert(!g.tacticalRogueMove(boundary, g.hero), 'instant withdrawal observes tactical floor');
   for (const gap of [250, 75]) {
+    wards = 0;
     const e = actor('skeleton', true, 'normal');
     g.hero.x = e.x + gap;
     g.s.projectiles = [];
     let cast = false;
+    g.effects = [];
     for (let i = 0; i < 25; i++) {
       g.s.time += 0.1;
       g.updateEnemies(0.1);
       if (e.telegraph?.rogueMove) cast = true;
-      else if (cast) break;
+      if (wards) break;
     }
-    assert.equal(cast, gap === 75);
-    assert.equal(wards, gap === 75 ? 1 : 0);
-    if (gap === 75) assert(e.x < 1850);
-    else assert(g.s.projectiles.some(p => p.sourceId === e.id), 'basic still fires');
+    assert(!cast && !g.effects.some(f => f.type === 'warning'), 'no withdrawal warning');
+    assert.equal(wards, 1, 'instant self-ward');
+    assert(e.x < 1850);
+    if (gap === 250) {
+      assert(g.hero.x - e.x > 320, 'left trigger range');
+      assert(g.s.projectiles.some(p => p.sourceId === e.id), 'basic still fires');
+    }
   }
 }
 console.log('PASS maneuver reach, cooldown admission, escape, ordinary warning and native Guardian loop');

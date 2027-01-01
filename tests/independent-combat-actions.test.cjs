@@ -12,8 +12,7 @@ g.line = g.enemyRangedLine = () => true;
 Object.assign(g.hero, { x: 1100, y: 500, hp: 10000, maxHp: 10000, hpTarget: 10000 });
 function spawn(species, ranged, tier) {
   const e = g.makeEnemy({ species, name: species, level: 1, hp: 10000, damage: 1, gold: 0, xp: 0 },
-    // Guardian withdrawal requires a target within 96 units.
-    { x: ranged ? (tier === 'guardian' ? 1180 : 1260) : 1140, y: 500 });
+    { x: ranged ? 1260 : 1140, y: 500 });
   Object.assign(e, { ranged, aggro: true, cd: 0, guard: tier === 'guardian' });
   if (tier === 'ringleader') e.form = tier;
   zone.enemies = [e];
@@ -26,8 +25,12 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     assert(g.tacticalRogueMove(e, g.hero, true));
     assert(!g.tacticalRogueMove(e, g.hero), 'no overlapping maneuvers');
     const warning = e.telegraph;
+    if (tier === 'guardian' && ranged) {
+      assert(!warning && e.x > 1260, 'instant withdrawal moves away without a warning');
+      g.hero.x = e.x - 160;
+    } else assert(warning);
     g.updateEnemies(0.01);
-    assert(e.cd > 0, tier + ' basic fires while warning is active, ranged=' + ranged);
+    assert(e.cd > 0, tier + ' basic remains independent, ranged=' + ranged);
     assert.equal(e.telegraph, warning);
     const cd = e.cd;
     g.updateEnemies(0.01);
@@ -39,6 +42,7 @@ for (const tier of ['ordinary', 'guardian', 'ringleader']) {
     assert(!g.tacticalRogueMove(e, g.hero, true), 'two-second minimum survives interruption');
     g.s.time = start + 2;
     assert(g.tacticalRogueMove(e, g.hero, true), 'eligible again after two seconds');
+    g.hero.x = 1100;
   }
 }
 // A heal takes priority over other specials without consuming the basic.
