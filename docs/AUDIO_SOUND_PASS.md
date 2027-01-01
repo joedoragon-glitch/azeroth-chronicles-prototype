@@ -4,6 +4,8 @@ The [production guide](AUDIO_PLAYBACK.md#what-the-game-sounds-like) tracks curre
 
 ## Flooded Marches
 
+The expanded Reedport uses the existing Reedwater settlement arrangement and settlement activity alongside the regional water ambience. The wagon, quest board, supplier and recruiter each cover 150 units, following the live NPC positions. Both rest points retain their 260-unit reach. The outbound ferry is on Lantern Shore and stays outside the settlement cue. The four-second music hold, action and boss priority, peace, and interior arrangements stay unchanged.
+
 Keep the bowed swells and softer bell of Reedwater. The lower guitar pulse carries the crossing into combat. Reedport and Fisher Camp trade outside Mirejaw’s territory, so keep their plucked replies moving. At Lantern Shore preserve the solitary high voice of the displaced Wraiths. The cause of the Archive flood is unknown. The Keeper drowned earlier. Piano and strings leave room for the sound of books being salvaged.
 
 The former Watchhouse shelters Reed Beast nests among racks and shells. Guitar and harp rock beneath the bowed calls. Short paired guitar attacks and a later third distinguish Direjaw’s guarded landing. Keep both boss and TRUE pairs, global peace, title and credits music unchanged. [Environmental counterparts](AUDIO_ENVIRONMENT.md#flooded-marches).

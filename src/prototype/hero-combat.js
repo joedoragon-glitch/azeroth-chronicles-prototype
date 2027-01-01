@@ -248,8 +248,8 @@
           targets: Math.min(R.heroAreaTargetCaps[5].charged, cfg.targets + Math.floor(rank / 2)),
           slow: cfg.slow + cfg.slowStep * (rank - 1), flight: cfg.flight, damage: cfg.damage };
       }
-      rainTargetAllowed(e, encountersAtStart) {
-        return e.hp > 0 && !e.neutral && !e.returning &&
+      rainTargetAllowed(e, encountersAtStart, origin = this.hero) {
+        return e.hp > 0 && !this.interiorAttackBlocked(origin, e) && !e.neutral && !e.returning &&
           !this.attackResetProtected(e) && !this.inMillhavenSanctuary(e) &&
           this.tacticalDirectTargetable(e, true) && !this.invalidChargedOpener(e, encountersAtStart) &&
           this.tacticalRogueLeashAllows(e, this.hero, e.type === 'boss' ? R.balance.bossTerritory : 500);
@@ -264,7 +264,7 @@
               y: enemy.y + (lead ? (enemy.y - sample.y) * lead : 0) };
           });
         (this._heroSkillEffects ||= []).push({
-          kind: 'arrow-rain', zone: this.zoneId, deaths: this.s.statistics.deaths,
+          kind: 'arrow-rain', origin: { x, y }, zone: this.zoneId, deaths: this.s.statistics.deaths,
           due: this.s.time + spec.flight, drops, damage: power * spec.damage,
           slow: this.criticalHeroValue(criticalExecution, spec.slow, 'slowDuration'),
           weaken: this.weakenFactor(this.hero), criticalExecution, encountersAtStart,
@@ -285,7 +285,7 @@
           for (const foe of this.zone().enemies) {
             const gap = dist(drop, foe);
             if (gap > radius || gap >= nearest || resolved.has(foe) ||
-                !this.rainTargetAllowed(foe, f.encountersAtStart)) continue;
+                !this.rainTargetAllowed(foe, f.encountersAtStart, f.origin)) continue;
             e = foe;
             nearest = gap;
           }
@@ -1526,7 +1526,7 @@
       countermandCovers(e) {
         const f = this._countermand;
         return !!f && this.heroSkillEffectLive(f) && !this.inMillhavenSanctuary() &&
-          dist(e, f.anchor) <= f.radius && this.countermandEligible(e, f);
+          dist(e, f.anchor) <= f.radius && !this.interiorAttackBlocked(f.anchor, e) && this.countermandEligible(e, f);
       }
       countermandAttempt(e) {
         if (!this.countermandCovers(e)) return;
@@ -1546,7 +1546,7 @@
         const selected = this.selectedHeroTarget()?.id ?? this.s.heroTarget;
         const priority = e => e.id === selected ? 0 : e.type === 'boss' ? 1 :
           this.enemyHealLeader(e) ? 2 : e.form === 'ringleader' ? 3 : this.enemyHealProfile(e) ? 4 : 5;
-        const next = enemies.filter(e => dist(e, f.anchor) <= f.radius &&
+        const next = enemies.filter(e => dist(e, f.anchor) <= f.radius && !this.interiorAttackBlocked(f.anchor, e) &&
           this.countermandEligible(e, f) && this.automaticHeroTargetAllowed(e))
           .sort((a,b) => priority(a)-priority(b) || dist(a,f.anchor)-dist(b,f.anchor) ||
             this.idOrder(a,b))[0];
@@ -1557,7 +1557,8 @@
       }
       advanceCountermand(f, dt, cfg) {
         if (f.left !== undefined) f.left -= dt;
-        if (f.left <= 1e-9 || !this.countermandAnchor(f)) {
+        if (f.left <= 1e-9 || !this.countermandAnchor(f) ||
+            (f.left === undefined && this.interiorAttackBlocked(f, f.anchor))) {
           delete this._countermand;
           f.returning = true;
           return true;
@@ -2107,7 +2108,7 @@
             !target ||
             target.hp <= 0 ||
             target.neutral ||
-            target.returning ||
+            target.returning || this.interiorAttackBlocked(f, target) ||
             this.attackResetProtected(target) ||
             !this.tacticalDirectTargetable(target, true)
           ) {
@@ -3125,7 +3126,7 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e, control) &&
               dist(e, this.hero) <= range &&
-              (hawk || countermand ? !e.returning : vault || (!isCharged && slot === 1)
+              (hawk || countermand ? !e.returning && !this.interiorAttackBlocked(this.hero, e) : vault || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -3269,15 +3270,14 @@
           this.s.heroTarget = selected?.id || (target.hpTarget === 0 ? null : target.id);
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
-        // Native Stage 2 hook: only Skill 1 is wired at this checkpoint.
-        // No hook exists in production until an explicit, tested session is
-        // attached; queued/cancelled attempts return before this commitment.
+        // Automatic Heal still uses its skill roll and healing effect.
+        const automaticBasic = automatic && slot === 1;
         const criticalReceipt =
           !lesson && slot >= 1 && slot <= 8 && this._criticalPartyNative
             ? this._criticalPartyNative.release(
                 this,
                 'hero/' + this.hero.class + '/' +
-                  (automatic ? 'auto' : slot + (isCharged ? '-charged' : '-tap')),
+                  (automaticBasic ? 'auto' : slot + (isCharged ? '-charged' : '-tap')),
                 'hero',
               )
             : null;
@@ -3288,7 +3288,7 @@
           slot,
           charged: isCharged,
           ...(slot === 7 && this.activeWaterball() ? { water: true } : {}),
-          automaticBasic: automatic && slot === 1,
+          automaticBasic,
           ...(reactiveHawk ? { reactiveHawk: true } : {}),
           x: this.hero.x,
           y: this.hero.y,

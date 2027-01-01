@@ -1,4 +1,4 @@
-# Flooded Marches · dev.457
+# Flooded Marches · dev.462
 
 This branch expands the outdoor map by 20% along each axis, from 3000 to 3600 units. Asset scale, the 40 daytime residents, Mirejaw, four night residents and the three interior maps retain their own existing rules. The extra area separates Reedport from the wallow. Guarded approaches remain dangerous by design.
 
@@ -22,7 +22,7 @@ The six objectives use the live locations of Mirejaw and Sela, outdoor Reed Beas
 
 Use `node tests/march-tribute.test.cjs` to check physical scouting, collection and delivery with combat isolated. The Marches cases in local-sites, marches-notices and quest-waypoints cover progress, payment, bilingual notices and navigation.
 
-## Exterior water effects · dev.458
+## Exterior water effects · dev.462
 
 The expanded map left one ripple on dry ground and others crossing the banks. Three open-water rings and six pier rings now sit clear of the wet fringe. The pier sites cover the eastern crossing, Treasury, Crown causeway, redoubt approach, Fisher Camp and Reedport. Ferry disturbances follow the boat. Quay reflections require darkness and open water. Surface effects share the existing 28-mote budget and respect Optimization Mode. Drift checks both ends and the midpoint against water and raised decks, with a 320-line limit.
 

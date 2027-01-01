@@ -445,7 +445,7 @@
         if (!this.provokeTarget(e)) return false;
         if (u.dizzyDebt) delete u.dizzyDebt.provokeCd;
         if (u.controlRolls) delete u.controlRolls.provokeCd;
-        u.provokeCd = cfg.cooldown;
+        u.provokeCd = u.type === 'soldier' && !u.charmOrigin ? cfg.soldierCooldown : cfg.cooldown;
         this.event('provoke', { source: u.id, target: e.id, duration });
         return true;
       }
@@ -1609,6 +1609,13 @@
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
+      // Wait only for arrows still on this bow. Flight and another Archer's
+      // pending shots never hold a basic, and the basic clock keeps ticking.
+      tripleShotPending(u) {
+        return u.type === 'archer' && !u.charmOrigin && this.s.projectiles.some(
+          p => p.source === u.id && p.companionDelayedLaunch && p.companionSkill === 'triple-shot',
+        );
+      }
       companionPreparingBasic(u, target) {
         if (u.cd > 0 || this.peace || this.s.recallActive || !target || target.hpTarget === 0 ||
             this.concussionActive(u) || (u.type === 'archer' && !this.rangedLine(u, target)))
@@ -1625,7 +1632,7 @@
           e.hp <= 0 ||
           e.neutral ||
           e.returning ||
-          (!followUp && u.cd > 0) ||
+          (!followUp && u.cd > 0) || this.tripleShotPending(u) ||
           dist(u, e) > this.companionCombatReach(u) ||
           !(this.companionSurvivalMode(u) && this.companyRanged(u) ? this.rangedSegment(u, e) : this.line(u, e)) ||
           !this.tacticalDirectTargetable(e)
@@ -1784,14 +1791,18 @@
           dist(p, u) * 0.1;
         return points.sort((a, b) => score(a) - score(b))[0];
       }
-      companionCautiousCombat(u, target, living, dt) {
-        const cfg = R.companionJudgment,
-          critical = this.companionSurvivalMode(u);
+      companionJudgmentState(u) {
         let state = companionJudgments.get(u);
         if (!state || state.zone !== this.zoneId) {
           state = { zone: this.zoneId, next: 0, regrouping: false, safeSince: null };
           companionJudgments.set(u, state);
         }
+        return state;
+      }
+      companionCautiousCombat(u, target, living, dt) {
+        const cfg = R.companionJudgment,
+          critical = this.companionSurvivalMode(u),
+          state = this.companionJudgmentState(u);
         // Arrival completes the rejected pursuit. Do not let its stale route
         // flag prevent a fresh safety assessment forever at the regroup point.
         if (state.regrouping && state.point && dist(u, state.point) <= cfg.arrivalRadius)
@@ -1905,7 +1916,7 @@
           receipt.zone !== this.zoneId ||
           receipt.until <= this.s.time ||
           this.peace ||
-          u.cd > 0
+          u.cd > 0 || this.tripleShotPending(u)
         )
           return;
         const e = this.zone().enemies.find(
@@ -2105,7 +2116,7 @@
           ? Math.min(0.27, u.rangerRallyMovement || 0) : 0;
         const quickstep = this.rogueSongBoon(u, 'quickstep')?.move || 0;
         const profile = this.charmedCompanionProfile(u);
-        const speed = this.companionMoveSpeed(base) * (profile?.speed || 1);
+        const speed = this.companionMoveSpeed(base, u) * (profile?.speed || 1);
         // Ordinary pursuit should never be slower than a wild monster's
         // 175-unit baseline. Explicit short defensive moves keep their pace.
         const nativeFloor = profile && base >= 230
@@ -2139,7 +2150,7 @@
       }
       companionAttackDamage(u) {
         const baseline = (this.charmedCompanionProfile(u)?.damage ?? u.damage) +
-          this.hero.level * 2 + this.companionInheritedDamageBonus();
+          this.hero.level * 2 + this.companionInheritedDamageBonus(u);
         // One full elite multiplier at the common attack source: specials,
         // native basics and heritage inherit it without stacking a second time.
         return baseline * (u?.charmRingleaderTrained === true &&
@@ -2247,7 +2258,10 @@
           def = cfg?.[u.type];
         if (!cfg || !def || !target || !this.companionReady(u, 'skill1Cd', true)) return false;
         const base = this.companionAttackDamage(u);
-        if (target.hpTarget === 0 && dist(u, target) >= this.companionControlReach(u)) return false;
+        if (target.hpTarget === 0) {
+          const reach = this.companionControlReach(u);
+          if (!reach || dist(u, target) > reach) return false;
+        }
         if (u.type === 'soldier') {
           if (dist(u, target) > 80 || !this.line(u, target)) return false;
           const criticalReceipt = this.troopCriticalRelease(u, 'first');
@@ -2264,8 +2278,7 @@
             this.applyWard(u, 'powerStrike', veteran.soldierWard,
               this.s.time + veteran.soldierWardSeconds);
           }
-          u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-          u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
+          u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown, u);
           // A blocked Power Strike still spends its cooldown and shows the
           // swing, but must not emit a landed melee impact or grant its ward.
           if (landed) this.event('melee', {
@@ -2301,8 +2314,7 @@
         }
         if (dist(u, target) > 320 || !this.rangedSegment(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
-        u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
+        u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown, u);
         const shot = Math.max(1, dist(u, target));
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
@@ -2320,15 +2332,13 @@
             ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
             speed: R.projectileFlight.companion.archerTriple,
             life: 520 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.companion.archerTriple,
-            delay: j * 0.08,
+            delay: j * def.interval,
             ...(j > 0 ? { companionDelayedLaunch: true } : {}),
             style: this.charmedCompanionProfile(u)?.style || 'arrow',
             rapid: true,
             companionSkill: 'triple-shot',
-            ...(j === 0 &&
-            (this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank &&
-            dist(u, target) < R.companionSkills.veteran.coveringRange
-              ? { slow: R.companionSkills.veteran.coveringSlow }
+            ...((this.s.expeditionRank || 1) >= R.companionSkills.veteran.expeditionRank
+              ? { veteranArrow: j + 1 }
               : {}),
           });
           if (volleyMove)
@@ -2466,8 +2476,7 @@
         }
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
-        u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
-        u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
+        u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown, u);
         // A fully blocked Cleave still released and spent its cooldown, but
         // no landed melee contact should be drawn on the blocking enemies.
         if (u.type !== 'soldier' || hits) this.event(
@@ -2565,10 +2574,6 @@
           this.clearPartyCharge(u);
           if (!selected || !this.resolveCompanionSecondSkill(u, selected)) {
             this.recoverPartyCharge(u);
-            u.skillGlobalCd = Math.max(
-              u.skillGlobalCd || 0,
-              R.chargedSkills.interrupt.recoverySeconds,
-            );
           }
         }
       }
@@ -2745,7 +2750,7 @@
               !e.captain && !e.roomCaptain) {
             this.ordinaryKnockback(u, e,
               enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true,
-              { terrainImpact: true, seconds: 2 + tier * 0.15 });
+              { terrainImpact: true, seconds: 2 + tier * mastery.impactSecondsPerTier });
           }
         }
         this.developerCompanionEndDirect(previousDirect);
@@ -2770,7 +2775,7 @@
           if (!meleeEvasions.has(u) && this.clearSegment(u, flank, 12))
             this.move(u, flank, 560, 0.16);
         }
-        u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
+        u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown, u);
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
@@ -2848,6 +2853,7 @@
             this.charmedSpeciesSpecial(u, target, heritage);
         }
         const profile = elite ? signature : ordinary;
+        const tier = this.companionMasteryTier(u), mastery = R.balance.companions.mastery;
         const spec = R.tacticalUtility[profile.name];
         const slot = elite ? 2 : 1;
         // Native Ringleaders have both a species basic and a separate
@@ -2871,8 +2877,7 @@
           this.rogueCompanionSpecialDamage(
             u, this.companionAttackDamage(u) *
             profile.coefficient *
-              (1 + this.companionMasteryTier(u) *
-                R.balance.companions.mastery.nativeDamagePerTier)),
+              (1 + tier * mastery.nativeDamagePerTier)),
         );
         // Direct melee or elite ranged maneuvers commit at legal release,
         // not only on HP damage. Only the ordinary ranged branch needs to
@@ -2896,8 +2901,7 @@
             skillShape: 'single',
             ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
             ...this.charmedProjectileFlight(u),
-            utility, slow: utility ? 0 : cfg.basicSlowSeconds + this.companionMasteryTier(u) *
-              R.balance.companions.mastery.slowSecondsPerTier,
+            utility, slow: utility ? 0 : cfg.basicSlowSeconds + tier * mastery.slowSecondsPerTier,
           });
           if (this.s.mode === 'developer')
             this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
@@ -2923,18 +2927,17 @@
               if (enemy.type !== 'boss' && !enemy.captain &&
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
                 this.ordinaryKnockback(u, enemy, cfg.signaturePushDistance +
-                  this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                  { terrainImpact: true, seconds: 2 + this.companionMasteryTier(u) * 0.15 });
+                  tier * mastery.pushUnitsPerTier, true,
+                  { terrainImpact: true, seconds: 2 + tier * mastery.impactSecondsPerTier });
               }
             } else if (profile.style === 'shove' &&
                        enemy.type === 'mob' && enemy.form === 'normal') {
               this.ordinaryKnockback(u, enemy, cfg.pushDistance +
-                this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
-                { terrainImpact: true, seconds: 1.5 + this.companionMasteryTier(u) * 0.15 });
+                tier * mastery.pushUnitsPerTier, true,
+                { terrainImpact: true, seconds: 1.5 + tier * mastery.impactSecondsPerTier });
             } else this.applySlow(enemy, (elite
               ? cfg.signatureSlowSeconds : cfg.basicSlowSeconds) +
-                this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.slowSecondsPerTier);
+                tier * mastery.slowSecondsPerTier);
           }
           this.developerCompanionEndDirect(previousDirect);
         }
@@ -2952,7 +2955,7 @@
           if (this.clearSegment(u, point, 12)) this.move(u, point, 300, 0.22);
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
-          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
+          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown, u);
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.event('companionSkill', {
           source: u.id, unitType: u.type,
@@ -2979,7 +2982,7 @@
         }
         const veteran = R.companionSkills.veteran;
         return u.type === 'archer' && (this.s.expeditionRank || 1) >= veteran.expeditionRank
-          ? veteran.coveringRange : 0;
+          ? this.companionCombatReach(u) : 0;
       }
       // Only consider an in-place control cast. Never feed a mortal fallback
       // into pursuit, basic attacks, or the squad's standing focus order.
@@ -3003,8 +3006,7 @@
         if (this.townBlocksOffense(u)) return false;
         if (target?.hpTarget === 0) {
           const reach = this.companionControlReach(u);
-          if (!reach || dist(u, target) > reach ||
-              (u.type === 'archer' && !u.charmOrigin && dist(u, target) >= reach)) return false;
+          if (!reach || dist(u, target) > reach) return false;
         }
         // Charmed species never inherit the generic Soldier/Ranger skills.
         if (u.charmOrigin) return this.charmedCompanionSkill(u, target);
@@ -3436,7 +3438,7 @@
           // Keep the pet's identity and its separate Stay Alive cooldown.
           criticalReceipt = this._criticalPartyNative?.release(this, 'troop/archer/heal', caster.id),
           amount = this.outgoingHeal(caster, this.troopCriticalSupportAmount(criticalReceipt, originalAmount));
-        const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
+        const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown, caster);
         caster[this.companionHealClock(caster)] = cooldown;
         this.addSupportEffect(target, 'health', amount);
         const name = caster.charmOrigin
@@ -3592,7 +3594,7 @@
           originalAmount = this.rangerSupportAmount(type),
           criticalReceipt = this.troopCriticalRelease(ranger, 'mana'),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
-        ranger[key] = this.companionSpecialCooldown(R.rangerSupport.cooldown);
+        ranger[key] = this.companionSpecialCooldown(R.rangerSupport.cooldown, ranger);
         this.addSupportEffect(this.hero, type, amount);
         this.say(
           'Ranger casts Mana Recovery · hero restoring ' + amount + ' MP over five seconds.',
@@ -4231,14 +4233,9 @@
           id, active, slow: 0, masteryPoints, masteryGuardianKeys,
           ...(charmOrigin ? { charmRingleaderTrained } : {}),
         });
-        if (charmRingleaderTrained) {
-          dead.maxHp = this.companionMaxHp(dead);
-          this.restoreFullHp(dead);
-        }
-        // Recovery rebuilds a temporary, unregistered unit. Re-evaluate after
-        // its original registered identity has been restored so a nighttime
-        // pet or Charmed survivor returns with the live monster passive.
-        this.syncMonsterNightStats(dead);
+        // The temporary recruit had no Mastery. Rebuild only after restoring
+        // identity, promotion and personal points, including any night bonus.
+        dead.maxHp = this.companionMaxHp(dead);
         this.restoreFullHp(dead);
         this.clearControl(dead);
         delete dead.dizzyDebt;
@@ -4794,7 +4791,7 @@
       }
       // Movement does not consume a ready shot. All paths share its release and recovery.
       archerBasic(u, e, d) {
-        if (this.townBlocksOffense(u)) return false;
+        if (this.townBlocksOffense(u) || this.tripleShotPending(u)) return false;
         if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
@@ -4840,8 +4837,10 @@
             this.rangedSegment(u, foe) : d <= 80 && this.line(u, foe);
         };
         if (available(primary)) return !alreadyTried && this.companionUseFirstSkill(u, primary);
-        const state = companionJudgments.get(u);
-        if (!state || !threats || threats.length < 2 || this.s.time < (state.nextStrikeCheck || 0))
+        if (!threats || threats.length < 2) return false;
+        // Soldiers skip ranged retreat assessment but still need the screening timer.
+        const state = this.companionJudgmentState(u);
+        if (this.s.time < (state.nextStrikeCheck || 0))
           return false;
         state.nextStrikeCheck = this.s.time + R.companionJudgment.assessSeconds;
         const other = threats.find(foe => foe !== primary && available(foe));
@@ -5478,7 +5477,7 @@
                     this.tacticalDirectTargetable(e) && this.line(u, e),
                 )
                 .sort((a, b) => dist(a, u) - dist(b, u) || this.idOrder(a, b))[0];
-              if (pursuer) {
+              if (pursuer && !this.tripleShotPending(u)) {
                 // Pet defensive basic keeps pet range and effects; never Soldier fallback.
                 if (u.type === 'pet') {
                   this.petDefensiveCounter(u, pursuer);

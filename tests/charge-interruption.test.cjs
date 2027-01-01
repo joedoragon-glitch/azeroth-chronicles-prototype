@@ -97,7 +97,7 @@ for (const type of ['soldier', 'archer']) {
       game.updateProjectiles(0.05);
     assert(game.targetHp(e) < before, 'Archer charged arrow damages only after physical arrival');
   } else assert(game.targetHp(e) < before, 'Soldier sword cleave hits when the hold releases');
-  assert.equal(u.skill2Cd, R.companionSkills.second.cooldown);
+  assert.equal(u.skill2Cd, 8);
   assert(!game._companionCharges.has(u.id));
   assert(!game.partyChargeState(u));
   assert(game.effects.some((event) => event.type === 'companionChargeStart'));
@@ -120,7 +120,10 @@ for (const type of ['soldier', 'archer']) {
   assert.equal(u.skill2Cd, 0, 'interruption never spends full charged cooldown');
   assert(!game._companionCharges.has(u.id));
   assert(!game.partyChargeState(u));
-  assert(u.skillGlobalCd > 0, 'brief recovery prevents immediate same-frame retries');
+  assert(game.partyChargeRecovery(u) > 0, 'charge retry is delayed');
+  assert.equal(u.skillGlobalCd, 0);
+  assert(!game.companionUseSecondSkill(u, e));
+  assert(game.companionUseFirstSkill(u, e), 'interruption leaves the first skill available');
   assert(game.effects.some((event) => event.type === 'chargeInterrupted' && event.target === u.id));
 }
 console.log(
@@ -386,3 +389,56 @@ for (const type of ['soldier','archer','pet']) {
   assert.deepEqual([u.x,u.y], start);
 }
 console.log('PASS stationary companion preparation with independent melee and projectile attacks');
+
+for (const type of ['soldier', 'archer']) {
+  const { game, u, e } = arena(type);
+  u.cd = 0;
+  assert(game.companionTrySkill(u, e));
+  assert.equal(u.skill1Cd, 4);
+  assert.equal(u.skillGlobalCd, 0);
+  assert(game.companionTrySkill(u, e), 'second can begin immediately after first');
+  if (type === 'archer') {
+    assert.deepEqual(game.s.projectiles.map(p => p.delay), [0, 0.3, 0.6]);
+    for (let i = 0; i < 60; i++) {
+      assert(!game.companionPreparingBasic(u, e));
+      game.archerBasic(u, e, 160);
+      assert.equal(u.cd, 0, 'no interleaved basic or lost recovery');
+      game.updateProjectiles(0.01);
+    }
+    game.updateProjectiles(0.01);
+    assert(game.companionPreparingBasic(u, e), 'basic available after last release');
+  } else {
+    game.soldierGuard(u);
+    assert.equal(u.survivalCd, 8);
+    assert.equal(u.immune, 2.5);
+  }
+  game.advancePartyChargeClock(0.65);
+  game.resolveCompanionCharges();
+  assert.equal(u.skill2Cd, 8);
+  assert.equal(u.skill1Cd, 4, 'charge resolution never rewrites first clock');
+  assert.equal(u.skillGlobalCd, 0);
+  const reverse = arena(type);
+  assert(reverse.game.companionUseSecondSkill(reverse.u, reverse.e));
+  reverse.game.advancePartyChargeClock(0.65);
+  reverse.game.resolveCompanionCharges();
+  assert(reverse.game.companionTrySkill(reverse.u, reverse.e), 'first ready immediately after second');
+  assert.equal(reverse.u.skill2Cd, 8);
+  assert.equal(reverse.u.skill1Cd, 4);
+}
+for (const blocked of [false, true]) {
+  const { game, u, e } = arena('archer');
+  game.skillBlocks = () => blocked;
+  game.applyWard(e, 'maneuver', 0.25, game.s.time + 3);
+  assert(game.enemyArmor(e) > 0);
+  const before = game.targetHp(e);
+  assert(game.companionUseSecondSkill(u, e));
+  game.advancePartyChargeClock(0.65);
+  game.resolveCompanionCharges();
+  assert.equal(game.targetHp(e), before);
+  for (let i = 0; i < 20; i++) game.updateProjectiles(0.02);
+  const expected = game.companionAttackDamage(u) * 2.4 * 0.75 *
+    (blocked ? 1 - R.skillBlock.damageReduction : 1);
+  assert(Math.abs(before - game.targetHp(e) - expected) < 1e-6,
+    'Piercing Volley skips armor only and respects ward and block');
+}
+console.log('PASS independent troop skills, Guard, staggered arrows and armor-only bypass');

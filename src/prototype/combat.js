@@ -83,7 +83,7 @@
             (defender.charmOrigin && !this.isCharmedCompanion(defender))) return 0;
         const melee = defender.type === 'soldier' ||
           (defender.type === 'pet' && this.petDefinition(defender)?.role === 'melee');
-        return melee ? chance * this.expeditionSupportFraction('sharedTraining') : 0;
+        return melee ? chance * this.expeditionSupportFraction('sharedTraining', defender) : 0;
       }
       basicBlocks(defender, source, criticalExecution) {
         if (criticalExecution?.critical || defender.hpTarget === 0) return false;
@@ -409,6 +409,10 @@
           unit,
           this.partyChargeNow() + retry,
         );
+        // A failed troop charge delays only the next charge. Other
+        // companions retain their shared interruption recovery.
+        if (unit !== this.hero && (unit.type === 'pet' || unit.charmOrigin))
+          unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, retry);
         // This marks the next legal first-special opportunity; it never
         // changes the 8/12-second clocks or the interruption recovery.
         this.rememberFailedPetCharge?.(unit);
@@ -433,8 +437,6 @@
         if (cast.lostHp + 1e-9 < threshold && unit.hp > 0) return false;
         cast.interrupted = true;
         this.recoverPartyCharge(unit);
-        if (unit !== this.hero)
-          unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, rule.recoverySeconds);
         this.event('chargeInterrupted', {
           zone: this.zoneId,
           actor: unit === this.hero ? 'hero' : 'companion',
@@ -1287,8 +1289,6 @@
             { utility: true, control: true, shape: 'single', criticalExecution: receipt })) return false;
         action.interrupted = true;
         this.recoverPartyCharge(target, spec.retry);
-        if (target !== this.hero)
-          target.skillGlobalCd = Math.max(target.skillGlobalCd || 0, spec.retry);
         this.event('chargeInterrupted', { zone: this.zoneId, actor: target === this.hero ? 'hero' : 'companion',
           target: target === this.hero ? 'hero' : target.id, slot: action.slot,
           reason: 'feint', x: target.x, y: target.y });
@@ -1356,8 +1356,6 @@
           if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
-            if (unit !== this.hero)
-              unit.skillGlobalCd = Math.max(unit.skillGlobalCd || 0, R.chargedSkills.interrupt.recoverySeconds);
             this.event('chargeInterrupted', { zone: this.zoneId,
               actor: unit === this.hero ? 'hero' : 'companion',
               target: unit === this.hero ? 'hero' : unit.id,
@@ -1539,6 +1537,9 @@
           }
           this.admitOpeningHeroAttack(e);
         }
+        // An idle sighting may have left the captain behind a partition.
+        // The first actual assault still raises the Treasury alarm.
+        if (e.aggro && e.roomGuard) this.alertTreasuryCaptain(e);
         if (this.invalidChargedOpener(e, options?.encountersAtStart)) {
           // Kill every arrow from the same precharged attack, including the
           // copied projectile iterator's later Ranger shots.
@@ -1578,7 +1579,8 @@
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
         // Wither already paid armor once on its full damage budget.
-        if (!piercing && !options?.periodicDamage) amount = this.enemyDamageAfterArmor(e, amount);
+        if (!piercing && !options?.periodicDamage && !options?.ignoreArmor)
+          amount = this.enemyDamageAfterArmor(e, amount);
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
         if (!piercing && e.roomCaptain && e.captainGuard > 0) amount *= 0.7;
         if (!piercing && e.roomCaptain) {
@@ -1861,6 +1863,11 @@
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
+        const attacker = rangedSourceId
+          ? this.zone().enemies.find((e) => e.id === rangedSourceId)
+          : null;
+        const origin = skillBlock?.impactOrigin || attacker;
+        if (origin && this.interiorAttackBlocked(origin, u)) return false;
         if ((skillBlock?.basicAttack || skillBlock?.shape === 'single') && this.tacticalHidden(u)) return false;
         // Jaw Snap decides its grab before entering this shared damage path.
         // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
@@ -1879,9 +1886,6 @@
         if (u.hpTarget === 0) return !blocked && !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
-        const attacker = rangedSourceId
-          ? this.zone().enemies.find((e) => e.id === rangedSourceId)
-          : null;
         if (!alreadyMitigated) amount *= this.snapshotPassiveOutgoingFactor(attacker);
         const armor =
           u === this.hero
@@ -2194,7 +2198,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
+                false, { impactOrigin: before, basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
@@ -2241,7 +2245,7 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.armorBreak || p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.utility || p.thread || p.shadowPin || p.armorBreak || p.veteranArrow || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
@@ -2462,6 +2466,7 @@
                             : {}),
                           ...(p.area ? { area: true } : {}),
                           ...(p.piercing ? { piercing: true } : {}),
+                          ...(p.companionSkill === 'piercing-volley' ? { ignoreArmor: true } : {}),
                           ...(p.automaticBasic ? { automaticBasic: true } : {}),
                           ...(p.automaticVolley ? { automaticVolley: true } : {}),
                           ...(skillShape ? { skillShape } : {}),
@@ -2478,6 +2483,18 @@
             if (landed && p.utility) {
               const actor = this.s.party.find(u => u.id === p.source);
               if (actor) this.tacticalEffect(actor, victim, p.utility, true);
+            }
+            if (landed && p.veteranArrow && p.companionSkill === 'triple-shot') {
+              // Each shaft owns its own effect, even after a miss or interception.
+              const spec = R.companionSkills.veteran.tripleShot;
+              if (p.veteranArrow === 1) {
+                const current = this.activeArmorBreak(victim);
+                if (!current || current.percent <= spec.armorBreak.percent)
+                  this.applyArmorBreak(victim, spec.armorBreak);
+              } else if (p.veteranArrow === 2)
+                this.applyWeaken(victim, spec.weakenStacks, spec.weakenSeconds);
+              else if (p.veteranArrow === 3)
+                this.applyWither(victim, spec.witherSeconds, spec.witherFraction);
             }
             if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
             if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
@@ -2562,7 +2579,7 @@
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
             for (const u of this.combatTargets(true)) {
-              if (u.hp <= 0 || dist(u, a) >= a.radius) continue;
+              if (u.hp <= 0 || dist(u, a) >= a.radius || this.interiorAttackBlocked(a, u)) continue;
               if ((u.mireBogLastAt || -100) < this.s.time - dt * 1.5) u.mireBogExposure = 0;
               if (u.mireBogLastAt !== this.s.time)
                 u.mireBogExposure = Math.min(4, (u.mireBogExposure || 0) + dt);
@@ -2600,7 +2617,7 @@
                 else {
                   const before = this.targetHp(u);
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                  false, { impactOrigin: a, shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });
                   if (
                     this.hero !== hero ||
@@ -2629,7 +2646,7 @@
                   this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 contacts?.add(u);
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                  false, { impactOrigin: a, shape: a.skillShape, control: !!(a.slowDuration || a.slow),
                     criticalExecution: a.criticalExecution });
                 if (
                   this.hero !== hero ||

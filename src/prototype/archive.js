@@ -727,11 +727,9 @@
             percent(R.companionSkills.veteran.soldierWard) +
             '% ward for ' +
             R.companionSkills.veteran.soldierWardSeconds +
-            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
+            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 8-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
             R.companionSkills.veteran.coveringRange +
-            ' units; only the first arrow applies ' +
-            slowDuration(R.companionSkills.veteran.coveringSlow) +
-            ' seconds of Slow on a real hit. Normal cooldown, Silence, line of sight and terrain still apply. Ranger care and charged second attacks have their own recovery and interruption rules.',
+            ' units. At any range, each arrow that hits applies its own effect for 3 seconds. Armor Break cuts armor by 20%. Weaken cuts damage dealt and healing given by 10%. Wither cuts healing received by 25%.',
         ],
         [
           'TRUE boss pets',
@@ -770,7 +768,8 @@
             .join('\n') +
             '\nCompanion Vitality adds ' +
             percent(R.balance.companions.vitalityPerRank) +
-            '% of base companion HP per rank.',
+            '% of base companion HP per rank.' +
+            '\nEach companion adds 10% inheritance and 2% max HP per Mastery point through point 10, then 5% max HP per point through 18. Each inheritance track stops at 100%. Neri’s training adds to personal HP bonuses, even for future recruits.',
         ],
         [
           'A Ranger’s care',
@@ -2030,13 +2029,12 @@
     ['Power Strike grants a self-only ', 'Golpe potente concede solo al soldado una barrera del '],
     ['% ward for ', '% durante '],
     [
-      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 12-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
-      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 12 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
+      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 8-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
+      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2,5 segundos con la mitad de salud o menos, con 8 segundos de recuperación. Un Ranger puede usar Disparo triple si está listo antes de retirarse de un enemigo situado a menos de ',
     ],
-    [' units; only the first arrow applies ', ' unidades; solo la primera flecha aplica '],
     [
-      ' second of Slow on a real hit. Normal cooldown, Silence, line of sight and terrain still apply. Ranger care and charged second attacks have their own recovery and interruption rules.',
-      ' segundo de Ralentización al impactar. Siguen vigentes la reutilización normal, Silencio, línea de visión y terreno. Los cuidados del explorador y los segundos ataques cargados tienen reglas propias de recuperación e interrupción.',
+      ' units. At any range, each arrow that hits applies its own effect for 3 seconds. Armor Break cuts armor by 20%. Weaken cuts damage dealt and healing given by 10%. Wither cuts healing received by 25%.',
+      ' unidades. A cualquier distancia, cada flecha que acierta aplica su efecto durante 3 segundos. La primera reduce la armadura un 20%. Debilitamiento reduce el daño infligido y la curación realizada un 10%. Marchitamiento reduce la curación recibida un 25%.',
     ],
     [
       'Recruitment is free, with one individual per boss. Resting and fallen pets remain in your company, retaining their health. Treat or recover them with the normal Barracks services; recruiting the same pet again cannot replace treatment. Pets inherit hero-level health, Companion Vitality and Expedition bonuses like troops. Ranged pets keep their distance when space permits and can attack while repositioning. Attacks need a clear line. Their first skill needs no further lessons. Learning your second hero skill from Mira in Millhaven also unlocks their charged second skill. Charge preparation, interruption, Slow and Silence affect them as they affect other companions. Pets share your company’s field limit.',
@@ -2047,6 +2045,8 @@
     ['Shared Strength', 'Fuerza compartida'],
     [' passes ', ' transmite un '],
     ['% of those bonuses.', '% de esas bonificaciones.'],
+    ['Each companion adds 10% inheritance and 2% max HP per Mastery point through point 10, then 5% max HP per point through 18. Each inheritance track stops at 100%. Neri’s training adds to personal HP bonuses, even for future recruits.',
+      'Cada compañero gana un 10% de herencia y un 2% de PV máximos por punto de maestría hasta el punto 10. Después gana un 5% de PV máximos por punto hasta el 18. Cada categoría de herencia tiene un límite del 100%. El entrenamiento de Neri se suma a los PV de cada compañero, incluidos los futuros reclutas.'],
     ['Companion Vitality adds ', 'Vitalidad de Compañeros añade un '],
     ['% of base companion HP per rank.', '% de los PV básicos del compañero por rango.'],
     ['Healing begins at ', 'La curación comienza al '],

@@ -2,6 +2,52 @@
 
 > **Owner design contract dated 29 October 2026; subsequently implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) at [main@b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** The original design/checklist sections are preserved as the decision history, not an open implementation queue. The current post-merge status and genuinely deferred work are recorded at the bottom. [PR #609](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/609) was closed unmerged after being consolidated into #608.
 
+## Temporary implementation for v0.9.2
+
+**Owner decision, 1 January 2027.** Resume the entire companion progression project after v0.9.2. The role-specific HP gains and skill tier changes in [#1154](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1154) and the per-point benefits, inheritance and paid upgrades in [#1155](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1155) are temporary. Every mechanic, rate, threshold, price and interaction remains open to revision.
+
+For the post-release review, start with the then-current runtime and saved purchases. Compare new recruits and veterans at the same hero level with no training, partial training and full inheritance. Reassess how quickly the party grows, what players gain from paying early, and whether individual specialization is still desirable. The historical design below records earlier decisions. This review does not block v0.9.2.
+
+## Companion growth and Mastery
+
+From dev.460, a hired Soldier starts at 120 HP and gains 24 per hero level after the first. A hired Archer starts at 105 and gains 18. Pets and Charmed monsters retain 12 per level, including monsters assigned Soldier or Archer roles. Recruitment and restoration use the same calculation. Existing saves keep purchased Vitality and earned Mastery. Restoring a wounded troop preserves missing HP, and fallen troops stay down.
+
+At 4, 10 and 18 points, each tier adds a fraction of the untrained skill value. Power Strike progresses from 300% to 315%, 330% and 345% of attack before armor and critical effects. Tiers do not compound.
+
+| Eligible effect | Gain per tier |
+| --- | --- |
+| Native special damage, companion Heal and pet healing | 5% of base |
+| Direct heritage damage | 6% of base |
+| Heritage or night damage with Slow or knockback | 4% of base |
+| Slow or Dizzy duration on scaling skills | 0.15 seconds |
+| Knockback distance and associated concussion | 15 units and 0.20 seconds |
+| Soul Drain siphon and pet ward reduction | 1 percentage point each |
+
+Existing caps, tactical utility overrides and skill unlocks still apply. These tier bonuses do not change basic attacks or defense directly.
+
+## Individual growth and paid training
+
+From dev.461, every earned point counts immediately for Soldiers, Archers, pets and Charmed companions. The skill tiers at 4, 10 and 18 are separate from these per-point benefits.
+
+| Personal points | Free inheritance on each track | Personal max HP |
+| --- | --- | --- |
+| 0 | 0% | +0% |
+| 1 | 10% | +2% |
+| 4 | 40% | +8% |
+| 10 | 100% | +20% |
+| 11 | 100% | +25% |
+| 18 | 100% | +60% |
+
+Each paid Shared Training rank adds 20 percentage points to discipline and known class bonuses. Each paid Shared Strength rank adds 25 points to eligible permanent bonuses, including armor. Each track stops at 100%. At four personal points and one purchase of each kind, the companion inherits 60% and 65% respectively. New recruits start at 20% and 25% in that company. Paid ranks do not grant personal points or unlock skills.
+
+Neri’s repeatable 200-crown Vitality ranks add 10 percentage points each to the personal HP bonus for everyone, including future recruits. A veteran at 18 points with one paid rank gets +70%. Apply the combined percentage once to base HP plus level growth and inherited HP, then apply eligible promotion and night multipliers before rounding. Temporary hero tonics stay personal.
+
+Existing saves use recorded ranks and individual points directly. No new save field, refunds or conversion of purchased ranks into points. Recovering a fallen companion restores the original individual’s bonuses. Earning a point preserves pending damage and cannot clear fatal HP debt. Active cooldowns keep their remaining seconds. Newly cast skills use the caster’s own inheritance.
+
+### Barracks reference
+
+Open **Company → How Mastery works** or **Abilities & mastery → How Mastery works** on a companion’s profile. Both routes lead back to the originating menu. The English and Spanish guide covers eligibility, the first point, the change after ten points, each paid track, and the three skill tiers. The company figures include purchases only. The individual view shows earned inheritance, both combined percentages and the HP split. Skill previews hold attack power constant so the next tier can be compared directly. Reading these pages spends nothing.
+
 ## Armor · #951 published in dev.331
 
 Charmed Goblins start at 4 melee and 3 ranged. Orin’s paid promotion selects the trained armor on the individual combat profile, then applies Shared Strength once. The trained value uses the rounded-up product of friendly armor and the hostile Ringleader-to-regular ratio. Ranged Ogres and Orcs intentionally finish one point above melee. The purchase preview and combat read the same helper. Existing trained v5 companions receive this benefit automatically. Hero Skill 2 alone does not grant armor or a hostile aura. Historical examples below defer to this schedule for armor.

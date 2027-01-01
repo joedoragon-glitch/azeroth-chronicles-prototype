@@ -40,6 +40,16 @@ assert.match(screen.description, new RegExp(soldier.id));
 const firstNameAction = screen.actions.find((a) => a.label === 'Choose permanent name');
 assert(firstNameAction && !firstNameAction.disabled);
 choose('Abilities & mastery');
+assert.match(screen.description, /Shared Training 100% · Shared Strength 100%/);
+const Archive = require('../src/prototype/archive.js');
+const source = { D: Campaign.data, R: Campaign.rules };
+const lessons = Archive.sections(game, source).flatMap(section => section.topics)
+  .find(row => row[0] === 'Shared lessons and equipment')[2];
+assert.match(lessons, /10% inheritance and 2% max HP.*5% max HP per point through 18/);
+const translated = Archive.translateArchive(lessons, Archive.translationNames(game, source));
+assert.match(translated, /10% de herencia y un 2% de PV.*5% de PV máximos por punto hasta el 18/);
+assert.deepEqual(translated.match(/\d+/g), lessons.match(/\d+/g));
+assert.match(screen.description, /Max HP \+20% .*Mastery \+20% · Neri \+0%/);
 assert(screen.actions.some((a) => a.label.includes('Power Strike')));
 assert(screen.actions.some((a) => a.label.includes('Holy Cleave')));
 screen.back();
@@ -158,4 +168,65 @@ assert.equal(nameRequest.onSubmit('Wrong Hero Ally'), false,
   'stale name confirmation must reject a different game instance');
 assert.equal(newer.s.party[0].customName, undefined);
 assert.equal(old.s.party[0].customName, undefined);
+// Reach both help routes through the Barracks. Reading never buys training.
+for (const language of ['en', 'es']) {
+  const es = language === 'es';
+  const g = new Campaign('normal', 'paladin', () => 0.9);
+  const visit = Menus.create({
+    getGame: () => g, getLanguage: () => language, Campaign, D: Campaign.data,
+    action: (label, action, detail = '', disabled = false) => ({label, action, detail, disabled}),
+    openMenu(title, description, actions, back) { screen = {title, description, actions, back}; },
+    closeMenu() {}, showMap() {}, finaleMenu() {},
+  });
+  const base = {...b};
+  g.zone().buildings.push(base);
+  g.zone().enemies = [];
+  g.s.expeditionSkills = {sharedTraining: 1, sharedStrength: 1};
+  g.s.companionVitalityRank = 1;
+  g.awardCompanionMastery(4);
+  const before = JSON.stringify(g.snapshot());
+  visit.barracksMenu(base);
+  const company = es ? 'Compañía' : 'Company';
+  const guide = es ? 'Cómo funciona la maestría' : 'How Mastery works';
+  choose(company);
+  choose(guide);
+  const pages = screen.actions.map(row => row.label);
+  assert(pages.length >= 5);
+  const texts = [];
+  for (const page of pages) {
+    choose(page);
+    assert(!/undefined|NaN/.test(screen.description));
+    texts.push(screen.description);
+    screen.back();
+    assert.equal(screen.title, guide);
+  }
+  assert.match(texts.join(' '), /315%.*330%.*345%/);
+  assert.match(texts.join(' '), /10%.*70%/);
+  assert.match(texts.join(' '), es ? /golpe|capitán/ : /captain/);
+  screen.back();
+  assert.equal(screen.title, company);
+  choose(es ? 'Organizar el grupo' : 'Manage active group');
+  choose(es ? 'Examinar · ' : 'Inspect · ');
+  choose(es ? 'Habilidades y maestría' : 'Abilities & mastery');
+  assert.match(screen.description, /40%\n.*60%.*65%/);
+  assert.match(screen.description, /18%.*8%.*10%/);
+  choose(guide);
+  screen.back();
+  choose(es ? 'Disponible · Golpe potente' : 'Available · First · Power Strike');
+  assert.match(screen.description, /315%.*330%/);
+  screen.back();
+  choose(es ? 'Bloqueada · Tajo sagrado' : 'Locked · Charged · Holy Cleave');
+  assert(!/undefined|NaN/.test(screen.description));
+  screen.back();
+  screen.back();
+  screen.back();
+  const archer = g.s.party.find(u => u.type === 'archer');
+  const inspect = screen.actions.find(row => row.label.includes('[' + archer.id + ']'));
+  inspect.action();
+  choose(es ? 'Habilidades y maestría' : 'Abilities & mastery');
+  choose(es ? 'Disponible · Curación' : 'Available · Heal');
+  assert.match(screen.description, /63 .*66 /);
+  assert.equal(JSON.stringify(g.snapshot()), before);
+}
+
 console.log('PASS #620 Barracks actor profiles, pet abilities, Orin pagination, exact identity and guarded purchase');

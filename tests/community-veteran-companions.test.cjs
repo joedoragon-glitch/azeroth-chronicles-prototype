@@ -26,7 +26,7 @@ for (const rank of [3, 4, 6]) {
   const { g, u, e } = scenario('soldier', rank);
   assert(g.companionUseFirstSkill(u, e));
   assert.equal(g.activeWard(u)?.reduction || 0, rank >= 4 ? 0.2 : 0);
-  assert.equal(u.skill1Cd, 7);
+  assert.equal(u.skill1Cd, 4);
   if (rank >= 4) {
     assert.equal(g.activeWard(u).until, g.s.time + 2);
     const hp = u.hp;
@@ -49,9 +49,8 @@ for (const rank of [3, 4]) {
   const arrows = g.s.projectiles.filter((p) => p.source === u.id);
   assert.equal(arrows.length, rank >= 4 ? 3 : 1);
   if (rank >= 4) {
-    assert.equal(arrows[0].slow, 1);
-    assert(arrows.slice(1).every((p) => !p.slow));
-    assert.equal(u.skill1Cd, 7);
+    assert.deepEqual(arrows.map(p => p.veteranArrow), [1, 2, 3]);
+    assert.equal(u.skill1Cd, 4);
   }
   assert(
     Math.hypot(u.x - before.x, u.y - before.y) > 0,
@@ -59,7 +58,7 @@ for (const rank of [3, 4]) {
   );
 }
 console.log(
-  'PASS veteran troop techniques preserve original cooldowns, stronger wards and retreat movement',
+  'PASS veteran troop techniques honor updated cooldowns, stronger wards and retreat movement',
 );
 // Actual projectile contact, defensive regroup AI and activation boundaries.
 {
@@ -68,15 +67,15 @@ console.log(
   const hp = e.hp;
   g.updateProjectiles(0.18);
   assert(e.hpTarget < hp);
-  assert.equal(e.slow, C.rules.companionSkills.veteran.coveringSlow, 'first arrow applies real Slow');
-  assert(!g.companionCoveringShot(u, e), 'normal seven-second recovery prevents reuse');
+  assert.equal(g.activeArmorBreak(e)?.percent, 20, 'first arrow breaks armor');
+  assert(!g.companionCoveringShot(u, e), 'normal four-second recovery prevents reuse');
 }
 {
   const { g, u, e } = scenario('archer', 4, 90);
   assert(g.companionCoveringShot(u, e));
   e.y += 90;
   g.updateProjectiles(0.25);
-  assert.equal(e.slow || 0, 0, 'dodged covering shot applies no Slow');
+  assert(!g.activeArmorBreak(e), 'dodged covering shot leaves armor intact');
 }
 for (const reason of [
   'rank',
@@ -142,12 +141,12 @@ for (const reason of [
   restored.engage(restored.zone().enemies[0]);
   restored.updateParty(0.1);
   assert(
-    restored.s.projectiles.some((p) => p.source === archer.id && p.slow === 1),
+    restored.s.projectiles.some((p) => p.source === archer.id && p.veteranArrow === 1),
     'existing roster has veteran skill after reload',
   );
 }
 console.log(
-  'PASS Expedition IV real hit/miss Slow, retreat AI, gates, ward expiry and existing roster',
+  'PASS Expedition IV real hit/miss Armor Break, retreat AI, gates, ward expiry and existing roster',
 );
 
 // Early field AI. A ready clock survives a missing target and a blocked path.
@@ -163,12 +162,12 @@ for (const [role, distance] of [['soldier', 55], ['archer', 220], ['archer', 310
   g.zone().props.pop();
   const start = { x: u.x, y: u.y };
   g.updateParty(0.02);
-  assert.equal(u.skill1Cd, 7, role + ' at ' + distance);
-  assert.equal(u.skillGlobalCd, 1.5);
+  assert.equal(u.skill1Cd, 4, role + ' at ' + distance);
+  assert.equal(u.skillGlobalCd, 0);
   if (role === 'archer') {
     assert(Math.hypot(u.x - start.x, u.y - start.y) > 0, 'shot preserves movement');
     assert.equal(g.s.projectiles.filter(p => p.companionSkill === 'triple-shot').length, 3);
-    for (let i = 0; i < 60; i++) g.updateProjectiles(0.01);
+    for (let i = 0; i < 110; i++) g.updateProjectiles(0.01);
     const hit = g.enemyDamageAfterArmor(e, g.companionAttackDamage(u));
     assert(Math.abs(e.maxHp - e.hpTarget - 3 * hit) < 1e-7);
   } else assert(e.hpTarget < e.hp);
@@ -177,7 +176,7 @@ for (const [role, distance] of [['soldier', 55], ['archer', 220], ['archer', 310
   const { g, u } = scenario('soldier', 1, 420);
   u.hp = u.maxHp / 2;
   g.updateParty(0.01);
-  assert.equal(u.survivalCd, 12);
+  assert.equal(u.survivalCd, 8);
   assert.equal(u.immune, 2.5);
   assert.equal(u.skill1Cd, 0);
   u.skill1Cd = 8;
@@ -201,7 +200,7 @@ for (const role of ['soldier', 'archer']) {
     g.s.heroTarget = e.id;
     g.s.recallActive = order === 'recall';
     g.updateParty(0.02);
-    assert.equal(u.skill1Cd, order === 'guard' ? 7 : 0, role + ' ' + order);
+    assert.equal(u.skill1Cd, order === 'guard' ? 4 : 0, role + ' ' + order);
     if (order === 'guard') {
       assert.equal(g._tacticalPartyTargets.get(u.id), e.id);
       assert(g.effects.some(x => x.type === 'companionSkill' && x.targetId === other.id));
@@ -220,7 +219,7 @@ for (const [rank, gap, arrows] of [[3, 149, 1], [4, 149, 3], [3, 150, 3], [3, 32
   g.updateParty(0.05);
   const shots = g.s.projectiles.filter(p => p.source === u.id);
   assert.equal(shots.length, arrows, 'rank ' + rank + ' at ' + gap);
-  assert.equal(shots[0]?.slow || 0, gap < 150 && rank >= 4 ? 1 : 0);
+  assert.equal(shots[0]?.veteranArrow || 0, arrows && rank >= 4 ? 1 : 0);
   assert(u.y < y && !g.partyChargeState(u));
 }
 for (const [family, def] of Object.entries(C.rules.petCompanions)) {
@@ -256,7 +255,7 @@ for (const family of [null, ...Object.keys(C.rules.petCompanions).filter(
   const { g, u: prior, e } = scenario('archer', 3, 320);
   const u = family ? g.unit('pet', prior.x, prior.y, family) : prior;
   g.s.party = [u];
-  Object.assign(u, { hp: u.maxHp * 0.2, hpTarget: 0, skill1Cd: family ? 0 : 60, cd: 0 });
+  Object.assign(u, { hp: u.maxHp * 0.2, hpTarget: 0, skill1Cd: family && C.rules.petCompanions[family].first.range < 320 ? 0 : 60, cd: 0 });
   g.updateCompanionHeroGuidance();
   g.hero.y -= 20;
   const y = u.y;
@@ -277,3 +276,51 @@ for (const role of ['soldier', 'archer']) {
   }
 }
 console.log('PASS critical basics at 320, no chase, ordinary advance at 320/321');
+
+// Each physical contact owns exactly one debuff. The next arrow keeps its
+// identity even if the previous one was blocked. Range is inclusive at 320.
+for (const blocked of [0, 1, 2, 3]) {
+  const { g, u, e } = scenario('archer', 4, 320);
+  const armor = g.enemyArmor(e);
+  let contacts = 0;
+  g.skillBlocks = () => ++contacts === blocked;
+  assert(g.companionUseFirstSkill(u, e));
+  assert(!g.activeArmorBreak(e) && !g.weakenState(e).count && !g.witherEffects(e));
+  for (let i = 0; i < 120; i++) {
+    g.s.time += 0.01;
+    g.updateProjectiles(0.01);
+  }
+  assert.equal(contacts, 3);
+  assert.equal(g.enemyArmor(e), (blocked === 1 ? armor : armor * 80 / 100));
+  assert.equal(g.weakenState(e).fraction, blocked === 2 ? 0 : 0.1);
+  assert.equal(g.witherHealingFactor(e), blocked === 3 ? 1 : 0.75);
+  assert(!e.slow);
+  g.s.time += 3;
+  assert.equal(g.enemyArmor(e), armor);
+  assert.equal(g.weakenState(e).count, 0);
+  assert.equal(g.witherHealingFactor(e), 1);
+}
+{
+  const { g, u, e } = scenario('archer', 4, 200);
+  g.applyArmorBreak(e, g.armorbreakerSpec(8));
+  const mark = g.activeArmorBreak(e);
+  assert(g.companionUseFirstSkill(u, e));
+  for (let i = 0; i < 100; i++) g.updateProjectiles(0.01);
+  assert.equal(g.activeArmorBreak(e), mark, 'preserve stronger hero Armor Break');
+}
+console.log('PASS veteran Triple Shot at full range, independent blocks, expiry and hero overlap');
+{
+  const { g, u } = scenario('archer', 4, 220);
+  const e = g.bossEnemy(g.boss('thorn'), 'normal', { x: u.x + 220, y: u.y });
+  g.zone().enemies = [e];
+  g.engage(e, true);
+  assert(g.damage(e, 5, 'hero'));
+  assert(g.companionUseFirstSkill(u, e));
+  for (let i = 0; i < 120; i++) {
+    g.s.time += 0.01;
+    g.updateProjectiles(0.01);
+  }
+  assert.equal(g.activeArmorBreak(e)?.percent, 20);
+  assert.equal(g.weakenState(e).count, 1);
+  assert.equal(g.witherHealingFactor(e), 0.75);
+}

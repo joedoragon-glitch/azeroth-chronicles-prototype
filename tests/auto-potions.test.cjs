@@ -41,7 +41,7 @@ const combat=()=>{
 }
 {
  const c=combat(),soldier=c.s.party.find(u=>u.type==='soldier');soldier.hp=soldier.maxHp*.5;c.updateParty(.1);
- assert(soldier.immune>2.39&&soldier.survivalCd>11.8&&soldier.survivalCd<=12,'Soldier copies Paladin defense: 2.5s immunity on a 12s personal cooldown');
+ assert(soldier.immune>2.39&&soldier.survivalCd>7.8&&soldier.survivalCd<=8,'Soldier copies Paladin defense: 2.5s immunity on an 8s personal cooldown');
  const hp=soldier.hp;assert(!c.hitParty(soldier,999));assert.equal(soldier.hp,hp,'Soldier Guard prevents incoming damage while active');
 }
 console.log('PASS Ranger single-target sustain, per-Ranger cooldown stacking, Neri upgrades and Soldier Guard survival');

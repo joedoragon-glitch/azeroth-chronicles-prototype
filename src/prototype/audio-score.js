@@ -48,6 +48,9 @@
     });
   }
 
+  // Reedport extends from the wagon to the hiring post. Follow the live
+  // services so exterior edits and restored maps keep the same town cue.
+  const reedportServices = new Set(['return', 'board', 'supplier', 'recruiter']);
   function install(Audio, catalog) {
     const { themes, colors, pitch } = catalog;
     class Owner {
@@ -82,7 +85,9 @@
               : 'outdoors';
         const refuge =
           interior === 'outdoors' &&
-          zone.npcs.find((n) => n.kind === 'rest' && Math.hypot(n.x - hero.x, n.y - hero.y) < 260);
+          (zone.npcs.find((n) => n.kind === 'rest' && Math.hypot(n.x - hero.x, n.y - hero.y) < 260) ||
+            (zone.id === 'march' && zone.npcs.find((n) =>
+              reedportServices.has(n.id) && Math.hypot(n.x - hero.x, n.y - hero.y) < 150)));
         const millhavenTown = activity.started !== false && !campaign.peace &&
           interior === 'outdoors' && campaign.zoneId === 'vale' &&
           withinMillhaven(hero, zone.props, this.millhavenTownActive);

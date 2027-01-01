@@ -4630,7 +4630,10 @@
         ? e.damage + (disgorgement.get(e) || 0)
         : e.damage;
     }
-    engage(e, forced = true, spreadPack = true) {
+    engage(e, forced = true, spreadPack = true, sightTarget = null) {
+      // Passive pack alerts carry the actual sighting, including a visible
+      // companion. A real attack is an alarm even without visual contact.
+      if (sightTarget && this.interiorAttackBlocked(e, sightTarget)) return false;
       if (this.awaitsHeroAttack(e)) return false;
       if (e.aggro || e.neutral || e.returning || e.thornReturn || e.cinderReturn) return false;
       if ((this.s.mercyTime || 0) > 0 && !forced && !e.mercyProvoked) return false;
@@ -4683,15 +4686,18 @@
           if (ally.hp > 0 && !ally.aggro && ((ally.pack && ally.pack === e.pack) ||
               (wagon && this.wagonCrew(ally))) &&
               !(ally.veraEscort && this.zoneId === 'crown' && this.veraHeld()))
-            this.engage(ally, false);
+            this.engage(ally, false, true, sightTarget);
       }
+      this.alertTreasuryCaptain(e, sightTarget);
+    }
+    alertTreasuryCaptain(e, sightTarget = null) {
       // Treasury guards' pack IDs describe formation posts, not independent
       // allegiances. Assaulting a live guard alerts its captain across posts.
       if (e.roomGuard && !e.roomCaptain && this.supplyRoom()) {
         const captain = this.zone().enemies.find(
           (u) => u.roomCaptain && u.hp > 0 && !u.neutral && !u.returning,
         );
-        if (captain && !captain.aggro) this.engage(captain, true, false);
+        if (captain && !captain.aggro) this.engage(captain, true, false, sightTarget);
       }
     }
 
@@ -9556,7 +9562,7 @@
             ? false
             : true)
         )
-          this.engage(e, false);
+          this.engage(e, false, true, this.isDungeon() ? target : null);
         if (e.returning) {
           this.disengage(e, dt);
           continue;

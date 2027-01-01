@@ -31,7 +31,7 @@ for (const cls of ['ranger','mage','rogue']) {
   step();
   assert.equal(g.provokeTarget(e)?.id,u.id,cls);
   assert.equal(g.targetHp(e),hp);
-  assert.equal(u.provokeCd,6);
+  assert.equal(u.provokeCd,cls === 'mage' ? 6 : 5);
   assert.equal(other.provokeCd,0);
   const hits=[];
   g.enemyStartBasic=(mob,target)=>{hits.push(target.id);return true;};

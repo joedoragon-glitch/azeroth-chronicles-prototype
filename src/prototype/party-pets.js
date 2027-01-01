@@ -77,9 +77,13 @@
         this.say(u.name + (u.active ? ' joins your group.' : ' waits in reserve.'));
         return true;
       }
-      petSkillSummary(family, slot, detailed = false) {
+      petSkillSummary(family, slot, detailed = false, unit = null) {
+        const tier = this.companionMasteryTier(unit);
         const def = this.petSkillDefinition({ petFamily: family }, slot);
         if (!def) return '';
+        const mastery = R.balance.companions.mastery;
+        const healPercent = fraction =>
+          Number((fraction * (1 + tier * mastery.nativeDamagePerTier) * 100).toFixed(2));
         const shape = def.shape === 'target' ? 'single target' : def.shape;
         const geometry = shape + ' · ' + def.range + ' reach';
         const detail = !detailed
@@ -114,23 +118,27 @@
           ' target(s) · ' +
           Number(this.companionSpecialCooldown(slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown).toFixed(2)) +
+            : R.balance.companions.petSecondCooldown, unit).toFixed(2)) +
           's recovery' +
-          (def.slow ? ' · Dizzy ' + (def.slow + R.cooldownBalance.slowDurationBonusSeconds) + 's' : '') +
-          (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
+          (def.slow ? ' · Dizzy ' + Number((Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier) +
+            R.cooldownBalance.slowDurationBonusSeconds).toFixed(2)) + 's' : '') +
+          (def.heal ? ' · self-heal ' + healPercent(def.heal) + '% HP' : '') +
           (def.allyHeal
             ? ' · heals one wounded ally within ' +
               def.healRange +
               ' for ' +
-              Math.round(def.allyHeal * 100) +
+              healPercent(def.allyHeal) +
               '% of the pet’s maximum HP; clear line required'
             : '') +
           (def.ward
-            ? ' · self-ward ' + Math.round(def.ward * 100) + '% for ' + def.duration + 's'
+            ? ' · self-ward ' + Math.round(this.petWardReduction(def, tier) * 100) + '% for ' + def.duration + 's'
             : '') +
           detail +
           '.'
         );
+      }
+      petWardReduction(def, tier) {
+        return Math.min(0.75, (def.ward || 0) + tier * R.balance.companions.mastery.petWardReductionPerTier);
       }
       petSkillDefinition(u, slot) {
         const def = this.petDefinition(u);
@@ -289,6 +297,7 @@
           slot === 1
             ? R.balance.companions.petFirstCooldown
             : R.balance.companions.petSecondCooldown,
+          u,
         );
         u.skillGlobalCd = R.tacticalFoundation.thinkingSeconds;
         this.petSkillEvent(u, target, slot, 0, 'release');
@@ -303,7 +312,7 @@
         if (!def || u.hp <= 0 || u.active === false) return false;
         const tier = this.companionMasteryTier(u),
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
-          wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
+          wardMastery = this.petWardReduction(def, tier);
         const care = def.allyHeal ? { cast: {}, source: u.id } : null;
         if (u.hp > 0 && def.heal) {
           const restored = this.healHp(u, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')));

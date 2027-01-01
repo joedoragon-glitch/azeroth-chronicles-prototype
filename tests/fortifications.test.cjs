@@ -446,8 +446,7 @@ for (const type of ['mob', 'boss']) {
   g.zone();
   assert.equal(g.projectileFort(p), null, 'zone-bound permission');
 }
-// Interior fortification partitions are bypassed, never gaps between rooms or
-// map limits; non-fort interiors retain all ordinary collision.
+// Defense bonuses do not confer firing rights through interior masonry.
 for (const id of ['abyss', 'citadel']) {
   const g = world(id);
   const a = C.rules.dungeonArchitecture[id];
@@ -461,13 +460,7 @@ for (const id of ['abyss', 'citadel']) {
     continue;
   }
   const w = a.partitions[0];
-  let found = false;
-  for (let x = w.x1 + 1; x < w.x2; x += 8)
-    for (let y = w.y1 + 1; y < w.y2; y += 8) {
-      const p = { x, y };
-      if (g.blocked(x, y, id, 0) && !g.fortShotBlocked(p, area)) found = true;
-    }
-  assert(found, id + ' own partitions');
+  assert(g.fortShotBlocked({ x: w.x1 + 1, y: w.y1 + 1 }, area), 'Citadel partition');
   assert(g.fortShotBlocked({ x: 20, y: 20 }, area), 'boundary remains solid');
 }
 console.log(
@@ -509,19 +502,48 @@ for (const id of ['vale', 'crypt', 'archive', 'mine', 'supply-vale', 'side-highl
   assert(g.targetHp(g.hero) < hp, id + ' real shot over low cover');
 }
 for (const id of ['crypt', 'archive', 'supply-crown']) {
-  const g = world(id),
-    a = C.rules.dungeonArchitecture[id] || C.rules.treasuryArchitecture[id],
-    cover = g.enemyShotCover();
-  for (const w of a.partitions)
-    assert.equal(
-      cover.partitions.has(w.id),
-      C.rules.balance.fortifications.lowPartitionIds.includes(w.id),
-      'only authored low screens/shelves pass',
-    );
+  const g = world(id);
+  const walls = (C.rules.dungeonArchitecture[id] || C.rules.treasuryArchitecture[id]).partitions;
+  for (const w of walls)
+    assert(g.fortShotBlocked({ x: w.x1 + 1, y: w.y1 + 1 }, g.enemyShotCover()), w.id);
 }
-console.log(
-  'PASS enemy-only low props/screens in fields, dungeons and other interiors; friendly sight and movement preserved',
-);
+{
+  const g = world('supply-march'), h = g.hero, e = hostile(g, 530, 540);
+  Object.assign(h, { x: 530, y: 390, immune: 0 });
+  const archer = g.unit('archer', h.x, h.y);
+  g.s.party = [archer];
+  assert(g.enemyFort(e));
+  assert(!g.enemyRangedLine(e, h));
+  assert(!g.rangedSegment(archer, e));
+  assert(!g.rainTargetAllowed(e, null));
+  const hawk = { x: h.x, y: h.y, anchor: e, radius: 80 };
+  g.advanceCountermand(hawk, .05, {});
+  assert(hawk.returning, 'Countermand cannot cross the divider');
+  assert(!g.damage(e, 80, archer.id, { rangedImpact: true }));
+  assert(!g.damage(e, 80, 'hero', { rangedImpact: true }));
+  assert(!g.hitParty(h, 80, 0, e.id, false, { shape: 'area' }));
+  assert(!g.hitParty(archer, 80, 0, e.id, false, { basicAttack: true }));
+  const shot = { source: 'enemy', sourceId: e.id, x: e.x, y: e.y,
+    dx: 0, dy: -1, speed: 300, life: 1, damage: 80, basicAttack: true };
+  g.prepareFortProjectile(shot, e, h);
+  g.s.projectiles = [shot];
+  const hp = g.targetHp(h);
+  g.updateProjectiles(1);
+  assert.equal(g.targetHp(h), hp);
+  assert.equal(g.s.projectiles.length, 0);
+  for (let i = 0; i < 40; i++) g.move(h, e, 200, .01);
+  assert.equal(h.y, 420, '15 units before the physical face');
+  assert(!g.line({x:428,y:438}, {x:433,y:433}), 'short diagonal clips the corner');
+  assert(!g.clearSegment({x:413,y:423}, {x:418,y:418}), 'body clips expanded corner');
+  for (const x of [350, 725]) {
+    Object.assign(h, {x, y:410});
+    Object.assign(e, {x, y:520});
+    assert(g.enemyRangedLine(e,h) && g.rangedLine(h,e));
+    g.move(h,e,200,1);
+    assert.equal(h.y,520, 'bridge remains traversable');
+  }
+}
+console.log('PASS interior walls, fortified shots, both Treasury bridges and diagonal contacts');
 // A dodged arc lands once at its original aim point, even on a long final tick.
 for (const dt of [0.02, 2]) {
   const { g, e } = fixture();
