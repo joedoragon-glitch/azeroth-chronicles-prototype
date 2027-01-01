@@ -11890,15 +11890,6 @@
     PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), condition);
     return icon;
   }
-  // Cache the two HUD images once, even as their remaining durations change.
-  const hudConditionImages = new Map();
-  function hudCondition(key) {
-    if (!hudConditionImages.has(key)) {
-      const src = conditionCanvas(key).toDataURL();
-      hudConditionImages.set(key, '<img alt="" style="width:1em;height:1em;vertical-align:-.15em" src="' + src + '"> ');
-    }
-    return hudConditionImages.get(key);
-  }
   function writeSkillDescription(body, description, shown = new Set()) {
     body.replaceChildren();
     const words = skillConditionWords.concat(benefitWords[game.hero.class] || []);
@@ -13487,19 +13478,6 @@
         ' · ' +
         activeRecovery.seconds.toFixed(1) +
         's</small>';
-    if (h.slow > 0)
-      heroMarkup +=
-        '<span class="hero-ailment" role="status" aria-label="' +
-        (language === 'es' ? 'Ralentizado' : 'Slowed') +
-        '">' + hudCondition('slow') +
-        (language === 'es' ? 'LENTO' : 'SLOW') +
-        ' · ' +
-        '×' + (h.slowStacks || 1) + ' · ' + h.slow.toFixed(1) +
-        's</span>';
-    if (h.dizzy > 0)
-      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">' + hudCondition('dizzy') +
-        (language === 'es' ? 'MAREO' : 'DIZZY') + ' ×' + (h.dizzyStacks || 1) +
-        ' · ' + h.dizzy.toFixed(1) + 's</span>';
     setMarkup('hero-stats', heroMarkup);
     if (
       statusUntil &&

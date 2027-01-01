@@ -125,6 +125,7 @@ const server = http.createServer((req, res) => {
           maxMp: 1000,
           order: null,
           shieldStance: 0,
+          slow: 0, slowStacks: 0, dizzy: 0, dizzyStacks: 0,
           shieldRank: 0,
           supportEffects: [],
           deathRollHeld: false,
@@ -442,10 +443,21 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => Prototype.closeMenu());
     await reset('rogue',0);
     const self = await page.evaluate(() => {
-      const {x,y,height} = Prototype.renderer.heroBounds();
+      const {game, renderer} = Prototype;
+      game.applySlow(game.hero, 4);
+      game.applyDizzy(game.hero, 3);
+      Prototype.updateHUD();
+      const {x,y,height} = renderer.heroBounds();
       return {x, y:y-height/2};
     });
+    assert.doesNotMatch(await page.locator('#hero-stats').innerText(), /SLOW|DIZZY/i);
     await page.touchscreen.tap(self.x,self.y);
+    for (const key of ['slow','dizzy']) {
+      const row = page.locator('#hero-inspection .harmful div').filter({
+        has: page.locator('canvas[data-condition="' + key + '"]'),
+      });
+      assert.match(await row.innerText(), /×1 .*s/);
+    }
     await page.locator('#hero-inspection button').tap({timeout:3000});
     assert.equal(await page.locator('#modal').getAttribute('data-view'), 'character');
     assert.equal(await page.locator('#hero-inspection').count(),0);

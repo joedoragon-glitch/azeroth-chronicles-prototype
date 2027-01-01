@@ -290,7 +290,7 @@ at that checkpoint. For current recovery use Dizzy, including its stack limits. 
 The shared Canvas status layer (also used above PixiJS/WebGL2) presents Mage
 and Rogue Hush Silence, Slow with finite/compact stack-number display, Taunt,
 Rogue Wither, Fracture and Weaken. Hero and living active companions receive
-world Slow cues, complementing the existing HUD duration. Fracture and Weaken
+world Slow cues. Tap the hero for Slow and Dizzy timers. The HP panel omits both effects. Fracture and Weaken
 have deliberately different silhouettes. The hero, living companions and enemies each show harmful effects on the left and beneficial effects on the right. Each side has an independent queue of up to four visible rows at the existing icon sizes and 13-pixel spacing. World badges show stack counts directly over terrain without countdowns or background panels. Effects retain their first observed order, including during stack changes or refreshes. Older hidden effects fill vacancies before new arrivals. Expired rows disappear without an overflow counter. Effects first observed together use the painter’s collection order. The order is presentation-only and is rebuilt after loading. The
 24-enemy budget, target/boss priority, and absence of icons for instant
 shoves, projectiles or other non-status events are retained.
@@ -418,7 +418,7 @@ Slow their movement, force displacement, prevent attacks, or prevent
 target selection. If the actual condition is not visually legible, log an
 **effect-feedback/UI finding** separately from the implementation bug.
 The current renderer has immunity/haste/support cues plus true-state hero
-status glyphs and a compact Slow HUD badge. Silence and charged
+status glyphs and self-tap timers. Silence and charged
 interruption have distinct cues. Their readability, seal warning-versus-active
 phases, knockback direction and Goblin dust expiry remain deferred desktop/phone
 acceptance checks; source implementation is not visual certification.
