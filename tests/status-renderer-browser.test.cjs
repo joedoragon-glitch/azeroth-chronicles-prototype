@@ -152,7 +152,7 @@ async function inspectStatusCrowd(page, expectedMode) {
           x: g.hero.x + ((i % 5) - 2) * 30,
           y: g.hero.y + (Math.floor(i / 5) - 2) * 30,
         });
-        e.returning = 0; e.neutral = false; e.weakenUntil = 125;
+        e.returning = 0; e.neutral = false; g.weakenEnemy(e, 1);
         return e;
       });
       art.statuses = function (ctx, project, game, width, height) {
@@ -247,7 +247,7 @@ async function inspectStatusPixels(page, expectedMode) {
     const actualWebGL = !!gpu && getComputedStyle(gpu).display !== 'none';
     const keys = ['silence', 'taunt', 'slow', 'fracture', 'weaken'];
     function set(keysOn) {
-      e.tauntUntil = 0; e.slow = 0; e.fractureUntil = 0; e.weakenUntil = 0;
+      e.tauntUntil = 0; e.slow = 0; e.fractureUntil = 0; g.clearWeaken(e);
       delete e.slowStacks;
       g.hero.silenceField = null;
       if (keysOn.includes('silence')) g.hero.silenceField = {
@@ -310,7 +310,7 @@ async function inspectStatusPixels(page, expectedMode) {
         unique, threeLabels: three.labels, fourLabels: four.labels,
         fiveLabels: five.labels,
         threeToFourPixels: delta(three.pixels, four.pixels),
-        fourToFivePixels: delta(four.pixels, five.pixels),
+        fourToFivePixels: delta(four.statusLayer, five.statusLayer),
         repeatFivePixels: delta(five.statusLayer, repeatFive.statusLayer),
         screen: r.screen(e), width: surface.width, height: surface.height,
       };
@@ -333,10 +333,10 @@ async function inspectStatusPixels(page, expectedMode) {
     'Every isolated status must alter real ' + expectedMode + ' pixels: ' +
       JSON.stringify(result.unique));
   assert.deepEqual(result.threeLabels, []);
-  assert.deepEqual(result.fourLabels, ['+2']);
-  assert.deepEqual(result.fiveLabels, ['+3']);
-  assert(result.threeToFourPixels > 0 && result.fourToFivePixels > 0,
-    'Both overflow transitions must change actual output pixels: ' + JSON.stringify(result));
+  assert.deepEqual(result.fourLabels, []);
+  assert.deepEqual(result.fiveLabels, []);
+  assert(result.threeToFourPixels > 0 && result.fourToFivePixels === 0,
+    'Fourth row should display and fifth should wait: ' + JSON.stringify(result));
   assert.equal(result.repeatFivePixels, 0, 'Fixed status state must paint identical pixels');
   console.log('PASS real status/overflow pixels ' + expectedMode + ': ' +
     JSON.stringify({unique:result.unique, four:result.threeToFourPixels,

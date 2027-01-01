@@ -47,8 +47,10 @@ for (const unit of [hero, ally]) {
   unit.dizzy = 2;
   paint();
   unit.immune = 1;
+  g.masonRooted = u => u === unit;
   paint();
   unit.haste = 1;
+  g.concussionActive = u => u === unit;
   paint();
   g.weakenState = u => ({ count: u === unit ? 2 : 0 });
   paint();
@@ -57,7 +59,18 @@ for (const unit of [hero, ally]) {
   paint();
   assert.deepEqual(drawn, ['×1 2s', '×2']);
   unit.dizzy = unit.immune = unit.haste = 0;
+  g.concussionActive = g.masonRooted = () => false;
   g.weakenState = () => ({ count: 0 });
   paint();
 }
+// Four buffs and four debuffs fit simultaneously, with no text over the actor.
+Object.assign(hero, { x: 155, slow: 2, dizzy: 3, immune: 1, haste: 1 });
+g.tacticalHidden = g.activeWard = g.masonRooted = g.concussionActive = u => u === hero;
+const colors = [], labels = [];
+ctx.stroke = () => colors.push(ctx.strokeStyle);
+ctx.fillText = (text, x) => labels.push([text, x]);
+paint();
+assert(colors.includes('#fff6a3') && colors.includes('#a2e6ee'), 'buffs keep their own rows');
+assert.equal(labels.length, 2);
+assert(labels.every(([, x]) => x < hero.x - 37), 'debuff text extends left');
 console.log('PASS four status rows, FIFO promotion, refresh, expiry and bilingual labels');

@@ -2816,6 +2816,7 @@
   // hidden rows), using collection order only to break same-frame ties.
   const statusOrder = new WeakMap();
   const statusRows = 4;
+  const beneficial = new Set(['cover', 'haste', 'standard', 'shield', 'immunity', 'rally']);
   function orderedMarks(unit, marks) {
     const prior = statusOrder.get(unit);
     if (!marks.length) {
@@ -2826,7 +2827,14 @@
     const order = prior ? prior.filter(key => active.has(key)) : [];
     for (const key of active.keys()) if (!order.includes(key)) order.push(key);
     statusOrder.set(unit, order);
-    return order.slice(0, statusRows).map(key => active.get(key));
+    const rows = [];
+    let left = 0, right = 0;
+    for (const key of order) {
+      const buff = beneficial.has(key);
+      const row = buff ? right++ : left++;
+      if (row < statusRows) rows.push({ mark: active.get(key), row, buff });
+    }
+    return rows;
   }
   function statuses(ctx, screen, game, width, height, reduced = false, facing = 1, body = null) {
     const field = game._countermand;
@@ -2957,7 +2965,7 @@
       ctx.restore();
     }
     if (game._threads?.size) silverThreads(ctx, screen, game, reduced, facing, body);
-    // Keep at most four rows per character and 24
+    // Keep at most four rows per side and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
     const now = game.s.time;
@@ -2986,7 +2994,7 @@
         statusOrder.delete(e);
         const p = screen(e);
         if (p.x >= -35 && p.x <= width + 35 && p.y >= -70 && p.y <= height + 35)
-          flags.push({ p, marks: [['white-flag', '#ffffff']] });
+          flags.push(p);
         continue;
       }
       const priority = e.id === selectedId ? 4 :
@@ -3094,14 +3102,15 @@
     }
     ctx.save();
     ctx.lineJoin = 'round';
-    for (const { p, marks, party } of [...flags, ...chosen]) {
-      for (let i = 0; i < marks.length; i++) {
-        const [motif, color, stacks, seconds] = marks[i];
-        const x = p.x + (party ? 37 : 25);
-        const y = motif === 'white-flag' ? p.y - 17 : p.y - 40 + i * 13;
+    for (const p of flags) surrenderFlag(ctx, p.x + 25, p.y - 17);
+    for (const { p, marks, party } of chosen) {
+      for (const { mark, row, buff } of marks) {
+        const [motif, color, stacks, seconds] = mark;
+        const x = p.x + (buff ? 1 : -1) * (party ? 37 : 25);
+        const y = p.y - 40 + row * 13;
         if (motif === 'tired') {
           ctx.save();
-          ctx.translate(x + 6, y);
+          ctx.translate(x - 6, y);
           ctx.fillStyle = '#15202bf0';
           ctx.beginPath();
           ctx.roundRect(-14, -8, 28, 16, 6);
@@ -3125,10 +3134,6 @@
         }
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
-        if (motif === 'white-flag') {
-          surrenderFlag(ctx, x, y);
-          continue;
-        }
         if (motif === 'silence') {
           silenceMark(ctx, x, y, 5);
           continue;
@@ -3146,14 +3151,17 @@
         if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
           const wide = seconds && stacks != null;
-          ctx.fillRect(x + 6, y - 5, wide ? 44 : 21, 10);
+          // Labels extend away from the sprite on either side.
+          const labelWidth = wide ? 44 : 21;
+          const labelX = buff ? x + 6 : x - 6 - labelWidth;
+          ctx.fillRect(labelX, y - 5, labelWidth, 10);
           ctx.fillStyle = '#e2fbff';
           ctx.font = 'bold 9px system-ui';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           const count = stacks == null ? '' : '×' + stacks;
           ctx.fillText(count + (seconds ? (count ? ' ' : '') + Math.ceil(seconds) + 's' : ''),
-            x + (wide ? 28 : 16), y);
+            labelX + labelWidth / 2, y);
         }
       }
     }
