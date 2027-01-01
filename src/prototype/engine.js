@@ -8554,8 +8554,8 @@
       for (const ally of this.tacticalRegroupCandidates(e)) {
         if (
           ally.aggro ||
-          dist(ally, e) > R.tacticalFoundation.supportRadius ||
-          dist(target, ally) > 320
+          dist(ally, e) > R.balance.regroupResponseRange ||
+          dist(target, ally) > R.balance.regroupResponseRange
         )
           continue;
         // No global limit or faction restrictions. Nearby reinforcements can
