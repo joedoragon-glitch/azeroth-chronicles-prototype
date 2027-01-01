@@ -103,7 +103,11 @@
         },
         {
           path: 'mode',
-          meaning: 'Export-time game mode; developer, arena and campaign workloads differ.',
+          meaning: 'Export-time execution/storage mode; developer, arena and campaign workloads differ. A new Nightmare adventure reports normal here.',
+        },
+        {
+          path: 'challenge',
+          meaning: 'Nightmare and Succession flags for this adventure. Nightmare changes the night rules; Succession changes the consequence of hero death. Either, both or neither may be active. Older reports without these flags may use the historical nightmare mode.',
         },
         {
           path: 'phase',

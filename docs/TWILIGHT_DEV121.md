@@ -6,6 +6,8 @@ Owner approved the contained implementation after the review-only feasibility au
 
 Normal sunset occupies clock 330–360 with day rules; sunrise occupies 570–600 with night rules. Existing endpoints, cycle duration and Normal engaged-encounter scaling remain. The existing atmosphere grades, bounded lights, motes and vignette blend continuously; sunset has copper/amber directional color, dawn rose/gold, and victory dawn a modest extra warmth. Interiors retain authored lighting; Optimization Mode retains the essential transition.
 
+**31 December 2026:** Nightmare is now an optional challenge on a new standard campaign, available alongside Succession from the beginning. The clock, scaling, settlement and ending behavior below remain unchanged. The challenge flag persists within the existing standard v5 save.
+
 New Nightmare campaigns receive a saved one-time 30-second sunset with day gameplay. After that, permanent night. At this boundary only, existing engaged hostiles receive the regular night multipliers while retaining HP fraction, telegraphs and encounter state. Idle actors/night populations follow the existing owners. Legacy saves default both optional timers to zero, so they receive neither a new grace period nor replayed victory dawn. v4 keys/schema remain compatible; new fields receive bounded validation. Travel/death/Succession preserve progress. Simulation pausing also pauses transitions.
 
 Actual Nightmare peace starts a saved 30-second victory dawn, immediately clearing hostile mechanics as before. It starts before final Rest/credits; the existing peaceful cycle resumes afterward. Earlier victories cannot trigger it. Existing score/finale selection and assets are retained.

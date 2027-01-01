@@ -296,7 +296,6 @@
       'No se pudo solicitar almacenamiento persistente. Exporta copias con regularidad.',
     'Export playtest report': 'Exportar informe',
     'New Normal game': 'Nueva partida normal',
-    'New game in Nightmare Mode': 'Nueva partida en modo Nightmare',
     'Load other mode run': 'Cargar partida de otro modo',
     'New Developer Mode run': 'Nueva partida de desarrollo',
     'New Combat Diagnostics run': 'Nueva partida de Diagnóstico de combate',
@@ -366,18 +365,14 @@
     'Ranged bow, healing and mobility': 'Arco a distancia, curación y movilidad',
     'The Crown · Credits': 'La Corona · Créditos',
     'Continue in the peaceful world': 'Seguir en el mundo en paz',
-    'New game · Normal Mode': 'Nueva partida · modo normal',
-    'New game · Nightmare Mode': 'Nueva partida · modo Nightmare',
     'Export completed run': 'Exportar partida completada',
     ACTIVE: 'ACTIVA',
     Complete: 'Completada',
     'Resolved by peace': 'Resuelta por la paz',
     Tutorial: 'Tutorial',
-    'New Normal adventure': 'Nueva aventura normal',
-    'New Nightmare adventure': 'Nueva aventura Nightmare',
+    'Campaign complete': 'Campaña completada',
     'Awakening complete': 'Despertar completado',
     'Awakening · Final objective': 'Despertar · objetivo final',
-    'Campaign complete · Nightmare unlocked': 'Campaña completada · Nightmare desbloqueado',
     'Gathering route is blocked by terrain.': 'El terreno bloquea la ruta de recolección.',
     'Try another resource site or Recall the squad.':
       'Prueba otro recurso o reagrupa al escuadrón.',
@@ -427,7 +422,6 @@
     crowns: 'coronas',
     LEVEL: 'NIVEL',
     'Backups, reports and run management.': 'Copias de seguridad, informes y gestión de partidas.',
-    'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Tap / charged effects and cooldowns': 'Efectos normales y cargados; tiempos de recuperación',
     'Charged skill interrupted by damage.': 'El daño interrumpió la habilidad cargada.',
     'Charged skill interrupted.': 'Habilidad cargada interrumpida.',
@@ -1385,8 +1379,6 @@
     'Choose a mode. Export a backup to keep your current run.':
       'Elige un modo. Exporta una copia para conservar tu partida actual.',
     'New Normal game': 'Nueva partida Normal',
-    'New game in Nightmare Mode': 'Nueva partida Pesadilla',
-    'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Weapons, armor and reforges.': 'Armas, armadura y reforjas.',
     'Temporary maximum HP boost.': 'Aumento temporal de salud máxima.',
     'Recruit a Ranger to unlock field Heal.':
@@ -2285,7 +2277,6 @@
     canWrite: writerGuard.canWrite,
   });
   let profile = {
-      nightmareUnlocked: false,
       activeMode: 'normal',
       audio: { ...PrototypeAudio.defaults },
     },
@@ -2838,20 +2829,6 @@
   // restart inside the potentially frozen encounter.
   // Validated campaigns begin loaded but inactive until Continue.
   started = false;
-  function reconcileProfileEntitlements() {
-    // A completed saved campaign unlocks Nightmare even while the title is
-    // inactive. This is a profile entitlement, not a gameplay tick or autosave.
-    if (!loaded || !writerGuard.canWrite()) return;
-    if (
-      game?.peace &&
-      game.s.mode !== 'arena' &&
-      game.s.finalRestCompleted &&
-      !profile.nightmareUnlocked
-    ) {
-      profile.nightmareUnlocked = true;
-      persistProfile();
-    }
-  }
   function recoverLoadedSession() {
     if (!loaded || !writerGuard.canWrite()) return;
     const recovered = restartGuard.recover(game);
@@ -2865,10 +2842,8 @@
       );
     }
     // Arm crash recovery only after Continue activates gameplay.
-    reconcileProfileEntitlements();
   }
   // Recovery is deferred until an explicit Continue gesture.
-  reconcileProfileEntitlements();
   // Navigation is runtime-only and survives manual takeover as a visible guide.
   let navigationGuide = null,
     questGuide = null,
@@ -5742,6 +5717,12 @@
   }
 
   // Presentation-only title surface: never tick or autosave a loaded campaign.
+  function challengeLabels(candidate) {
+    return (
+      (candidate.isNightmare() ? ' · ' + (language === 'es' ? 'Pesadilla' : 'Nightmare') : '') +
+      (candidate.s.challenge.succession ? ' · ' + (language === 'es' ? 'Sucesión' : 'Succession') : '')
+    );
+  }
   function refreshTitleScreen() {
     if (!titleScreen) return;
     const es = language === 'es';
@@ -5780,6 +5761,7 @@
         ' · ' +
         t('Level ', 'Nivel ') +
         game.hero.level +
+        challengeLabels(game) +
         ' · ' +
         place +
         titleReminder
@@ -6125,7 +6107,9 @@
   function titleSaveMenu() {
     const modes = [
       'normal',
-      'nightmare',
+      // Only show a historical slot if it exists; never create one from New Game.
+      ...(persistence.exists('nightmare') || persistence.loadFailed('nightmare')
+        ? ['nightmare'] : []),
       ...(developerEnabled ? ['developer'] : []),
       ...(combatDiagnosticsEnabled ? ['arena'] : []),
     ];
@@ -6145,7 +6129,7 @@
           const candidate = persistence.load(mode);
           return action(
             mode === 'normal'
-              ? 'Normal'
+              ? detail('Adventure', 'Aventura')
               : mode === 'nightmare'
                 ? 'Nightmare'
                 : mode === 'developer'
@@ -6157,6 +6141,7 @@
                   ' · ' +
                   (es ? 'Nivel ' : 'Level ') +
                   candidate.hero.level +
+                  challengeLabels(candidate) +
                   ' · ' +
                   detail('Select to continue this campaign.', 'Elige esta partida para continuar.')
               : detail('No usable save found.', 'No hay ninguna partida válida.'),
@@ -6183,7 +6168,7 @@
         ...modes
           .filter((mode) => persistence.exists(mode))
           .map((mode) => ({
-            label: (es ? 'Exportar ' : 'Export ') + mode,
+            label: (es ? 'Exportar ' : 'Export ') + (mode === 'normal' ? detail('adventure', 'aventura') : mode),
             detail: detail(
               'Download a JSON backup outside this browser. ' +
                 (reminder
@@ -6486,12 +6471,11 @@
       { view: 'title-help' },
     );
   }
-  function start(mode, heroClass, succession, heroName = null, skipTutorial = false) {
+  function start(mode, heroClass, succession, heroName = null, skipTutorial = false, nightmare = false) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
-    if (mode === 'nightmare' && !profile.nightmareUnlocked) return;
     const candidate = activateLiveCritical(
-      new Campaign(mode, heroClass, Math.random, { succession }),
+      new Campaign(mode, heroClass, Math.random, { succession, nightmare }),
     );
     if (heroName) candidate.nameHero(heroName);
     if (['normal', 'nightmare', 'developer'].includes(mode)) {
@@ -6765,13 +6749,14 @@
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
     if (succession === undefined) {
-      newGameMenu(mode);
+      newGameMenu();
       return;
     }
     const special = mode === 'arena' || mode === 'developer';
     const es = language === 'es';
     const say = (en, spanish) => (es ? spanish : en);
-    let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
+    const chosenMode = special ? mode : 'normal';
+    let chosenNightmare = false;
     let chosenSuccession = !special && !!succession;
     let skipTutorial = false;
     let chosenClass = null;
@@ -6794,12 +6779,12 @@
         persistence.exists(chosenMode) &&
         !confirm(
           es
-            ? '¿Reemplazar la partida ' + chosenMode + '? Expórtala antes si quieres conservarla.'
-            : 'Replace the existing ' + chosenMode + ' run? Export it first to keep it.',
+            ? '¿Reemplazar la partida' + (special ? ' ' + chosenMode : '') + '? Expórtala antes si quieres conservarla.'
+            : 'Replace the existing ' + (special ? chosenMode + ' run' : 'adventure') + '? Export it first to keep it.',
         )
       )
         return;
-      start(chosenMode, id, chosenSuccession, heroName, skipTutorial);
+      start(chosenMode, id, chosenSuccession, heroName, skipTutorial, chosenNightmare);
     }
     const chosen = (entry, active) => {
       entry.uiChosen = active;
@@ -6811,19 +6796,16 @@
     };
     function challengeConfirm(kind) {
       rememberName();
-      if (kind === 'nightmare' && !profile.nightmareUnlocked) return;
       const isNightmare = kind === 'nightmare';
-      const enabled = isNightmare ? chosenMode === 'nightmare' : chosenSuccession;
+      const enabled = isNightmare ? chosenNightmare : chosenSuccession;
       if (enabled) {
-        if (isNightmare) chosenMode = 'normal';
+        if (isNightmare) chosenNightmare = false;
         else chosenSuccession = false;
         return render();
       }
       const accept = action(say('Activate', 'Activar'), () => {
-        if (isNightmare) {
-          if (!profile.nightmareUnlocked) return render();
-          chosenMode = 'nightmare';
-        } else chosenSuccession = true;
+        if (isNightmare) chosenNightmare = true;
+        else chosenSuccession = true;
         render();
       });
       accept.uiPrimary = true;
@@ -6833,8 +6815,8 @@
           : say('Succession challenge', 'Desafío de sucesión'),
         isNightmare
           ? say(
-              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Nightmare has its own save slot; Normal stays separate. Activate Nightmare for this adventure?',
-              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. Pesadilla tiene su propia partida; Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
+              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Activate Nightmare for this adventure?',
+              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. ¿Activar Pesadilla para esta aventura?',
             )
           : say(
               'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
@@ -6897,14 +6879,11 @@
                 ),
                 chosen(
                   action(
-                    say('Nightmare', 'Pesadilla') + (chosenMode === 'nightmare' ? ' ✓' : ''),
+                    say('Nightmare', 'Pesadilla') + (chosenNightmare ? ' ✓' : ''),
                     () => challengeConfirm('nightmare'),
-                    profile.nightmareUnlocked
-                      ? say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.')
-                      : say('Unlock with the peaceful ending.', 'Se desbloquea con el final pacífico.'),
-                    !profile.nightmareUnlocked,
+                    say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.'),
                   ),
-                  chosenMode === 'nightmare',
+                  chosenNightmare,
                 ),
                 skipChoice(),
                 begin,
@@ -7824,6 +7803,7 @@
         materials: typeof PrototypeMaterials === 'undefined' ? null : resourceReport(PrototypeMaterials),
         currency: 'crowns',
         mode: game.s.mode,
+        challenge: { nightmare: game.isNightmare(), succession: game.s.challenge.succession },
         phase: game.s.phase,
         hero: game.hero,
         partyDiagnostics: game.partyDiagnosticsReport(),
@@ -7836,9 +7816,8 @@
     if (started) openMain();
     else showTitleScreen();
   }
-  function newGameMenu(preferredMode = 'normal') {
-    const mode = preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
-    chooseClass(mode, false);
+  function newGameMenu() {
+    chooseClass('normal', false);
   }
   let effectRecording = false;
   const performanceAction = (label, callback, detail, key) => ({
@@ -8500,8 +8479,6 @@
   };
   function ending() {
     if (!game.s.finalRestCompleted) return;
-    profile.nightmareUnlocked = true;
-    persistProfile();
     const crownedClass =
       { paladin: 'Paladin', mage: 'Mage', ranger: 'Ranger', rogue: 'Rogue' }[game.hero.class] ||
       'Hero';
@@ -8523,15 +8500,10 @@
         save();
         closeMenu();
       }),
-      action('New game · Normal Mode', () => {
+      action('New game', () => {
         game.s.endingAck = true;
         save();
         chooseClass('normal');
-      }),
-      action('New game · Nightmare Mode', () => {
-        game.s.endingAck = true;
-        save();
-        chooseClass('nightmare');
       }),
       action('Export completed run', () =>
         exportCampaign(game),
@@ -8570,13 +8542,7 @@
         ' classes have fallen. This run is over. Its progress remains available for export; continuing it is disabled.',
       [
         action('Export final run', () => exportCampaign(game)),
-        action('Start a new Normal run', () => chooseClass('normal')),
-        action(
-          'Start a new Nightmare run',
-          () => chooseClass('nightmare'),
-          '',
-          !profile.nightmareUnlocked,
-        ),
+        action('New game', () => chooseClass('normal')),
       ],
     );
   }
@@ -8611,6 +8577,7 @@
         heroClassLabel(candidate.hero.class) +
         ' · ' +
         candidate.s.mode +
+        challengeLabels(candidate) +
         ' · ' +
         candidate.zoneId;
       const existing = persistence.exists(candidate.s.mode);
@@ -8669,8 +8636,6 @@
     loaded = true;
     started = false;
     if (!['developer', 'arena'].includes(game.s.mode)) profile.activeMode = game.s.mode;
-    if (game.peace && game.s.finalRestCompleted && !['developer', 'arena'].includes(game.s.mode))
-      profile.nightmareUnlocked = true;
     persistProfile();
     titleImportNotice = imported;
     showTitleScreen();
@@ -14161,7 +14126,6 @@
           }
           loaded = true;
           started = false;
-          reconcileProfileEntitlements();
           if (
             menu?.view === 'save-conflict' ||
             menu?.view === 'save-recovery' ||

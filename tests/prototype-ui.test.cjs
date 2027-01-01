@@ -285,7 +285,8 @@ assert(elements.get('modal-description').textContent.includes('Awakening'),'afte
 scope.Prototype.closeMenu();
 c.s.phase = 'peace';
 openJournal();
-assert(elements.get('modal-actions').children.some((b) => b.textContent.includes('New Nightmare adventure')),'completed story offers nightmare mode');
+assert(elements.get('modal-actions').children.some((b) => b.textContent === 'New game'),'completed story offers the unified new game picker');
+assert(!elements.get('modal-actions').children.some((b) => b.textContent.includes('Nightmare adventure')),'no separate Nightmare restart action');
 scope.Prototype.closeMenu();
 
 // Settings retain their choices but do not need an introduction or pause toggle.

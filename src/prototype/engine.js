@@ -106,6 +106,8 @@
         !Object.hasOwn(classes, heroClass)
       )
         throw Error('Unknown mode or class');
+      if (options.nightmare === true && !['normal', 'nightmare'].includes(mode))
+        throw Error('Nightmare requires a campaign');
       this.random = random;
       this.formationHeading = { x: 0, y: 1 };
       this.messages = [];
@@ -134,7 +136,8 @@
         mode,
         phase: 'adventure',
         clock: 0,
-        nightmareIntroRemaining: mode === 'nightmare' ? R.dayCycle.twilightSeconds : 0,
+        nightmareIntroRemaining:
+          mode === 'nightmare' || options.nightmare === true ? R.dayCycle.twilightSeconds : 0,
         victoryDawnRemaining: 0,
         time: 0,
         mercyTime: 10,
@@ -247,6 +250,7 @@
         freeTalentResets: 2,
       };
       this.s.challenge = {
+        nightmare: mode === 'nightmare' || options.nightmare === true,
         succession: options.succession === true,
         fallen: [],
         pending: false,
@@ -329,9 +333,13 @@
       if (this.s.mode === 'arena') return false;
       return dungeonIds.includes(this.s.zone) || !!this.supplyRoom() || !!this.sideDungeon();
     }
+    isNightmare() {
+      // Historical explicit-mode fixtures/exports remain readable; new runs use the flag.
+      return this.s.challenge?.nightmare === true || this.s.mode === 'nightmare';
+    }
     night() {
       if (this.s.mode === 'arena') return false;
-      if (!this.peace && this.s.mode === 'nightmare') return !(this.s.nightmareIntroRemaining > 0);
+      if (!this.peace && this.isNightmare()) return !(this.s.nightmareIntroRemaining > 0);
       return this.s.clock % R.dayCycle.seconds >= R.dayCycle.nightAt;
     }
     daylightPhase() {
@@ -342,7 +350,7 @@
       if (this.peace && this.s.victoryDawnRemaining > 0) {
         phase = 'victory-sunrise';
         progress = 1 - this.s.victoryDawnRemaining / span;
-      } else if (!this.peace && this.s.mode === 'nightmare') {
+      } else if (!this.peace && this.isNightmare()) {
         if (!(this.s.nightmareIntroRemaining > 0))
           return { phase: 'night', progress: 1, darkness: 1, warmth: 0 };
         phase = 'sunset';
@@ -370,7 +378,7 @@
     }
     advanceDaylight(dt) {
       const cfg = R.dayCycle;
-      if (!this.peace && this.s.mode === 'nightmare') {
+      if (!this.peace && this.isNightmare()) {
         if (this.s.nightmareIntroRemaining > 0) {
           this.s.nightmareIntroRemaining = Math.max(0, this.s.nightmareIntroRemaining - dt);
           if (this.s.nightmareIntroRemaining < 1e-9) {
@@ -399,7 +407,7 @@
         return;
       }
       const dusk = cfg.nightAt - cfg.twilightSeconds;
-      if (this.s.mode === 'normal' && !this.peace && this.s.clock < dusk &&
+      if (this.s.mode === 'normal' && !this.isNightmare() && !this.peace && this.s.clock < dusk &&
           this.s.clock + dt >= dusk && !this.s.discovered['npe:v1:sunset'] &&
           !this.tutorialSkipped()) {
         this.s.discovered['npe:v1:sunset'] = true;
@@ -419,7 +427,7 @@
         Object.keys(obj || {}).filter(
           (key) => key.split(':')[0] !== 'darklord' && key !== 'darklord',
         ).length;
-      return this.s.mode === 'nightmare'
+      return this.isNightmare()
         ? count(this.s.victories)
         : count(this.s.normal) + count(this.s.true);
     }
@@ -4015,7 +4023,7 @@
       try {
         if (coach) {
           this.s.clock = 0;
-          if (this.s.mode === 'nightmare' && !this.peace)
+          if (this.isNightmare() && !this.peace)
             this.s.nightmareIntroRemaining = R.dayCycle.twilightSeconds;
         }
         if (!this.enter(to, arrival)) throw Error('Invalid destination');
@@ -5361,7 +5369,7 @@
         this.s.hazards = [];
         this.hero.order = null;
         this.s.party.forEach((u) => (u.order = null));
-        if (this.s.mode === 'nightmare') {
+        if (this.isNightmare()) {
           this.s.nightmareIntroRemaining = 0;
           this.s.victoryDawnRemaining = R.dayCycle.twilightSeconds;
           this.s.clock = R.dayCycle.seconds - R.dayCycle.twilightSeconds;

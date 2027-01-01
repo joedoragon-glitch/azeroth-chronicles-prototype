@@ -58,7 +58,7 @@ Make the **smallest coherent working change**, not an isolated demonstration tha
 
 Apply only relevant rows; an audio listening-room change, for instance, needs browser audio unlock, stop/replay, offline behavior and **no campaign-save access**, not a full combat matrix.
 
-**Never fake prerequisites silently.** If a game mechanic requires a real Nightmare opening, legal rank, aggro, line of sight, distance or other actor state, exercise the native setup and assert it before the behavior. Manually forcing fields in a fixture can make a broken rule look correct. Do not change gameplay to fit an invalid test.
+**Never fake prerequisites silently.** If a game mechanic requires a real Nightmare opening, create a standard campaign with `{ nightmare: true }` for current gameplay coverage; legacy mode fixtures are only compatibility evidence. For mechanics requiring legal rank, aggro, line of sight, distance or other actor state, exercise the native setup and assert it before the behavior. Manually forcing fields in a fixture can make a broken rule look correct. Do not change gameplay to fit an invalid test.
 
 ## 4. Test what changed and protect existing behavior
 

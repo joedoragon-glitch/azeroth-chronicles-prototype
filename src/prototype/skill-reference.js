@@ -231,7 +231,7 @@
   function rogueCriticalMetric(game, slot, charged, x) {
     const Levels = typeof module !== 'undefined' ? require('./critical-levels.js') : root.PrototypeCriticalLevels;
     if (!Levels) return null;
-    const mode = Levels.MODES.includes(game.s.mode) ? game.s.mode : 'normal';
+    const mode = game.isNightmare?.() ? 'nightmare' : Levels.MODES.includes(game.s.mode) ? game.s.mode : 'normal';
     const tuning = Levels.createTuning(game._criticalPartyNative?.criticalLevels?.());
     const effect = tuning.effectFor('hero/rogue/' + slot + (charged ? '-charged' : '-tap'), 'rogue', mode);
     const spec = ({

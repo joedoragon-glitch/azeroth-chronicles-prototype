@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.433 -->
-**Current code/build version:** `0.9.1+snapshot.dev.433` — Ranger Armorbreaker and Piercing Arrow start at 600% of Power and retain their existing progression to 1,230%. Piercing Arrow retains 70% per subsequent target. Arrow Volley is unchanged. Paladin Oath Strike and the primary hits of Mage Arcane Chain, Chainstorm and Arcane Cataclysm now follow the same progression. Secondary hits, splash and Rogue skills are unchanged.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.434 -->
+**Current code/build version:** `0.9.1+snapshot.dev.434` — Nightmare is available from character creation as an independent challenge, alongside Succession. New adventures use the standard v5 slot with both flags; all existing Nightmare darkness, scaling and ending rules remain. Candidate pending publication.
+
+**dev.433** — Ranger Armorbreaker and Piercing Arrow start at 600% of Power and retain their existing progression to 1,230%. Piercing Arrow retains 70% per subsequent target. Arrow Volley is unchanged. Paladin Oath Strike and the primary hits of Mage Arcane Chain, Chainstorm and Arcane Cataclysm now follow the same progression. Secondary hits, splash and Rogue skills are unchanged.
 
 **dev.432** — [Melee companions and Provoke](COMBAT_CONDITIONS_V09.md#melee-companions-and-provoke). Combines #1121, [timing-based damage and shared skills](ENEMY_SKILL_DAMAGE.md) from #1122, and #1123. The formula supersedes earlier individual damage percentages. Pending publication.
 
@@ -179,7 +181,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.433** | Six [hero skill hits](COMBAT_CONDITIONS_V09.md#hero-skill-damage-at-level-1) start at 600% of Power. |
+| Source | **dev.434** | Nightmare and Succession are independent creation-time challenges sharing the standard campaign slot. |
 | Previous source | **dev.432** | Melee formation and emergency protection. Timing-based damage across enemy and shared skills. Boss cone reach, impact effects, ranged evasion and healer priority. |
 | Tablet menu checks | **dev.421** | Chromium native title/game menu smoke, 204 tablet layout probes, exact phone and desktop baseline comparisons and reproducible build passed. Physical iPad/Safari acceptance pending. |
 | Companions | **dev.419** | Class-aware commitment and defensive target selection. Support radius, pursuit limits and retreat tuning remain unchanged. The broader companion AI review is deferred. |
@@ -187,7 +189,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.433`** | Pending publication. |
+| Build/cache version | **`0.9.1+snapshot.dev.434`** | Pending publication. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |
@@ -246,7 +248,7 @@ Use [the encounter definitions](../src/prototype/data.js) for geography and [cam
 | Ashen Frontier · Abyss Bastion | [Encounter checks](ABYSS_BASTION_DUNGEON_DEPTH.md#dragon-hatchlings-in-1070) cover Normal, early TRUE and Awakened TRUE on both difficulties. | Reach Eren, follow the extraction through the hatchery, rescue him and leave with companions. Check the landing and warnings in earned play. |
 | Dark Crown · Citadel of Ashes | [#1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000) addressed combat routing and Vera’s escort. [#1001](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1001) made navigation advisory. | Reach the capital, rescue Tovan and Vera, play through the fortress and verify the throne interaction. Confirm that route guidance never substitutes for actual travel. |
 
-**Endings.** In [engine.js](../src/prototype/engine.js), the first normal dungeon victory rolls once for early TRUE eligibility. Defeating the TRUE Dark Lord triggers Awakening. Peace requires that victory, the throne claim and all five TRUE dungeon victories. Earlier TRUE wins count. Peace and the ending are separate. Check reload before and after the final rest at a refuge, fountain or completed Barracks. The [profile unlock](../src/prototype/app.js) requires peace, finalRestCompleted and permission to write. Verify Nightmare becomes selectable and Normal retains its own save. Exercise Succession separately where relevant.
+**Endings.** In [engine.js](../src/prototype/engine.js), the first normal dungeon victory rolls once for early TRUE eligibility. Defeating the TRUE Dark Lord triggers Awakening. Peace requires that victory, the throne claim and all five TRUE dungeon victories. Earlier TRUE wins count. Peace and the ending are separate. Check reload before and after the final rest at a refuge, fountain or completed Barracks. Nightmare is selectable at creation without an ending unlock. Verify both independent challenge flags, the standard v5 slot, retained twilight and ending behavior, and Succession inheritance.
 
 **Controlled evidence on dev.347.** The [tutorial chain](../tests/tutorial-quest-chain-v092.test.cjs), [Ranger training and refunds](../tests/ranger-gear-draft.test.cjs), [checkpoint recovery](../tests/save-recovery-checkpoints.test.cjs), [writer arbitration](../tests/save-writer.test.cjs), [Awakening](../tests/awakening-anchor.test.cjs) and [TRUE roll boundaries](../tests/dungeon-true-rolls.test.cjs) passed locally during [#1004](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1004). The [final-rest regression](../tests/snapshot-final-rest.test.cjs) also passed across four classes and both standard difficulties, alongside the 1,024-case controlled ending matrix. These checks construct states or supply inputs. They leave earned traversal, long-session population growth, installed updates and physical-device acceptance open.
 

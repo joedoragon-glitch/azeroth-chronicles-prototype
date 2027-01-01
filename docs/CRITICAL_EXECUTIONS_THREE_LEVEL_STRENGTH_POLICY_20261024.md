@@ -1,5 +1,7 @@
 # Critical Executions — Three Strength Levels and Independent Global Tuning
 
+> **31 December 2026:** [PR #1126](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1126) retains Nightmare as a critical-tuning context selected from the campaign challenge flag, not a new storage mode. Default levels and existing optional developer overrides remain unchanged.
+
 > Historical design. See [current combat decisions](DEVELOPMENT_STATE.md) for the dev.317 candidate in #965.
 
 **24 October 2026 · Azeroth Chronicles · owner-directed revision · PR #440**
