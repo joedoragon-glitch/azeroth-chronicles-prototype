@@ -22,6 +22,8 @@ The coach road from Greenwood enters at the boundary and stops at Reedport (290,
 
 ## Implementation
 
+The outdoor roads share a single shaded bed of olive-brown soil. The offline bake rounds the forks before adding wheel marks. Check both Reedport forks with `node tests/regional-road-junctions.test.cjs`. When changing only the paint, compare the generated geometry with an unmodified bake in the same Chromium build. Keep the shipped geometry if both bakes match and the browser alone introduced depth rounding differences.
+
 Edit the ground in `tools/marches/terrain.js`. Run `CHROMIUM=/path/to/chromium node tools/marches/render.cjs` from the repository root with Playwright installed. Commit the WebP and generated depth, road and deck geometry together. Pixi and Canvas use the same projected ground. Deep water blocks walking outside deck widths. The wet fringe is passable. Update the registered offline build with `npm run build`.
 
 `src/prototype/marches-layout.js` records exterior anchors, patrol homes, scenery and historical prop order. The historical population pass preserves generated IDs and roles before placement. The first upgrade relocates existing actors and structures, keeping defeated enemies and their timers. The layout marker prevents repeating that move. The historical scenery order decodes compact v5 deltas. Preserve this order for old saves.

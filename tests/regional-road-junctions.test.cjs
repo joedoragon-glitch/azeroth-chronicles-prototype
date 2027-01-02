@@ -35,9 +35,10 @@ for (let region = 0; region < 5; region++) {
   const ctx=createCanvas(300,300).getContext('2d');
   for(const [x,y] of [[725,1190],[990,690],[475,1307]]){
     M.paint(ctx,()=>({x:150-.76*(x-y),y:150-.27*(x+y)}));
-    for(let k=-6;k<=6;k++){
+    for(let k=-10;k<=10;k++){
       const [r,g,b,a]=ctx.getImageData(150,150+k,1,1).data;
-      assert(a===255&&r>130&&r>g&&g>b,'continuous sand at '+x+','+y);
+      assert(a===255&&r>130&&r>g&&g>b,'continuous marsh soil at '+x+','+y);
+      assert(r-g<22&&r<175,"no golden rim across "+x+","+y+" at "+k);
     }
   }
 })().catch(e=>{console.error(e);process.exitCode=1;});

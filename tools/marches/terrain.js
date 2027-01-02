@@ -63,10 +63,35 @@ let roads=[
 ['M1970 1663 L1990 1700',32],
 ['M475 1307 Q400 1060 490 860',40]]
 let roadMap=mk(),spans=[]
-for(let pass=0;pass<2;pass++) for(let [s,w] of roads){
- let p=P(s);line(roadMap,p,'white',w+78)
- for(let [c,l] of (pass?[['#c0a573',0],['#a7926a',-9]]:[['#322c237f',31],['#695e3d',20],['#514c34',10]]))line(t,p,c,w+l)
- if(w>40)for(let i of [-1,1]){t.save();t.translate(i*9,-i*9);line(t,p,'#695a422f',3);t.restore()}
+// Soften the union once, then shade by coverage. This rounds the inside
+// corners of forks and keeps every verge outside the connected carriageway.
+let bed=mk(),soft=mk()
+for(const [s,w] of roads){
+ const p=P(s)
+ line(roadMap,p,'white',w+78)
+ line(bed,p,'white',w+6)
+}
+soft.filter='blur(10px)'
+soft.drawImage(bed.canvas,0,0)
+const soil=soft.getImageData(0,0,N,N)
+const stops=[[0,49,49,32,0],[22,55,53,36,85],[54,83,80,53,210],
+ [84,70,68,46,255],[99,76,73,50,255],[119,158,148,111,255],
+ [147,149,139,103,255],[225,151,141,106,255],[255,155,145,111,255]]
+const shades=Array.from({length:256},(_,a)=>{
+ const j=stops.findIndex(stop=>stop[0]>=a)
+ if(!j)return stops[0].slice(1)
+ const lo=stops[j-1],hi=stops[j]
+ return hi.map((v,i)=>lo[i]+(v-lo[i])*(a-lo[0])/(hi[0]-lo[0])).slice(1)
+})
+for(let i=0;i<soil.data.length;i+=4){
+ const a=soil.data[i+3]
+ if(a)soil.data.set(shades[a],i)
+}
+bed.putImageData(soil,0,0)
+t.drawImage(bed.canvas,0,0)
+// Let wheel marks fade into the common surface at each branch.
+for(const [s,w] of roads)if(w>40)for(const i of [-1,1]){
+ t.save();t.translate(i*9,-i*9);line(t,P(s),'#514b3622',3);t.restore()
 }
 for(let i=0;i<83000;i++){let x=rand()*3600,y=rand()*3600;if(wet(x,y)>125)continue;t.fillStyle=i%2?'#dfd5a016':'#20251015';t.fillRect(x,y,rand()*10+1,rand()*8)}
 let mask=roadMap.getImageData(0,0,N,N).data
