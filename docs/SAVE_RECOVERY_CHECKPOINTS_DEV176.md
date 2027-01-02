@@ -1,14 +1,24 @@
 # Campaign storage and recovery
 
-## Original save export · dev.474 candidate
+## Reserve companions on reload · dev.475 candidate
 
-On 1 January the phone returned from the Archive, reloaded from dev.471 to dev.472 and reported a failed load. Recovery failed **before** the older import. The one-result limit can hide other copies after import. It does not explain the initial failure. The report contains neither the original save nor its exception. The cause remains open, separately from #1007.
+The owner exported the first preserved original on the phone through [#1168](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1168). The unmodified v5 file passed validation. During restoration the loader tried to place a reserve Archer with a field Y coordinate beyond 2800 in the 1500-unit Sunken Archive. Every legal arrival was outside the 420-unit search. This raised `No safe arrival` on dev.471, dev.472 and dev.474. The automatic update triggered a reload. The underlying mismatch dates to [6d3d176](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/6d3d1762fb6e16b2a12d3590f755a4e6cfc2fd96) in v0.8.47, when travel began moving only the active party.
+
+Restore now follows the same rule as map entry. Check the hero and all active companions, including fallen ones. Keep reserves and expedition workers off the map until Barracks activation or expedition return assigns their position. Retain validation of the entire roster, ownership, capture records, expedition links and coordinates. No change to save version, search radius, combat, storage keys or recovery confirmation.
+
+The unchanged original passed local load, export, save, restart, preserved-copy recovery and Spanish import preview and confirmation in isolated storage. The private file stays out of the repository. The original checkpoint was unavailable, so its precise failure remains unknown. On a device, review the preserved original without confirming replacement unless the player deliberately chooses that run.
+
+Run `node tests/reserve-save-arrival.test.cjs` for reserves, Barracks activation, workers, pets and Charmed allies. Add `--all-maps` to round-trip all four classes in 19 destinations each and check Nightmare Succession and dungeon retries. These tests use generated fixtures and direct entry. Earned progression and phone acceptance remain separate.
+
+## Original save export · dev.474
+
+On 1 January the phone returned from the Archive, reloaded from dev.471 to dev.472 and reported a failed load. Recovery failed **before** the older import. The one-result limit can hide other copies after import. It does not explain the initial failure. The report contains neither the original save nor its exception. The later file diagnosis above is separate from #1007.
 
 In Saved Games & Backups, choose Try recovery. Download the latest and first preserved originals if offered. If the current campaign itself failed to load, Export original save downloads that primary. No restore confirmation is required for a download. A preserved copy may belong to an earlier incident. A missing primary cannot be reconstructed from a report.
 
 The title list skips checkpoint rotation. Original downloads read the stored text directly, even for invalid JSON. They bypass validation, reserialization and backup reminder updates. The second Try recovery checks the current save, one checkpoint and both preserved originals, deduplicating identical text. Only valid candidates reach review. A rejection shown here describes the current check, which may differ from the historical failure. Restore still requires explicit confirmation and an unchanged primary. No format or retention change.
 
-Run `node tests/preserved-original-export.test.cjs`, `node tests/save-recovery-checkpoints.test.cjs` and `node tests/save-update.test.cjs`. Device acceptance still requires checking the downloaded files in the original phone installation. Never import a suspect file over the active campaign to diagnose it.
+Run `node tests/preserved-original-export.test.cjs`, `node tests/save-recovery-checkpoints.test.cjs` and `node tests/save-update.test.cjs`. The first preserved download was verified on the original phone. Never import a suspect file over the active campaign to diagnose it.
 
 ## Leader wounds · dev.465 candidate
 
