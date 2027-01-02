@@ -50,7 +50,7 @@
       partyHealTargets() {
         const radius = this.rangerHealSpec(this.skillFormRank(3, true)).radius;
         return [this.hero, ...this.activeLivingParty()].filter(u =>
-          dist(this.hero, u) <= radius && this.companionHealEligible(u, true));
+          dist(this.hero, u) <= radius && this.partyHealEligible(u));
       }
       lastLessonSpec(rank) {
         const cfg = R.classUltimates.ranger.normal;
@@ -3700,7 +3700,7 @@
               this.criticalHeroValue(criticalReceipt, spec.amount, 'healAmount'));
             for (const u of patients) {
               (u.supportEffects ||= []).push({ type: 'health', seconds: spec.seconds,
-                remaining: amount, ...(isCharged ? {} : { rangerTicks: spec.ticks, tickAmount: amount * .05 }) });
+                remaining: amount, ...(isCharged ? { partyHeal: true } : { rangerTicks: spec.ticks, tickAmount: amount * .05 }) });
               this.event('heal', { skillPresentation: true, class: 'ranger', slot: 3, charged: isCharged,
                 x: u.x, y: u.y, resource: 'health',
                 fromX: this.hero.x, fromY: this.hero.y, target: u === this.hero ? 'hero' : u.id });

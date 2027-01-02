@@ -1,6 +1,6 @@
 # Shared health recovery · #989
 
-Ordinary allied recovery uses a segmented green ring and three rising crosses for 0.55 seconds. Charmed ranged casters are the exception. Ranger Field Treatment and mana retain their dedicated art. Shared Heal still allows one primary treatment per patient.
+Ordinary allied recovery uses a segmented green ring and three rising crosses for 0.55 seconds. Charmed ranged casters are the exception. Ranger Field Treatment and mana retain their dedicated art. Shared Heal allows one single-target treatment per patient alongside one Party Heal.
 
 ## Creature healing approved for #989
 

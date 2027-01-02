@@ -108,7 +108,7 @@ assert(!g.cast(3,null,true));
 near(h.chargedCd[2],0);
 g.updateRangerSupport(5);
 near(nearAlly.hp,300+g.rangerHealSpec(8).amount);
-near(occupied.hp,330);
+near(occupied.hp,330+g.rangerHealSpec(8).amount);
 near(far.hp,300);
 near(fallen.hp,0);
 assert(!nearAlly.supportEffects.length);
@@ -157,6 +157,35 @@ for(const e of g.effects.filter(e=>e.type==='spell' && e.slot===8))sound.effect(
 assert(played.includes(55) && played.includes(83));
 assert(Archive.translateArchive('Echoes of Life').includes('Ecos'));
 console.log('PASS all ranks, solo, automatic treatment, primary exclusion, lingering, Echoes, party radius, triage, rotation, pet, full basics, sound and Canvas');
+for (const areaFirst of [false, true]) {
+  for (const companion of [false, true]) {
+    const c = new C('normal', 'ranger', () => .9);
+    completeFieldOpening(c);
+    c.s.mercyTime = 0;
+    train(c.hero, 1);
+    const {x, y} = c.hero;
+    const medic = c.unit('archer', x, y), soldier = c.unit('soldier', x, y);
+    c.s.party = [medic, soldier];
+    const target = companion ? soldier : c.hero;
+    target.hp = 10;
+    const single = () => companion ? c.castCompanionHeal(medic, target) : treat(c);
+    const area = () => c.cast(3, null, true);
+    assert(areaFirst ? area() : single(), 'first heal');
+    assert(areaFirst ? single() : area(), 'second heal must stack');
+    const loaded = C.restore(JSON.parse(JSON.stringify(c.snapshot())));
+    const patient = companion ? loaded.s.party[1] : loaded.hero;
+    const effects = patient.supportEffects;
+    assert.equal(effects.length, 2);
+    assert.equal(effects.filter(e => e.partyHeal).length, 1);
+    assert(!loaded.companionHealEligible(patient, true));
+    loaded.hero.chargedCd[2] = 0;
+    assert(!loaded.cast(3, null, true));
+    assert.equal(loaded.hero.chargedCd[2], 0);
+    const expected = patient.hp + effects.reduce((sum, e) => sum + e.remaining, 0) / 10;
+    loaded.updateRangerSupport(.5);
+    near(patient.hp, expected);
+  }
+}
 {
   const c=new C('normal','ranger',()=>.9);
   completeFieldOpening(c);

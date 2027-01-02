@@ -28,7 +28,7 @@
   const values = list(scalar),
     flags = dictionary(scalar);
   const point = record('x y');
-  const effects = list(record('type remaining seconds lastBreath rangerTicks lingering tickAmount'));
+  const effects = list(record('type remaining seconds partyHeal lastBreath rangerTicks lingering tickAmount'));
   const charm = record('species role typeId typeName sourceEnemyId sourceZone');
   const order = record('type id cautious scouting group', {
     journey: record('returning', { points: list(point) }),
@@ -787,6 +787,11 @@
         };
         checkRolling(s.hero);
         const checkTreatment = (e, unit) => {
+          // Older saves cannot distinguish Party Heal from an ordinary single heal.
+          if (e.partyHeal !== undefined && (e.partyHeal !== true || e.type !== 'health' ||
+              s.hero.class !== 'ranger' || e.lastBreath !== undefined || e.rangerTicks !== undefined ||
+              e.lingering !== undefined || e.tickAmount !== undefined))
+            throw Error('Invalid Party Heal');
           if (e.lastBreath !== undefined || e.rangerTicks !== undefined ||
               e.lingering !== undefined || e.tickAmount !== undefined) {
             if (e.type !== 'health' || s.hero.class !== 'ranger') throw Error('Invalid Ranger treatment');

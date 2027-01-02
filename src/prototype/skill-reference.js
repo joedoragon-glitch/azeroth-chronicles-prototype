@@ -135,8 +135,8 @@
         'Field Treatment',
         'Automatic care / Party Heal',
         'Automatically treat one wounded patient over 5 s. Anyone below 30% health takes priority. If you and an ally are both below 30%, you heal first. Each lingering tick restores 5% of the original treatment once per second.',
-        'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.',
-        'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
+        'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip anyone already receiving Party Heal. No lingering ticks. If nobody qualifies, the skill stays ready.',
+        'Each patient can receive one single-target heal and one Party Heal at the same time, in either order. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
       ],
       [
         'Shadow Step',
