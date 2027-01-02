@@ -1,6 +1,14 @@
 # Campaign storage and recovery
 
-## Reserve companions on reload · dev.475 candidate
+## Comparing recovery copies · dev.476 candidate
+
+Recovery options identify each source and show XP, crowns and elapsed game time alongside level, class and location. The review compares the chosen copy with the readable current save and highlights differences. It includes kills, deaths, rescued specialists and the full companion roster count. Dates appear only where the checkpoint supplies a timestamp. A missing or unreadable primary leaves a single candidate column.
+
+Reviewing the current save offers only Back. Choosing another source and explicitly confirming still uses the existing guarded recovery path. No change to v4/v5 storage, checkpoint rotation or export.
+
+Run `node tests/recovery-comparison-browser.test.cjs` with Playwright Chromium for English and Spanish desktop and touch viewport checks, including storage write monitoring. The checkpoint suite covers dated previews and missing or unreadable primaries. Physical device acceptance remains pending.
+
+## Reserve companions on reload · dev.475
 
 The owner exported the first preserved original on the phone through [#1168](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1168). The unmodified v5 file passed validation. During restoration the loader tried to place a reserve Archer with a field Y coordinate beyond 2800 in the 1500-unit Sunken Archive. Every legal arrival was outside the 420-unit search. This raised `No safe arrival` on dev.471, dev.472 and dev.474. The automatic update triggered a reload. The underlying mismatch dates to [6d3d176](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/6d3d1762fb6e16b2a12d3590f755a4e6cfc2fd96) in v0.8.47, when travel began moving only the active party.
 
