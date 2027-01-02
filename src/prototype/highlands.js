@@ -295,14 +295,11 @@
     Campaign.prototype.highlandsTownServices = function (z) {
       if (z.id !== 'highlands' || !z.appalachianVersion) return;
       for (const n of z.npcs) {
+        // Rescued specialists keep the final posts assigned by positionTownSpecialists.
         const target = (z.regionalWorks && {
           recruiter: [662, 2062], rest: [616, 2293], minor: [2515, 432],
         }[n.id]) || npcTargets[n.id];
-        if (
-          target &&
-          (n.id.startsWith('service-') ||
-            ['rest', 'minor', 'supplier', 'recruiter', 'board'].includes(n.id))
-        ) {
+        if (target && ['rest', 'minor', 'supplier', 'recruiter', 'board'].includes(n.id)) {
           Object.assign(n, this.safe(...target, z.id));
           if (n.id === 'rest' || n.id === 'minor') n.servicePoint = { x: n.x, y: n.y };
         }

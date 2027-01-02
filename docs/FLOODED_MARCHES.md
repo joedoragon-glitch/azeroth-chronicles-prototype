@@ -2,6 +2,14 @@
 
 At night the four Lantern Wraiths start outside the silk shop near the beacon, beside the ferry cargo, at the caretaker’s table and by the courtyard lamp. They can still wander and converge in combat. Continue moves old ordinary posts by their former coordinates, without adding missing residents or relocating active Ringleaders. The two-kill quest and ferry clearance rules remain unchanged.
 
+## Rescued town specialists · dev.478
+
+Sela stands beside Reedport Refuge, clear of its roof. Neri stands near the board and uses her Sunken Archive appearance. Her work at the bookshelves stays in the Archive.
+
+All five towns apply specialist positions after the regional layout and on NPC refresh. Existing Barracks stay in place. Each specialist has a second position if the first is blocked. New Barracks plots account for projected building height, including at future rescue sites. If both positions are obstructed in a historical layout the existing service position remains available for the engine to use.
+
+Run `node tests/town-specialist-visibility.test.cjs` to compare opaque actor pixels against nearby scenery in the procedural Canvas artwork. This check covers the standard towns. It does not certify arbitrary historical layouts or phone rendering.
+
 ## Sela’s title · dev.477
 
 Mirejaw’s captive is Sela the Marsh Instructor (Sela, instructora de las Marismas). The October 4 expanded campaign already placed her here under the title “Frontier Instructor”. Orin and Dara serve Ironroot Highlands. Lyss and Eren serve Ashen Frontier. No rescue or teaching assignments change. Restoring an older save refreshes the cached captive name and rebuilds the town service from the same entry.
