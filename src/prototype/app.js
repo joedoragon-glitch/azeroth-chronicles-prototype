@@ -1807,7 +1807,7 @@
     "Teacher ranks · companion skills": "Rangos de los instructores · habilidades de tus compañeros",
     "Maximum rank": "Rango máximo",
     "Mira the Village Instructor": "Mira, instructora de la aldea",
-    "Sela the Frontier Instructor": "Sela, instructora de la frontera",
+    "Sela the Marsh Instructor": "Sela, instructora de las Marismas",
     "Orin the Highland Instructor": "Orin, instructor de las tierras altas",
     "Lyss the Advanced Instructor": "Lyss, instructora avanzada",
     "Tovan the Final Instructor": "Tovan, instructor final",
@@ -2916,6 +2916,7 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
+    specialistLabel: tr,
     passageLabel: n => n.es ? (language==='es'?n.es:n.name) : ['mine','supply-highlands','abyss'].includes(n.passage) ? tr(n.name) : n.passage === 'crypt'
       ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),

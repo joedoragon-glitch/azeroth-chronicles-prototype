@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.476 -->
-**Current code/build version:** `0.9.1+snapshot.dev.476` — [Compare recovery saves before replacement](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). Publication and physical phone acceptance pending.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.477 -->
+**Current code/build version:** `0.9.1+snapshot.dev.477` — Sela’s title identifies the Flooded Marches in both languages, including on town nameplates. Publication and phone acceptance pending.
+
+**dev.476** — [Compare recovery saves before replacement](SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
 
 **dev.475** — Published with active party arrival checks in #1170. The phone now lists both Rangers in the Archive. Their matching summaries made it hard to tell them apart.
 
@@ -273,8 +275,9 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | --- | --- | --- |
 | Companion checks | **dev.419** | Six focused suites passed on the combined build. The critical withdrawal and Paladin Recall assertions reported separately on #1102 and #1107 also failed on their respective unchanged bases. Device playtesting remains open. |
 | Silver Thread checks | **dev.420** | The Normal level 3 Ranger replay bound the slinger after Hawk damage at 20, 30 and 60 Hz. Existing self-care continued. A snapshot during the bind restored successfully. Silver Thread, Hawk save and Ranger gear checks passed. Three older failures reproduced on dev.419 are listed in #1109. |
-| Source | **dev.476** | Read-only progress summaries and bilingual recovery comparison. |
-| Source | **dev.475** | Preserve off-map companions during restoration. |
+| Source | **dev.477** | Sela’s title identifies the Flooded Marches in both languages, including on town nameplates. |
+| Previous source | **dev.476** | Read-only progress summaries and bilingual recovery comparison. |
+| Previous source | **dev.475** | Preserve off-map companions during restoration. |
 | Previous source | **dev.474** | Read-only original downloads and inspection of all distinct recovery candidates. |
 | Previous source | **dev.473** | Neri’s first tonic activates on purchase. Extra bottles renew the effect automatically. |
 | Previous source | **dev.472** | Party Heal stacks with one single-target heal in either order. Both survive a save and reload. |
@@ -296,7 +299,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 | Marches visuals | **dev.414** | Marches lighting, shoreline and local motion in the field and three interiors. The existing Mirejaw redoubt failure on dev.413 is tracked separately in [#1099](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1099). |
 | Marches audio | **dev.413** | Five music and five environmental revisions for Flooded Marches. Both listening reviews passed. |
 | Greenwood visuals | **dev.412** | Greenwood exterior and interior effects, including the winter estate chimney. |
-| Build/cache version | **`0.9.1+snapshot.dev.476`** | Recovery comparison and refreshed offline fingerprints. |
+| Build/cache version | **`0.9.1+snapshot.dev.477`** | Sela’s title identifies the Flooded Marches in both languages, including on town nameplates. |
 | Combined checks | **dev.392** | Nine focused test files passed. Coverage included all 14 interiors, pending and active waves, Treasury rematches, v5 reward continuity, direct acceptance, bilingual board feedback and tutorial handoff. Physical device acceptance pending. |
 | Captain recovery | **dev.405** | All 24 plans passed in Normal and Nightmare, including separate checks for withdrawal, v5 saves, critical reservations, tactical impacts and Crag’s rally. [Matched comparison](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) covers one Paladin seed. Device and campaign acceptance remain open. |
 | Marches visual checks | **dev.414** | 11 focused suites and 32 bridge tests passed during development. Staged Chromium views used Canvas and software Pixi at 125% and 175%. The coastal suite passed the shoreline checks before the separate #1099 failure. |

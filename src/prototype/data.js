@@ -191,7 +191,7 @@ const PrototypeData = {
       history:
         'Mirejaw knows the wetland channels better than any mapmaker. The mud around his own territory slows pursuers and helps him recover, but the fisher villages still work their waters beyond his reach.',
       level: 5,
-      captive: 'Sela the Frontier Instructor',
+      captive: 'Sela the Marsh Instructor',
       service: 'Learn skills 3, 4 and 6 and train supported skills to rank 3',
       requires: [1, 2],
       hp: 1100,

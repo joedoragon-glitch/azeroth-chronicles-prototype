@@ -1273,6 +1273,7 @@
     now = () => performance.now(),
     getBlockLabel = () => 'Blocked!',
     passageLabel = n => n.name,
+    specialistLabel = name => name,
   }) {
     // Draw in unzoomed presentation units, preserving one transform for the
     // world, artwork and effects. Public coordinates remain CSS pixels.
@@ -3361,6 +3362,8 @@
         else Object.assign(visual, { presentation:'workstation', workKind:'smith' });
       }
       if (renderKind === 'npc' && e.passage) visual.name = passageLabel(e);
+      if (renderKind === 'npc' && (e.id === 'cage-mire' || e.id === 'service-mire'))
+        visual.name = specialistLabel(e.name);
       if (renderKind === 'prop' && game.zoneId === 'abyss' && e.structure === 'banner')
         visual.structure = 'crown-banner';
       if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);

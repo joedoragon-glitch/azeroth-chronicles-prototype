@@ -3013,6 +3013,11 @@
           });
         }
         for (const b of D.bosses.filter((b) => b.region === id && b.captive)) {
+          // Older saves cache the pre-rescue title independently of the town service.
+          if (b.id === "mire") {
+            const post = z.npcs.find((n) => n.id === "cage-mire");
+            if (post) post.name = b.captive;
+          }
           const kind = ceilings[b.id] ? 'teacher' : b.id === 'archive' ? 'alchemist' : 'smith',
             offset = R.serviceOffsets[kind] || [-120, -120],
             exists = z.npcs.some((n) => n.id === 'service-' + b.id);
