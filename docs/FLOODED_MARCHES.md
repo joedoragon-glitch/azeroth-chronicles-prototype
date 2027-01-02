@@ -2,9 +2,9 @@
 
 At night the four Lantern Wraiths start outside the silk shop near the beacon, beside the ferry cargo, at the caretaker’s table and by the courtyard lamp. They can still wander and converge in combat. Continue moves old ordinary posts by their former coordinates, without adding missing residents or relocating active Ringleaders. The two-kill quest and ferry clearance rules remain unchanged.
 
-## Rescued town specialists · dev.478
+## Rescued town specialists · dev.479
 
-Sela stands beside Reedport Refuge, clear of its roof. Neri stands near the board and uses her Sunken Archive appearance. Her work at the bookshelves stays in the Archive.
+Sela stands beside Reedport Refuge, clear of its roof. Neri stands near the board and uses her original town alchemist artwork again. The captive and restorer retain their distinct Archive artwork. Her work at the bookshelves stays in the Archive.
 
 All five towns apply specialist positions after the regional layout and on NPC refresh. Existing Barracks stay in place. Each specialist has a second position if the first is blocked. New Barracks plots account for projected building height, including at future rescue sites. If both positions are obstructed in a historical layout the existing service position remains available for the engine to use.
 
