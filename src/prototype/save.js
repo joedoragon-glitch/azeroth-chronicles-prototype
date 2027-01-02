@@ -2291,7 +2291,9 @@
         c.checkQuests();
         c.restoreWeaponSelection();
         c.syncCompanionLevelStats();
-        for (const u of [c.hero, ...c.s.party])
+        // Reserves and expedition workers keep coordinates from their last map.
+        // Match enter(): only actors present here need a legal arrival point.
+        for (const u of [c.hero, ...c.activeParty()])
           if (c.blocked(u.x, u.y)) Object.assign(u, c.safe(u.x, u.y));
         if (c.s.phase === 'awakening') c.activatePending();
         c.syncTreasuryRecovery(c.zone());
