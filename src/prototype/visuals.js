@@ -3077,7 +3077,7 @@
           e.family === 'archive' &&
           e.type === 'boss' &&
           e.form === 'normal',
-        neri = e.id === 'cage-archive' || e.id === 'archive-restorer' || e.id === 'service-archive';
+        neri = e.id === 'cage-archive' || e.id === 'archive-restorer';
       if (!isBoss && !neri && !e.archiveArt && e.id !== 'archive-ledger') return false;
       c.save();
       c.translate(p.x, p.y);

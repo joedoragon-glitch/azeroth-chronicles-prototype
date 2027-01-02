@@ -27,7 +27,12 @@ for (const { id } of Campaign.data.regions) {
     assert(!g.blocked(n.x, n.y), n.name);
     const actor = pixels([[{ ...n, renderKind: 'npc' }, 0, 0]], index);
     if (n.family === 'archive') {
-      assert.deepEqual(actor, pixels([[{ ...n, renderKind: 'npc', id: 'archive-restorer' }, 0, 0]], 1));
+      assert.deepEqual([n.x, n.y], [530, 1290]);
+      const drawAs = id => pixels([[{ ...n, renderKind: 'npc', id }, 0, 0]], index);
+      // A neutral ID exercises the original family-based specialist painter.
+      assert.deepEqual(actor, drawAs('reference-town-alchemist'));
+      assert.notDeepEqual(actor, drawAs('archive-restorer'));
+      assert.notDeepEqual(drawAs('cage-archive'), drawAs('archive-restorer'));
     }
     const nearby = [];
     for (const [kind, items] of [['prop', zone.props], ['npc', g.visibleNPCs()], ['building', zone.buildings], ['node', zone.nodes]]) {
