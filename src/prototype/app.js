@@ -6337,7 +6337,7 @@
           .filter((mode) => persistence.loadFailed(mode))
           .map((mode) =>
             wide(
-              action(
+              recoveryInspection(
                 (es ? 'Recuperar ' : 'Recover ') + mode,
                 () => savedRunRecoveryMenu(mode),
                 detail(
@@ -6382,7 +6382,7 @@
         },
         menuControls.section(es ? 'Recuperación y almacenamiento' : 'Recovery & storage'),
         wide(
-          action(
+          recoveryInspection(
             'Try recovery',
             () => savedRunRecoveryMenu(loaded ? game.s.mode : profile.activeMode),
             detail(
@@ -6688,6 +6688,11 @@
     nextStartupEntry = 'new-game';
     enterPreparedScene();
   }
+  // The shared menu handler can autosave after a click. Reading a copy
+  // or reviewing a candidate must never request a campaign write.
+  function recoveryInspection(label, callback, detail) {
+    return { ...action(label, callback, detail), saveCampaign: false };
+  }
   function savedRunRecoveryMenu(mode) {
     const t = (en, es) => (language === 'es' ? es : en);
     const failed = persistence.loadFailed(mode);
@@ -6696,6 +6701,7 @@
     const download = (label, bytes, suffix = '') => ({
       label,
       disabled: !bytes,
+      saveCampaign: false,
       action: () => {
         if (!bytes) return;
         try {
@@ -6719,7 +6725,7 @@
       failed ? 'Saved run could not be opened' : 'Recovery options',
       description,
       [
-        action('Try recovery', () => savedRunRecoveryOptions(mode)),
+        recoveryInspection('Try recovery', () => savedRunRecoveryOptions(mode)),
         ...(failed ? [download('Export original save', primary)] : []),
         ...copies.map(({ slot, bytes }) =>
           download(
@@ -6783,7 +6789,7 @@
         ...notes,
       ].join('\n'),
       options.map((option, index) =>
-        action(
+        recoveryInspection(
           labels[option.slot || option.source] + ' ' + (index + 1),
           () => reviewSavedRunRecovery(mode, option),
           recoverySummary(option),

@@ -43,10 +43,10 @@ const inspector = P.create({storage: {getItem: k => alternatives.get(k)}, Campai
 assert.deepEqual(inspector.recoveryOptions('normal').map(x => x.source),
   ['compatible', 'checkpoint', 'original', 'original']);
 
-async function verify(language, failed) {
+async function verify(language, failed, active = false) {
   const values = new Map(data);
   if (failed) values.set(key, broken);
-  const app = shell(language, 'mage', { storage: values, stayOnTitle: true });
+  const app = shell(language, 'mage', { storage: values, stayOnTitle: !active });
   const es = language === 'es';
   const click = label => {
     const b = app.elements.get('modal-actions').children.find(x => x.textContent.startsWith(label));
@@ -69,6 +69,8 @@ async function verify(language, failed) {
   const create = app.scope.document.createElement;
   app.scope.document.createElement = tag => tag === 'a'
     ? {click() { download = this.download; }} : create(tag);
+  // Title access is normally disabled during gameplay. Force it only in this test.
+  if (active) app.elements.get('title-saves').disabled = false;
   app.elements.get('title-saves').click();
   const recovery = es ? 'Intentar recuperar' : 'Try recovery';
   click(recovery);
@@ -89,6 +91,8 @@ async function verify(language, failed) {
   for (const [k,v] of initial) if (k.startsWith(key)) assert.equal(values.get(k), v);
 }
 (async () => {
+  // Exercise the generic menu handler with an active game as a defensive check.
+  await verify('en', false, true);
   for (const lang of ['en','es']) for (const failed of [false,true]) await verify(lang, failed);
   console.log('PASS original downloads before and after import, diagnostic reasons, four candidates, zero campaign writes');
 })().catch(error => { console.error(error); process.exitCode = 1; });
