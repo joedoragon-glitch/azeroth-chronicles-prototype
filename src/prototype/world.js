@@ -5591,7 +5591,7 @@
       }
       arenaRest() {
         if (this.s.mode !== 'arena') return false;
-        this.clearTonic();
+        this.clearTonic({ renew: true });
         this.restoreFullHp(this.hero);
         this.hero.mp = this.hero.maxMp;
         this.clearControl(this.hero);

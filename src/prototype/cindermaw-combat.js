@@ -573,7 +573,7 @@
       cinderStripTemporaryDefense(unit) {
         if (unit.hp <= 0) return;
         unit.immune = 0;
-        if (unit === this.hero && unit.tonic) this.clearTonic();
+        if (unit === this.hero && unit.tonic) this.clearTonic({ renew: true });
       }
       cinderProtection(unit) {
         const guard = unit?.cinderGuard,

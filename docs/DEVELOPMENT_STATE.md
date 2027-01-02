@@ -1,7 +1,9 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.472 -->
-**Current code/build version:** `0.9.1+snapshot.dev.472` — [Party Heal](HERO_SKILLS_PART_THREE_20261219.md#ranger-skill-3--field-treatment-and-party-heal) and one single-target heal can overlap in either order. Save round trips covered locally. Phone playtesting remains open.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.473 -->
+**Current code/build version:** `0.9.1+snapshot.dev.473` — [Neri’s Preparation Tonics](ITEM_EQUIPMENT_INTEGRITY_20261010.md) activate on purchase and renew from reserves. Device acceptance pending.
+
+**dev.472** — [Party Heal](HERO_SKILLS_PART_THREE_20261219.md#ranger-skill-3--field-treatment-and-party-heal) and one single-target heal can overlap in either order. Save round trips covered locally. Phone playtesting remains open.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.471` — [Mastery eligibility](COMPANION_MASTERY_AND_CHARMED_RINGLEADER_TRAINING_20261029.md#earned-mastery-points-for-every-active-companion) includes fallen active companions awaiting return. Reserves do not earn points. Bilingual Barracks guidance updated. [Pages run 53215669025](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/53215669025). Phone playtesting remains open.
 

@@ -99,7 +99,7 @@ for (const mode of ['normal', 'nightmare']) {
     const partyHp = c.s.party.map((u) => ({ maxHp: u.maxHp, hp: u.hp }));
     assert(c.purchasePreparationTonic());
     assert(c.purchasePreparationTonic());
-    assert(c.usePreparationTonic());
+    assert(c.hero.tonic);
     assert(!c.usePreparationTonic(), 'active tonic cannot stack');
     assert.deepEqual(
       c.s.party.map((u) => ({ maxHp: u.maxHp, hp: u.hp })),
@@ -113,7 +113,8 @@ for (const mode of ['normal', 'nightmare']) {
     const crowns = c.hero.gold;
     c.die();
     assert.equal(c.hero.gold, crowns - Math.ceil(crowns * 0.2));
-    assert(!c.hero.tonic);
+    assert(c.hero.tonic);
+    assert.equal(c.preparationTonicStock(), 0);
     assert.equal(c.companionInheritedHpBonus(), inherited);
     checkpoint();
 
@@ -122,7 +123,7 @@ for (const mode of ['normal', 'nightmare']) {
     s.s.challenge = { succession: true, fallen: [], pending: false, gameOver: false };
     s.s.legacyInventory = ['Espada de Cruzado'];
     assert(s.equipLegacy('Espada de Cruzado'));
-    assert(s.usePreparationTonic());
+    assert(s.hero.tonic);
     s.die();
     const next = ['paladin', 'mage', 'ranger'].find((x) => x !== cls);
     const retained = { gold: s.hero.gold, rescued: { ...s.s.rescued }, weapon: s.hero.weapon };
