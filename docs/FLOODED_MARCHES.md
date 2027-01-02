@@ -2,6 +2,10 @@
 
 At night the four Lantern Wraiths start outside the silk shop near the beacon, beside the ferry cargo, at the caretaker’s table and by the courtyard lamp. They can still wander and converge in combat. Continue moves old ordinary posts by their former coordinates, without adding missing residents or relocating active Ringleaders. The two-kill quest and ferry clearance rules remain unchanged.
 
+## Sela’s title · dev.477
+
+Mirejaw’s captive is Sela the Marsh Instructor (Sela, instructora de las Marismas). The October 4 expanded campaign already placed her here under the title “Frontier Instructor”. Orin and Dara serve Ironroot Highlands. Lyss and Eren serve Ashen Frontier. No rescue or teaching assignments change. Restoring an older save refreshes the cached captive name and rebuilds the town service from the same entry.
+
 ## Map expansion · dev.463
 
 This branch expands the outdoor map by 20% along each axis, from 3000 to 3600 units. Asset scale, the 40 daytime residents, Mirejaw, four night residents and the three interior maps retain their own existing rules. The extra area separates Reedport from the wallow. Guarded approaches remain dangerous by design.
