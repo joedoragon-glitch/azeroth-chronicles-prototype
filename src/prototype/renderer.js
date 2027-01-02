@@ -1690,7 +1690,7 @@
     function spriteHeight(e) {
       const fallback =
           e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 74 :
-          ['cage-archive', 'archive-restorer', 'service-archive'].includes(e.id) ? 93 :
+          ['cage-archive', 'archive-restorer'].includes(e.id) ? 93 :
           e.type === 'boss' && e.family === 'archive' ? 102 : PrototypeVisuals.height(e),
         rescued = !!game.s.rescued[e.family];
       return PrototypeSprites
