@@ -6154,6 +6154,7 @@
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
         this.marchArrivalLayout(z);
+        this.positionTownSpecialists(z);
         if (id==="march") return R.marches.apply(this,finishOutdoor(z,this));
         return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
       }

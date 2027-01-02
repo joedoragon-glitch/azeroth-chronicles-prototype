@@ -14,6 +14,14 @@
     id: 'first-company-bend', kind: 'landmark', name: 'Millhaven road bend', x: 1330, y: 1000,
   });
   const classes = R.balance.classes;
+  const townSpecialistPosts = {
+    thorn: [[540, 610], [440, 540]], crypt: [[620, 410], [760, 350]],
+    mire: [[210, 1100], [140, 1020]], archive: [[530, 1290], [160, 1310]],
+    ridge: [[1070, 2170], [1130, 2160]], mine: [[710, 2220], [780, 2570]],
+    warlord: [[390, 250], [380, 470]], abyss: [[900, 430], [870, 150]],
+    citadel: [[350, 550], [380, 450]], cindermaw: [[640, 410], [530, 340]],
+  };
+
   // Foundations are movement/company metadata, not playable-class admission.
   // A fifth class can declare a foundation without joining New Game, saves
   // or Succession until its real combat and charged forms are implemented.
@@ -2984,6 +2992,22 @@
         p,
       );
     }
+    positionTownSpecialists(z) {
+      // Authored against projected silhouettes, including the space above each footpoint.
+      // Keep old layout anchors for scenery generation. Only move rescued actors.
+      for (const n of z.npcs) {
+        if (n.id !== 'service-' + n.family || !townSpecialistPosts[n.family]) continue;
+        const point = townSpecialistPosts[n.family].find(([x, y]) =>
+          !this.blocked(x, y, z.id) && !z.buildings.some(b =>
+            this.specialistBehindBarracks({ x, y }, b)));
+        if (point) [n.x, n.y] = point;
+      }
+    }
+    specialistBehindBarracks(n, b) {
+      const dx = b.x - n.x, dy = b.y - n.y;
+      return Math.abs((dx - dy) * 0.76) < 110 && (dx + dy) * 0.27 > -90 &&
+        (dx + dy) * 0.27 < 145;
+    }
     refreshNPCs() {
       for (const [id, z] of Object.entries(this.s.zones)) {
         if (id === 'arena') continue; // Keep the separate hub specialists intact.
@@ -3036,6 +3060,7 @@
         this.frontierTownServices(z);
         this.crownTownServices(z);
         this.highlandsTownServices(z);
+        this.positionTownSpecialists(z);
       }
     }
     clearTonic({ renew = false } = {}) {
@@ -3409,6 +3434,12 @@
       const guided = this.guidedBarracksSite();
       if (guided && !this.atBarracksBend()) return null;
       const zone = this.zone(),
+        // Protect the main post before rescue, too. Existing camps remain in place.
+        reserved = D.bosses.filter(b => b.region === zone.id && townSpecialistPosts[b.id] &&
+          !this.s.rescued[b.id]).map(b => {
+            const [x, y] = townSpecialistPosts[b.id][0];
+            return { x, y };
+          }),
         origin = { x: anchor.x + 130, y: anchor.y },
         // Prefer the grass between the roads. Try the opposite shoulder if
         // terrain or an older save occupies that clearing. Never relax clearance.
@@ -3430,7 +3461,9 @@
         (point) =>
           !this.blocked(point.x, point.y, this.zoneId, 50) &&
           this.distanceToRoad(zone, point) >= 175 &&
-          zone.npcs.every((n) => Math.hypot(n.x - point.x, n.y - point.y) > 105) &&
+          zone.npcs.every((n) => Math.hypot(n.x - point.x, n.y - point.y) > 105 &&
+            (!n.id.startsWith('service-') || !this.specialistBehindBarracks(n, point))) &&
+          !reserved.some(n => this.specialistBehindBarracks(n, point)) &&
           zone.buildings.every((b) => Math.hypot(b.x - point.x, b.y - point.y) > 170) &&
           zone.props.every(
             (item) => Math.hypot(item.x - point.x, item.y - point.y) > (item.r || 0) + 60,
