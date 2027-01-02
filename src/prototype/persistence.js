@@ -23,12 +23,17 @@
         expected.set(mode, storage.getItem(saveKey(mode)) ?? null);
       } catch (_) {}
     }
-    function readCheckpoints(mode) {
+    function readCheckpoints(mode, failures) {
+      const reject = (reason) => {
+        failures?.push({ source: 'checkpoint', reason });
+        return [];
+      };
       try {
         const raw = storage.getItem(checkpointKey(mode));
         const cached = checkpointCache.get(mode);
         if (cached && cached.raw === raw) return cached.entries.slice();
-        if (!raw || raw.length > checkpointMaxChars) return [];
+        if (!raw) return [];
+        if (raw.length > checkpointMaxChars) return reject('size');
         const value = JSON.parse(raw);
         if (
           value?.version !== 5 ||
@@ -38,12 +43,12 @@
           value.savedAt < 0 ||
           value.savedAt > 8.64e15
         )
-          return [];
+          return reject('format');
         const entries = [{ savedAt: value.savedAt, bytes: JSON.stringify(value.snapshot) }];
         checkpointCache.set(mode, { raw, entries });
         return entries.slice();
-      } catch (_) {
-        return [];
+      } catch (error) {
+        return reject(error instanceof SyntaxError ? 'JSON' : 'storage');
       }
     }
     function restoreCandidate(bytes, mode) {
@@ -198,7 +203,7 @@
         return false;
       }
     }
-    function load(mode) {
+    function load(mode, { rememberCheckpoint = true } = {}) {
       let raw;
       try {
         raw = storage.getItem(saveKey(mode));
@@ -209,7 +214,7 @@
           if (restored.s.mode !== mode) throw Error('Mismatched save slot');
           failedLoads.delete(mode);
           validatedBytes.set(mode, raw);
-          if (canWrite()) remember(mode, raw);
+          if (rememberCheckpoint && canWrite()) remember(mode, raw);
           return restored;
         }
         if (
@@ -226,26 +231,35 @@
       }
       return null;
     }
-    function recoveryOptions(mode) {
+    // Keep unvalidated originals out of the restore API. Export the stored text
+    // directly, even when parsing or constructing a campaign would fail.
+    function originalCopies(mode) {
+      const copies = [];
+      for (const [slot, suffix] of [
+        ['latest', '-latest-unreadable-backup'],
+        ['first', '-unreadable-backup'],
+      ]) {
+        try {
+          const bytes = storage.getItem(saveKey(mode) + suffix);
+          if (bytes) copies.push({ slot, bytes });
+        } catch (_) {
+          copies.push({ slot, unavailable: true });
+        }
+      }
+      return copies;
+    }
+    function recoveryOptions(mode, failures = []) {
       previews.clear();
       const original = storage.getItem(saveKey(mode)) ?? null,
         sources = [
           { bytes: original, source: 'compatible', savedAt: null },
-          ...readCheckpoints(mode).map((entry) => ({ ...entry, source: 'checkpoint' })),
-          {
-            bytes: storage.getItem(saveKey(mode) + '-latest-unreadable-backup'),
-            source: 'original',
-            savedAt: null,
-          },
-          {
-            bytes: storage.getItem(saveKey(mode) + '-unreadable-backup'),
-            source: 'original',
-            savedAt: null,
-          },
+          ...readCheckpoints(mode, failures).map((entry) => ({ ...entry, source: 'checkpoint' })),
+          ...originalCopies(mode).map((entry) => ({ ...entry, source: 'original', savedAt: null })),
         ];
       const options = [],
         seen = new Set();
       for (const entry of sources) {
+        if (entry.unavailable) failures.push({ source: entry.slot, reason: 'storage' });
         if (!entry.bytes || seen.has(entry.bytes)) continue;
         seen.add(entry.bytes);
         try {
@@ -255,14 +269,21 @@
           options.push({
             id,
             source: entry.source,
+            slot: entry.slot,
             savedAt: entry.savedAt,
             heroClass: candidate.hero.class,
             level: candidate.hero.level,
             zone: candidate.zoneId,
             gameTime: candidate.s.time,
           });
-          if (options.length === checkpointLimit) break;
-        } catch (_) {}
+        } catch (error) {
+          // The retention limit applies only to checkpoint writes. Never stop
+          // inspecting other sources after a successful or failed restore.
+          failures.push({
+            source: entry.slot || entry.source,
+            reason: error instanceof SyntaxError ? 'JSON' : String(error?.message || 'Invalid save').slice(0, 160),
+          });
+        }
       }
       return options;
     }
@@ -338,6 +359,7 @@
       load,
       transitionToV5,
       acknowledgeTransition,
+      originalCopies,
       recoveryOptions,
       recover,
       loadFailed: (mode) => failedLoads.has(mode),

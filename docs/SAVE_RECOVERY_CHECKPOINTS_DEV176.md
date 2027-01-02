@@ -1,5 +1,15 @@
 # Campaign storage and recovery
 
+## Original save export · dev.474 candidate
+
+On 1 January the phone returned from the Archive, reloaded from dev.471 to dev.472 and reported a failed load. Recovery failed **before** the older import. The one-result limit can hide other copies after import. It does not explain the initial failure. The report contains neither the original save nor its exception. The cause remains open, separately from #1007.
+
+In Saved Games & Backups, choose Try recovery. Download the latest and first preserved originals if offered. If the current campaign itself failed to load, Export original save downloads that primary. No restore confirmation is required for a download. A preserved copy may belong to an earlier incident. A missing primary cannot be reconstructed from a report.
+
+The title list skips checkpoint rotation. Original downloads read the stored text directly, even for invalid JSON. They bypass validation, reserialization and backup reminder updates. The second Try recovery checks the current save, one checkpoint and both preserved originals, deduplicating identical text. Only valid candidates reach review. A rejection shown here describes the current check, which may differ from the historical failure. Restore still requires explicit confirmation and an unchanged primary. No format or retention change.
+
+Run `node tests/preserved-original-export.test.cjs`, `node tests/save-recovery-checkpoints.test.cjs` and `node tests/save-update.test.cjs`. Device acceptance still requires checking the downloaded files in the original phone installation. Never import a suspect file over the active campaign to diagnose it.
+
 ## Leader wounds · dev.465 candidate
 
 A snapshot keeps settled and rolling wounds for surviving bosses and room captains in the active campaign zone. It still removes live attacks, paths and aggression. The v5 projection retains spent phases, the Marches health minimum and stabilization flag, and remaining support and area healing cooldowns. The additions are optional. Earlier v5 saves remain readable. Damage already erased by an older build cannot be recovered. This change leaves the existing v5-only format boundary, layout mask and storage keys in place.

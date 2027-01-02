@@ -6309,7 +6309,7 @@
       [
         menuControls.section(es ? 'Tus partidas' : 'Your adventures'),
         ...modes.map((mode) => {
-          const candidate = persistence.load(mode);
+          const candidate = persistence.load(mode, { rememberCheckpoint: false });
           return action(
             mode === 'normal'
               ? detail('Adventure', 'Aventura')
@@ -6689,27 +6689,53 @@
     enterPreparedScene();
   }
   function savedRunRecoveryMenu(mode) {
+    const t = (en, es) => (language === 'es' ? es : en);
+    const failed = persistence.loadFailed(mode);
+    const primary = persistence.original(mode);
+    const copies = persistence.originalCopies(mode);
+    const download = (label, bytes, suffix = '') => ({
+      label,
+      disabled: !bytes,
+      action: () => {
+        if (!bytes) return;
+        try {
+          exportSaveText(bytes, 'Azeroth_Original_' + mode + suffix + '.json');
+          status('Download requested. Keep the JSON file outside browser site data.');
+        } catch (_) {
+          status('Export failed. No backup file was created.');
+        }
+      },
+    });
+    const description = failed
+      ? primary
+        ? tr('Your original save is protected. Import a backup or export the original before starting a new run.')
+        : tr('The main save is missing. Try a recovery checkpoint or import a backup.')
+      : copies.length
+        ? t('You can download the originals without replacing your current save.',
+            'Puedes descargar los originales sin sustituir tu partida actual.')
+        : t('No preserved original was found for this adventure.',
+            'No se encontró ningún original de esta partida.');
     openMenu(
-      'Saved run could not be opened',
-      persistence.original(mode)
-        ? 'Your original save is protected. Import a backup or export the original before starting a new run.'
-        : 'The main save is missing. Try a recovery checkpoint or import a backup.',
+      failed ? 'Saved run could not be opened' : 'Recovery options',
+      description,
       [
         action('Try recovery', () => savedRunRecoveryOptions(mode)),
-        action(
-          'Export original save',
-          () =>
-            exportSaveText(
-              persistence.original(mode),
-              'Azeroth_Original_' + mode + '.json',
-            ),
-          '',
-          !persistence.original(mode),
+        ...(failed ? [download('Export original save', primary)] : []),
+        ...copies.map(({ slot, bytes }) =>
+          download(
+            slot === 'latest'
+              ? t('Export latest preserved original', 'Exportar el último original guardado')
+              : t('Export first preserved original', 'Exportar el primer original guardado'),
+            bytes,
+            '_' + slot,
+          ),
         ),
-        { kind: 'file', label: 'Import save' },
-        mode === 'developer'
-          ? action('New Developer Mode run', () => chooseClass('developer', false, showTitleScreen))
-          : action('Start a new Normal run', () => chooseClass('normal')),
+        ...(failed ? [
+          { kind: 'file', label: 'Import save' },
+          mode === 'developer'
+            ? action('New Developer Mode run', () => chooseClass('developer', false, showTitleScreen))
+            : action('Start a new Normal run', () => chooseClass('normal')),
+        ] : []),
       ],
       started ? () => savedRunRecoveryMenu(mode) : showTitleScreen,
       { view: 'save-recovery' },
@@ -6724,29 +6750,41 @@
     return tr('Level') + ' ' + option.level + ' · ' + heroClass + ' · ' + place;
   }
   function savedRunRecoveryOptions(mode) {
+    const t = (en, es) => (language === 'es' ? es : en);
     let options;
+    const failures = [];
     try {
-      options = persistence.recoveryOptions(mode);
+      options = persistence.recoveryOptions(mode, failures);
     } catch (_) {
       status('Recovery failed. Your original save was kept. Export it before closing.');
       return;
     }
+    const labels = {
+      compatible: t('Current save', 'Partida actual'),
+      checkpoint: tr('Checkpoint'),
+      first: t('First original', 'Primer original'),
+      latest: t('Latest original', 'Último original'),
+    };
+    const reasons = new Map([
+      ['JSON', t('Invalid JSON', 'JSON no válido')],
+      ['size', t('Checkpoint too large', 'Punto de recuperación demasiado grande')],
+      ['format', t('Invalid checkpoint format or mode', 'Formato o modo de partida incorrecto')],
+      ['storage', t('Could not read local storage', 'No se pudo leer el almacenamiento local')],
+    ]);
+    const notes = failures.map(({ source, reason }) =>
+      labels[source] + ' · ' + (reasons.get(reason) || reason),
+    );
     openMenu(
       'Recovery options',
-      options.length
-        ? 'Choose a recoverable run to review. Nothing is replaced until you confirm.'
-        : 'No usable local checkpoint was found. Import a backup, or export the original for investigation.',
+      [
+        options.length
+          ? tr('Choose a recoverable run to review. Nothing is replaced until you confirm.')
+          : tr('No usable local checkpoint was found. Import a backup, or export the original for investigation.'),
+        ...notes,
+      ].join('\n'),
       options.map((option, index) =>
         action(
-          tr(
-            {
-              checkpoint: 'Checkpoint',
-              compatible: 'Compatible saved run',
-              original: 'Preserved original',
-            }[option.source],
-          ) +
-            ' ' +
-            (index + 1),
+          labels[option.slot || option.source] + ' ' + (index + 1),
           () => reviewSavedRunRecovery(mode, option),
           recoverySummary(option),
         ),
