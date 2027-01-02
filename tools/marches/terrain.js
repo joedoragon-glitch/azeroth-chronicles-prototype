@@ -89,9 +89,35 @@ for(let i=0;i<soil.data.length;i+=4){
 }
 bed.putImageData(soil,0,0)
 t.drawImage(bed.canvas,0,0)
-// Let wheel marks fade into the common surface at each branch.
-for(const [s,w] of roads)if(w>40)for(const i of [-1,1]){
- t.save();t.translate(i*9,-i*9);line(t,P(s),'#514b3622',3);t.restore()
+// Stroke a ribbon around the route, then remove its center. This keeps
+// the two wheel bands 24 world units apart through every heading and bend.
+// Isolate each route so that a cut cannot erase marks on another road.
+soft.filter='none'
+soft.lineCap='butt'
+soft.lineJoin='round'
+for(const [s,w] of roads)if(w>40){
+ const p=P(s)
+ soft.clearRect(0,0,N,N)
+ soft.globalCompositeOperation='source-over'
+ soft.strokeStyle='#514b36'
+ soft.lineWidth=28
+ soft.stroke(p)
+ soft.globalCompositeOperation='destination-out'
+ soft.lineWidth=20
+ soft.stroke(p)
+ // Traffic fans out at junctions. Fade branch ends into the common bed,
+ // keeping the incoming Greenwood tracks continuous to the map boundary.
+ const guide=document.createElementNS('http://www.w3.org/2000/svg','path')
+ guide.setAttribute('d',s)
+ for(const at of [0,guide.getTotalLength()]){
+   const {x,y}=guide.getPointAtLength(at)
+   if(x===0)continue
+   const fade=soft.createRadialGradient(x,y,18,x,y,74)
+   fade.addColorStop(0,'black');fade.addColorStop(1,'transparent')
+   soft.fillStyle=fade
+   soft.fillRect(x-74,y-74,148,148)
+ }
+ t.save();t.globalAlpha=.145;t.drawImage(soft.canvas,0,0);t.restore()
 }
 for(let i=0;i<83000;i++){let x=rand()*3600,y=rand()*3600;if(wet(x,y)>125)continue;t.fillStyle=i%2?'#dfd5a016':'#20251015';t.fillRect(x,y,rand()*10+1,rand()*8)}
 let mask=roadMap.getImageData(0,0,N,N).data
