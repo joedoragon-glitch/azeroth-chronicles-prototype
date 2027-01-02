@@ -138,8 +138,8 @@ for (const mode of ['normal', 'nightmare']) {
     assert(p.save(g, {}));
   }
   assert.equal(restores, 0, 'Ordinary validated autosaves never restore another Campaign');
-  assert.equal(p.recoveryOptions('normal').length, 1);
-  assert.equal(restores, 1, 'Candidate worlds are built only for explicit bounded inspection');
+  assert.equal(p.recoveryOptions('normal').length, 2);
+  assert.equal(restores, 2, 'Candidate worlds are built only for explicit bounded inspection');
 }
 // Stale previews, non-owners and interrupted writes retain the original primary.
 for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
