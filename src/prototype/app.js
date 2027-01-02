@@ -1155,6 +1155,8 @@
     Equipment: 'Equipo',
     'Ranger support': 'Apoyo del Ranger',
     'Preparation Tonics': 'Tónicos de preparación',
+    'Preparation Tonic active · +10% maximum HP.': 'Tónico de preparación activo · +10% de vida máxima.',
+    'Preparation Tonic added to your reserve.': 'Guardas un tónico de preparación en reserva.',
     'Skills and targeting': 'Habilidades y objetivos',
     'Movement and menus': 'Movimiento y menús',
     'Companion commands': 'Órdenes de compañeros',

@@ -1557,16 +1557,15 @@
             : approvedNarrative.P07_nomana.en),
         [
           { kind: 'section', label: 'Preparation Tonics' },
+          ...(!getGame().hero.tonic && getGame().preparationTonicStock()
+            ? [storedTonicAction(() => supplier(n, back))]
+            : []),
           action(
-            getGame().preparationTonicStock() >= 10000
-              ? 'Preparation Tonics · STORAGE FULL'
-              : 'Buy Preparation Tonic · ' + getGame().preparationTonicCost() + ' crowns',
+            tonicBuyLabel(),
             () => {
               if (getGame().purchasePreparationTonic()) supplier(n, back);
             },
-            'Owned ' +
-              getGame().preparationTonicStock() +
-              ' · +10% maximum HP until rest or defeat · Use at any completed Barracks',
+            tonicDetails(),
             getGame().hero.gold < getGame().preparationTonicCost() ||
               getGame().preparationTonicStock() >= 10000,
           ),
@@ -3336,45 +3335,61 @@
         true,
       );
     }
+    function tonicBuyLabel() {
+      const g = getGame(), cost = g.preparationTonicCost();
+      return g.preparationTonicStock() >= 10000
+        ? localPair(['Preparation Tonics · STORAGE FULL', 'Tónicos de preparación · SIN ESPACIO'])
+        : localPair([`Buy Preparation Tonic · ${cost} crowns`, `Comprar tónico de preparación · ${cost} coronas`]);
+    }
+    function tonicDetails() {
+      const g = getGame(), stock = g.preparationTonicStock();
+      return localPair([
+        (g.hero.tonic ? 'ACTIVE' : 'You drink the first one on purchase') +
+          ` · +10% maximum HP · In reserve: ${stock}. When you rest or fall in battle, you drink the next one automatically.`,
+        (g.hero.tonic ? 'ACTIVO' : 'Tomas el primero al comprarlo') +
+          ` · +10% de vida máxima · En reserva: ${stock}. Al descansar o caer en combate, tomas el siguiente automáticamente.`,
+      ]);
+    }
     function tonicPurchaseMenu(b, back) {
-      const cost = getGame().preparationTonicCost();
+      const g = getGame(), cost = g.preparationTonicCost();
       openMenu(
-        'Preparation Tonic',
-        'No tonic stored. Buy one to use now, or visit Neri to stock up.',
+        localPair(['Preparation Tonic', 'Tónico de preparación']),
+        tonicDetails(),
         [
           action(
-            'Buy and use · ' + cost + ' crowns',
+            g.hero.tonic ? tonicBuyLabel() :
+              localPair([`Buy and use · ${cost} crowns`, `Comprar y tomar · ${cost} coronas`]),
             () => {
-              if (getGame().purchasePreparationTonic() && getGame().usePreparationTonic())
-                barracksMenu(b, back);
+              if (g.purchasePreparationTonic()) barracksMenu(b, back);
             },
-            '+10% maximum HP until rest or defeat · one-time use',
-            getGame().hero.gold < cost,
+            '',
+            g.hero.gold < cost || g.preparationTonicStock() >= 10000,
           ),
         ],
         () => barracksMenu(b, back),
       );
     }
-    function barracksTonicAction(b, back) {
-      if (!getGame().s.rescued.archive) return null;
-      const stock = getGame().preparationTonicStock();
-      if (getGame().hero.tonic)
-        return action(
-          'Preparation Tonic · ACTIVE',
-          () => {},
-          '+10% maximum HP until rest or defeat',
-          true,
-        );
+    function storedTonicAction(refresh) {
+      const g = getGame(), stock = g.preparationTonicStock();
       return action(
-        stock ? 'Use Preparation Tonic · ' + stock + ' owned' : 'Preparation Tonic · Buy / Use',
+        localPair([`Use Preparation Tonic · ${stock} owned`, `Tomar tónico de preparación · Tienes ${stock}`]),
         () => {
-          if (getGame().preparationTonicStock()) {
-            if (getGame().usePreparationTonic()) barracksMenu(b, back);
-          } else tonicPurchaseMenu(b, back);
+          if (g.usePreparationTonic()) refresh();
         },
-        stock
-          ? 'Consumes one · +10% maximum HP until rest or defeat'
-          : localPair(Campaign.rules.questFollowups.archive),
+        localPair(['+10% maximum HP until rest or defeat', '+10% de vida máxima hasta que descanses o caigas en combate']),
+      );
+    }
+    function barracksTonicAction(b, back) {
+      const g = getGame();
+      if (!g.s.rescued.archive) return null;
+      if (!g.hero.tonic && g.preparationTonicStock())
+        return storedTonicAction(() => barracksMenu(b, back));
+      return action(
+        g.hero.tonic
+          ? localPair(['Preparation Tonic · ACTIVE · Buy more', 'Tónico de preparación · ACTIVO · Comprar más'])
+          : localPair(['Preparation Tonic · Buy / Use', 'Tónico de preparación · Comprar y tomar']),
+        () => tonicPurchaseMenu(b, back),
+        tonicDetails(),
       );
     }
     function barracksMenu(ref, back = closeMenu) {
@@ -3559,14 +3574,8 @@
               ? '\nMana Recovery ' + g.rangerSupportAmount('mana') + ' MP.'
               : '')
           : 'Field Heal requires an active Ranger, Charmed ranged monster or ally-healing pet.',
-        tonics =
-          'Stored: ' +
-          g.preparationTonicStock() +
-          '\n' +
-          (g.hero.tonic
-            ? 'ACTIVE · +10% maximum HP until rest or defeat.'
-            : '+10% maximum HP until rest or defeat. Use at a completed Barracks.') +
-          (!g.s.rescued.archive ? '\nRescue Neri to buy tonics.' : '');
+        tonics = tonicDetails() +
+          (!g.s.rescued.archive ? localPair(['\nRescue Neri to buy tonics.', '\nRescata a Neri para comprar tónicos.']) : '');
       openMenu(
         'Inventory',
         {

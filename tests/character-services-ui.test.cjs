@@ -10,6 +10,7 @@ for (const language of ['en', 'es']) {
   const text = (en, es) => language === 'en' ? en : es;
   const catalog = Menus.create({
     getGame: () => game,
+    getLanguage: () => language,
     Campaign,
     D: Campaign.data,
     action: (label, fn, detail = '', disabled = false) => ({
@@ -64,7 +65,7 @@ for (const language of ['en', 'es']) {
     text('Ranger support', 'Apoyo del Ranger'),
     text('Training and resets', 'Entrenamiento y reinicios'),
   ]);
-  assert.equal(findButton('Buy Preparation Tonic').disabled, true, 'unaffordable tonic is gated');
+  assert.equal(findButton(text('Buy Preparation Tonic', 'Comprar tónico de preparación')).disabled, true, 'unaffordable tonic is gated');
   assert.equal(findButton('Upgrade Ranger Heal').disabled, true, 'unaffordable support is gated');
   const trainingStart = entries().findIndex(
     (node) => node.className === 'menu-section' &&
@@ -80,7 +81,7 @@ for (const language of ['en', 'es']) {
 
   game.hero.gold = 100000;
   catalog.supplier(neri);
-  assert.equal(findButton('Buy Preparation Tonic').disabled, false);
+  assert.equal(findButton(text('Buy Preparation Tonic', 'Comprar tónico de preparación')).disabled, false);
   assert.equal(findButton('Upgrade Ranger Heal').disabled, false);
   scope.Prototype.closeMenu();
   game.hero.gold = 0;

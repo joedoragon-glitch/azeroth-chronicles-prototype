@@ -3033,12 +3033,14 @@
         this.highlandsTownServices(z);
       }
     }
-    clearTonic() {
+    clearTonic({ renew = false } = {}) {
       if (this.hero.tonic) {
         this.hero.maxHp -= this.hero.tonicBonus || 0;
         this.hero.hp = Math.min(this.hero.hp, this.hero.maxHp);
         this.hero.tonic = false;
         this.hero.tonicBonus = 0;
+        // A replacement keeps the HP ceiling without healing a wounded hero.
+        if (renew && this.usePreparationTonic({ grantHp: false })) return;
         this.syncCompanionLevelStats();
       }
     }
@@ -3102,7 +3104,8 @@
         )
       )
         return false;
-      this.clearTonic();
+      // Refuge rest already advanced the reserve before dispatching the finale.
+      if (source !== 'refuge') this.clearTonic({ renew: true });
       this.hero.supportEffects = [];
       this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
@@ -3138,7 +3141,7 @@
         this.say('Refuge restoration ready in ' + Math.ceil(this.s.restCooldown) + ' seconds.');
         return false;
       }
-      this.clearTonic();
+      this.clearTonic({ renew: true });
       this.hero.supportEffects = [];
       this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
@@ -3211,28 +3214,29 @@
       return this.hero.tonicStock || 0;
     }
     purchasePreparationTonic() {
-      // Match the inventory limit enforced by v4 save validation; never charge for unusable stock.
+      // Match the inventory limit enforced by save validation; never charge for unusable stock.
       if (!this.s.rescued.archive || this.preparationTonicStock() >= 10000) return false;
       if (!this.spend(this.preparationTonicCost())) return false;
       this.hero.tonicStock = this.preparationTonicStock() + 1;
-      this.say('Preparation Tonic purchased. Use it at any completed Barracks.');
+      if (!this.hero.tonic) return this.usePreparationTonic();
+      this.say('Preparation Tonic added to your reserve.');
       return true;
     }
-    activatePreparationTonic() {
+    activatePreparationTonic({ grantHp = true } = {}) {
       if (this.hero.tonic) return false;
       this.hero.tonic = true;
       this.hero.tonicBonus = Math.ceil(this.hero.maxHp * 0.1);
       this.hero.maxHp += this.hero.tonicBonus;
-      this.hero.hp += this.hero.tonicBonus;
+      if (grantHp) this.hero.hp += this.hero.tonicBonus;
       // Personal consumables do not add inheritable HP to companions.
       this.syncCompanionLevelStats();
-      this.say('Preparation Tonic active · maximum health +10% until rest or defeat.');
+      this.say('Preparation Tonic active · +10% maximum HP.');
       return true;
     }
-    usePreparationTonic() {
+    usePreparationTonic(options) {
       if (this.hero.tonic || this.preparationTonicStock() < 1) return false;
       this.hero.tonicStock--;
-      return this.activatePreparationTonic();
+      return this.activatePreparationTonic(options);
     }
     buyPotion(type, advanced = false) {
       if (type === 'tonic') {
@@ -4761,7 +4765,7 @@
       this._tacticalRepositions?.clear();
       this.tacticalClearBurst();
       this._tacticalPartyTargets?.clear();
-      this.clearTonic();
+      this.clearTonic({ renew: !this.s.challenge.succession });
       this.hero.supportEffects = [];
       this.hero.shieldStance = 0;
       this.hero.shieldRank = 0;
@@ -4823,7 +4827,6 @@
       }
       this.restoreFullHp(this.hero);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
-      this.hero.tonic = false;
       this.hero.immune = 0;
       this.clearControl(this.hero);
       this.hero.haste = 0;

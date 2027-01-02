@@ -27,7 +27,7 @@ test('Temporary tonic HP remains personal even with maxed Shared Strength', () =
   assert.equal(c.companionInheritedHpBonus(), 40);
   const before = c.s.party.map((u) => ({ hp: u.hp, maxHp: u.maxHp }));
   assert(c.purchasePreparationTonic());
-  assert(c.usePreparationTonic());
+  assert(c.hero.tonic);
   assert.equal(c.hero.tonicBonus, 17);
   assert.equal(c.hero.maxHp, 182);
   assert.equal(c.heroOtherHpBonus(), 40);
@@ -197,13 +197,13 @@ test('Inventory exposes active equipment, reforges and hero-only tonic stock', (
   const tonics = () => opened.description.sections.find(s => s.title === 'Preparation Tonics').text;
   const equipment = () => opened.actions.find(a => a.label === 'Equipment').action();
   ui.inventory();
-  assert.match(tonics(), /^Stored: 2\n\+10%/);
+  assert.match(tonics(), /\+10%.*In reserve: 2/);
   equipment();
   assert(opened.description.includes('Equipped weapon: tier 1'));
   assert(opened.description.includes('Armor reforge: active'));
   assert(c.usePreparationTonic());
   ui.inventory();
-  assert.match(tonics(), /^Stored: 1\nACTIVE/);
+  assert.match(tonics(), /^ACTIVE.*In reserve: 1/);
   c.s.legacyInventory = ['Arma de las Cumbres'];
   c.hero.reforges['weapon:1'] = true;
   assert(c.equipLegacy('Arma de las Cumbres'));
