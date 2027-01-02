@@ -335,6 +335,11 @@ for (const language of ['en', 'es']) {
   app.elements.get('title-saves').click();
   click(language === 'es' ? 'Intentar recuperar' : 'Try recovery');
   click(language === 'es' ? 'Intentar recuperar' : 'Try recovery');
+  const date = new Date(f.bundle().savedAt).toLocaleString(language === 'es' ? 'es-US' : 'en-US', {
+    dateStyle: 'short', timeStyle: 'short',
+  });
+  assert(app.elements.get('modal-actions').children.some(button =>
+    button.children.some(child => child.textContent.includes(date))));
   click(language === 'es' ? 'Punto de recuperación' : 'Checkpoint');
   assert.equal(title(), language === 'es' ? 'Revisar recuperación' : 'Review recovery');
   assert(
@@ -342,6 +347,12 @@ for (const language of ['en', 'es']) {
       .get('modal-description')
       .textContent.includes(language === 'es' ? 'Nivel 1' : 'Level 1'),
   );
+  const table = app.elements.get('modal-description').children.find(el => el.tag === 'table');
+  const [head, body] = table.children;
+  assert.equal(head.children[0].children.length, 2, 'Unreadable current save has no column');
+  const cells = body.children.at(-1).children;
+  assert.equal(cells[0].textContent, language === 'es' ? 'Fecha de guardado' : 'Saved on');
+  assert.equal(cells[1].textContent, date);
   assert.equal(f.values.get(P.saveKey('normal')), '{broken', 'Preview is non-destructive');
   app.elements.get('close-button').click(); // Cancel preview; list is regenerated.
   assert.equal(f.values.get(P.saveKey('normal')), '{broken');
@@ -370,6 +381,12 @@ for (const language of ['en', 'es']) {
     app.elements.get('modal-actions').children.find((b) => b.textContent === 'Export original save')
       .disabled,
   );
+  const actions = app.elements.get('modal-actions');
+  actions.children.find(b => b.textContent === 'Try recovery').click();
+  actions.children.find(b => b.textContent.startsWith('Checkpoint')).click();
+  const table = app.elements.get('modal-description').children.find(el => el.tag === 'table');
+  assert.equal(table.children[0].children[0].children.length, 2);
+  assert(!f.values.has(P.saveKey('normal')), 'Preview does not create a missing save');
 }
 // A new run/import can target an unreadable slot that was never selected at startup.
 {

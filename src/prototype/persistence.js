@@ -275,6 +275,13 @@
             level: candidate.hero.level,
             zone: candidate.zoneId,
             gameTime: candidate.s.time,
+            xp: candidate.hero.xp,
+            crowns: candidate.hero.gold,
+            kills: candidate.s.statistics?.kills,
+            deaths: candidate.s.statistics?.deaths,
+            specialists: Campaign.data?.bosses
+              ?.filter(b => b.captive && candidate.s.rescued?.[b.id]).length,
+            companions: candidate.s.party.length,
           });
         } catch (error) {
           // The retention limit applies only to checkpoint writes. Never stop

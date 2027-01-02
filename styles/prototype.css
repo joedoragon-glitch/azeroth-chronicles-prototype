@@ -2871,3 +2871,71 @@ body[data-experience='phone'] #quest-step {
   border: 1px solid #c79e64;
   border-radius: 8px;
 }
+
+/* Keep the same column order at phone widths. The modal owns vertical scrolling. */
+#modal[data-view='save-recovery-options'] #modal-actions button .detail {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  font-size: max(12px, 0.94em);
+}
+#modal .recovery-comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  margin-top: 0.65em;
+  font-variant-numeric: tabular-nums;
+  font-size: max(12px, 1em);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#modal .recovery-comparison :is(th, td) {
+  padding: 0.38em 0.45em;
+  text-align: right;
+  border-bottom: 1px solid #ddc6ff24;
+  font-weight: 400;
+}
+#modal .recovery-comparison th:first-child {
+  text-align: left;
+  width: 37%;
+}
+#modal .recovery-comparison thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #39254b;
+  color: #ffda82;
+  font-weight: 700;
+}
+#modal .recovery-difference {
+  background: #ac82ed14;
+}
+#modal .recovery-difference td {
+  color: #fff5db;
+  font-weight: 700;
+}
+#modal .recovery-note {
+  margin: 0.7em 0 0;
+  color: #f2dca8;
+  white-space: normal;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #modal .recovery-comparison :is(th, td) {
+    padding-block: 0.1em;
+  }
+}
+@media (orientation: portrait) {
+  body[data-experience='phone'].title-active #modal[data-dialog-size]:is(
+    [data-view='save-recovery-options'], [data-view='save-recovery-review']
+  ) {
+    width: min(580px, calc(100vw - 24px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px)));
+    height: auto;
+    max-height: calc(100dvh - 24px - var(--phone-safe-top, 0px) - var(--phone-safe-bottom, 0px));
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}

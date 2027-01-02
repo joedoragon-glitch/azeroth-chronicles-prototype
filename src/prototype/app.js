@@ -4694,6 +4694,7 @@
     const renderedText = archiveLayout ? (value) => value : translateMenu;
     const hasControls = actions.some((entry) => !!entry.kind);
     const compact =
+      !['save-recovery-options', 'save-recovery-review'].includes(menu.view) &&
       !structured &&
       !hasControls &&
       actions.length <= 2 &&
@@ -6747,13 +6748,44 @@
       { view: 'save-recovery' },
     );
   }
+  function recoveryPlace(option) {
+    if (language === 'es' && option.zone === 'archive') return 'Archivo Sumergido';
+    return tr(
+      D.regions.find(region => region.id === option.zone)?.name ||
+      D.bosses.find(boss => boss.id === option.zone)?.place ||
+      Campaign.rules.supplyRooms.find(room => room.id === option.zone)?.name ||
+      Campaign.rules.sideDungeons.find(room => room.id === option.zone)?.name ||
+      option.zone,
+    );
+  }
   function recoverySummary(option) {
-    const place =
-      D.regions.find((region) => region.id === option.zone)?.name ||
-      D.bosses.find((boss) => boss.id === option.zone)?.place ||
-      option.zone;
-    const heroClass = heroClassLabel(option.heroClass);
-    return tr('Level') + ' ' + option.level + ' · ' + heroClass + ' · ' + place;
+    return tr('Level') + ' ' + option.level + ' · ' + heroClassLabel(option.heroClass) +
+      ' · ' + recoveryPlace(option);
+  }
+  function recoveryNumber(value) {
+    return Number.isFinite(value) ? value.toLocaleString(language === 'es' ? 'es-US' : 'en-US') : '—';
+  }
+  function recoveryTime(option) {
+    const seconds = Math.floor(option.gameTime);
+    if (!Number.isFinite(seconds)) return '—';
+    const pad = n => String(n).padStart(2, '0');
+    return Math.floor(seconds / 3600) + ':' + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
+  }
+  function recoveryDate(option) {
+    return Number.isFinite(option.savedAt)
+      ? new Date(option.savedAt).toLocaleString(language === 'es' ? 'es-US' : 'en-US', {
+          dateStyle: 'short', timeStyle: 'short',
+        })
+      : '—';
+  }
+  function recoveryDetail(option) {
+    const stats = [
+      recoveryNumber(option.xp) + ' XP',
+      recoveryNumber(option.crowns) + ' ' + tr('crowns'),
+      (language === 'es' ? 'Tiempo ' : 'Playtime ') + recoveryTime(option),
+    ];
+    if (Number.isFinite(option.savedAt)) stats.push(tr('Saved') + ' ' + recoveryDate(option));
+    return recoverySummary(option) + '\n' + stats.join(' · ');
   }
   function savedRunRecoveryOptions(mode) {
     const t = (en, es) => (language === 'es' ? es : en);
@@ -6788,34 +6820,31 @@
           : tr('No usable local checkpoint was found. Import a backup, or export the original for investigation.'),
         ...notes,
       ].join('\n'),
-      options.map((option, index) =>
+      options.map(option =>
         recoveryInspection(
-          labels[option.slot || option.source] + ' ' + (index + 1),
-          () => reviewSavedRunRecovery(mode, option),
-          recoverySummary(option),
+          labels[option.slot || option.source],
+          () => reviewSavedRunRecovery(mode, option, options, labels),
+          recoveryDetail(option),
         ),
       ),
       () => savedRunRecoveryMenu(mode),
       { view: 'save-recovery-options' },
     );
   }
-  function reviewSavedRunRecovery(mode, option) {
-    const date =
-      option.savedAt === null
-        ? tr('Date unavailable')
-        : tr('Saved') +
-          ' ' +
-          new Date(option.savedAt).toLocaleString(language === 'es' ? 'es-US' : 'en-US');
+  function reviewSavedRunRecovery(mode, option, options, labels) {
+    const t = (en, es) => (language === 'es' ? es : en);
+    const current = options.find(o => o.source === 'compatible');
+    const inspectingCurrent = option === current;
+    // Compare only copies from the same read-only inspection. When there
+    // are several alternatives, let the player choose which one to review.
+    const columns = inspectingCurrent
+      ? (options.length === 2 ? options : [current])
+      : (current ? [current, option] : [option]);
+    const label = o => labels[o.slot || o.source];
     openMenu(
       'Review recovery',
-      recoverySummary(option) +
-        '\n' +
-        date +
-        '\n\n' +
-        tr(
-          'Restoring this run may lose progress made after this checkpoint. Your unreadable original will remain preserved.',
-        ),
-      [
+      label(option) + ' · ' + recoverySummary(option),
+      inspectingCurrent ? [] : [
         action('Recover this run', () => {
           try {
             const candidate = persistence.recover(mode, option.id);
@@ -6829,6 +6858,62 @@
       () => savedRunRecoveryOptions(mode),
       { view: 'save-recovery-review' },
     );
+    const host = $('modal-description');
+    const table = document.createElement('table');
+    table.className = 'recovery-comparison';
+    table.setAttribute('aria-label', t('Save comparison', 'Comparación de partidas'));
+    const header = document.createElement('thead');
+    const body = document.createElement('tbody');
+    table.append(header, body);
+    function row(name, values, heading = false) {
+      const line = document.createElement('tr');
+      const different = !heading && values.length === 2 && values[0] !== values[1];
+      if (different) line.className = 'recovery-difference';
+      for (const [i, value] of [name, ...values].entries()) {
+        const cell = document.createElement(heading || !i ? 'th' : 'td');
+        if (heading || !i) cell.scope = heading ? 'col' : 'row';
+        cell.textContent = value;
+        line.append(cell);
+      }
+      (heading ? header : body).append(line);
+    }
+    row(t('Progress', 'Progreso'), columns.map(label), true);
+    const fields = [
+      [t('Experience', 'Experiencia'), o => recoveryNumber(o.xp)],
+      [t('Crowns', 'Coronas'), o => recoveryNumber(o.crowns)],
+      [t('Playtime', 'Tiempo de juego'), recoveryTime],
+      [t('Enemies defeated', 'Enemigos derrotados'), o => recoveryNumber(o.kills)],
+      [t('Deaths', 'Muertes'), o => recoveryNumber(o.deaths)],
+      [t('Specialists rescued', 'Especialistas rescatados'), o => recoveryNumber(o.specialists)],
+      [t('Companions', 'Compañeros'), o => recoveryNumber(o.companions)],
+      [tr('Level'), o => recoveryNumber(o.level)],
+    ];
+    if (columns.some(o => o.heroClass !== option.heroClass))
+      fields.push([t('Class', 'Clase'), o => heroClassLabel(o.heroClass)]);
+    if (columns.some(o => o.zone !== option.zone))
+      fields.push([t('Location', 'Lugar'), recoveryPlace]);
+    if (columns.some(o => Number.isFinite(o.savedAt)))
+      fields.push([t('Saved on', 'Fecha de guardado'), recoveryDate]);
+    for (const [name, read] of fields) row(name, columns.map(read));
+    const note = document.createElement('p');
+    note.className = 'recovery-note';
+    if (inspectingCurrent) {
+      note.textContent = options.length === 1
+        ? t('This is your only readable save.', 'Esta es la única partida que se puede abrir.')
+        : t('Go back and choose the copy you want to recover.',
+            'Vuelve y elige la copia que quieras recuperar.');
+    } else {
+      note.textContent = current
+        ? t('If you confirm, this copy will replace your current save.',
+            'Si confirmas, esta copia sustituirá tu partida actual.')
+        : t('If you confirm, this copy will become your current save.',
+            'Si confirmas, esta copia pasará a ser tu partida actual.');
+    }
+    host.append(table, note);
+    // Keep keyboard confirmation away from replacement until explicitly selected.
+    menuIndex = buttons.length - 1;
+    highlight();
+    $('modal-content').scrollTop = 0;
   }
   function savedRunConflictMenu() {
     openMenu(
