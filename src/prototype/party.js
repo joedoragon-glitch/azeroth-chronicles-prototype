@@ -3335,7 +3335,7 @@
       trySolidRingCare(u) {
         // Use the unit's own Heal and its regular clock. Never consume another
         // caster's turn, duplicate primary care or displace a queued hero heal.
-        if (u === this.hero || !this.companyRanged(u) || this.primaryTreatment(u) ||
+        if (u === this.hero || !this.companyRanged(u) ||
             this.queuedRangerHeal()) return;
         if (!this.companionHealEligible(u, true)) return;
         this.castCompanionHeal(u, this.healerOrHero(u, this.companionHealEligible(this.hero)));
@@ -3379,13 +3379,20 @@
           ratio = this.careHp(u) / u.maxHp,
           threshold = hero ? R.rangerSupport.healThreshold : R.rangerSupport.companionHealThreshold,
           projected = Math.min(1, (this.careHp(u) + incoming) / u.maxHp);
-        return { u, count: health.length, incoming, ratio, threshold, projected,
+        return { u, count: health.filter(e => !e.partyHeal).length, incoming, ratio, threshold, projected,
           priority: ratio < R.rangerSupport.criticalHealThreshold ? (hero ? 0 : 1) : (hero ? 2 : 3) };
       }
-      companionHealEligible(u, manual = false, engaged = true) {
+      canReceiveTreatment(u) {
         // A lethal destination can still be healed until actual HP reaches zero.
-        if (!u || u.hp <= 0 || this.careHp(u) >= u.maxHp ||
-            u.supportEffects?.length >= 20) return false;
+        return !!u && u.hp > 0 && this.careHp(u) < u.maxHp &&
+          (u.supportEffects?.length || 0) < 20;
+      }
+      partyHealEligible(u) {
+        return this.canReceiveTreatment(u) &&
+          !u.supportEffects?.some(e => e.partyHeal && e.seconds > 0 && e.remaining > 0);
+      }
+      companionHealEligible(u, manual = false, engaged = true) {
+        if (!this.canReceiveTreatment(u)) return false;
         const patient = this.companionHealPatient(u);
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
         return manual || !engaged || patient.ratio < patient.threshold;

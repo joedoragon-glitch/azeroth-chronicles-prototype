@@ -78,8 +78,8 @@ The #976 hold ended. The #981 healing work reached main through #986. Preserve e
 
 - **Field Treatment.** The hero automatically uses companion Archer triage. Tap, even during cooldown, to reserve the next eligible single treatment for yourself. Repeated taps do not bank casts. Wait for a wound and any active primary without spending recovery. No ally selection, separate button or offensive target change.
 - **Amount.** (45 + 0.5 × Power) × (1 + 0.15 × (rank − 1)) over 5 s without an initial burst. Apply critical and outgoing healing modifiers once. Recover independently in 8 s before reductions. Then 2/2/3/3/4/4/5/5 ticks, one per second, each for 5% of the original treatment. A fresh primary does not cancel the tail.
-- **Party Heal.** Manual 0.65 s hold. Same amount per patient over 5 s. No lingering ticks or echoes. Check living active allies and the Ranger within 600 units on release, through obstacles. Skip occupied patients. Spend nothing without an eligible recipient. Independent 14 s base recovery.
-- **Primary occupancy.** Ranger, companion Archers, Charmed healers and pets sharing Heal check the same one-treatment limit. Preserve previously active legacy payments. Instant pet contact healing, Hybrid Recovery, Paladin oaths, Rogue Mending, life steal and regeneration remain separate. Neither form revives fallen units.
+- **Party Heal.** Manual 0.65 s hold. Same amount per patient over 5 s. No lingering ticks or echoes. Check living active allies and the Ranger within 600 units on release, through obstacles. Skip patients already receiving Party Heal. A single-target heal may start before or after Party Heal and both pay concurrently. Spend nothing without an eligible recipient. Independent 14 s base recovery.
+- **Concurrent healing.** Field Treatment, companion Archers, Charmed healers and pets sharing Heal use one single-target slot per patient. Party Heal uses its own slot. Saves mark new Party Heal effects with `partyHeal: true`. Older unmarked active heals keep their remaining payments and count as single-target until expiry. Preserve previously active legacy payments. Instant pet contact healing, Hybrid Recovery, Paladin oaths, Rogue Mending, life steal and regeneration remain separate. Neither form revives fallen units.
 - **Evidence.** Rank 8, Power 135 and 60% cooldown reduction give 230.625 primary HP and a 3.2 s clock. In a controlled 100 s test with one continuously wounded patient, 20 treatments paid 5707.969 HP including 95 lingering ticks. The final five ticks fall outside that window. This is a throughput ceiling under the test conditions, not earned campaign evidence.
 
 ## Ranger Skill 4 tap — Shadow Step, 21 December 2026
@@ -229,7 +229,7 @@ Skill Block follows #992. A successful block prevents 75% of damage and all link
 
 Keep the main enemy update and aura cache, immediate hostile ranged release, protection for mortal targets, and straight directional volleys. Preserve Shadow Step against immediate shots. Apply Armorbreaker once to effective armor. Suppress both sides of leadership during Abduction, including in a cached frame.
 
-Use one primary treatment per patient including companion Heal. Lingering payments and Paladin oaths remain independent. Check Last Breath after mitigation before committing lethal destination HP. Keep both rolling and treatment validation on v4 restore. Keep the current mobile layout.
+Allow one single-target treatment including companion Heal alongside one Party Heal per patient. Lingering payments and Paladin oaths remain independent. Check Last Breath after mitigation before committing lethal destination HP. Keep both rolling and treatment validation on v4 restore. Keep the current mobile layout.
 
 The individual rollout ended with #970. The [policy review](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/967) is separate from Ranger work.
 
@@ -249,7 +249,7 @@ The local dev.337 pass covered assisted and explicit targeting, rolling HP, bloc
 
 ### Rolling HP rescues (dev.422)
 
-A living hero or active companion whose HP is rolling toward zero remains eligible for a new Heal, Field Treatment, Party Heal or Echoes of Life. Use actual HP to exclude the fallen and destination HP to measure the injury. Retain one primary treatment, ordinary triage and cooldowns. Healing must arrive before actual death. From dev.426, effective healing first pays the lethal hit’s excess, capped at 30% of maximum HP. Only the remainder raises destination HP. The bar stays red at exact repayment. See [rolling HP and death](COMBAT_CONDITIONS_V09.md#rolling-hp-and-death).
+A living hero or active companion whose HP is rolling toward zero remains eligible for a new Heal, Field Treatment, Party Heal or Echoes of Life. Use actual HP to exclude the fallen and destination HP to measure the injury. Retain one single-target heal plus one Party Heal per patient, ordinary triage and cooldowns. Healing must arrive before actual death. From dev.426, effective healing first pays the lethal hit’s excess, capped at 30% of maximum HP. Only the remainder raises destination HP. The bar stays red at exact repayment. See [rolling HP and death](COMBAT_CONDITIONS_V09.md#rolling-hp-and-death).
 
 Dev.422 restored recipient eligibility. The owner subsequently extended the rule to actions and ongoing effects across all factions, as specified below.
 
